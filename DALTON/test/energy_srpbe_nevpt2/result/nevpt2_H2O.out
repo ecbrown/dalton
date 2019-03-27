@@ -1,0 +1,1776 @@
+
+
+     ************************************************************************
+     *************** Dalton - An Electronic Structure Program ***************
+     ************************************************************************
+
+    This is output from DALTON release Dalton2022.0-dev (2022)
+         ( Web site: http://daltonprogram.org )
+
+   ----------------------------------------------------------------------------
+
+    NOTE:
+     
+    Dalton is an experimental code for the evaluation of molecular
+    properties using (MC)SCF, DFT, CI, and CC wave functions.
+    The authors accept no responsibility for the performance of
+    the code or for the correctness of the results.
+     
+    The code (in whole or part) is provided under a licence and
+    is not to be reproduced for further distribution without
+    the written permission of the authors or their representatives.
+     
+    See the home page "http://daltonprogram.org" for further information.
+     
+    If results obtained with this code are published,
+    the appropriate citations would be both of:
+     
+       K. Aidas, C. Angeli, K. L. Bak, V. Bakken,
+       R. Bast, L. Boman, O. Christiansen, R. Cimiraglia,
+       S. Coriani, P. Dahle, E. K. Dalskov, U. Ekstroem,
+       T. Enevoldsen, J. J. Eriksen, P. Ettenhuber, B. Fernandez,
+       L. Ferrighi, H. Fliegl, L. Frediani, K. Hald, A. Halkier,
+       C. Haettig, H. Heiberg, T. Helgaker, A. C. Hennum,
+       H. Hettema, E. Hjertenaes, S. Hoest, I.-M. Hoeyvik,
+       M. F. Iozzi, B. Jansik, H. J. Aa. Jensen, D. Jonsson,
+       P. Joergensen, J. Kauczor, S. Kirpekar,
+       T. Kjaergaard, W. Klopper, S. Knecht, R. Kobayashi, H. Koch,
+       J. Kongsted, A. Krapp, K. Kristensen, A. Ligabue,
+       O. B. Lutnaes, J. I. Melo, K. V. Mikkelsen, R. H. Myhre,
+       C. Neiss, C. B. Nielsen, P. Norman, J. Olsen,
+       J. M. H. Olsen, A. Osted, M. J. Packer, F. Pawlowski,
+       T. B. Pedersen, P. F. Provasi, S. Reine, Z. Rinkevicius,
+       T. A. Ruden, K. Ruud, V. Rybkin, P. Salek, C. C. M. Samson,
+       A. Sanchez de Meras, T. Saue, S. P. A. Sauer,
+       B. Schimmelpfennig, K. Sneskov, A. H. Steindal,
+       K. O. Sylvester-Hvid, P. R. Taylor, A. M. Teale,
+       E. I. Tellgren, D. P. Tew, A. J. Thorvaldsen, L. Thoegersen,
+       O. Vahtras, M. A. Watson, D. J. D. Wilson, M. Ziolkowski
+       and H. Agren,
+       "The Dalton quantum chemistry program system",
+       WIREs Comput. Mol. Sci. 2014, 4:269-284 (doi: 10.1002/wcms.1172)
+     
+    and
+     
+       Dalton, a molecular electronic structure program,
+       Release Dalton2022.0-dev (2022), see http://daltonprogram.org
+   ----------------------------------------------------------------------------
+
+    Authors in alphabetical order (Major contribution(s) in parenthesis):
+
+  Kestutis Aidas,              Vilnius University,        Lithuania   (QM/MM)
+  Celestino Angeli,            University of Ferrara,     Italy       (NEVPT2)
+  Juan J. Aucar,               Northeast National UniversiArgentina   (LRESC, Relativistic Effects on EFG)
+  Keld L. Bak,                 UNI-C,                     Denmark     (AOSOPPA, non-adiabatic coupling, magnetic properties)
+  Vebjoern Bakken,             University of Oslo,        Norway      (DALTON; geometry optimizer, symmetry detection)
+  Radovan Bast,                UiT The Arctic U. of NorwayNorway      (DALTON installation and execution frameworks)
+  Pablo Baudin,                University of Valencia,    Spain       (Cholesky excitation energies)
+  Linus Boman,                 NTNU,                      Norway      (Cholesky decomposition and subsystems)
+  Bruno N. Cabral Tenorio,     Technical Univ. of Denmark,Denmark     (Lanczos-based CC methods)
+  Ove Christiansen,            Aarhus University,         Denmark     (CC module)
+  Renzo Cimiraglia,            University of Ferrara,     Italy       (NEVPT2)
+  Sonia Coriani,               Technical Univ. of Denmark,Denmark     (CC and RESPONS modules)
+  Janusz Cukras,               University of Warsaw,      Poland      (MChD in RESPONS)
+  Paal Dahle,                  University of Oslo,        Norway      (Parallelization)
+  Erik K. Dalskov,             UNI-C,                     Denmark     (SOPPA)
+  Thomas Enevoldsen,           Univ. of Southern Denmark, Denmark     (SOPPA)
+  Janus J. Eriksen,            Aarhus University,         Denmark     (Polarizable embedding, TDA)
+  Rasmus Faber,                Technical Univ. of Denmark,Denmark     (Vib.avg. NMR w. SOPPA, parallel AO-SOPPA, CVS-CC and EOMCC)
+  Tobias Fahleson,             KTH Stockholm,             Sweden      (Damped cubic response)
+  Berta Fernandez,             U. of Santiago de CompostelSpain       (Doublet spin, ESR in RESPONS)
+  Lara Ferrighi,               Aarhus University,         Denmark     (PCM Cubic response)
+  Heike Fliegl,                University of Oslo,        Norway      (CCSD(R12))
+  Luca Frediani,               UiT The Arctic U. of NorwayNorway      (PCM)
+  Emmanuel Fromager,           Univ. Strasbourg,          France      (MC-srDFT)
+  Bin Gao,                     UiT The Arctic U. of NorwayNorway      (Gen1Int library)
+  Andre S. P. Gomes,           CNRS/Universite de Lille,  France      (Frozen density embedding)
+  Christof Haettig,            Ruhr-University Bochum,    Germany     (CC module)
+  Kasper Hald,                 Aarhus University,         Denmark     (CC module)
+  Asger Halkier,               Aarhus University,         Denmark     (CC module)
+  Frederik Beyer Hansen,       University of Copenhagen,  Denmark     (Parallel AO-SOPPA)
+  Erik D. Hedegaard,           Univ. of Southern Denmark, Denmark     (Polarizable embedding, QM/MM, and MC-srDFT)
+  Hanne Heiberg,               University of Oslo,        Norway      (Geometry analysis, selected one-electron integrals)
+  Trygve Helgaker,             University of Oslo,        Norway      (DALTON; ABACUS, ERI, DFT modules, London, and much more)
+  Alf Christian Hennum,        University of Oslo,        Norway      (Parity violation)
+  Hinne Hettema,               University of Auckland,    New Zealand (Quadratic response in RESPONS; SIRIUS supersymmetry)
+  Andreas E. Hillers-Bendtsen, University of Copenhagen,  Denmark     (MP3)
+  Eirik Hjertenaes,            NTNU,                      Norway      (Cholesky decomposition)
+  Nicolai Machholdt Hoeyer,    Aarhus University,         Denmark     (MP3)
+  Pi A. B. Haase,              University of Copenhagen,  Denmark     (Triplet AO-SOPPA)
+  Maria Francesca Iozzi,       University of Oslo,        Norway      (RPA)
+  Christoph Jacob,             TU Braunschweig            Germany     (Frozen density embedding)
+  Brano Jansik,                Technical Univ. of Ostrava Czech Rep.  (DFT cubic response)
+  Hans Joergen Aa. Jensen,     Univ. of Southern Denmark, Denmark     (DALTON; SIRIUS, RESPONS, ABACUS, MC-srDFT, and much more)
+  Dan Jonsson,                 UiT The Arctic U. of NorwayNorway      (Cubic response in RESPONS module)
+  Poul Joergensen,             Aarhus University,         Denmark     (RESPONS, ABACUS, and CC modules)
+  Maciej Kaminski,             University of Warsaw,      Poland      (CPPh in RESPONS)
+  Joanna Kauczor,              Linkoeping University,     Sweden      (Complex polarization propagator (CPP) module)
+  Sheela Kirpekar,             Univ. of Southern Denmark, Denmark     (Mass-velocity & Darwin integrals)
+  Frederik Oersted Kjeldal,    Technical Univ. of Denmark,Denmark     (MP3)
+  Erik Kjellgren,              Univ. of Southern Denmark, Denmark     (MC-srDFT)
+  Wim Klopper,                 KIT Karlsruhe,             Germany     (R12 code in CC, SIRIUS, and ABACUS modules)
+  Stefan Knecht,               ETH Zurich,                Switzerland (Parallel CI and MCSCF, MC-srDFT)
+  Rika Kobayashi,              Australian National Univ., Australia   (DIIS in CC, London in MCSCF)
+  Henrik Koch,                 NTNU,                      Norway      (CC module, Cholesky decomposition)
+  Jacob Kongsted,              Univ. of Southern Denmark, Denmark     (Polarizable embedding, polarizable density embedding, QM/MM)
+  Andrea Ligabue,              University of Modena,      Italy       (CTOCD, AOSOPPA)
+  Nanna H. List,               Univ. of Southern Denmark, Denmark     (Polarizable embedding)
+  Ola B. Lutnaes,              University of Oslo,        Norway      (DFT Hessian)
+  Juan I. Melo,                University of Buenos Aires,Argentina   (LRESC, Relativistic Effects on NMR Shieldings)
+  Kurt V. Mikkelsen,           University of Copenhagen,  Denmark     (MC-SCRF, QM/MM, and MP3)
+  Rolf H. Myhre,               NTNU,                      Norway      (Subsystems and CC3)
+  Christian Neiss,             Univ. Erlangen-Nuernberg,  Germany     (CCSD(R12))
+  Christian B. Nielsen,        University of Copenhagen,  Denmark     (QM/MM)
+  Patrick Norman,              KTH Stockholm,             Sweden      (Cubic response and complex frequency response in RESPONS)
+  Jeppe Olsen,                 Aarhus University,         Denmark     (SIRIUS CI/density modules)
+  Jogvan Magnus H. Olsen,      Aarhus University,         Denmark     (Polarizable embedding and polarizable density embedding)
+  Anders Osted,                Copenhagen University,     Denmark     (QM/MM)
+  Martin J. Packer,            University of Sheffield,   UK          (SOPPA)
+  Filip Pawlowski,             Kazimierz Wielki UniversityPoland      (CC3)
+  Morten N. Pedersen,          Univ. of Southern Denmark, Denmark     (Polarizable embedding)
+  Thomas B. Pedersen,          University of Oslo,        Norway      (Cholesky decomposition)
+  Patricio F. Provasi,         University of Northeastern,Argentina   (Analysis of coupling constants in localized orbitals)
+  Peter Reinholdt,             Univ. of Southern Denmark, Denmark     (Polarizable embedding and polarizable density embedding)
+  Zilvinas Rinkevicius,        KTH Stockholm,             Sweden      (open-shell DFT, ESR)
+  Elias Rudberg,               KTH Stockholm,             Sweden      (DFT grid and basis info)
+  Torgeir A. Ruden,            University of Oslo,        Norway      (Numerical derivatives in ABACUS)
+  Kenneth Ruud,                UiT The Arctic U. of NorwayNorway      (DALTON; ABACUS magnetic properties and much more)
+  Pawel Salek,                 KTH Stockholm,             Sweden      (DALTON; DFT code)
+  Claire C. M. Samson,         University of Karlsruhe    Germany     (Boys localization, r12 integrals in ERI)
+  Alfredo Sanchez de Meras,    University of Valencia,    Spain       (CC module, Cholesky decomposition)
+  Trond Saue,                  Paul Sabatier University,  France      (direct Fock matrix construction)
+  Stephan P. A. Sauer,         University of Copenhagen,  Denmark     (SOPPA(CCSD), SOPPA prop., AOSOPPA, vibrational g-factors)
+  Bernd Schimmelpfennig,       Forschungszentrum KarlsruheGermany     (AMFI module)
+  Anna K. Schnack-Petersen,    University of Copenhagen,  Denmark     (RPA(D) and HRPA(D) properties in AOSOPPA)
+  Kristian Sneskov,            Aarhus University,         Denmark     (Polarizable embedding, QM/MM)
+  Arnfinn H. Steindal,         UiT The Arctic U. of NorwayNorway      (parallel QM/MM, polarizable embedding)
+  Casper Steinmann,            Aalborg University,        Denmark     (QFIT, polarizable embedding)
+  K. O. Sylvester-Hvid,        University of Copenhagen,  Denmark     (MC-SCRF)
+  Peter R. Taylor,             VLSCI/Univ. of Melbourne,  Australia   (Symmetry handling ABACUS, integral transformation)
+  Andrew M. Teale,             University of Nottingham,  England     (DFT-AC, DFT-D)
+  David P. Tew,                University of Bristol,     England     (CCSD(R12))
+  Julien Toulouse,             Sorbonne Univ.,            France      (MC-srDFT)
+  Olav Vahtras,                KTH Stockholm,             Sweden      (Triplet response, spin-orbit, ESR, TDDFT, open-shell DFT)
+  Lucas Visscher,              Vrije Universiteit AmsterdaNetherlands (Frozen density embedding)
+  David J. Wilson,             La Trobe University,       Australia   (DFT Hessian and DFT magnetizabilities)
+  Luna Zamok,                  University of Copenhagen,  Denmark     (Block Lanczos RPA solver in SOPPA module)
+  Hans Agren,                  KTH Stockholm,             Sweden      (SIRIUS module, RESPONS, MC-SCRF solvation)
+ --------------------------------------------------------------------------------
+
+     Date and time (Linux)  : Wed Aug 10 13:02:51 2022
+     Host name              : adm-110765.pc.sdu.dk                    
+
+ * Work memory size             :    64000000 =  488.28 megabytes.
+
+ * Directories for basis set searches:
+   1) /home/hjj/progs/gitDalton_hjaaj-srdft/build_srdft_myompi/test/energy_srpbe_nevpt2
+   2) /home/hjj/progs/gitDalton_hjaaj-srdft/build_srdft_myompi/basis
+
+
+Compilation information
+-----------------------
+
+ Who compiled             | hjj
+ Host                     | adm-110765.pc.sdu.dk
+ System                   | Linux-5.15.0-33-generic
+ CMake generator          | Unix Makefiles
+ Processor                | x86_64
+ 64-bit integers          | OFF
+ MPI                      | ON
+ Fortran compiler         | /home/hjj/my_libs/openmpi/bin/mpif90
+ Fortran compiler version | GNU Fortran (Ubuntu 11.2.0-19ubuntu1) 11.2.0
+ C compiler               | /home/hjj/my_libs/openmpi/bin/mpicc
+ C compiler version       | gcc (Ubuntu 11.2.0-19ubuntu1) 11.2.0
+ C++ compiler             | /home/hjj/my_libs/openmpi/bin/mpicxx
+ C++ compiler version     | unknown
+ BLAS                     | /usr/lib/x86_64-linux-gnu/libopenblas.so
+ LAPACK                   | /usr/lib/x86_64-linux-gnu/liblapack.so
+ Static linking           | OFF
+ Last Git revision        | e9a171981d46d6fcf5507de34b4c711a6234acfe
+ Git branch               | hjaaj-srdft
+ Configuration time       | 2022-08-10 13:00:15.085927
+
+ * Sequential calculation.
+
+
+   Content of the .dal input file
+ ----------------------------------
+
+**DALTON INPUT
+.RUN WAVE FUNCTION
+.DIRECT
+**INTEGRALS
+*TWOINT
+.DOSRINTEGRALS
+.ERF
+ 0.4
+**WAVE FUNCTIONS
+.HFSRDFT
+.MP2
+.MCSRDFT
+.SRFUN
+ SRPBEGWS
+.NEVPT2
+*SCF INPUT
+.DOUBLY OCCUPIED
+ 3 1 1 0
+*MP2 INPUT
+.MP2 FROZEN
+ 1 0 0 0
+*CONFIGURATION INPUT
+.SYMMETRY
+ 1
+.SPIN MUL
+ 1
+.INACTIVE
+ 1 0 0 0
+.ELECTRONS
+ 8
+.CAS SPACE
+ 4 2 2 0
+**END OF DALTON INPUT
+
+
+   Content of the .mol file
+ ----------------------------
+
+ATOMBASIS
+NEVPT2-srDFT Energy calculation with symmetry
+Basis set specified with ATOMBASIS
+    2
+        8.    1      Basis=3-21G
+O     0.0 -0.2249058930 0.0
+        1.    2      Bas=3-21G
+H1    1.45235 0.899623 0.0
+H2   -1.45235 0.899623 0.0
+
+
+       *******************************************************************
+       *********** Output from DALTON general input processing ***********
+       *******************************************************************
+
+ --------------------------------------------------------------------------------
+   Overall default print level:    0
+   Print level for DALTON.STAT:    1
+
+    AO-direct calculation (in sections where implemented)
+    HERMIT 1- and 2-electron integral sections will be executed
+    "Old" integral transformation used (limited to max 255 basis functions)
+    Wave function sections will be executed (SIRIUS module)
+ --------------------------------------------------------------------------------
+
+
+   ****************************************************************************
+   *************** Output of molecule and basis set information ***************
+   ****************************************************************************
+
+
+    The two title cards from your ".mol" input:
+    ------------------------------------------------------------------------
+ 1: NEVPT2-srDFT Energy calculation with symmetry                           
+ 2: Basis set specified with ATOMBASIS                                      
+    ------------------------------------------------------------------------
+
+  Atomic type no.    1
+  --------------------
+  Nuclear charge:   8.00000
+  Number of symmetry independent centers:    1
+  Number of basis sets to read;    2
+  The basis set is "3-21G" from the basis set library.
+  Basis set file used for this atomic type with Z =   8 :
+     "/home/hjj/progs/gitDalton_hjaaj-srdft/build_srdft_myompi/basis/3-21G"
+
+  Info about the basis set file: your basis has no documentation.
+  Basis set: 3-21G                                                                           
+
+  Atomic type no.    2
+  --------------------
+  Nuclear charge:   1.00000
+  Number of symmetry independent centers:    2
+  Number of basis sets to read;    2
+  The basis set is "3-21G" from the basis set library.
+  Basis set file used for this atomic type with Z =   1 :
+     "/home/hjj/progs/gitDalton_hjaaj-srdft/build_srdft_myompi/basis/3-21G"
+
+  Info about the basis set file: your basis has no documentation.
+  Basis set: 3-21G                                                                           
+
+
+                      SYMADD: Requested addition of symmetry
+                      --------------------------------------
+
+ Symmetry test threshold:  5.00E-06
+
+@  The molecule has been centered at center of mass and rotated
+@  so the principal axes of inertia are along coordinate axes.
+
+ Symmetry class found: C(2v)          
+
+ Symmetry Independent Centres             
+ ----------------------------
+O      8 :      0.00000000     0.00000000    -0.12585150  Isotope  1
+H1     1 :      0.00000000     1.45235000     0.99867739  Isotope  1
+
+ The following symmetry elements were found:   X  Y     
+
+
+                         SYMGRP: Point group information
+                         -------------------------------
+
+@    Full point group is: C(2v)          
+@    Represented as:      C2v
+
+@  * The irrep name for each symmetry:    1: A1     2: B1     3: B2     4: A2 
+
+   * The point group was generated by:
+
+      Reflection in the yz-plane
+      Reflection in the xz-plane
+
+   * Group multiplication table
+
+        |  E   C2z  Oxz  Oyz
+   -----+--------------------
+     E  |  E   C2z  Oxz  Oyz
+    C2z | C2z   E   Oyz  Oxz
+    Oxz | Oxz  Oyz   E   C2z
+    Oyz | Oyz  Oxz  C2z   E 
+
+   * Character table
+
+        |  E   C2z  Oxz  Oyz
+   -----+--------------------
+    A1  |   1    1    1    1
+    B1  |   1   -1    1   -1
+    B2  |   1   -1   -1    1
+    A2  |   1    1   -1   -1
+
+   * Direct product table
+
+        | A1   B1   B2   A2 
+   -----+--------------------
+    A1  | A1   B1   B2   A2 
+    B1  | B1   A1   A2   B2 
+    B2  | B2   A2   A1   B1 
+    A2  | A2   B2   B1   A1 
+
+
+                                 Isotopic Masses
+                                 ---------------
+
+                           O          15.994915
+                           H1  _1      1.007825
+                           H1  _2      1.007825
+
+                       Total mass:    18.010565 amu
+                       Natural abundance:  99.730 %
+
+ Center-of-mass coordinates (a.u.):    0.000000    0.000000    0.000000
+ Center-of-mass coordinates (Angs):    0.000000    0.000000    0.000000
+
+
+  Atoms and basis sets
+  --------------------
+
+  Number of atom types :    2
+  Total number of atoms:    3
+
+  label    atoms   charge   prim   cont     basis
+  ----------------------------------------------------------------------
+  O           1    8.0000    15     9      [6s3p|3s2p]                                        
+  H1          2    1.0000     3     2      [3s|2s]                                            
+  ----------------------------------------------------------------------
+  total:      3   10.0000    21    13
+  ----------------------------------------------------------------------
+
+  Threshold for neglecting AO integrals:  1.00D-12
+
+
+  Cartesian Coordinates (a.u.)
+  ----------------------------
+
+  Total number of coordinates:    9
+  O       :     1  x   0.0000000000    2  y   0.0000000000    3  z  -0.1258515023
+  H1  / 1 :     4  x   0.0000000000    5  y   1.4523500000    6  z   0.9986773907
+  H1  / 2 :     7  x   0.0000000000    8  y  -1.4523500000    9  z   0.9986773907
+
+
+  Symmetry Coordinates
+  --------------------
+
+  Number of coordinates in each symmetry:     3    2    3    1
+
+  Symmetry  A1  ( 1)
+
+    1   O     z    3
+    2   H1    y    [  5  -    8 ]/2
+    3   H1    z    [  6  +    9 ]/2
+
+  Symmetry  B1  ( 2)
+
+    4   O     x    1
+    5   H1    x    [  4  +    7 ]/2
+
+  Symmetry  B2  ( 3)
+
+    6   O     y    2
+    7   H1    y    [  5  +    8 ]/2
+    8   H1    z    [  6  -    9 ]/2
+
+  Symmetry  A2  ( 4)
+
+    9   H1    x    [  4  -    7 ]/2
+
+
+   Interatomic separations (in Angstrom):
+   --------------------------------------
+
+            O           H1  _1      H1  _2
+            ------      ------      ------
+ O     :    0.000000
+ H1  _1:    0.972000    0.000000
+ H1  _2:    0.972000    1.537101    0.000000
+
+
+  Max    interatomic separation is    1.5371 Angstrom (    2.9047 Bohr)
+  between atoms    3 and    2, "H1  _2" and "H1  _1".
+
+  Min HX interatomic separation is    0.9720 Angstrom (    1.8368 Bohr)
+
+
+  Bond distances (Angstrom):
+  --------------------------
+
+                  atom 1     atom 2       distance
+                  ------     ------       --------
+  bond distance:  H1  _1     O            0.972000
+  bond distance:  H1  _2     O            0.972000
+
+
+  Bond angles (degrees):
+  ----------------------
+
+                  atom 1     atom 2     atom 3         angle
+                  ------     ------     ------         -----
+  bond angle:     H1  _1     O          H1  _2       104.500
+
+
+
+
+ Principal moments of inertia (u*A**2) and principal axes
+ --------------------------------------------------------
+
+   IA       0.633889          0.000000    1.000000    0.000000
+   IB       1.190584          0.000000    0.000000    1.000000
+   IC       1.824473          1.000000    0.000000    0.000000
+
+
+ Rotational constants
+ --------------------
+
+@    The molecule is planar.
+
+               A                   B                   C
+
+         797267.3370         424479.9976         277000.0210 MHz
+           26.593976           14.159129            9.239726 cm-1
+
+
+@  Nuclear repulsion energy :    9.055004525638 Hartree
+
+
+  Symmetry Orbitals
+  -----------------
+
+  Number of orbitals in each symmetry:           7    2    4    0
+
+
+  Symmetry  A1 ( 1)
+
+    1     O        1s         1
+    2     O        1s         2
+    3     O        1s         3
+    4     O        2pz        6
+    5     O        2pz        9
+    6     H1       1s        10 +   11
+    7     H1       1s        12 +   13
+
+
+  Symmetry  B1 ( 2)
+
+    8     O        2px        4
+    9     O        2px        7
+
+
+  Symmetry  B2 ( 3)
+
+   10     O        2py        5
+   11     O        2py        8
+   12     H1       1s        10 -   11
+   13     H1       1s        12 -   13
+
+
+  No orbitals in symmetry  A2 ( 4)
+
+  Symmetries of electric field:  B1 (2)  B2 (3)  A1 (1)
+
+  Symmetries of magnetic field:  B2 (3)  B1 (2)  A2 (4)
+
+
+                     .---------------------------------------.
+                     | Starting in Integral Section (HERMIT) |
+                     `---------------------------------------'
+
+
+
+ ***************************************************************************************
+ ****************** Output from **INTEGRALS input processing (HERMIT) ******************
+ ***************************************************************************************
+
+
+
+    *************************************************************************
+    ****************** Output from HERMIT input processing ******************
+    *************************************************************************
+
+
+ Default print level:        1
+
+ Calculation of one-electron Hamiltonian integrals.
+
+ Center of mass  (bohr):      0.000000000000      0.000000000000      0.000000000000
+ Operator center (bohr):      0.000000000000      0.000000000000      0.000000000000
+ Gauge origin    (bohr):      0.000000000000      0.000000000000      0.000000000000
+ Dipole origin   (bohr):      0.000000000000      0.000000000000      0.000000000000
+
+INFO: .DOSRIN option is obsolete, it is automatically set when using .ERF or .ERFEXP
+
+
+  Set-up from HR2INP:
+  -------------------
+
+ Print level in TWOINT:    1
+
+ srDFT-hybrid : Using an Erf type two-elec. operator
+                with the coupling parameter :    0.40000
+ * Direct calculation of Fock matrices in AO-basis.
+ * Program controlled screening thresholds used for this.
+ * Separate density screening of Coulomb integral batches
+ * Separate density screening of exchange integral batches
+
+
+     ************************************************************************
+     ************************** Output from HERINT **************************
+     ************************************************************************
+
+
+
+                      Nuclear contribution to dipole moments
+                      --------------------------------------
+
+                 au               Debye          C m (/(10**-30)
+
+      z      0.99054276         2.51770841         8.39817128
+
+
+  Total CPU  time used in HERMIT:   0.01 seconds
+  Total wall time used in HERMIT:   0.03 seconds
+
+
+                        .----------------------------------.
+                        | End of Integral Section (HERMIT) |
+                        `----------------------------------'
+
+
+
+                   .--------------------------------------------.
+                   | Starting in Wave Function Section (SIRIUS) |
+                   `--------------------------------------------'
+
+
+ (user input) mu value for srDFT set to       0.400000
+
+ *** Output from Huckel module :
+
+     Using EWMO model:          F
+     Using EHT  model:          T
+     Number of Huckel orbitals each symmetry:    4    1    2    0
+
+ Huckel EHT eigenvalues for symmetry :  1
+          -20.704225      -1.499390      -0.671093      -0.296848
+
+ Huckel EHT eigenvalues for symmetry :  2
+           -0.616200
+
+ Huckel EHT eigenvalues for symmetry :  3
+           -0.731017      -0.261127
+
+ **********************************************************************
+ *SIRIUS* a direct, restricted step, second order MCSCF program       *
+ **********************************************************************
+
+ 
+     Date and time (Linux)  : Wed Aug 10 13:02:51 2022
+     Host name              : adm-110765.pc.sdu.dk                    
+
+ Title lines from ".mol" input file:
+     NEVPT2-srDFT Energy calculation with symmetry                           
+     Basis set specified with ATOMBASIS                                      
+
+ Print level on unit LUPRI =   2 is   0
+ Print level on unit LUW4  =   2 is   5
+
+@    N-electron valence state 2. order perturbation theory using Ken Dyall's zeroth-order Hamiltonian
+@              preceded by :
+
+@    MC-srDFT optimization.
+@              Type: complete active space calculation (CAS).
+
+@    This is a combination run starting with
+@              a restricted, closed shell HF-srDFT hybrid calculation
+@              an MP2 calculation
+
+ Fock matrices are calculated directly without use of integrals on disk.
+
+ Initial molecular orbitals are obtained according to
+ ".MOSTART EHT   " input option
+
+     Wave function specification
+     ============================
+@    Wave function type        --- NEVPT2 ---
+@    Number of closed shell electrons           2
+@    Number of electrons in active shells       8
+@    Total charge of the molecule               0
+
+@    Spin multiplicity and 2 M_S                1         0
+@    Total number of symmetries                 4 (point group: C2v)
+@    Reference state symmetry                   1 (irrep name : A1 )
+
+@    This is a lrWFT-srDFT calculation using the 
+@      SRXPBEGWS               short range exchange functional
+@      SRCPBEGWS               short range correlation functional
+
+@    sr-DFT and exact sr-HF exchange weights:    1.000000    0.000000
+
+     Orbital specifications
+     ======================
+@    Abelian symmetry species          All |    1    2    3    4
+@                                          |  A1   B1   B2   A2 
+                                       --- |  ---  ---  ---  ---
+@    Inactive orbitals                   1 |    1    0    0    0
+@    Active orbitals                     8 |    4    2    2    0
+@    Secondary orbitals                  4 |    2    0    2    0
+@    Total number of orbitals           13 |    7    2    4    0
+@    Number of basis functions          13 |    7    2    4    0
+
+      -- Initial occupation of symmetries is determined from user input.                      
+      -- Initial occupation of symmetries is :
+@    Occupied SCF orbitals               5 |    3    1    1    0
+
+     Optimization information
+     ========================
+@    Number of configurations               492
+@    Number of orbital rotations             18
+     ------------------------------------------
+@    Total number of variables              510
+
+     Maximum number of macro iterations      25
+     Maximum number of micro iterations     600
+     Threshold for MCSCF gradient      1.00D-05
+     Number of initial trial vectors          1
+     Number of initial CI iterations         -1
+     Number of simultaneous trial vectors     1
+
+@    This calculation converges to the lowest state for the specified symmetry and spin species.
+
+     Maximum number of NEO/NR iterations  24
+
+
+@    Number of frozen MP2 orbitals       1 |    1    0    0    0
+
+
+ ***********************************************
+ ***** DIIS acceleration of SCF iterations *****
+ ***********************************************
+
+ C1-DIIS algorithm; max error vectors =    8
+
+ Iter      Total energy        Error norm    Delta(E)  DIIS dim.
+ -----------------------------------------------------------------------------
+
+***  INFO  GETGAB: GABSRXXX not found on AOPROPER. Regenerating.
+** Atom O   
+* Grid spacing
+ Value chosen:  0.131
+ AH =    644.07399999999996     
+ RADERR =    1.0000000000000000E-013
+* Inner grid point: 3.44550E-06
+* Outer point:
+ Value chosen:     6.899
+ Constant c: 2.45761E-05
+ Number of points:    96
+O     1   19020      96     434
+** Atom H1  
+* Grid spacing
+ Value chosen:  0.142
+ AH =    10.894356000000000     
+ RADERR =    1.0000000000000000E-013
+* Inner grid point: 2.64923E-05
+* Outer point:
+ Value chosen:     9.278
+ Constant c: 1.73693E-04
+ Number of points:    77
+H1    2   18514      77     434
+
+   Number of grid points in quadrature:     37534 (100.0%)
+
+
+   Ex-sr                                 -6.8552322877
+   Ec-sr                                 -0.3039350734
+   Ex-sr + Ec-sr                         -7.1591673611
+ + EJsr = sr Coulomb energy              27.3381638658
+ = Total E(srDFT)                        20.1789965047
+
+
+ Corrections needed for correct CI energy evaluation:
+ - 0.5 Tr(Vxc-sr Dcore)                   4.8722821533
+ -     Tr(Vxc-sr Dval)                    0.0000000000
+ - 0.5 Tr( (Jsr+HFXFAC*Ksr) Dval )        0.0000000000
+   1  Screening settings (-IFTHRS, JTDIIS, DIFDEN, times)   -5    1    F  3.20D-01  2.00D-01
+@  1    -75.7102938669        2.24641D+00   -7.57D+01    1
+      Virial theorem: -V/T =      2.001248
+@    MULPOP   O      -0.39; H1  _1  0.19; H1  _2  0.19; 
+   1  Level shift: doubly occupied orbital energies shifted by -2.00D-01
+ -----------------------------------------------------------------------------
+
+   Ex-sr                                 -6.8946415902
+   Ec-sr                                 -0.3077164967
+   Ex-sr + Ec-sr                         -7.2023580869
+ + EJsr = sr Coulomb energy              27.5821288261
+ = Total E(srDFT)                        20.3797707392
+
+
+ Corrections needed for correct CI energy evaluation:
+ - 0.5 Tr(Vxc-sr Dcore)                   4.9045742960
+ -     Tr(Vxc-sr Dval)                    0.0000000000
+ - 0.5 Tr( (Jsr+HFXFAC*Ksr) Dval )        0.0000000000
+   2  Screening settings (-IFTHRS, JTDIIS, DIFDEN, times)   -6    2    F  2.97D-01  1.49D-01
+@  2    -75.8778895682        2.92472D-01   -1.68D-01    2
+      Virial theorem: -V/T =      2.007117
+@    MULPOP   O      -0.60; H1  _1  0.30; H1  _2  0.30; 
+   2  Level shift: doubly occupied orbital energies shifted by -5.00D-02
+ -----------------------------------------------------------------------------
+
+   Ex-sr                                 -6.8987604963
+   Ec-sr                                 -0.3081313435
+   Ex-sr + Ec-sr                         -7.2068918398
+ + EJsr = sr Coulomb energy              27.5449710195
+ = Total E(srDFT)                        20.3380791797
+
+
+ Corrections needed for correct CI energy evaluation:
+ - 0.5 Tr(Vxc-sr Dcore)                   4.9079959518
+ -     Tr(Vxc-sr Dval)                    0.0000000000
+ - 0.5 Tr( (Jsr+HFXFAC*Ksr) Dval )        0.0000000000
+   3  Screening settings (-IFTHRS, JTDIIS, DIFDEN, times)   -7    3    F  2.93D-01  1.47D-01
+@  3    -75.8858053459        5.66203D-02   -7.92D-03    3
+      Virial theorem: -V/T =      2.006879
+@    MULPOP   O      -0.64; H1  _1  0.32; H1  _2  0.32; 
+   3  Level shift: doubly occupied orbital energies shifted by -1.25D-02
+ -----------------------------------------------------------------------------
+
+   Ex-sr                                 -6.9117277806
+   Ec-sr                                 -0.3084894004
+   Ex-sr + Ec-sr                         -7.2202171810
+ + EJsr = sr Coulomb energy              27.6409901525
+ = Total E(srDFT)                        20.4207729715
+
+
+ Corrections needed for correct CI energy evaluation:
+ - 0.5 Tr(Vxc-sr Dcore)                   4.9169748192
+ -     Tr(Vxc-sr Dval)                    0.0000000000
+ - 0.5 Tr( (Jsr+HFXFAC*Ksr) Dval )        0.0000000000
+   4  Screening settings (-IFTHRS, JTDIIS, DIFDEN, times)   -8    4    F  2.92D-01  1.46D-01
+@  4    -75.8860280502        3.64868D-02   -2.23D-04    4
+      Virial theorem: -V/T =      2.005349
+@    MULPOP   O      -0.66; H1  _1  0.33; H1  _2  0.33; 
+   4  Level shift: doubly occupied orbital energies shifted by -1.25D-02
+ -----------------------------------------------------------------------------
+
+   Ex-sr                                 -6.9059140405
+   Ec-sr                                 -0.3083569149
+   Ex-sr + Ec-sr                         -7.2142709554
+ + EJsr = sr Coulomb energy              27.5926926070
+ = Total E(srDFT)                        20.3784216516
+
+
+ Corrections needed for correct CI energy evaluation:
+ - 0.5 Tr(Vxc-sr Dcore)                   4.9129774135
+ -     Tr(Vxc-sr Dval)                    0.0000000000
+ - 0.5 Tr( (Jsr+HFXFAC*Ksr) Dval )        0.0000000000
+   5  Screening settings (-IFTHRS, JTDIIS, DIFDEN, times)   -8    5    F  2.96D-01  1.48D-01
+@  5    -75.8860824788        3.83368D-03   -5.44D-05    5
+      Virial theorem: -V/T =      2.005983
+@    MULPOP   O      -0.65; H1  _1  0.33; H1  _2  0.33; 
+ -----------------------------------------------------------------------------
+
+   Ex-sr                                 -6.9061463763
+   Ec-sr                                 -0.3083572529
+   Ex-sr + Ec-sr                         -7.2145036292
+ + EJsr = sr Coulomb energy              27.5942573438
+ = Total E(srDFT)                        20.3797537146
+
+
+ Corrections needed for correct CI energy evaluation:
+ - 0.5 Tr(Vxc-sr Dcore)                   4.9131270592
+ -     Tr(Vxc-sr Dval)                    0.0000000000
+ - 0.5 Tr( (Jsr+HFXFAC*Ksr) Dval )        0.0000000000
+   6  Screening settings (-IFTHRS, JTDIIS, DIFDEN, times)   -9    6    F  2.97D-01  1.48D-01
+@  6    -75.8860848464        7.92228D-04   -2.37D-06    6
+      Virial theorem: -V/T =      2.005935
+@    MULPOP   O      -0.66; H1  _1  0.33; H1  _2  0.33; 
+ -----------------------------------------------------------------------------
+
+   Ex-sr                                 -6.9062006130
+   Ec-sr                                 -0.3083557582
+   Ex-sr + Ec-sr                         -7.2145563713
+ + EJsr = sr Coulomb energy              27.5945700960
+ = Total E(srDFT)                        20.3800137247
+
+
+ Corrections needed for correct CI energy evaluation:
+ - 0.5 Tr(Vxc-sr Dcore)                   4.9131606205
+ -     Tr(Vxc-sr Dval)                    0.0000000000
+ - 0.5 Tr( (Jsr+HFXFAC*Ksr) Dval )        0.0000000000
+   7  Screening settings (-IFTHRS, JTDIIS, DIFDEN, times)   -9    7    F  2.90D-01  1.45D-01
+@  7    -75.8860849845        4.65076D-05   -1.38D-07    7
+
+@ *** DIIS converged in   7 iterations !
+@     Converged SCF energy, gradient:    -75.886084984456    4.65D-05
+    - total time used in SIRFCK :              0.00 seconds
+
+ --- Writing SIRIFC interface file
+
+--------------------------------------------------------------------------------
+
+
+     .----------------------------------------------------.
+     | HF-srDFT KT IPs [a.u. & eV] from Koopmans' theorem |
+     `----------------------------------------------------'
+
+
+     HF-srDFT KT symmetry 1 ( A1 ) in point group C2v -- 3 principal poles with pole strength 1
+
+   ============  ============  ============
+      18.829111      1.111420      0.442267
+     512.366176     30.243282     12.034693
+   ============  ============  ============
+
+     HF-srDFT KT symmetry 2 ( B1 ) in point group C2v -- 1 principal poles with pole strength 1
+
+   ============
+       0.378114
+      10.289013
+   ============
+
+     HF-srDFT KT symmetry 3 ( B2 ) in point group C2v -- 1 principal poles with pole strength 1
+
+   ============
+       0.623089
+      16.955116
+   ============
+
+@ Summary of HF-srDFT KT ionization potentials [eV]:
+
+@ Symmetry 1 (A1 ) :   512.366      30.243      12.035
+
+@ Symmetry 2 (B1 ) :    10.289
+
+@ Symmetry 3 (B2 ) :    16.955
+
+@ Symmetry 4 (A2 ) :  No IPs in this symmetry
+
+  === End of HF-srDFT KT output ===
+--------------------------------------------------------------------------------
+
+
+ CPU and wall time for SCF :       2.090       1.085
+
+
+ ----- Output from SIRIUS MP2 module -----
+
+ Reference: H.J.Aa.Jensen, P.Jørgensen, H.Ågren, and J.Olsen,
+            J. Chem. Phys. 88, 3834 (1988); 89, 5354 (1988)
+
+ Checking that the closed shell orbitals are canonical Hartree-Fock orbitals
+
+    Number of electrons  :   10
+    Closed shell orbitals:    3    1    1    0
+
+ Generating Fock matrix
+
+   Ex-sr                                 -6.9062006130
+   Ec-sr                                 -0.3083557582
+   Ex-sr + Ec-sr                         -7.2145563713
+ + EJsr = sr Coulomb energy              27.5945700960
+ = Total E(srDFT)                        20.3800137247
+
+
+ Corrections needed for correct CI energy evaluation:
+ - 0.5 Tr(Vxc-sr Dcore)                   4.9131606205
+ -     Tr(Vxc-sr Dval)                    0.0000000000
+ - 0.5 Tr( (Jsr+HFXFAC*Ksr) Dval )        0.0000000000
+
+ Hartree-Fock electronic energy:         -84.941089510094
+ Hartree-Fock total      energy:         -75.886084984456
+
+ Hartree-Fock orbital energies, symmetry 1 ( A1 ),    3 occupied SCF orbitals
+
+       -18.82911108    -1.11142019    -0.44226683     0.20887376     1.12623077
+         1.64427104     2.86422883
+
+ Hartree-Fock orbital energies, symmetry 2 ( B1 ),    1 occupied SCF orbitals
+
+        -0.37811429     1.56521495
+
+ Hartree-Fock orbital energies, symmetry 3 ( B2 ),    1 occupied SCF orbitals
+
+        -0.62308908     0.30160896     1.05045007     1.76066603
+
+    E(LUMO) :     0.20887376   (in symmetry 1)
+  - E(HOMO) :    -0.37811429   (in symmetry 2)
+  --------------------------
+    gap     :     0.58698806
+
+---> (Re)generating AOTWOINT
+---> and (re)generating AOSR2INT
+
+
+     ************************************************************************
+     ************************** Output from HERINT **************************
+     ************************************************************************
+
+
+ Threshold for neglecting two-electron integrals:  1.00D-12
+ HERMIT - Number of two-electron integrals written:        1270 ( 30.3% )
+ HERMIT - Megabytes written:                              0.021
+
+
+ Threshold for neglecting two-electron integrals:  1.00D-12
+ HERMIT - Number of two-electron integrals written:        1270 ( 30.3% )
+ HERMIT - Megabytes written:                              0.021
+
+
+ 2-el. integral transformation level 5: Total CPU and WALL times (sec)       0.004       0.002
+
+ MP2 move   0.000837 electrons to unoccupied HF orbitals
+
+@   * MP2 frozen orbitals per symmetry :    1    0    0    0
+
+ * Total energy and NO's calculated with frozen orbitals.
+
+
+@   Short-range Hartree-Fock total energy        :           -75.8860849845
+@   + MP2 contribution from long-range integrals :            -0.0009326700
+@   = short-range MP2 second order energy        :           -75.8870176545
+
+ *******************************************************
+ MP2-SRDFT natural orbitals: Short-range self-consistent
+ contributions are NOT taken into account.
+ *******************************************************
+
+ Natural orbital occupation numbers, symmetry 1 (irrep A1 )
+ Sum =     6.00002818; RHF =     6.00000000; Difference =     0.00002818
+
+         2.00000000     1.99996278     1.99967547     0.00033963     0.00003625
+         0.00001002     0.00000403
+
+ Natural orbital occupation numbers, symmetry 2 (irrep B1 )
+ Sum =     1.99999645; RHF =     2.00000000; Difference =    -0.00000355
+
+         1.99996341     0.00003304
+
+ Natural orbital occupation numbers, symmetry 3 (irrep B2 )
+ Sum =     1.99997537; RHF =     2.00000000; Difference =    -0.00002463
+
+         1.99956301     0.00037610     0.00002728     0.00000898
+
+ MP2 move   0.000837 electrons to unoccupied HF orbitals
+
+ Full MP2 energy and NO occupations obtained without frozen orbitals.
+
+ NOTE that the orbitals saved on disk are those obtained with frozen orbitals (see above).
+
+ Short-range Hartree-Fock total energy         :           -75.8860849845
+ + MP2 contribution from long-range integrals  :            -0.0009354062
+ = short-range MP2 second order energy         :           -75.8870203907
+
+ *******************************************************
+ MP2-SRDFT natural orbitals: Short-range self-consistent
+ contributions are NOT taken into account.
+ *******************************************************
+
+ Natural orbital occupation numbers, symmetry 1 (irrep A1 )
+ Sum =     6.00002810; RHF =     6.00000000; Difference =     0.00002810
+
+         1.99999990     1.99996275     1.99967543     0.00033967     0.00003627
+         0.00001004     0.00000405
+
+ Natural orbital occupation numbers, symmetry 2 (irrep B1 )
+ Sum =     1.99999646; RHF =     2.00000000; Difference =    -0.00000354
+
+         1.99996340     0.00003306
+
+ Natural orbital occupation numbers, symmetry 3 (irrep B2 )
+ Sum =     1.99997544; RHF =     2.00000000; Difference =    -0.00002456
+
+         1.99956295     0.00037616     0.00002730     0.00000902
+
+ Time used for MP2 natural orbitals :       0.293 CPU seconds,       0.147 wall seconds.
+
+ CPU and wall time for MP2 :       0.293       0.147
+
+
+        SIRIUS MC-srDFT optimization (SIROPT)
+ ================================================
+
+
+ Fock matrix screening setting for SIRCNO: IFTHRS =    9
+
+
+ ----- Output from SIRIUS CI module (CICTL) -----
+
+
+
+
+ 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.001       0.001
+
+ (CIST1) 8 lowest diagonal elements:
+
+ Element no. Config.no.    Active energy      Total energy
+
+         1 :         20    -40.0649799180    -96.2624914443
+         2 :         80    -38.6458233538    -94.8433348801
+         3 :        120    -38.5968422239    -94.7943537502
+         4 :        131    -38.5041310091    -94.7016425354
+         5 :         10    -38.1492645836    -94.3467761099
+         6 :         32    -37.7223627346    -93.9198742609
+         7 :        134    -37.5537362010    -93.7512477273
+         8 :        132    -37.4701339537    -93.6676454800
+First 1 elements used as separate start vectors.
+
+
+ Convergence threshold for CI optimization :     0.00100000
+
+
+ The requested root number is now converged.
+
+
+ *** CI converged in  6 iterations.
+
+
+SR 0-el. energy for input .STATE    1
+-------------------------------------
+
+   SR core    Hartree energy   :           8.531174969308
+ - SR valence Hartree energy   :          -9.760243694641
+ + SR Exchange-correlation     :          -7.214078951228
+ - SR Exchange-correlation pot.:           4.141663003268
+
+ = Total eff. SR 0-el. energy  :          -4.301484673293
+
+CI-DFT energy for state no.    1
+-------------------------------------
+
+ SR eff. 1-el. energy          :          24.677892157632
+ SR total Hartree energy       :          27.590486435567
+ SR eff. total DFT energy      :          20.376407484339
+ LR total CI  energy           :         -96.263602517001
+
+ Total CI-DFT energy           :         -75.887195032662
+
+ Decomposition of the auxiliary CI-srDFT energy:
+ ELRCI        :         -96.263602517001
+ EMYDFTAUX    :          20.677419768197
+ ESRDV        :          24.677892157632
+ POTNUC       :           9.055004525638
+ 
+
+ Auxiliary CI-srDFT energy for root 1:       -59.963295116810
+
+
+@ Final CI energies and residuals in symmetry 1 (irrep A1 )
+@    1      -75.887195032662106       5.31D-04
+
+   --- OUTPUT FROM SIRCNO     Keyword = ONLYFD
+
+
+   Ex-sr                                 -6.9057271179
+   Ec-sr                                 -0.3083074072
+   Ex-sr + Ec-sr                         -7.2140345251
+ + EJsr = sr Coulomb energy              27.5897528387
+ = Total E(srDFT)                        20.3757183136
+
+
+ Corrections needed for correct CI energy evaluation:
+ - 0.5 Tr(Vxc-sr Dcore)                   2.8420083819
+ -     Tr(Vxc-sr Dval)                    4.1415679549
+ - 0.5 Tr( (Jsr+HFXFAC*Ksr) Dval )      -14.4090580460
+
+
+ --- MACRO ITERATION  1 ---
+ --------------------------
+
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.001       0.001
+
+ Fock matrix screening setting for this macro iteration: 10^( -9)
+
+   Ex-sr                                 -6.9057271179
+   Ec-sr                                 -0.3083074072
+   Ex-sr + Ec-sr                         -7.2140345251
+ + EJsr = sr Coulomb energy              27.5897528387
+ = Total E(srDFT)                        20.3757183136
+
+
+ Corrections needed for correct CI energy evaluation:
+ - 0.5 Tr(Vxc-sr Dcore)                   2.8420083819
+ -     Tr(Vxc-sr Dval)                    4.1415679549
+ - 0.5 Tr( (Jsr+HFXFAC*Ksr) Dval )      -14.4090580460
+
+ Total MC-srDFT energy    :           -75.887194969987988  (MACRO    1)
+
+ - Nuclear repulsion      :             9.055004525637894
+ - Inactive energy        :           -54.913829641189217
+ - Active energy          :           -15.388853620228334
+ - srDFT effective energy :           -14.639516234208335
+
+ Norm of total gradient   :             0.002131688434
+ -    of CI gradient      :             0.001069119853
+ -    of orbital gradient :             0.001844201268
+
+
+ *** Label "NATOCC  " not found on SIRIUS.RST in SIRPOP
+
+ WARNING, occupation of active orbitals not available
+          population analysis aborted.
+          Use ".TRACI" option.
+
+
+ (SIRNEO) iteration (  1, 24)
+ maximum number of microiterations reached
+
+   --- OUTPUT FROM SIRCNO     Keyword = FD+NO 
+
+
+   Ex-sr                                 -6.9058124645
+   Ec-sr                                 -0.3083018373
+   Ex-sr + Ec-sr                         -7.2141143019
+ + EJsr = sr Coulomb energy              27.5904806557
+ = Total E(srDFT)                        20.3763663538
+
+
+ Corrections needed for correct CI energy evaluation:
+ - 0.5 Tr(Vxc-sr Dcore)                   2.8435168280
+ -     Tr(Vxc-sr Dval)                    4.1386469849
+ - 0.5 Tr( (Jsr+HFXFAC*Ksr) Dval )      -14.4053173554
+
+ Occupations of CAS natural orbitals:
+
+ Symmetry  1 ( irrep A1  in C2v )
+
+   1.999973833   1.999295637   0.000734250   0.000050473
+
+ Symmetry  2 ( irrep B1  in C2v )
+
+   1.999955808   0.000043348
+
+ Symmetry  3 ( irrep B2  in C2v )
+
+   1.999144202   0.000802449
+
+
+ --- MACRO ITERATION  2 ---
+ --------------------------
+
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.001       0.001
+
+ Fock matrix screening setting for this macro iteration: 10^( -9)
+
+   Ex-sr                                 -6.9058124645
+   Ec-sr                                 -0.3083018373
+   Ex-sr + Ec-sr                         -7.2141143019
+ + EJsr = sr Coulomb energy              27.5904806557
+ = Total E(srDFT)                        20.3763663538
+
+
+ Corrections needed for correct CI energy evaluation:
+ - 0.5 Tr(Vxc-sr Dcore)                   2.8435168280
+ -     Tr(Vxc-sr Dval)                    4.1386469849
+ - 0.5 Tr( (Jsr+HFXFAC*Ksr) Dval )      -14.4053173554
+
+ Total MC-srDFT energy    :           -75.887198141960909  (MACRO    2)
+
+ - Nuclear repulsion      :             9.055004525637894
+ - Inactive energy        :           -54.915588758494373
+ - Active energy          :           -15.389346064744174
+ - srDFT effective energy :           -14.637267844360260
+
+ Norm of total gradient   :             0.000265153129
+ -    of CI gradient      :             0.000169471510
+ -    of orbital gradient :             0.000203925449
+      Virial theorem: -V/T =      2.005907
+@    MULPOP   O      -0.65; H1  _1  0.33; H1  _2  0.33; 
+
+ Residual norm when dim(red L) =  17
+ NEO root     CSF        orbital          total
+    1     0.00000553     0.00000571     0.00000795 converged
+
+ (NEONEX) NEO vector is converged.
+
+   --- OUTPUT FROM SIRCNO     Keyword = FD+NO 
+
+
+   Ex-sr                                 -6.9058025142
+   Ec-sr                                 -0.3083020673
+   Ex-sr + Ec-sr                         -7.2141045815
+ + EJsr = sr Coulomb energy              27.5904063728
+ = Total E(srDFT)                        20.3763017914
+
+
+ Corrections needed for correct CI energy evaluation:
+ - 0.5 Tr(Vxc-sr Dcore)                   2.8437178211
+ -     Tr(Vxc-sr Dval)                    4.1382324644
+ - 0.5 Tr( (Jsr+HFXFAC*Ksr) Dval )      -14.4046867375
+
+ Occupations of CAS natural orbitals:
+
+ Symmetry  1 ( irrep A1  in C2v )
+
+   1.999973888   1.999299825   0.000730856   0.000050231
+
+ Symmetry  2 ( irrep B1  in C2v )
+
+   1.999955909   0.000043264
+
+ Symmetry  3 ( irrep B2  in C2v )
+
+   1.999147805   0.000798223
+
+
+ --- MACRO ITERATION  3 ---
+ --------------------------
+
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.001       0.001
+
+ Fock matrix screening setting for this macro iteration: 10^( -9)
+
+   Ex-sr                                 -6.9058025142
+   Ec-sr                                 -0.3083020673
+   Ex-sr + Ec-sr                         -7.2141045815
+ + EJsr = sr Coulomb energy              27.5904063728
+ = Total E(srDFT)                        20.3763017914
+
+
+ Corrections needed for correct CI energy evaluation:
+ - 0.5 Tr(Vxc-sr Dcore)                   2.8437178211
+ -     Tr(Vxc-sr Dval)                    4.1382324644
+ - 0.5 Tr( (Jsr+HFXFAC*Ksr) Dval )      -14.4046867375
+
+ Total MC-srDFT energy    :           -75.887198154880537  (MACRO    3)
+
+ - Nuclear repulsion      :             9.055004525637894
+ - Inactive energy        :           -54.915985175272240
+ - Active energy          :           -15.389376471770539
+ - srDFT effective energy :           -14.636841033475665
+
+ Norm of total gradient   :             0.000008027736
+ -    of CI gradient      :             0.000005518058
+ -    of orbital gradient :             0.000005830573
+      Virial theorem: -V/T =      2.005908
+@    MULPOP   O      -0.65; H1  _1  0.33; H1  _2  0.33; 
+
+ *** Optimization control: MC-srDFT converged ***
+     Number of macro iterations used            3
+     Number of micro iterations used           40
+     Total number of CPU seconds used        17.36
+     Total WALL time used (seconds)           8.68
+
+--------------------------------------------------------------------------------
+
+
+     .------------------------------------------------------------------.
+     | MC-srDFT EKT IPs [a.u. & eV], pole strengths, and Dyson orbitals |
+     `------------------------------------------------------------------'
+
+
+     MC-srDFT EKT symmetry 1 ( A1 ) in point group C2v -- 3 principal poles
+
+   ============  ============  ============  ============  ============
+      18.829861      1.111189      0.439574      1.272433      1.398844
+     512.386595     30.236979     11.961421     34.624651     38.064489
+   ------------  ------------  ------------  ------------  ------------
+       1.000000      0.996455      0.995773      0.002868      0.004932
+   ============  ============  ============  ============  ============
+       0.999990      0.000675     -0.004515      0.000255     -0.000230
+       0.001946     -0.956604      0.286392     -0.048269     -0.023295
+      -0.004142     -0.285243     -0.955893      0.013159     -0.066063
+       0.000002      0.000809     -0.000509     -0.019092      0.000071
+       0.000000     -0.000207     -0.000283      0.000017      0.004999
+   ============  ============  ============  ============  ============
+
+     MC-srDFT EKT symmetry 2 ( B1 ) in point group C2v -- 1 principal poles
+
+   ============  ============
+       0.374115      1.317506
+      10.180199     35.851170
+   ------------  ------------
+       0.995088      0.004911
+   ============  ============
+      -0.997541      0.069926
+      -0.000325     -0.004640
+   ============  ============
+
+     MC-srDFT EKT symmetry 3 ( B2 ) in point group C2v -- 1 principal poles
+
+   ============  ============
+       0.622968      1.258219
+      16.951818     34.237876
+   ------------  ------------
+       0.997897      0.002076
+   ============  ============
+      -0.998948      0.040956
+      -0.000818     -0.019961
+   ============  ============
+
+@ Summary of MC-srDFT EKT ionization potentials [eV] and pole strengths:
+
+@ Symmetry 1 (A1 ) :   512.387      30.237      11.961      34.625      38.064
+@ Pole strengths   :     1.000       0.996       0.996       0.003       0.005
+
+@ Symmetry 2 (B1 ) :    10.180      35.851
+@ Pole strengths   :     0.995       0.005
+
+@ Symmetry 3 (B2 ) :    16.952      34.238
+@ Pole strengths   :     0.998       0.002
+
+@ Symmetry 4 (A2 ) :  No IPs in this symmetry
+
+  === End of MC-srDFT EKT output ===
+--------------------------------------------------------------------------------
+
+
+ CPU and wall time for MCSCF :      17.357       8.679
+
+
+                     .----------------------------------------.
+                     | --- SIRIUS OPTIMIZATION STATISTICS --- |
+                     `----------------------------------------'
+
+
+ 
+     Date and time (Linux)  : Wed Aug 10 13:03:01 2022
+     Host name              : adm-110765.pc.sdu.dk                    
+
+
+  ITER ITMIC     EMCSCF           GRDNRM        RATIO      STPLNG
+ ---------------------------------------------------------------------
+    1   24    -75.887194969988   0.0021316884  0.000000   0.0552458265
+    2   16    -75.887198141961   0.0002651531  0.971030   0.0055804748
+    3    0    -75.887198154881   0.0000080277  1.002754   0.0000000000
+
+
+  ITER  INDGCM  GCIMAX      GCINRM     INDGOM  GOBMAX      GOBNRM      GRDNRM
+ ------------------------------------------------------------------------------
+    1    155   -0.000517    0.001069      9    0.001395    0.001844    0.002132
+    2    267   -0.000087    0.000169      3   -0.000132    0.000204    0.000265
+    3     14    0.000003    0.000006      6    0.000004    0.000006    0.000008
+
+
+  ITER ITMIC NCLIN NOLIN   TIMMAC    TIMITR    TIMMIC    TIMLIN    TIMMIC/ITMIC
+ ------------------------------------------------------------------------------
+
+    1    24     9    15      9.76      0.00      9.46      9.15      0.39
+    2    16     7     9      6.71      0.00      6.42      6.12      0.40
+    3     0     0     0      0.30      0.00      0.00      0.00
+
+
+ ITER         EMY                 EACTIV              EMCSCF
+
+    1    -69.553345875398    -15.388853620228    -75.887194969988
+    2    -69.552856602855    -15.389346064744    -75.887198141961
+    3    -69.552826208748    -15.389376471771    -75.887198154881
+
+
+ ITER         DEPRED              DEACT               RATIO
+
+    1      0.000000000000      0.000000000000      0.000000000000
+    2     -0.000003266607     -0.000003171973      0.971029802346
+    3     -0.000000012884     -0.000000012920      1.002753757033
+
+
+ ITER    BETA           GAMMA             STPLNG              RTRUST
+
+    1      0.20000000  1.00000000      0.055245826502      0.700000000000
+    2      0.20000000  1.00000000      0.005580474798      0.700000000000
+    3      0.00000000  0.00000000      0.000000000000      0.700000000000
+
+
+ Reduced L root no.  1
+ ITER         EVAL              EVEC(1)           EVEC(2)           EVEC(3)
+ ----------------------------------------------------------------------------
+    1   -0.000000261297    0.999938963562   -0.000106077146   -0.008012030929
+    2   -0.000000001031    0.999999377167   -0.000015080265   -0.000276559526
+    3    0.000000000000    0.000000000000    0.000000000000    0.000000000000
+
+
+                       .-----------------------------------.
+                       | --- Final results from SIRIUS --- |
+                       `-----------------------------------'
+
+
+@    Spin multiplicity:           1
+@    Spatial symmetry:            1 ( irrep  A1  in C2v )
+@    Total charge of molecule:    0
+
+@    This was an MC-srDFT calculation with mu =   0.400
+@    State number:                1
+
+@    Final MC-SRDFT energy:       -75.887198154881                 
+@    Nuclear repulsion:             9.055004525638
+@    Electronic energy:           -84.942202680518
+
+@    Final gradient norm:           0.000008027736
+
+ 
+     Date and time (Linux)  : Wed Aug 10 13:03:01 2022
+     Host name              : adm-110765.pc.sdu.dk                    
+
+ Occupancies of natural orbitals
+ -------------------------------
+
+ Symmetry 1  ( A1 ) -- Total occupation in this symmetry is   6.000054800
+
+   2.000000000   1.999973888   1.999299825   0.000730856   0.000050231
+
+  Effective numbers of unpaired electrons this symmetry Eqs. 1) and 2):  0.00  0.00
+
+ Symmetry 2  ( B1 ) -- Total occupation in this symmetry is   1.999999173
+
+   1.999955909   0.000043264
+
+  Effective numbers of unpaired electrons this symmetry Eqs. 1) and 2):  0.00  0.00
+
+ Symmetry 3  ( B2 ) -- Total occupation in this symmetry is   1.999946028
+
+   1.999147805   0.000798223
+
+  Effective numbers of unpaired electrons this symmetry Eqs. 1) and 2):  0.00  0.00
+
+ Symmetry 4  ( A2 ) -- No occupied orbitals
+
+  Total effective number of unpaired electrons :
+  Eq. 1) sum(i) [(2 - n_i) n_i]    =  0.0065
+  Eq. 2) sum(i) [(2 - n_i) n_i]**2 =  0.0000
+ (Reference: M. Head-Gordon, Chemical Physics Letters 372 (2003) 508-511)
+
+File label for MO orbitals:  10Aug22   (CNOORB)
+
+ (Only coefficients > 0.0100 are printed.)
+
+ Molecular orbitals for symmetry species 1  (A1 )
+ ------------------------------------------------
+
+    Orbital         1        2        3        4        5        6        7
+   1 O   :1s     0.9825  -0.2430   0.0329   0.1269  -0.0506  -0.0206  -0.0899
+   2 O   :1s     0.1037   0.2277  -0.0255  -0.1073   0.0968   0.0136   1.6393
+   3 O   :1s    -0.0456   0.7765  -0.2593  -0.9169   0.0226   0.4057  -1.9821
+   4 O   :2pz    0.0056  -0.0115   0.4583  -0.3674  -0.6006  -0.8066   0.1136
+   5 O   :2pz   -0.0053  -0.0314   0.4940  -0.4612   0.9356   0.7610  -0.4561
+   6 H1  :1s     0.0033   0.0834   0.1586   0.3787  -0.8264   0.4473   0.2683
+   7 H1  :1s     0.0081   0.0013   0.1231   0.5932   0.4343  -0.6556   0.3713
+
+ Molecular orbitals for symmetry species 2  (B1 )
+ ------------------------------------------------
+
+    Orbital         1        2
+   1 O   :2px    0.5286  -1.0255
+   2 O   :2px    0.6252   0.9697
+
+ Molecular orbitals for symmetry species 3  (B2 )
+ ------------------------------------------------
+
+    Orbital         1        2        3        4
+   1 O   :2py    0.4136  -0.3988   0.0663  -1.0427
+   2 O   :2py    0.3431  -0.8206   0.0282   1.4304
+   3 H1  :1s     0.2356   0.4242  -0.8548  -0.1801
+   4 H1  :1s     0.2000   0.7402   1.1276  -0.4853
+
+ Printout of CI-coefficients abs greater than 0.05000 for root  1
+ *** NOTE: this root is the reference state ***
+
+ Printout of coefficients in interval  3.1623E-01 to  1.0000E+00
+ ===============================================================
+
+  Coefficient of CSF no.        20 is      0.99959440    9.99594395E-01
+  Orbital          1   2   5   7
+  Spin coupling    2   2   2   2
+
+ Printout of coefficients in interval  1.0000E-01 to  3.1623E-01
+ ===============================================================
+   ( no coefficients )
+
+ Printout of coefficients in interval  5.0000E-02 to  1.0000E-01
+ ===============================================================
+   ( no coefficients )
+
+ Norm of printed CI vector ..      0.99918895
+
+ Magnitude of CI coefficients
+ ============================
+ ( Ranges are relative to norm of vector :  1.00E+00 )
+
+  10- 1 to 10- 0         1    0.99918895E+00      0.9991889547
+  10- 2 to 10- 1         3    0.47151251E-03      0.9996604672
+  10- 3 to 10- 2        17    0.33449749E-03      0.9999949647
+  10- 4 to 10- 3        26    0.49124992E-05      0.9999998772
+  10- 5 to 10- 4        71    0.11982390E-06      0.9999999970
+  10- 6 to 10- 5       149    0.29905456E-08      1.0000000000
+  10- 7 to 10- 6       120    0.26430798E-10      1.0000000000
+  10- 8 to 10- 7        72    0.16153806E-12      1.0000000000
+  10- 9 to 10- 8        29    0.11260092E-14      1.0000000000
+  10-10 to 10- 9         4    0.15633537E-17      1.0000000000
+  Number of coefficients less than 10^-11 times norm is            0
+
+
+   *** Calculation was done in CSF basis, but results are printed in determinant basis for NEVPT2 calculation ***
+
+
+
+
+  Printout of coefficients in interval   0.3162E+00 to  0.1000E+01
+  ==============================================================
+
+ Coefficient of determinant       709 is      0.99959440  9.99594395E-01
+ alpha-string:  1  2        5     7
+  beta-string:  1  2        5     7
+
+
+  Printout of coefficients in interval   0.1000E+00 to  0.3162E+00
+  ==============================================================
+   ( no coefficients )
+
+
+  Printout of coefficients in interval   0.5000E-01 to  0.1000E+00
+  ==============================================================
+   ( no coefficients )
+
+ Norm of printed part of CI vector ..      0.99918895
+
+  Magnitude of CI coefficients
+  ============================
+
+  ( Ranges are relative to norm of vector :  1.00E+00 )
+
+  10- 1 to 10- 0         1    0.99918895E+00    0.99918895E+00
+  10- 2 to 10- 1         2    0.21815441E-03    0.99940711E+00
+  10- 3 to 10- 2        36    0.58136177E-03    0.99998847E+00
+  10- 4 to 10- 3        43    0.11285964E-04    0.99999976E+00
+  10- 5 to 10- 4       166    0.23716766E-06    0.99999999E+00
+  10- 6 to 10- 5       339    0.59603478E-08    0.10000000E+01
+  10- 7 to 10- 6       359    0.84647751E-10    0.10000000E+01
+  10- 8 to 10- 7       243    0.59764869E-12    0.10000000E+01
+  10- 9 to 10- 8        82    0.30805614E-14    0.10000000E+01
+  10-10 to 10- 9        11    0.59337038E-17    0.10000000E+01
+  10-11 to 10-10         2    0.17942005E-19    0.10000000E+01
+  Number of coefficients less than 10^-11 times norm is             0
+
+ 2-el. integral transformation level 4: Total CPU and WALL times (sec)       0.001       0.000
+
+ Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.000
+
+
+
+ **********************************************************************
+ *              SC and PC NEVPT2-srDFT Calculation                    *
+ **********************************************************************
+
+
+
+ Elapsed time after dalcip     0.01 sec.
+
+ NORB   =      13
+ NOCB   =       5
+ NCF    =    1284
+ NTOTHP =    5136
+ FROZEN =   0   0   0   0
+ E-MCSCF=    -75.88719815
+ THR    =        0.00D+00
+ subr. ro1
+ n=           8  nocc=           4  ncf=        1284
+
+ Spin multiplicity is    1
+ There are    331 different orbital occupation patterns
+mcap=     100,     200,     300,
+ number of single    differences=        3317
+ number of double    differences=       29764
+ number of triple    differences=      101627
+ number of quadruple differences=      171205
+ number of jdifgen calls                        399170
+ Elapsed time after density matrices      0.71 seconds
+ KoopE and KoopE2 have taken              0.03 seconds
+ Koopman0pE has taken                     0.06 seconds
+
+ Maximum value of F matrix is: 1.374D-06
+ BAMAT has taken       2.15 seconds
+ BBMAT has taken       0.01 seconds
+ BCMAT has taken       0.05 seconds
+
+ Largest difference between bmat  and cmat  =  1.38D-06
+
+ Largest difference between btmat and ctmat =  1.38D-06
+ BDMAT has taken       0.00 seconds
+
+ Total elapsed time in Koopro4    3.02 seconds
+
+ STARTING THE PERTURBATION SUMMATION
+
+
+ Maximum value of core F matrix is: 0.000D+00
+ for indices =   0  0
+ Maximum value of virt F matrix is: 0.276D-14
+ for indices =   6  7
+
+
+ V(0) class
+ E2SC = -0.00000000
+ E2PC = -0.00000000
+ PSISC=  0.00000000
+ PSIPC=  0.00000000
+ Elapsed time     0.00 sec.
+
+ V(+1) class
+ E2SC = -0.00000000
+ E2PC = -0.00000000
+ PSISC=  0.00000000
+ PSIPC=  0.00000000
+ Elapsed time     0.00 sec.
+
+ V(-1) class
+ E2SC = -0.00000029
+ E2PC = -0.00000029
+ PSISC=  0.00000001
+ PSIPC=  0.00000001
+ Elapsed time     0.00 sec.
+
+ V(+2) class
+ Linear dependencies analysis:3
+ There are   16 linear dependencies
+ Linear dependencies analysis:4
+ There are   10 linear dependencies
+ E2SC = -0.00000000
+ E2PC = -0.00000000
+ PSISC=  0.00000000
+ PSIPC=  0.00000000
+ Elapsed time     0.16 sec.
+
+ V(-2) class
+ Linear dependencies analysis:5
+ There are   17 linear dependencies
+ Linear dependencies analysis:6
+ There are   10 linear dependencies
+ E2SC=  -0.00002950
+ E2PC=  -0.00002965
+ PSISC=  0.00000656
+ PSIPC=  0.00000666
+ Elapsed time     0.29 sec.
+
+ V(0') class
+ Elapsed time for SC    0.01 sec.
+ Linear dependencies analysis:7
+ There are   32 linear dependencies
+ Elapsed time for PC    0.90 sec.
+ E2SC = -0.00000186
+ E2PC = -0.00000186
+ PSISC=  0.00000009
+ PSIPC=  0.00000009
+ Elapsed time     0.92 sec.
+
+ V(-1)' class
+ Elapsed time for SC    1.73 sec.
+ Time for S diag.    0.28 sec.
+ Linear dependencies analysis:9
+ There are  274 linear dependencies
+ Time for matrix transf.    0.12 sec.
+ Time for H diag.     2.79 sec.
+ Elapsed time for PC    3.85 sec.
+ E2SC = -0.00012858
+ E2PC = -0.00013158
+ PSISC=  0.00003821
+ PSIPC=  0.00004121
+ Elapsed time     6.44 sec.
+
+ V(+1)' class
+ Elapsed time for SC    0.37 sec.
+ Time for S diag. of S    1.67 sec.
+ Linear dependencies analysis:8
+ There are  275 linear dependencies
+ Time for matrix transf.    0.12 sec.
+ Time for H diag.    2.69 sec.
+ Elapsed time for PC    5.08 sec.
+ E2SC = -0.00000033
+ E2PC = -0.00000033
+ PSISC=  0.00000002
+ PSIPC=  0.00000002
+ Elapsed time     5.83 sec.
+
+  Strongly Contracted and Partially Contracted NEVPT2 results for each class
+
+             Norm  SC       Energy SC      Norm  PC       Energy PC 
+   (0)    0.0000000001  -0.0000000029   0.0000000001  -0.0000000029
+  (+1)    0.0000000001  -0.0000000025   0.0000000001  -0.0000000025
+  (-1)    0.0000000130  -0.0000002885   0.0000000130  -0.0000002886
+  (+2)    0.0000000001  -0.0000000030   0.0000000001  -0.0000000030
+  (-2)    0.0000065603  -0.0000295029   0.0000066645  -0.0000296549
+  (+1)'   0.0000000153  -0.0000003286   0.0000000154  -0.0000003289
+  (-1)'   0.0000382144  -0.0001285837   0.0000412089  -0.0001315784
+   (0)'   0.0000000872  -0.0000018633   0.0000000873  -0.0000018640
+  -----------------------------------------------------------------
+  Total   0.0000448904  -0.0001605754   0.0000479892  -0.0001637232
+
+
+     ********************************
+     TOTAL ENERGY CONTRIBUTIONS
+     ********************************
+
+
+ STATE   DIAGONALISATION        PERTURBATION SC-D        PERTURBATION PC-D
+    1     -75.88719815            -75.88735873            -75.88736188
+
+
+
+ Total elapsed time in dypc   13.64 sec.
+
+
+ CPU and wall time for NEVPT2 :      16.743       3.844
+
+  Total CPU  time used in SIRIUS :  36.49 seconds
+  Total wall time used in SIRIUS :  13.76 seconds
+
+ 
+     Date and time (Linux)  : Wed Aug 10 13:03:04 2022
+     Host name              : adm-110765.pc.sdu.dk                    
+
+ NOTE:    1 warnings have been issued.
+ Check output, result, and error files for "WARNING".
+
+
+                     .---------------------------------------.
+                     | End of Wave Function Section (SIRIUS) |
+                     `---------------------------------------'
+
+  Total CPU  time used in DALTON:  36.53 seconds
+  Total wall time used in DALTON:  13.84 seconds
+
+ 
+     Date and time (Linux)  : Wed Aug 10 13:03:04 2022
+     Host name              : adm-110765.pc.sdu.dk                    
