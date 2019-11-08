@@ -530,6 +530,10 @@ C      Exchange-correlation contribution to Kohn-Sham matrix (charge and spin co
 
       ENDIF  !DOERG
 
+      if (do_molgrad) then
+      endif !do_molgrad
+
+
 C     Hessian transformation for second-order terms
       IF (DOATR) THEN
 C        Notation: "DT" for charge density, "DS" for spin density,

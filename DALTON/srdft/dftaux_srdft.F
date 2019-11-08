@@ -421,6 +421,8 @@ C
                   IA = IPTSYM(IORBA,IREPA)
                   KA = IPTSYM(IORBA,IRPAX)
                   IF (KA.GT.0) THEN
+
+C       Enters GGA loop
                      IF (DOGGA) THEN
                         GA  = GAO1(KA,IX)
                         GAX = RHX*GA
@@ -439,6 +441,7 @@ C
                         END DO
                         FRC = V2*GD*GA + VXB*GF
                      ELSE
+C       Enters LDA loop
                         GD = D0 
                         DO IB = ISTR, IEND 
                            GD = GD + GAO(IB)*DMAT(IB,IA)
