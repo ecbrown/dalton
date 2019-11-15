@@ -37,8 +37,8 @@ C*****************************************************************************
      &                      DMAT_S(NBAST,NBAST)
       logical :: do_metagga, dogga
       integer :: isym, IX, K1, K2, K3, IREPRA, ISTR, IEND, IRPAX,
-     &           ISHELA, ICOMPA, IORBA, IA, KA
-      real*8 :: frc, GD, LDA_GRAD
+     &           ISHELA, ICOMPA, IORBA, IA, KA 
+      real*8 :: frc, GD_S, GD_C, GF_S, GF_C, LDA_S_GRAD, LDA_C_GRAD 
 
        DO IX = 1, 3
          IF (IX.EQ.1) THEN
@@ -91,21 +91,21 @@ C*****************************************************************************
      &                                  * GAO1(KA,IX) + DMAT_C(IB,IA)
      &                                  * GA2 * GAO(IB)
                                 GD_S = GD_S + DMAT_S(IA,IB)*GAO1(KA,IX) 
-     &                                  * GAO1(KA,IX) + DMAT_S(IB,IA)
+     &                                  * GAO1(KA,IX) + DMAT_S(IA,IB)
      &                                  * GA2 * GAO(IB)
 
 
-                                GF_S = GF_S + DMAT_S(IA,IB)*GAO1(KA,IB)
+                                GF_S = GF_S + DMAT_S(IB,IA)*GAO1(KA,IB)
      &                                                     * GAO(IB)
                                 GF_C = GF_C + DMAT_C(IA,IB)*GAO1(KA,IB)
      &                                                     * GAO(IB)
   
                          
                         END DO
-                        FRC = FRC + 2.0d0*d1E(3)*(GD_C * GF_C)
-     &                            + 2.0d0*d1E(4)*(GD_S * GF_S)
-     &                            + d1E(5)*(GD_C * GF_S 
-     &                                    + GD_S * GF_C)
+                        FRC = FRC + 2.0D0*d1E(3)*(GD_C * GF_C)
+     &                            + 2.0D0*d1E(4)*(GD_S * GF_S)
+     &                            + d1E(5)*(GD_C*GF_S 
+     &                                    + GD_S*GF_C)
   
                      else if (do_metagga) then
                      end if
