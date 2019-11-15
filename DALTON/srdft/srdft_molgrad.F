@@ -38,7 +38,7 @@ C*****************************************************************************
       logical :: do_metagga, dogga
       integer :: isym, IX, K1, K2, K3, IREPRA, ISTR, IEND, IRPAX,
      &           ISHELA, ICOMPA, IORBA, IA, KA
-      real*8 :: frc, GD
+      real*8 :: frc, GD, LDA_GRAD
 
        DO IX = 1, 3
          IF (IX.EQ.1) THEN
@@ -66,13 +66,18 @@ C*****************************************************************************
                   IA = IPTSYM(IORBA,IREPA)
                   KA = IPTSYM(IORBA,IRPAX)
                   IF (KA.GT.0) THEN
-                     GD = 0.0D0
-                     do ib = istr, iend
-                        GD = GD + GAO(IB)*DMAT_C(IB,IA)
-                     end do
-                     frc = 2.0D0*d1E(1)*GD*GAO1(KA,IX)  
+                     LDA_GRAD = 0.0D0
+                     DO IB = ISTR, IEND
+                        LDA_S_GRAD = LDA_S_GRAD + GAO(IB)*DMAT_C(IB,IA)
+     &                                                   *GAO1(KA,IX)
+                        LDA_C_GRAD = LDA_C_GRAD + GAO(IB)*DMAT_S(IB,IA)
+     &                                                   *GAO1(KA,IX)
 
-                     if (dogga) then
+                     END DO
+                     FRC = 2.0D0*d1E(1)*LDA_S_GRAD 
+     &                   + 2.0D0*d1E(2)*LDA_C_GRAD
+
+                     IF (DOGGA) THEN
                         !GAX = RHX*GAO1(KA,IX)
                         !GAY = RHY*GAO1(KA,IX)
                         !GAZ = RHZ*GAO1(KA,IX)
@@ -81,14 +86,27 @@ C*****************************************************************************
                         GA2 = GAO2(KA,K1) + GAO2(KA,K2)
      &                                    + GAO2(KA,K3)
 
-                        do IB = ISTR, IEND
-                                GD = GD + DMAT_C(IB,IA) * GAO1(IA,IX)
-     &                                                  * GAO1(IB,IX)
+                        DO IB = ISTR, IEND
+                                GD_C = GD_C + DMAT_C(IB,IA)*GAO1(KA,IX)
+     &                                  * GAO1(KA,IX) + DMAT_C(IB,IA)
+     &                                  * GA2 * GAO(IB)
+                                GD_S = GD_S + DMAT_S(IA,IB)*GAO1(KA,IX) 
+     &                                  * GAO1(KA,IX) + DMAT_S(IB,IA)
+     &                                  * GA2 * GAO(IB)
 
-                                GF = GF + DMAT_C(IB,IA) * GA2 * GAO(IB)
+
+                                GF_S = GF_S + DMAT_S(IA,IB)*GAO1(KA,IB)
+     &                                                     * GAO(IB)
+                                GF_C = GF_C + DMAT_C(IA,IB)*GAO1(KA,IB)
+     &                                                     * GAO(IB)
+  
                          
-                        end do
-                        FRC = FRC - 2*(GD + GF) 
+                        END DO
+                        FRC = FRC + 2.0d0*d1E(3)*(GD_C * GF_C)
+     &                            + 2.0d0*d1E(4)*(GD_S * GF_S)
+     &                            + d1E(5)*(GD_C * GF_S 
+     &                                    + GD_S * GF_C)
+  
                      else if (do_metagga) then
                      end if
                      GRADFT(ISCOOR) = GRADFT(ISCOOR) - FRC 
