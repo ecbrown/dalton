@@ -8,14 +8,68 @@ C     Jan. 2019: driver routine for srDFT contributions to molecular gradient
 C
 C*****************************************************************************
       implicit none
-! dftinf.h -> ipnt_st, ipnt_end
-#include "dftinf.h"
+
+! priunit.h : LUPRI
+! inftap.h : LUSIFC
+! inforb.h : NCMOT, N2BASX, NASHT, ...
+! dftcom.h : dft_spindns, IPRDFT
+#include "priunit.h"
+#include "inftap.h"
+#include "inforb.h"
+#include "dftcom.h"
+
       integer, intent(in) :: iprint
-      integer :: LWORK
-      real*8 :: WORK(LWORK)
+      integer :: LWORK, ipnt, ipnt_st, ipnt_end
+      real*8  :: WORK(LWORK), EDFTY
+      integer :: NDV, KFREE, LFREE, KDCAO,KDVAO,KCMO,KEXCMAT,KDV
 
-      CALL QUIT('SRDFT_MOLGRAD not implemented yet')
+      CALL QENTER('SRDFT_MOLGRAD_DRIVER')
+      KFREE = 1
+      LFREE = LWORK
 
+      IF (NASHT .GT. 0) THEN
+         IF (DFT_SPINDNS) THEN
+            NDV = 2 ! DV and DS
+         ELSE
+            NDV = 1 ! DV
+         END IF
+      END IF
+
+      CALL MEMGET2('REAL','DVAO',KDVAO,NDV*N2BASX,WORK,KFREE,LFREE)
+      CALL MEMGET2('REAL','DCAO',KDCAO,N2BASX,WORK,KFREE,LFREE)
+      CALL MEMGET2('REAL','CMO',KCMO,NCMOT,WORK,KFREE,LFREE)
+!     get mo coefficients in CMO, and DV, DS if needed
+      IF (LUSIFC .LE. 0) THEN
+         CALL QUIT('SIRIFC not open in SRDFT_MOLGRAD_DRIVER')
+      END IF
+      REWIND LUSIFC
+      CALL MOLLAB(LBSIFC,LUSIFC,LUPRI)
+      READ (LUSIFC)
+      READ (LUSIFC)
+      CALL READT (LUSIFC,NCMOT,WORK(KCMO))
+      IF (NASHT .GT. 0) THEN
+         CALL MEMGET2('REAL','DV',KDV,NDV*NNASHX,WORK,KFREE,LFREE)
+         READ (LUSIFC)
+C        read DV (and DS, if DFT_SPINDNS)
+         CALL READT (LUSIFC,NDV*NNASHX,WORK(KDV))
+      END IF
+
+      CALL FCKDEN((NISHT.GT.0),(NASHT.GT.0),
+     &            WORK(KDCAO),WORK(KDVAO),WORK(KCMO),WORK(KDV),
+     &            WORK(KFREE),LFREE)
+      IF (NISHT .GT. 0) THEN
+         CALL DAXPY(N2BASX,1.0D0,WORK(KDCAO),1,WORK(KDVAO),1)
+      END IF 
+      CALL MEMREL('after FCKDEN',WORK,1,KDCAO,KFREE,LFREE)
+      CALL MEMGET2('REAL','EXCMAT',KEXCMAT,0,WORK,KFREE,LFREE)
+
+      CALL SRDFT(NDV,WORK(KEXCMAT),WORK(KDVAO),EDFTY,.FALSE.,
+     &           .TRUE.,.FALSE.,.FALSE.,WORK(KFREE),LFREE,IPRDFT)
+C     CALL SRDFT(ND_SIM,EXCMAT,DMAT,EDFTY,DOERG,
+C    &           DO_MOLGRAD,DOATR,TRIPLET,WORK,LWORK,IPRINT_in)
+
+      CALL MEMREL('SRDFT_MOLGRAD_DRIVER',WORK,1,1,KFREE,LFREE)
+      CALL QEXIT('SRDFT_MOLGRAD_DRIVER')
       RETURN
       END
 

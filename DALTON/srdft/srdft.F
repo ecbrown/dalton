@@ -508,7 +508,8 @@ C*****************************************************************************
 C    Purpose : Calculate SR DFT-energy and potential contribution for
 C               SR-DFT hybrid methods.
 C
-C    Input:        ND_SIM : number of input density matrices and output potential matrices
+C    Input:        ND_SIM : number of input density matrices and,
+C                           if DOERG or DOATR, output potential matrices
 C                  DOERG   true: xc energy and Vxc potential matrix
 C                  DO_MOLGRAD   true: molecular gradient contribution
 C                  DOATR   true: electronic Hessian, non-linear Exc second derivative terms
@@ -522,10 +523,13 @@ C            (Note that the order of DMATs also fits for gradient calculations, 
 C             for energy and gradien calculations DMAT(2) will be the DVAO matrix needed
 C             for Coulomb and exchange Fock matrices and not needed for SRDFT.)
 C
-C    Output:       EXCMAT(1) = charge density potential matrix
+C    Output:
+C    If not DO_MOLGRAD:
+C                  EXCMAT(1) = charge density potential matrix
 C                  EXCMAT(2) = spin density potential matrix (DFT_SPINDNS)
 C                         or = special potential matrix (SRHYBR)
 C                  EDFTY     = srDFT energy
+C    If DO_MOLGRAD: gradft(:) in common block file energy.h
 C
 C    Created: Jesper Kielberg Pedersen, Mar. 2003
 C    Modified: 17-08-09, J. Toulouse, add spin density matrix
@@ -557,12 +561,12 @@ C*****************************************************************************
       CALL TIMER('START ',TIMSTR,TIMEND)
       RESULTS(:) = 0.0D0
 
-      IF (TRIPLET) THEN
 #if SRDFT_DEBUG > 4
+      IF (TRIPLET) THEN
          WRITE(lupri,*) 'srdft.F: Calling srDFT with triplet'
          flush(lupri)
-#endif
       END IF
+#endif
 
       IPRINT  = max(IPRINT_in, SRDFT_DEBUG)
       LSRHYBR = SRHYBR .AND. .NOT.DOHFSRDFT
@@ -570,13 +574,19 @@ C*****************************************************************************
          CALL QUIT('SRDFT: Spin density AND SRHYBR not implemented')
       END IF
 
-#if SRDFT_DEBUG > 4
-      write(lupri,*) 'Entered SRDFT, SDRDT_DEBUG defined'
-      write(lupri,*) 'NDER,NTYPSO =',NDER,NTYPSO
-#endif
+      IF (DO_MOLGRAD) THEN
+        NEXCMAT = 0
+      ELSE IF (DFT_SPINDNS .OR. LSRHYBR) THEN
+        NEXCMAT = 2
+      ELSE
+        NEXCMAT = 1
+      ENDIF
+
 #if SRDFT_DEBUG > 10
-      WRITE(LUPRI,'(//A//)') ' --- SRDFT: Total EXCMAT on entry ---'
-      CALL OUTPUT(EXCMAT,1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+      IF (NEXCMAT.GT.0) THEN
+         WRITE(LUPRI,'(//A//)') ' --- SRDFT: Total EXCMAT on entry ---'
+         CALL OUTPUT(EXCMAT,1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+      END IF
       WRITE(LUPRI,'(//A//)') ' --- SRDFT: Total density matrix ---'
       CALL OUTPUT(DMAT,1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
       IF (LSRHYBR) THEN
@@ -599,14 +609,16 @@ C*****************************************************************************
           WRITE(LUPRI,'(//A/)') ' --- SRDFT: Spin DTRMAT ---'
           CALL OUTPUT(DMAT(1,4),1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
         END IF
+      IF (NEXCMAT.GT.0) THEN
         WRITE(LUPRI,'(//A//)')' --- SRDFT: Total spin EXCMAT on entry'
         CALL OUTPUT(EXCMAT(1,1,2),1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+      END IF
       END IF
 #endif
 !     Shall we go in MPI parallel mode for srdft ?
 
 #ifdef VAR_MPI
-      IF (MYNUM .EQ. 0 .AND. NODTOT .GT. 0) THEN
+      IF (MYNUM .EQ. MASTER .AND. NODTOT .GT. 0) THEN
 #if SRDFT_DEBUG > 4
          WRITE(lupri,*) 'calling srdft_par_master, iprint',iprint
          flush(lupri)
@@ -684,6 +696,11 @@ C
       KSO2 = (NSO2-1)*NBAST + 1
       KSOB = (NSOB-1)*NBAST + 1
       KSOB1= (NSOB1-1)*NBAST + 1
+
+#if SRDFT_DEBUG > 4
+      write(lupri,*) 'Entered SRDFT, SDRDT_DEBUG defined'
+      write(lupri,*) 'NDER,NTYPSO,NEXCMAT =',NDER,NTYPSO,NEXCMAT
+#endif
 C     =============================
 C     Allocations
 C     =============================
@@ -723,20 +740,17 @@ C     =============================
 
 C
  8000 CONTINUE
-
-      IF (DFT_SPINDNS .OR. LSRHYBR) THEN
-        NEXCMAT = 2
-      ELSE
-        NEXCMAT = 1
-      ENDIF
 !
 !     parallel stuff
 !
 #if defined  (VAR_MPI)
       IF (NODTOT .GT. 0) THEN
+      IF (DO_MOLGRAD) THEN
+         CALL QUIT('parallel DO_MOLGRAD not implemented yet')
+      ELSE
          CALL MPI_BARRIER(MPI_COMM_WORLD,ierr)
 C
-         IF (MYNUM .EQ. 0) THEN
+         IF (MYNUM .EQ. MASTER) THEN
             CALL MPI_REDUCE(MPI_IN_PLACE,RESULTS,11,
      &         MPI_DOUBLE_PRECISION, MPI_SUM, 0, MPI_COMM_WORLD, IERR)
             CALL MPI_REDUCE(MPI_IN_PLACE,EXCMAT,N2BASX*NEXCMAT,
@@ -752,12 +766,17 @@ C
             write(lupri,'(6F15.10)') RESULTS(1:11)
             flush(lupri)
          END IF
-      END IF
+      END IF ! DO_MOLGRAD ... ELSE ...
+      END IF ! NODTOT .GT. 0
 #endif
+
+!     if DO_MOLGRAD, nothing more to do
+
+      IF (DO_MOLGRAD) GO TO 9000
 
 !     end of parallel stuff, now only master continues
 
-      IF (MYNUM .GT. 0) GO TO 9000
+      IF (SLAVE) GO TO 9000
 
       ELCTRN    = RESULTS(1)
       ELCTRSKIP = RESULTS(2)
@@ -835,7 +854,7 @@ C
          WRITE(LUPRI,'(/A)') ' srDFT linear transformation finished'
       END IF
 
-      IF (IPRINT.GE.8) THEN
+      IF (IPRINT.GE.8 .AND. NEXCMAT.GT.0) THEN
          WRITE(LUPRI,'(//A/)') ' --- SRDFT: Total EXCMAT on exit'
          CALL OUTPUT(EXCMAT,1,NBAST,1,NBAST,NBAST,NBAST,-1,LUPRI)
          IF (DFT_SPINDNS) THEN
@@ -1013,7 +1032,7 @@ C     HJAaJ: skip eval. of neighbour points with same RHO
 
 C     Make quadname: Can take 9999 procs
 
-      IF (MYNUM .EQ. 0) THEN
+      IF (MYNUM .EQ. MASTER) THEN
          QUADNAME = 'DALTON.QUAD'
       ELSE
          QUADNAME = 'DALTON.QUAD.n'//chrnos(mynum/1000)
@@ -1026,7 +1045,7 @@ C     Make quadname: Can take 9999 procs
       CALL GPOPEN(LUQUAD,QUADNAME,'OLD','SEQUENTIAL',
      &     'UNFORMATTED',IDUMMY,LDUMMY)
 
-      IF (MYNUM .EQ. 0) THEN
+      IF (MYNUM .EQ. MASTER) THEN
          my_first_point = 1
          my_last_point  = NTOT_DFTGRID
       ELSE
@@ -1644,7 +1663,7 @@ C     =============================
 
 C     Make quadname: Can take 10000 procs
 
-      IF (MYNUM .GT. 0) THEN
+      IF (SLAVE) THEN
          QUADNAME = 'DALTON.QUAD.n'//chrnos(mynum/1000)
      &     //chrnos((mynum-(mynum/1000)*1000)/100)
      &     //chrnos((mynum-(mynum/100)*100)/10)
