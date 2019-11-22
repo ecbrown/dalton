@@ -531,6 +531,14 @@ C      Exchange-correlation contribution to Kohn-Sham matrix (charge and spin co
       ENDIF  !DOERG
 
       if (do_molgrad) then
+      
+         call SRDFTEXCJT(RHO,GRD2,tau,laplace,CHIVAL,1,ERFEXP,
+     &                 .false.,Ex,d1Ex,d2Ex,Ec,d1Ec,d2Ec,VLAMBDA)
+         d1Exc(1:9) = WGHTX*d1Ex(1:9) + WGHTC*d1Ec(1:9)
+
+         call SRDFT_MOLGRAD(d1Exc, GSO(KSO0), GSO(KSO1), GSO(KSO2),
+     &                      DMAT(1,1), DMAT(1,3))
+
       endif !do_molgrad
 
 
@@ -541,7 +549,7 @@ C                  "DX*" for 1-index transformed or transition density
 C                  "AO" for in AO basis
 C        Three cases:
          if (dft_spindns) then  ! open-shell non-singlet reference
-         ! four input matrices: DTAO,  DXTAO, DSAO,  DXSAO
+! four input matrices: DTAO,  DXTAO, DSAO,  DXSAO
          ! two output matrices: EXCMAT(:,:,1) = W2CAO, EXCMAT(:,:,2) = W2SAO
             JDXTAO = 2
             JDXSAO = 4
