@@ -107,12 +107,9 @@ C*****************************************************************************
      &                      GAO2(NBAST,6), DMAT_C(NBAST, NBAST),
      &                      DMAT_S(NBAST,NBAST)
       logical :: do_metagga, dogga
-<<<<<<< HEAD
       integer :: isym, IX, K1, K2, K3, IREPRA, ISTR, IEND, IRPAX,
      &           ISHELA, ICOMPA, IORBA, IA, KA 
       real*8 :: frc, GD_S, GD_C, GF_S, GF_C, LDA_S_GRAD, LDA_C_GRAD 
-=======
->>>>>>> 31ad82bc2cd073b72840a0eca2a2c7098f238def
 
         DO IX = 1, 3
          IF (IX.EQ.1) THEN
@@ -190,10 +187,5 @@ C*****************************************************************************
            end do         
         end do
       end do 
-<<<<<<< HEAD
-=======
-                
->>>>>>> 31ad82bc2cd073b72840a0eca2a2c7098f238def
-     
       RETURN
       END
