@@ -71,7 +71,7 @@ C    &           DO_MOLGRAD,DOATR,TRIPLET,WORK,LWORK,IPRINT_in)
       CALL MEMREL('SRDFT_MOLGRAD_DRIVER',WORK,1,1,KFREE,LFREE)
       CALL QEXIT('SRDFT_MOLGRAD_DRIVER')
       RETURN
-      END
+      END SUBROUTINE
 
 
 C*****************************************************************************
@@ -162,13 +162,14 @@ C*****************************************************************************
      &                                    + GD_S*GF_C)
   
                      else if (do_metagga) then
+                        Call QUIT("Not implemented yet")
                      end if
                      GRADFT(ISCOOR) = GRADFT(ISCOOR) - FRC 
                   end if
                end do
            end do         
         end do
-                
+      end do 
      
       RETURN
       END
