@@ -896,7 +896,7 @@ C        CALL OUTPUT(GRADFT,1,3,1,NATOMS,3,NATOMS,1,LUPRI)
          IF (EXPGRA) THEN
             CALL QUIT('ERROR; .EXPGRA not implemented for srDFT')
          END IF
-         CALL SRDFT_MOLGRAD(WORK,LWORK,IPRINT)
+         CALL SRDFT_MOLGRAD_DRIVER(WORK,LWORK,IPRINT)
       END IF
 
 C     ****************************************
