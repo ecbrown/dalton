@@ -82,11 +82,8 @@ C
 C
 C*****************************************************************************
         implicit none
-
 ! dftcom.h -> do_metagga, dogga
 ! inforb.h -> NBAST
-
-
 #include "priunit.h"
 #include "maxaqn.h"
 #include "maxorb.h"
