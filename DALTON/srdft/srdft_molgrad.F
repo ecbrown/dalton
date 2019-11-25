@@ -71,30 +71,50 @@ C    &           DO_MOLGRAD,DOATR,TRIPLET,WORK,LWORK,IPRINT_in)
       CALL MEMREL('SRDFT_MOLGRAD_DRIVER',WORK,1,1,KFREE,LFREE)
       CALL QEXIT('SRDFT_MOLGRAD_DRIVER')
       RETURN
-      END
+      END SUBROUTINE
 
 
 C*****************************************************************************
-      SUBROUTINE SRDFT_MOLGRAD(rho, gamma_xy, laplace, tau, d1E, GAO,
-     &                         GAO1, GAO2, DMAT_C, DMAT_S)
+      SUBROUTINE SRDFT_MOLGRAD(d1E, GAO, GAO1, GAO2, DMAT_C, DMAT_S)
 C*****************************************************************************
 C
 C     
 C
 C*****************************************************************************
-      implicit none
+        implicit none
+
 ! dftcom.h -> do_metagga, dogga
+! inforb.h -> NBAST
+
+
+#include "priunit.h"
+#include "maxaqn.h"
+#include "maxorb.h"
+#include "mxcent.h"
+#include "energy.h"
+#include "symmet.h"
+#include "shells.h"
 #include "dftcom.h"
-      real*8, intent(in) :: rho(4), gamma_xy(6), laplace, tau(4),
-     &                      d1E(9), GAO(NBAST), GAO1(NBAST,3),
+#include "inforb.h"
+
+      integer :: K1, K2, K3, IX, iscoor, irepa, ka, istr, iend, ia, ib,
+     &           icompa, ishela, irpax, iorba
+
+
+      real*8  :: frc, GD_S, GF_S, GD_C, GF_C, LDA_S_GRAD, LDA_C_GRAD,
+     &           ga2 
+      real*8, intent(in) :: d1E(9), GAO(NBAST), GAO1(NBAST,3),
      &                      GAO2(NBAST,6), DMAT_C(NBAST, NBAST),
      &                      DMAT_S(NBAST,NBAST)
       logical :: do_metagga, dogga
+<<<<<<< HEAD
       integer :: isym, IX, K1, K2, K3, IREPRA, ISTR, IEND, IRPAX,
      &           ISHELA, ICOMPA, IORBA, IA, KA 
       real*8 :: frc, GD_S, GD_C, GF_S, GF_C, LDA_S_GRAD, LDA_C_GRAD 
+=======
+>>>>>>> 31ad82bc2cd073b72840a0eca2a2c7098f238def
 
-       DO IX = 1, 3
+        DO IX = 1, 3
          IF (IX.EQ.1) THEN
             K1 = 1
             K2 = 2
@@ -120,7 +140,8 @@ C*****************************************************************************
                   IA = IPTSYM(IORBA,IREPA)
                   KA = IPTSYM(IORBA,IRPAX)
                   IF (KA.GT.0) THEN
-                     LDA_GRAD = 0.0D0
+                     LDA_S_GRAD = 0.0D0
+                     LDA_C_GRAD = 0.0D0
                      DO IB = ISTR, IEND
                         LDA_S_GRAD = LDA_S_GRAD + GAO(IB)*DMAT_C(IB,IA)
      &                                                   *GAO1(KA,IX)
@@ -132,11 +153,10 @@ C*****************************************************************************
      &                   + 2.0D0*d1E(2)*LDA_C_GRAD
 
                      IF (DOGGA) THEN
-                        !GAX = RHX*GAO1(KA,IX)
-                        !GAY = RHY*GAO1(KA,IX)
-                        !GAZ = RHZ*GAO1(KA,IX)
-                        GD = 0.0D0
-                        GF = 0.0D0
+                        GD_C = 0.0D0
+                        GD_S = 0.0D0
+                        GF_C = 0.0D0
+                        GF_S = 0.0D0
                         GA2 = GAO2(KA,K1) + GAO2(KA,K2)
      &                                    + GAO2(KA,K3)
 
@@ -162,13 +182,18 @@ C*****************************************************************************
      &                                    + GD_S*GF_C)
   
                      else if (do_metagga) then
+                        Call QUIT("Not implemented yet")
                      end if
                      GRADFT(ISCOOR) = GRADFT(ISCOOR) - FRC 
                   end if
                end do
            end do         
         end do
+      end do 
+<<<<<<< HEAD
+=======
                 
+>>>>>>> 31ad82bc2cd073b72840a0eca2a2c7098f238def
      
       RETURN
       END
