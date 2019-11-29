@@ -321,7 +321,7 @@ C
          NOPV   = .TRUE.
          IF (HSROHF .AND. NASHT .GT. 1 .AND. (DIPDER .OR. MOLHES)) THEN
             WRITE(LUPRI,'(/A)')
-     &          ' ERROR: Dipole gradients and molecular '//
+     &          ' ERROR: Dipole gradients and molecular Hessian '//
      &          'not implemented for high-spin restricted open-shell HF'
             CALL QUIT('Option not available for HSROHF in TWOEXP')
          END IF 
@@ -460,6 +460,9 @@ C        ERI can only be used for Hartree-Fock gradients
 C
          DOERI = RUNERI .AND. .NOT. PARHER_IS_OK .AND. NODV .AND. NOPV
      &                  .AND. ITYPE.EQ.2 .AND. MAXDIF .LT. 2
+         IF (SRDFTRUN) DOERI = .FALSE.
+
+         IF (SRDFTRUN) PARHER_IS_OK = .FALSE. ! TODO implement later parher for srDFT
 C
          CALL GETDMT(WORK(KDMAT),NDMAT,WORK(KLAST),LWRK,NODC,NODV,
      &               .NOT.DOERI,IPRINT)
@@ -546,6 +549,15 @@ cfrj-end
                IF (IPRINT .GE. 2) CALL TIMER('START ',TIMSTR,TIMEND)
                HFXM0 = HFXMU
                HFXMU = D0
+               HFXFC0 = HFXFAC
+               IF (SRDFTRUN) THEN
+                  IF (DFT_SPINDNS .AND. ISPIN .NE. 1) THEN
+                     CALL QUIT('srDFT: spin density not implemented'//
+     &               ' in GRADEE contribution to molecular gradient')
+                  END IF
+                  SRINTS = .FALSE.
+                  HFXFAC = 1.0D0 ! full exchange for long-range srDFT
+               END IF
                CALL TWOINT(WORK(KLAST),LWRK,WORK(KHESEE),WORK(KFMAT),
      &                     WORK(KDMAT),NDMAT,ISYMDM,IFCTYP,DUMMY,IDUMMY,
      &                     NUMDIS,1,ITYPE,MAXDIF,0,NODV,NOPV,NOCONT,
@@ -553,10 +565,17 @@ cfrj-end
      &                     RETUR,IDUMMY,I2TYP,WORK(KJSTRS),WORK(KNPRIM),
      &                     WORK(KNCONT),WORK(KIORBS),IDUMMY,IDUMMY,
      &                     DUMMY,DUMMY,DUMMY,DUMMY,.FALSE.,.false.)
-               HFXMU = HFXM0
-               IF (HFXMU.NE.D0) THEN
-                  HFXFC0 = HFXFAC
-                  HFXFAC = HFXATT
+               HFXMU  = HFXM0
+               HFXFAC = HFXFC0
+
+               IF (SRDFTRUN .OR. HFXMU.NE.D0) THEN
+                  IF (HFXMU.NE.D0) THEN
+                     HFXFC0 = HFXFAC
+                     HFXFAC = HFXATT
+                  ELSE ! SRDFTRUN
+                     SRINTS = .TRUE.
+                     NOPV   = .TRUE.
+                  END IF
                   CALL TWOINT(WORK(KLAST),LWRK,WORK(KHESEE),WORK(KFMAT),
      &                     WORK(KDMAT),NDMAT,ISYMDM,IFCTYP,DUMMY,IDUMMY,
      &                     NUMDIS,1,ITYPE,MAXDIF,0,NODV,NOPV,NOCONT,
@@ -565,6 +584,7 @@ cfrj-end
      &                     WORK(KNCONT),WORK(KIORBS),IDUMMY,IDUMMY,
      &                     DUMMY,DUMMY,DUMMY,DUMMY,.FALSE.,.false.)
                   HFXFAC = HFXFC0
+                  SRINTS = .FALSE.
                END IF
                IF (IPRINT .GE. 2)
      &         CALL TIMER('TWOEXP/TWOINT',TIMSTR,TIMEND)
