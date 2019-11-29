@@ -136,7 +136,6 @@ C     ... GRD2(6) = grdab = RHG(:,3) . RHG(:,4)
       real*8 :: print_thr
       print_thr = 0.0d0
 #endif
-
       IPRINT = MAX(IPRINT_in,SRDFT_DEBUG)
 !     Debug
       IF (IPRINT .GE. 5) THEN
@@ -178,8 +177,9 @@ C     ... GRD2(6) = grdab = RHG(:,3) . RHG(:,4)
       END IF
 
       IF (DO_MOLGRAD) THEN
-         CALL QUIT(
-     &  'SRDFT1JT: molecular gradient (DO_MOLGRAD) not implemented yet')
+         WRITE(LUPRI,*) '***********DO_MOLGRAD****************'
+C         CALL QUIT(
+C     &  'SRDFT1JT: molecular gradient (DO_MOLGRAD) not implemented yet')
       END IF
 
       IF (DOLND) THEN
@@ -531,7 +531,6 @@ C      Exchange-correlation contribution to Kohn-Sham matrix (charge and spin co
       ENDIF  !DOERG
 
       if (do_molgrad) then
-      
          call SRDFTEXCJT(RHO,GRD2,tau,laplace,CHIVAL,1,ERFEXP,
      &                 .false.,Ex,d1Ex,d2Ex,Ec,d1Ec,d2Ec,VLAMBDA)
          d1Exc(1:9) = WGHTX*d1Ex(1:9) + WGHTC*d1Ec(1:9)

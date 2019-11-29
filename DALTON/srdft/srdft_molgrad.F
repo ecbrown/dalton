@@ -21,7 +21,7 @@ C*****************************************************************************
       integer, intent(in) :: iprint
       integer :: LWORK, ipnt, ipnt_st, ipnt_end
       real*8  :: WORK(LWORK), EDFTY
-      integer :: NDV, KFREE, LFREE, KDCAO,KDVAO,KCMO,KEXCMAT,KDV
+      integer :: NDAO, KFREE, LFREE, KDAO,KDCAO,KDVAO,KCMO,KEXCMAT,KDV
 
       CALL QENTER('SRDFT_MOLGRAD_DRIVER')
       KFREE = 1
@@ -29,16 +29,17 @@ C*****************************************************************************
 
       IF (NASHT .GT. 0) THEN
          IF (DFT_SPINDNS) THEN
-            NDV = 2 ! DV and DS
-         ELSE
-            NDV = 1 ! DV
+            NDAO = 2 ! DT=DC+DV and DS
+         ELSE 
+            NDAO = 1 ! DT=DC+DV
          END IF
+      ELSE 
+         NDAO = 1 ! DT=DC
       END IF
+      CALL MEMGET2('REAL','DAO',KDAO,NDAO*N2BASX,WORK,KFREE,LFREE)
 
-      CALL MEMGET2('REAL','DVAO',KDVAO,NDV*N2BASX,WORK,KFREE,LFREE)
-      CALL MEMGET2('REAL','DCAO',KDCAO,N2BASX,WORK,KFREE,LFREE)
-      CALL MEMGET2('REAL','CMO',KCMO,NCMOT,WORK,KFREE,LFREE)
 !     get mo coefficients in CMO, and DV, DS if needed
+      CALL MEMGET2('REAL','CMO',KCMO,NCMOT,WORK,KFREE,LFREE)
       IF (LUSIFC .LE. 0) THEN
          CALL QUIT('SIRIFC not open in SRDFT_MOLGRAD_DRIVER')
       END IF
@@ -47,23 +48,31 @@ C*****************************************************************************
       READ (LUSIFC)
       READ (LUSIFC)
       CALL READT (LUSIFC,NCMOT,WORK(KCMO))
+
+C     read DV (and DS, if DFT_SPINDNS)
       IF (NASHT .GT. 0) THEN
-         CALL MEMGET2('REAL','DV',KDV,NDV*NNASHX,WORK,KFREE,LFREE)
+         CALL MEMGET2('REAL','DV',KDV,NDAO*NNASHX,WORK,KFREE,LFREE)
          READ (LUSIFC)
-C        read DV (and DS, if DFT_SPINDNS)
-         CALL READT (LUSIFC,NDV*NNASHX,WORK(KDV))
+         CALL READT (LUSIFC,NDAO*NNASHX,WORK(KDV))
       END IF
 
+      IF (NASHT .EQ. 0) THEN
+         KDCAO = KDAO
+         KDVAO = KDAO
+      ELSE
+         KDVAO = KDAO
+         CALL MEMGET2('REAL','DCAO',KDCAO,N2BASX,WORK,KFREE,LFREE)
+      END IF
       CALL FCKDEN((NISHT.GT.0),(NASHT.GT.0),
      &            WORK(KDCAO),WORK(KDVAO),WORK(KCMO),WORK(KDV),
      &            WORK(KFREE),LFREE)
-      IF (NISHT .GT. 0) THEN
+      IF (NISHT .GT. 0 .AND. NASHT .GT. 0) THEN
          CALL DAXPY(N2BASX,1.0D0,WORK(KDCAO),1,WORK(KDVAO),1)
       END IF 
-      CALL MEMREL('after FCKDEN',WORK,1,KDCAO,KFREE,LFREE)
+      CALL MEMREL('after FCKDEN',WORK,1,KCMO,KFREE,LFREE)
       CALL MEMGET2('REAL','EXCMAT',KEXCMAT,0,WORK,KFREE,LFREE)
 
-      CALL SRDFT(NDV,WORK(KEXCMAT),WORK(KDVAO),EDFTY,.FALSE.,
+      CALL SRDFT(NDAO,WORK(KEXCMAT),WORK(KDVAO),EDFTY,.FALSE.,
      &           .TRUE.,.FALSE.,.FALSE.,WORK(KFREE),LFREE,IPRDFT)
 C     CALL SRDFT(ND_SIM,EXCMAT,DMAT,EDFTY,DOERG,
 C    &           DO_MOLGRAD,DOATR,TRIPLET,WORK,LWORK,IPRINT_in)
@@ -82,8 +91,11 @@ C
 C
 C*****************************************************************************
         implicit none
+
 ! dftcom.h -> do_metagga, dogga
 ! inforb.h -> NBAST
+
+
 #include "priunit.h"
 #include "maxaqn.h"
 #include "maxorb.h"
@@ -103,11 +115,10 @@ C*****************************************************************************
       real*8, intent(in) :: d1E(9), GAO(NBAST), GAO1(NBAST,3),
      &                      GAO2(NBAST,6), DMAT_C(NBAST, NBAST),
      &                      DMAT_S(NBAST,NBAST)
-      logical :: do_metagga, dogga
-      integer :: isym, IX, K1, K2, K3, IREPRA, ISTR, IEND, IRPAX,
-     &           ISHELA, ICOMPA, IORBA, IA, KA 
-      real*8 :: frc, GD_S, GD_C, GF_S, GF_C, LDA_S_GRAD, LDA_C_GRAD 
+      logical :: do_metagga, dogga 
 
+        
+        
         DO IX = 1, 3
          IF (IX.EQ.1) THEN
             K1 = 1
@@ -137,14 +148,13 @@ C*****************************************************************************
                      LDA_S_GRAD = 0.0D0
                      LDA_C_GRAD = 0.0D0
                      DO IB = ISTR, IEND
+                     
                         LDA_S_GRAD = LDA_S_GRAD + GAO(IB)*DMAT_C(IB,IA)
-     &                                                   *GAO1(KA,IX)
                         LDA_C_GRAD = LDA_C_GRAD + GAO(IB)*DMAT_S(IB,IA)
-     &                                                   *GAO1(KA,IX)
-
+                     
                      END DO
-                     FRC = 2.0D0*d1E(1)*LDA_S_GRAD 
-     &                   + 2.0D0*d1E(2)*LDA_C_GRAD
+                     FRC = 2.0D0*d1E(1)*LDA_S_GRAD*GAO1(KA,IX)
+     &                   + 2.0D0*d1E(2)*LDA_C_GRAD*GAO1(KA,IX)
 
                      IF (DOGGA) THEN
                         GD_C = 0.0D0

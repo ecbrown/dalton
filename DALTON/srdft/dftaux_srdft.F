@@ -443,7 +443,7 @@ C       Enters GGA loop
                      ELSE
 C       Enters LDA loop
                         GD = D0 
-                        DO IB = ISTR, IEND 
+                        DO IB = ISTR, IEND
                            GD = GD + GAO(IB)*DMAT(IB,IA)
                         END DO
                         FRC = V2*GD*GAO1(KA,IX)
