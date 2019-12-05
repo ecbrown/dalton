@@ -63,6 +63,7 @@ C*****************************************************************************
 #include "dummy.h"
 ! infpar.h : MYNUM, NODTOT
 #include "maxorb.h"
+#include "energy.h"
 #include "gnrinf.h"
 #include "infpar.h"
 #include "infinp.h"
@@ -176,17 +177,13 @@ C     ... GRD2(6) = grdab = RHG(:,3) . RHG(:,4)
          CALL QUIT('SRDFT1jt: illegal ND_SIM value')
       END IF
 
-      IF (DO_MOLGRAD) THEN
-         WRITE(LUPRI,*) '***********DO_MOLGRAD****************'
-C         CALL QUIT(
-C     &  'SRDFT1JT: molecular gradient (DO_MOLGRAD) not implemented yet')
-      END IF
-
       IF (DOLND) THEN
          CALL QUIT(
      &   'SRDFT1JT: London orbitals (DOLND) not implemented yet')
       END IF
-
+      IF (DO_MOLGRAD) THEN
+        CALL DZERO(GRADFT, MXCOOR)
+      END IF
       IF (DFT_SPINDNS .AND. TRIPLET) THEN
          CALL QUIT('SRDFT1JT: triplet only for closed shell')
       END IF
