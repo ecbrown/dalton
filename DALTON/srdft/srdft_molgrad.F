@@ -116,7 +116,6 @@ C*****************************************************************************
      &                      GAO2(NBAST,6), DMAT_C(NBAST, NBAST),
      &                      DMAT_S(NBAST,NBAST)
       logical :: do_metagga, dogga 
-
         DO IX = 1, 3
          IF (IX.EQ.1) THEN
             K1 = 1
@@ -144,6 +143,7 @@ C*****************************************************************************
                   KA = IPTSYM(IORBA,IRPAX)
                   IF (KA.GT.0) THEN
 C    ====== LDA LOOP ======
+                     FRC = 0.0D0
                      LDA_S_GRAD = 0.0D0
                      LDA_C_GRAD = 0.0D0
                      DO IB = ISTR, IEND
@@ -158,26 +158,35 @@ C    ====== LDA LOOP ======
      &                          + 2.0D0*d1E(2) * LDA_C_GRAD
 C   ====== GGA LOOP ======
                      IF (DOGGA) THEN
+                        WRITE(LUPRI,*)'*********DOGGA*********'
+                        FRC = 0.0D0
+                        GA2 = 0.0D0
                         GD_C = 0.0D0
                         GD_S = 0.0D0
                         GF_C = 0.0D0
                         GF_S = 0.0D0
-                        GA2 = GAO2(KA,K1) + GAO2(KA,K2)
-     &                                    + GAO2(KA,K3)
+C                        GA2 = GAO2(KA,1)*GAO(IB)
+C     &                      + GAO2(KA,2)*GAO(IB)
+C     &                      + GAO2(KA,3)*GAO(IB)
 
                         DO IB = ISTR, IEND
-                           GD_C = GD_C + DMAT_C(IB,IA)*GAO1(KA,IX)
-     &                                  * GAO1(KA,IX) + DMAT_C(IB,IA)
-     &                                  * GA2 * GAO(IB)
-                           GD_S = GD_S + DMAT_S(IB,IA)*GAO1(KA,IX) 
-     &                                  * GAO1(KA,IX) + DMAT_S(IB,IA)
-     &                                  * GA2 * GAO(IB)
+                           GA2 = GAO2(KA,1)*GAO(IB)
+     &                         + GAO2(KA,2)*GAO(IB)
+     &                         + GAO2(KA,3)*GAO(IB)
+
+                           GD_C = GD_C + DMAT_C(IB,IA)
+     &                          * (GAO1(KA,1)**2 + GAO1(KA,2)**2
+     &                          + GAO1(KA,3)**2) + DMAT_C(IB,IA) * GA2
+
+                           GD_S = GD_S + DMAT_S(IB,IA)
+     &                          * (GAO1(KA,1)**2 + GAO1(KA,2)**2
+     &                          + GAO1(KA,3)**2) + DMAT_S(IB,IA) * GA2
 
 
                            GF_S = GF_S + DMAT_S(IB,IA)*GAO1(KA,IB)
-     &                                                     * GAO(IB)
+     &                                                * GAO(IB)
                            GF_C = GF_C + DMAT_C(IB,IA)*GAO1(KA,IB)
-     &                                                     * GAO(IB)
+     &                                                * GAO(IB)
   
                          
                         END DO
