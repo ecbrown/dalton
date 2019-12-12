@@ -282,6 +282,7 @@ C
       PARAMETER (D0 = 0.0D0)
       PARAMETER (MXDMAT = 2*MXCOOR)
       LOGICAL   DDFOCK, NOBLK, ZFS2EL, PARHER_IS_OK, PARHER_SAVE
+      LOGICAL   NODV_SAVE, NOPV_SAVE
       INTEGER   IFCTYP(MXDMAT), ISYMDM(MXDMAT)
       DIMENSION ALPGR1(MXPRIM)
 C
@@ -557,6 +558,7 @@ cfrj-end
                   END IF
                   SRINTS = .FALSE.
                   HFXFAC = 1.0D0 ! full exchange for long-range srDFT
+                  DFTADD = .FALSE. ! otherwise TWOINT uses ROKS code
                END IF
                CALL TWOINT(WORK(KLAST),LWRK,WORK(KHESEE),WORK(KFMAT),
      &                     WORK(KDMAT),NDMAT,ISYMDM,IFCTYP,DUMMY,IDUMMY,
@@ -569,11 +571,14 @@ cfrj-end
                HFXFAC = HFXFC0
 
                IF (SRDFTRUN .OR. HFXMU.NE.D0) THEN
+                  NODV_SAVE = NODV
+                  NOPV_SAVE = NOPV
                   IF (HFXMU.NE.D0) THEN
                      HFXFC0 = HFXFAC
                      HFXFAC = HFXATT
                   ELSE ! SRDFTRUN
                      SRINTS = .TRUE.
+                     NODV   = .TRUE. ! WORK(KDMAT) contains DTAO = DCAO + DVAO
                      NOPV   = .TRUE.
                   END IF
                   CALL TWOINT(WORK(KLAST),LWRK,WORK(KHESEE),WORK(KFMAT),
@@ -585,6 +590,9 @@ cfrj-end
      &                     DUMMY,DUMMY,DUMMY,DUMMY,.FALSE.,.false.)
                   HFXFAC = HFXFC0
                   SRINTS = .FALSE.
+                  DFTADD = .TRUE.
+                  NODV   = NODV_SAVE
+                  NOPV   = NOPV_SAVE
                END IF
                IF (IPRINT .GE. 2)
      &         CALL TIMER('TWOEXP/TWOINT',TIMSTR,TIMEND)
