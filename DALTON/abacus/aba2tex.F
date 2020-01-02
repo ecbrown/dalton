@@ -580,6 +580,7 @@ cfrj-end
                      SRINTS = .TRUE.
                      NODV   = .TRUE. ! WORK(KDMAT) contains DTAO = DCAO + DVAO
                      NOPV   = .TRUE.
+                     DFTADD = .TRUE.
                   END IF
                   CALL TWOINT(WORK(KLAST),LWRK,WORK(KHESEE),WORK(KFMAT),
      &                     WORK(KDMAT),NDMAT,ISYMDM,IFCTYP,DUMMY,IDUMMY,
@@ -590,7 +591,6 @@ cfrj-end
      &                     DUMMY,DUMMY,DUMMY,DUMMY,.FALSE.,.false.)
                   HFXFAC = HFXFC0
                   SRINTS = .FALSE.
-                  DFTADD = .TRUE.
                   NODV   = NODV_SAVE
                   NOPV   = NOPV_SAVE
                END IF
