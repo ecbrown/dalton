@@ -533,7 +533,8 @@ C      Exchange-correlation contribution to Kohn-Sham matrix (charge and spin co
          d1Exc(1:9) = WGHTX*d1Ex(1:9) + WGHTC*d1Ec(1:9)
 
          call SRDFT_MOLGRAD(d1Exc, GSO(KSO0), GSO(KSO1), GSO(KSO2),
-     &                      DMAT(1,1), DMAT(1,3))
+     &                      DMAT(1,1), DMAT(1,3), rhg(:,:), DOGGA,
+     &                      do_metagga)
 
       endif !do_molgrad
 
