@@ -1155,6 +1155,8 @@ C              .PROP2Average
      *      ' calculation, DIROIT=',DIROIT
          IF (DFT_SO) WRITE (LUPRI,'(/A)')
      &      ' .DFT-SO: DFT spin-orbit integrals calculated.'
+         IF (TRDQF) WRITE (LUPRI,'(/A)')
+     &      ' .TRDQF : Charge fitting of transition density matrices.'
       END IF
       IF (CCPPA .AND. RSPCI) THEN
          WRITE (LUPRI,'(/A)') ' Input ERROR:'//
@@ -1859,7 +1861,7 @@ C
 
          IF (DOESA) THEN
             WRITE(LUPRI,'(A,L1,/)')
-     *      ' Excited state absorption calculattion requested: DOESA  ='
+     *      ' Excited state absorption calculation requested: DOESA  ='
      *      ,DOESA
          END IF
          IF (CHANNEL_CALC) THEN
@@ -1869,7 +1871,7 @@ C
          END IF
          IF (CHANNEL_VCALC) THEN
           DO I=1,NSYM
-             WRITE(LUPRI,'(/A,1I5,/A,1I5)') 'Including only the first',
+             WRITE(LUPRI,'(/A,I5,A,I2)') 'Including only the first',
      &           CHANNEL_VIRT(I),' virtual orbitals in symmetry',I
           ENDDO
          ENDIF
