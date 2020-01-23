@@ -86,7 +86,7 @@ C    &           DO_MOLGRAD,DOATR,TRIPLET,WORK,LWORK,IPRINT_in)
 
 C*****************************************************************************
       SUBROUTINE SRDFT_MOLGRAD(d1E, GAO, GAO1, GAO2, DMAT_C, DMAT_S, 
-     &                         rho_grad, DOGGA, do_metagga, dft_spindns)
+     &                         rho_grad, DOGGA, do_metagga)
 C*****************************************************************************
 C
 C   Jan. 2020, molecular gradient for srDFT LDA, GGA and MGGA.
@@ -107,7 +107,7 @@ C*****************************************************************************
       real*8, intent(in) :: d1E(9), GAO(NBAST), GAO1(NBAST,3),
      &                      GAO2(NBAST,6), DMAT_C(NBAST, NBAST),
      &                      DMAT_S(NBAST,NBAST), rho_grad(3,2)
-      logical, intent(in) :: do_metagga, dogga, dft_spindns
+      logical, intent(in) :: do_metagga, dogga
       integer :: KX, KY, KZ, IX, iscoor, irepa, ka, istr, iend, ia, ib,
      &           icompa, ishela, irpax, iorba, I
       real*8  :: frc, GX_SS, GY_SS, GZ_SS, GX_CC, GY_CC, GZ_CC, GX_CS,
