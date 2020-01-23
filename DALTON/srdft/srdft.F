@@ -550,6 +550,8 @@ C*****************************************************************************
 #include "infvar.h"
 #include "dftinf.h"
 #include "dftcom.h"
+#include "mxcent.h"
+#include "energy.h"
       logical, intent(in) :: DO_MOLGRAD, DOERG, DOATR, TRIPLET
       logical :: DOLND, DOGGA, do_metagga
       logical :: first_call, LSRHYBR
@@ -746,7 +748,14 @@ C
 #if defined  (VAR_MPI)
       IF (NODTOT .GT. 0) THEN
       IF (DO_MOLGRAD) THEN
-         CALL QUIT('parallel DO_MOLGRAD not implemented yet')
+         IF (MYNUM .EQ. MASTER) THEN
+            gradft(:) = 0.0d0
+            CALL MPI_REDUCE(MPI_IN_PLACE,GRADFT,MXCOOR,
+     &         MPI_DOUBLE_PRECISION, MPI_SUM, 0, MPI_COMM_WORLD, IERR)
+         ELSE
+            CALL MPI_REDUCE(GRADFT,MPI_IN_PLACE,MXCOOR,
+     &         MPI_DOUBLE_PRECISION, MPI_SUM, 0, MPI_COMM_WORLD, IERR)
+         END IF
       ELSE
          CALL MPI_BARRIER(MPI_COMM_WORLD,ierr)
 C

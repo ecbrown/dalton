@@ -149,8 +149,8 @@ C    ====== LDA LOOP ======
                      LDA_C_GRAD = 0.0D0
                      DO IB = ISTR, IEND
                      
-                        LDA_S_GRAD = LDA_S_GRAD +GAO(IB) * DMAT_S(IB,IA)
-     &                                                   * GAO1(KA,IX)
+C                        LDA_S_GRAD = LDA_S_GRAD +GAO(IB) * DMAT_S(IB,IA)
+C     &                                                   * GAO1(KA,IX)
                         LDA_C_GRAD = LDA_C_GRAD +GAO(IB) * DMAT_C(IB,IA)
      &                                                   * GAO1(KA,IX)
                      
@@ -207,8 +207,8 @@ C   ====== GGA LOOP ======
                          
                         END DO
                         FRC = FRC + 4.0D0*d1E(3)*GAMMA_CC
-     &                            + 4.0D0*d1E(4)*GAMMA_SS
-     &                            + 2.0D0*d1E(5)*GAMMA_CS
+C     &                            + 4.0D0*d1E(4)*GAMMA_SS
+C     &                            + 2.0D0*d1E(5)*GAMMA_CS
 C   ====== metaGGA LOOP ======
                      else if (do_metagga) then
                      TAU_C = 0.0D0
