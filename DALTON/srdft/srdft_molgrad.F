@@ -231,7 +231,8 @@ C   ====== metaGGA LOOP ======
                      GRADFT(ISCOOR) = GRADFT(ISCOOR) - FRC
                   END IF
                END DO
-           END DO         
-      END DO 
+            END DO
+         END DO 
+        END DO
       RETURN
       END
