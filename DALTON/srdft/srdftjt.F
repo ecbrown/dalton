@@ -535,7 +535,6 @@ C      Exchange-correlation contribution to Kohn-Sham matrix (charge and spin co
          call SRDFT_MOLGRAD(d1Exc, GSO(KSO0), GSO(KSO1), GSO(KSO2),
      &                      DMAT(1,1), DMAT(1,3), rhg(:,:), DOGGA,
      &                      do_metagga)
-
       endif !do_molgrad
 
 

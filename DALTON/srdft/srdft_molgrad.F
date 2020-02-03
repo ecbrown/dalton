@@ -4,7 +4,8 @@ C*****************************************************************************
       SUBROUTINE SRDFT_MOLGRAD_DRIVER(WORK, LWORK, IPRINT)
 C*****************************************************************************
 C
-C     Jan. 2019: driver routine for srDFT contributions to molecular gradient
+C   Jan. 2020: driver routine for srDFT contributions to molecular gradient
+C   Implemented by Frederik Kamper, Erik Kjellgren and HJAAJ
 C
 C*****************************************************************************
       implicit none
@@ -88,14 +89,12 @@ C*****************************************************************************
      &                         rho_grad, DOGGA, do_metagga)
 C*****************************************************************************
 C
-C     
+C   Jan. 2020, molecular gradient for srDFT LDA, GGA and MGGA.
+C   Implemented by Frederik Kamper, Erik Kjellgren and HJAAJ
 C
 C*****************************************************************************
         implicit none
-
 ! inforb.h -> NBAST
-
-
 #include "priunit.h"
 #include "maxaqn.h"
 #include "maxorb.h"
@@ -148,9 +147,10 @@ C    ====== LDA LOOP ======
                      LDA_S_GRAD = 0.0D0
                      LDA_C_GRAD = 0.0D0
                      DO IB = ISTR, IEND
-                     
-                        LDA_S_GRAD = LDA_S_GRAD +GAO(IB) * DMAT_S(IB,IA)
-     &                                                   * GAO1(KA,IX)
+                        if (dft_spindns) then 
+                           LDA_S_GRAD = LDA_S_GRAD + GAO(IB)
+     &                                     * DMAT_S(IB,IA) * GAO1(KA,IX)
+                        endif
                         LDA_C_GRAD = LDA_C_GRAD +GAO(IB) * DMAT_C(IB,IA)
      &                                                   * GAO1(KA,IX)
                      
@@ -183,28 +183,29 @@ C   ====== GGA LOOP ======
      &                         + RHO_GRAD(2,2)*GAO2(KA,KY)
      &                         + RHO_GRAD(3,2)*GAO2(KA,KZ)
                         DO IB = ISTR, IEND
-                          GAMMA_CC = GAMMA_CC + DMAT_C(IB,IA)
-     &                             * (GAO1(IB,1)*GX_CC
-     &                             + GAO1(IB,2)*GY_CC
-     &                             + GAO1(IB,3)*GZ_CC
-     &                             + GAO(IB)*GA2_CC)
-                          GAMMA_SS = GAMMA_SS + DMAT_S(IB,IA)
-     &                             * (GAO1(KA,IX)*GX_SS
-     &                             + GAO1(KA,IX)*GY_SS
-     &                             + GAO1(KA,IX)*GZ_SS
-     &                             + GAO(IB)*GA2_SS)
-                          GAMMA_CS = GAMMA_CS + DMAT_S(IB,IA)
-     &                             * (GAO1(KA,IX)*GX_CC
-     &                             + GAO1(KA,IX)*GY_CC
-     &                             + GAO1(KA,IX)*GZ_CC)
-     &                             + DMAT_C(IB,IA)*GAO(IB)
-     &                             * GA2_SS
-     &                             + DMAT_S(IB,IA)*GAO(IB)
-     &                             * GA2_CC + DMAT_C(IB,IA)
-     &                             * (GAO1(KA,IX)*GX_SS
-     &                             + GAO1(KA,IX)*GY_SS
-     &                             + GAO1(KA,IX)*GZ_SS)
-                         
+                           GAMMA_CC = GAMMA_CC + DMAT_C(IB,IA)
+     &                              * (GAO1(IB,1)*GX_CC
+     &                              + GAO1(IB,2)*GY_CC
+     &                              + GAO1(IB,3)*GZ_CC
+     &                              + GAO(IB)*GA2_CC)
+                           if (dft_spindns) then
+                              GAMMA_SS = GAMMA_SS + DMAT_S(IB,IA)
+     &                                 * (GAO1(KA,IX)*GX_SS
+     &                                 + GAO1(KA,IX)*GY_SS
+     &                                 + GAO1(KA,IX)*GZ_SS
+     &                                 + GAO(IB)*GA2_SS)
+                              GAMMA_CS = GAMMA_CS + DMAT_S(IB,IA)
+     &                                 * (GAO1(KA,IX)*GX_CC
+     &                                 + GAO1(KA,IX)*GY_CC
+     &                                 + GAO1(KA,IX)*GZ_CC)
+     &                                 + DMAT_C(IB,IA)*GAO(IB)
+     &                                 * GA2_SS
+     &                                 + DMAT_S(IB,IA)*GAO(IB)
+     &                                 * GA2_CC + DMAT_C(IB,IA)
+     &                                 * (GAO1(KA,IX)*GX_SS
+     &                                 + GAO1(KA,IX)*GY_SS
+     &                                 + GAO1(KA,IX)*GZ_SS)
+                           endif
                         END DO
                         FRC = FRC + 4.0D0*d1E(3)*GAMMA_CC
      &                            + 4.0D0*d1E(4)*GAMMA_SS
@@ -231,7 +232,6 @@ C   ====== metaGGA LOOP ======
                   END IF
                END DO
            END DO         
-        END DO
       END DO 
       RETURN
       END
