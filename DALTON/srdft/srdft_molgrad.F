@@ -106,17 +106,17 @@ C*****************************************************************************
 #include "dftcom.h"
 #include "inforb.h"
 
-      integer :: KX, KY, KZ, IX, iscoor, irepa, ka, istr, iend, ia, ib,
-     &           icompa, ishela, irpax, iorba, I
+      INTEGER :: KX, KY, KZ, IX, ISCOOR, IREPA, KA, ISTR, IEND, IA, IB,
+     &           ICOMPA, ISHELA, IRPAX, IORBA, I
 
 
-      real*8  :: frc, GX_SS, GY_SS, GZ_SS, GX_CC, GY_CC, GZ_CC, GX_CS,
+      REAL*8  :: FRC, GX_SS, GY_SS, GZ_SS, GX_CC, GY_CC, GZ_CC, GX_CS,
      &           GY_CS, GZ_CS, LDA_S_GRAD, LDA_C_GRAD, GA2_CC,
      &           GA2_SS, GAMMA_CC, GAMMA_SS, GAMMA_CS, TAU_C, TAU_S
-      real*8, intent(in) :: d1E(9), GAO(NBAST), GAO1(NBAST,3),
+      REAL*8, INTENT(IN) :: d1E(9), GAO(NBAST), GAO1(NBAST,3),
      &                      GAO2(NBAST,6), DMAT_C(NBAST, NBAST),
-     &                      DMAT_S(NBAST,NBAST), rho_grad(3,2)
-      logical, intent(in) :: do_metagga, dogga
+     &                      DMAT_S(NBAST,NBAST), RHO_GRAD(3,2)
+      LOGICAL, INTENT(IN) :: DO_METAGGA, DOGGA
         DO IX = 1, 3
          IF (IX.EQ.1) THEN
             KX = 1
@@ -209,24 +209,29 @@ C   ====== GGA LOOP ======
                         FRC = FRC + 4.0D0*d1E(3)*GAMMA_CC
      &                            + 4.0D0*d1E(4)*GAMMA_SS
      &                            + 2.0D0*d1E(5)*GAMMA_CS
+                     END IF
 C   ====== metaGGA LOOP ======
-                     else if (do_metagga) then
+                     IF (DO_METAGGA) THEN
                      TAU_C = 0.0D0
                      TAU_S = 0.0D0
                         DO IB = ISTR, IEND
                           TAU_C = TAU_C + DMAT_C(IB,IA) 
-     &                          * (GAO2(KA,KX) * GAO1(KA,IX))
-                          TAU_S = TAU_S + DMAT_S(IB,IA) 
-     &                          * (GAO2(KA,KX) * GAO1(KA,IX))
+     &                          * (GAO2(KA,KX) * GAO1(IB,1)
+     &                          + GAO2(KA,KY) * GAO1(IB,2)
+     &                          + GAO2(KA,KZ) * GAO1(IB,3))
+                          TAU_S = TAU_S + DMAT_S(IB,IA)
+     &                          * (GAO2(KA,KX) * GAO1(IB,1)
+     &                          + GAO2(KA,KY) * GAO1(IB,2)
+     &                          + GAO2(KA,KZ) * GAO1(IB,3))
                         END DO
                      FRC = FRC + d1E(6)*TAU_C
      &                         + d1E(7)*TAU_S
-                     end if
+                     END IF
                      GRADFT(ISCOOR) = GRADFT(ISCOOR) - FRC
-                  end if
-               end do
-           end do         
-        end do
-      end do 
+                  END IF
+               END DO
+           END DO         
+        END DO
+      END DO 
       RETURN
       END
