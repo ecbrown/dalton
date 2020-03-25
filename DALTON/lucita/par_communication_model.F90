@@ -34,8 +34,9 @@ module communication_model
 
   save
 
-  integer, private                       :: istat(MPI_STATUS_SIZE)
-  integer, private                       :: ierr
+! integer(kind=MPI_INTEGER_KIND)           :: istat(MPI_STATUS_SIZE)
+  integer(kind=MPI_INTEGER_KIND)           :: ierr_mpi
+  integer(kind=MPI_INTEGER_KIND),parameter :: one_mpi = 1
 
 contains 
  
@@ -198,6 +199,8 @@ contains
      integer,             allocatable :: scr_arr_name_length(:)
      character (len=255), allocatable :: scr_arr_process_name(:)
 !-------------------------------------------------------------------------------
+     integer(kind=MPI_INTEGER_KIND)   :: proc_id_mpi, comm_glb_mpi, len_process_name_mpi
+!-------------------------------------------------------------------------------
                                                
       process_list_glb = -1
 
@@ -213,10 +216,11 @@ contains
       allocate(scr_arr_name_length(nr_of_process_glb))
       scr_arr_name_length = 0
 
-!     1. gather all name length
-      call mpi_allgather(process_name_length,1,my_MPI_INTEGER,         &
-     &                   scr_arr_name_length,1,my_MPI_INTEGER,         &
-     &                   communicator_glb,ierr)
+!     1. gather all name lengths
+      comm_glb_mpi = communicator_glb
+      call mpi_allgather(process_name_length,one_mpi,my_MPI_INTEGER,  &
+     &                   scr_arr_name_length,one_mpi,my_MPI_INTEGER,  &
+     &                   comm_glb_mpi,ierr_mpi)
 
 !     2. collect all names in temporary storage
       allocate(scr_arr_process_name(nr_of_process_glb*255))
@@ -224,15 +228,17 @@ contains
 
       do proc_id = 1, nr_of_process_glb
 
-         scr_process_name = process_name
+         scr_process_name     = process_name
+         len_process_name_mpi = scr_arr_name_length(proc_id)
+         proc_id_mpi          = proc_id - 1
          call mpi_bcast(scr_process_name,                              &
-                        scr_arr_name_length(proc_id),                  &
+                        len_process_name_mpi,                          &
                         MPI_CHARACTER,                                 &
-                        proc_id-1,                                     &
-                        communicator_glb,                              &
-                        ierr)
+                        proc_id_mpi,                                   &
+                        comm_glb_mpi,                                  &
+                        ierr_mpi)
 
-         if(my_process_id_glb /= proc_id -1)then
+         if(my_process_id_glb /= proc_id_mpi )then
            scr_arr_process_name(proc_id) = scr_process_name(1:scr_arr_name_length(proc_id))
          end if
 
@@ -354,10 +360,9 @@ contains
      integer, intent(out)   :: intra_node_group_id
      integer, intent(out)   :: intra_node_master
 !-------------------------------------------------------------------------------
-     integer                :: key
-     integer                :: color
      integer                :: tmp_group_counter
      integer                :: current_proc
+     integer                :: color, key
 !-------------------------------------------------------------------------------
 
 !     a. intra-node communicator (primarly used as I/O communicator)
@@ -452,21 +457,31 @@ contains
      integer, intent(out)   :: my_id_group
      integer, intent(out)   :: new_communicator
 !-------------------------------------------------------------------------------
+     integer(kind=MPI_INTEGER_KIND) :: old_comm_mpi, new_comm_mpi, color_mpi, key_mpi
+     integer(kind=MPI_INTEGER_KIND) :: group_size_mpi, my_id_group_mpi
 !-------------------------------------------------------------------------------
 
-      call mpi_comm_split(old_communicator,color,key,new_communicator,ierr)
+      old_comm_mpi = old_communicator
+      color_mpi    = color
+      key_mpi      = key
+      call mpi_comm_split(old_comm_mpi,color_mpi,key_mpi,new_comm_mpi,ierr_mpi)
+      new_communicator = new_comm_mpi
  
 !     collect required information about each group:
 !       - group size
 !       - process id in the group
-      call mpi_comm_size(new_communicator, group_size,ierr)
-      call mpi_comm_rank(new_communicator,my_id_group,ierr)
+      call mpi_comm_size(new_comm_mpi, group_size_mpi,ierr_mpi)
+      call mpi_comm_rank(new_comm_mpi, my_id_group_mpi,ierr_mpi)
+      group_size  = group_size_mpi
+      my_id_group = my_id_group_mpi
 
   end subroutine build_new_communicator_group
-  
+!*******************************************************************************
+
 end module
 #else 
-subroutine comm_model
-! dummy routine for non-mpi compilation
-end
+  ! VAR_MPI not defined
+  subroutine comm_model
+  ! dummy routine for non-mpi compilation
+  end
 #endif

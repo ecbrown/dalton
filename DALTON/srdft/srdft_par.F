@@ -28,7 +28,7 @@
 
 C*****************************************************************************
 #ifdef VAR_MPI
-      SUBROUTINE SRDFT_PAR_MASTER(ND_SIM,EXCMAT,DMAT,EDFTY,
+      SUBROUTINE SRDFT_PAR_MASTER(ND_SIM,EXCMAT,DMAT,EDFT,
      &                 DOERG,DO_MOLGRAD,DOATR,TRIPLET,
      &                 WORK,LWORK,IPRINT_in)
 C*****************************************************************************
@@ -43,14 +43,16 @@ C  see SRDFT for an explanation of the parameters.
 C
 C*****************************************************************************
       implicit none
-      logical   DOERG,DO_MOLGRAD,DOATR,TRIPLET
-      integer   ND_SIM, LWORK, IPRINT_in
-      real*8    EXCMAT(N2BASX,*),DMAT(N2BASX,*),EDFTY,WORK(LWORK)
+      logical :: DOERG,DO_MOLGRAD,DOATR,TRIPLET
+      integer :: ND_SIM, LWORK, IPRINT_in
+      real*8 :: EXCMAT(N2BASX,*),DMAT(N2BASX,*),EDFT(3),
+     &          WORK(LWORK)
 
 #include "priunit.h"
 
 !  mpif.h   : for MPI
 #include "mpif.h"
+
 
 ! Used from include files:
 !  gnrinf.h : CHIVAL
@@ -122,15 +124,15 @@ C     variables for SRCPBERI
      &   MASTER, mpi_comm_world, ierr)
 
 !     5) Transfer input control variables
-      CALL MPI_BCAST(DOERG,1,MPI_LOGICAL,
+      CALL MPI_BCAST(DOERG,1,my_MPI_LOGICAL,
      &     MASTER,MPI_COMM_WORLD,IERR)
-      CALL MPI_BCAST(DO_MOLGRAD,1,MPI_LOGICAL,
+      CALL MPI_BCAST(DO_MOLGRAD,1,my_MPI_LOGICAL,
      &     MASTER,MPI_COMM_WORLD,IERR)
-      CALL MPI_BCAST(DOATR,1,MPI_LOGICAL,
+      CALL MPI_BCAST(DOATR,1,my_MPI_LOGICAL,
      &     MASTER,MPI_COMM_WORLD,IERR)
-      CALL MPI_BCAST(TRIPLET,1,MPI_LOGICAL,
+      CALL MPI_BCAST(TRIPLET,1,my_MPI_LOGICAL,
      &     MASTER,MPI_COMM_WORLD,IERR)
-      CALL MPI_BCAST(JWOPSY,1,MPI_INTEGER,
+      CALL MPI_BCAST(JWOPSY,1,my_MPI_INTEGER,
      &     MASTER,MPI_COMM_WORLD,IERR)
       CALL MPI_BCAST(mu_0,1,MPI_DOUBLE_PRECISION,
      &     MASTER,MPI_COMM_WORLD,IERR)
@@ -144,7 +146,7 @@ C     variables for SRCPBERI
          NDMAT   = 1
       END IF
       IF (DOATR) NDMAT = NDMAT + 1
-      CALL MPI_BCAST(NDMAT,1,MPI_INTEGER,
+      CALL MPI_BCAST(NDMAT,1,my_MPI_INTEGER,
      &     MASTER,MPI_COMM_WORLD,IERR)
       CALL MPI_BCAST(DMAT,NDMAT*N2BASX,MPI_DOUBLE_PRECISION,
      &     MASTER,MPI_COMM_WORLD,IERR)
@@ -171,16 +173,16 @@ C  Node (slave) driver for parallel integration over srdft functional.
 C
 C*****************************************************************************
       implicit none
-      integer LWORK, IPRINT_in
-      real*8  WORK(LWORK)
+      integer :: LWORK, IPRINT_in
+      real*8 :: WORK(LWORK)
 
 !  mpif.h   : for MPI
 #include "mpif.h"
 
-      logical   DOERG,DO_MOLGRAD,DOATR,TRIPLET
-      integer   ND_SIM, NDMAT, NEXCMAT, NDMAT_in, IPRINT
-      integer   KFREE, LFREE, KDMAT, KEXCMAT
-      real*8    EDFTY
+      logical :: DOERG,DO_MOLGRAD,DOATR,TRIPLET
+      integer :: ND_SIM, NDMAT, NEXCMAT, NDMAT_in, IPRINT
+      integer :: KFREE, LFREE, KDMAT, KEXCMAT
+      real*8 :: EDFT(3)
 
       logical, save :: first_call
       DATA      first_call/.true./
@@ -254,15 +256,15 @@ C     variables for SRCPBERI
      &   MASTER, mpi_comm_world, ierr)
 
 !     5) Transfer input control variables
-      CALL MPI_BCAST(DOERG,1,MPI_LOGICAL,
+      CALL MPI_BCAST(DOERG,1,my_MPI_LOGICAL,
      &     MASTER,MPI_COMM_WORLD,IERR)
-      CALL MPI_BCAST(DO_MOLGRAD,1,MPI_LOGICAL,
+      CALL MPI_BCAST(DO_MOLGRAD,1,my_MPI_LOGICAL,
      &     MASTER,MPI_COMM_WORLD,IERR)
-      CALL MPI_BCAST(DOATR,1,MPI_LOGICAL,
+      CALL MPI_BCAST(DOATR,1,my_MPI_LOGICAL,
      &     MASTER,MPI_COMM_WORLD,IERR)
-      CALL MPI_BCAST(TRIPLET,1,MPI_LOGICAL,
+      CALL MPI_BCAST(TRIPLET,1,my_MPI_LOGICAL,
      &     MASTER,MPI_COMM_WORLD,IERR)
-      CALL MPI_BCAST(JWOPSY,1,MPI_INTEGER,
+      CALL MPI_BCAST(JWOPSY,1,my_MPI_INTEGER,
      &     MASTER,MPI_COMM_WORLD,IERR)
       CALL MPI_BCAST(mu_0,1,MPI_DOUBLE_PRECISION,
      &     MASTER,MPI_COMM_WORLD,IERR)
@@ -276,7 +278,7 @@ C     variables for SRCPBERI
          NDMAT   = 1
       END IF
       IF (DOATR) NDMAT = NDMAT + 1
-      CALL MPI_BCAST(NDMAT_in,1,MPI_INTEGER,
+      CALL MPI_BCAST(NDMAT_in,1,my_MPI_INTEGER,
      &     MASTER,MPI_COMM_WORLD,IERR)
       IF (NDMAT .NE. NDMAT_in) THEN
          WRITE(LUERR,*) 'ERROR: MYNUM, NDMAT, NDMAT_in:',
@@ -318,13 +320,13 @@ C     variables for SRCPBERI
 !     ==================
 
       ND_SIM = 1 
-      EDFTY  = 0.0D0
+      EDFT(1:3)  = 0.0D0
       CALL DZERO(WORK(KEXCMAT),NEXCMAT*N2BASX)
       CALL SRDFT(
-     &      ND_SIM,WORK(KEXCMAT),WORK(KDMAT),EDFTY,
+     &      ND_SIM,WORK(KEXCMAT),WORK(KDMAT),EDFT,
      &      DOERG,DO_MOLGRAD,DOATR,TRIPLET,
      &      WORK(KFREE),LFREE,IPRINT)
-!     SUBROUTINE SRDFT(ND_SIM,EXCMAT,DMAT,EDFTY,DOERG,DO_MOLGRAD,DOATR,
+!     SUBROUTINE SRDFT(ND_SIM,EXCMAT,DMAT,EDFT(1:3),DOERG,DO_MOLGRAD,DOATR,
 !    &                 WORK,LWORK,IPRINT)
 
       if (iprint .ge. 5) then

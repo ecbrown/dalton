@@ -312,7 +312,7 @@ typedef void (*FourthOrderFun)(FunFourthFuncDrv *ds, real factor,
 struct Functional_ {
     const char* name; /* descriptive functional name (usually 5 characters) */
     IsGGAFunc       is_gga;
-    integer             highest_tested_resp_order;
+    integer         highest_tested_resp_order;
     ReadInputFunc   read;
     ReportFunc      report;
    /* Only unrestricted implementations are needed. A benchmark for
@@ -416,6 +416,7 @@ extern Functional BPW91Functional;
 extern Functional BWFunctional;
 extern Functional BFWFunctional;
 extern Functional Camb3lypFunctional;
+extern Functional Cam_b3lypFunctional;
 extern Functional CombineFunctional;
 extern Functional DBLYPFunctional;
 extern Functional DBP86Functional;

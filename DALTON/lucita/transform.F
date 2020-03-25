@@ -91,6 +91,10 @@
       integer, parameter     :: isigden = 1
       real(8)                :: cdummy(2), sdummy(2)
       logical                :: skip_orbital
+#ifdef VAR_MPI
+      integer(kind=MPI_INTEGER_KIND) :: mynew_comm_mpi, ierr
+      integer                :: my_MPI_COMM_WORLD = MPI_COMM_WORLD
+#endif
 
 !     NTEST = 1000 ! debug
       NTEST = 0000 ! default
@@ -124,7 +128,7 @@
      &                                          LU_inoutlst,
      &                                          par_dist_block_list,
      &                                          block_list,
-     &                                          MPI_COMM_WORLD,
+     &                                          my_MPI_COMM_WORLD,
      &                                          NUM_BLOCKS,1,1,1)
       end if
 #endif
@@ -151,7 +155,8 @@
 !       -------------------------------------------
 #ifdef VAR_MPI
         if(luci_nmproc .gt. 1)then
-          CALL MPI_BARRIER(MYNEW_COMM,IERR)
+          mynew_comm_mpi = mynew_comm
+          CALL MPI_BARRIER(myNEW_COMM_MPI,IERR)
 !
 !         reset LUCLIST
           call izero(lu_BVClst,len_iBVC)
@@ -239,7 +244,8 @@
 
 #ifdef VAR_MPI
         if(luci_nmproc .gt. 1)then
-          CALL MPI_BARRIER(MYNEW_COMM,IERR)
+          mynew_comm_mpi = mynew_comm
+          CALL MPI_BARRIER(myNEW_COMM_MPI,IERR)
 !
 !         reset LUCLIST
           call izero(lu_BVClst,len_iBVC)
@@ -332,7 +338,7 @@
      &                                          LU_inoutlst,
      &                                          par_dist_block_list,
      &                                          block_list,
-     &                                          MPI_COMM_WORLD,
+     &                                          my_MPI_COMM_WORLD,
      &                                          num_blocks,1,1,2)
 
       end if ! luci_nmproc > 1
@@ -558,7 +564,9 @@
       IMPLICIT REAL*8(A-H,O-Z)
 #include "mpif.h"
 #endif
-      DIMENSION my_STATUS(MPI_STATUS_SIZE)
+      integer(MPI_INTEGER_KIND) :: my_STATUS(MPI_STATUS_SIZE), IERR
+      integer(MPI_INTEGER_KIND) :: LUCINT_mpi
+      integer(MPI_OFFSET_KIND)  :: my_internal_in_off
 #else
       IMPLICIT REAL*8(A-H,O-Z)
 #endif
@@ -579,7 +587,6 @@
       integer, intent(inout)      :: lu_inoutlst(*)
       integer(kind=8), intent(in) :: my_in_off
 
-      integer(kind=8)             :: my_internal_in_off
       integer                     :: my_active_block
 *
 #ifdef VAR_MPI
@@ -682,8 +689,10 @@
           else
             imzero = 0
             ldet   = iblock(7,jblock)
-            CALL MPI_FILE_READ_AT(LUCIN,my_internal_in_off,C,LDET,
-     &                            MPI_REAL8,my_STATUS,IERR)
+            LUCIN_mpi = LUCIN
+            LDET_mpi  = LDET
+            CALL MPI_FILE_READ_AT(LUCIN_mpi,my_internal_in_off,C,
+     &                            LDET_mpi,MPI_REAL8,my_STATUS,IERR)
 !           new offset (not yet...)
             my_internal_in_off = my_internal_in_off
           end if
@@ -735,8 +744,10 @@
  999    if(luci_nmproc .gt. 1)then
 
 #ifdef VAR_MPI
-          CALL MPI_FILE_WRITE_AT(LUCIN,my_internal_in_off,C,LDET,
-     &                           MPI_REAL8,my_STATUS,IERR)
+          LUCIN_mpi = LUCIN
+          LDET_mpi  = LDET
+          CALL MPI_FILE_WRITE_AT(LUCIN_mpi,my_internal_in_off,C,
+     &                           LDET_mpi,MPI_REAL8,my_STATUS,IERR)
 #endif
 !         new offset (now...)
           my_internal_in_off = my_internal_in_off + ldet
