@@ -84,6 +84,8 @@ C
       PARAMETER (D0 = 0.0D0, D2 = 2.0D0)
 #include "dftmolgrad.h"
 #include "inforb.h"
+
+#include "priunit.h"
 C
       DIMENSION GAO(NBLEN,NBAST,*), COORD(3,NBLEN),WGHT(NBLEN),
      &          RHOA(NBLEN), GRADA(3,NBLEN),

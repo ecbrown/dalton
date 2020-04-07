@@ -19,21 +19,20 @@
 C
 C FILE: sirius/sirgrad.F
 C
-#ifdef REVISION_LOG
-===========================================================================
-Revision 1.2  2001/01/17 10:41:33  vebjornb
-Calls to *MPA*B* in arhpack.F have been replaced with DGEMM calls
-
-Revision 1.6  2000/05/05 11:15:57  hjj
-bugfix in updgrd, ci diagonal was not calculated because LUIT2 .lt. 0
-has until today meant do not calculate CI diagonal. Now LUIT2 is temp.
-set to zero to tell CIDIAG not to save diagonal on file.
-
-Revision 1.4  2000/05/01 10:49:20  hjj
-If FULODG then call MAKE_KLWOP to get KLWOP for full orbital diagonal.
-(KLWOP is not in infvar.h any more)
-===========================================================================
-#endif
+C REVISION_LOG
+C ===========================================================================
+C Revision 1.2  2001/01/17 10:41:33  vebjornb
+C Calls to *MPA*B* in arhpack.F have been replaced with DGEMM calls
+C 
+C Revision 1.6  2000/05/05 11:15:57  hjj
+C bugfix in updgrd, ci diagonal was not calculated because LUIT2 .lt. 0
+C has until today meant do not calculate CI diagonal. Now LUIT2 is temp.
+C set to zero to tell CIDIAG not to save diagonal on file.
+C 
+C Revision 1.4  2000/05/01 10:49:20  hjj
+C If FULODG then call MAKE_KLWOP to get KLWOP for full orbital diagonal.
+C (KLWOP is not in infvar.h any more)
+C ===========================================================================
 C  /* Deck cigrad */
       SUBROUTINE CIGRAD(CREF,FCAC,H2AC,INDXCI,GCI,EMCACT,WRK,LFREE)
 C

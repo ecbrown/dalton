@@ -63,6 +63,7 @@ C*****************************************************************************
 #include "dummy.h"
 ! infpar.h : MYNUM, NODTOT
 #include "maxorb.h"
+#include "energy.h"
 #include "gnrinf.h"
 #include "infpar.h"
 #include "infinp.h"
@@ -136,7 +137,6 @@ C     ... GRD2(6) = grdab = RHG(:,3) . RHG(:,4)
       real*8 :: print_thr
       print_thr = 0.0d0
 #endif
-
       IPRINT = MAX(IPRINT_in,SRDFT_DEBUG)
 !     Debug
       IF (IPRINT .GE. 5) THEN
@@ -177,16 +177,13 @@ C     ... GRD2(6) = grdab = RHG(:,3) . RHG(:,4)
          CALL QUIT('SRDFT1jt: illegal ND_SIM value')
       END IF
 
-      IF (DO_MOLGRAD) THEN
-         CALL QUIT(
-     &  'SRDFT1JT: molecular gradient (DO_MOLGRAD) not implemented yet')
-      END IF
-
       IF (DOLND) THEN
          CALL QUIT(
      &   'SRDFT1JT: London orbitals (DOLND) not implemented yet')
       END IF
-
+      IF (DO_MOLGRAD) THEN
+        CALL DZERO(GRADFT, MXCOOR)
+      END IF
       IF (DFT_SPINDNS .AND. TRIPLET) THEN
          CALL QUIT('SRDFT1JT: triplet only for closed shell')
       END IF
@@ -530,6 +527,17 @@ C      Exchange-correlation contribution to Kohn-Sham matrix (charge and spin co
 
       ENDIF  !DOERG
 
+      if (do_molgrad) then
+         call SRDFTEXCJT(RHO,GRD2,tau,laplace,CHIVAL,1,ERFEXP,
+     &                 .false.,Ex,d1Ex,d2Ex,Ec,d1Ec,d2Ec,VLAMBDA)
+         d1Exc(1:9) = WGHTX*d1Ex(1:9) + WGHTC*d1Ec(1:9)
+
+         call SRDFT_MOLGRAD(d1Exc, GSO(KSO0), GSO(KSO1), GSO(KSO2),
+     &                      DMAT(1,1), DMAT(1,3), rhg(:,:), DOGGA,
+     &                      do_metagga)
+      endif !do_molgrad
+
+
 C     Hessian transformation for second-order terms
       IF (DOATR) THEN
 C        Notation: "DT" for charge density, "DS" for spin density,
@@ -537,7 +545,7 @@ C                  "DX*" for 1-index transformed or transition density
 C                  "AO" for in AO basis
 C        Three cases:
          if (dft_spindns) then  ! open-shell non-singlet reference
-         ! four input matrices: DTAO,  DXTAO, DSAO,  DXSAO
+! four input matrices: DTAO,  DXTAO, DSAO,  DXSAO
          ! two output matrices: EXCMAT(:,:,1) = W2CAO, EXCMAT(:,:,2) = W2SAO
             JDXTAO = 2
             JDXSAO = 4
