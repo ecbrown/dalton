@@ -895,8 +895,11 @@ C        CALL OUTPUT(GRADFT,1,3,1,NATOMS,3,NATOMS,1,LUPRI)
       IF (PROPTY .AND. SRDFTRUN) THEN
          IF (EXPGRA) THEN
             CALL QUIT('ERROR; .EXPGRA not implemented for srDFT')
-         END IF
-         CALL SRDFT_MOLGRAD_DRIVER(WORK,LWORK,IPRINT)
+         ELSE IF (SECDER) then
+            CALL SRDFT_MOLHES_DRIVER(HESDFT,WORK,LWORK,IPRINT)
+         ELSE
+            CALL SRDFT_MOLGRAD_DRIVER(WORK,LWORK,IPRINT)
+         END IF   
       END IF
 
 C     ****************************************

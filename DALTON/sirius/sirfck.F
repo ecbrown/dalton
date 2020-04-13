@@ -931,7 +931,7 @@ C         SRDFT(NDMAT,EXCMAT,DMAT,ESRDFT(1:3),DOERG,DOGRD,DOATR,WORK,LWORK,IPRIN
                 DFT_SPINDNS_SAVE = DFT_SPINDNS
                 DFT_SPINDNS = DO_SPINDNS
                 CALL SRDFT(1,WRK(KSRAO),DMAT(1,JDAO),ESRDFT,
-     &                     DOERG,.FALSE.,DOATR,TRIPLET_local,
+     &                     DOERG,.FALSE.,.FALSE.,DOATR,TRIPLET_local,
      &                     WRK(KLAST),LWRK,IPRSRDFT)
 C                    SRDFT(NDMAT,EXCMAT,DMAT,ESRDFT,
 C                          DOERG,DOGRD,DOATR,TRIPLET,WORK,LWORK,IPRINT)

@@ -883,7 +883,8 @@ if(ENABLE_SRDFT)
         DALTON/srdft/srfunctionals/TPSS_ERFGWS_exchange.F
         DALTON/srdft/srfunctionals/PW92_ERF_correlation.F
         DALTON/srdft/srfunctionals/PBE_ERFGWS_correlation.F
-        DALTON/srdft/srfunctionals/TPSS_ERFGWS_correlation.F
+	DALTON/srdft/srdft_molhes.F
+	DALTON/srdft/srfunctionals/TPSS_ERFGWS_correlation.F
         DALTON/srdft/srfunctionals/PBE_nomu_correlation.F
         DALTON/srdft/srfunctionals/wPBE_exchange.F
         DALTON/srdft/srfunctionals/VWN5_ERF_correlation.F

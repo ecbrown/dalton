@@ -501,9 +501,10 @@ C        then set HF exchange factor to zero.
       END
 
 
-C****************************************************************************
+C*****************************************************************************
       SUBROUTINE SRDFT(ND_SIM,EXCMAT,DMAT,ESRDFT,DOERG,
-     &                 DO_MOLGRAD,DOATR,TRIPLET,WORK,LWORK,IPRINT_in)
+     &                 DO_MOLGRAD,DO_MOLHES,DOATR,TRIPLET,WORK,LWORK,
+     &                 IPRINT_in)
 C*****************************************************************************
 C    Purpose : Calculate SR DFT-energy and potential contribution for
 C               SR-DFT hybrid methods.
@@ -554,7 +555,8 @@ C*****************************************************************************
 #include "dftcom.h"
 #include "mxcent.h"
 #include "energy.h"
-      logical, intent(in) :: DO_MOLGRAD, DOERG, DOATR, TRIPLET
+      logical, intent(in) :: DO_MOLGRAD, DOERG, DOATR, TRIPLET,
+     &                       DO_MOLHES
       logical :: DOLND, DOGGA, do_metagga
       logical :: first_call, LSRHYBR
       DATA       first_call /.true./
@@ -630,7 +632,7 @@ C*****************************************************************************
 #endif
          CALL SRDFT_PAR_MASTER(
      &        ND_SIM,EXCMAT,DMAT,ESRDFT,
-     &        DOERG,DO_MOLGRAD,DOATR,TRIPLET,
+     &        DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,TRIPLET,
      &        WORK,LWORK,IPRINT)
 #if SRDFT_DEBUG > 4
          WRITE(lupri,*) 'returned from srdft_par_master'
@@ -733,8 +735,8 @@ C     =============================
       IF(ISJT) THEN
         CALL SRDFT1JT(ND_SIM,EXCMAT,DMAT,DOLND,WORK(KX),WORK(KY),
      &            WORK(KZ),WORK(KW),NBUF,WORK(KGSO),WORK(KCNT),
-     &            WORK(KDGASR),DOGGA,DOERG,DO_MOLGRAD,DOATR,TRIPLET,
-     &            do_metagga,
+     &            WORK(KDGASR),DOGGA,DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,
+     &            TRIPLET,do_metagga,
      &            RESULTS,WORK(KWRK),LWRK,IPRINT)
       ELSE
         CALL SRDFT1(ND_SIM,EXCMAT,DMAT,DOLND,WORK(KX),WORK(KY),
@@ -2235,9 +2237,9 @@ C     using total density matrix (stored in KDCAO)
 
       CALL DZERO(WRK(KFVAO),N2BASX)
 
-C     SRDFT(ND_SIM,EXCMAT,DMAT,ESRDFT(1:3),DOERG,DO_MOLGRAD,DOATR,WORK,LWORK,IPRINT)
+C     SRDFT(ND_SIM,EXCMAT,DMAT,EDFTY,DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,WORK,LWORK,IPRINT)
       CALL SRDFT(1,WRK(KFVAO),WRK(KDCAO),ESRDFT,
-     &           .TRUE.,.FALSE.,.FALSE.,.FALSE.,
+     &           .TRUE.,.FALSE.,.FALSE.,.FALSE.,.FALSE.,
      &           WRK(KFREE),LFREE,IPRFCK)
       IF (IPRINT.GT.9) THEN
          WRITE(LUPRI,'(//5X,A//)')
@@ -2405,9 +2407,9 @@ C     using total density matrix (stored in KDCAO)
 
       CALL DZERO(WRK(KFVAO),N2BASX)
 
-C     SRDFT(ND_SIM,EXCMAT,DMAT,ESRDFT(1:3),DOERG,DO_MOLGRAD,DOATR,WORK,LWORK,IPRINT)
+C     SRDFT(ND_SIM,EXCMAT,DMAT,EDFTY,DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,WORK,LWORK,IPRINT)
       CALL SRDFT(1,WRK(KFVAO),WRK(KDCAO),uEDFT,
-     &           .TRUE.,.FALSE.,.FALSE.,.FALSE.,
+     &           .TRUE.,.FALSE.,.FALSE.,.FALSE.,.FALSE.,
      &           WRK(KFREE),LFREE,IPRFCK)
       IF (IPRINT.GT.9) THEN
          WRITE(LUPRI,'(//5X,A//)')
@@ -2471,9 +2473,9 @@ C     using total density matrix (stored in KDCAO)
 
       CALL DZERO(WRK(KFVAO),N2BASX)
 
-C     SRDFT(ND_SIM,EXCMAT,DMAT,ESRDFT(1:3),DOERG,DO_MOLGRAD,DOATR,WORK,LWORK,IPRINT)
+C     SRDFT(ND_SIM,EXCMAT,DMAT,ESRDFT(1:3),DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,WORK,LWORK,IPRINT)
       CALL SRDFT(1,WRK(KFVAO),WRK(KDCAO),uEDFT,
-     &           .TRUE.,.FALSE.,.FALSE.,.FALSE.,
+     &           .TRUE.,.FALSE.,.FALSE.,.FALSE.,.FALSE.,
      &           WRK(KFREE),LFREE,IPRFCK)
       IF (IPRINT.GT.9) THEN
          WRITE(LUPRI,'(//5X,A//)')

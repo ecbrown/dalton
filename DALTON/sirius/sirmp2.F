@@ -614,11 +614,11 @@ C
                   IPRMANU = IPRFCK
 !                 IPRMANU = 10 
                   CALL SRDFT(1,WRK(KVSRAO),WRK(KDHFAO),ESRDFTCMD,
-     &                       .TRUE.,.FALSE.,.FALSE.,.FALSE.,
+     &                       .TRUE.,.FALSE.,.FALSE.,.FALSE.,.FALSE.,
      &                       WRK(KFREE),LFREE,IPRMANU)
-C                      SRDFT(ND_SIM,EXCMAT,DMAT,EDFTY,EDFTX,EDFTC,DOERG,
-!                            DOGRD,DOATR,WORK,LWORK,IPRINT)
-                   write(lupri,*) 'Esrcmd_dft = ', ESRDFTCMD
+C                      SRDFT(ND_SIM,EXCMAT,DMAT,EDFTY,DOERG,
+!                            DOGRD,DOHES,DOATR,WORK,LWORK,IPRINT)
+                   write(lupri,*) 'Esrcmd_dft = ', ESRDFTCMD 
 !
 ! *** Compute the srHFX term ***
                   ESRHFX = D0

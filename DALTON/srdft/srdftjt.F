@@ -27,8 +27,8 @@
 C*****************************************************************************
       SUBROUTINE SRDFT1JT(ND_SIM,EXCMAT,DMAT,DOLND,CORX,CORY,CORZ,
      &                  WEIGHT,NBUF,GSO,NCNT,DMATGAOSR,DOGGA,DOERG,
-     &                  DO_MOLGRAD,DOATR,TRIPLET,do_metagga,RESULTS,
-     &                  WORK,LWORK,IPRINT_in)
+     &                  DO_MOLGRAD,DO_MOLHES, DOATR,TRIPLET,do_metagga,
+     &                  RESULTS,WORK,LWORK,IPRINT_in)
 C*****************************************************************************
 C     Calculate DFT energy and potential contributions for
 C     SR-DFT hybrid methods
@@ -83,7 +83,7 @@ C*****************************************************************************
       real*8, parameter :: THRESRHO  = 1.0D-8
 
       logical, intent(in) :: DOLND, DOGGA, DOERG, DO_MOLGRAD, DOATR,
-     &                       TRIPLET, do_metagga
+     &                       TRIPLET, do_metagga, DO_MOLHES
       integer, intent(in) :: ND_SIM, NBUF, IPRINT_in
 
       logical :: FROMVX
@@ -537,6 +537,14 @@ C      Exchange-correlation contribution to Kohn-Sham matrix (charge and spin co
      &                      do_metagga)
       endif !do_molgrad
 
+      if (do_molhes) then
+         call SRDFTEXCJT(RHO,GRD2,tau,laplace,CHIVAL,2,ERFEXP,
+     &                 .false.,Ex,d1Ex,d2Ex,Ec,d1Ec,d2Ec,VLAMBDA)
+         d1Exc(1:9) = WGHTX*d1Ex(1:9) + WGHTC*d1Ec(1:9)
+         d2Exc(1:45) = WGHTX*d2Ex(1:45) + WGHTC*d2Ec(1:45)
+         call SRDFT_MOLHES(d1Exc, d2Exc,GSO(KSO0), GSO(KSO1), GSO(KSO2),
+     &                      DMAT(1,1), DMAT(1,3))
+      endif !do_molgrad
 
 C     Hessian transformation for second-order terms
       IF (DOATR) THEN

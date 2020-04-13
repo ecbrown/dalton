@@ -29,7 +29,7 @@
 C*****************************************************************************
 #ifdef VAR_MPI
       SUBROUTINE SRDFT_PAR_MASTER(ND_SIM,EXCMAT,DMAT,EDFT,
-     &                 DOERG,DO_MOLGRAD,DOATR,TRIPLET,
+     &                 DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,TRIPLET,
      &                 WORK,LWORK,IPRINT_in)
 C*****************************************************************************
 C     srdft_par.F master and slave routines
@@ -43,7 +43,7 @@ C  see SRDFT for an explanation of the parameters.
 C
 C*****************************************************************************
       implicit none
-      logical :: DOERG,DO_MOLGRAD,DOATR,TRIPLET
+      logical :: DOERG,DO_MOLGRAD,DOATR,TRIPLET,DO_MOLHES
       integer :: ND_SIM, LWORK, IPRINT_in
       real*8 :: EXCMAT(N2BASX,*),DMAT(N2BASX,*),EDFT(3),
      &          WORK(LWORK)
@@ -128,6 +128,8 @@ C     variables for SRCPBERI
      &     MASTER,MPI_COMM_WORLD,IERR)
       CALL MPI_BCAST(DO_MOLGRAD,1,my_MPI_LOGICAL,
      &     MASTER,MPI_COMM_WORLD,IERR)
+      CALL MPI_BCAST(DO_MOLHES,1,my_MPI_LOGICAL,
+     &     MASTER,MPI_COMM_WORLD,IERR)
       CALL MPI_BCAST(DOATR,1,my_MPI_LOGICAL,
      &     MASTER,MPI_COMM_WORLD,IERR)
       CALL MPI_BCAST(TRIPLET,1,my_MPI_LOGICAL,
@@ -179,7 +181,7 @@ C*****************************************************************************
 !  mpif.h   : for MPI
 #include "mpif.h"
 
-      logical :: DOERG,DO_MOLGRAD,DOATR,TRIPLET
+      logical :: DOERG,DO_MOLGRAD,DOATR,TRIPLET, DO_MOLHES
       integer :: ND_SIM, NDMAT, NEXCMAT, NDMAT_in, IPRINT
       integer :: KFREE, LFREE, KDMAT, KEXCMAT
       real*8 :: EDFT(3)
@@ -260,6 +262,8 @@ C     variables for SRCPBERI
      &     MASTER,MPI_COMM_WORLD,IERR)
       CALL MPI_BCAST(DO_MOLGRAD,1,my_MPI_LOGICAL,
      &     MASTER,MPI_COMM_WORLD,IERR)
+      CALL MPI_BCAST(DO_MOLHES,1,my_MPI_LOGICAL,
+     &     MASTER,MPI_COMM_WORLD,IERR)
       CALL MPI_BCAST(DOATR,1,my_MPI_LOGICAL,
      &     MASTER,MPI_COMM_WORLD,IERR)
       CALL MPI_BCAST(TRIPLET,1,my_MPI_LOGICAL,
@@ -324,9 +328,9 @@ C     variables for SRCPBERI
       CALL DZERO(WORK(KEXCMAT),NEXCMAT*N2BASX)
       CALL SRDFT(
      &      ND_SIM,WORK(KEXCMAT),WORK(KDMAT),EDFT,
-     &      DOERG,DO_MOLGRAD,DOATR,TRIPLET,
+     &      DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,TRIPLET,
      &      WORK(KFREE),LFREE,IPRINT)
-!     SUBROUTINE SRDFT(ND_SIM,EXCMAT,DMAT,EDFT(1:3),DOERG,DO_MOLGRAD,DOATR,
+     !     SUBROUTINE SRDFT(ND_SIM,EXCMAT,DMAT,EDFT(1:3),DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,
 !    &                 WORK,LWORK,IPRINT)
 
       if (iprint .ge. 5) then

@@ -571,10 +571,10 @@ C HFSRDFT --------------------------------------------------------
 C        SRDFT ...
          IF (.NOT. DOHFSRDFT) CALL QUIT('DOHFSRDFT false in DFTATR')
          IF (NASHT.GT.0) CALL QUIT('NASHT .gt. 0 for SRDFT in DFTATR')
-C        CALL SRDFT(ND_SIM,EXCMAT,DMAT,EDFT(1:3),DOERG,DOGRD,DOATR,WORK,LWORK,IPRINT)
+C        CALL SRDFT(ND_SIM,EXCMAT,DMAT,EDFT(1:3),DOERG,DOGRD,DOHES,DOATR,WORK,LWORK,IPRINT)
 !         WRITE(LUPRI,*) 'DFTATR: calling SRDFT'  !JT
          CALL SRDFT(1,WORK(KFAO),WORK(KDAO),VDUMMY,
-     &              .FALSE.,.FALSE.,.TRUE.,.FALSE.,
+     &              .FALSE.,.FALSE.,.FALSE.,.TRUE.,.FALSE.,
      &              WORK(KLST),LWRK,IPRINT)
 C-------------------------------------------------------------------
       END IF
