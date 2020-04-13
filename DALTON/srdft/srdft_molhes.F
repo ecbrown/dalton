@@ -1,3 +1,7 @@
+      SUBROUTINE SRDFT_MOLHES_DRIVER()
+      ! hjaaj: place holder, for linking. To be filled out.
+      END
+
       SUBROUTINE SRDFT_MOLHES(d1E, d2E, GAO, GAO1, GAO2, DMAT_C, DMAT_S)
 
         implicit none
