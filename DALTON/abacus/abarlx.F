@@ -394,10 +394,12 @@ C     ******************************************************
 C     Calculate static contribution to dft molecular hessian
 C     ******************************************************
 C
-      IF (MOLHES.AND.DFTRUN) 
-     &           CALL DFTMOLHES(LURD,WORK(KLAST),LWRK1,IPRINT)
-      IF (MOLHES.AND.SRDFTRUN) THEN
-         call quit('ERROR: MOLHES not implemented for srDFT')
+      IF (MOLHES) THEN
+         IF (DFTRUN) THEN
+            CALL DFTMOLHES(LURD,WORK(KLAST),LWRK1,IPRINT)
+         ELSE IF (SRDFTRUN) THEN
+            CALL SRDFT_MOLHES_DRIVER(WORK(KLAST),LWRK1,IPRINT)
+         END IF
       END IF
 C
 C     ******************************************************

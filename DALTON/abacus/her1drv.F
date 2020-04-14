@@ -895,9 +895,8 @@ C        CALL OUTPUT(GRADFT,1,3,1,NATOMS,3,NATOMS,1,LUPRI)
       IF (PROPTY .AND. SRDFTRUN) THEN
          IF (EXPGRA) THEN
             CALL QUIT('ERROR; .EXPGRA not implemented for srDFT')
-         ELSE IF (SECDER) then
-            CALL SRDFT_MOLHES_DRIVER(HESDFT,WORK,LWORK,IPRINT)
-         ELSE
+         ELSE IF (.NOT.SECDER) THEN
+            ! srDFT molgrad is calculated in abarlx.F when SECDER (= MOLHES)
             CALL SRDFT_MOLGRAD_DRIVER(WORK,LWORK,IPRINT)
          END IF   
       END IF
@@ -961,16 +960,18 @@ C
             IF (DFTRUN) THEN
                CALL HEADER('DFT contribution to gradient',-1)
                CALL PRIGRD(GRADFT,WORK(KCSTRA),WORK(KSCTRA))
-CAMT If requested also emprical dispersion gradient contrib
+CAMT If requested also empirical dispersion gradient contrib
                IF (DODFTD) THEN
                  CALL HEADER('DFT-D contribution to gradient',-1)
                  CALL PRIGRD(GRADFTD,WORK(KCSTRA),WORK(KSCTRA))
                ENDIF
             END IF
             IF (SRDFTRUN) THEN
-               CALL HEADER('srDFT contribution to gradient',-1)
-               CALL PRIGRD(GRADFT,WORK(KCSTRA),WORK(KSCTRA))
-CAMT If requested also emprical dispersion gradient contrib
+               IF (.NOT.SECDER) THEN
+                  CALL HEADER('srDFT contribution to gradient',-1)
+                  CALL PRIGRD(GRADFT,WORK(KCSTRA),WORK(KSCTRA))
+               END IF
+CAMT If requested also empirical dispersion gradient contrib
                IF (DODFTD) THEN
                  call quit('ERROR: srDFT-D not implemented yet')
                  CALL HEADER('srDFT-D contribution to gradient',-1)

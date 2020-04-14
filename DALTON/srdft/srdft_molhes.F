@@ -1,5 +1,69 @@
-      SUBROUTINE SRDFT_MOLHES_DRIVER()
-      ! hjaaj: place holder, for linking. To be filled out.
+      SUBROUTINE SRDFT_MOLHES_DRIVER(WORK,LWORK,IPRINT)
+C
+C     This subroutine calculates the static srDFT contributions
+C     to the molecular hessian
+C
+C     It is based on the DFT routine by
+C     O.B. Lutnaes, D.J. Wilson  Jan 2004 tuh Sep 2004
+C
+#include "implicit.h"
+#include "mxcent.h"
+#include "maxaqn.h"
+#include "maxorb.h"
+#include "priunit.h"
+C
+      INTEGER   LWORK, IPRINT
+      REAL*8    WORK(LWORK)
+#include "nuclei.h"
+#include "inforb.h"
+#include "dftcom.h"
+#include "dftmolhes.h"
+C
+      CALL QENTER('SRDFT_MOLHES_DRIVER')
+      IF (IPRINT .GE. 5)
+     &   CALL TITLER('Output from SRDFT_MOLHES_DRIVER','*',103)
+C
+      KCMO   = 1
+      KDMAT  = KCMO   + NCMOT
+      KV1MAT = KDMAT  + N2BASX
+      KDFTHS = KV1MAT + 3*N2BASX*NUCDEP
+      KLAST  = KDFTHS + MXCOOR*MXCOOR
+      LWRK   = LWORK  -  KLAST + 1
+      IF (KLAST .GT. LWORK) CALL STOPIT('DFTMOLHES',' ',KLAST,LWORK)
+C
+C     Calculate V1MAT = Sa * Dmat in AO basis
+C
+      CALL GETV1MAT(0,WORK(KCMO),WORK(KDMAT),WORK(KV1MAT),
+     &              WORK(KLAST),LWRK,IPRINT)
+C
+      CALL DZERO(WORK(KDFTHS),MXCOOR*MXCOOR)
+! Jonas starter her
+      CALL KICK_SLAVES_HESSTAT(NBAST,WORK(KDMAT),WORK(KV1MAT),NUCDEP,
+     &                         IPRINT)
+      CALL DFTINT(WORK(KDMAT),1,2,.FALSE.,WORK(KLAST),LWRK,
+     &            DFTSTATHES,WORK(KDMAT),ELE)
+      CALL DFT_HESSTAT_COLLECT(WORK(KDFTHS),WORK(KLAST),LWRK)
+! Jonas slutter her
+      CALL DFTHSSYM(WORK(KDFTHS),MXCOOR)
+      CALL ADDHES(WORK(KDFTHS))
+
+CAMT  Add Grimme empirical dispersion correction
+      IF (DODFTD) THEN
+         call quit('ERROR: DFT_D not fully implemented for srDFT yet')
+         NDERIV=2 !Note hessians NYI, this will just cause a quit
+         CALL DFT_D_DAL_IFC(EDISP,NDERIV,WORK(KLAST),LWRK)
+      ENDIF
+
+C
+      IF (IPRINT.GT.1) THEN
+        KCSTRA = KLAST
+        KSCTRA = KCSTRA +  MXCOOR*MXCOOR
+        KLAST  = KSCTRA +  MXCOOR*MXCOOR
+        CALL HEADER('srDFT static contribution to molecular Hessian',-1)
+        CALL PRIHES(WORK(KDFTHS),'CENTERS',WORK(KCSTRA),WORK(KSCTRA))
+      END IF
+      CALL QEXIT('SRDFT_MOLHES_DRIVER')
+      RETURN
       END
 
       SUBROUTINE SRDFT_MOLHES(d1E, d2E, GAO, GAO1, GAO2, DMAT_C, DMAT_S)

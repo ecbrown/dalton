@@ -576,11 +576,11 @@ cfrj-end
                   IF (HFXMU.NE.D0) THEN
                      HFXFC0 = HFXFAC
                      HFXFAC = HFXATT
-                  ELSE ! SRDFTRUN
-                     SRINTS = .TRUE.
+                  ELSE ! SRDFTRUN nuclear derivatives of short-range Hartree term
+                     SRINTS = .TRUE. ! short-range 2-electron integrals
                      NODV   = .TRUE. ! WORK(KDMAT) contains DTAO = DCAO + DVAO
-                     NOPV   = .TRUE.
-                     DFTADD = .TRUE.
+                     NOPV   = .TRUE. ! no 2-electron density matrix for Hartree term
+                     DFTADD = .TRUE. ! use HFXFAC for exchange
                   END IF
                   CALL TWOINT(WORK(KLAST),LWRK,WORK(KHESEE),WORK(KFMAT),
      &                     WORK(KDMAT),NDMAT,ISYMDM,IFCTYP,DUMMY,IDUMMY,
