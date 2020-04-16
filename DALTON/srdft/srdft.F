@@ -502,7 +502,7 @@ C        then set HF exchange factor to zero.
 
 
 C*****************************************************************************
-      SUBROUTINE SRDFT(ND_SIM,EXCMAT,DMAT,ESRDFT,DOERG,
+      SUBROUTINE SRDFT(ND_SIM,EXCMAT,DMAT,ESRDFT,HESDFT,DOERG,
      &                 DO_MOLGRAD,DO_MOLHES,DOATR,TRIPLET,WORK,LWORK,
      &                 IPRINT_in)
 C*****************************************************************************
@@ -548,7 +548,9 @@ C*****************************************************************************
       integer(kind=MPI_INTEGER_KIND) :: ierr_mpi, len_mpi
 #endif
 
+! mxcent.h : MXCOOR
 ! infpar.h : MYNUM, NODTOT
+#include "mxcent.h"
 #include "maxorb.h"
 #include "gnrinf.h"
 #include "infpar.h"
@@ -557,7 +559,6 @@ C*****************************************************************************
 #include "infvar.h"
 #include "dftinf.h"
 #include "dftcom.h"
-#include "mxcent.h"
 #include "energy.h"
       logical, intent(in) :: DO_MOLGRAD, DOERG, DOATR, TRIPLET,
      &                       DO_MOLHES
@@ -565,6 +566,7 @@ C*****************************************************************************
       logical :: first_call, LSRHYBR
       DATA       first_call /.true./
       real*8 :: EXCMAT(NBAST,NBAST,*),DMAT(N2BASX,*),ESRDFT(3)
+      real*8 :: HESDFT(MXCOOR,MXCOOR)
       real*8 :: WORK(LWORK)
       real*8 :: RESULTS(11), RESULTS_tmp(11)
       real*8, allocatable :: excmat_tmp(:)
