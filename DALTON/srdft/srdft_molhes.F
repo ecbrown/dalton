@@ -6,62 +6,137 @@ C
 C     It is based on the DFT routine by
 C     O.B. Lutnaes, D.J. Wilson  Jan 2004 tuh Sep 2004
 C
-#include "implicit.h"
+
+      implicit none
+
+! mxcent.h : MXCOOR
 #include "mxcent.h"
 #include "maxaqn.h"
 #include "maxorb.h"
-#include "priunit.h"
 C
-      INTEGER   LWORK, IPRINT
-      REAL*8    WORK(LWORK)
-#include "nuclei.h"
+      integer, intent(in) :: iprint
+      integer :: LWORK, ipnt, ipnt_st, ipnt_end
+      real*8  :: WORK(LWORK), EDFT(3)
+      integer :: NDAO, KFREE, LFREE, KDAO,KDCAO,KDVAO,KCMO,KEXCMAT,KDV
+      integer :: KHESDFT, KCSTRA, KSCTRA, KLAST
+
+! priunit.h : LUPRI
+! inftap.h : LUSIFC,LBSIFC
+! inforb.h : NCMOT, N2BASX, NASHT, ...
+! dftcom.h : dft_spindns, IPRDFT
+#include "priunit.h"
+!include "nuclei.h"
+#include "inftap.h"
 #include "inforb.h"
 #include "dftcom.h"
-#include "dftmolhes.h"
+!include "dftmolhes.h"
 C
       CALL QENTER('SRDFT_MOLHES_DRIVER')
-      IF (IPRINT .GE. 5)
+
+      IF (IPRINT .GE. 4)
      &   CALL TITLER('Output from SRDFT_MOLHES_DRIVER','*',103)
+
+      KFREE = 1
+      LFREE = LWORK
+
+      IF (NASHT .GT. 0) THEN
+         IF (DFT_SPINDNS) THEN
+            NDAO = 2 ! DT=DC+DV and DS
+         ELSE 
+            NDAO = 1 ! DT=DC+DV
+         END IF
+      ELSE 
+         NDAO = 1 ! DT=DC
+      END IF
+      CALL MEMGET2('REAL','DAO',KDAO,NDAO*N2BASX,WORK,KFREE,LFREE)
+
+!     get mo coefficients in CMO, and DV, DS if needed
+      CALL MEMGET2('REAL','CMO',KCMO,NCMOT,WORK,KFREE,LFREE)
+      IF (LUSIFC .LE. 0) THEN
+         CALL QUIT('SIRIFC not open in SRDFT_MOLHES_DRIVER')
+      END IF
+      REWIND LUSIFC
+      CALL MOLLAB(LBSIFC,LUSIFC,LUPRI)
+      READ (LUSIFC)
+      READ (LUSIFC)
+      CALL READT (LUSIFC,NCMOT,WORK(KCMO))
+
+C     read DV (and DS, if DFT_SPINDNS)
+      IF (NASHT .GT. 0) THEN
+         CALL MEMGET2('REAL','DV',KDV,NDAO*NNASHX,WORK,KFREE,LFREE)
+         READ (LUSIFC)
+         CALL READT (LUSIFC,NDAO*NNASHX,WORK(KDV))
+      END IF
+
+      IF (NASHT .EQ. 0) THEN
+         KDCAO = KDAO
+         KDVAO = KDAO
+      ELSE
+         KDVAO = KDAO
+         CALL MEMGET2('REAL','DCAO',KDCAO,N2BASX,WORK,KFREE,LFREE)
+      END IF
+      CALL FCKDEN((NISHT.GT.0),(NASHT.GT.0),
+     &            WORK(KDCAO),WORK(KDVAO),WORK(KCMO),WORK(KDV),
+     &            WORK(KFREE),LFREE)
+      IF (NISHT .GT. 0 .AND. NASHT .GT. 0) THEN
+         CALL DAXPY(N2BASX,1.0D0,WORK(KDCAO),1,WORK(KDVAO),1)
+      END IF 
+      CALL MEMREL('after FCKDEN',WORK,1,KCMO,KFREE,LFREE)
+      CALL MEMGET2('REAL','EXCMAT',KEXCMAT,0,WORK,KFREE,LFREE)
+      CALL MEMGET2('REAL','MOLHES_DFT',KHESDFT,MXCOOR*MXCOOR,
+     &             WORK,KFREE,LFREE)
+      CALL DZERO(WORK(KHESDFT),MXCOOR*MXCOOR)
+
+      CALL SRDFT(NDAO,WORK(KEXCMAT),WORK(KDVAO),EDFT,WORK(KHESDFT),
+     &   .FALSE.,.FALSE.,.TRUE.,.FALSE.,.FALSE.,
+     &   WORK(KFREE),LFREE,IPRDFT)
+C     CALL SRDFT(ND_SIM,EXCMAT,DMAT,EDFT(1:3),HESMOL_DFT,
+C    &           DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,TRIPLET,
+C    &           WORK,LWORK,IPRINT_in)
+
+      CALL MEMREL('SRDFT_MOLHES_DRIVER',WORK,1,1,KFREE,LFREE)
 C
-      KCMO   = 1
-      KDMAT  = KCMO   + NCMOT
-      KV1MAT = KDMAT  + N2BASX
-      KDFTHS = KV1MAT + 3*N2BASX*NUCDEP
-      KLAST  = KDFTHS + MXCOOR*MXCOOR
-      LWRK   = LWORK  -  KLAST + 1
-      IF (KLAST .GT. LWORK) CALL STOPIT('DFTMOLHES',' ',KLAST,LWORK)
+!     KCMO   = 1
+!     KDMAT  = KCMO   + NCMOT
+!     KV1MAT = KDMAT  + N2BASX
+!     KHESDFT= KV1MAT + 3*N2BASX*NUCDEP
+!     KLAST  = KHESDFT+ MXCOOR*MXCOOR
+!     LWRK   = LWORK  -  KLAST + 1
+!     IF (KLAST .GT. LWORK) CALL STOPIT('DFTMOLHES',' ',KLAST,LWORK)
 C
 C     Calculate V1MAT = Sa * Dmat in AO basis
 C
-      CALL GETV1MAT(0,WORK(KCMO),WORK(KDMAT),WORK(KV1MAT),
-     &              WORK(KLAST),LWRK,IPRINT)
+!     CALL GETV1MAT(0,WORK(KCMO),WORK(KDMAT),WORK(KV1MAT),
+!    &              WORK(KLAST),LWRK,IPRINT)
 C
-      CALL DZERO(WORK(KDFTHS),MXCOOR*MXCOOR)
+!     CALL DZERO(WORK(KHESDFT),MXCOOR*MXCOOR)
 ! Jonas starter her
-      CALL KICK_SLAVES_HESSTAT(NBAST,WORK(KDMAT),WORK(KV1MAT),NUCDEP,
-     &                         IPRINT)
-      CALL DFTINT(WORK(KDMAT),1,2,.FALSE.,WORK(KLAST),LWRK,
-     &            DFTSTATHES,WORK(KDMAT),ELE)
-      CALL DFT_HESSTAT_COLLECT(WORK(KDFTHS),WORK(KLAST),LWRK)
+!     CALL KICK_SLAVES_HESSTAT(NBAST,WORK(KDMAT),WORK(KV1MAT),NUCDEP,
+!    &                         IPRINT)
+!     CALL DFTINT(WORK(KDMAT),1,2,.FALSE.,WORK(KLAST),LWRK,
+!    &            DFTSTATHES,WORK(KDMAT),ELE)
+!     CALL DFT_HESSTAT_COLLECT(WORK(KHESDFT),WORK(KLAST),LWRK)
 ! Jonas slutter her
-      CALL DFTHSSYM(WORK(KDFTHS),MXCOOR)
-      CALL ADDHES(WORK(KDFTHS))
+!     CALL DFTHSSYM(WORK(KHESDFT),MXCOOR)
+!     CALL ADDHES(WORK(KHESDFT))
 
 CAMT  Add Grimme empirical dispersion correction
-      IF (DODFTD) THEN
-         call quit('ERROR: DFT_D not fully implemented for srDFT yet')
-         NDERIV=2 !Note hessians NYI, this will just cause a quit
-         CALL DFT_D_DAL_IFC(EDISP,NDERIV,WORK(KLAST),LWRK)
-      ENDIF
+!     IF (DODFTD) THEN
+!        call quit('ERROR: DFT_D not fully implemented for srDFT yet')
+!        NDERIV=2 !Note hessians NYI, this will just cause a quit
+!        CALL DFT_D_DAL_IFC(EDISP,NDERIV,WORK(KLAST),LWRK)
+!     ENDIF
 
 C
-      IF (IPRINT.GT.1) THEN
-        KCSTRA = KLAST
+!     IF (IPRINT.GT.1) THEN
+        KCSTRA = KFREE
         KSCTRA = KCSTRA +  MXCOOR*MXCOOR
         KLAST  = KSCTRA +  MXCOOR*MXCOOR
         CALL HEADER('srDFT static contribution to molecular Hessian',-1)
-        CALL PRIHES(WORK(KDFTHS),'CENTERS',WORK(KCSTRA),WORK(KSCTRA))
-      END IF
+        CALL PRIHES(WORK(KHESDFT),'CENTERS',WORK(KCSTRA),WORK(KSCTRA))
+!     END IF
+      call quit('farvel fra SRDFT_MOLHES_DRIVER')
+
       CALL QEXIT('SRDFT_MOLHES_DRIVER')
       RETURN
       END
@@ -86,7 +161,7 @@ C
      &           ISHELB, IB, IRPAX, JSCOOR, KBX, N2, N12X
       INTEGER, PARAMETER :: N12(3,3)=reshape([1,2,3,2,4,5,3,5,6],[3,3])
       REAL*8, DIMENSION(3*NUCDEP) :: RHOCGRADVEC, RHOSGRADVEC
-      REAL*8 :: HES(3*NUCDEP,3*NUCDEP)
+      REAL*8 :: HES(MXCOOR,MXCOOR)
       REAL*8, INTENT(IN) :: d1E(9), d2E(45), GAO(NBAST), GAO1(NBAST,3),
      &                      GAO2(NBAST,6), DMAT_C(NBAST,NBAST),
      &                      DMAT_S(NBAST,NBAST)

@@ -11,7 +11,7 @@ C*****************************************************************************
       implicit none
 
 ! priunit.h : LUPRI
-! inftap.h : LUSIFC
+! inftap.h : LUSIFC,LBSIFC
 ! inforb.h : NCMOT, N2BASX, NASHT, ...
 ! dftcom.h : dft_spindns, IPRDFT
 #include "priunit.h"
@@ -20,8 +20,8 @@ C*****************************************************************************
 #include "dftcom.h"
 
       integer, intent(in) :: iprint
-      integer :: LWORK, ipnt, ipnt_st, ipnt_end
-      real*8  :: WORK(LWORK), EDFTY
+      integer :: LWORK
+      real*8  :: WORK(LWORK), EDFT(3)
       integer :: NDAO, KFREE, LFREE, KDAO,KDCAO,KDVAO,KCMO,KEXCMAT,KDV
 
       CALL QENTER('SRDFT_MOLGRAD_DRIVER')
@@ -73,9 +73,9 @@ C     read DV (and DS, if DFT_SPINDNS)
       CALL MEMREL('after FCKDEN',WORK,1,KCMO,KFREE,LFREE)
       CALL MEMGET2('REAL','EXCMAT',KEXCMAT,0,WORK,KFREE,LFREE)
 
-      CALL SRDFT(NDAO,WORK(KEXCMAT),WORK(KDVAO),EDFTY,.FALSE.,
+      CALL SRDFT(NDAO,WORK(KEXCMAT),WORK(KDVAO),EDFT,.FALSE.,
      &          .TRUE.,.FALSE.,.FALSE.,.FALSE.,WORK(KFREE),LFREE,IPRDFT)
-C     CALL SRDFT(ND_SIM,EXCMAT,DMAT,EDFTY,DOERG,
+C     CALL SRDFT(ND_SIM,EXCMAT,DMAT,EDFT(1:3),DOERG,
 C    &           DO_MOLGRAD,DO_MOLHES,DOATR,TRIPLET,WORK,LWORK,IPRINT_in)
 
       CALL MEMREL('SRDFT_MOLGRAD_DRIVER',WORK,1,1,KFREE,LFREE)
