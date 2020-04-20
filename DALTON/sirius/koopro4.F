@@ -4952,6 +4952,7 @@ C
 C
 #include "implicit.h"
 #include "maxorb.h"
+#include "dummy.h"
 #include "inforb.h"
 C Manu: for NEVPT2-srDFT
 #include "inftap.h"
@@ -5185,9 +5186,12 @@ C        Calculate the srxc potential for the MCSCF-srDFT density
 
          IPRFCK = 0
 
-         CALL SRDFT(1,WRK(KVSRAO),WRK(KDAO),ESRDFT,
+         CALL SRDFT(1,WRK(KVSRAO),WRK(KDAO),ESRDFT,VDUMMY,
      &              .TRUE.,.FALSE.,.FALSE.,.FALSE.,.FALSE.,
      &              WRK(KFREE),LFREE,IPRFCK)
+C     CALL SRDFT(ND_SIM,EXCMAT,DMAT,EDFT(1:3),HESMOL,
+C    &           DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,TRIPLET,
+C    &           WORK,LWORK,IPRINT_in)
 
 C Comment Manu: we do not care about the energy contribution ESRDFT. It
 C is just that it is calculated with the srxc potential ...

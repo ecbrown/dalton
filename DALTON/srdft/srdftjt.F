@@ -38,6 +38,7 @@ C
 C    Input: ND_SIM: number of input density matrices and output potential matrices
 C                  DOERG   true: energy and Vxc potential matrix
 C                  DO_MOLGRAD   true: molecular gradient
+C                  DO_MOLHES    true: molecular gradient and molecular Hessian
 C                  DOATR   true: electronic Hessian, non-linear Exc second derivative terms
 C                  TRIPLET true: triplet operators
 C                  DMAT(1) = charge density matrix
@@ -51,7 +52,8 @@ C             for energy and gradien calculations DMAT(2) will be the DVAO matri
 C             for Coulomb and exchange Fock matrices and not needed for SRDFT.)
 C
 C                  EXCMAT(1) = charge density potential matrix
-C                  EXCMAT(2) = spin density potential matrix (DFT_SPINDNS)
+C                  EXCMAT(2) = spin density potential matrix (DFT_SPINDNS true)
+C                  HESDFT    = contribution to molecular Hessian (DO_MOLES true)
 C
 C     Created : 15-02-05, J. Toulouse
 C     Modified: 17-08-09, J. Toulouse, add spin density

@@ -43,17 +43,17 @@ C  see SRDFT for an explanation of the parameters.
 C
 C*****************************************************************************
       implicit none
+
+#include "priunit.h"
+#include "mxcent.h"
+
       logical :: DOERG,DO_MOLGRAD,DOATR,TRIPLET,DO_MOLHES
       integer :: ND_SIM, LWORK, IPRINT_in
       real*8 :: DMAT(N2BASX,*),EDFT(3),
      &          WORK(LWORK), HESDFT(MXCOOR,MXCOOR)
 
-#include "priunit.h"
-#include "mxcent.h"
-
 !  mpif.h   : for MPI
 #include "mpif.h"
-
 
 ! Used from include files:
 !  gnrinf.h : CHIVAL

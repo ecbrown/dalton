@@ -502,9 +502,9 @@ C        then set HF exchange factor to zero.
 
 
 C*****************************************************************************
-      SUBROUTINE SRDFT(ND_SIM,EXCMAT,DMAT,ESRDFT,HESDFT,DOERG,
-     &                 DO_MOLGRAD,DO_MOLHES,DOATR,TRIPLET,WORK,LWORK,
-     &                 IPRINT_in)
+      SUBROUTINE SRDFT(ND_SIM,EXCMAT,DMAT,ESRDFT,HESDFT,
+     &                 DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,TRIPLET,
+     &                 WORK,LWORK,IPRINT_in)
 C*****************************************************************************
 C    Purpose : Calculate SR DFT-energy and potential contribution for
 C               SR-DFT hybrid methods.
@@ -589,7 +589,7 @@ C*****************************************************************************
          CALL QUIT('SRDFT: Spin density AND SRHYBR not implemented')
       END IF
 
-      IF (DO_MOLGRAD) THEN
+      IF (DO_MOLGRAD .OR. DO_MOLHES) THEN
         NEXCMAT = 0
       ELSE IF (DFT_SPINDNS .OR. LSRHYBR) THEN
         NEXCMAT = 2
@@ -680,6 +680,7 @@ C
 
       NDER  = 0
       IF (DO_MOLGRAD) NDER = 1
+      IF (DO_MOLHES)  NDER = 2
       IF (LSRHYBR) THEN
          NDER = NDER + 2
 C        ... we use DFTPOT for SRHYBR
@@ -749,7 +750,8 @@ C     =============================
       ELSE
         CALL SRDFT1(ND_SIM,EXCMAT,DMAT,DOLND,WORK(KX),WORK(KY),
      &            WORK(KZ),WORK(KW),NBUF,WORK(KGSO),WORK(KCNT),
-     &            WORK(KDGASR),WORK(KDGAT),DOGGA,DOERG,DO_MOLGRAD,DOATR,
+     &            WORK(KDGASR),WORK(KDGAT),
+     &            DOGGA,DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,
      &            TRIPLET,RESULTS,WORK(KWRK),LWRK,IPRINT)
       ENDIF
 
@@ -770,6 +772,8 @@ C
             CALL MPI_REDUCE(GRADFT,MPI_IN_PLACE,len_mpi,
      &        my_MPI_REAL8, MPI_SUM, 0, MPI_COMM_WORLD, ierr_mpi)
          END IF
+      ELSE IF (DO_MOLHES) THEN
+         call quit('srDFT molhes not implemented yet for MPI')
       ELSE
          CALL MPI_BARRIER(MPI_COMM_WORLD,ierr_mpi)
 C
@@ -807,9 +811,9 @@ C
       END IF ! NODTOT .GT. 0
 #endif
 
-!     if DO_MOLGRAD, nothing more to do
+!     if DO_MOLGRAD or DO_MOLHES, nothing more to do
 
-      IF (DO_MOLGRAD) GO TO 9000
+      IF (DO_MOLGRAD .OR. DO_MOLHES) GO TO 9000
 
 !     end of parallel stuff, now only master continues
 
@@ -920,8 +924,8 @@ C
 C*****************************************************************************
       SUBROUTINE SRDFT1(ND_SIM,EXCMAT,DMAT,DOLND,CORX,CORY,CORZ,
      &                  WEIGHT,NBUF,GSO,NCNT,DMATGAOSR,DMATGAOT,DOGGA,
-     &                  DOERG,DO_MOLGRAD,DOATR,TRIPLET,RESULTS,
-     &                  WORK,LWORK,IPRINT)
+     &                  DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,TRIPLET,
+     &                  RESULTS,WORK,LWORK,IPRINT)
 C*****************************************************************************
 C
 C     Written by Jesper Kielberg Pedersen, Mar. 2003
@@ -950,7 +954,7 @@ C*****************************************************************************
       PARAMETER (D0 = 0.0D0, DP5 = 0.5D0, D1 = 1.0D0, D2 = 2.0D0)
       PARAMETER (DP3 = 1.0D0/3.0D0)
 
-      LOGICAL   DOLND,DOGGA,DOERG,DO_MOLGRAD,DOATR,TRIPLET
+      LOGICAL   DOLND,DOGGA,DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,TRIPLET
       LOGICAL   LDOGGA,LSRHYBR,RTEST,ldebug
       REAL*8    EXCMAT(NBAST,NBAST,*), DMAT(N2BASX,*),
      &          CORX(NBUF),CORY(NBUF),CORZ(NBUF),WEIGHT(NBUF),
@@ -968,8 +972,9 @@ C*****************************************************************************
       WRITE(LUPRI,*) 'SRDFT1: ND_SIM =',ND_SIM
       WRITE(LUPRI,*) 'SRDFT1: CHIVAL =',CHIVAL
       WRITE(LUPRI,*) 'SRDFT1: HFXFAC =',HFXFAC
-      WRITE(LUPRI,*) 'SRDFT1: DOERG,DOATR,DO_MOLGRAD,DOGGA,TRIPLET  =',
-     &   DOERG,DOATR,DO_MOLGRAD,DOGGA,TRIPLET
+      WRITE(LUPRI,*)
+     &   'SRDFT1: DOERG,DOATR,DO_MOLGRAD,DO_MOLHES,DOGGA,TRIPLET  =',
+     &   DOERG,DOATR,DO_MOLGRAD,DO_MOLHES,DOGGA,TRIPLET
       WRITE(LUPRI,*) 'SRDFT1: ERFEXP(0:2) =',ERFEXP(0:2)
 #endif
 
@@ -980,6 +985,9 @@ C*****************************************************************************
 
       IF (DO_MOLGRAD) THEN
          CALL QUIT('SRDFT1: DO_MOLGRAD not implemented yet')
+      END IF
+      IF (DO_MOLHES) THEN
+         CALL QUIT('SRDFT1: DO_MOLHES not implemented yet')
       END IF
 
       IF (DFT_SPINDNS) THEN
