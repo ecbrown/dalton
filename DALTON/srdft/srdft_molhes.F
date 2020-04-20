@@ -90,7 +90,7 @@ C     read DV (and DS, if DFT_SPINDNS)
       CALL SRDFT(NDAO,WORK(KEXCMAT),WORK(KDVAO),EDFT,WORK(KHESDFT),
      &   .FALSE.,.FALSE.,.TRUE.,.FALSE.,.FALSE.,
      &   WORK(KFREE),LFREE,IPRDFT)
-C     CALL SRDFT(ND_SIM,EXCMAT,DMAT,EDFT(1:3),HESMOL_DFT,
+C     CALL SRDFT(ND_SIM,EXCMAT,DMAT,EDFT(1:3),HESMOL,
 C    &           DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,TRIPLET,
 C    &           WORK,LWORK,IPRINT_in)
 
@@ -141,7 +141,8 @@ C
       RETURN
       END
 
-      SUBROUTINE SRDFT_MOLHES(d1E, d2E, GAO, GAO1, GAO2, DMAT_C, DMAT_S)
+      SUBROUTINE SRDFT_MOLHES(HESMOL,d1E, d2E, GAO, GAO1, GAO2,
+     &                        DMAT_C, DMAT_S)
 
         implicit none
 
@@ -161,7 +162,7 @@ C
      &           ISHELB, IB, IRPAX, JSCOOR, KBX, N2, N12X
       INTEGER, PARAMETER :: N12(3,3)=reshape([1,2,3,2,4,5,3,5,6],[3,3])
       REAL*8, DIMENSION(3*NUCDEP) :: RHOCGRADVEC, RHOSGRADVEC
-      REAL*8 :: HES(MXCOOR,MXCOOR)
+      REAL*8 :: HESMOL(MXCOOR,MXCOOR)
       REAL*8, INTENT(IN) :: d1E(9), d2E(45), GAO(NBAST), GAO1(NBAST,3),
      &                      GAO2(NBAST,6), DMAT_C(NBAST,NBAST),
      &                      DMAT_S(NBAST,NBAST)
@@ -204,21 +205,21 @@ C Using that IREPB = IREPA
                       IB = IPTSYM(IORBB,IREPA)
                       KBX = IPTSYM(IORBB,IRPBX)
                       IF (KAXY.GT.0) THEN
-                        HES(ISCOOR,JSCOOR) = HES(ISCOOR,JSCOOR) +
+                        HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR) +
      &                  d1E(1) * 2.0D0 * GAO2(KAXY,N12X) *
      &                  GAO(IB) * DMAT_S(IB,IA)
                         IF (dft_spindns) THEN
-                          HES(ISCOOR,JSCOOR) = HES(ISCOOR,JSCOOR) +
+                          HESMOL(ISCOOR,JSCOOR)= HESMOL(ISCOOR,JSCOOR) +
      &                    d1E(2) * 2.0D0 * GAO2(KAXY,N12X) *
      &                    GAO(IB) * DMAT_S(IB,IA)
                         END IF !dft_spindns
                       END IF !KAXY
                       IF (KAX.GT.0 .and. KBX.GT.0) THEN
-                        HES(ISCOOR,JSCOOR) = HES(ISCOOR,JSCOOR) +
+                        HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR) +
      &                  d1E(1) * 2.0D0 * GAO1(KAX,N1) * GAO1(KBX,N2) *
      &                  DMAT_C(IB,IA)
                         IF (dft_spindns) THEN
-                          HES(ISCOOR,JSCOOR) = HES(ISCOOR,JSCOOR) +
+                          HESMOL(ISCOOR,JSCOOR)= HESMOL(ISCOOR,JSCOOR) +
      &                    d1E(2) * 2.0D0 * GAO1(KAX,N1) * GAO1(KBX,N2)
      &                    * DMAT_S(IB,IA)
                         END IF !dft_spindns
@@ -234,14 +235,14 @@ C Using that IREPB = IREPA
           GRADFT(JSCOOR) = GRADFT(JSCOOR)
      &    - d1E(1)*RHOCGRADVEC(JSCOOR) - d1E(2)*RHOSGRADVEC(JSCOOR)
           DO ISCOOR = 1,3*NUCDEP
-            HES(ISCOOR,JSCOOR) = HES(ISCOOR,JSCOOR)
+            HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
      &      + d2E(1) * RHOCGRADVEC(ISCOOR) * RHOCGRADVEC(JSCOOR)
             IF (dft_spindns) THEN
-              HES(ISCOOR,JSCOOR) = HES(ISCOOR,JSCOOR)
+              HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
      &        + d2E(2) * RHOCGRADVEC(ISCOOR) * RHOSGRADVEC(JSCOOR)
-              HES(ISCOOR,JSCOOR) = HES(ISCOOR,JSCOOR)
+              HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
      &        + d2E(2) * RHOSGRADVEC(JSCOOR) * RHOCGRADVEC(ISCOOR)
-              HES(ISCOOR,JSCOOR) = HES(ISCOOR,JSCOOR)
+              HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
      &        + d2E(3) * RHOSGRADVEC(ISCOOR) * RHOSGRADVEC(JSCOOR)
             END IF !dft_spindns
           END DO !ISCOOR

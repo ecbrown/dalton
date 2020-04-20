@@ -18,6 +18,7 @@ C*****************************************************************************
 #include "inftap.h"
 #include "inforb.h"
 #include "dftcom.h"
+#include "dummy.h"
 
       integer, intent(in) :: iprint
       integer :: LWORK
@@ -73,9 +74,9 @@ C     read DV (and DS, if DFT_SPINDNS)
       CALL MEMREL('after FCKDEN',WORK,1,KCMO,KFREE,LFREE)
       CALL MEMGET2('REAL','EXCMAT',KEXCMAT,0,WORK,KFREE,LFREE)
 
-      CALL SRDFT(NDAO,WORK(KEXCMAT),WORK(KDVAO),EDFT,.FALSE.,
+      CALL SRDFT(NDAO,WORK(KEXCMAT),WORK(KDVAO),EDFT,VDUMMY,.FALSE.,
      &          .TRUE.,.FALSE.,.FALSE.,.FALSE.,WORK(KFREE),LFREE,IPRDFT)
-C     CALL SRDFT(ND_SIM,EXCMAT,DMAT,EDFT(1:3),DOERG,
+C     CALL SRDFT(ND_SIM,EXCMAT,DMAT,EDFT(1:3),HESDFT,DOERG,
 C    &           DO_MOLGRAD,DO_MOLHES,DOATR,TRIPLET,WORK,LWORK,IPRINT_in)
 
       CALL MEMREL('SRDFT_MOLGRAD_DRIVER',WORK,1,1,KFREE,LFREE)
