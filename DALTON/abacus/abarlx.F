@@ -247,21 +247,9 @@ C
       ELSE
          IF (MOLHES) THEN
             KHESRL = KLAST
-#if 0
-            IF (DFTRUN) THEN 
-               KDFTSH = KHESRL + MXCOOR*MXCOOR
-               KLAST  = KDFTSH + MXCOOR*MXCOOR
-            ELSE 
-               KDFTSH = KTEST
-               KLAST  = KHESRL + MXCOOR*MXCOOR
-            END IF
-#else
-            KDFTSH = KTEST
             KLAST  = KHESRL + MXCOOR*MXCOOR
-#endif
          ELSE
             KHESRL = KTEST
-            KDFTSH = KTEST
          END IF
       END IF
       LWRK1  = LWORK - KLAST + 1

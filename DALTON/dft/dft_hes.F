@@ -81,14 +81,6 @@ C
      &            DFTSTATHES,WORK(KDMAT),ELE)
       CALL DFT_HESSTAT_COLLECT(WORK(KDFTHS),WORK(KLAST),LWRK)
       CALL DFTHSSYM(WORK(KDFTHS),MXCOOR)
-!     IF (IPRINT.GT.1) THEN
-        KCSTRA = KLAST
-        KSCTRA = KCSTRA +  MXCOOR*MXCOOR
-        KLAST  = KSCTRA +  MXCOOR*MXCOOR
-        CALL HEADER('DFT static contribution to molecular Hessian',-1)
-        write(lupri,*) 'DEBUG OUTPUT, REMEMBER TO REMOVE AGAIN')
-        CALL PRIHES(WORK(KDFTHS),'CENTERS',WORK(KCSTRA),WORK(KSCTRA))
-!     END IF
 
       CALL ADDHES(WORK(KDFTHS))
 
@@ -99,13 +91,15 @@ CAMT  Add Grimme empirical dispersion correction
       ENDIF
 
 C
-      IF (IPRINT.GT.1) THEN
+! hjaaj: DEBUG, remember to restore to original version
+!     IF (IPRINT.GT.1) THEN
         KCSTRA = KLAST
         KSCTRA = KCSTRA +  MXCOOR*MXCOOR
         KLAST  = KSCTRA +  MXCOOR*MXCOOR
         CALL HEADER('DFT static contribution to molecular Hessian',-1)
+        write(lupri,*) 'DEBUG OUTPUT, REMEMBER TO REMOVE AGAIN'
         CALL PRIHES(WORK(KDFTHS),'CENTERS',WORK(KCSTRA),WORK(KSCTRA))
-      END IF
+!     END IF
       CALL QEXIT('DFTMOLHES')
       RETURN
       END
