@@ -21,7 +21,7 @@ C*****************************************************************************
 
       integer, intent(in) :: iprint
       integer :: LWORK, ipnt, ipnt_st, ipnt_end
-      real*8  :: WORK(LWORK), EDFTY
+      real*8  :: WORK(LWORK), EDFT(3)
       integer :: NDAO, KFREE, LFREE, KDAO,KDCAO,KDVAO,KCMO,KEXCMAT,KDV
 
       CALL QENTER('SRDFT_MOLGRAD_DRIVER')
@@ -55,6 +55,8 @@ C     read DV (and DS, if DFT_SPINDNS)
          CALL MEMGET2('REAL','DV',KDV,NDAO*NNASHX,WORK,KFREE,LFREE)
          READ (LUSIFC)
          CALL READT (LUSIFC,NDAO*NNASHX,WORK(KDV))
+      ELSE
+         CALL MEMGET2('REAL','DV',KDV, 0         ,WORK,KFREE,LFREE)
       END IF
 
       IF (NASHT .EQ. 0) THEN
@@ -73,9 +75,9 @@ C     read DV (and DS, if DFT_SPINDNS)
       CALL MEMREL('after FCKDEN',WORK,1,KCMO,KFREE,LFREE)
       CALL MEMGET2('REAL','EXCMAT',KEXCMAT,0,WORK,KFREE,LFREE)
 
-      CALL SRDFT(NDAO,WORK(KEXCMAT),WORK(KDVAO),EDFTY,.FALSE.,
+      CALL SRDFT(NDAO,WORK(KEXCMAT),WORK(KDVAO),EDFT,.FALSE.,
      &           .TRUE.,.FALSE.,.FALSE.,WORK(KFREE),LFREE,IPRDFT)
-C     CALL SRDFT(ND_SIM,EXCMAT,DMAT,EDFTY,DOERG,
+C     CALL SRDFT(ND_SIM,EXCMAT,DMAT,EDFT,DOERG,
 C    &           DO_MOLGRAD,DOATR,TRIPLET,WORK,LWORK,IPRINT_in)
 
       CALL MEMREL('SRDFT_MOLGRAD_DRIVER',WORK,1,1,KFREE,LFREE)
