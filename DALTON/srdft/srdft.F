@@ -777,7 +777,11 @@ C
       ELSE
          CALL MPI_BARRIER(MPI_COMM_WORLD,ierr_mpi)
 C
+         ! the four MPI_REDUCE calls below have been rewritten
+         ! to avoid MPI_IN_PLACE, because MPI_IN_PLACE did not always 
+         ! work with int64 code and int32 MPI.
          IF (MYNUM .EQ. MASTER) THEN
+
             len_mpi = 11
             RESULTS_TMP(:) = 0.0d0 ! RESULTS(:) is already zeroed
             CALL MPI_REDUCE(RESULTS_TMP,RESULTS,len_mpi,
@@ -791,7 +795,9 @@ C
             CALL MPI_REDUCE(excmat_tmp,EXCMAT,len_mpi,
      &         my_MPI_REAL8, MPI_SUM, 0, MPI_COMM_WORLD, ierr_mpi)
             deallocate(excmat_tmp)
+
          ELSE
+
             len_mpi = 11
             CALL MPI_REDUCE(RESULTS,dummy,len_mpi,
      &         my_MPI_REAL8, MPI_SUM, 0, MPI_COMM_WORLD, ierr_mpi)
@@ -799,6 +805,7 @@ C
             len_mpi = N2BASX*NEXCMAT
             CALL MPI_REDUCE(EXCMAT,dummy,len_mpi,
      &         my_MPI_REAL8, MPI_SUM, 0, MPI_COMM_WORLD, ierr_mpi)
+
          END IF
          IF (IPRINT .GE. 1) THEN
             write(lupri,*) 'srdft results on node, DOATR',mynum,DOATR
