@@ -18,6 +18,8 @@
               ! DFTGRID_DONE for REAQUA, DFTGRID_DONE_OLD for REAQUA_OLD ("grid done")
 !     variables for srDFT /hjaaj
       LOGICAL SRDFTRUN ! variable primarily for abacus/ routines
+      LOGICAL SRDFT_SPINDNS, SRDFT_LOCALSPIN, SRDFT_ONTOP
+!     functionals for srDFT
       LOGICAL DOSRX_LDA, DOSRX_GGA, DOSRBCK, DOHFEXCH, DOSRX_WIB,       &
      &        DOSRC_LDA, DOSRC_GGA, DOSRC_MULOCAL,                      &
      &        DOSRGGA2, DOSRLYPT, SRCMULOFAC, DSLOCALFAC,               &
@@ -28,7 +30,7 @@
      &        DOSRC_TPSS_S, DOSRC_TPSS, DOSRX_TPSS_S, DOSRX_TPSS,       &
      &        DOSRX_PBEGWS_S, DOSRC_PBEGWS_S, DOSRC_PBEGWS_VWN5,        &
      &        DOSRC_MULOC_GGA, DOSRC_MULOD_GGA, DOSRC_MULOE_GGA,        &
-     &        DFT_SPINDNS,  DFT_LOCALSPIN, DOSRC_MD_LDA, DOSRC_PBELO,   &
+     &                                     DOSRC_MD_LDA, DOSRC_PBELO,   &
      &        DOLAX_LDAS,DOLANSC_LDAS,DOLANSC_LDA,DOLAX_LDA,DOLASC_LDA, &
      &        DOLAX_PBEGWS,DOLANSC_PBEGWS,DOLASC_PBEGWS,DOLAX_GGABCK,   &
      &        DOLANC_GGALYP,DOLASC_GGALYP,DOSRC_LYPRI,                  &
@@ -45,7 +47,7 @@
      &        DODFTD, DFTD_TEST,                                        &
      &        DFTGRID_DONE,   DFTGRID_DONE_OLD,                         &
 ! srDFT (logical):
-     &        SRDFTRUN,                                                 &
+     &        SRDFTRUN, SRDFT_SPINDNS, SRDFT_LOCALSPIN, SRDFT_ONTOP,    &
      &        DOSRX_LDA, DOSRX_GGA, DOSRBCK, DOHFEXCH, DOSRX_WIB,       &
      &        DOSRC_LDA, DOSRC_GGA, DOSRC_MULOCAL(0:3),                 &
      &        DOSRGGA2, DOSRLYPT, SRCMULOFAC, DSLOCALFAC,               &
@@ -56,7 +58,7 @@
      &        DOSRC_TPSS_S, DOSRC_TPSS, DOSRX_TPSS_S, DOSRX_TPSS,       &
      &        DOSRX_PBEGWS_S,  DOSRC_PBEGWS_S, DOSRC_PBEGWS_VWN5,       &
      &        DOSRC_MULOC_GGA, DOSRC_MULOD_GGA, DOSRC_MULOE_GGA,        &
-     &        DFT_SPINDNS,  DFT_LOCALSPIN, DOSRC_MD_LDA, DOSRC_PBELO,   &
+     &                                     DOSRC_MD_LDA, DOSRC_PBELO,   &
      &        DOLAX_LDAS,DOLANSC_LDAS,DOLANSC_LDA,DOLAX_LDA,DOLASC_LDA, &
      &        DOLAX_PBEGWS,DOLANSC_PBEGWS,DOLASC_PBEGWS,DOLAX_GGABCK,   &
      &        DOLANC_GGALYP,DOLASC_GGALYP,DOSRC_LYPRI,                  &

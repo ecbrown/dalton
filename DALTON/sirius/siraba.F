@@ -95,7 +95,7 @@ C Used from common blocks:
 C   INFORB : NNASHX,N2ASHX,N2ORBX,NASHT
 C   INFLIN : NVARPT,LSYMRF,LSYMPT,NCONRF,NCONST,NWOPPT
 C CBGETDIS : DISTYP,IADINT
-C dftcom.h : DFT_SPINDNS, ?
+C dftcom.h : SRDFT_SPINDNS, ?
 C
 #include "maxorb.h"
 #include "inforb.h"
@@ -161,8 +161,8 @@ C
          DO 200 IGD = 1,NGD
 
             CALL GETAC1(FDC(1,IGD),WRK(KFDCAC))
-            IF (DFT_SPINDNS)
-     &         CALL QUIT('DFT_SPINDNS not implemented here yet, sorry')
+            IF (SRDFT_SPINDNS) CALL QUIT(
+     &        'SRDFT_SPINDNS not implemented in ABARHS yet, sorry')
             IF (LONDON) CALL DSCAL(N2ASHX,DM1,WRK(KFDCAC),1)
             CALL DZERO(GD(1,IGD),NCONST)
 
@@ -1009,8 +1009,8 @@ C
 C
       CALL GETAC1(H2XCD,WRK(KH2AC1))
 C     CALL GETAC1(HH, HHAC)
-      IF (DFT_SPINDNS)
-     &   CALL QUIT('DFT_SPINDNS not implemented here yet, sorry')
+      IF (SRDFT_SPINDNS)
+     &   CALL QUIT('SRDFT_SPINDNS not implemented here yet, sorry')
 C
 C We now have the triangular packed one-index transformed integrals
 C in H2ACF:

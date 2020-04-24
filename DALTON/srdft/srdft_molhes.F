@@ -23,7 +23,7 @@ C
 ! priunit.h : LUPRI
 ! inftap.h : LUSIFC,LBSIFC
 ! inforb.h : NCMOT, N2BASX, NASHT, ...
-! dftcom.h : dft_spindns, IPRDFT
+! dftcom.h : srdft_spindns, IPRDFT
 #include "priunit.h"
 !include "nuclei.h"
 #include "inftap.h"
@@ -40,7 +40,7 @@ C
       LFREE = LWORK
 
       IF (NASHT .GT. 0) THEN
-         IF (DFT_SPINDNS) THEN
+         IF (SRDFT_SPINDNS) THEN
             NDAO = 2 ! DT=DC+DV and DS
          ELSE 
             NDAO = 1 ! DT=DC+DV
@@ -61,7 +61,7 @@ C
       READ (LUSIFC)
       CALL READT (LUSIFC,NCMOT,WORK(KCMO))
 
-C     read DV (and DS, if DFT_SPINDNS)
+C     read DV (and DS, if SRDFT_SPINDNS)
       IF (NASHT .GT. 0) THEN
          CALL MEMGET2('REAL','DV',KDV,NDAO*NNASHX,WORK,KFREE,LFREE)
          READ (LUSIFC)
@@ -185,10 +185,10 @@ C ====== LDA LOOP ======
                   DO IB = ISTR, IEND
                     RHOCGRADVEC(ISCOOR) = RHOCGRADVEC(ISCOOR)
      &              + 2.0D0 * GAO(IB) * DMAT_C(IB,IA) * GAO1(KAX,N1)
-                    IF (dft_spindns) THEN
+                    IF (srdft_spindns) THEN
                       RHOSGRADVEC(ISCOOR) = RHOSGRADVEC(ISCOOR)
      &                + 2.0D0 * GAO(IB) * DMAT_S(IB,IA) * GAO1(KAX,N1)
-                    END IF !dft_spindns
+                    END IF !srdft_spindns
                   END DO !IB
                 END IF !KAX
                 DO N2 = 1,3
@@ -208,21 +208,21 @@ C Using that IREPB = IREPA
                         HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR) +
      &                  d1E(1) * 2.0D0 * GAO2(KAXY,N12X) *
      &                  GAO(IB) * DMAT_S(IB,IA)
-                        IF (dft_spindns) THEN
+                        IF (srdft_spindns) THEN
                           HESMOL(ISCOOR,JSCOOR)= HESMOL(ISCOOR,JSCOOR) +
      &                    d1E(2) * 2.0D0 * GAO2(KAXY,N12X) *
      &                    GAO(IB) * DMAT_S(IB,IA)
-                        END IF !dft_spindns
+                        END IF !srdft_spindns
                       END IF !KAXY
                       IF (KAX.GT.0 .and. KBX.GT.0) THEN
                         HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR) +
      &                  d1E(1) * 2.0D0 * GAO1(KAX,N1) * GAO1(KBX,N2) *
      &                  DMAT_C(IB,IA)
-                        IF (dft_spindns) THEN
+                        IF (srdft_spindns) THEN
                           HESMOL(ISCOOR,JSCOOR)= HESMOL(ISCOOR,JSCOOR) +
      &                    d1E(2) * 2.0D0 * GAO1(KAX,N1) * GAO1(KBX,N2)
      &                    * DMAT_S(IB,IA)
-                        END IF !dft_spindns
+                        END IF !srdft_spindns
                       END IF !KAX and KBX
                     END DO !ICOMPB
                   END DO !ISHELB
@@ -237,14 +237,14 @@ C Using that IREPB = IREPA
           DO ISCOOR = 1,3*NUCDEP
             HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
      &      + d2E(1) * RHOCGRADVEC(ISCOOR) * RHOCGRADVEC(JSCOOR)
-            IF (dft_spindns) THEN
+            IF (srdft_spindns) THEN
               HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
      &        + d2E(2) * RHOCGRADVEC(ISCOOR) * RHOSGRADVEC(JSCOOR)
               HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
      &        + d2E(2) * RHOSGRADVEC(JSCOOR) * RHOCGRADVEC(ISCOOR)
               HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
      &        + d2E(3) * RHOSGRADVEC(ISCOOR) * RHOSGRADVEC(JSCOOR)
-            END IF !dft_spindns
+            END IF !srdft_spindns
           END DO !ISCOOR
         END DO !JSCOOR
       END SUBROUTINE

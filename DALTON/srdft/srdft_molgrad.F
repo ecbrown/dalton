@@ -13,7 +13,7 @@ C*****************************************************************************
 ! priunit.h : LUPRI
 ! inftap.h : LUSIFC,LBSIFC
 ! inforb.h : NCMOT, N2BASX, NASHT, ...
-! dftcom.h : dft_spindns, IPRDFT
+! dftcom.h : srdft_spindns, IPRDFT
 #include "priunit.h"
 #include "inftap.h"
 #include "inforb.h"
@@ -30,7 +30,7 @@ C*****************************************************************************
       LFREE = LWORK
 
       IF (NASHT .GT. 0) THEN
-         IF (DFT_SPINDNS) THEN
+         IF (SRDFT_SPINDNS) THEN
             NDAO = 2 ! DT=DC+DV and DS
          ELSE 
             NDAO = 1 ! DT=DC+DV
@@ -51,7 +51,7 @@ C*****************************************************************************
       READ (LUSIFC)
       CALL READT (LUSIFC,NCMOT,WORK(KCMO))
 
-C     read DV (and DS, if DFT_SPINDNS)
+C     read DV (and DS, if SRDFT_SPINDNS)
       IF (NASHT .GT. 0) THEN
          CALL MEMGET2('REAL','DV',KDV,NDAO*NNASHX,WORK,KFREE,LFREE)
          READ (LUSIFC)
@@ -150,7 +150,7 @@ C    ====== LDA LOOP ======
                      LDA_S_GRAD = 0.0D0
                      LDA_C_GRAD = 0.0D0
                      DO IB = ISTR, IEND
-                        if (dft_spindns) then 
+                        if (srdft_spindns) then 
                            LDA_S_GRAD = LDA_S_GRAD + GAO(IB)
      &                                     * DMAT_S(IB,IA) * GAO1(KA,IX)
                         endif
@@ -191,7 +191,7 @@ C   ====== GGA LOOP ======
      &                              + GAO1(IB,2)*GY_CC
      &                              + GAO1(IB,3)*GZ_CC
      &                              + GAO(IB)*GA2_CC)
-                           if (dft_spindns) then
+                           if (srdft_spindns) then
                               GAMMA_SS = GAMMA_SS + DMAT_S(IB,IA)
      &                                 * (GAO1(KA,IX)*GX_SS
      &                                 + GAO1(KA,IX)*GY_SS
