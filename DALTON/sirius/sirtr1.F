@@ -71,7 +71,7 @@ C   INFLIN : NCONRF,IPRLIN
 C   INFDIM : NCONDI
 C   INFTRA : USEDRC
 C   INFPRI : P6FLAG(*), ?
-C   DFTCOM : DFT_SPINDNS
+C   DFTCOM : SRDFT_SPINDNS
 C
 #include "maxorb.h"
 #include "priunit.h"
@@ -139,7 +139,7 @@ C *** Calculate the NCSIM transition DV and PV density matrices
 C
       IF (NCSIM.GT.0) THEN
          L_DTV = NCSIM*NNASHX
-         IF (DFT_SPINDNS) L_DTV = 2*L_DTV ! also DTS
+         IF (SRDFT_SPINDNS) L_DTV = 2*L_DTV ! also DTS
          CALL DZERO( DTV, L_DTV )
          CALL DZERO( WRK(KPTV), NCSIM*NNASHX*NNASHX )
 C
@@ -152,7 +152,7 @@ C
                IF (P6FLAG(20) .OR. IPRLIN .GE. 20) THEN
                   WRITE (LUPRI,1010) ICSIM,NCSIM
                   CALL OUTPAK(DTV(1,ICSIM),NASHT,1,LUPRI)
-               IF (DFT_SPINDNS) THEN
+               IF (SRDFT_SPINDNS) THEN
                   WRITE (LUPRI,1011) ICSIM,NCSIM
                   CALL OUTPAK(DTV(1,NCSIM+ICSIM),NASHT,1,LUPRI)
                END IF
@@ -197,7 +197,7 @@ C               are added in TR1H2M
          L_FXV = NOSIM*N2ORBX
          IF (DOMCSRDFT)
      &      L_FTV = L_FTV + MCSIM*N2ORBX ! we also need "FTC" when MC-srDFT
-         IF (DFT_SPINDNS) THEN
+         IF (SRDFT_SPINDNS) THEN
             L_FTV = L_FTV + MCSIM*N2ORBX ! for FTS
             L_FXV = L_FXV + NOSIM*N2ORBX ! for FXS
          END IF
@@ -246,7 +246,7 @@ C
                WRITE (LUPRI,4021) ICSIM,NCSIM
                CALL OUTPUT(FTV(1,NCSIM+ICSIM),1,NORBT,1,NORBT,
      &                  NORBT,NORBT,-1,LUPRI)
-               IF (DFT_SPINDNS) THEN
+               IF (SRDFT_SPINDNS) THEN
                   WRITE (LUPRI,4022) ICSIM,NCSIM
                   CALL OUTPUT(FTV(1,2*NCSIM+ICSIM),1,NORBT,1,NORBT,
      &                  NORBT,NORBT,-1,LUPRI)
@@ -274,7 +274,7 @@ C
                WRITE (LUPRI,5030) IOSIM,NOSIM
                CALL OUTPUT(FXV(1,IOSIM),1,NORBT,1,NORBT,
      &                     NORBT,NORBT,-1,LUPRI)
-            IF (DFT_SPINDNS) THEN
+            IF (SRDFT_SPINDNS) THEN
                WRITE (LUPRI,5040) IOSIM,NOSIM
                CALL OUTPUT(FXV(1,NOSIM+IOSIM),1,NORBT,1,NORBT,
      &                     NORBT,NORBT,-1,LUPRI)
@@ -406,7 +406,7 @@ C
 C Used from common blocks:
 C  INFORB : NSYM,NASHT,...
 C  INFVAR : JWOPSY
-C  DFTCOM : DFT_SPINDNS
+C  DFTCOM : SRDFT_SPINDNS
 C
 #include "maxash.h"
 #include "maxorb.h"
@@ -431,7 +431,7 @@ C     DXVAO: loop over symmetries
 C
       IF (NASHT .GT. 0) THEN
          CALL MEMGET('REAL',KDXV1,NASHT*NBAST,WRK,KFREE,LFREE)
-         IF (DFT_SPINDNS) THEN
+         IF (SRDFT_SPINDNS) THEN
             CALL MEMGET('REAL',KUDV ,2*N2ASHX,WRK,KFREE,LFREE)
             KUDS = KUDV + N2ASHX
             CALL DSPTSI(NASHT,DV,WRK(KUDV))
@@ -464,7 +464,7 @@ C         in inner loop in order to improve vectorization)
 C        DXV(p,u) = sum(v) DV(v,u) Bo(v,p) = sum(v) DV(u,v) Bo(v,p)
 C        DXVAO(a,b) =
 C        sum(u) CMO(b,u) ( sum(v) (sum(p) CMO(a,p) Bo(v,p)) DV(v,u) )
-C        If (DFT_SPINDNS) DXSAO(a,b) =
+C        If (SRDFT_SPINDNS) DXSAO(a,b) =
 C        sum(u) CMO(b,u) ( sum(v) (sum(p) CMO(a,p) Bo(v,p)) DS(v,u) )
          IOFMOV = ICMOI + 1 + NISHI*NBASI
          IF (NASHI*NORBJ .NE. 0) THEN
@@ -480,7 +480,7 @@ C        sum(u) CMO(b,u) ( sum(v) (sum(p) CMO(a,p) Bo(v,p)) DS(v,u) )
      &                 WRK(KDXV1),NBASJ,
      &                 CMO(IOFMOV),NBASI,0.D0,
      &                 DXVAO(1+IBAS(JSYM),1+IBAS(ISYM),1),NBAST)
-         IF (DFT_SPINDNS) THEN
+         IF (SRDFT_SPINDNS) THEN
             CALL DGEMM('N','N',NBASJ,NASHI,NASHI,1.D0,
      &                 WRK(KDXAO1),NBASJ,
      &                 WRK(KUDS+(NASHT+1)*IASHI),NASHT,0.D0,
@@ -496,7 +496,7 @@ C **  this symmetry block finished
 C **  add transposed matrix to get final result
          CALL MTRSP(NBAST,NBAST,DXVAO,NBAST,WRK(KDXAO1),NBAST)
          CALL DAXPY(N2BASX,D1,WRK(KDXAO1),1,DXVAO,1)
-         IF (DFT_SPINDNS) THEN
+         IF (SRDFT_SPINDNS) THEN
             CALL MTRSP(NBAST,NBAST,DXVAO(1,1,2),NBAST,WRK(KDXAO1),NBAST)
             CALL DAXPY(N2BASX,D1,WRK(KDXAO1),1,DXVAO(1,1,2),1)
          END IF
@@ -573,7 +573,7 @@ C Used from common blocks:
 C   INFINP : DIRFCK
 C   INFORB : NNORBX, N2ORBX, N2BASX, NISHT,NASHT, ...
 C   INFVAR : JWOPSY
-C   DFTCOM : DFT_SPINDNS
+C   DFTCOM : SRDFT_SPINDNS
 C
 #include "maxorb.h"
 #include "infinp.h"
@@ -596,7 +596,7 @@ C
 C     ... for FXCAO
       IF (NASHT .GT. 0) NDMAT = NDMAT + MOSIM
 C     ... for FXVAO
-      IF (DFT_SPINDNS)  NDMAT = NDMAT + MOSIM
+      IF (SRDFT_SPINDNS)  NDMAT = NDMAT + MOSIM
 C     ... for FXSAO
 
       IF (DOMCSRDFT)    NDMAT = NDMAT + MCSIM
@@ -604,20 +604,20 @@ C     ... for MCSRDFT we also need "FTCAO" with sr-dft contribution
 C         from transition density matrix DTV
                         NDMAT = NDMAT + MCSIM
 C     ... for FTVAO (note that NCSIM .eq. 0 if NASHT .eq. 0)
-      IF (DFT_SPINDNS)  NDMAT = NDMAT + MCSIM
+      IF (SRDFT_SPINDNS)  NDMAT = NDMAT + MCSIM
 C     ... for FTSAO
 
       LDFAO  = 2*NDMAT*N2BASX ! Length for all Dmat and Fmat in AO basis
       IF (DODFT .OR. DOHFSRDFT .OR. DOMCSRDFT) THEN
 C     ... allocate for DTOTAO and DXTOTAO for DFTADD calls in SIRFCK
          LDAO_DFT  = 2*N2BASX
-         IF (DFT_SPINDNS) THEN
+         IF (SRDFT_SPINDNS) THEN
             LDAO_DFT = LDAO_DFT + 2*N2BASX ! for DSAO and DXSAO
          END IF
          LSRAO = 0
          IF (SRHYBR .AND. .NOT.DOHFSRDFT) THEN
-            IF (DFT_SPINDNS)
-     &      CALL QUIT('SRHYBF and DFT_SPINDNS not compatible')
+            IF (SRDFT_SPINDNS)
+     &      CALL QUIT('SRHYBF and SRDFT_SPINDNS not compatible')
             LDAO_DFT = LDAO_DFT + 2*N2BASX
             LSRAO = N2BASX
          END IF
@@ -642,7 +642,7 @@ C            but we need it for SRDFT to handle the DFT part
       END IF
       IF (NASHT .GT. 0) THEN
          KDXSAO = KDXVAO + MOSIM*N2BASX
-         IF (DFT_SPINDNS) THEN
+         IF (SRDFT_SPINDNS) THEN
             KDTCAO = KDXSAO + MOSIM*N2BASX
          ELSE
             KDTCAO = KDXSAO
@@ -653,7 +653,7 @@ C            but we need it for SRDFT to handle the DFT part
             KDTVAO = KDTCAO
          END IF
          KDTSAO = KDTVAO + MCSIM*N2BASX
-         IF (DFT_SPINDNS) THEN
+         IF (SRDFT_SPINDNS) THEN
             KDAO   = KDTSAO + MCSIM*N2BASX
          ELSE
             KDAO   = KDTSAO
@@ -674,7 +674,7 @@ C            but we need it for SRDFT to handle the DFT part
       END IF
       IF (NASHT .GT. 0) THEN
          KFXSAO = KFXVAO + MOSIM*N2BASX
-         IF (DFT_SPINDNS) THEN
+         IF (SRDFT_SPINDNS) THEN
             KFTCAO = KFXSAO + MOSIM*N2BASX
          ELSE
             KFTCAO = KFXSAO
@@ -685,7 +685,7 @@ C            but we need it for SRDFT to handle the DFT part
             KFTVAO = KFTCAO
          END IF
          KFTSAO = KFTVAO + MCSIM*N2BASX
-         IF (DFT_SPINDNS) THEN
+         IF (SRDFT_SPINDNS) THEN
             KFSCR  = KFTSAO + MCSIM*N2BASX
          ELSE
             KFSCR  = KFTSAO
@@ -701,7 +701,7 @@ C
 C     If this is DFT (i.e. LDAO_DFT .gt. 0) then we must
 C     get DTOTAO = DCAO + DVAO in WRK(KDAO) for SIRFCK
 C     DFT call with DOATR .true. /Nov 2003
-C     If (DFT_SPINDNS) then FCKDEN returns DSAO in DVAO(1,2) = WRK(KDAO+2*N2BASX)
+C     If (SRDFT_SPINDNS) then FCKDEN returns DSAO in DVAO(1,2) = WRK(KDAO+2*N2BASX)
 C
       IF (LDAO_DFT .GT. 0) THEN
          CALL FCKDEN(.TRUE.,(NASHT.GT.0),WRK(KDAO),
@@ -814,7 +814,7 @@ C   INFVAR : JWOPSY
 C   INFLIN : IPRLIN
 C   INFDIM : NBASMA,?
 C   INFTAP : LUSUPM
-C   DFTCOM : DFT_SPINDNS, ?
+C   DFTCOM : SRDFT_SPINDNS, ?
 C
 #include "maxash.h"
 #include "maxorb.h"
@@ -844,12 +844,12 @@ c  this is a hack, to transfer KSYMOP to DEQ27 inside DFTATR
 C
       CALL QENTER('TR1FCY')
       KFRSAV = KFREE
-      IF (DFT_SPINDNS .AND. (NOSIM .GT. 1 .OR. NCSIM .GT. 1)) THEN
+      IF (SRDFT_SPINDNS .AND. (NOSIM .GT. 1 .OR. NCSIM .GT. 1)) THEN
       ! hjaaj 17-Oct-2016: TR1DEN is called for each IOSIM below
       ! which overwrites DXSAO from IOSIM.eq.1 when IOSIM.eq.2 etc.
       ! Analogous problem for FCKDEN calls below in ICSIM loop.
          CALL QUIT(
-     &      'TR1FCY: DFT_SPINDNS not implemented for >1 trial vector')
+     &      'TR1FCY: SRDFT_SPINDNS not implemented for >1 trial vector')
       END IF
 C
 C *** Prepare for reading LUSUPM by constructing ao density
@@ -876,7 +876,7 @@ C
             WRITE (LUPRI,2020) IOSIM,NOSIM
             CALL OUTPUT(DXVAO(1,IOSIM),1,NBAST,1,NBAST,NBAST,NBAST,
      &         -1,LUPRI)
-            IF (DFT_SPINDNS) THEN
+            IF (SRDFT_SPINDNS) THEN
                WRITE (LUPRI,2021) IOSIM,NOSIM
                CALL OUTPUT(DXVAO(1,NOSIM+IOSIM),1,NBAST,1,NBAST,
      &            NBAST,NBAST,-1,LUPRI)
@@ -917,7 +917,7 @@ C
                WRITE (LUPRI,2030) ICSIM,NCSIM
                CALL OUTPUT(DTVAO(1,IOFF_DTVAO+ICSIM),1,NBAST,1,NBAST,
      &                     NBAST,NBAST,-1,LUPRI)
-               IF (DFT_SPINDNS) THEN
+               IF (SRDFT_SPINDNS) THEN
                   WRITE (LUPRI,2031) ICSIM,NCSIM
                   CALL OUTPUT(DTVAO(1,IOFF_DTVAO+NCSIM+ICSIM),
      &                     1,NBAST,1,NBAST,NBAST,NBAST,-1,LUPRI)
@@ -978,7 +978,7 @@ C     ... for FXVAO :
             NDMAT = NDMAT + MOSIM
          END IF
 C     ... for FXSAO :
-         IF (DFT_SPINDNS ) THEN
+         IF (SRDFT_SPINDNS ) THEN
             IFCTYP(NDMAT+1:NDMAT+MOSIM) = IFCTYP_SPINDNS
             NDMAT = NDMAT + MOSIM
          END IF
@@ -998,7 +998,7 @@ C          to signal only SOVECS wanted) :
          IFCTYP(NDMAT+1:NDMAT+MCSIM) = IFCTYP_TR1
          NDMAT = NDMAT + MCSIM
 C     ... for FTSAO :
-         IF (DFT_SPINDNS ) THEN
+         IF (SRDFT_SPINDNS ) THEN
             IFCTYP(NDMAT+1:NDMAT+MCSIM) = IFCTYP_SPINDNS
             NDMAT = NDMAT + MCSIM
          END IF
@@ -1100,7 +1100,7 @@ C
           WRITE (LUPRI,3030) ICSIM,NCSIM
           CALL OUTPUT(FTVAO(1,ICOFF+ICSIM),1,NBAST,1,NBAST,
      &                NBAST,NBAST,-1,LUPRI)
-          IF (DFT_SPINDNS) THEN
+          IF (SRDFT_SPINDNS) THEN
             WRITE (LUPRI,3032) ICSIM,NCSIM
             CALL OUTPUT(FTVAO(1,ICOFF+NCSIM+ICSIM),1,NBAST,1,NBAST,
      &                  NBAST,NBAST,-1,LUPRI)
@@ -1116,11 +1116,11 @@ C
             WRITE (LUPRI,3020) IOSIM,NOSIM
             CALL OUTPUT(FXVAO(1,IOSIM),1,NBAST,1,NBAST,
      &                  NBAST,NBAST,-1,LUPRI)
-           IF (DFT_SPINDNS) THEN
+           IF (SRDFT_SPINDNS) THEN
             WRITE (LUPRI,3022) IOSIM,NOSIM
             CALL OUTPUT(FXVAO(1,NOSIM+IOSIM),1,NBAST,1,NBAST,
      &                  NBAST,NBAST,-1,LUPRI)
-           END IF ! DFT_SPINDNS
+           END IF ! SRDFT_SPINDNS
           END IF ! NASHT .gt. 0
   215   CONTINUE
       END IF
@@ -1168,7 +1168,7 @@ C
      &                 FTV(1,JCSIM),NORB,NORBT, WRK(KFREE),LFREE)
 C           CALL AUTPV(ISYM,JSYM,U,V,PRPAO,NBAS,NBAST,PRPMO,NORB,NORBT,
 C    &                 WRK,LWRK)
-           IF (DFT_SPINDNS .AND. ICSIM .LE. NCSIM) THEN ! FTS
+           IF (SRDFT_SPINDNS .AND. ICSIM .LE. NCSIM) THEN ! FTS
             CALL AUTPV(ISYM,JSYM,CMO(ICMO(ISYM)+1),CMO(ICMO(JSYM)+1),
      &                 FTVAO(1,2*NCSIM+ICSIM),NBAS,NBAST,
      &                 FTV(1,NCSIM+JCSIM),NORB,NORBT, WRK(KFREE),LFREE)
@@ -1203,7 +1203,7 @@ C
      &                    FXVAO(1,IOSIM),NBAS,NBAST,
      &                    FXV(1,IOSIM),NORB,NORBT,
      &                    WRK(KFREE),LFREE)
-             IF (DFT_SPINDNS) THEN
+             IF (SRDFT_SPINDNS) THEN
                CALL AUTPV(ISYM,JSYM,CMO(ICMO(ISYM)+1),CMO(ICMO(JSYM)+1),
      &                    FXVAO(1,NOSIM+IOSIM),NBAS,NBAST,
      &                    FXV(1,NOSIM+IOSIM),NORB,NORBT,
@@ -1274,7 +1274,7 @@ C Used from common blocks:
 C   INFORB : N2ORBX,N2BASX,NNASHX
 C   INFLIN : IPRLIN
 C   INFPRI : P6FLAG(*)
-C   DFTCOM : DFT_SPINDNS
+C   DFTCOM : SRDFT_SPINDNS
 C
 #include "priunit.h"
 #include "inforb.h"
@@ -1301,7 +1301,7 @@ C
          CALL MEMGET('REAL',KFV  ,N2ORBX,WRK,KFREE,LFREE)
          CALL PKSYM1(WRK(KFTMP),FV,NORB,NSYM,-1)
          CALL DSPTSI(NORBT,WRK(KFTMP),WRK(KFV))
-        IF (DFT_SPINDNS) THEN
+        IF (SRDFT_SPINDNS) THEN
          CALL MEMGET('REAL',KFS  ,N2ORBX,WRK,KFREE,LFREE)
          CALL PKSYM1(WRK(KFTMP),FV(1,2),NORB,NSYM,-1)
          CALL DSPTSI(NORBT,WRK(KFTMP),WRK(KFS))
@@ -1317,7 +1317,7 @@ C        ... to avoid compiler messages
          CALL TR1UH1(UBO(1,IOSIM),WRK(KFC),FXC(1,IOSIM),1)
          IF (NASHT .GT. 0) THEN
             CALL TR1UH1(UBO(1,IOSIM),WRK(KFV),FXV(1,IOSIM),1)
-           IF (DFT_SPINDNS) THEN
+           IF (SRDFT_SPINDNS) THEN
             CALL TR1UH1(UBO(1,IOSIM),WRK(KFS),FXV(1,NOSIM+IOSIM),1)
            END IF
          END IF
@@ -1330,7 +1330,7 @@ C
                WRITE (LUPRI,5030) IOSIM,NOSIM
                CALL OUTPUT(FXV(1,IOSIM),1,NORBT,1,NORBT,
      &                     NORBT,NORBT,1,LUPRI)
-            IF (DFT_SPINDNS) THEN
+            IF (SRDFT_SPINDNS) THEN
                WRITE (LUPRI,5040) IOSIM,NOSIM
                CALL OUTPUT(FXV(1,NOSIM+IOSIM),1,NORBT,1,NORBT,
      &                     NORBT,NORBT,1,LUPRI)

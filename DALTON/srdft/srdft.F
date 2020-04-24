@@ -85,26 +85,26 @@ C     general variables
      &             'CPBE_NOMUS             ','CPBE_NOMU              ', ! 37:38
      &             'SRCVWN5                ','SRCPW92_S              ', ! 39:40
      &             'SRCPW92                ','CVWN5NOMUS             ', ! 41:42
-     &             'CVWN5_NOMU             '/ ! 43:44
+     &             'CVWN5_NOMU             '/ ! 43:43
 
 C K. Sharkas and J. Toulouse beg
 C List of lambda-dependent complement density functionals for linear separation of the electron-electron interaction.
 C K. Sharkas, A. Savin, H. J. Aa. Jensen, J. Toulouse, J. Chem. Phys. 137, 044104 (2012)
 C
 C Complement exchange functionals:
-C LXLDA: lambda-dependent exchange LDA
-C LXLDAS: lambda-dependent exchange LDA with spin density
-C LXPBEGWS: lambda-dependent exchange PBE (from srPBEGWS at mu=0)
-C LXBCK: lambda-dependent exchange B88
+C LXLDA:      lambda-dependent exchange LDA
+C LXLDAS:     lambda-dependent exchange LDA with spin density
+C LXPBEGWS:   lambda-dependent exchange PBE (from srPBEGWS at mu=0)
+C LXBCK:      lambda-dependent exchange B88
 C
 C Complement correlation functionals:
-C LSCLDA: lambda-dependent correlation LDA with density scaling
-C LNSCLDA: lambda-dependent correlation LDA without density scaling
-C LNSCLDAS: lambda-dependent correlation LDA without density scaling with spin density
-C LSCPBEGWS: lambda-dependent correlation PBE (from srPBEGWS at mu=0) with density scaling
+C LSCLDA:     lambda-dependent correlation LDA with density scaling
+C LNSCLDA:    lambda-dependent correlation LDA without density scaling
+C LNSCLDAS:   lambda-dependent correlation LDA without density scaling with spin density
+C LSCPBEGWS:  lambda-dependent correlation PBE (from srPBEGWS at mu=0) with density scaling
 C LNSCPBEGWS: lambda-dependent correlation PBE (from srPBEGWS at mu=0) without density scaling
-C LSCLYP: lambda-dependent correlation LYP with density scaling
-C LNCLYP: lambda-dependent correlation LYP without density scaling
+C LSCLYP:     lambda-dependent correlation LYP with density scaling
+C LNCLYP:     lambda-dependent correlation LYP without density scaling
 C
 C Example of input:
 C  **WAVE FUNCTIONS
@@ -127,9 +127,14 @@ C C K. Sharkas and J. Toulouse end
       ICWINT = 0
       mu_0   = -1.0D0
 
+!     set some srdft defaults (variables in dftcom.h)
+
+      SRDFT_LOCALSPIN = .FALSE.
+      SRDFT_ONTOP   = .FALSE.
+
 C Cut string SRFTMP
-       call  CUT_INTO_FIELDS (SRFTMP,' ',maxfld,fields,lenfld,Nfld)
-       IF (NFld .LE. 1) THEN
+      call  CUT_INTO_FIELDS (SRFTMP,' ',maxfld,fields,lenfld,Nfld)
+      IF (NFld .LE. 1) THEN
           WRITE(LUPRI,'(//A/A/2A)') ' FATAL INPUT ERROR, '//
      &  'invalid specification of short range functionals.',
      &  ' Both an exchange and a correlation functional must be given.',
@@ -139,25 +144,24 @@ C Cut string SRFTMP
           WRITE(LUPRI,'(/A/,(5X,A))') ' Known correlation functionals:',
      &       (CTABLE(I),I=1,NCTABLE)
           CALL QUIT('Invalid specification of short range functionals')
-       END IF
-       SRXFUN = fields(1)
-       SRCFUN = fields(2)
-       SRLOCALSPIN = ' '
-       DFT_LOCALSPIN = .FALSE.
-       IF (NFld .GE. 3) THEN
-          SRLOCALSPIN = fields(3)
-          IF (INDEX(SRLOCALSPIN,'SRLOCALSP') .GT. 0) THEN
-             DFT_LOCALSPIN = .TRUE.
-             DFT_SPINDNS   = .TRUE.
-             write (lupri,*) 'DFT_LOCALSPIN activated! ',SRLOCALSPIN
+      END IF
+      SRXFUN = fields(1)
+      SRCFUN = fields(2)
+      SRLOCALSPIN = ' '
+      IF (NFld .GE. 3) THEN
+         SRLOCALSPIN = fields(3)
+         IF (INDEX(SRLOCALSPIN,'SRLOCALSP') .GT. 0) THEN
+            SRDFT_LOCALSPIN = .TRUE.
+            SRDFT_SPINDNS   = .TRUE.
+            write (lupri,*) 'SRDFT_LOCALSPIN activated! ',SRLOCALSPIN
 ! --- do not quit, field 3 might be mu_0 for SRCPBERI below /160523-hjaaj
 !         ELSE
 !            WRITE (LUPRI,'(//2A/2A)') 'FATAL INPUT ERROR, '//
 !    &       'invalid specification of local spin option: ',SRLOCALSPIN,
 !    &       ' Input line: ',SRFTMP
 !          CALL QUIT('Invalid specification of short range functionals')
-          END IF
-       END IF
+         END IF
+      END IF
 
       SETXFUN = .TRUE.
       DO 100 II = 1, NXTABLE
@@ -214,12 +218,12 @@ C Short-range exchange PBE functional of GWS (JT 11-08-09)
       GO TO 15
 C Short-range spin-dependent exchange LDA functional (JT 11-08-09)
  115  DOSRX_LDA = .TRUE.
-      DFT_SPINDNS = .TRUE.
+      SRDFT_SPINDNS = .TRUE.
       ISJT    = .TRUE.
       GO TO 15
 C NULL_S : Spin-density with no exchange functional (unless HFXFAC set non-zero elsewhere)
  116  CONTINUE
-      DFT_SPINDNS = .TRUE.
+      SRDFT_SPINDNS = .TRUE.
       ISJT    = .TRUE.
       GO TO 15
 C Complement spin-dependent exchange LDA functional (KS 08-08-11)
@@ -239,7 +243,7 @@ C Complement Beck exchange functional (KS 08-08-11)
        GO TO 15
 C Short-range spin-dependent exchange GGA functional (edh 10-02-16)
 121   DOSRX_PBEGWS = .TRUE.
-      DFT_SPINDNS    = .TRUE.
+      SRDFT_SPINDNS    = .TRUE.
       ISJT    = .TRUE.
       GO TO 15
 C Short-range spin-dependent exchange LDA functional to fit with LDA (edh 10-02-16)
@@ -249,7 +253,7 @@ C Short-range spin-dependent exchange LDA functional to fit with LDA (edh 10-02-
       GO TO 15
 C Short-range spin-dependent TPSS exchange functional (erk 27 aug. 18)
 123   DOSRX_TPSS = .TRUE.
-      DFT_SPINDNS  = .TRUE.
+      SRDFT_SPINDNS  = .TRUE.
       ISJT         = .TRUE.
       GO TO 15
 C Short-range TPSS exchange functional (erk 27 aug. 18)
@@ -258,7 +262,7 @@ C Short-range TPSS exchange functional (erk 27 aug. 18)
       GO TO 15
 C Short-range spin-dependent wPBE exchange functional (erk 27 feb. 19)
 125   DOSRX_wPBE = .TRUE.
-      DFT_SPINDNS  = .TRUE.
+      SRDFT_SPINDNS  = .TRUE.
       ISJT         = .TRUE.
       GO TO 15
 C Short-range wPBE exchange functional (erk 27 feb. 19)
@@ -325,7 +329,7 @@ C     Rational interpolation
  212  DOSRC_PBERI = .TRUE.
       ISJT    = .TRUE.
 CFRAN      IF (Nfld .ge. 3) THEN
-      IF (Nfld .ge. 3 .AND. .NOT.DFT_LOCALSPIN) THEN
+      IF (Nfld .ge. 3 .AND. .NOT.SRDFT_LOCALSPIN) THEN
          read (fields(3),*) MU_0
          mu_0_m4 = mu_0 ** (-4)
          mu_0_m6 = mu_0 ** (-6)
@@ -348,7 +352,7 @@ C Short-range correlation PBE function of GWS (JT 11-08-09)
       GO TO 20
 C Short-range spin-dependent correlation LDA function (JT 18-08-09)
  216  DOSRC_LDA = .TRUE.
-      DFT_SPINDNS = .TRUE.
+      SRDFT_SPINDNS = .TRUE.
       ISJT    = .TRUE. 
       GO TO 20
 C     SRCMULO_B :
@@ -373,7 +377,7 @@ C Extension of the SRCMULO_A functional: XMULFAC depends on grd/rho
       ISJT = .TRUE.
       GO TO 20
 C NULL_S   : Spin density with no correlation functional
- 221  DFT_SPINDNS = .TRUE.
+ 221  SRDFT_SPINDNS = .TRUE.
       ISJT    = .TRUE.
       GO TO 20
 C Short-range correlation LDA function with multideterminant reference (for OEP) (JT 26-08-11)
@@ -414,7 +418,7 @@ C Rational interpolation LYP functional
       GO TO 20
 C Short-range spin-dependent correlation PBE function of GWS (edh 10-02-15)
 231   DOSRC_PBEGWS = .TRUE.
-      DFT_SPINDNS    = .TRUE.
+      SRDFT_SPINDNS    = .TRUE.
       ISJT    = .TRUE.
       GO TO 20
 C Modified short-range spin-dependent correlation PBE functional of GWS (edh 21-03-15)
@@ -427,12 +431,12 @@ C Short-range spin-dependent correlation LDA functional w. PW92 param. (edh 29-0
       GO TO 20
 C Short-range spin-dependent correlation LDA functional w. VWN5c param. (erk 07 feb. 18)
 234   DOSRC_VWN5 = .TRUE.
-      DFT_SPINDNS = .TRUE.
+      SRDFT_SPINDNS = .TRUE.
       ISJT    = .TRUE.
       GO TO 20
 C Short-range TPSS spin-polarized correlation functional (erk 27 aug. 18)
 235   DOSRC_TPSS = .TRUE.
-      DFT_SPINDNS  = .TRUE.
+      SRDFT_SPINDNS  = .TRUE.
       ISJT         = .TRUE.
       GO TO 20
 C Short-range TPSS spin-unpolarized correlation functional (erk 03 sep. 18)
@@ -441,7 +445,7 @@ C Short-range TPSS spin-unpolarized correlation functional (erk 03 sep. 18)
       GO TO 20
 C mu independt PBE spin-polarized correlation functional (erk 27 feb. 19)
 237   DOC_PBE_nomu = .TRUE.
-      DFT_SPINDNS    = .TRUE.
+      SRDFT_SPINDNS    = .TRUE.
       ISJT           = .TRUE.
       GO TO 20
 C mu independt PBE spin-unpolarized correlation functional (erk 27 feb. 19)
@@ -454,7 +458,7 @@ C Short-range correlation LDA functional w. VWN5c param. (erk 27 feb. 19)
       GO TO 20
 C Short-range spin-dependent correlation LDA functional w. PW92 param. (edh 29-03-15)
 240   DOSRC_LDA_PW92 = .TRUE.
-      DFT_SPINDNS      = .TRUE.
+      SRDFT_SPINDNS      = .TRUE.
       ISJT             = .TRUE.
       GO TO 20
 C Short-range spin-dependent correlation LDA functional w. PW92 param. (edh 29-03-15)
@@ -463,7 +467,7 @@ C Short-range spin-dependent correlation LDA functional w. PW92 param. (edh 29-0
       GO TO 20
 C mu independt VWN5 spin-polarized correlation functional (erk 01 mar. 19)
 242   DOC_VWN5_nomu = .TRUE.
-      DFT_SPINDNS     = .TRUE.
+      SRDFT_SPINDNS     = .TRUE.
       ISJT            = .TRUE.
       GO TO 20
 C mu independt VWN5 spin-unpolarized correlation functional (erk 01 mar. 19)
@@ -516,8 +520,8 @@ C                  DOATR   true: electronic Hessian, non-linear Exc second deriv
 C                  TRIPLET true: triplet operators
 C                  DMAT(1) = charge density matrix
 C                  DMAT(2) = 1-index transformed charge density matrix (DOATR)
-C                  DMAT(3) = spin density matrix (DFT_SPINDNS)
-C                  DMAT(4) = 1-index transformed spin density matrix (DFT_SPINDNS and DOATR)
+C                  DMAT(3) = spin density matrix (SRDFT_SPINDNS)
+C                  DMAT(4) = 1-index transformed spin density matrix (SRDFT_SPINDNS and DOATR)
 C            (if SRHYBR then different ordering of DMAT matrices)
 C            (Note that the order of DMATs also fits for gradient calculations, DOATR false:
 C             for energy and gradien calculations DMAT(2) will be the DVAO matrix needed
@@ -526,7 +530,7 @@ C
 C    Output:
 C    If not DO_MOLGRAD:
 C                  EXCMAT(1) = charge density potential matrix
-C                  EXCMAT(2) = spin density potential matrix (DFT_SPINDNS)
+C                  EXCMAT(2) = spin density potential matrix (SRDFT_SPINDNS)
 C                         or = special potential matrix (SRHYBR)
 C                  ESRDFT(1) = srDFT energy
 C                  ESRDFT(2) = srDFT exchange energy
@@ -581,13 +585,13 @@ C*****************************************************************************
 
       IPRINT  = max(IPRINT_in, SRDFT_DEBUG)
       LSRHYBR = SRHYBR .AND. .NOT.DOHFSRDFT
-      IF (DFT_SPINDNS .AND. LSRHYBR) THEN
+      IF (SRDFT_SPINDNS .AND. LSRHYBR) THEN
          CALL QUIT('SRDFT: Spin density AND SRHYBR not implemented')
       END IF
 
       IF (DO_MOLGRAD) THEN
         NEXCMAT = 0
-      ELSE IF (DFT_SPINDNS .OR. LSRHYBR) THEN
+      ELSE IF (SRDFT_SPINDNS .OR. LSRHYBR) THEN
         NEXCMAT = 2
       ELSE
         NEXCMAT = 1
@@ -613,7 +617,7 @@ C*****************************************************************************
         WRITE(LUPRI,'(//A//)') ' --- SRDFT: Total DTRMAT ---'
         CALL OUTPUT(DMAT(1,2),1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
       END IF
-      IF (DFT_SPINDNS) THEN
+      IF (SRDFT_SPINDNS) THEN
         WRITE(LUPRI,'(//A/)') ' --- SRDFT: Spin density matrix ---'
         CALL OUTPUT(DMAT(1,3),1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
         IF (DOATR) THEN
@@ -723,7 +727,7 @@ C     =============================
       KGSO   = KW    + NBUF
       KCNT   = KGSO  + NTYPSO*NBAST
       KDGASR = KCNT  + NBAST
-      IF (DFT_SPINDNS) THEN
+      IF (SRDFT_SPINDNS) THEN
          KDGAT = KDGASR + 2*NBAST
       ELSE
          KDGAT = KDGASR + NBAST
@@ -899,7 +903,7 @@ C
       IF (IPRINT.GE.8 .AND. NEXCMAT.GT.0) THEN
          WRITE(LUPRI,'(//A/)') ' --- SRDFT: Total EXCMAT on exit'
          CALL OUTPUT(EXCMAT,1,NBAST,1,NBAST,NBAST,NBAST,-1,LUPRI)
-         IF (DFT_SPINDNS) THEN
+         IF (SRDFT_SPINDNS) THEN
             WRITE(LUPRI,'(//A/)')' --- SRDFT: Total spin EXCMAT on exit'
             CALL OUTPUT(EXCMAT(1,1,2),1,NBAST,1,NBAST,NBAST,NBAST,
      &         -1,LUPRI)
@@ -985,7 +989,7 @@ C*****************************************************************************
          CALL QUIT('SRDFT1: DO_MOLGRAD not implemented yet')
       END IF
 
-      IF (DFT_SPINDNS) THEN
+      IF (SRDFT_SPINDNS) THEN
          CALL QUIT('SRDFT1: spin density not implemented yet')
       END IF
       IF (TRIPLET) THEN
@@ -2176,7 +2180,7 @@ C*****************************************************************************
 #include "implicit.h"
       REAL*8    FMAT(*), CMO(*), DVREF(*), WRK(*), ESRDFT(3)
       INTEGER   ISYMDM(2), IFCTYP(2)
-      LOGICAL   LSRHYBR, DFT_SPINDNS_SAVE
+      LOGICAL   LSRHYBR, SRDFT_SPINDNS_SAVE
       PARAMETER (D0 = 0.0D0, D1 = 1.0D0, DP5 = 0.5D0, DM1 = -1.0D0)
       SAVE ISYMDM, IFCTYP
       DATA ISYMDM/1,1/, IFCTYP/999,999/
@@ -2195,8 +2199,8 @@ C*****************************************************************************
 
       CALL QENTER('SRFMAT')
 
-      DFT_SPINDNS_SAVE = DFT_SPINDNS
-      DFT_SPINDNS = .FALSE.
+      SRDFT_SPINDNS_SAVE = SRDFT_SPINDNS
+      SRDFT_SPINDNS = .FALSE.
       LSRHYBR = SRHYBR .AND. .NOT.DOHFSRDFT
       KFRSAV = 1
       KFREE  = KFRSAV
@@ -2321,7 +2325,7 @@ C     ===============================================
  1200 FORMAT(/' Short-range Fock matrix (MO-basis)')
 
       CALL MEMREL('SRFMAT',WRK,KFRSAV,KFRSAV,KFREE,LFREE)
-      DFT_SPINDNS = DFT_SPINDNS_SAVE
+      SRDFT_SPINDNS = SRDFT_SPINDNS_SAVE
       CALL QEXIT('SRFMAT')
       RETURN
       END
@@ -2348,7 +2352,7 @@ C*****************************************************************************
 #include "implicit.h"
       REAL*8    FMAT(*),CMO(*),UDVREF(*),DVREF(*),DIFFDVREF(*),WRK(*)
       REAL*8    uEDFT(3)
-      LOGICAL   LSRHYBR, DFT_SPINDNS_SAVE
+      LOGICAL   LSRHYBR, SRDFT_SPINDNS_SAVE
       PARAMETER (D0 = 0.0D0, D1 = 1.0D0, DP5 = 0.5D0, DM1 = -1.0D0)
       INTEGER   ISYMDM(2), IFCTYP(2)
       SAVE ISYMDM, IFCTYP
@@ -2368,8 +2372,8 @@ C*****************************************************************************
 
       CALL QENTER('SRFMAT_vensemble')
 
-      DFT_SPINDNS_SAVE = DFT_SPINDNS
-      DFT_SPINDNS = .FALSE.
+      SRDFT_SPINDNS_SAVE = SRDFT_SPINDNS
+      SRDFT_SPINDNS = .FALSE.
       LSRHYBR = SRHYBR .AND. .NOT.DOHFSRDFT
       KFRSAV = 1
       KFREE  = KFRSAV
@@ -2545,7 +2549,7 @@ C TODO
       diff_ejvsr = EJVSR
 
       CALL MEMREL('SRFMAT',WRK,KFRSAV,KFRSAV,KFREE,LFREE)
-      DFT_SPINDNS = DFT_SPINDNS_SAVE
+      SRDFT_SPINDNS = SRDFT_SPINDNS_SAVE
       CALL QEXIT('SRFMAT_vensemble')
       RETURN
       END

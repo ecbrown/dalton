@@ -395,8 +395,8 @@ C  ---> Initialize SR-DFT stuff here !
       DOHFSRDFT = .FALSE.
       ADDSRI    = .FALSE.
       SRHYBR    = .FALSE.
-      DFT_SPINDNS = .FALSE.
-      DFT_LOCALSPIN = .FALSE.
+      SRDFT_SPINDNS = .FALSE.
+      SRDFT_LOCALSPIN = .FALSE.
 C <---
       DOCINO    = .FALSE.
       DOFCI     = .FALSE. ! Do Full CI
@@ -1480,8 +1480,8 @@ C
       END IF
 
 C     To be able to use spin-dependent functionals for closed-shell Hartree-Fock
-      IF (DFT_SPINDNS .AND. NASHT .EQ. 0) THEN
-         DFT_SPINDNS = .FALSE.
+      IF (SRDFT_SPINDNS .AND. NASHT .EQ. 0) THEN
+         SRDFT_SPINDNS = .FALSE.
       END IF
 
 C

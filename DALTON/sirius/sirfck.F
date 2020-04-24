@@ -62,7 +62,7 @@ Cholesky       Overridden by the CHOINT flag
 C
 #include "implicit.h"
       LOGICAL   AO_DIRECT, DOERG, DOATR, LSRHYBR
-      LOGICAL   DO_SPINDNS, DFT_SPINDNS_SAVE, TRIPLET_local
+      LOGICAL   DO_SPINDNS, SRDFT_SPINDNS_SAVE, TRIPLET_local
       REAL*8    FMAT(N2BASX,NDMAT), DMAT(N2BASX,*)
       INTEGER   ISYMDM(NDMAT), IFCTYP(NDMAT)
       INTEGER   ISYMDM_local(NDMAT),IFCTYP_local(NDMAT) ! automatic, temporary arrays
@@ -124,7 +124,7 @@ C
       DO_CHOINT  = CHOINT .and. CHIVAL .lt. 0.0D0 ! no Cholesky for short-range integrals (yet)
       DO I = 1,NDMAT
          IF (IFCTYP(I) .LT. 0) THEN
-            IF (DFT_SPINDNS) THEN
+            IF (SRDFT_SPINDNS) THEN
                DO_SPINDNS = .TRUE.
             ELSE ! else this must be triplet response for singlet wave function
                TRIPLET_local = .TRUE.
@@ -165,8 +165,8 @@ C
       write(lupri,*)'iprfck,iprsrdft =',iprfck,iprsrdft
       write(lupri,*)'SIRFCK: NDMAT=', NDMAT
       write(lupri,*)'SIRFCK: IFCTYP=', (IFCTYP(I),I=1,NDMAT)
-      write(lupri,*)'SIRFCK: DO_SPINDNS,DFT_SPINDNS,TRIPLET_LOCAL = ',
-     & DO_SPINDNS,DFT_SPINDNS,TRIPLET_LOCAL
+      write(lupri,*)'SIRFCK: DO_SPINDNS,SRDFT_SPINDNS,TRIPLET_LOCAL = ',
+     & DO_SPINDNS,SRDFT_SPINDNS,TRIPLET_LOCAL
 #endif
 C
       IF (DO_SPINDNS) THEN
@@ -928,14 +928,14 @@ C         SRDFT(NDMAT,EXCMAT,DMAT,ESRDFT(1:3),DOERG,DOGRD,DOATR,WORK,LWORK,IPRIN
                 END IF
 #endif
                 CALL DZERO(WRK(KSRAO),NSRAO*N2BASX)
-                DFT_SPINDNS_SAVE = DFT_SPINDNS
-                DFT_SPINDNS = DO_SPINDNS
+                SRDFT_SPINDNS_SAVE = SRDFT_SPINDNS
+                SRDFT_SPINDNS = DO_SPINDNS
                 CALL SRDFT(1,WRK(KSRAO),DMAT(1,JDAO),ESRDFT,
      &                     DOERG,.FALSE.,DOATR,TRIPLET_local,
      &                     WRK(KLAST),LWRK,IPRSRDFT)
 C                    SRDFT(NDMAT,EXCMAT,DMAT,ESRDFT,
 C                          DOERG,DOGRD,DOATR,TRIPLET,WORK,LWORK,IPRINT)
-                DFT_SPINDNS = DFT_SPINDNS_SAVE
+                SRDFT_SPINDNS = SRDFT_SPINDNS_SAVE
 C         IF (DOATR)
 C    &      ESRLTR = ESRLTR + DDOT(N2BASX,WRK(KSRAO),1,DMAT(1,JDAO),1)
 C           ... for MCSRDFT csf sigma-vectors : - 2 ESRLTR cref(i)

@@ -552,7 +552,7 @@ cfrj-end
                HFXMU = D0
                HFXFC0 = HFXFAC
                IF (SRDFTRUN) THEN
-                  IF (DFT_SPINDNS .AND. ISPIN .NE. 1) THEN
+                  IF (SRDFT_SPINDNS .AND. ISPIN .NE. 1) THEN
                      CALL QUIT('srDFT: spin density not implemented'//
      &               ' in GRADEE contribution to molecular gradient')
                   END IF

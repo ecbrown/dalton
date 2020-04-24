@@ -138,7 +138,7 @@ C     variables for SRCPBERI
      &     MASTER,MPI_COMM_WORLD,ierr_mpi)
 
 !     6) Transfer density matrices
-      IF (DFT_SPINDNS) THEN
+      IF (SRDFT_SPINDNS) THEN
          NEXCMAT = 2
          NDMAT   = 3
       ELSE
@@ -270,7 +270,7 @@ C     variables for SRCPBERI
      &     MASTER,MPI_COMM_WORLD,ierr_mpi)
 
 !     6) Receive density matrices from master
-      IF (DFT_SPINDNS) THEN
+      IF (SRDFT_SPINDNS) THEN
          NEXCMAT = 2
          NDMAT   = 3
       ELSE
