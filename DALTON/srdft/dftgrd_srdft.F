@@ -45,13 +45,11 @@ C*****************************************************************************
 
 
       PARAMETER (D0=0.0D0)
+      real*8  WORK(LWORK)
       LOGICAL TEST
+
       INTEGER NAT, NUM, ZAN
       COMMON /INFOA/ NAT,NUM,ZAN(MXCENT),C(3,MXCENT)
-
-#include "dftwrk.h"
-
-      DIMENSION WORK(LWORK)
 
       CALL TIMER('START ',TIMSTR,TIMEND)
 
@@ -85,15 +83,6 @@ CTROND: Modified to handle symmetry dependent atoms as well
          ENDIF
          ENDIF
       ENDDO
-C
-C     DFTWRK
-C     ======
-C
-      RNDMAX = 20.0D0
-      RADERR = RADINT
-      NSCHEME = ANGINT
-      LEBMIN = ANGMIN
-
 C
 C     *******************************************
 C     ***** Prepare arguments for CONSTRUCT *****
@@ -144,6 +133,7 @@ C
      &              WORK(KXMUJN),WORK(KXMUJ2),
      &              WORK(KRIJ),WORK(KAIJ),IVECL,IBIG,
      &              WORK(KRBC),WORK(KRVEC),
+     &              RADINT, ANGINT, ! grid density
      &              WORK(KNUCO),WORK(KAA),LUQUAD,NTOTAL,IPRINT)
 c      IF (TEST) CALL DFTEST(WORK,LWORK,IBIG,LUQUAD,IPRINT)
 C
@@ -163,6 +153,7 @@ C
 C*****************************************************************************
       SUBROUTINE CONSTRUC(WRKSP,X8,Y8,Z8,WT8,PSMU,RJ,ACCUM,XMUIJN,
      &                    XMUIJ2,RIJ,AIJ,IVECL,IBIG,RBC,RVEC,
+     &                    RADERR,NSCHEME,
      &                    NUCORB,AA,LUQUAD,NTOTAL,IPRINT)
 C*****************************************************************************
 C                                                                      
@@ -182,10 +173,10 @@ C*****************************************************************************
 
       LOGICAL SWITCH
       DIMENSION X8(IBIG),Y8(IBIG),Z8(IBIG),WT8(IBIG)
+      real*8    RADERR,NSCHEME ! DFT grid definition
 
       CHARACTER SPDCAR*1
 
-#include "dftwrk.h"
 #include "mxcent.h"
 
       INTEGER NAT, NUM, ZAN
@@ -409,7 +400,6 @@ C
          DO 20 IR = 1, NR
             RWT   = RADWT(IR)
             RNODE = RADNDE(IR)
-COLAV            IF (RNODE.GT.RNDMAX) GOTO 20
 C 
 C           angular abscissas and weights for this radial point
 C           ===================================================
@@ -480,7 +470,7 @@ C
 C        Write to file LUQUAD
 C        ====================
 C
-         CALL WRTQUA_OLD(X8,Y8,Z8,WT8,LUQUAD,NTHIS)
+         CALL WRTQUA_srdft(X8,Y8,Z8,WT8,LUQUAD,NTHIS)
          NTOTAL = NTOTAL + NTHIS
          NALL = NALL + NTHAT
          NATOM = NATOM + NDEG
@@ -491,7 +481,7 @@ C
 15    CONTINUE
 
       NLAST = -1
-      CALL WRTQUA_OLD(X8,Y8,Z8,WT8,LUQUAD,NLAST)
+      CALL WRTQUA_srdft(X8,Y8,Z8,WT8,LUQUAD,NLAST)
 
       WRITE (LUPRI,'(/,2X,A,I10,A,F5.1,A/)') 
      &     ' Number of grid points in quadrature:',NTOTAL,
@@ -506,7 +496,7 @@ C
 
 
 C*****************************************************************************
-      SUBROUTINE WRTQUA_OLD(X,Y,Z,WT,LUQUAD,NPOINT)
+      SUBROUTINE WRTQUA_srdft(X,Y,Z,WT,LUQUAD,NPOINT)
 C*****************************************************************************
 C
 C     T. Helgaker
@@ -521,7 +511,7 @@ C*****************************************************************************
 
 
 C*****************************************************************************
-      SUBROUTINE REAQUA_OLD(X,Y,Z,WT,LUQUAD,NPOINT)
+      SUBROUTINE REAQUA_srdft(X,Y,Z,WT,LUQUAD,NPOINT)
 C*****************************************************************************
 C
 C     T. Helgaker
@@ -708,18 +698,18 @@ C
 C     Chose the Lebedev grid to use as a function of the radius (rnode)
 C     closer to the nuclei scale the number of angular points as
       NOLD=NSCHEME
-      IF(NSCHEME.GT.LEBMIN.AND.RNODE.LT.RBRAGG.AND..NOT.NOPRUN) THEN
+      IF(NSCHEME.GT.ANGMIN.AND.RNODE.LT.RBRAGG.AND..NOT.NOPRUN) THEN
          IANG=NINT(NTOT*RNODE/RBRAGG)
          NTOT=MIN(NTOT,IANG)
          NSCHEME=NLEBSET(NTOT)
          NTOT=NLEB(NSCHEME)
 C
-C     If the pruned value of NSCHEME is less than LEBMIN, we set 
-C     NSCHEME = LEBMIN, map NSCHEME to NTOT and then we map NTOT
+C     If the pruned value of NSCHEME is less than ANGMIN, we set 
+C     NSCHEME = ANGMIN, map NSCHEME to NTOT and then we map NTOT
 C     back to a Lebedev scheme that exists on the list.
 C
-         IF(NSCHEME.LT.LEBMIN) THEN
-            NSCHEME = LEBMIN
+         IF(NSCHEME.LT.ANGMIN) THEN
+            NSCHEME = ANGMIN
             NTOT = NLEB(NSCHEME)
             NSCHEME = NLEBSET(NTOT)
          END IF 

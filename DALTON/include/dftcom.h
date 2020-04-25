@@ -10,7 +10,7 @@
       REAL*8  HFXFAC, HFXATT, HFXMU,                                    &
      &        DFTHR0, DFTHRL, DFTHRI, DFTELS, RADINT, WDFTMP, COPFAC,   &
      &        XMULFAC_READIN, DSFAC,  HEAVISIDE_PVALUE
-      INTEGER IPRDFT, ANGINT, ANGMIN, LEBMIN, IWINT, NTOT_DFTGRID
+      INTEGER IPRDFT, ANGINT, ANGMIN, IWINT, NTOT_DFTGRID
       LOGICAL DFTADD, DFTRUN, DFTPOT, DFTORD, DFTASC, DFTHES,           &
      &        DFTHRS, NOPRUN, DOVWN3, DFTEST, DOVWNI, DFTIMG, HFXSET,   &
      &        DODFTD, DFTD_TEST,                                        &
@@ -40,7 +40,7 @@
      &        DFTHR0, DFTHRL, DFTHRI, DFTELS, RADINT, WDFTMP, COPFAC,   &
      &        XMULFAC_READIN, DSFAC, HEAVISIDE_PVALUE,                  &
 ! integer:
-     &        IPRDFT, ANGINT, ANGMIN, LEBMIN, IWINT, NTOT_DFTGRID,      &
+     &        IPRDFT, ANGINT, ANGMIN, IWINT, NTOT_DFTGRID,              &
 ! logical:
      &        DFTADD, DFTRUN, DFTPOT, DFTORD, DFTASC, DFTHES,           &
      &        DFTHRS, NOPRUN, DOVWN3, DFTEST, DOVWNI, DFTIMG, HFXSET,   &
