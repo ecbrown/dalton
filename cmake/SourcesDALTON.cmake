@@ -867,7 +867,6 @@ if(ENABLE_SRDFT)
     add_definitions(-DMOD_SRDFT)
     set(DALTON_srdft_SOURCES
         DALTON/srdft/dftaux_srdft.F
-        DALTON/srdft/dftdrv_srdft.F
         DALTON/srdft/dftfunjt.F
         DALTON/srdft/dftfun_srdft.F
         DALTON/srdft/dftgrd_srdft.F
