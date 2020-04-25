@@ -24,7 +24,7 @@
 
 
 C*****************************************************************************
-      SUBROUTINE GETRHO_OLD(DMAT,GSO,RHO,DMATGAO,DFTHRI,IPRINT)
+      SUBROUTINE GETRHO_srdft(DMAT,GSO,RHO,DMATGSO,DFTHRI,IPRINT)
 C*****************************************************************************
 C
 C     T. Helgaker feb 01
@@ -32,7 +32,7 @@ C     (RHO13 removed Aug 18)
 C
 C Output:
 C    RHO
-C    DMATGAO(i) = sum(j) dmat(i,j) * gso(j)
+C    DMATGSO(i) = sum(j) dmat(i,j) * gso(j)
 C
 C*****************************************************************************
       implicit none
@@ -50,7 +50,7 @@ C*****************************************************************************
 C
       integer, intent(in) :: IPRINT
       real*8, intent(in) :: DMAT(NBAST,NBAST), GSO(NBAST), DFTHRI
-      real*8, intent(out) :: RHO, DMATGAO(NBAST)
+      real*8, intent(out) :: RHO, DMATGSO(NBAST)
 C
       integer :: ISTR, ISYM, NBASI
       real*8 :: DDOT
@@ -62,17 +62,17 @@ C
          write(lupri,*) 'NBAS',nbas(1:nsym)
       END IF
       IF (NSYM.EQ.1) THEN
-         CALL DSYMV('U',NBAST,D1,DMAT,NBAST,GSO,1,D0,DMATGAO,1)
+         CALL DSYMV('U',NBAST,D1,DMAT,NBAST,GSO,1,D0,DMATGSO,1)
       ELSE
-         CALL DZERO(DMATGAO,NBAST)
+         CALL DZERO(DMATGSO,NBAST)
          DO ISYM = 1, NSYM
             ISTR = IBAS(ISYM) + 1
             NBASI= NBAS(ISYM)
             CALL DSYMV('U',NBASI,D1,DMAT(ISTR,ISTR),NBAST,GSO(ISTR),1,
-     &                 D0,DMATGAO(ISTR),1)
+     &                 D0,DMATGSO(ISTR),1)
          END DO
       END IF
-      RHO = DDOT(NBAST,GSO,1,DMATGAO,1)
+      RHO = DDOT(NBAST,GSO,1,DMATGSO,1)
       RETURN
       END    
 
