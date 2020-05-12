@@ -439,7 +439,7 @@ C
 C
 C     ***** PRINT SECTION *****
 C
-      IF (IPRINT .GT. 1) THEN
+      IF (IPRINT .GT. 0) THEN
          CALL HEADER('Lowest-order reorthonormalization Hessian',-1)
          CALL PRIHES(HESFS1,'CENTERS',CSTRA,SCTRA)
          IF (SOLVNT) THEN

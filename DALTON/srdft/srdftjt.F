@@ -204,6 +204,8 @@ C     Initializations -------------------------------------------------------
       ! edh the arrays are also zeroed in SRDFTEXCJT
       d1Ex(:)  = 0.0d0
       d1Ec(:)  = 0.0d0
+      d2Ex(:)  = 0.0d0
+      d2Ec(:)  = 0.0d0
       !---------------
 
 !     (Integrated) exchange and correlation energies
@@ -536,10 +538,9 @@ C      Exchange-correlation contribution to Kohn-Sham matrix (charge and spin co
      &                 .false.,Ex,d1Ex,d2Ex,Ec,d1Ec,d2Ec,VLAMBDA)
          d1Exc(1:9) = WGHTX*d1Ex(1:9) + WGHTC*d1Ec(1:9)
          d2Exc(1:45) = WGHTX*d2Ex(1:45) + WGHTC*d2Ec(1:45)
-
          call SRDFT_MOLHES(HESDFT,d1Exc, d2Exc,GSO(KSO0),
      &                      GSO(KSO1), GSO(KSO2),
-     &                      DMAT(1,1), DMAT(1,3))
+     &                      DMATGAOSR,DMAT(1,1), DMAT(1,3))
 
       else if (do_molgrad) then
          ! molecular gradient only
