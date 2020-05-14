@@ -143,6 +143,17 @@ C
 
       SUBROUTINE SRDFT_MOLHES(HESMOL,d1E, d2E, GAO, GAO1, GAO2,
      &                        DMATGAOSR, DMAT_C, DMAT_S)
+!
+! Author: Jonas Mikkelsen, SDU, DK (2020); LDA code
+!
+! intent in:  (r = (x,y,z) of grid point)
+!   d1E, d2E         : 1. and 2. derivatives of Exc(r)
+!   GAO, GAO1, GAO2  : xhi_a(r), d(xhi_a)/d(ksi), d2(xhi_a)/d(ksi_1)d(ksi_2)
+!   DMATGAOSR(a,1:2) : sum(b) DMAT_{C,S}(a,b) GAO(b)
+!   DMAT_C, DMAT_S   : Charge and spin density AO density matrices
+!
+! intent inout:
+!   HESMOL           : add contribution to Hessian from this grid point
 
         implicit none
 
@@ -161,7 +172,7 @@ C
      &           ICOMPA, IA, KAX, IRPAXY, KAXY, IORBB, IRPBX, ICOMPB,
      &           ISHELB, IB, IRPAX, JSCOOR, KBX, N2, N12X
       INTEGER, PARAMETER :: N12(3,3)=reshape([1,2,3,2,4,5,3,5,6],[3,3])
-      REAL*8, DIMENSION(3*NUCDEP) :: RHOCGRADVEC, RHOSGRADVEC
+      REAL*8 :: RHOCGRADVEC(NUCDEP,2), RHOSGRADVEC(NUCDEP,2)
       REAL*8 :: HESMOL(MXCOOR,MXCOOR)
       REAL*8 :: DMATGAOSR(NBAST,2)
       REAL*8 :: d1E(9), d2E(45), GAO(NBAST), GAO1(NBAST,3),
@@ -172,9 +183,9 @@ C
 !      Else
 !         IF (abs(d1E(1)).LT.THR.AND.abs(d2E(1)).LT.THR) RETURN
 !      ENDIF
-      RHOCGRADVEC(:) = 0.0D0
-      RHOSGRADVEC(:) = 0.0D0
-        DO N1 = 1,3
+      RHOCGRADVEC(1:NUCDEP,1:2) = 0.0D0
+      RHOSGRADVEC(1:NUCDEP,1:2) = 0.0D0
+        DO N1 = 1,3 ! x,y,z of nucleus A
           DO IREPA = 0, MAXREP
             ISTR = IBAS(IREPA+1) + 1
             IEND = IBAS(IREPA+1) + NBAS(IREPA+1)
@@ -188,16 +199,15 @@ C
                 KAX = IPTSYM(IORBA,IRPAX)
                 IF (KAX.GT.0) THEN
 C ====== LDA LOOP ======
-                  DO IB = ISTR, IEND
-                    RHOCGRADVEC(ISCOOR) = RHOCGRADVEC(ISCOOR)
-     &              + 2.0D0 * GAO(IB) * DMAT_C(IB,IA) * GAO1(KAX,N1)
-                    IF (srdft_spindns) THEN
+                   RHOCGRADVEC(ISCOOR) = RHOCGRADVEC(ISCOOR)
+     &              + 2.0D0 * DMATGAOSR(IA,1) * GAO1(KAX,N1)
+                   IF (srdft_spindns) THEN
                       RHOSGRADVEC(ISCOOR) = RHOSGRADVEC(ISCOOR)
-     &                + 2.0D0 * GAO(IB) * DMAT_S(IB,IA) * GAO1(KAX,N1)
-                    END IF !srdft_spindns
-                  END DO !IB
+     &                + 2.0D0 * DMATGAOSR(IA,2) * GAO1(KAX,N1)
+                   END IF !srdft_spindns
                 END IF !KAX
-                DO N2 = 1,3
+
+                DO N2 = 1,3 ! x,y,z of nucleus B
                   N12X=N12(N1,N2)
 C Using that IREPB = IREPA
                   IRPAXY = IEOR(IREPAX, ISYMAX(N2,1))
