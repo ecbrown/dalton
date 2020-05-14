@@ -2499,8 +2499,7 @@ C           ... DOSCF may also be set with .CC
          FLAG(21) = .TRUE.
 C        ... flag for QCSCF -- quadratically convergent HF or DFT
 
-c     dodft should be enough but it is sometimes necessary to have also dftrun set.
-c     (especially for ABACUS)
+c     DODFT is used in sirius and rsp, DFTRUN is used in abacus
          DFTRUN = .TRUE.
          DFTADD = .TRUE.
          LUSUPM   = -1

@@ -1028,7 +1028,7 @@ C        CALL RDSUPM(NSIM,FMAT,DMAT,ISYMDM,WORK,LFREE)
       ELSE
 
          DFTADX = DFTADD
-         DFTADD = .FALSE.
+         DFTADD = .FALSE. ! second order Vxc
 C        ... Note : (.NOT.DFTADD) now tricks second order 
 C                   DFT contributions in SIRFCK /mc-srdft work
 C        ... if (AODRCT) construct Fock matrix directly
@@ -1073,7 +1073,7 @@ C
 C add DFT contribution in AO BASIS
 C
       call quit(' sss ')
-      IF (DFTADD) THEN
+      IF (DFTADD) THEN ! first order Vxc
          IF (NASHT.GT.0) CALL QUIT('TR1FCY: open shell DFT not yet')
 c           TODO         DFTIMG = .FALSE.
 C           DXCAO contains effective
@@ -1236,7 +1236,7 @@ C ... we have moved this to SIRFCK 26.nov.2003 jkp+hjaaj
 C
 C     add DFT contribution in MO BASIS
 C
-      IF (DFTADD) THEN
+      IF (DFTADD) THEN ! first order Vxc
          DFTIMG = .FALSE.
          ksymop = jwopsy
          CALL DFTATR(FXC(1,IOSIM),CMO,DV,UBO(1,IOSIM),.false.,

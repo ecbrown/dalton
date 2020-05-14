@@ -169,23 +169,23 @@ C
 C     CONSTRUCT V1MAT = Q * Sa * Dmat
 C
       IF (LWRK.LT.N2BASX) CALL STOPIT('GETV1MAT',' ',LWRK,N2BASX)
-      IF (NODIFC) THEN
+      IF (NODIFC) THEN ! symmetric connection
          KEY = 'OMAT'
          FAC = D1
          IF(IATOM.EQ.0) CALL GPOPEN(LUDA1,'ABACUS.DA1','OLD',
      &                              'DIRECT',' ',LABUFI,OLDDX)
-      ELSE
+      ELSE ! natural connection
          KEY = 'DMAT'
          FAC = D2
       END IF
-      IF (IATOM.NE.0) THEN
+      IF (IATOM.NE.0) THEN ! geometric derivatives of one atom
          JSTRT = IATOM
          JSTOP = IATOM
-      ELSE
+      ELSE ! geometric derivatives of all atoms
          JSTRT = 1
          JSTOP = NUCIND
       END IF
-      KATOM = 0
+      KATOM = 0 ! atom index for V1MAT
       DO JATOM = JSTRT, JSTOP
          KATOM = KATOM + 1
          CALL DZERO(TMAT,3*N2BASX)
@@ -200,7 +200,7 @@ C
                CALL HEADER('Derivative connection matrix, V1MAT',-1)
                WRITE (LUPRI,'(2X,A,2I5)') ' atom and coor:',JATOM,I
                CALL OUTPUT(V1MAT(1,I,KATOM),1,NBAST,1,NBAST,
-     &                     NBAST,NBAST,1,LUPRI)
+     &                     NBAST,NBAST,-1,LUPRI)
             END IF
          END DO
       END DO

@@ -999,9 +999,9 @@ C
                   END IF
                ELSE
                   IF (NODIFC) THEN
-                     KEY = 'OMAT'
+                     KEY = 'OMAT'  ! symmetric connection
                   ELSE
-                     KEY = 'DMAT'
+                     KEY = 'DMAT'  ! natural   connection
                   END IF
                END IF
                CALL GETSD(DERIV,WORK(KCMO),WORK(KTD),
@@ -1059,6 +1059,7 @@ C
      &     CALL GPCLOSE(LUFDC,'KEEP')
 C
       IF (MOLHES .AND. .NOT. NODIFC .AND. .NOT. HELFEY) THEN
+      ! extra reorthonormalization term for natural connection
          CALL REORT2(WORK(KTD),WORK(KTD + N2ORBX),
      &               WORK(KTD + 2*N2ORBX),WORK(KFOCK),HESFS1,
      &               IPRGDY,LUPRI)
@@ -1409,27 +1410,28 @@ C
 C           ****************************
 C           ***** FDC, FDV, and TD *****
 C           ****************************
+C           (extract elements with perturbation symmetry isym)
 C
             IF (NOORTH) THEN
                CALL DZERO(WORK(KTDSQ),N2ORBX)
             ELSE
                IF (IPRMAX .GT. 10)
-     &            WRITE(LUPRI,'(/A)') 'Calling FXFDTD with TD'
+     &            WRITE(LUPRI,'(/A)') 'Calling EXFDTD with TD'
                CALL EXFDTD(TD(1,ICOOR),WORK(KTDSQ),ISYM,IPRMAX)
             END IF
 
             IF (IPRMAX .GT. 10)
-     &         WRITE(LUPRI,'(/A)') 'Calling FXFDTD with FDC'
+     &         WRITE(LUPRI,'(/A)') 'Calling EXFDTD with FDC'
             CALL EXFDTD(FDC(1,ICOOR),WORK(KFDCSQ),ISYM,IPRMAX)
 
             IF (DFTADD) THEN
                IF (IPRMAX .GT. 10)
-     &            WRITE(LUPRI,'(/A)') 'Calling FXFDTD with DFTFD'
+     &            WRITE(LUPRI,'(/A)') 'Calling EXFDTD with DFTFD'
                CALL EXFDTD(DFTFD(1,ICOOR),WORK(KDFTSQ),ISYM,IPRMAX)
             END IF
             IF (NASHT .GT. 0) THEN
                IF (IPRMAX .GT. 10)
-     &            WRITE(LUPRI,'(/A)') 'Calling FXFDTD with FDV'
+     &            WRITE(LUPRI,'(/A)') 'Calling EXFDTD with FDV'
                CALL EXFDTD(FDV(1,ICOOR),WORK(KFDVSQ),ISYM,IPRMAX)
             ELSE
                CALL DZERO(WORK(KFDVSQ),N2ORBX)
@@ -2123,6 +2125,7 @@ C
                      R1  = IOFFQ1 + R
                      IRQ = IOFFRQ + (R - 1)*NORBQ + Q
                      TERM = TERM + TD(P1,R1)*FOCK(IRQ)
+!
  330              CONTINUE
                   IF (NODIFC) THEN
                      YMAT(Q1,P1) = YMAT(Q1,P1) - D2*TERM

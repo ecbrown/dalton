@@ -571,6 +571,15 @@ cfrj-end
                HFXFAC = HFXFC0
 
                IF (SRDFTRUN .OR. HFXMU.NE.D0) THEN
+                  IF (IPRINT .GE. 2) THEN
+                     CALL TIMER('lr TWOEXP/TWOINT',TIMSTR,TIMEND)
+                    IF (MOLHES) THEN
+                      CALL HEADER('srDFT long-range'//
+     &                ' two-electron integral Hessian',-1)
+                      CALL PRIHES(WORK(KHESEE),'CENTERS',
+     &                            WORK(KCSTRA),WORK(KSCTRA))
+                    END IF
+                  END IF
                   NODV_SAVE = NODV
                   NOPV_SAVE = NOPV
                   IF (HFXMU.NE.D0) THEN
@@ -593,9 +602,12 @@ cfrj-end
                   SRINTS = .FALSE.
                   NODV   = NODV_SAVE
                   NOPV   = NOPV_SAVE
+                  IF (IPRINT .GE. 2) THEN
+                     CALL TIMER('sr TWOEXP/TWOINT',TIMSTR,TIMEND)
+                  END IF
+               ELSE IF (IPRINT .GE. 2) THEN ! neither srDFT nor attenuated
+                  CALL TIMER('TWOEXP/TWOINT',TIMSTR,TIMEND)
                END IF
-               IF (IPRINT .GE. 2)
-     &         CALL TIMER('TWOEXP/TWOINT',TIMSTR,TIMEND)
             END IF
 #if defined (VAR_MPI)
             PARHER = PARHER_SAVE
