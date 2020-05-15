@@ -170,7 +170,7 @@ C
 
       INTEGER :: N1, IREPA, ISTR, IEND, IREPAX, IORBA, ISHELA, ISCOOR,
      &           ICOMPA, IA, KAX, IRPAXY, KAXY, IORBB, IRPBX, ICOMPB,
-     &           ISHELB, IB, IRPAX, JSCOOR, KBX, N2, N12X, IATOM
+     &           ISHELB, IB, JSCOOR, KBX, N2, N12X, IATOM
       INTEGER, PARAMETER :: N12(3,3)=reshape([1,2,3,2,4,5,3,5,6],[3,3])
       REAL*8 :: HESMOL(MXCOOR,MXCOOR)
       REAL*8 :: DMATGAOSR(NBAST,2), QTAO(NBAST,NBAST,3,NUCDEP),
@@ -222,7 +222,7 @@ C
               DO ICOMPA = 1, KHKT(ISHELA)
                 IORBA = IORBA + 1
                 IA = IPTSYM(IORBA,IREPA)
-                KAX = IPTSYM(IORBA,IRPAX)
+                KAX = IPTSYM(IORBA,IREPAX)
                 IF (KAX.GT.0) THEN
 C ====== LDA LOOP ======
                    RHOCGRADVEC(ISCOOR,1) = RHOCGRADVEC(ISCOOR,1)
@@ -383,12 +383,11 @@ C ====== LDA LOOP ======
          CALL DZERO(WORK(KTDAO),3*N2BASX)
          CALL ONEDRL(KEY,WORK(KTDAOx),WORK(KTDAOy),WORK(KTDAOz),JATOM,
      &               .TRUE.,.TRUE.,.TRUE.,WORK(KFREE),LFREE,0,0)
-         CALL DGEMM('N','N',NBAST,NBAST,3*NBAST,1.0D0,
+         CALL DGEMM('N','N',NBAST,3*NBAST,NBAST,1.0D0,
      &              WORK(KSAOINV),NBAST,
      &              WORK(KTDAO),NBAST,0.0D0,
-     &              WORK(KFREE),NBAST) ! Sao^(-1) * (Sao_a,x Sao_a,y Sao_a,z)
+     &              QTAO(1,1,KATOM),NBAST) ! Sao^(-1) * (Sao_a,x Sao_a,y Sao_a,z)
          DO I = 1, 3
-            KI = KFREE + (I-1)*N2BASX
             IF (IPRINT.GT.20) THEN
                CALL HEADER('Derivative connection matrix, QTAO',-1)
                WRITE (LUPRI,'(2X,A,2I5)') ' atom and coor:',JATOM,I
