@@ -157,7 +157,8 @@ C
             CALL DZERO(FDFTD,3*N2BASX)
             IF (IATOM.GT.0) THEN
                IF (SRDFTRUN) THEN
-               !  CALL SRDFT_GD(IATOM,FCD,FDFTD,WORK,LWORK,IPRINT)
+                  CALL SRDFT_GD_DRIVER(IATOM,FCD,FDFTD,
+     &               WORK,LWORK,IPRINT)
                ELSE ! KS-DFT
                   CALL DFTHED(IATOM,FCD,FDFTD,WORK,LWORK,IPRINT)
                END IF

@@ -1,3 +1,7 @@
+
+!
+! FILE: srdft/srdft_molhes.F
+!
       SUBROUTINE SRDFT_MOLHES_DRIVER(WORK,LWORK,IPRINT)
 C
 C     This subroutine calculates the static srDFT contributions
@@ -316,6 +320,7 @@ C ====== LDA LOOP ======
 ! nuclei.h : NUCDEP
 ! abainf.h : NODIFC
 ! oneadr.h : LABUFI
+! inftap.h : LUDA1
 !
 #include "mxcent.h"
 #include "priunit.h"
@@ -323,11 +328,13 @@ C ====== LDA LOOP ======
 #include "nuclei.h"
 #include "abainf.h"
 #include "oneadr.h"
+#include "inftap.h"
+
       integer :: IATOM, KFREE, LFREE, IPRINT
       real*8  :: CMO(*), DTAO(NBAST,NBAST), QTAO(N2BASX,3,NUCDEP)
       real*8  :: WORK(*)
 
-      integer :: KFRSAV, ISYM, LUDA1, JSTRT, JSTOP
+      integer :: KFRSAV, ISYM, JSTRT, JSTOP
       integer :: KTDAO, KTDAOx, KTDAOy, KTDAOz, KSAOINV
       integer :: NBASI, NORBI, JATOM, KATOM, I, KI
       logical :: OLDDX
@@ -396,3 +403,36 @@ C ====== LDA LOOP ======
       CALL MEMREL('SRDFT_GET_QTAO',WORK,1,KFRSAV,KFREE,LFREE)
 
       END SUBROUTINE ! SRDFT_GET_QTAO
+
+      SUBROUTINE SRDFT_GD_DRIVER(IATOM,FCD,FDFTD,WORK,LWORK,IPRINT)
+!
+! PURPO ! intent(in)
+!     IATOM  : which atom to calculate GD contributions for
+!     LWORK  : available scratch space in WORK
+!     IPRINT : print level
+!
+! intent(inout)
+!     FCD()   : in - H1D, out - H1D + VxcD
+!
+! intent(out)
+!     FDFTD() : (zero on in)
+!
+! intent(scratch) :
+!     WORK(LWORK)
+
+      implicit none
+
+! inforb.h : NBAST
+#include "inforb.h"
+
+      integer :: IATOM, LWORK, IPRINT
+      real*8  :: FCD(NBAST,NBAST,3), FDFTD(NBAST,NBAST,*), WORK(LWORK)
+
+      integer :: KFREE, LFREE
+
+      KFREE = 1
+      LFREE = LWORK
+
+
+      END SUBROUTINE ! SRDFT_GD
+! ... end of file srdft_molhes.F
