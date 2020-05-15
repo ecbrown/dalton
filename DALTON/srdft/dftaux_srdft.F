@@ -78,7 +78,7 @@ C
 
 
 C*****************************************************************************
-      SUBROUTINE DFTKSMGGASPIN(EXCMAT, GAO, GAO1, RHG, d1E, DFTHRL)
+      SUBROUTINE DFTKSMGGASPIN(VxcMAT, GAO, GAO1, RHG, d1E, DFTHRL)
 C*****************************************************************************
 C
 C     Erik Hedegaard (feb. 2016) based on DFTKSM by T. Helgaker
@@ -97,7 +97,7 @@ C*****************************************************************************
 #include "inforb.h"
       real*8, intent(in) :: GAO(NBAST), GAO1(NBAST,3), RHG(3,2)
       real*8, intent(in) :: d1E(5), DFTHRL
-      real*8, intent(inout) :: EXCMAT(NBAST,NBAST,2)
+      real*8, intent(inout) :: VxcMAT(NBAST,NBAST,2)
 
       ! local variables:
       real*8 :: VXB, VXC, VSB, VSC, VXSB
@@ -122,11 +122,11 @@ C
          DO J = 1, NBAST
             FC = VXC*GAO(J)+FX*GAO1(J,1)+FY*GAO1(J,2)+FZ*GAO1(J,3)
             IF (abs(FC).GT.DFTHRL) THEN
-               CALL DAXPY(NBAST,FC,GAO,1,EXCMAT(1,J,1),1)
+               CALL DAXPY(NBAST,FC,GAO,1,VxcMAT(1,J,1),1)
             END IF
             FCS = VSC*GAO(J)+SX*GAO1(J,1)+SY*GAO1(J,2)+SZ*GAO1(J,3)
             IF (abs(FCS).GT.DFTHRL) THEN
-               CALL DAXPY(NBAST,FCS,GAO,1,EXCMAT(1,J,2),1)
+               CALL DAXPY(NBAST,FCS,GAO,1,VxcMAT(1,J,2),1)
             END IF
          END DO
       ELSE
@@ -137,13 +137,13 @@ C
                FC = VXC*GAO(J)+FX*GAO1(J,1)+FY*GAO1(J,2)+FZ*GAO1(J,3)
                IF (abs(FC).GT.DFTHRL) THEN
                   DO I = ISTR, IEND
-                     EXCMAT(I,J,1) = EXCMAT(I,J,1) + FC*GAO(I)
+                     VxcMAT(I,J,1) = VxcMAT(I,J,1) + FC*GAO(I)
                   END DO
                END IF
                FCS = VSC*GAO(J)+SX*GAO1(J,1)+SY*GAO1(J,2)+SZ*GAO1(J,3)
                IF (abs(FCS).GT.DFTHRL) THEN
                   DO I = ISTR, IEND
-                     EXCMAT(I,J,2) = EXCMAT(I,J,2) + FCS*GAO(I)
+                     VxcMAT(I,J,2) = VxcMAT(I,J,2) + FCS*GAO(I)
                   END DO
                END IF
             END DO
@@ -154,7 +154,7 @@ C
 
 
 C*****************************************************************************
-      SUBROUTINE DFTKSM_MGGA(EXCMAT, GAO, GAO1, GAO2, RHG, d1E,
+      SUBROUTINE DFTKSM_MGGA(VxcMAT, GAO, GAO1, GAO2, RHG, d1E,
      &                           DFTHRL, DO_SPIN)
 C*****************************************************************************
 C
@@ -188,7 +188,7 @@ C*****************************************************************************
       logical, intent(in) :: DO_SPIN
       real*8, intent(in) :: GAO(NBAST), GAO1(NBAST,3), RHG(3,2)
       real*8, intent(in) :: GAO2, d1E(9), DFTHRL
-      real*8, intent(inout) :: EXCMAT(NBAST,NBAST,2)
+      real*8, intent(inout) :: VxcMAT(NBAST,NBAST,2)
 
       ! local variables:
       real*8 :: VXB, VXC, VSB, VSC, VXSB, VXT, VST
@@ -218,11 +218,11 @@ C
          DO J = 1, NBAST
             FC = VXC*GAO(J)+FX*GAO1(J,1)+FY*GAO1(J,2)+FZ*GAO1(J,3)
             IF (abs(FC).GT.DFTHRL) THEN
-               CALL DAXPY(NBAST,FC,GAO,1,EXCMAT(1,J,1),1)
+               CALL DAXPY(NBAST,FC,GAO,1,VxcMAT(1,J,1),1)
             END IF
             ! Meta-GGA tau part of FC
             DO I = 1, NBAST
-               EXCMAT(I,J,1) = EXCMAT(I,J,1) 
+               VxcMAT(I,J,1) = VxcMAT(I,J,1) 
      &                         + VXT * (GAO1(J,1)*GAO1(I,1)
      &                                 + GAO1(J,2)*GAO1(I,2)
      &                                 + GAO1(J,3)*GAO1(I,3))
@@ -235,11 +235,11 @@ C     &                               + 2.0d0*GAO1(J,3)*GAO1(I,3)
             IF (DO_SPIN) THEN
                FCS = VSC*GAO(J)+SX*GAO1(J,1)+SY*GAO1(J,2)+SZ*GAO1(J,3)
                IF (abs(FCS).GT.DFTHRL) THEN
-                  CALL DAXPY(NBAST,FCS,GAO,1,EXCMAT(1,J,2),1)
+                  CALL DAXPY(NBAST,FCS,GAO,1,VxcMAT(1,J,2),1)
                END IF
                ! Meta-GGA tau part of FCS
                DO I = 1, NBAST
-                  EXCMAT(I,J,2) = EXCMAT(I,J,2) 
+                  VxcMAT(I,J,2) = VxcMAT(I,J,2) 
      &                           + VST * (GAO1(J,1)*GAO1(I,1)
      &                                   + GAO1(J,2)*GAO1(I,2)
      &                                   + GAO1(J,3)*GAO1(I,3))
@@ -259,11 +259,11 @@ C     &                                  + 2.0d0*GAO1(J,3)*GAO1(I,3)
                FC = VXC*GAO(J)+FX*GAO1(J,1)+FY*GAO1(J,2)+FZ*GAO1(J,3)
                IF (abs(FC).GT.DFTHRL) THEN
                   DO I = ISTR, IEND
-                     EXCMAT(I,J,1) = EXCMAT(I,J,1) + FC*GAO(I)
+                     VxcMAT(I,J,1) = VxcMAT(I,J,1) + FC*GAO(I)
                   END DO
                END IF
                DO I = ISTR, IEND
-                  EXCMAT(I,J,1) = EXCMAT(I,J,1)
+                  VxcMAT(I,J,1) = VxcMAT(I,J,1)
      &                            + VXT * (GAO1(J,1)*GAO1(I,1)
      &                                    + GAO1(J,2)*GAO1(I,2)
      &                                    + GAO1(J,3)*GAO1(I,3))
@@ -277,11 +277,11 @@ C     &                                  + 2.0d0*GAO1(J,3)*GAO1(I,3)
                  FCS = VSC*GAO(J)+SX*GAO1(J,1)+SY*GAO1(J,2)+SZ*GAO1(J,3)
                  IF (abs(FCS).GT.DFTHRL) THEN
                     DO I = ISTR, IEND
-                       EXCMAT(I,J,2) = EXCMAT(I,J,2) + FCS*GAO(I)
+                       VxcMAT(I,J,2) = VxcMAT(I,J,2) + FCS*GAO(I)
                     END DO
                  END IF
                  DO I = ISTR, IEND
-                   EXCMAT(I,J,2) = EXCMAT(I,J,2)
+                   VxcMAT(I,J,2) = VxcMAT(I,J,2)
      &                             + VST * (GAO1(J,1)*GAO1(I,1)
      &                                     + GAO1(J,2)*GAO1(I,2)
      &                                     + GAO1(J,3)*GAO1(I,3))
@@ -300,7 +300,7 @@ C     &                                   + 2.0d0*GAO1(J,3)*GAO1(I,3)
 
 
 C*****************************************************************************
-      SUBROUTINE DFTKSM(EXCMAT,GAO,GAO1,RHG,VXC,VXB,DOGGA,FROMVX,DFTHRL)
+      SUBROUTINE DFTKSM(VxcMAT,GAO,GAO1,RHG,VXC,VXB,DOGGA,FROMVX,DFTHRL)
 C*****************************************************************************
 C
 C     T. Helgaker oct 2000
@@ -316,7 +316,7 @@ C
       logical, intent(in) :: DOGGA, FROMVX
       real*8, intent(in) :: GAO(NBAST), GAO1(NBAST,3), RHG(3),
      &                      VXC, VXB, DFTHRL
-      real*8, intent(inout) :: EXCMAT(NBAST,NBAST)
+      real*8, intent(inout) :: VxcMAT(NBAST,NBAST)
 C
       integer :: I, IEND, ISTR, ISYM, J
       real*8 :: FC, FX, FY, FZ, GJ, GVXC
@@ -331,7 +331,7 @@ C
             DO J = 1, NBAST
                FC = VXC*GAO(J)+FX*GAO1(J,1)+FY*GAO1(J,2)+FZ*GAO1(J,3)
                IF (abs(FC).GT.DFTHRL) THEN
-                  CALL DAXPY(NBAST,FC,GAO,1,EXCMAT(1,J),1)
+                  CALL DAXPY(NBAST,FC,GAO,1,VxcMAT(1,J),1)
                END IF
             END DO
          ELSE
@@ -342,7 +342,7 @@ C
                   FC = VXC*GAO(J)+FX*GAO1(J,1)+FY*GAO1(J,2)+FZ*GAO1(J,3)
                   IF (abs(FC).GT.DFTHRL) THEN
                      DO I = ISTR, IEND 
-                        EXCMAT(I,J) = EXCMAT(I,J) + FC*GAO(I)
+                        VxcMAT(I,J) = VxcMAT(I,J) + FC*GAO(I)
                      END DO
                   END IF
                END DO
@@ -357,9 +357,9 @@ C
                GVXC = D2*VXC*GJ
                IF (abs(GVXC).GT.DFTHRL) THEN
                   DO I = ISTR, J - 1
-                     EXCMAT(I,J) = EXCMAT(I,J) + GVXC*GAO(I)
+                     VxcMAT(I,J) = VxcMAT(I,J) + GVXC*GAO(I)
                   END DO
-                  EXCMAT(J,J) = EXCMAT(J,J) + VXC*GJ*GJ 
+                  VxcMAT(J,J) = VxcMAT(J,J) + VXC*GJ*GJ 
                END IF
             END DO
          END DO
@@ -459,7 +459,7 @@ C       Enters LDA loop
 
 
 C*****************************************************************************
-      SUBROUTINE DFTLTR(KSYMOP,DTRMAT,EXCMAT,GAO,GAO1,C0,C1,C2,HES,
+      SUBROUTINE DFTLTR(KSYMOP,DTRMAT,VxcMAT,GAO,GAO1,C0,C1,C2,HES,
      &                  RHO,RHO13,RHOGRD,RHG,WDRC,WVWN,WBCK,WLYP,DODRC,
      &                  DOVWN,DOBCK,DOLYP,DOGGA,TRPLET,DOHES,DTGAO)
 C*****************************************************************************
@@ -481,7 +481,7 @@ C
       LOGICAL DODRC, DOVWN, DOBCK, DOLYP, DOGGA, TRPLET, DOHES
       DIMENSION DTRMAT(NBAST,NBAST),
      &          GAO(NBAST), GAO1(NBAST,3), 
-     &          EXCMAT(NBAST,NBAST), 
+     &          VxcMAT(NBAST,NBAST), 
      &          C0(NORBT), C1(NORBT,3), C2(NORBT),
      &          HES(NOCCT,NVIRT,NOCCT,NVIRT),RHG(3),DTGAO(NBAST)
       DIMENSION B3(3)
@@ -534,7 +534,7 @@ C
                   DO I = 1, NBAST
                      GVI = VT*GAO(I)
                      DO J = 1, I
-                        EXCMAT(J,I) = EXCMAT(J,I) + GVI*GAO(J)
+                        VxcMAT(J,I) = VxcMAT(J,I) + GVI*GAO(J)
                      END DO
                   END DO
                ELSE
@@ -548,7 +548,7 @@ C
                         DO I = ISTR, IEND
                            GVI = VT*GAO(I)
                            DO J = JSTR, MIN(I,JEND) 
-                              EXCMAT(J,I) = EXCMAT(J,I) + GVI*GAO(J)
+                              VxcMAT(J,I) = VxcMAT(J,I) + GVI*GAO(J)
                            END DO
                         END DO
                      END IF
@@ -666,7 +666,7 @@ C
                         AZ = GZ*GAO(J) + G0*GAO1(J,3)
                         AR = AX*RX + AY*RY + AZ*RZ
                         AB = AX*B3(1) + AY*B3(2) + AZ*B3(3) - AR*BR
-                        EXCMAT(J,I) = EXCMAT(J,I)+FAC0*A0+FACR*AR+FZ0*AB
+                        VxcMAT(J,I) = VxcMAT(J,I)+FAC0*A0+FACR*AR+FZ0*AB
                      END DO
                   END DO
                ELSE
@@ -689,7 +689,7 @@ C
                               AZ = GZ*GAO(J) + G0*GAO1(J,3)
                               AR = AX*RX + AY*RY + AZ*RZ
                               AB = AX*B3(1) + AY*B3(2) + AZ*B3(3) -AR*BR
-                              EXCMAT(J,I) = EXCMAT(J,I) + FAC0*A0 
+                              VxcMAT(J,I) = VxcMAT(J,I) + FAC0*A0 
      &                                    + FACR*AR + FZ0*AB
                            END DO
                         END DO

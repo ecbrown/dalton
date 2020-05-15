@@ -153,12 +153,12 @@ C
       KDAO = KDHFAO + N2BASX
       CALL MEMGET('REAL',KFAO,N2BASX,WRK,KFREE,LFREE)
       CALL MEMGET('REAL',KRFMO,NRFMO,WRK,KFREE,LFREE)
-      CALL MEMGET('REAL',KEXCMAT,N2BASX,WRK,KFREE,LFREE)
+      CALL MEMGET('REAL',KVxcMAT,N2BASX,WRK,KFREE,LFREE)
 C          
 C
 C 
 C     write (lupri,*) 'foperator in getfacopt',
-C    & done(1,1),kdao,kfao,kdhfao,kexcmat,krfmo,kfree,lfree,nrfmo
+C    & done(1,1),kdao,kfao,kdhfao,kVxcMAT,krfmo,kfree,lfree,nrfmo
 C 
 C     calculate the Frobenius norm of D^{(2),LR}
 C
@@ -171,7 +171,7 @@ C    &                D2LRNORMF * 1D10
 C Manu debug e         
 C
       CALL FOPERATOR(D1,DONE,.FALSE.,WRK(KDAO),WRK(KFAO),
-     &               WRK(KDHFAO),WRK(KEXCMAT),NFROZ,WRK(KRFMO),CMO,
+     &               WRK(KDHFAO),WRK(KVxcMAT),NFROZ,WRK(KRFMO),CMO,
      &               ORBEN,WRK(KFREE),LFREE,NRFMO)
 C 
 C     
@@ -187,7 +187,7 @@ C
       THRNORMF = 1.D-3 
 C     
  3000 CALL FOPERATOR(D1,WRK(KRFMO),.TRUE.,WRK(KDAO),WRK(KFAO),
-     &                   WRK(KDHFAO),WRK(KEXCMAT),NFROZ,
+     &                   WRK(KDHFAO),WRK(KVxcMAT),NFROZ,
      &                   WRK(KRFMO),CMO,ORBEN,WRK(KFREE),LFREE,NRFMO)
 C     
 C     Calculate FOPNORMF = || F^{i+1}(D^{(2),LR}) ||_F / || F^{i}(D^{(2),LR}) ||_F, i>= 1     
@@ -260,7 +260,7 @@ C
 C     return the result and free the memory 
 C
  4000 GETNORMF = FOPNORMF  
-      CALL MEMREL('Releasing mem. used for DHFAO,DAO,FAO,RFMO,EXCMAT',
+      CALL MEMREL('Releasing mem. used for DHFAO,DAO,FAO,RFMO,VxcMAT',
      &             WRK,KFRSAV,KDHFAO,KFREE,LFREE)  
 C
       RETURN
@@ -343,7 +343,7 @@ C
       KDAO = KDHFAO + N2BASX
       CALL MEMGET('REAL',KFAO,N2BASX,WRK,KFREE,LFREE)
       CALL MEMGET('REAL',KRFMO,NRFMO,WRK,KFREE,LFREE)
-      CALL MEMGET('REAL',KEXCMAT,N2BASX,WRK,KFREE,LFREE)
+      CALL MEMGET('REAL',KVxcMAT,N2BASX,WRK,KFREE,LFREE)
 C
 C     self-consistency contributions will be separated from D2lr for
 C     analysis purposes ...
@@ -361,7 +361,7 @@ C
       SUPDONE  = ABS(DONE(IMAXDONE)) 
 C 
 C     write (lupri,*) 'foperator in gneumann',
-C    & done(1,1),kdao,kfao,kdhfao,kexcmat,krfmo,kfree,lfree,nrfmo
+C    & done(1,1),kdao,kfao,kdhfao,kVxcMAT,krfmo,kfree,lfree,nrfmo
 C 
 C     If FACTOR is not zero calculate FACTOR * F(DONE) and ...
 C 
@@ -371,7 +371,7 @@ C
 C     print *, 'we are in GNEUMANN and FACTOR differs from 0'
 
          CALL FOPERATOR(FACTOR,DONE,.FALSE.,WRK(KDAO),WRK(KFAO),
-     &                  WRK(KDHFAO),WRK(KEXCMAT),NFROZ,WRK(KRFMO),CMO,
+     &                  WRK(KDHFAO),WRK(KVxcMAT),NFROZ,WRK(KRFMO),CMO,
      &                  ORBEN,WRK(KFREE),LFREE,NRFMO)
 C 
 C     For analysis purposes: get max ( FACTOR * F(D^{(2),lr})) in
@@ -416,7 +416,7 @@ C    &                D2LRNORMF * 1.D10
 C Manu debug e         
 C
       CALL GOPERATOR(FACTOR,DONE,.FALSE.,WRK(KDAO),WRK(KFAO),
-     &               WRK(KDHFAO),WRK(KEXCMAT),NFROZ,WRK(KRFMO),CMO,
+     &               WRK(KDHFAO),WRK(KVxcMAT),NFROZ,WRK(KRFMO),CMO,
      &               ORBEN,WRK(KFREE),LFREE,NRFMO)
 C 
 C     Check convergence 
@@ -518,7 +518,7 @@ C
 C          Ready to apply the G operator once again ! 
 C 
            CALL GOPERATOR(FACTOR,WRK(KRFMO),.TRUE.,WRK(KDAO),WRK(KFAO),
-     &                   WRK(KDHFAO),WRK(KEXCMAT),NFROZ,
+     &                   WRK(KDHFAO),WRK(KVxcMAT),NFROZ,
      &                   WRK(KRFMO),CMO,ORBEN,WRK(KFREE),LFREE,NRFMO)
 C 
 C
@@ -623,7 +623,7 @@ C
 C
 C     Free the memory and return
 C
- 4000 CALL MEMREL('Releasing mem. used for DHFAO,DAO,FAO,RFMO,EXCMAT
+ 4000 CALL MEMREL('Releasing mem. used for DHFAO,DAO,FAO,RFMO,VxcMAT
      &             and RFMOTOT',
      &             WRK,KFRSAV,KDHFAO,KFREE,LFREE)  
 C
@@ -632,7 +632,7 @@ C
 
 
 C*****************************************************************************
-      SUBROUTINE GOPERATOR(FACTOR,DMO,RECT,DAO,FAO,DHFAO,EXCMAT,NFROZ,
+      SUBROUTINE GOPERATOR(FACTOR,DMO,RECT,DAO,FAO,DHFAO,VxcMAT,NFROZ,
      &                     RGMO,CMO,ORBEN,WRK,LFRSAV,NRFMO)
 C*****************************************************************************
 C
@@ -646,7 +646,7 @@ C*****************************************************************************
 #include "implicit.h"
 C 
       DIMENSION DMO(*),NFROZ(8),ORBEN(*)
-      DIMENSION CMO(*),WRK(*),FAO(*),DAO(*),DHFAO(*),EXCMAT(*),RGMO(*)
+      DIMENSION CMO(*),WRK(*),FAO(*),DAO(*),DHFAO(*),VxcMAT(*),RGMO(*)
       LOGICAL   RECT
       DOUBLE PRECISION FACTOR
 C
@@ -675,13 +675,13 @@ C
 C
 C         Calculate F(DMO)  
 C
-          CALL FOPERATOR(D1,DMO,RECT,DAO,FAO,DHFAO,EXCMAT,NFROZ,
+          CALL FOPERATOR(D1,DMO,RECT,DAO,FAO,DHFAO,VxcMAT,NFROZ,
      &                   WRK(KRFMO),CMO,ORBEN,WRK(KFREE),LFREE,NRFMO)
 C
 C         Calculate FACTOR * F^2(DMO) ...  
 C
           CALL FOPERATOR(FACTOR,WRK(KRFMO),.TRUE.,DAO,FAO,DHFAO,
-     &                   EXCMAT,NFROZ,RGMO,CMO,ORBEN,WRK(KFREE),
+     &                   VxcMAT,NFROZ,RGMO,CMO,ORBEN,WRK(KFREE),
      &                   LFREE,NRFMO)
 C
 C         ... and add (1-FACTOR) * F(DMO)    
@@ -695,7 +695,7 @@ C
 C
 C     print *, 'we are in GOPERATOR and FACTOR equals 0'
 C
-          CALL FOPERATOR(D1,DMO,RECT,DAO,FAO,DHFAO,EXCMAT,NFROZ,
+          CALL FOPERATOR(D1,DMO,RECT,DAO,FAO,DHFAO,VxcMAT,NFROZ,
      &                  RGMO,CMO,ORBEN,WRK,LFRSAV,NRFMO)
 
       END IF
@@ -705,7 +705,7 @@ C
 
 
 C*****************************************************************************
-      SUBROUTINE FOPERATOR(FACTOR,DMO,RECT,DAO,FAO,DHFAO,EXCMAT,NFROZ,
+      SUBROUTINE FOPERATOR(FACTOR,DMO,RECT,DAO,FAO,DHFAO,VxcMAT,NFROZ,
      &                     RFMO,CMO,ORBEN,WRK,LFRSAV,NRFMO)
 C*****************************************************************************
 C
@@ -737,7 +737,7 @@ C*****************************************************************************
 #include "implicit.h"
 C
       DIMENSION DMO(*),NFROZ(8),ORBEN(*)
-      DIMENSION CMO(*),WRK(*),FAO(*),DAO(*),DHFAO(*),EXCMAT(*),RFMO(*)
+      DIMENSION CMO(*),WRK(*),FAO(*),DAO(*),DHFAO(*),VxcMAT(*),RFMO(*)
       LOGICAL   RECT
       DOUBLE PRECISION FACTOR
 C
@@ -890,30 +890,30 @@ C     ADDSRI = .TRUE.
 C          SIRFCK(FMAT,DMAT,NDMAT,ISYMDM,IFCTYP,DIRECT,
 C    &                  WRK,LWORK)
 C
-C     Calculate the SR-xc contribution in the AO basis EXCMAT{pq}=
+C     Calculate the SR-xc contribution in the AO basis VxcMAT{pq}=
 C     int dx dx' * K_{xc}^{sr}(x,x')*Omega^{AO}_{pq}(x)*sum_{mn}(DAO)_{mn} * Omega^{AO}_{mn}(x'). 
 C     K_{xc}^{sr}(x,x') is the second functional derivative of the SR xc functional
 C     calculated at the HF-SRDFT density.
 C
-      CALL DZERO(EXCMAT,N2BASX)
-C     WRITE(LUPRI,*) 'print EXCMAT before call srdft'
-C     CALL OUTPUT(WRK(KEXCMAT),1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+      CALL DZERO(VxcMAT,N2BASX)
+C     WRITE(LUPRI,*) 'print VxcMAT before call srdft'
+C     CALL OUTPUT(WRK(KVxcMAT),1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
 C
 !!!!!! are the AOs in the "right order" (by symmetry) ?  
 C     write(LUPRI,*) ' i am entering srdft'
 C
-      CALL SRDFT(1,EXCMAT,DHFAO,VDUMMY,
+      CALL SRDFT(1,VxcMAT,DHFAO,VDUMMY,
      &           .FALSE.,.FALSE.,.FALSE.,.TRUE.,.FALSE.,
      &           WRK(KFREE),LFREE,IPRFCK)
-C          SRDFT(ND_SIM,EXCMAT,DMAT,EDFT(1:3),DOERG,DOGRD,DOHES,DOATR,WORK,LWORK,IPRINT)
+C          SRDFT(ND_SIM,VxcMAT,DMAT,EDFT(1:3),DOERG,DOGRD,DOHES,DOATR,WORK,LWORK,IPRINT)
 C
-C     WRITE(LUPRI,*) 'print EXCMAT after calling srdft'
-C     CALL OUTPUT(WRK(KEXCMAT),1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+C     WRITE(LUPRI,*) 'print VxcMAT after calling srdft'
+C     CALL OUTPUT(WRK(KVxcMAT),1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
 C     write(LUPRI,*) ' i am leaving srdft'
 C
 C     Add SR xc contributions to FAO  
 C
-      CALL DAXPY(N2BASX,D1,EXCMAT,1,FAO,1)
+      CALL DAXPY(N2BASX,D1,VxcMAT,1,FAO,1)
 C     WRITE(LUPRI,*) 'print FAO+EXCAO'
 C     CALL OUTPUT(FAO,1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
       call flshfo(lupri)

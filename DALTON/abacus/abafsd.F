@@ -156,15 +156,19 @@ C
          IF (DFTADD) THEN
             CALL DZERO(FDFTD,3*N2BASX)
             IF (IATOM.GT.0) THEN
-               CALL DFTHED(IATOM,FCD,FDFTD,WORK,LWORK,IPRINT)
+               IF (SRDFTRUN) THEN
+               !  CALL SRDFT_GD(IATOM,FCD,FDFTD,WORK,LWORK,IPRINT)
+               ELSE ! KS-DFT
+                  CALL DFTHED(IATOM,FCD,FDFTD,WORK,LWORK,IPRINT)
+               END IF
             ELSE IF (IATOM .EQ. 0 .AND. .NOT.NOLOND) THEN
-               CALL DFTBRHS(FCD,WORK,LWORK,IPRINT)
+               IF (SRDFTRUN) THEN
+                  call quit('srDFT "DFTBRHS" not implemented.')
+               ELSE ! KS-DFT
+                  CALL DFTBRHS(FCD,WORK,LWORK,IPRINT)
+               END IF
             END IF
          END IF
-C
-c        IF (DFTADD .AND. IATOM .EQ. 0 .AND. .NOT.NOLOND) THEN
-c            CALL DFTBRHS(FCD,WORK,LWORK,IPRINT)
-c        END IF
 C
          IF (IATOM .GT. 0) THEN ! nuclear derivative - symmetric matrix
             CALL DSITSP(NBAST,FCD(1,1),FCSOX)
@@ -195,8 +199,8 @@ C
       IF ((NISHT.GT.0) .AND. (.NOT.(NOH2.OR.NOORBI))
      &                 .AND. (.NOT.(IATOM.EQ.0 .AND. NOLOND))) THEN
 C
-C        Field Derivatives
-C        =================
+C        Magnetic Field Derivatives
+C        ==========================
 C
          IF (IATOM.EQ.0) THEN
 C
@@ -1605,6 +1609,7 @@ C
          WRITE (LUPRI, '(A,L5)')  ' DIAGTD', DIAGTD
       END IF
       CALL DZERO(TD,3*N2BASX)
+! - Calculate Sa_x, Sa_y and Sa_z (a = IATOM)
       CALL ONEDRL(KEY,TD(1,1),TD(1,2),TD(1,3),IATOM,
      &            DERIV(1),DERIV(2),DERIV(3),WORK,LWORK,IPRINT,INTPRI)
       IF (IPRINT .GT. 10) THEN
@@ -1633,10 +1638,12 @@ C
                   CALL TITLER('Differentiation in z direction',' ',200)
                END IF
             END IF
+            ! transform to MO basis
             CALL ONETRA(CMO,WORK(KSMOSQ),TD(1,ICOOR),WORK(KGETSD),
      &                  LGETSD,IATOM,ICOOR,IPRINT)
             CALL DCOPY(N2ORBX,WORK(KSMOSQ),1,TD(1,ICOOR),1)
             IF (DOTD) THEN
+            ! get connection matrix TD from overlap derivative matrix SD
                IF (KEY .EQ. 'SMAT' .OR. KEY .EQ. 'OMAT') THEN
                   DIVIDE = .TRUE.
                ELSE
@@ -1927,8 +1934,8 @@ C
 C                       ***** Print section *****
 C
                         IF (IPRINT .GE. 15) THEN
-                           WRITE (LUPRI,'(//A,2X,A,I5)')
-     *                          ' Coordinate and symmetry: ',
+                           WRITE (LUPRI,'(//A,A,I5)')
+     *                          ' Coordinate and symmetry:   ',
      *                          NAMEX(3*ICENT - 3 + ICOOR), IREPO
                            WRITE (LUPRI,'(/A,2I5)')
      *                          ' Symmetry of orbitals:', IREPA, IREPB
@@ -1966,7 +1973,7 @@ C
                   DO 556 IFIELD = 1, NFIELD
                      IF (EFIELD(IFIELD) .NE. 0.D0) THEN
                         IF (LFIELD(IFIELD)(2:8) .NE. 'DIPLEN ') THEN
-                           WRITE (LUPRI,'(/,3A,/)') 'Field type ',
+                           WRITE (LUPRI,'(/3A/)') 'Field type ',
      &                          LFIELD(IFIELD),
      &                  ' not implemented for geometric derivatives'
                            CALL QUIT('Illegal field type for '//
@@ -1981,7 +1988,7 @@ C
      &                       //'DPG '// LFIELD(IFIELD)(1:1)
                         REWIND LUPROP
                         IF (.NOT. FNDLAB(LABEL,LUPROP)) THEN
-                           WRITE(LUPRI,'(1X,3A)')'Label ',
+                           WRITE(LUPRI,'(3A)')' Label ',
      &                          LABEL, ' not found on file AOPROPER'
                            CALL QUIT('Error in ONEDER')
                         END IF
@@ -1992,7 +1999,7 @@ C
  556              CONTINUE
                   CALL GPCLOSE(LUPROP,'KEEP')
                END IF
-            ELSE
+            ELSE ! natural connection
                CALL GETDMA(ISCOOR,ONEMAT,WORK,DNULL)
             END IF
          END IF
@@ -2006,7 +2013,7 @@ C
          ELSE
             CALL HEADER('Differentiated overlap matrix',-1)
          END IF
-         CALL OUTPUT(ONEMAT,1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+         CALL OUTPUT(ONEMAT,1,NBAST,1,NBAST,NBAST,NBAST,-1,LUPRI)
       END IF
       RETURN
       END

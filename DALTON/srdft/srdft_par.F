@@ -80,7 +80,7 @@ C     variables for SRCPBERI
 
       integer IPRTYP, IPRINT, IPRINT_slaves, IWHO, NWHO
       integer KFREE, LFREE
-      integer NDMAT, NEXCMAT
+      integer NDMAT, NVxcMAT
 
       integer(mpi_integer_kind) :: bytesize_mpi, ierr_mpi
 
@@ -142,10 +142,10 @@ C     variables for SRCPBERI
 
 !     6) Transfer density matrices
       IF (SRDFT_SPINDNS) THEN
-         NEXCMAT = 2
+         NVxcMAT = 2
          NDMAT   = 3
       ELSE
-         NEXCMAT = 1
+         NVxcMAT = 1
          NDMAT   = 1
       END IF
       IF (DOATR) NDMAT = NDMAT + 1
@@ -184,8 +184,8 @@ C*****************************************************************************
 #include "mxcent.h"
 
       logical :: DOERG,DO_MOLGRAD,DOATR,TRIPLET, DO_MOLHES
-      integer :: ND_SIM, NDMAT, NEXCMAT, NDMAT_in, IPRINT
-      integer :: KFREE, LFREE, KDMAT, KEXCMAT
+      integer :: ND_SIM, NDMAT, NVxcMAT, NDMAT_in, IPRINT
+      integer :: KFREE, LFREE, KDMAT, KVxcMAT
       real*8 :: EDFT(3), HESDFT(MXCOOR,MXCOOR)
 
       logical, save :: first_call
@@ -277,10 +277,10 @@ C     variables for SRCPBERI
 
 !     6) Receive density matrices from master
       IF (SRDFT_SPINDNS) THEN
-         NEXCMAT = 2
+         NVxcMAT = 2
          NDMAT   = 3
       ELSE
-         NEXCMAT = 1
+         NVxcMAT = 1
          NDMAT   = 1
       END IF
       IF (DOATR) NDMAT = NDMAT + 1
@@ -297,7 +297,7 @@ C     variables for SRCPBERI
       LFREE = LWORK
       call MEMGET2('REAL','DMAT', KDMAT,NDMAT*N2BASX,
      &     WORK,KFREE,LFREE)
-      call MEMGET2('REAL','EXCMAT', KEXCMAT,NEXCMAT*N2BASX,
+      call MEMGET2('REAL','VxcMAT', KVxcMAT,NVxcMAT*N2BASX,
      &     WORK,KFREE,LFREE)
 
       CALL MPI_BCAST(WORK(KDMAT),NDMAT*N2BASX,MPI_DOUBLE_PRECISION,
@@ -308,10 +308,10 @@ C     variables for SRCPBERI
       write (lupri,*)
      &'SRDFT_PAR_NODE has started, MYNYM =',MYNUM
       write (lupri,*) 'DOERG,DO_MOLGRAD,DOATR',DOERG,DO_MOLGRAD,DOATR
-      write (lupri,*) 'NBAST, N2BASX, NDMAT, NEXCMAT =',
-     &   NBAST, N2BASX, NDMAT, NEXCMAT
-      write (lupri,*) 'KDMAT,KEXCMAT,KFREE,LFREE',
-     &                 KDMAT,KEXCMAT,KFREE,LFREE
+      write (lupri,*) 'NBAST, N2BASX, NDMAT, NVxcMAT =',
+     &   NBAST, N2BASX, NDMAT, NVxcMAT
+      write (lupri,*) 'KDMAT,KVxcMAT,KFREE,LFREE',
+     &                 KDMAT,KVxcMAT,KFREE,LFREE
       flush(lupri)
 #endif
 
@@ -327,12 +327,12 @@ C     variables for SRCPBERI
 
       ND_SIM = 1 
       EDFT(1:3)  = 0.0D0
-      CALL DZERO(WORK(KEXCMAT),NEXCMAT*N2BASX)
+      CALL DZERO(WORK(KVxcMAT),NVxcMAT*N2BASX)
       CALL SRDFT(
-     &      ND_SIM,WORK(KEXCMAT),WORK(KDMAT),EDFT,HESDFT,
+     &      ND_SIM,WORK(KVxcMAT),WORK(KDMAT),EDFT,HESDFT,
      &      DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,TRIPLET,
      &      WORK(KFREE),LFREE,IPRINT)
-!     SUBROUTINE SRDFT(ND_SIM,EXCMAT,DMAT,EDFT(1:3),HESDFT,
+!     SUBROUTINE SRDFT(ND_SIM,VxcMAT,DMAT,EDFT(1:3),HESDFT,
 !    &                 DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,
 !    &                 WORK,LWORK,IPRINT)
 
