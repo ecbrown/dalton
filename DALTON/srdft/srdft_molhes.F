@@ -96,7 +96,7 @@ C     calculate DTAO in WORK(KDAO) (and DSAO in WORK(KDAO+N2BASX), if SRDFT_SPIN
 !     Calculate QTAO_a = SAO^(-1) * SAO_a
 !     (later in SRDFT_MOLHES: V1AO_a_X = QTAO_a * DTAO_X; X=C,S)
 
-      CALL SRDFT_GET_QTAO(0,WORK(KCMO),WORK(KDAO),WORK(KQTAO),
+      CALL SRDFT_GET_QTAO(0,WORK(KCMO),WORK(KQTAO),
      &   WORK,KFREE,LFREE,IPRDFT)
 
 !
@@ -104,13 +104,13 @@ C     calculate DTAO in WORK(KDAO) (and DSAO in WORK(KDAO+N2BASX), if SRDFT_SPIN
       CALL MEMGET2('REAL','MOLHES_DFT',KHESDFT,MXCOOR*MXCOOR,
      &             WORK,KFREE,LFREE)
       CALL DZERO(WORK(KHESDFT),MXCOOR*MXCOOR)
-!     note: when DO_MOLHES is true, then
-!     no VXCMAT is calculated by SRDFT,
-!     instead VXCMAT used to pass QTAO in to SRDFT_MOLHES
+!     NOTE: when DO_MOLHES is true, then
+!     VxcMAT is not modified by SRDFT,
+!     instead VxcMAT used to pass QTAO in to SRDFT_MOLHES
       CALL SRDFT(NDAO,WORK(KQTAO),WORK(KDAO),EDFT,WORK(KHESDFT),
      &   .FALSE.,.FALSE.,.TRUE.,.FALSE.,.FALSE.,
      &   WORK(KFREE),LFREE,IPRDFT)
-C     CALL SRDFT(ND_SIM,VXCMAT,DMAT,EDFT(1:3),HESMOL,
+C     CALL SRDFT(ND_SIM,VxcMAT,DMAT,EDFT(1:3),HESMOL,
 C    &           DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,TRIPLET,
 C    &           WORK,LWORK,IPRINT_in)
 
@@ -181,7 +181,7 @@ C
 
 ! automatic arrays:
       REAL*8 :: RHOCGRADVEC(3*NUCDEP,2), RHOSGRADVEC(3*NUCDEP,2),
-     &          TMP(NBAST,3)
+     &          TMP(NBAST)
 
       REAL*8, PARAMETER :: THR = 1.0D-7
 !      If (srdft_spindns) Then 
@@ -191,24 +191,23 @@ C
       RHOCGRADVEC(1:3*NUCDEP,1:2) = 0.0D0
       RHOSGRADVEC(1:3*NUCDEP,1:2) = 0.0D0
 
-! calculate reortho contribution to RHO?GRADVEC
+! calculate reortho contribution to RHOCGRADVEC & RHOSGRADVEC
       DO IATOM = 1, NUCDEP
-         CALL DGEMV('T',NBAST,3*NBAST,-2.0D0,
-     &      QTAO(1,1,1,IATOM),NBAST,
-     &      DMATGAOSR(1,1),1, 0.0D0,TMP,1) ! TMP(NBAST,3)
          DO N1 = 1, 3
+         CALL DGEMV('N',NBAST,NBAST,-1.0D0,
+     &      QTAO(1,1,N1,IATOM),NBAST,
+     &      DMATGAOSR(1,1),1, 0.0D0,TMP,1) ! TMP(NBAST)
             ISCOOR = IPTCNT(3*(IATOM - 1) + N1,0,1)
-            RHOCGRADVEC(ISCOOR,2) = DDOT(NBAST,GAO,1,TMP(1,N1),1)
+            RHOCGRADVEC(ISCOOR,2) = DDOT(NBAST,GAO,1,TMP,1)
+
+         IF (srdft_spindns) THEN
+            CALL DGEMV('N',NBAST,3*NBAST,-1.0D0,
+     &      QTAO(1,1,N1,IATOM),NBAST,
+     &      DMATGAOSR(1,2),1, 0.0D0,TMP,1) ! TMP(NBAST)
+            RHOSGRADVEC(ISCOOR,2) = DDOT(NBAST,GAO,1,TMP,1)
+         END IF
+
          END DO ! N1 = 1,3
-      IF (srdft_spindns) THEN
-         CALL DGEMV('T',NBAST,3*NBAST,-2.0D0,
-     &      QTAO(1,1,1,IATOM),NBAST,
-     &      DMATGAOSR(1,2),1, 0.0D0,TMP,1) ! TMP(NBAST,3)
-         DO N1 = 1, 3
-            ISCOOR = IPTCNT(3*(IATOM - 1) + N1,0,1)
-            RHOSGRADVEC(ISCOOR,2) = DDOT(NBAST,GAO,1,TMP(1,N1),1)
-         END DO ! N1 = 1,3
-      END IF
       END DO ! IATOM = 1, NUCDEP
 
         DO N1 = 1,3 ! x,y,z of nucleus A
@@ -288,20 +287,20 @@ C ====== LDA LOOP ======
       DO JSCOOR = 1,3*NUCDEP
          DO ISCOOR = 1,3*NUCDEP
             HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
-     &      + d2E(1) * RHOCGRADVEC(ISCOOR,2) * RHOCGRADVEC(JSCOOR,2)
+     &      + d2E(1) * RHOCGRADVEC(ISCOOR,1) * RHOCGRADVEC(JSCOOR,1)
             IF (srdft_spindns) THEN
               HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
-     &        + d2E(2) * RHOCGRADVEC(ISCOOR,2) * RHOSGRADVEC(JSCOOR,2)
+     &        + d2E(2) * RHOCGRADVEC(ISCOOR,1) * RHOSGRADVEC(JSCOOR,1)
               HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
-     &        + d2E(2) * RHOSGRADVEC(JSCOOR,2) * RHOCGRADVEC(ISCOOR,2)
+     &        + d2E(2) * RHOSGRADVEC(JSCOOR,1) * RHOCGRADVEC(ISCOOR,1)
               HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
-     &        + d2E(3) * RHOSGRADVEC(ISCOOR,2) * RHOSGRADVEC(JSCOOR,2)
+     &        + d2E(3) * RHOSGRADVEC(ISCOOR,1) * RHOSGRADVEC(JSCOOR,1)
             END IF !srdft_spindns
          END DO !ISCOOR
       END DO !JSCOOR
       END SUBROUTINE ! SRDFT_MOLHES
 
-      SUBROUTINE SRDFT_GET_QTAO(IATOM,CMO,DTAO,QTAO,
+      SUBROUTINE SRDFT_GET_QTAO(IATOM,CMO,QTAO,
      &   WORK,KFREE,LFREE,IPRINT)
 !
 ! intent(out) :
@@ -309,7 +308,7 @@ C ====== LDA LOOP ======
 !   where Tao is the connection matrix
 !
 ! intent(in) :
-!   IATOM, CMO, DTAO, IPRINT
+!   IATOM, CMO, IPRINT
 !
 ! intent(inout) :
 !   WORK, KFREE, LFREE
@@ -331,12 +330,12 @@ C ====== LDA LOOP ======
 #include "inftap.h"
 
       integer :: IATOM, KFREE, LFREE, IPRINT
-      real*8  :: CMO(*), DTAO(NBAST,NBAST), QTAO(N2BASX,3,NUCDEP)
+      real*8  :: CMO(*), QTAO(N2BASX,3,NUCDEP)
       real*8  :: WORK(*)
 
       integer :: KFRSAV, ISYM, JSTRT, JSTOP
       integer :: KTDAO, KTDAOx, KTDAOy, KTDAOz, KSAOINV
-      integer :: NBASI, NORBI, JATOM, KATOM, I, KI
+      integer :: NBASI, NORBI, JATOM, KATOM, I
       logical :: OLDDX
       real*8  :: FAC
       character :: KEY*4

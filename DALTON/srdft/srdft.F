@@ -596,7 +596,13 @@ C*****************************************************************************
          CALL QUIT('SRDFT: Spin density AND SRHYBR not implemented')
       END IF
 
-      IF (DO_MOLGRAD .OR. DO_MOLHES) THEN
+      IF (DO_MOLHES) THEN
+#if SRDFT_DEBUG > 6
+        WRITE(LUPRI,'(//A//)') ' --- SRDFT: Total QTAO on entry ---'
+        CALL OUTPUT(VxcMAT,1,NBAST,1,3*NBAST,NBAST,3*NBAST,-1,LUPRI)
+#endif
+        NVxcMAT = 0
+      ELSE IF (DO_MOLGRAD) THEN
         NVxcMAT = 0
       ELSE IF (SRDFT_SPINDNS .OR. LSRHYBR) THEN
         NVxcMAT = 2
