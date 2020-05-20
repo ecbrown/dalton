@@ -69,12 +69,15 @@ C     Modified: 17-08-09, J. Toulouse, add spin density
 C     Modified: Feb. 2016 E. Hedegaard add spin gradient
 C*****************************************************************************
       implicit none
-#include "priunit.h"
+
 #include "mxcent.h"
+#include "maxorb.h"
 #include "dummy.h"
 ! infpar.h : MYNUM, NODTOT
-#include "maxorb.h"
+! srdft_info.h : IATOM_GD
+#include "priunit.h"
 #include "energy.h"
+#include "srdft_info.h"
 #include "gnrinf.h"
 #include "infpar.h"
 #include "infinp.h"
@@ -541,28 +544,28 @@ C      Exchange-correlation contribution to Kohn-Sham matrix (charge and spin co
 
       ENDIF  !DOERG
 
-      if (do_molhes) then
-         ! molecular gradient and Hessian
+      if (do_molhes .or. do_molgrad) then
+         ! molecular gradient and Hessian or only molecular gradient
          call SRDFTEXCJT(RHO,GRD2,tau,laplace,CHIVAL,2,ERFEXP,
      &                 .false.,Ex,d1Ex,d2Ex,Ec,d1Ec,d2Ec,VLAMBDA)
          d1Exc(1:9)  = WGHTX*d1Ex(1:9)  + WGHTC*d1Ec(1:9)
          d2Exc(1:45) = WGHTX*d2Ex(1:45) + WGHTC*d2Ec(1:45)
-         call SRDFT_MOLHES(HESDFT,d1Exc, d2Exc,
+         IF (do_molhes .and. IATOM_GD .gt. 0) then
+!           CALL SRDFT_GD(V_MAT, d1E, d2E, GAO, GAO1, GAO2,
+!    &                    DMATGAOSR, DMAT_C, DMAT_S, QTAO)
+         else if (do_molhes) then
+            call SRDFT_MOLHES(HESDFT,d1Exc, d2Exc,
      &                     GSO(KSO0), GSO(KSO1), GSO(KSO2),
      &                     DMATGAOSR, DMAT(1,1), DMAT(1,3),
      &                     VxcMAT) ! VxcMAT contains V1AO, see SRDFT_MOLHES_DRIVER
 
-      else if (do_molgrad) then
-         ! molecular gradient only
-         call SRDFTEXCJT(RHO,GRD2,tau,laplace,CHIVAL,1,ERFEXP,
-     &                 .false.,Ex,d1Ex,d2Ex,Ec,d1Ec,d2Ec,VLAMBDA)
-         d1Exc(1:9) = WGHTX*d1Ex(1:9) + WGHTC*d1Ec(1:9)
-
-         call SRDFT_MOLGRAD(d1Exc, GSO(KSO0), GSO(KSO1), GSO(KSO2),
+         else if (do_molgrad) then
+            call SRDFT_MOLGRAD(d1Exc, GSO(KSO0), GSO(KSO1), GSO(KSO2),
      &                      DMAT(1,1), DMAT(1,3), rhg(:,:), DOGGA,
      &                      do_metagga)
 
-      endif ! do_molhes + do_molgrad
+         end if
+      end if ! do_molhes + do_molgrad
 
 
 C     Hessian transformation for second-order terms

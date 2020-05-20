@@ -1,4 +1,3 @@
-
 !
 ! FILE: srdft/srdft_molhes.F
 !
@@ -19,24 +18,25 @@ C
 #include "maxorb.h"
 C
       integer, intent(in) :: iprint
-      integer :: LWORK, ipnt, ipnt_st, ipnt_end
+      integer :: LWORK
       real*8  :: WORK(LWORK), EDFT(3)
       integer :: NDAO, KFREE, LFREE, KDAO,KDCAO,KDVAO,KCMO,KVXCMAT,KDV
-      integer :: KQTAO, KHESDFT, KCSTRA, KSCTRA, KLAST
+      integer :: KQTAO, KHESMOL, KCSTRA, KSCTRA, KLAST
 
-! priunit.h : LUPRI
+! priunit.h: LUPRI
 ! inftap.h : LUSIFC,LBSIFC
 ! inforb.h : NCMOT, N2BASX, NASHT, ...
+! energy.h : GRADFT(:)
+! nuclei.h : NUCDEP
 ! dftcom.h : srdft_spindns, IPRDFT
-! nuclei.h : NUCDER
+! srdft_info.h : IATOM_GD
 #include "priunit.h"
-!include "nuclei.h"
 #include "inftap.h"
 #include "inforb.h"
-#include "dftcom.h"
-#include "nuclei.h"
 #include "energy.h"
-!include "dftmolhes.h"
+#include "nuclei.h"
+#include "dftcom.h"
+#include "srdft_info.h"
 C
       CALL QENTER('SRDFT_MOLHES_DRIVER')
 
@@ -46,13 +46,15 @@ C
       KFREE = 1
       LFREE = LWORK
 
+      IATOM_GD = -1 ! signal to call SRDFT_MOLHES and not SRDFT_GD in each grid point
+
       IF (NASHT .GT. 0) THEN
          IF (SRDFT_SPINDNS) THEN
             NDAO = 2 ! DT=DC+DV and DS
-         ELSE 
+         ELSE
             NDAO = 1 ! DT=DC+DV
          END IF
-      ELSE 
+      ELSE
          NDAO = 1 ! DT=DC
       END IF
       CALL MEMGET2('REAL','DAO' ,KDAO,NDAO*N2BASX,WORK,KFREE,LFREE)
@@ -91,7 +93,7 @@ C     calculate DTAO in WORK(KDAO) (and DSAO in WORK(KDAO+N2BASX), if SRDFT_SPIN
      &            WORK(KFREE),LFREE)
       IF (NISHT .GT. 0 .AND. NASHT .GT. 0) THEN
          CALL DAXPY(N2BASX,1.0D0,WORK(KDCAO),1,WORK(KDVAO),1)
-      END IF 
+      END IF
 
 !     Calculate QTAO_a = SAO^(-1) * SAO_a
 !     (later in SRDFT_MOLHES: V1AO_a_X = QTAO_a * DTAO_X; X=C,S)
@@ -101,13 +103,17 @@ C     calculate DTAO in WORK(KDAO) (and DSAO in WORK(KDAO+N2BASX), if SRDFT_SPIN
 
 !
       CALL MEMREL('after SRDFT_GET_QTAO',WORK,1,KCMO,KFREE,LFREE)
-      CALL MEMGET2('REAL','MOLHES_DFT',KHESDFT,MXCOOR*MXCOOR,
+      CALL MEMGET2('REAL','MOLHES_DFT',KHESMOL,MXCOOR*MXCOOR,
      &             WORK,KFREE,LFREE)
-      CALL DZERO(WORK(KHESDFT),MXCOOR*MXCOOR)
+      CALL DZERO(WORK(KHESMOL),MXCOOR*MXCOOR)
+
+!     NOTE: when DO_MOLHES true and DOATR false, then
+!     calculate static srDFT contributions to MOLHES.
+
 !     NOTE: when DO_MOLHES is true, then
-!     VxcMAT is not modified by SRDFT,
+!     VxcMAT inside SRDFT is not modified by SRDFT,
 !     instead VxcMAT used to pass QTAO in to SRDFT_MOLHES
-      CALL SRDFT(NDAO,WORK(KQTAO),WORK(KDAO),EDFT,WORK(KHESDFT),
+      CALL SRDFT(NDAO,WORK(KQTAO),WORK(KDAO),EDFT,WORK(KHESMOL),
      &   .FALSE.,.FALSE.,.TRUE.,.FALSE.,.FALSE.,
      &   WORK(KFREE),LFREE,IPRDFT)
 C     CALL SRDFT(ND_SIM,VxcMAT,DMAT,EDFT(1:3),HESMOL,
@@ -119,18 +125,17 @@ C    &           WORK,LWORK,IPRINT_in)
 CAMT  Add Grimme empirical dispersion correction
       IF (DODFTD) THEN
          call quit(
-     &   'ERROR: DFT_D not fully implemented for srDFT Hessian yet')
+     &   'ERROR: srDFT_D not fully implemented for srDFT Hessian yet')
 !        NDERIV=2 !Note hessians NYI, this will just cause a quit
-!        CALL DFT_D_DAL_IFC(EDISP,NDERIV,WORK(KLAST),LWORK)
+!        CALL srDFT_D_DAL_IFC(EDISP,NDERIV,WORK(KLAST),LWORK)
       ENDIF
-
 C
       IF (IPRINT.GT.0) THEN
         KCSTRA = KFREE
         KSCTRA = KCSTRA +  MXCOOR*MXCOOR
         KLAST  = KSCTRA +  MXCOOR*MXCOOR
         CALL HEADER('srDFT static contribution to molecular Hessian',-1)
-        CALL PRIHES(WORK(KHESDFT),'CENTERS',WORK(KCSTRA),WORK(KSCTRA))
+        CALL PRIHES(WORK(KHESMOL),'CENTERS',WORK(KCSTRA),WORK(KSCTRA))
         CALL HEADER('srDFT static contribution to molecular Gradient',
      &              -1)
         CALL PRIGRD(GRADFT,WORK(KCSTRA),WORK(KSCTRA))
@@ -157,10 +162,18 @@ C
 
         implicit none
 
-#include "priunit.h"
 #include "maxaqn.h"
 #include "maxorb.h"
 #include "mxcent.h"
+
+! priunit.h: LUPRI
+! energy.h : GRADFT()
+! symmet.h : MAXREP, IPTCNT(), IPTSYM(), ?
+! shells.h : KMAX, KHKT(), ?
+! dftcom.h : SRDFT_SPINDNS
+! inforb.h : NBAST, ?
+! nuclei.h : NUCDEP
+#include "priunit.h"
 #include "energy.h"
 #include "symmet.h"
 #include "shells.h"
@@ -173,21 +186,21 @@ C
      &           ISHELB, IB, JSCOOR, KBX, N2, N12X, IATOM
       INTEGER, PARAMETER :: N12(3,3)=reshape([1,2,3,2,4,5,3,5,6],[3,3])
       REAL*8 :: HESMOL(MXCOOR,MXCOOR)
-      REAL*8 :: DMATGAOSR(NBAST,2), QTAO(NBAST,NBAST,3,NUCDEP),
-     &          DMAT_C(NBAST,NBAST), DMAT_S(NBAST,NBAST)
       REAL*8 :: d1E(9), d2E(45),
      &          GAO(NBAST), GAO1(NBAST,3),GAO2(NBAST,6)
+      REAL*8 :: DMATGAOSR(NBAST,2), QTAO(NBAST,NBAST,3,NUCDEP),
+     &          DMAT_C(NBAST,NBAST), DMAT_S(NBAST,NBAST)
       REAL*8 :: DDOT ! blas library function
 
 ! automatic arrays:
       REAL*8 :: RHOCGRADVEC(3*NUCDEP,2), RHOSGRADVEC(3*NUCDEP,2),
      &          TMP(NBAST)
 
-      REAL*8, PARAMETER :: THR = 1.0D-7
-!      If (srdft_spindns) Then 
-!      Else
-!         IF (abs(d1E(1)).LT.THR.AND.abs(d2E(1)).LT.THR) RETURN
-!      ENDIF
+!     REAL*8, PARAMETER :: THR = 1.0D-7
+!     If (srdft_spindns) Then
+!     Else
+!        IF (abs(d1E(1)).LT.THR.AND.abs(d2E(1)).LT.THR) RETURN
+!     ENDIF
       RHOCGRADVEC(1:3*NUCDEP,1:2) = 0.0D0
       RHOSGRADVEC(1:3*NUCDEP,1:2) = 0.0D0
 
@@ -343,9 +356,11 @@ C ====== LDA LOOP ======
       IF (NODIFC) THEN ! symmetric connection
          KEY = 'OMAT'
          FAC = 1.0D0
-         LUDA1 = -1
-         IF(IATOM.EQ.0) CALL GPOPEN(LUDA1,'ABACUS.DA1','OLD',
-     &                              'DIRECT',' ',LABUFI,OLDDX)
+         IF (IATOM.EQ.0) THEN
+            LUDA1 = -1
+            CALL GPOPEN(LUDA1,'ABACUS.DA1','OLD',
+     &                  'DIRECT',' ',LABUFI,OLDDX)
+         END IF
       ELSE ! natural connection
          KEY = 'DMAT'
          FAC = 2.0D0
@@ -402,35 +417,261 @@ C ====== LDA LOOP ======
 
       END SUBROUTINE ! SRDFT_GET_QTAO
 
-      SUBROUTINE SRDFT_GD_DRIVER(IATOM,FCD,FDFTD,WORK,LWORK,IPRINT)
+! ---
+
+      SUBROUTINE SRDFT_GD_DRIVER(JATOM,FC_D,FDFT_D,WORK,LWORK,IPRINT)
 !
-! PURPO ! intent(in)
-!     IATOM  : which atom to calculate GD contributions for
+! PURPOSE: add srDFT components to Fock derivative matrices, needed
+!          for molhes reothonormalization and relaxation parts.
+!
+! intent(in)
+!     JATOM  : which atom to calculate GD contributions for
 !     LWORK  : available scratch space in WORK
 !     IPRINT : print level
 !
 ! intent(inout)
-!     FCD()   : in - H1D, out - H1D + VxcD
-!
-! intent(out)
-!     FDFTD() : (zero on in)
+!     FC_D()   : in - H1D, out - H1D + VxcD
+!     FDFT_D() : only out
+!     (see SRDFT_GD for more explanation of srDFT FC_D and FDFT_D contributions)
 !
 ! intent(scratch) :
 !     WORK(LWORK)
 
       implicit none
 
-! inforb.h : NBAST
+! mxcent.h : MXCOOR
+#include "mxcent.h"
+#include "maxaqn.h"
+#include "maxorb.h"
+C
+      integer, intent(in) :: JATOM, LWORK, IPRINT
+
+      real*8  :: WORK(LWORK), EDFT(3)
+      real*8  :: FC_D(N2BASX,3), FDFT_D(N2BASX,3)
+
+! priunit.h : LUPRI
+! inftap.h : LUSIFC,LBSIFC
+! inforb.h : NCMOT, NBAST, N2BASX, NASHT, ...
+! dftcom.h : srdft_spindns, IPRDFT
+! srdft_info.h : IATOM_GD
+#include "priunit.h"
+#include "inftap.h"
 #include "inforb.h"
+#include "dftcom.h"
+#include "srdft_info.h"
 
-      integer :: IATOM, LWORK, IPRINT
-      real*8  :: FCD(NBAST,NBAST,3), FDFTD(NBAST,NBAST,*), WORK(LWORK)
+      integer :: KFREE, LFREE, I, KHESMOL
+      integer :: KCMO, NDAO, KDAO,KDCAO,KDVAO,KDV
+      integer :: KV_MAT, KQTAO, KFC_D, KFDFT_D
 
-      integer :: KFREE, LFREE
+      CALL QENTER('SRDFT_GD_DRIVER')
+      IF (IPRINT .GE. 5)
+     &   CALL TITLER('Output from SRDFT_GD_DRIVER','*',103)
+
+      IATOM_GD = JATOM ! transfer current atom to srdft_info.h
 
       KFREE = 1
       LFREE = LWORK
 
+      IF (NASHT .GT. 0) THEN
+         IF (SRDFT_SPINDNS) THEN
+            NDAO = 2 ! DT=DC+DV and DS
+         ELSE
+            NDAO = 1 ! DT=DC+DV
+         END IF
+      ELSE
+         NDAO = 1 ! DT=DC
+      END IF
+      CALL MEMGET2('REAL','DAO' ,KDAO,NDAO*N2BASX,WORK,KFREE,LFREE)
+      ! allocation for MO reortho contribution QTAO (see comment below)
+      CALL MEMGET2('REAL','V_MAT',KV_MAT,9*N2BASX,
+     &   WORK,KFREE,LFREE)
+      KQTAO   = KV_MAT
+      KFC_D   = KV_MAT + 3*N2BASX
+      KFDFT_D = KV_MAT + 6*N2BASX
+      CALL DZERO(WORK(KV_MAT), 9*N2BASX)
+
+!     get MO coefficients in CMO, and DV, DS if needed
+      CALL MEMGET2('REAL','CMO',KCMO,NCMOT,WORK,KFREE,LFREE)
+      IF (LUSIFC .LE. 0) THEN
+         CALL QUIT('SIRIFC not open in SRDFT_GD_DRIVER')
+      END IF
+      REWIND LUSIFC
+      CALL MOLLAB(LBSIFC,LUSIFC,LUPRI)
+      READ (LUSIFC)
+      READ (LUSIFC)
+      CALL READT (LUSIFC,NCMOT,WORK(KCMO))
+
+C     read DV (and DS, if SRDFT_SPINDNS)
+      IF (NASHT .GT. 0) THEN
+         CALL MEMGET2('REAL','DV',KDV,NDAO*NNASHX,WORK,KFREE,LFREE)
+         READ (LUSIFC)
+         CALL READT (LUSIFC,NDAO*NNASHX,WORK(KDV))
+      ELSE
+         CALL MEMGET2('REAL','DV',KDV,    0      ,WORK,KFREE,LFREE)
+      END IF
+
+C     calculate DTAO in WORK(KDAO) (and DSAO in WORK(KDAO+N2BASX), if SRDFT_SPINDNS)
+      IF (NASHT .EQ. 0) THEN
+         KDCAO = KDAO
+         KDVAO = KDAO
+      ELSE
+         KDVAO = KDAO
+         CALL MEMGET2('REAL','DCAO',KDCAO,N2BASX,WORK,KFREE,LFREE)
+      END IF
+      CALL FCKDEN((NISHT.GT.0),(NASHT.GT.0),
+     &            WORK(KDCAO),WORK(KDVAO),WORK(KCMO),WORK(KDV),
+     &            WORK(KFREE),LFREE)
+      IF (NISHT .GT. 0 .AND. NASHT .GT. 0) THEN
+         CALL DAXPY(N2BASX,1.0D0,WORK(KDCAO),1,WORK(KDVAO),1)
+      END IF
+
+!     Calculate QTAO_a = SAO^(-1) * SAO_a for atom a=IATOM_GD
+!     (later in SRDFT_GD: V1AO_a_X = QTAO_a * DTAO_X; X=C,S)
+
+      CALL SRDFT_GET_QTAO(IATOM_GD,WORK(KCMO),WORK(KQTAO),
+     &   WORK,KFREE,LFREE,IPRDFT)
+!
+      CALL MEMREL('after SRDFT_GET_QTAO',WORK,1,KDV,KFREE,LFREE)
+
+!     NOTE: when DO_MOLHES and IATOM_GD .gt. 0, then
+!     calculate srDFT contributions to FC_D and FDFT_D.
+
+!     NOTE: V_MAT(N2BASX,1:3) are used to pass QTAO in to SRDFT_GD,
+!     it is not modified by SRDFT,
+!     V_MAT(N2BASX,4:6) contains srDFT contribution to FD_D after SRDFT,
+!     V_MAT(N2BASX,7:9) contains FDFT_D after SRDFT,
+
+      CALL MEMGET2('REAL','HESMOL',KHESMOL,0,WORK,KFREE,LFREE)
+      CALL SRDFT(NDAO,WORK(KV_MAT),WORK(KDAO),EDFT,WORK(KHESMOL),
+     &   .FALSE.,.FALSE.,.TRUE.,.FALSE.,.FALSE.,
+     &   WORK(KFREE),LFREE,IPRDFT)
+C     CALL SRDFT(ND_SIM,VxcMAT,DMAT,EDFT(1:3),HESMOL,
+C    &           DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,TRIPLET,
+C    &           WORK,LWORK,IPRINT_in)
+
+      CALL srFDFT_GD_SYM(WORK(KFC_D),WORK(KFDFT_D),NBAST)
+      CALL DAXPY(3*N2BASX,1.0D0,WORK(KFC_D),1,FC_D,1) ! add to H1_D
+
+      ! transform FDFT_D to MO basis
+      DO I = 1, 3
+         CALL ONETRA(WORK(KCMO),FDFT_D(1,I),WORK(KFDFT_D+(I-1)*N2BASX),
+     &               WORK(KFREE),LFREE,IATOM_GD,I,IPRINT)
+      END DO
+
+      CALL MEMREL('SRDFT_GD_DRIVER',WORK,1,1,KFREE,LFREE)
+
+      IF (IPRINT.GT.10) THEN
+         CALL HEADER('srDFT FC_D Fock derivative matrix (x direction)',
+     &      -1)
+         CALL OUTPUT(FC_D(1,1),1,NBAST,1,NBAST,NBAST,NBAST,-1,LUPRI)
+         CALL HEADER('srDFT FC_D Fock derivative matrix (y direction)',
+     &      -1)
+         CALL OUTPUT(FC_D(1,2),1,NBAST,1,NBAST,NBAST,NBAST,-1,LUPRI)
+         CALL HEADER('srDFT FC_D Fock derivative matrix (z direction)',
+     &      -1)
+         CALL OUTPUT(FC_D(1,3),1,NBAST,1,NBAST,NBAST,NBAST,-1,LUPRI)
+         CALL HEADER('srDFT FDFT_D MO basis (x direction)',-1)
+         CALL OUTPUT(FDFT_D(1,1),1,NORBT,1,NORBT,NBAST,NBAST,-1,LUPRI)
+         CALL HEADER('srDFT FDFT_D MO basis (y direction)',-1)
+         CALL OUTPUT(FDFT_D(1,2),1,NORBT,1,NORBT,NBAST,NBAST,-1,LUPRI)
+         CALL HEADER('srDFT FDFT_D MO basis (z direction)',-1)
+         CALL OUTPUT(FDFT_D(1,3),1,NORBT,1,NORBT,NBAST,NBAST,-1,LUPRI)
+      END IF
+C
+      CALL QEXIT('SRDFT_GD_DRIVER')
+
+      END SUBROUTINE ! SRDFT_GD_DRIVER
+      SUBROUTINE SRDFT_GD(V_MAT, d1E, d2E, GAO, GAO1, GAO2,
+     &                    DMATGAOSR, DMAT_C, DMAT_S, QTAO)
+!
+! PURPOSE: add srDFT component to Fock geometrical derivative matrices,
+!          FC_D and FDFT_D, in each grid point; final matrices are
+!          needed for molhes reorthonormalization and relaxation parts.
+!
+! intent(in):  (r = (x,y,z) of grid point)
+!   d1E, d2E         : 1. and 2. derivatives of Exc(r)
+!   GAO, GAO1, GAO2  : xhi_a(r), d(xhi_a)/dq, d2(xhi_a)/d(q_1)d(q_2); q = x,y,z
+!   DMATGAOSR(i,1:2) : sum(j) DMAT_{C,S}(i,j) GAO(j)
+!   DMAT_C, DMAT_S   : Charge and spin density AO density matrices
+!   QTAO(:,:,1:3)    : Sao(inv) * Tao_{a,q}; 1:3 = x,y,z; a = atom number IATOM_GD
+!
+! intent(out):
+!   V_MAT(:,1:3)     : = FC_D(:,1:3) for static srDFT contributions
+!              to molecular hessian, that is, the srDFT contributions
+!              to the derivative of the generalized fock matrix.
+!              Reorthonormalization contributions are calculated in
+!              ABARHS-ABATR1; 1:3=x,y,z components for IATOM_GD.
+!   V_MAT(:,4:6)     : = FDFT_D(:,1:3) remaining srDFT terms
+!              for total derivative fock matrix for calculation
+!              of diffferentiated electronic GD gradients (needed for response calculation);
+!              4:6=x,y,z components for IATOM_GD.
+!
+! intent(scratch)
+!     WORK(LWORK)
+
+        implicit none
+
+#include "maxaqn.h"
+#include "maxorb.h"
+#include "mxcent.h"
+
+! priunit.h: LUPRI
+! symmet.h : MAXREP, IPTCNT(), IPTSYM(), ?
+! shells.h : KMAX, KHKT(), ?
+! dftcom.h : SRDFT_SPINDNS
+! inforb.h : NBAST, ?
+! nuclei.h : NUCDEP
+! srdft_info.h : IATOM_GD
+#include "priunit.h"
+#include "symmet.h"
+#include "shells.h"
+#include "dftcom.h"
+#include "inforb.h"
+#include "nuclei.h"
+#include "srdft_info.h"
+
+!     INTEGER :: N1, IREPA, ISTR, IEND, IREPAX, IORBA, ISHELA, ISCOOR,
+!    &           ICOMPA, IA, KAX, IRPAXY, KAXY, IORBB, IRPBX, ICOMPB,
+!    &           ISHELB, IB, JSCOOR, KBX, N2, N12X
+!     INTEGER, PARAMETER :: N12(3,3)=reshape([1,2,3,2,4,5,3,5,6],[3,3])
+
+      REAL*8 :: V_MAT(NBAST,NBAST,6)
+      REAL*8 :: d1E(9), d2E(45),
+     &          GAO(NBAST), GAO1(NBAST,3),GAO2(NBAST,6)
+      REAL*8 :: DMATGAOSR(NBAST,2), QTAO(NBAST,NBAST,3,NUCDEP),
+     &          DMAT_C(NBAST,NBAST), DMAT_S(NBAST,NBAST)
+!     REAL*8 :: DDOT ! blas library function
+
+! automatic arrays:
+!     REAL*8 :: RHOCGRADVEC(3*NUCDEP,2), RHOSGRADVEC(3*NUCDEP,2),
+!    &          TMP(NBAST)
+
+      call quit('SRDFT_GD not programmed yet')
 
       END SUBROUTINE ! SRDFT_GD
+
+      SUBROUTINE srFDFT_GD_SYM(FC_D,FDFT_D,NBAST)
+
+      implicit none
+
+      INTEGER :: NBAST,IX,IA,IB
+      REAL*8  :: FC_D(NBAST,NBAST,3), FDFT_D(NBAST,NBAST,3), AVE
+C
+      DO IX = 1, 3
+         DO IB = 1, NBAST
+         DO IA = 1, IB - 1
+            AVE = 0.5D0*(FC_D(IA,IB,IX) + FC_D(IB,IA,IX))
+            FC_D(IA,IB,IX) = AVE
+            FC_D(IB,IA,IX) = AVE
+         END DO
+         END DO
+         DO IB = 1, NBAST
+         DO IA = IB + 1, NBAST
+            FDFT_D(IA,IB,IX) = FDFT_D(IB,IA,IX)
+         END DO
+         END DO
+      END DO
+      RETURN
+      END
 ! ... end of file srdft_molhes.F
