@@ -582,6 +582,7 @@ C
       CALL QEXIT('SRDFT_GD_DRIVER')
 
       END SUBROUTINE ! SRDFT_GD_DRIVER
+
       SUBROUTINE SRDFT_GD(V_MAT, d1E, d2E, GAO, GAO1, GAO2,
      &                    DMATGAOSR, DMAT_C, DMAT_S, QTAO)
 !
@@ -636,18 +637,56 @@ C
 !    &           ISHELB, IB, JSCOOR, KBX, N2, N12X
 !     INTEGER, PARAMETER :: N12(3,3)=reshape([1,2,3,2,4,5,3,5,6],[3,3])
 
-      REAL*8 :: V_MAT(NBAST,NBAST,6)
-      REAL*8 :: d1E(9), d2E(45),
-     &          GAO(NBAST), GAO1(NBAST,3),GAO2(NBAST,6)
-      REAL*8 :: DMATGAOSR(NBAST,2), QTAO(NBAST,NBAST,3,NUCDEP),
-     &          DMAT_C(NBAST,NBAST), DMAT_S(NBAST,NBAST)
-!     REAL*8 :: DDOT ! blas library function
+      REAL*8  :: V_MAT(NBAST,NBAST,6)
+      REAL*8  :: d1E(9), d2E(45),
+     &           GAO(NBAST), GAO1(NBAST,3),GAO2(NBAST,6)
+      REAL*8  :: DMATGAOSR(NBAST,2), QTAO(NBAST,NBAST,3,NUCDEP),
+     &           DMAT_C(NBAST,NBAST), DMAT_S(NBAST,NBAST)
+!     REAL*8  :: DDOT ! blas library function
+
+      INTEGER :: N1, ISTR, IEND, IREPAX, IORBA, IA, KAX
+      INTEGER :: IREPA, ISHELA, ICOMPA
 
 ! automatic arrays:
-!     REAL*8 :: RHOCGRADVEC(3*NUCDEP,2), RHOSGRADVEC(3*NUCDEP,2),
-!    &          TMP(NBAST)
+      REAL*8 :: RHOCGRADVEC(3), RHOSGRADVEC(3), TMP(NBAST)
 
-      call quit('SRDFT_GD not programmed yet')
+!       FC_D(i,j,1:3) = FC_D(i,j,1:3)
+!           + GAO(i) * D2E(1) * GAO(j) * RHOCGRADVEC(1:3)
+!       FDFT_D(i,j,1:3) = FDFT_D(i,j,1:3) 
+!           - 2 * GAO1(i,1:3) * D2E(1) * GAO(j)
+!
+! where i = IA, j = IB below
+
+        DO N1 = 1,3 ! x,y,z of nucleus A
+          DO IREPA = 0, MAXREP
+            ISTR = IBAS(IREPA+1) + 1
+            IEND = IBAS(IREPA+1) + NBAS(IREPA+1)
+            IREPAX = IEOR(IREPA,ISYMAX(N1,1))
+            IORBA = 0
+            DO ISHELA = 1, KMAX
+              if (iatom_GD .ne. NCENT(ISHELA)) then
+                 iorba = iorba + KHKT(ISHELA)
+                 CYCLE
+              end if
+
+              DO ICOMPA = 1, KHKT(ISHELA)
+                IORBA = IORBA + 1
+                IA = IPTSYM(IORBA,IREPA)
+                KAX = IPTSYM(IORBA,IREPAX)
+                IF (KAX.GT.0) THEN
+C ====== LDA LOOP ======
+                   RHOCGRADVEC(N1) = RHOCGRADVEC(N1)
+     &              - 2.0D0 * DMATGAOSR(IA,1) * GAO1(KAX,N1)
+                   IF (srdft_spindns) THEN
+                      RHOSGRADVEC(N1) = RHOSGRADVEC(N1)
+     &                - 2.0D0 * DMATGAOSR(IA,2) * GAO1(KAX,N1)
+                   END IF !srdft_spindns
+                END IF !KAX
+              END DO !ICOMPA
+
+            END DO !ISHELA
+          END DO !IREPA
+        END DO !N1
 
       END SUBROUTINE ! SRDFT_GD
 

@@ -551,6 +551,10 @@ C      Exchange-correlation contribution to Kohn-Sham matrix (charge and spin co
          d1Exc(1:9)  = WGHTX*d1Ex(1:9)  + WGHTC*d1Ec(1:9)
          d2Exc(1:45) = WGHTX*d2Ex(1:45) + WGHTC*d2Ec(1:45)
          IF (do_molhes .and. IATOM_GD .gt. 0) then
+            CALL SRDFT_GD(VxcMAT(1,1,4), d1Exc, d2Exc,     ! VxcMAT(:,:,4:9) contains FC_D and FDFT_D
+     &                    GSO(KSO0), GSO(KSO1), GSO(KSO2),
+     &                    DMATGAOSR, DMAT(1,1), DMAT(1,3),
+     &                    VxcMAT(1,1,1))                   ! VxcMAT(:,:,1:3) contains QTAO
 !           CALL SRDFT_GD(V_MAT, d1E, d2E, GAO, GAO1, GAO2,
 !    &                    DMATGAOSR, DMAT_C, DMAT_S, QTAO)
          else if (do_molhes) then
