@@ -650,10 +650,10 @@ C
 ! automatic arrays:
       REAL*8 :: RHOCGRADVEC(3), RHOSGRADVEC(3), TMP(NBAST)
 
-!       FC_D(i,j,1:3) = FC_D(i,j,1:3)
-!           + GAO(i) * D2E(1) * GAO(j) * RHOCGRADVEC(1:3)
-!       FDFT_D(i,j,1:3) = FDFT_D(i,j,1:3) 
+!       FC_D(i,j,1:3) = FC_D(i,j,1:3) 
 !           - 2 * GAO1(i,1:3) * D2E(1) * GAO(j)
+!       FDFT_D(i,j,1:3) = FDFT_D(i,j,1:3)
+!           + GAO(i) * D2E(1) * GAO(j) * RHOCGRADVEC(1:3)
 !
 ! where i = IA, j = IB below
 
