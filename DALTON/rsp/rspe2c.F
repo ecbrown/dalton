@@ -4967,9 +4967,10 @@ C  /* Deck get_s2v */
 !
 ! Based on RDS2 and RSPNEX - hjaaj May 2020
 
-#include "implicit.h"
+      implicit none
 
-      real*8 ::  v(*), S2v(*), XINDX(*),UDV(*),WRK(*)
+      real*8  :: v(*), S2v(*), UDV(*), XINDX(*), WRK(*)
+      integer :: LWRK
 !
 ! Used from common blocks:
 ! dummy.h  : vdummy
@@ -4980,9 +4981,11 @@ C  /* Deck get_s2v */
 #include "infrsp.h"
 #include "wrkrsp.h"
 
+      integer :: KFREE, LFREE, KVORB, i
+
       KFREE = 1
       LFREE = LWRK
-      CALL MEMGET2('REAL','v_orb',KVORB,KXYWOP,WRK,KFREE,LFREE)
+      CALL MEMGET2('REAL','v_orb',KVORB,KZYWOP,WRK,KFREE,LFREE)
 C     Calculate S[2] * v
       CALL DZERO(S2v,KZYVAR)
       IF ( KZCONF .GT. 0 ) THEN
@@ -4992,10 +4995,10 @@ C     Calculate S[2] * v
          END DO
       END IF
       IF ( KZWOPT.GT.0 ) THEN
-         CALL DCOPY(KZWOPT,v(1+KZCONF),1,WRK(KBORB),1)
-         CALL DCOPY(KZWOPT,v(1+KZVAR+KZCONF),1,WRK(KBORB+KZWOPT),1)
-         call dscal(kzwopt,-1.0d0,WRK(KBORB+KZWOPT),1)
-         CALL RSPSLI(0,1,VDUMMY,WRK(KBORB),UDV,
+         CALL DCOPY(KZWOPT,v(1+KZCONF),1,WRK(KVORB),1)
+         CALL DCOPY(KZWOPT,v(1+KZVAR+KZCONF),1,WRK(KVORB+KZWOPT),1)
+         call dscal(kzwopt,-1.0d0,WRK(KVORB+KZWOPT),1)
+         CALL RSPSLI(0,1,VDUMMY,WRK(KVORB),UDV,
      *               S2v,XINDX,WRK(KFREE),LFREE)
       ENDIF
       RETURN
