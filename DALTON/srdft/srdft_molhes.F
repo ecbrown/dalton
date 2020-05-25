@@ -294,8 +294,9 @@ C ====== LDA LOOP ======
       END DO
       ! add reortho contribution needed for MOLHES term, but not for MOLGRAD
       RHOCGRADVEC(:,1) = RHOCGRADVEC(:,1) + RHOCGRADVEC(:,2)
-      IF (srdft_spindns)
-     &RHOSGRADVEC(:,1) = RHOSGRADVEC(:,1) + RHOSGRADVEC(:,2)
+      IF (srdft_spindns) THEN
+      RHOSGRADVEC(:,1) = RHOSGRADVEC(:,1) + RHOSGRADVEC(:,2)
+      END IF !srdft_spindns
 
       DO JSCOOR = 1,3*NUCDEP
          DO ISCOOR = 1,3*NUCDEP
@@ -642,14 +643,15 @@ C
      &           GAO(NBAST), GAO1(NBAST,3),GAO2(NBAST,6)
       REAL*8  :: DMATGAOSR(NBAST,2), QTAO(NBAST,NBAST,3,NUCDEP),
      &           DMAT_C(NBAST,NBAST), DMAT_S(NBAST,NBAST)
-!     REAL*8  :: DDOT ! blas library function
+      REAL*8  :: A_factor
+      REAL*8  :: DDOT ! blas library function
 
-      INTEGER :: N1, ISTR, IEND, IREPAX, IORBA, IA, KAX
+      INTEGER :: N1, ISTR, IEND, IREPAX, IORBA, IA, KAX, IB
       INTEGER :: IREPA, ISHELA, ICOMPA
 
 ! automatic arrays:
       REAL*8 :: RHOCGRADVEC(3), RHOSGRADVEC(3), TMP(NBAST)
-
+      REAL*8  :: FC_D(NBAST,NBAST,3), FDFT_D(NBAST,NBAST,3)
 !       FC_D(i,j,1:3) = FC_D(i,j,1:3) 
 !           - 2 * GAO1(i,1:3) * D1E(1) * GAO(j)
 !       FDFT_D(i,j,1:3) = FDFT_D(i,j,1:3)
@@ -657,36 +659,62 @@ C
 !
 ! where i = IA, j = IB below
 
+
         DO N1 = 1,3 ! x,y,z of nucleus A
+C ====== RHOCGRADVEC AND RHOSGRADVEC REORTHO CONTRIBUTION
+          CALL DGEMV('N',NBAST,NBAST,-1.0D0,QTAO(1,1,N1,IATOM_GD),
+     &         NBAST,DMATGAOSR(1,1),1,0.0D0,TMP,1) !Skal der ændres i det her call?
+          RHOCGRADVEC(N1) = RHOCGRADVEC(N1) + DDOT(NBAST,GAO,1,TMP,1)
+          IF (srdft_spindns) THEN
+            CALL DGEMV('N',NBAST,NBAST,-1.0D0,QTAO(1,1,N1,IATOM_GD),
+     &           NBAST,DMATGAOSR(1,2),1,0.0D0,TMP,1) !Skal der ændres i det her call?
+          RHOSGRADVEC(N1) = RHOSGRADVEC(N1) + DDOT(NBAST,GAO,1,TMP,1)
+          END IF !spindns
+        END DO !N1
           DO IREPA = 0, MAXREP
             ISTR = IBAS(IREPA+1) + 1
             IEND = IBAS(IREPA+1) + NBAS(IREPA+1)
             IREPAX = IEOR(IREPA,ISYMAX(N1,1))
             IORBA = 0
             DO ISHELA = 1, KMAX
-              if (iatom_GD .ne. NCENT(ISHELA)) then
-                 iorba = iorba + KHKT(ISHELA)
+              IF (IATOM_GD .NE. NCENT(ISHELA)) THEN
+                 IORBA = IORBA + KHKT(ISHELA)
                  CYCLE
-              end if
-
+              END IF
               DO ICOMPA = 1, KHKT(ISHELA)
                 IORBA = IORBA + 1
                 IA = IPTSYM(IORBA,IREPA)
                 KAX = IPTSYM(IORBA,IREPAX)
                 IF (KAX.GT.0) THEN
-C ====== LDA LOOP ======
+                DO N1 = 1,3
+C ====== ACTUAL CONTRIBUTIONS TO RHOCGRADVEC AND RHOSGRADVEC ======
                    RHOCGRADVEC(N1) = RHOCGRADVEC(N1)
      &              - 2.0D0 * DMATGAOSR(IA,1) * GAO1(KAX,N1)
                    IF (srdft_spindns) THEN
                       RHOSGRADVEC(N1) = RHOSGRADVEC(N1)
      &                - 2.0D0 * DMATGAOSR(IA,2) * GAO1(KAX,N1)
                    END IF !srdft_spindns
-                END IF !KAX
+                   A_factor = - 2.0D0*GAO1(KAX,N1)*D1E(1) 
+                   CALL DAXPY(NBAST,A_factor,GAO,1,FC_D(1,IA,N1),1) 
+                  END DO !N1
+               END IF !KAX
               END DO !ICOMPA
 
             END DO !ISHELA
           END DO !IREPA
-        END DO !N1
+        DO N1 = 1,3
+          DO IA = 1,NBAST
+            DO IB = 1,NBAST
+              FDFT_D(IB,IA,N1) = FDFT_D(IB,IA,N1)
+     &                + GAO(IB) * D2E(1) * GAO(IA) * RHOCGRADVEC(N1)
+              IF (srdft_spindns) THEN  
+              FDFT_D(IB,IA,N1) = FDFT_D(IB,IA,N1)    !Skal det her være med?
+     &                + GAO(IB) * D2E(2) * GAO(IA) * RHOSGRADVEC(N1)
+              END IF !spindns
+            END DO !IB
+          END DO !IA
+          END DO !N1
+
 
       END SUBROUTINE ! SRDFT_GD
 
