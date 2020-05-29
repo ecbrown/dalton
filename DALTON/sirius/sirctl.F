@@ -480,7 +480,6 @@ C
          SRDFT_SPINDNS_save = SRDFT_SPINDNS
          SRDFT_SPINDNS = .FALSE.
          SRDFT_LOCALSPIN_save = SRDFT_LOCALSPIN
-         SRDFT_LOCALSPIN_save = SRDFT_LOCALSPIN
          SRDFT_LOCALSPIN = .FALSE.
          NUMRUN = NUMRUN + 1
          IF (DOSCF .AND. ICONV .LE. 0) THEN
@@ -513,7 +512,6 @@ C
          FLAG(14)   = .FALSE.
          FLAGSV(14) = .FALSE.
          SRDFT_SPINDNS = SRDFT_SPINDNS_save
-         SRDFT_LOCALSPIN = SRDFT_LOCALSPIN_save
          SRDFT_LOCALSPIN = SRDFT_LOCALSPIN_save
       END IF
 C
@@ -614,7 +612,6 @@ C
          SRDFT_SPINDNS_save = SRDFT_SPINDNS
          SRDFT_SPINDNS = .FALSE.
          SRDFT_LOCALSPIN_save = SRDFT_LOCALSPIN
-         SRDFT_LOCALSPIN_save = SRDFT_LOCALSPIN
          SRDFT_LOCALSPIN = .FALSE.
          NUMRUN = NUMRUN + 1
          DOHFSRDFT = .FALSE.
@@ -668,7 +665,6 @@ C              ... orbital super symmetries may have been reordered
             END IF
          END IF
          SRDFT_SPINDNS = SRDFT_SPINDNS_save
-         SRDFT_LOCALSPIN = SRDFT_LOCALSPIN_save
          SRDFT_LOCALSPIN = SRDFT_LOCALSPIN_save
       END IF
 C

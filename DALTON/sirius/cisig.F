@@ -730,7 +730,7 @@ C                 FIJ  : (II/JJ) integrals
 C                 FJI  : (IJ/IJ) integrals
 C
 #include "implicit.h"
-      DIMENSION DIAG(*), FCAC(*), FIJ(*), FJI(*), WRK(LFREE)
+      DIMENSION DIAG(*), FCAC(NNASHX,2), FIJ(*), FJI(*), WRK(LFREE)
       DIMENSION XNDXCI(*)
 #include "priunit.h"
 C
@@ -744,6 +744,7 @@ C
 C   DETBAS : core allocation
 C   STRNUM : NAEL,NBEL,NASTR,NBSTR,?
 C   CIINFO : NDTASM(*),ICOMBI
+C dftcom.h : SRDFT_SPINDNS
 C
 #include "maxash.h"
 #include "maxorb.h"
@@ -756,6 +757,7 @@ C
 #include "detbas.h"
 #include "strnum.h"
 #include "ciinfo.h"
+#include "dftcom.h"
 C
       CALL GETTIM(T0,W0)
       ECORE  = 0.0D0
@@ -768,7 +770,7 @@ C
       CALL MEMADD(KXA,   NASHT,  KFREE,2)
       CALL MEMADD(KXB,   NASHT,  KFREE,2)
       CALL MEMADD(KSCR,  2*NASHT,KFREE,2)
-      CALL MEMADD(KH1DIA,NASHT,  KFREE,2)
+      CALL MEMADD(KH1DIA,2*NASHT,KFREE,2)
       CALL MEMADD(KRJ,   N2ASHX, KFREE,2)
       CALL MEMADD(KRK,   N2ASHX, KFREE,2)
       CALL MEMADD(KLSCR, N2ASHX, KFREE,2)
@@ -782,10 +784,25 @@ C
 C
 C     Pack information as wanted by CIDIA4
 C
-      DO 100 I = 1,NASHT
-         WRK(KXA-1+I) = FCAC( I*(I+1)/2 )
-  100 CONTINUE
-      CALL REORMT(WRK(KXA),WRK(KH1DIA),NASHT,1,XNDXCI(KLTSOB),1)
+      IF (SRDFT_SPINDNS) THEN
+         DO I = 1,NASHT
+            II = I*(I+1)/2
+            ! FCac_alpha = FCac_C + FCac_S
+            ! FCac_beta  = FCac_C - FCac_S
+            ! where FCac_C = 0.5 (FCac_alpha + FCac_beta)
+            ! and   FCac_S = 0.5 (FCac_alpha - FCac_beta)
+            WRK(KSCR-1+I)       = FCAC(II,1)+FCAC(II,2)
+            WRK(KSCR+NASHT-1+I) = FCAC(II,1)-FCAC(II,2)
+         END DO
+      ELSE ! for singlet case FCac_S = 0
+         DO I = 1,NASHT
+            WRK(KSCR-1+I)       = FCAC( I*(I+1)/2, 1)
+            WRK(KSCR+NASHT-1+I) = WRK(KSCR-1+I)
+         END DO
+      END IF
+      CALL REORMT(WRK(KSCR),WRK(KH1DIA),NASHT,1,XNDXCI(KLTSOB),1)
+      CALL REORMT(WRK(KSCR+NASHT),WRK(KH1DIA+NASHT),NASHT,1,
+     &   XNDXCI(KLTSOB),1)
 C     ... diagonal of modified one-body integrals
 C
       CALL REORMT(FIJ,WRK(KRJ),NASHT,NASHT,XNDXCI(KLTSOB),
