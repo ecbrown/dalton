@@ -150,18 +150,18 @@ C Cut string SRFTMP
           SRXFUN = fields(1)
           SRCFUN = ' '
           SRLOCALSPIN = ' '
-          DFT_LOCALSPIN = .FALSE.
+          SRDFT_LOCALSPIN = .FALSE.
       ELSE IF (NFld .EQ. 2) THEN
           SRXFUN = fields(1)
           SRCFUN = fields(2)
           SRLOCALSPIN = ' '
-          DFT_LOCALSPIN = .FALSE.
+          SRDFT_LOCALSPIN = .FALSE.
       ELSE IF (NFld .GE. 3) THEN
           SRLOCALSPIN = fields(3)
           IF (INDEX(SRLOCALSPIN,'SRLOCALSP') .GT. 0) THEN
-             DFT_LOCALSPIN = .TRUE.
-             DFT_SPINDNS   = .TRUE.
-             write (lupri,*) 'DFT_LOCALSPIN activated! ',SRLOCALSPIN
+             SRDFT_LOCALSPIN = .TRUE.
+             SRDFT_SPINDNS   = .TRUE.
+             write (lupri,*) 'SRDFT_LOCALSPIN activated! ',SRLOCALSPIN
 ! --- do not quit, field 3 might be mu_0 for SRCPBERI below /160523-hjaaj
 !         ELSE
 !            WRITE (LUPRI,'(//2A/2A)') 'FATAL INPUT ERROR, '//
@@ -261,8 +261,8 @@ C Short-range spin-dependent exchange LDA functional to fit with LDA (edh 10-02-
       ISJT    = .TRUE.
       GO TO 15
 C Short-range spin-dependent TPSS exchange functional (erk 27 aug. 18)
-123   DOSRX_TPSS = .TRUE.
-      SRDFT_SPINDNS  = .TRUE.
+123   DOSRX_TPSS   = .TRUE.
+      SRDFT_SPINDNS= .TRUE.
       ISJT         = .TRUE.
       GO TO 15
 C Short-range TPSS exchange functional (erk 27 aug. 18)
@@ -271,7 +271,7 @@ C Short-range TPSS exchange functional (erk 27 aug. 18)
       GO TO 15
 C Short-range spin-dependent wPBE exchange functional (erk 27 feb. 19)
 125   DOSRX_wPBE = .TRUE.
-      SRDFT_SPINDNS  = .TRUE.
+      SRDFT_SPINDNS= .TRUE.
       ISJT         = .TRUE.
       GO TO 15
 C Short-range wPBE exchange functional (erk 27 feb. 19)
@@ -281,28 +281,28 @@ C Short-range wPBE exchange functional (erk 27 feb. 19)
 C Short-range LDA functional (erk 30 jun. 20)
 127   DOSRX_LDA    = .TRUE.
       DOSRC_VWN5   = .TRUE.
-      DFT_SPINDNS  = .TRUE.
+      SRDFT_SPINDNS= .TRUE.
       ISJT         = .TRUE.
       SETCFUN      = .TRUE.
       GO TO 20
 C Short-range Goll-Werner-Stoll PBE functional (erk 30 jun. 20)
 128   DOSRX_PBEGWS = .TRUE.
       DOSRC_PBEGWS = .TRUE.
-      DFT_SPINDNS  = .TRUE.
+      SRDFT_SPINDNS = .TRUE.
       ISJT         = .TRUE.
       SETCFUN      = .TRUE.
       GO TO 20
 C Short-range PBERI functional (erk 30 jun. 20)
 129   DOSRX_PBEHSE = .TRUE.
       DOSRC_PBERI  = .TRUE.
-      DFT_SPINDNS  = .TRUE.
+      SRDFT_SPINDNS = .TRUE.
       ISJT         = .TRUE.
       SETCFUN      = .TRUE.
       GO TO 20
 C Short-range Goll-Werner-Stoll PBE0 functional (erk 30 jun. 20)
 130   DOSRX_PBEGWS = .TRUE.
       DOSRC_PBEGWS = .TRUE.
-      DFT_SPINDNS  = .TRUE.
+      SRDFT_SPINDNS= .TRUE.
       ISJT         = .TRUE.
       HFXFAC       = 0.25D0
       HFXSET       = .TRUE.
@@ -391,9 +391,9 @@ C Short-range correlation PBE function of GWS (JT 11-08-09)
       ISJT         = .TRUE. 
       GO TO 20
 C Short-range spin-dependent correlation LDA function (JT 18-08-09)
- 216  DOSRC_LDA = .TRUE.
+ 216  DOSRC_LDA     = .TRUE.
       SRDFT_SPINDNS = .TRUE.
-      ISJT    = .TRUE. 
+      ISJT          = .TRUE. 
       GO TO 20
 C     SRCMULO_B :
 C Short-range LDA type correlation functional with lokal mu value
@@ -418,7 +418,7 @@ C Extension of the SRCMULO_A functional: XMULFAC depends on grd/rho
       GO TO 20
 C NULL_S   : Spin density with no correlation functional
  221  SRDFT_SPINDNS = .TRUE.
-      ISJT    = .TRUE.
+      ISJT          = .TRUE.
       GO TO 20
 C Short-range correlation LDA function with multideterminant reference (for OEP) (JT 26-08-11)
 C ... or for RSDHf calculations (Manu 06-12-2012) 
@@ -457,8 +457,8 @@ C Rational interpolation LYP functional
       ISJT    = .TRUE.
       GO TO 20
 C Short-range spin-dependent correlation PBE function of GWS (edh 10-02-15)
-231   DOSRC_PBEGWS = .TRUE.
-      SRDFT_SPINDNS    = .TRUE.
+231   DOSRC_PBEGWS  = .TRUE.
+      SRDFT_SPINDNS = .TRUE.
       ISJT    = .TRUE.
       GO TO 20
 C Modified short-range spin-dependent correlation PBE functional of GWS (edh 21-03-15)
@@ -470,23 +470,23 @@ C Short-range spin-dependent correlation LDA functional w. PW92 param. (edh 29-0
       ISJT    = .TRUE.
       GO TO 20
 C Short-range spin-dependent correlation LDA functional w. VWN5c param. (erk 07 feb. 18)
-234   DOSRC_VWN5 = .TRUE.
+234   DOSRC_VWN5    = .TRUE.
       SRDFT_SPINDNS = .TRUE.
       ISJT    = .TRUE.
       GO TO 20
 C Short-range TPSS spin-polarized correlation functional (erk 27 aug. 18)
-235   DOSRC_TPSS = .TRUE.
-      SRDFT_SPINDNS  = .TRUE.
-      ISJT         = .TRUE.
+235   DOSRC_TPSS    = .TRUE.
+      SRDFT_SPINDNS = .TRUE.
+      ISJT          = .TRUE.
       GO TO 20
 C Short-range TPSS spin-unpolarized correlation functional (erk 03 sep. 18)
 236   DOSRC_TPSS   = .TRUE.
       ISJT         = .TRUE.
       GO TO 20
 C mu independt PBE spin-polarized correlation functional (erk 27 feb. 19)
-237   DOC_PBE_nomu = .TRUE.
-      SRDFT_SPINDNS    = .TRUE.
-      ISJT           = .TRUE.
+237   DOC_PBE_nomu  = .TRUE.
+      SRDFT_SPINDNS = .TRUE.
+      ISJT          = .TRUE.
       GO TO 20
 C mu independt PBE spin-unpolarized correlation functional (erk 27 feb. 19)
 238   DOC_PBE_nomu = .TRUE.
@@ -498,17 +498,17 @@ C Short-range correlation LDA functional w. VWN5c param. (erk 27 feb. 19)
       GO TO 20
 C Short-range spin-dependent correlation LDA functional w. PW92 param. (edh 29-03-15)
 240   DOSRC_LDA_PW92 = .TRUE.
-      SRDFT_SPINDNS      = .TRUE.
-      ISJT             = .TRUE.
+      SRDFT_SPINDNS  = .TRUE.
+      ISJT           = .TRUE.
       GO TO 20
 C Short-range spin-dependent correlation LDA functional w. PW92 param. (edh 29-03-15)
 241   DOSRC_LDA_PW92 = .TRUE.
-      ISJT    = .TRUE.
+      ISJT           = .TRUE.
       GO TO 20
 C mu independt VWN5 spin-polarized correlation functional (erk 01 mar. 19)
 242   DOC_VWN5_nomu = .TRUE.
-      SRDFT_SPINDNS     = .TRUE.
-      ISJT            = .TRUE.
+      SRDFT_SPINDNS = .TRUE.
+      ISJT          = .TRUE.
       GO TO 20
 C mu independt VWN5 spin-unpolarized correlation functional (erk 01 mar. 19)
 243   DOC_VWN5_nomu = .TRUE.
