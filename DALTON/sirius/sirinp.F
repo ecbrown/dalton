@@ -2280,7 +2280,7 @@ C
      *            '.KSPT2 ','.GASCI ','xXXXXXX','xXXXXXX','xXXXXXX',  ! 21:25
      *            '.CISRDF','.HFSRDF','.MCSRDF','.SRLDA ','.SRFUN ',  ! 26:30
      *            '.SRHYBR','.COPFAC','.STEX  ','.APSG  ','.VIRTRU',  ! 31:35
-     *            '.MULOFA','.DSFAC ','.PVALUE','.HFXFAC','xXXXXXX'/  ! 36:40
+     *            '.MULOFA','.DSFAC ','.PVALUE','.HFXFAC','.ERF   '/  ! 36:40
 C
       functional_line_read = .false.
 C
@@ -2669,14 +2669,27 @@ C     Multiplication factor for DS in the localspin model
       IF (HFXSET) WRITE(LUPRI,*)
      &   'New     HFXFAC = ',HFXFAC
       HFXSET = .TRUE.
-  140 CONTINUE ! not used yet
+  140 CONTINUE ! .ERF
+      READ (LUCMD,*) CHIVAL
       GO TO 100
 C
  8000 CONTINUE
 
 !     if long-range WFT short-range DFT, process functional keywords :
 #ifdef MOD_SRDFT
-      IF (ADDSRI) CALL SRFUN_INPUT(SR_FUNCS)
+      IF (ADDSRI) THEN
+         CALL SRFUN_INPUT(SR_FUNCS)
+         IF (CHIVAL .LT. 0.0D0) THEN
+            CHIVAL = 0.4D0
+            WRITE(LUPRI,'(/A)')
+     &      ' mu value for srDFT set to 0.4 (default)'
+         ELSE
+            WRITE(LUPRI,'(/A,F5.2,A)')
+     &      ' mu value for srDFT is',CHIVAL,' (user input)'
+         END IF
+         DOSRIN = .TRUE.
+         ! default is erf
+      END IF
 #else
       IF (ADDSRI) CALL QUIT('srDFT is not available in this version')
 #endif
