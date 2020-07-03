@@ -44,10 +44,9 @@ C     variables for SRCPBERI
       real*8 :: mu_0, mu_0_m6, mu_0_m7, mu_0_m4
       common /cb_srcpbe_RI/ mu_0, mu_0_m6, mu_0_m7, mu_0_m4
 C     general variables
-      PARAMETER  (NXTABLE = 26, NCTABLE = 43)
+      INTEGER, PARAMETER :: NXTABLE=30, NCTABLE=43, maxfld=3
       character(len=23) :: XTABLE(NXTABLE), CTABLE(NCTABLE)
-      CHARACTER SRFTMP*80
-      PARAMETER  (maxfld=3)
+      CHARACTER :: SRFTMP*80
       character(len=23) :: fields(maxfld)
       integer :: lenfld(maxfld)
       logical :: SETXFUN, SETCFUN
@@ -63,7 +62,9 @@ C     general variables
      &             'LXPBEGWS               ','LXBCK                  ', ! 19:20
      &             'SRXPBEGWSS             ','SRXLDA_C               ', ! 21:22
      &             'SRXTPSS_S              ','SRXTPSS                ', ! 23:24
-     &             'LRCWPBE_S              ','LRCWPBE                '/ ! 25:28
+     &             'LRCWPBE_S              ','LRCWPBE                ', ! 25:26
+     &             'SRLDA                  ','SRPBEGWS               ', ! 27:28
+     &             'SRPBERI                ','SRPBE0GWS              '/! 29:30
       DATA CTABLE /'NULL                   ','SRCLDA                 ', ! 1:2
      &             'SRCGGA                 ','SRCMULO_A              ', ! 3:4
      &             'SRLYPT                 ','SRCWIB                 ', ! 5:6
@@ -133,8 +134,9 @@ C C K. Sharkas and J. Toulouse end
       SRDFT_ONTOP   = .FALSE.
 
 C Cut string SRFTMP
+
       call  CUT_INTO_FIELDS (SRFTMP,' ',maxfld,fields,lenfld,Nfld)
-      IF (NFld .LE. 1) THEN
+      IF (NFld .LE. 0) THEN
           WRITE(LUPRI,'(//A/A/2A)') ' FATAL INPUT ERROR, '//
      &  'invalid specification of short range functionals.',
      &  ' Both an exchange and a correlation functional must be given.',
@@ -145,20 +147,27 @@ C Cut string SRFTMP
      &       (CTABLE(I),I=1,NCTABLE)
           CALL QUIT('Invalid specification of short range functionals')
       END IF
-      SRXFUN = fields(1)
-      SRCFUN = fields(2)
-      SRLOCALSPIN = ' '
-      IF (NFld .GE. 3) THEN
-         SRLOCALSPIN = fields(3)
-         IF (INDEX(SRLOCALSPIN,'SRLOCALSP') .GT. 0) THEN
-            SRDFT_LOCALSPIN = .TRUE.
-            SRDFT_SPINDNS   = .TRUE.
-            write (lupri,*) 'SRDFT_LOCALSPIN activated! ',SRLOCALSPIN
+      IF (NFld .EQ. 1) THEN
+          SRXFUN = fields(1)
+          SRCFUN = ' '
+          SRLOCALSPIN = ' '
+          SRDFT_LOCALSPIN = .FALSE.
+      ELSE IF (NFld .EQ. 2) THEN
+          SRXFUN = fields(1)
+          SRCFUN = fields(2)
+          SRLOCALSPIN = ' '
+          SRDFT_LOCALSPIN = .FALSE.
+      ELSE IF (NFld .GE. 3) THEN
+          SRLOCALSPIN = fields(3)
+          IF (INDEX(SRLOCALSPIN,'SRLOCALSP') .GT. 0) THEN
+             SRDFT_LOCALSPIN = .TRUE.
+             SRDFT_SPINDNS   = .TRUE.
+             write (lupri,*) 'SRDFT_LOCALSPIN activated! ',SRLOCALSPIN
 ! --- do not quit, field 3 might be mu_0 for SRCPBERI below /160523-hjaaj
-!         ELSE
-!            WRITE (LUPRI,'(//2A/2A)') 'FATAL INPUT ERROR, '//
-!    &       'invalid specification of local spin option: ',SRLOCALSPIN,
-!    &       ' Input line: ',SRFTMP
+!        ELSE
+!           WRITE (LUPRI,'(//2A/2A)') 'FATAL INPUT ERROR, '//
+!    &      'invalid specification of local spin option: ',SRLOCALSPIN,
+!    &      ' Input line: ',SRFTMP
 !          CALL QUIT('Invalid specification of short range functionals')
          END IF
       END IF
@@ -167,7 +176,8 @@ C Cut string SRFTMP
       DO 100 II = 1, NXTABLE
         IF (XTABLE(II) .EQ. SRXFUN) THEN
           GO TO (101,102,103,104,105,106,107,108,109,110,111,112,113,
-     &           114,115,116,117,118,119,120,121,122,123,124,125,126),II
+     &           114,115,116,117,118,119,120,121,122,123,124,125,126,
+     &            127,128,129,130),II
         END IF
  100  CONTINUE
       SETXFUN = .FALSE.
@@ -252,8 +262,8 @@ C Short-range spin-dependent exchange LDA functional to fit with LDA (edh 10-02-
       ISJT    = .TRUE.
       GO TO 15
 C Short-range spin-dependent TPSS exchange functional (erk 27 aug. 18)
-123   DOSRX_TPSS = .TRUE.
-      SRDFT_SPINDNS  = .TRUE.
+123   DOSRX_TPSS   = .TRUE.
+      SRDFT_SPINDNS= .TRUE.
       ISJT         = .TRUE.
       GO TO 15
 C Short-range TPSS exchange functional (erk 27 aug. 18)
@@ -262,13 +272,44 @@ C Short-range TPSS exchange functional (erk 27 aug. 18)
       GO TO 15
 C Short-range spin-dependent wPBE exchange functional (erk 27 feb. 19)
 125   DOSRX_wPBE = .TRUE.
-      SRDFT_SPINDNS  = .TRUE.
+      SRDFT_SPINDNS= .TRUE.
       ISJT         = .TRUE.
       GO TO 15
 C Short-range wPBE exchange functional (erk 27 feb. 19)
 126   DOSRX_wPBE   = .TRUE.
       ISJT         = .TRUE.
       GO TO 15
+C Short-range LDA functional (erk 30 jun. 20)
+127   DOSRX_LDA    = .TRUE.
+      DOSRC_VWN5   = .TRUE.
+      SRDFT_SPINDNS= .TRUE.
+      ISJT         = .TRUE.
+      SETCFUN      = .TRUE.
+      GO TO 20
+C Short-range Goll-Werner-Stoll PBE functional (erk 30 jun. 20)
+128   DOSRX_PBEGWS = .TRUE.
+      DOSRC_PBEGWS = .TRUE.
+      SRDFT_SPINDNS = .TRUE.
+      ISJT         = .TRUE.
+      SETCFUN      = .TRUE.
+      GO TO 20
+C Short-range PBERI functional (erk 30 jun. 20)
+129   DOSRX_PBEHSE = .TRUE.
+      DOSRC_PBERI  = .TRUE.
+      SRDFT_SPINDNS = .TRUE.
+      ISJT         = .TRUE.
+      SETCFUN      = .TRUE.
+      GO TO 20
+C Short-range Goll-Werner-Stoll PBE0 functional (erk 30 jun. 20)
+130   DOSRX_PBEGWS = .TRUE.
+      DOSRC_PBEGWS = .TRUE.
+      SRDFT_SPINDNS= .TRUE.
+      ISJT         = .TRUE.
+      HFXFAC       = 0.25D0
+      HFXSET       = .TRUE.
+      SETCFUN      = .TRUE.
+      GO TO 20
+
 
   15  CONTINUE
 
@@ -351,9 +392,9 @@ C Short-range correlation PBE function of GWS (JT 11-08-09)
       ISJT         = .TRUE. 
       GO TO 20
 C Short-range spin-dependent correlation LDA function (JT 18-08-09)
- 216  DOSRC_LDA = .TRUE.
+ 216  DOSRC_LDA     = .TRUE.
       SRDFT_SPINDNS = .TRUE.
-      ISJT    = .TRUE. 
+      ISJT          = .TRUE. 
       GO TO 20
 C     SRCMULO_B :
 C Short-range LDA type correlation functional with lokal mu value
@@ -378,7 +419,7 @@ C Extension of the SRCMULO_A functional: XMULFAC depends on grd/rho
       GO TO 20
 C NULL_S   : Spin density with no correlation functional
  221  SRDFT_SPINDNS = .TRUE.
-      ISJT    = .TRUE.
+      ISJT          = .TRUE.
       GO TO 20
 C Short-range correlation LDA function with multideterminant reference (for OEP) (JT 26-08-11)
 C ... or for RSDHf calculations (Manu 06-12-2012) 
@@ -417,8 +458,8 @@ C Rational interpolation LYP functional
       ISJT    = .TRUE.
       GO TO 20
 C Short-range spin-dependent correlation PBE function of GWS (edh 10-02-15)
-231   DOSRC_PBEGWS = .TRUE.
-      SRDFT_SPINDNS    = .TRUE.
+231   DOSRC_PBEGWS  = .TRUE.
+      SRDFT_SPINDNS = .TRUE.
       ISJT    = .TRUE.
       GO TO 20
 C Modified short-range spin-dependent correlation PBE functional of GWS (edh 21-03-15)
@@ -430,23 +471,23 @@ C Short-range spin-dependent correlation LDA functional w. PW92 param. (edh 29-0
       ISJT    = .TRUE.
       GO TO 20
 C Short-range spin-dependent correlation LDA functional w. VWN5c param. (erk 07 feb. 18)
-234   DOSRC_VWN5 = .TRUE.
+234   DOSRC_VWN5    = .TRUE.
       SRDFT_SPINDNS = .TRUE.
       ISJT    = .TRUE.
       GO TO 20
 C Short-range TPSS spin-polarized correlation functional (erk 27 aug. 18)
-235   DOSRC_TPSS = .TRUE.
-      SRDFT_SPINDNS  = .TRUE.
-      ISJT         = .TRUE.
+235   DOSRC_TPSS    = .TRUE.
+      SRDFT_SPINDNS = .TRUE.
+      ISJT          = .TRUE.
       GO TO 20
 C Short-range TPSS spin-unpolarized correlation functional (erk 03 sep. 18)
 236   DOSRC_TPSS   = .TRUE.
       ISJT         = .TRUE.
       GO TO 20
 C mu independt PBE spin-polarized correlation functional (erk 27 feb. 19)
-237   DOC_PBE_nomu = .TRUE.
-      SRDFT_SPINDNS    = .TRUE.
-      ISJT           = .TRUE.
+237   DOC_PBE_nomu  = .TRUE.
+      SRDFT_SPINDNS = .TRUE.
+      ISJT          = .TRUE.
       GO TO 20
 C mu independt PBE spin-unpolarized correlation functional (erk 27 feb. 19)
 238   DOC_PBE_nomu = .TRUE.
@@ -458,17 +499,17 @@ C Short-range correlation LDA functional w. VWN5c param. (erk 27 feb. 19)
       GO TO 20
 C Short-range spin-dependent correlation LDA functional w. PW92 param. (edh 29-03-15)
 240   DOSRC_LDA_PW92 = .TRUE.
-      SRDFT_SPINDNS      = .TRUE.
-      ISJT             = .TRUE.
+      SRDFT_SPINDNS  = .TRUE.
+      ISJT           = .TRUE.
       GO TO 20
 C Short-range spin-dependent correlation LDA functional w. PW92 param. (edh 29-03-15)
 241   DOSRC_LDA_PW92 = .TRUE.
-      ISJT    = .TRUE.
+      ISJT           = .TRUE.
       GO TO 20
 C mu independt VWN5 spin-polarized correlation functional (erk 01 mar. 19)
 242   DOC_VWN5_nomu = .TRUE.
-      SRDFT_SPINDNS     = .TRUE.
-      ISJT            = .TRUE.
+      SRDFT_SPINDNS = .TRUE.
+      ISJT          = .TRUE.
       GO TO 20
 C mu independt VWN5 spin-unpolarized correlation functional (erk 01 mar. 19)
 243   DOC_VWN5_nomu = .TRUE.
