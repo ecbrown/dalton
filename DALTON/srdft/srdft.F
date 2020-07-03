@@ -134,6 +134,7 @@ C C K. Sharkas and J. Toulouse end
       SRDFT_ONTOP   = .FALSE.
 
 C Cut string SRFTMP
+
       call  CUT_INTO_FIELDS (SRFTMP,' ',maxfld,fields,lenfld,Nfld)
       IF (NFld .LE. 0) THEN
           WRITE(LUPRI,'(//A/A/2A)') ' FATAL INPUT ERROR, '//
@@ -163,10 +164,10 @@ C Cut string SRFTMP
              SRDFT_SPINDNS   = .TRUE.
              write (lupri,*) 'SRDFT_LOCALSPIN activated! ',SRLOCALSPIN
 ! --- do not quit, field 3 might be mu_0 for SRCPBERI below /160523-hjaaj
-!         ELSE
-!            WRITE (LUPRI,'(//2A/2A)') 'FATAL INPUT ERROR, '//
-!    &       'invalid specification of local spin option: ',SRLOCALSPIN,
-!    &       ' Input line: ',SRFTMP
+!        ELSE
+!           WRITE (LUPRI,'(//2A/2A)') 'FATAL INPUT ERROR, '//
+!    &      'invalid specification of local spin option: ',SRLOCALSPIN,
+!    &      ' Input line: ',SRFTMP
 !          CALL QUIT('Invalid specification of short range functionals')
          END IF
       END IF
