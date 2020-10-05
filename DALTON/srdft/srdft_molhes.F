@@ -144,8 +144,8 @@ C
       RETURN
       END ! SRDFT_MOLHES_DRIVER
 
-      SUBROUTINE SRDFT_MOLHES(HESMOL, d1E, d2E, GAO, GAO1, GAO2,
-     &                        DMATGAOSR, DMAT_C, DMAT_S, QTAO)
+      SUBROUTINE SRDFT_MOLHES(HESMOL, d1E, d2E, GAO, GAO1, GAO2, GAO3,
+     &                        DMATGAOSR, DMAT_C, DMAT_S, QTAO, DOGGA)
 !
 ! Author: Jonas Mikkelsen, SDU, DK (2020); LDA code
 !
@@ -181,21 +181,29 @@ C
 #include "inforb.h"
 #include "nuclei.h"
 
+      LOGICAL :: DOGGA
       INTEGER :: N1, IREPA, ISTR, IEND, IREPAX, IORBA, ISHELA, ISCOOR,
      &           ICOMPA, IA, KAX, IRPAXY, KAXY, IORBB, IRPBX, ICOMPB,
-     &           ISHELB, IB, JSCOOR, KBX, N2, N12X, IATOM
+     &           ISHELB, IB, JSCOOR, KBX, N2, N12X, IATOM, I, N1i, N2i,
+     &           N123X
       INTEGER, PARAMETER :: N12(3,3)=reshape([1,2,3,2,4,5,3,5,6],[3,3])
+      INTEGER, PARAMETER :: N123(3,3,3)=
+     &         reshape([1, 2, 3, 2, 4, 5, 3, 5, 6, 2, 4, 5, 4, 7, 8,
+     &                  5, 8, 9, 3, 5, 6, 5, 8, 9, 6, 9, 10],
+     &                 [3,3,3])
       REAL*8 :: HESMOL(MXCOOR,MXCOOR)
       REAL*8 :: d1E(9), d2E(45),
-     &          GAO(NBAST), GAO1(NBAST,3),GAO2(NBAST,6)
+     &          GAO(NBAST), GAO1(NBAST,3),GAO2(NBAST,6),GAO3(NBAST,10)
       REAL*8 :: DMATGAOSR(NBAST,2), QTAO(NBAST,NBAST,3,NUCDEP),
      &          DMAT_C(NBAST,NBAST), DMAT_S(NBAST,NBAST)
+      REAL*8 :: drho_c(3), drho_s(3), dArho_c(3), dArho_s(3), 
+     &          dABrho_c(3), dABrho_s(3), dBrho_c(3), dBrho_s(3)
       REAL*8 :: DDOT ! blas library function
 
 ! automatic arrays:
       REAL*8 :: RHOCGRADVEC(3*NUCDEP,2), RHOSGRADVEC(3*NUCDEP,2),
-     &          TMP(NBAST)
-
+     &          TMP(NBAST), GAMCCGRADVEC(3*NUCDEP,2), 
+     &          GAMSSGRADVEC(3*NUCDEP,2), GAMCSGRADVEC(3*NUCDEP,2)
 !     REAL*8, PARAMETER :: THR = 1.0D-7
 !     If (srdft_spindns) Then
 !     Else
@@ -203,6 +211,17 @@ C
 !     ENDIF
       RHOCGRADVEC(1:3*NUCDEP,1:2) = 0.0D0
       RHOSGRADVEC(1:3*NUCDEP,1:2) = 0.0D0
+      GAMCCGRADVEC(1:3*NUCDEP,1:2) = 0.0D0
+      GAMSSGRADVEC(1:3*NUCDEP,1:2) = 0.0D0
+      GAMCSGRADVEC(1:3*NUCDEP,1:2) = 0.0D0
+      drho_c(:) = 0.0d0
+      drho_s(:) = 0.0d0
+      dArho_c(:) = 0.0d0
+      dArho_s(:) = 0.0d0
+      dBrho_c(:) = 0.0d0
+      dBrho_s(:) = 0.0d0
+      dABrho_c(:) = 0.0d0
+      dABrho_s(:) = 0.0d0
 
 ! calculate reortho contribution to RHOCGRADVEC & RHOSGRADVEC
       DO IATOM = 1, NUCDEP
@@ -222,7 +241,6 @@ C
 
          END DO ! N1 = 1,3
       END DO ! IATOM = 1, NUCDEP
-
         DO N1 = 1,3 ! x,y,z of nucleus A
           DO IREPA = 0, MAXREP
             ISTR = IBAS(IREPA+1) + 1
@@ -236,21 +254,44 @@ C
                 IA = IPTSYM(IORBA,IREPA)
                 KAX = IPTSYM(IORBA,IREPAX)
                 IF (KAX.GT.0) THEN
-C ====== LDA LOOP ======
+! === LDA PART ===
                    RHOCGRADVEC(ISCOOR,1) = RHOCGRADVEC(ISCOOR,1)
      &              - 2.0D0 * DMATGAOSR(IA,1) * GAO1(KAX,N1)
                    IF (srdft_spindns) THEN
                       RHOSGRADVEC(ISCOOR,1) = RHOSGRADVEC(ISCOOR,1)
      &                - 2.0D0 * DMATGAOSR(IA,2) * GAO1(KAX,N1)
                    END IF !srdft_spindns
-                END IF !KAX
-
+! === GGA part ===
+                  IF (DOGGA) THEN
+                    DO i = 1,3
+                      N12X = N12(N1,i)
+                      dArho_c(i) = DMAT_C(KAX,IA) * 
+     &            (GAO2(KAX,N12X)*GAO(IA) + GAO1(KAX,i)*GAO1(IA,N1))
+                     drho_c(i) = DMAT_C(KAX,IA) *GAO1(KAX,i) *GAO(IA)
+                    GAMCCGRADVEC(ISCOOR,1) = GAMCCGRADVEC(ISCOOR,1)
+     &                              - 4.0d0 * dArho_c(i)*drho_c(i) 
+     &                              - 4.0d0 * dArho_c(i)*drho_c(i)
+                      IF (srdft_spindns) THEN
+                        dArho_s(i) = DMAT_S(KAX,IA) * 
+     &            (GAO2(KAX,N12X)*GAO(IA) + GAO1(KAX,i)*GAO1(IA,N1))
+                       drho_s(i) = DMAT_S(KAX,IA)*GAO1(KAX,i)*GAO(IA)
+                    GAMSSGRADVEC(ISCOOR,1) = GAMSSGRADVEC(ISCOOR,1)
+     &                              - 4.0d0 * dArho_s(i)*drho_s(i) 
+     &                              - 4.0d0 * dArho_s(i)*drho_s(i)
+                    GAMCSGRADVEC(ISCOOR,1) = GAMCSGRADVEC(ISCOOR,1)
+     &                              - 4.0d0 * dArho_c(i)*drho_s(i) 
+     &                              - 4.0d0 * dArho_s(i)*drho_c(i)
+                      END IF !spindns
+                    END DO
+                 END IF !DOGGA
+               END IF !KAX
                 DO N2 = 1,3 ! x,y,z of nucleus B
                   N12X=N12(N1,N2)
 !                 Using that IREPB = IREPA
                   IRPAXY = IEOR(IREPAX, ISYMAX(N2,1))
                   KAXY = IPTSYM(IORBA,IRPAXY)
                   IF (KAXY.GT.0) THEN
+! === LDA PART ===
                     JSCOOR = IPTCNT(3*(NCENT(ISHELA) - 1) + N2,0,1)
                     HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR) +
      &                d1E(1) * 2.0D0 * GAO2(KAXY,N12X) *
@@ -260,6 +301,16 @@ C ====== LDA LOOP ======
      &                  d1E(2) * 2.0D0 * GAO2(KAXY,N12X) *
      &                  DMATGAOSR(IA,2)
                     END IF !srdft_spindns
+! === GGA part ===
+                    IF (DOGGA) THEN
+                      DO i = 1,3
+                        N1i = N12(N1,i)
+                        dArho_c(i) = DMAT_C(KAXY,IA) * 
+     &            (GAO2(KAXY,N1i)*GAO(IA) + GAO1(KAXY,i)*GAO1(IA,N1))
+                        drho_c(i) = DMAT_C(KAXY,IA)*GAO1(KAXY,i)
+     &                               *GAO(IA)
+                      END DO
+                    END IF
                   END IF !KAXY
                   IORBB = 0
                   IRPBX = IEOR(IREPA,ISYMAX(N2,1))
@@ -278,6 +329,46 @@ C ====== LDA LOOP ======
      &                    d1E(2) * 2.0D0 * GAO1(KAX,N1) * GAO1(KBX,N2)
      &                    * DMAT_S(IB,IA)
                         END IF !srdft_spindns
+                        IF (DOGGA) THEN
+                          DO i = 1,3
+                            N1i = N12(N1,i)
+                            N2i = N12(N2,i)
+                            N123X = N123(N1,N2,i)
+                            dBrho_c(i) = DMAT_C(KBX,IA) * 
+     &               (GAO2(KBX,N1i)*GAO(IA) + GAO1(KBX,i)*GAO1(IA,N1))
+                           dABrho_c(i) = -4.0d0*DMAT_C(KBX,IA) * 
+     &              (GAO1(KBX,i)*GAO1(IA,N1) + GAO2(KBX,N1)*GAO(IA))
+                            if (srdft_spindns) then
+                            dBrho_s(i) = DMAT_S(KBX,IA) * 
+     &               (GAO2(KBX,N1i)*GAO(IA) + GAO1(KBX,i)*GAO1(IA,N1))
+                           dABrho_s(i) = -4.0d0*DMAT_S(KBX,IA) * 
+     &              (GAO1(KBX,i)*GAO1(IA,N1) + GAO2(KBX,N1)*GAO(IA))
+                            end if
+                            IF (N1.EQ.N2) THEN
+                   dABrho_c(i) = dABrho_c(i) + 2.0d0*DMAT_C(KBX,IA)
+     &                      * (GAO3(KBX,N123X)*GAO(IA) 
+     &                         + GAO2(KBX,N1i)*GAO1(IA,N2)
+     &                         + GAO2(KBX,N2i)*GAO1(IA,N1))
+                            if (srdft_spindns) then
+                   dABrho_s(i) = dABrho_s(i) + 2.0d0*DMAT_S(KBX,IA)
+     &                      * (GAO3(KBX,N123X)*GAO(IA) 
+     &                         + GAO2(KBX,N1i)*GAO1(IA,N2)
+     &                         + GAO2(KBX,N2i)*GAO1(IA,N1))
+                            end if
+                            END IF
+                   HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR) +d1E(3)
+     &               * (dABrho_c(i)*drho_c(i) + dArho_c(i)* dBrho_c(i) +
+     &                 drho_c(i) * dABrho_c(i) + dBrho_c(i)* dArho_c(i))
+                            if (srdft_spindns) then
+                   HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR) +d1E(4)
+     &               * (dABrho_s(i)*drho_s(i) + dArho_s(i)* dBrho_s(i) +
+     &                 drho_s(i) * dABrho_s(i) + dBrho_s(i)* dArho_s(i))
+                   HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR) +d1E(5)
+     &               * (dABrho_c(i)*drho_s(i) + dArho_c(i)* dBrho_s(i) +
+     &                 drho_c(i) * dABrho_s(i) + dBrho_c(i)* dArho_s(i))
+                            end if
+                          END DO
+                        END IF !DOGGA
                       END IF !KAX and KBX
                     END DO !ICOMPB
                   END DO !ISHELB
@@ -286,7 +377,6 @@ C ====== LDA LOOP ======
             END DO !ISHELA
           END DO !IREPA
         END DO !N1
-
       ! MOLGRAD static srDFT contribution (reortho term later)
       DO JSCOOR = 1,3*NUCDEP
          GRADFT(JSCOOR) = GRADFT(JSCOOR)
@@ -310,6 +400,28 @@ C ====== LDA LOOP ======
               HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
      &        + d2E(3) * RHOSGRADVEC(ISCOOR,1) * RHOSGRADVEC(JSCOOR,1)
             END IF !srdft_spindns
+         IF (DOGGA) THEN
+           HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
+     &        + d2E(4) * GAMCCGRADVEC(ISCOOR,1) * GAMCCGRADVEC(JSCOOR,1)
+           IF (srdft_spindns) THEN
+           HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
+     &        + d2E(5) * GAMCCGRADVEC(ISCOOR,1) * GAMSSGRADVEC(JSCOOR,1)
+           HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
+     &        + d2E(5) * GAMSSGRADVEC(ISCOOR,1) * GAMCCGRADVEC(JSCOOR,1)
+           HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
+     &        + d2E(6) * GAMSSGRADVEC(ISCOOR,1) * GAMSSGRADVEC(JSCOOR,1)
+           HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
+     &        + d2E(7) * GAMCCGRADVEC(ISCOOR,1) * GAMCSGRADVEC(JSCOOR,1)
+           HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
+     &        + d2E(7) * GAMCSGRADVEC(ISCOOR,1) * GAMCCGRADVEC(JSCOOR,1)
+           HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
+     &        + d2E(8) * GAMSSGRADVEC(ISCOOR,1) * GAMCSGRADVEC(JSCOOR,1)
+           HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
+     &        + d2E(8) * GAMCSGRADVEC(ISCOOR,1) * GAMSSGRADVEC(JSCOOR,1)
+           HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
+     &        + d2E(9) * GAMCSGRADVEC(ISCOOR,1) * GAMCSGRADVEC(JSCOOR,1)
+           END IF
+         END IF
          END DO !ISCOOR
       END DO !JSCOOR
       END SUBROUTINE ! SRDFT_MOLHES

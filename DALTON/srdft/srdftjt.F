@@ -146,6 +146,10 @@ C     ... GRD2(6) = grdab = RHG(:,3) . RHG(:,4)
 
       real*8 :: Exc, d1Exc(9), d2Exc(45)
       ! d1Exc(1:5) =  d1Excdrhoc, d1Excdrhos, d1Excdgrdcc, d1Excdgrdss, d1Excdgrdcs
+      
+
+      INTEGER :: KSO3 ! THIS IS NOT CORRECT PLACEMENT
+
 
 #if SRDFT_DEBUG > 10
       integer :: j, k
@@ -555,13 +559,13 @@ C      Exchange-correlation contribution to Kohn-Sham matrix (charge and spin co
      &                    GSO(KSO0), GSO(KSO1), GSO(KSO2),
      &                    DMATGAOSR, DMAT(1,1), DMAT(1,3),
      &                    VxcMAT(1,1,1))                   ! VxcMAT(:,:,1:3) contains QTAO
-!           CALL SRDFT_GD(V_MAT, d1E, d2E, GAO, GAO1, GAO2,
-!    &                    DMATGAOSR, DMAT_C, DMAT_S, QTAO)
+!           CALL SRDFT_GD(V_MAT, d1E, d2E, GAO, GAO1, GAO2, GAO3,
+!    &                    DMATGAOSR, DMAT_C, DMAT_S, QTAO, DOGGA)
          else if (do_molhes) then
             call SRDFT_MOLHES(HESDFT,d1Exc, d2Exc,
-     &                     GSO(KSO0), GSO(KSO1), GSO(KSO2),
+     &                     GSO(KSO0), GSO(KSO1), GSO(KSO2), GSO(KSO3),
      &                     DMATGAOSR, DMAT(1,1), DMAT(1,3),
-     &                     VxcMAT) ! VxcMAT contains V1AO, see SRDFT_MOLHES_DRIVER
+     &                     VxcMAT, DOGGA) ! VxcMAT contains V1AO, see SRDFT_MOLHES_DRIVER
 
          else if (do_molgrad) then
             call SRDFT_MOLGRAD(d1Exc, GSO(KSO0), GSO(KSO1), GSO(KSO2),
