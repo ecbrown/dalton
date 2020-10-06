@@ -335,42 +335,70 @@ C
                           N1i = N12(N1,i)
                           N2i = N12(N2,i)
                           N123X = N123(N1,N2,i)
-                          dBrho_c(i) = DMAT_C(IB,IA) * 
-     &             (GAO2(KBX,N1i)*GAO(KAXY) + GAO1(KBX,i)*GAO1(KAXY,N1))
-                         dABrho_c(i) = -4.0d0*DMAT_C(IB,IA) * 
-     &              (GAO1(KBX,i)*GAO1(KAXY,N1) + GAO2(KBX,N1)*GAO(KAXY))
+                          dBrho_c(i) = DMAT_C(IB,IA) 
+     &                                 * (
+     &                                    GAO2(KBX,N1i)*GAO(KAX) 
+     &                                  + GAO1(KBX,i)*GAO1(KAX,N1)
+     &                                   )
+                         dABrho_c(i) = -4.0d0*DMAT_C(IB,IA)
+     &                                 * (
+     &                                    GAO1(KBX,i)*GAO1(KAX,N1)
+     &                                  + GAO2(KBX,N1)*GAO(KAX)
+     &                                   )
                          if (srdft_spindns) then
-                           dBrho_s(i) = DMAT_S(IB,IA) * 
-     &             (GAO2(KBX,N1i)*GAO(KAXY) + GAO1(KBX,i)*GAO1(KAXY,N1))
-                           dABrho_s(i) = -4.0d0*DMAT_S(IB,IA) * 
-     &              (GAO1(KBX,i)*GAO1(KAXY,N1) + GAO2(KBX,N1)*GAO(KAXY))
+                           dBrho_s(i) = DMAT_S(IB,IA)
+     &                                  * (
+     &                                     GAO2(KBX,N1i)*GAO(KAX)
+     &                                   + GAO1(KBX,i)*GAO1(KAX,N1)
+     &                                    )
+                           dABrho_s(i) = -4.0d0*DMAT_S(IB,IA)
+     &                                   * (
+     &                                      GAO1(KBX,i)*GAO1(KAX,N1)
+     &                                    + GAO2(KBX,N1)*GAO(KAX)
+     &                                     )
                          end if
                          IF (N1.EQ.N2) THEN
                            dABrho_c(i) = dABrho_c(i)+2.0d0*DMAT_C(IB,IA)
-     &                                   * (GAO3(KBX,N123X)*GAO(KAXY) 
-     &                                    + GAO2(KBX,N1i)*GAO1(KAXY,N2)
-     &                                    + GAO2(KBX,N2i)*GAO1(KAXY,N1))
+     &                                   * (
+     &                                       GAO3(KBX,N123X)*GAO(KAX) 
+     &                                     + GAO2(KBX,N1i)*GAO1(KAX,N2)
+     &                                     + GAO2(KBX,N2i)*GAO1(KAX,N1)
+     &                                     )
                            if (srdft_spindns) then
                              dABrho_s(i) = dABrho_s(i) 
-     &                                    + 2.0d0*DMAT_S(IB,IA)
-     &                                    * (GAO3(KBX,N123X)*GAO(KAXY) 
-     &                                     + GAO2(KBX,N1i)*GAO1(KAXY,N2)
-     &                                    + GAO2(KBX,N2i)*GAO1(KAXY,N1))
+     &                                     + 2.0d0*DMAT_S(IB,IA)
+     &                                     * (
+     &                                         GAO3(KBX,N123X)*GAO(KAX) 
+     &                                      + GAO2(KBX,N1i)*GAO1(KAX,N2)
+     &                                      + GAO2(KBX,N2i)*GAO1(KAX,N1)
+     &                                       )
                            end if
                          END IF
                          HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR) 
-     &                    +d1E(3)
-     &               * (dABrho_c(i)*drho_c(i) + dArho_c(i)* dBrho_c(i) +
-     &                 drho_c(i) * dABrho_c(i) + dBrho_c(i)* dArho_c(i))
+     &                                          + d1E(3)
+     &                                          * (
+     &                                             dABrho_c(i)*drho_c(i)
+     &                                           + dArho_c(i)*dBrho_c(i)
+     &                                           + drho_c(i)*dABrho_c(i)
+     &                                           + dBrho_c(i)*dArho_c(i)
+     &                                            )
                           if (srdft_spindns) then
                             HESMOL(ISCOOR,JSCOOR) =HESMOL(ISCOOR,JSCOOR)
-     &                          +d1E(4)
-     &               * (dABrho_s(i)*drho_s(i) + dArho_s(i)* dBrho_s(i) +
-     &                 drho_s(i) * dABrho_s(i) + dBrho_s(i)* dArho_s(i))
+     &                                             + d1E(4)
+     &                                             * (
+     &                                             dABrho_s(i)*drho_s(i)
+     &                                           + dArho_s(i)*dBrho_s(i)
+     &                                           + drho_s(i)*dABrho_s(i)
+     &                                           + dBrho_s(i)*dArho_s(i)
+     &                                               )
                             HESMOL(ISCOOR,JSCOOR) =HESMOL(ISCOOR,JSCOOR)
-     &                         +d1E(5)
-     &               * (dABrho_c(i)*drho_s(i) + dArho_c(i)* dBrho_s(i) +
-     &                 drho_c(i) * dABrho_s(i) + dBrho_c(i)* dArho_s(i))
+     &                                             + d1E(5)
+     &                                             * (
+     &                                             dABrho_c(i)*drho_s(i)
+     &                                           + dArho_c(i)*dBrho_s(i)
+     &                                           + drho_c(i)*dABrho_s(i)
+     &                                           + dBrho_c(i)*dArho_s(i)
+     &                                               )
                           end if
                         END DO
                       END IF !DOGGA
@@ -384,22 +412,22 @@ C
       END DO !N1
       ! MOLGRAD static srDFT contribution (reortho term later)
       DO JSCOOR = 1,3*NUCDEP
-         GRADFT(JSCOOR) = GRADFT(JSCOOR)
-     &    + d1E(1)*RHOCGRADVEC(JSCOOR,1)
-         IF (srdft_spindns) THEN
-           GRADFT(JSCOOR) = GRADFT(JSCOOR)
-     &      + d1E(2)*RHOSGRADVEC(JSCOOR,1)
-         END IF
-         IF (DOGGA) THEN
-           GRADFT(JSCOOR) = GRADFT(JSCOOR)
-     &      + d1E(3)*GAMCCGRADVEC(JSCOOR,1)
-           IF (srdft_spindns) THEN
-             GRADFT(JSCOOR) = GRADFT(JSCOOR)
-     &        + d1E(4)*GAMSSGRADVEC(JSCOOR,1)
-             GRADFT(JSCOOR) = GRADFT(JSCOOR)
-     &        + d1E(5)*GAMCSGRADVEC(JSCOOR,1)
-           END IF
-         END IF
+        GRADFT(JSCOOR) = GRADFT(JSCOOR)
+     &                   + d1E(1)*RHOCGRADVEC(JSCOOR,1)
+        IF (srdft_spindns) THEN
+          GRADFT(JSCOOR) = GRADFT(JSCOOR)
+     &                     + d1E(2)*RHOSGRADVEC(JSCOOR,1)
+        END IF
+        IF (DOGGA) THEN
+          GRADFT(JSCOOR) = GRADFT(JSCOOR)
+     &                     + d1E(3)*GAMCCGRADVEC(JSCOOR,1)
+          IF (srdft_spindns) THEN
+            GRADFT(JSCOOR) = GRADFT(JSCOOR)
+     &                       + d1E(4)*GAMSSGRADVEC(JSCOOR,1)
+            GRADFT(JSCOOR) = GRADFT(JSCOOR)
+     &                       + d1E(5)*GAMCSGRADVEC(JSCOOR,1)
+          END IF
+        END IF
       END DO
       ! add reortho contribution needed for MOLHES term, but not for MOLGRAD
       RHOCGRADVEC(:,1) = RHOCGRADVEC(:,1) + RHOCGRADVEC(:,2)
@@ -408,40 +436,40 @@ C
       END IF !srdft_spindns
 
       DO JSCOOR = 1,3*NUCDEP
-         DO ISCOOR = 1,3*NUCDEP
+        DO ISCOOR = 1,3*NUCDEP
+          HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
+     &          + d2E(1) * RHOCGRADVEC(ISCOOR,1) * RHOCGRADVEC(JSCOOR,1)
+          IF (srdft_spindns) THEN
             HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
-     &      + d2E(1) * RHOCGRADVEC(ISCOOR,1) * RHOCGRADVEC(JSCOOR,1)
+     &          + d2E(2) * RHOCGRADVEC(ISCOOR,1) * RHOSGRADVEC(JSCOOR,1)
+            HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
+     &          + d2E(2) * RHOSGRADVEC(JSCOOR,1) * RHOCGRADVEC(ISCOOR,1)
+            HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
+     &          + d2E(3) * RHOSGRADVEC(ISCOOR,1) * RHOSGRADVEC(JSCOOR,1)
+          END IF !srdft_spindns
+          IF (DOGGA) THEN
+            HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
+     &        + d2E(4) * GAMCCGRADVEC(ISCOOR,1) * GAMCCGRADVEC(JSCOOR,1)
             IF (srdft_spindns) THEN
               HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
-     &        + d2E(2) * RHOCGRADVEC(ISCOOR,1) * RHOSGRADVEC(JSCOOR,1)
-              HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
-     &        + d2E(2) * RHOSGRADVEC(JSCOOR,1) * RHOCGRADVEC(ISCOOR,1)
-              HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
-     &        + d2E(3) * RHOSGRADVEC(ISCOOR,1) * RHOSGRADVEC(JSCOOR,1)
-            END IF !srdft_spindns
-         IF (DOGGA) THEN
-           HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
-     &        + d2E(4) * GAMCCGRADVEC(ISCOOR,1) * GAMCCGRADVEC(JSCOOR,1)
-           IF (srdft_spindns) THEN
-           HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
      &        + d2E(5) * GAMCCGRADVEC(ISCOOR,1) * GAMSSGRADVEC(JSCOOR,1)
-           HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
+              HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
      &        + d2E(5) * GAMSSGRADVEC(ISCOOR,1) * GAMCCGRADVEC(JSCOOR,1)
-           HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
+              HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
      &        + d2E(6) * GAMSSGRADVEC(ISCOOR,1) * GAMSSGRADVEC(JSCOOR,1)
-           HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
+              HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
      &        + d2E(7) * GAMCCGRADVEC(ISCOOR,1) * GAMCSGRADVEC(JSCOOR,1)
-           HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
+              HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
      &        + d2E(7) * GAMCSGRADVEC(ISCOOR,1) * GAMCCGRADVEC(JSCOOR,1)
-           HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
+              HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
      &        + d2E(8) * GAMSSGRADVEC(ISCOOR,1) * GAMCSGRADVEC(JSCOOR,1)
-           HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
+              HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
      &        + d2E(8) * GAMCSGRADVEC(ISCOOR,1) * GAMSSGRADVEC(JSCOOR,1)
-           HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
+              HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR)
      &        + d2E(9) * GAMCSGRADVEC(ISCOOR,1) * GAMCSGRADVEC(JSCOOR,1)
-           END IF
-         END IF
-         END DO !ISCOOR
+            END IF
+          END IF
+        END DO !ISCOOR
       END DO !JSCOOR
       END SUBROUTINE ! SRDFT_MOLHES
 
