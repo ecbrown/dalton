@@ -1,7 +1,9 @@
 !
 ! FILE: srdft/srdft_molhes.F
 !
+C*****************************************************************************
       SUBROUTINE SRDFT_MOLHES_DRIVER(WORK,LWORK,IPRINT)
+C*****************************************************************************
 C
 C     This subroutine calculates the static srDFT contributions
 C     to the molecular hessian
@@ -9,20 +11,10 @@ C
 C     It is based on the DFT routine by
 C     O.B. Lutnaes, D.J. Wilson  Jan 2004 tuh Sep 2004
 C
-
+C*****************************************************************************
       implicit none
 
 ! mxcent.h : MXCOOR
-#include "mxcent.h"
-#include "maxaqn.h"
-#include "maxorb.h"
-C
-      integer, intent(in) :: iprint
-      integer :: LWORK
-      real*8  :: WORK(LWORK), EDFT(3)
-      integer :: NDAO, KFREE, LFREE, KDAO,KDCAO,KDVAO,KCMO,KVXCMAT,KDV
-      integer :: KQTAO, KHESMOL, KCSTRA, KSCTRA, KLAST
-
 ! priunit.h: LUPRI
 ! inftap.h : LUSIFC,LBSIFC
 ! inforb.h : NCMOT, N2BASX, NASHT, ...
@@ -30,6 +22,9 @@ C
 ! nuclei.h : NUCDEP
 ! dftcom.h : srdft_spindns, IPRDFT
 ! srdft_info.h : IATOM_GD
+#include "mxcent.h"
+#include "maxaqn.h"
+#include "maxorb.h"
 #include "priunit.h"
 #include "inftap.h"
 #include "inforb.h"
@@ -37,7 +32,13 @@ C
 #include "nuclei.h"
 #include "dftcom.h"
 #include "srdft_info.h"
-C
+
+      integer, intent(in) :: iprint, LWORK
+      real*8, intent(in) :: WORK(LWORK)
+      real*8  :: EDFT(3)
+      integer :: NDAO, KFREE, LFREE, KDAO, KDCAO, KDVAO, KCMO, KVXCMAT,
+     &           KDV, KQTAO, KHESMOL, KCSTRA, KSCTRA, KLAST
+
       CALL QENTER('SRDFT_MOLHES_DRIVER')
 
       IF (IPRINT .GE. 4)
@@ -144,8 +145,10 @@ C
       RETURN
       END ! SRDFT_MOLHES_DRIVER
 
+C*****************************************************************************
       SUBROUTINE SRDFT_MOLHES(HESMOL, d1E, d2E, GAO, GAO1, GAO2, GAO3,
      &                        DMATGAOSR, DMAT_C, DMAT_S, QTAO, DOGGA)
+C*****************************************************************************
 !
 ! Author: Jonas Mikkelsen, SDU, DK (2020); LDA code
 !
@@ -159,12 +162,8 @@ C
 ! intent(inout):
 !   HESMOL           : add contribution to mol.Hess. from this grid point
 !   dftcom.h(GRADFT) : add contribution to mol.grad. from this grid point
-
+C*****************************************************************************
         implicit none
-
-#include "maxaqn.h"
-#include "maxorb.h"
-#include "mxcent.h"
 
 ! priunit.h: LUPRI
 ! energy.h : GRADFT()
@@ -173,6 +172,9 @@ C
 ! dftcom.h : SRDFT_SPINDNS
 ! inforb.h : NBAST, ?
 ! nuclei.h : NUCDEP
+#include "maxaqn.h"
+#include "maxorb.h"
+#include "mxcent.h"
 #include "priunit.h"
 #include "energy.h"
 #include "symmet.h"
@@ -181,7 +183,7 @@ C
 #include "inforb.h"
 #include "nuclei.h"
 
-      LOGICAL :: DOGGA
+      LOGICAL, intent(in) :: DOGGA
       INTEGER :: N1, IREPA, ISTR, IEND, IREPAX, IORBA, ISHELA, ISCOOR,
      &           ICOMPA, IA, KAX, IRPAXY, KAXY, IORBB, IRPBX, ICOMPB,
      &           ISHELB, IB, JSCOOR, KBX, N2, N12X, IATOM, I, N1i, N2i,
@@ -204,11 +206,7 @@ C
       REAL*8 :: RHOCGRADVEC(3*NUCDEP,2), RHOSGRADVEC(3*NUCDEP,2),
      &          TMP(NBAST), GAMCCGRADVEC(3*NUCDEP,2), 
      &          GAMSSGRADVEC(3*NUCDEP,2), GAMCSGRADVEC(3*NUCDEP,2)
-!     REAL*8, PARAMETER :: THR = 1.0D-7
-!     If (srdft_spindns) Then
-!     Else
-!        IF (abs(d1E(1)).LT.THR.AND.abs(d2E(1)).LT.THR) RETURN
-!     ENDIF
+
       RHOCGRADVEC(1:3*NUCDEP,1:2) = 0.0D0
       RHOSGRADVEC(1:3*NUCDEP,1:2) = 0.0D0
       GAMCCGRADVEC(1:3*NUCDEP,1:2) = 0.0D0
@@ -266,16 +264,22 @@ C
                   DO IB = ISTR, IEND
                     DO i = 1,3
                       N12X = N12(N1,i)
-                      dArho_c(i) = DMAT_C(IB,IA)*(GAO2(KAX,N12X)*GAO(IB)
-     &                             + GAO1(KAX,i)*GAO1(IB,N1))
-                      drho_c(i) = DMAT_C(IB,IA) *GAO1(KAX,i) *GAO(IB)
+                      dArho_c(i) = DMAT_C(IB,IA)
+     &                             * (
+     &                                GAO2(KAX,N12X)*GAO(IB)
+     &                              + GAO1(KAX,i)*GAO1(IB,N1)
+     &                               )
+                      drho_c(i) = DMAT_C(IB,IA) * GAO1(KAX,i) * GAO(IB)
                       GAMCCGRADVEC(ISCOOR,1) = GAMCCGRADVEC(ISCOOR,1)
      &                                    - 4.0d0 * dArho_c(i)*drho_c(i)
      &                                    - 4.0d0 * dArho_c(i)*drho_c(i)
                       IF (srdft_spindns) THEN
-                        dArho_s(i) = DMAT_S(IB,IA) * 
-     &                (GAO2(KAX,N12X)*GAO(IB) + GAO1(KAX,i)*GAO1(IB,N1))
-                        drho_s(i) = DMAT_S(IB,IA)*GAO1(KAX,i)*GAO(IB)
+                        dArho_s(i) = DMAT_S(IB,IA)
+     &                              * (
+     &                                 GAO2(KAX,N12X)*GAO(IB)
+     &                               + GAO1(KAX,i)*GAO1(IB,N1)
+     &                                )
+                        drho_s(i) = DMAT_S(IB,IA) * GAO1(KAX,i)*GAO(IB)
                         GAMSSGRADVEC(ISCOOR,1) = GAMSSGRADVEC(ISCOOR,1)
      &                                    - 4.0d0 * dArho_s(i)*drho_s(i)
      &                                    - 4.0d0 * dArho_s(i)*drho_s(i)
@@ -473,8 +477,10 @@ C
       END DO !JSCOOR
       END SUBROUTINE ! SRDFT_MOLHES
 
-      SUBROUTINE SRDFT_GET_QTAO(IATOM,CMO,QTAO,
-     &   WORK,KFREE,LFREE,IPRINT)
+C*****************************************************************************
+      SUBROUTINE SRDFT_GET_QTAO(IATOM, CMO, QTAO, WORK, KFREE, LFREE, 
+     &                          IPRINT)
+C*****************************************************************************
 !
 ! intent(out) :
 !   QTAO(:,:,q,a) = Sao^(-1) * Tao_{a,q}
@@ -485,7 +491,7 @@ C
 !
 ! intent(inout) :
 !   WORK, KFREE, LFREE
-
+C*****************************************************************************
       implicit none
 
 ! inforb.h : NBAST,NSYM,N2BASX, ...
@@ -493,7 +499,6 @@ C
 ! abainf.h : NODIFC
 ! oneadr.h : LABUFI
 ! inftap.h : LUDA1
-!
 #include "mxcent.h"
 #include "priunit.h"
 #include "inforb.h"
@@ -502,15 +507,14 @@ C
 #include "oneadr.h"
 #include "inftap.h"
 
-      integer :: IATOM, KFREE, LFREE, IPRINT
-      real*8  :: CMO(*), QTAO(N2BASX,3,NUCDEP)
-      real*8  :: WORK(*)
-
-      integer :: KFRSAV, ISYM, JSTRT, JSTOP
-      integer :: KTDAO, KTDAOx, KTDAOy, KTDAOz, KSAOINV
-      integer :: NBASI, NORBI, JATOM, KATOM, I
+      integer, intent(in) :: IATOM, IPRINT
+      real*8, intent(in) :: CMO(*)
+      integer, intent(inout) :: KFREE, LFREE
+      real*8, intent(inout) :: WORK(*)
       logical :: OLDDX
-      real*8  :: FAC
+      integer :: KFRSAV, ISYM, JSTRT, JSTOP KTDAO, KTDAOx, KTDAOy,
+     &           KTDAOz, KSAOINV NBASI, NORBI, JATOM, KATOM, I
+      real*8  :: QTAO(N2BASX,3,NUCDEP),FAC
       character :: KEY*4
 
       IF (NODIFC) THEN ! symmetric connection
@@ -574,12 +578,12 @@ C
       IF (NODIFC .AND. IATOM.EQ.0) CALL GPCLOSE(LUDA1,'KEEP')
 
       CALL MEMREL('SRDFT_GET_QTAO',WORK,1,KFRSAV,KFREE,LFREE)
-
       END SUBROUTINE ! SRDFT_GET_QTAO
 
-! ---
 
+C*****************************************************************************
       SUBROUTINE SRDFT_GD_DRIVER(JATOM,FC_D,FDFT_D,WORK,LWORK,IPRINT)
+C*****************************************************************************
 !
 ! PURPOSE: add srDFT components to Fock derivative matrices, needed
 !          for molhes reothonormalization and relaxation parts.
@@ -596,33 +600,29 @@ C
 !
 ! intent(scratch) :
 !     WORK(LWORK)
-
+C*****************************************************************************
       implicit none
 
 ! mxcent.h : MXCOOR
-#include "mxcent.h"
-#include "maxaqn.h"
-#include "maxorb.h"
-C
-      integer, intent(in) :: JATOM, LWORK, IPRINT
-
-      real*8  :: WORK(LWORK), EDFT(3)
-      real*8  :: FC_D(N2BASX,3), FDFT_D(N2BASX,3)
-
 ! priunit.h : LUPRI
 ! inftap.h : LUSIFC,LBSIFC
 ! inforb.h : NCMOT, NBAST, N2BASX, NASHT, ...
 ! dftcom.h : srdft_spindns, IPRDFT
 ! srdft_info.h : IATOM_GD
+#include "mxcent.h"
+#include "maxaqn.h"
+#include "maxorb.h"
 #include "priunit.h"
 #include "inftap.h"
 #include "inforb.h"
 #include "dftcom.h"
 #include "srdft_info.h"
 
-      integer :: KFREE, LFREE, I, KHESMOL
-      integer :: KCMO, NDAO, KDAO,KDCAO,KDVAO,KDV
-      integer :: KV_MAT, KQTAO, KFC_D, KFDFT_D
+      integer, intent(in) :: JATOM, LWORK, IPRINT
+      real*8, intent(in) :: WORK(LWORK)
+      real*8 :: EDFT(3), FC_D(N2BASX,3), FDFT_D(N2BASX,3)
+      integer :: KFREE, LFREE, I, KHESMOL, KCMO, NDAO, KDAO,KDCAO,KDVAO,
+     &           KDV,KV_MAT, KQTAO, KFC_D, KFDFT_D
 
       CALL QENTER('SRDFT_GD_DRIVER')
       IF (IPRINT .GE. 5)
@@ -738,13 +738,15 @@ C    &           WORK,LWORK,IPRINT_in)
          CALL HEADER('srDFT FDFT_D MO basis (z direction)',-1)
          CALL OUTPUT(FDFT_D(1,3),1,NORBT,1,NORBT,NBAST,NBAST,-1,LUPRI)
       END IF
-C
-      CALL QEXIT('SRDFT_GD_DRIVER')
 
+      CALL QEXIT('SRDFT_GD_DRIVER')
       END SUBROUTINE ! SRDFT_GD_DRIVER
 
+
+C*****************************************************************************
       SUBROUTINE SRDFT_GD(V_MAT, d1E, d2E, GAO, GAO1, GAO2,
      &                    DMATGAOSR, DMAT_C, DMAT_S, QTAO)
+C*****************************************************************************
 !
 ! PURPOSE: add srDFT component to Fock geometrical derivative matrices,
 !          FC_D and FDFT_D, in each grid point; final matrices are
@@ -770,12 +772,8 @@ C
 !
 ! intent(scratch)
 !     WORK(LWORK)
-
+C*****************************************************************************
         implicit none
-
-#include "maxaqn.h"
-#include "maxorb.h"
-#include "mxcent.h"
 
 ! priunit.h: LUPRI
 ! symmet.h : MAXREP, IPTCNT(), IPTSYM(), ?
@@ -784,6 +782,9 @@ C
 ! inforb.h : NBAST, ?
 ! nuclei.h : NUCDEP
 ! srdft_info.h : IATOM_GD
+#include "maxaqn.h"
+#include "maxorb.h"
+#include "mxcent.h"
 #include "priunit.h"
 #include "symmet.h"
 #include "shells.h"
@@ -792,21 +793,15 @@ C
 #include "nuclei.h"
 #include "srdft_info.h"
 
-!     INTEGER :: N1, IREPA, ISTR, IEND, IREPAX, IORBA, ISHELA, ISCOOR,
-!    &           ICOMPA, IA, KAX, IRPAXY, KAXY, IORBB, IRPBX, ICOMPB,
-!    &           ISHELB, IB, JSCOOR, KBX, N2, N12X
-!     INTEGER, PARAMETER :: N12(3,3)=reshape([1,2,3,2,4,5,3,5,6],[3,3])
-
-      REAL*8  :: V_MAT(NBAST,NBAST,6)
-      REAL*8  :: d1E(9), d2E(45),
-     &           GAO(NBAST), GAO1(NBAST,3),GAO2(NBAST,6)
+      REAL*8, intent(in) :: d1E(9), d2E(45), GAO(NBAST), GAO1(NBAST,3),
+     &                      GAO2(NBAST,6)
+      REAL*8, intent(inout) :: V_MAT(NBAST,NBAST,6)
       REAL*8  :: DMATGAOSR(NBAST,2), QTAO(NBAST,NBAST,3,NUCDEP),
      &           DMAT_C(NBAST,NBAST), DMAT_S(NBAST,NBAST)
       REAL*8  :: A_factor
       REAL*8  :: DDOT ! blas library function
-
-      INTEGER :: N1, ISTR, IEND, IREPAX, IORBA, IA, KAX, IB
-      INTEGER :: IREPA, ISHELA, ICOMPA
+      INTEGER :: N1, ISTR, IEND, IREPAX, IORBA, IA, KAX, IB, IREPA,
+     &           ISHELA, ICOMPA
 
 ! automatic arrays:
       REAL*8 :: RHOCGRADVEC(3), RHOSGRADVEC(3), TMP(NBAST)
@@ -819,83 +814,85 @@ C
 ! where i = IA, j = IB below
 
 
-        DO N1 = 1,3 ! x,y,z of nucleus A
+      DO N1 = 1,3 ! x,y,z of nucleus A
 C ====== RHOCGRADVEC AND RHOSGRADVEC REORTHO CONTRIBUTION
-          CALL DGEMV('N',NBAST,NBAST,-1.0D0,QTAO(1,1,N1,IATOM_GD),
-     &         NBAST,DMATGAOSR(1,1),1,0.0D0,TMP,1) !Skal der ændres i det her call?
-          RHOCGRADVEC(N1) = RHOCGRADVEC(N1) + DDOT(NBAST,GAO,1,TMP,1)
-          IF (srdft_spindns) THEN
+         CALL DGEMV('N',NBAST,NBAST,-1.0D0,QTAO(1,1,N1,IATOM_GD),
+     &              NBAST,DMATGAOSR(1,1),1,0.0D0,TMP,1) !Skal der ændres i det her call?
+         RHOCGRADVEC(N1) = RHOCGRADVEC(N1) + DDOT(NBAST,GAO,1,TMP,1)
+         IF (srdft_spindns) THEN
             CALL DGEMV('N',NBAST,NBAST,-1.0D0,QTAO(1,1,N1,IATOM_GD),
-     &           NBAST,DMATGAOSR(1,2),1,0.0D0,TMP,1) !Skal der ændres i det her call?
-          RHOSGRADVEC(N1) = RHOSGRADVEC(N1) + DDOT(NBAST,GAO,1,TMP,1)
-          END IF !spindns
-        END DO !N1
-          DO IREPA = 0, MAXREP
-            ISTR = IBAS(IREPA+1) + 1
-            IEND = IBAS(IREPA+1) + NBAS(IREPA+1)
-            IREPAX = IEOR(IREPA,ISYMAX(N1,1))
-            IORBA = 0
-            DO ISHELA = 1, KMAX
-              IF (IATOM_GD .NE. NCENT(ISHELA)) THEN
-                 IORBA = IORBA + KHKT(ISHELA)
-                 CYCLE
-              END IF
-              DO ICOMPA = 1, KHKT(ISHELA)
-                IORBA = IORBA + 1
-                IA = IPTSYM(IORBA,IREPA)
-                KAX = IPTSYM(IORBA,IREPAX)
-                IF (KAX.GT.0) THEN
-                DO N1 = 1,3
+     &                 NBAST,DMATGAOSR(1,2),1,0.0D0,TMP,1) !Skal der ændres i det her call?
+            RHOSGRADVEC(N1) = RHOSGRADVEC(N1) + DDOT(NBAST,GAO,1,TMP,1)
+         END IF !spindns
+      END DO !N1
+      DO IREPA = 0, MAXREP
+         ISTR = IBAS(IREPA+1) + 1
+         IEND = IBAS(IREPA+1) + NBAS(IREPA+1)
+         IREPAX = IEOR(IREPA,ISYMAX(N1,1))
+         IORBA = 0
+         DO ISHELA = 1, KMAX
+            IF (IATOM_GD .NE. NCENT(ISHELA)) THEN
+               IORBA = IORBA + KHKT(ISHELA)
+               CYCLE
+            END IF
+            DO ICOMPA = 1, KHKT(ISHELA)
+               IORBA = IORBA + 1
+               IA = IPTSYM(IORBA,IREPA)
+               KAX = IPTSYM(IORBA,IREPAX)
+               IF (KAX.GT.0) THEN
+                  DO N1 = 1,3
 C ====== ACTUAL CONTRIBUTIONS TO RHOCGRADVEC AND RHOSGRADVEC ======
-                   RHOCGRADVEC(N1) = RHOCGRADVEC(N1)
-     &              - 2.0D0 * DMATGAOSR(IA,1) * GAO1(KAX,N1)
-                   IF (srdft_spindns) THEN
-                      RHOSGRADVEC(N1) = RHOSGRADVEC(N1)
-     &                - 2.0D0 * DMATGAOSR(IA,2) * GAO1(KAX,N1)
-                   END IF !srdft_spindns
-                   A_factor = - 2.0D0*GAO1(KAX,N1)*D1E(1) 
-                   CALL DAXPY(NBAST,A_factor,GAO,1,FC_D(1,IA,N1),1) 
+                     RHOCGRADVEC(N1) = RHOCGRADVEC(N1)
+     &                          - 2.0D0 * DMATGAOSR(IA,1) * GAO1(KAX,N1)
+                     IF (srdft_spindns) THEN
+                        RHOSGRADVEC(N1) = RHOSGRADVEC(N1)
+     &                          - 2.0D0 * DMATGAOSR(IA,2) * GAO1(KAX,N1)
+                     END IF !srdft_spindns
+                     A_factor = - 2.0D0*GAO1(KAX,N1)*D1E(1) 
+                     CALL DAXPY(NBAST,A_factor,GAO,1,FC_D(1,IA,N1),1) 
                   END DO !N1
                END IF !KAX
-              END DO !ICOMPA
-
-            END DO !ISHELA
-          END DO !IREPA
-        DO N1 = 1,3
-          DO IA = 1,NBAST
+            END DO !ICOMPA
+         END DO !ISHELA
+      END DO !IREPA
+      DO N1 = 1,3
+         DO IA = 1,NBAST
             DO IB = 1,NBAST
-              FDFT_D(IB,IA,N1) = FDFT_D(IB,IA,N1)
-     &                + GAO(IB) * D2E(1) * GAO(IA) * RHOCGRADVEC(N1)
-              IF (srdft_spindns) THEN  
-              FDFT_D(IB,IA,N1) = FDFT_D(IB,IA,N1)    !Skal det her være med?
-     &                + GAO(IB) * D2E(2) * GAO(IA) * RHOSGRADVEC(N1)
-              END IF !spindns
+               FDFT_D(IB,IA,N1) = FDFT_D(IB,IA,N1)
+     &                    + GAO(IB) * D2E(1) * GAO(IA) * RHOCGRADVEC(N1)
+               IF (srdft_spindns) THEN  
+                  FDFT_D(IB,IA,N1) = FDFT_D(IB,IA,N1)    !Skal det her være med?
+     &                    + GAO(IB) * D2E(2) * GAO(IA) * RHOSGRADVEC(N1)
+               END IF !spindns
             END DO !IB
-          END DO !IA
-          END DO !N1
-
-
+         END DO !IA
+      END DO !N1
       END SUBROUTINE ! SRDFT_GD
 
-      SUBROUTINE srFDFT_GD_SYM(FC_D,FDFT_D,NBAST)
 
+C*****************************************************************************
+      PURE SUBROUTINE srFDFT_GD_SYM(FC_D, FDFT_D, NBAST)
+C*****************************************************************************
+C*****************************************************************************
       implicit none
 
-      INTEGER :: NBAST,IX,IA,IB
-      REAL*8  :: FC_D(NBAST,NBAST,3), FDFT_D(NBAST,NBAST,3), AVE
-C
+      INTEGER, intent(in) :: NBAST
+      REAL*8, intent(inout) :: FC_D(NBAST,NBAST,3),FDFT_D(NBAST,NBAST,3)
+      INTEGER :: IX,IA,IB
+      REAL*8 :: AVE
+
       DO IX = 1, 3
          DO IB = 1, NBAST
-         DO IA = 1, IB - 1
-            AVE = 0.5D0*(FC_D(IA,IB,IX) + FC_D(IB,IA,IX))
-            FC_D(IA,IB,IX) = AVE
-            FC_D(IB,IA,IX) = AVE
-         END DO
+            DO IA = 1, IB - 1
+               AVE = 0.5D0*(FC_D(IA,IB,IX) + FC_D(IB,IA,IX))
+               FC_D(IA,IB,IX) = AVE
+               FC_D(IB,IA,IX) = AVE
+            END DO
          END DO
          DO IB = 1, NBAST
-         DO IA = IB + 1, NBAST
-            FDFT_D(IA,IB,IX) = FDFT_D(IB,IA,IX)
-         END DO
+            DO IA = IB + 1, NBAST
+               FDFT_D(IA,IB,IX) = FDFT_D(IB,IA,IX)
+            END DO
          END DO
       END DO
       RETURN
