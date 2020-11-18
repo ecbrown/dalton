@@ -2704,7 +2704,8 @@ C Largest exchange contribution
      &        SPDCAR(NHKTSH(ISHELD)-1),')'
 #if defined (VAR_MPI)
                       IF (AOSAVE .AND. LINTSV .AND. MAXDER .EQ. 0 .AND.
-     &                   DIRFCK .AND. HFXMU .EQ. D0) THEN
+     &                   DIRFCK .AND. HFXMU .EQ. D0
+     &                   .AND. .NOT. SRDFTRUN) THEN
                          I_SHL = I_SHL + 1
                          IF (I_SHL .GT. MXTSK) THEN
                             write(lupri,*) 'Received quit because '//
@@ -2716,7 +2717,8 @@ C Largest exchange contribution
      &                                 INDX_SHL2 .GE. ISHELB .AND.
      &                                 INDX_SHL3 .GE. ISHELC .AND.
      &                                 INDX_SHL4 .GE. ISHELD .AND.
-     &                    IPREVA .EQ. -1 .AND. HFXMU .EQ. D0) THEN
+     &                    IPREVA .EQ. -1 .AND. HFXMU .EQ. D0
+     &                   .AND. .NOT. SRDFTRUN) THEN
                          NINTYP = 1
                          I_SHL = I_SHL + NINTYP*NCCINT
                          IF (I_SHL .GT. MMCORE) THEN
@@ -2783,7 +2785,7 @@ C
 C
 #if defined (VAR_MPI)
                IF (AOSAVE .AND. DIRFCK .AND. MAXDER .EQ. 0 .AND.
-     &             HFXMU .EQ. D0) THEN
+     &             HFXMU .EQ. D0 .AND. .NOT. SRDFTRUN) THEN
 C
                   NINTYP = 1
                   IF (LINTSV) THEN
@@ -2825,7 +2827,7 @@ C     &                 maxder
                END IF
 #else
                IF (AOSAVE .AND. DIRFCK .AND. MAXDER .EQ. 0 .AND.
-     &             HFXMU .EQ. D0) THEN
+     &             HFXMU .EQ. D0 .AND. .NOT. SRDFTRUN) THEN
                   NINTYP = 1
 
                   IF (INDX_SHL1 .GE. ISHELA .AND.
@@ -2928,7 +2930,7 @@ C     &                    II=1,NCCINT)
      &              .AND. MMCORE .GT. (NCCINT*NINTYP)
      &              .AND. N_SHL  .LE.  MXTSK
      &              .AND. MSAVE  .AND. MAXDER .EQ. 0
-     &              .AND. HFXMU  .EQ.  D0) THEN
+     &              .AND. HFXMU  .EQ.  D0 .AND. .NOT. SRDFTRUN) THEN
 C
 C                  write(lupri,*) 'SAV:LINTSV,ISHELA/B/C/D,ISYMR,ISYMS',
 C     &                 LINTSV,ISHELA,ISHELB,ISHELC,ISHELD,

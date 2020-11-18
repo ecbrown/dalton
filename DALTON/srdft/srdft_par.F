@@ -29,7 +29,7 @@
 C*****************************************************************************
 #ifdef VAR_MPI
       SUBROUTINE SRDFT_PAR_MASTER(ND_SIM,DMAT,EDFT,HESDFT,
-     &                 DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,TRIPLET,
+     &                 DOERG,DO_MOLGRAD,DO_MOLHES,DOLND,DOATR,TRIPLET,
      &                 WORK,LWORK,IPRINT_in)
 C*****************************************************************************
 C     srdft_par.F master and slave routines
@@ -47,7 +47,7 @@ C*****************************************************************************
 #include "priunit.h"
 #include "mxcent.h"
 
-      logical :: DOERG,DO_MOLGRAD,DOATR,TRIPLET,DO_MOLHES
+      logical :: DOERG,DO_MOLGRAD,DOATR,TRIPLET,DO_MOLHES, DOLND
       integer :: ND_SIM, LWORK, IPRINT_in
       real*8 :: DMAT(N2BASX,*),EDFT(3),
      &          WORK(LWORK), HESDFT(MXCOOR,MXCOOR)
@@ -80,7 +80,7 @@ C     variables for SRCPBERI
 
       integer IPRTYP, IPRINT, IPRINT_slaves, IWHO, NWHO
       integer KFREE, LFREE
-      integer NDMAT, NVxcMAT
+      integer NDMAT, NVxcMAT, N_COMP
 
       integer(mpi_integer_kind) :: bytesize_mpi, ierr_mpi
 
@@ -131,6 +131,8 @@ C     variables for SRCPBERI
      &     MASTER,MPI_COMM_WORLD,ierr_mpi)
       CALL MPI_BCAST(DO_MOLHES,1,my_MPI_LOGICAL,
      &     MASTER,MPI_COMM_WORLD,ierr_mpi)
+      CALL MPI_BCAST(DOLND,1,my_MPI_LOGICAL,
+     &     MASTER,MPI_COMM_WORLD,ierr_mpi)
       CALL MPI_BCAST(DOATR,1,my_MPI_LOGICAL,
      &     MASTER,MPI_COMM_WORLD,ierr_mpi)
       CALL MPI_BCAST(TRIPLET,1,my_MPI_LOGICAL,
@@ -141,11 +143,16 @@ C     variables for SRCPBERI
      &     MASTER,MPI_COMM_WORLD,ierr_mpi)
 
 !     6) Transfer density matrices
+      IF (DOLND) THEN
+         N_COMP = 3  ! B_x, B_y, B_z
+      ELSE
+         N_COMP = 1
+      END IF
       IF (SRDFT_SPINDNS) THEN
-         NVxcMAT = 2
+         NVxcMAT = 2*N_COMP
          NDMAT   = 3
       ELSE
-         NVxcMAT = 1
+         NVxcMAT = 1*N_COMP
          NDMAT   = 1
       END IF
       IF (DOATR) NDMAT = NDMAT + 1
@@ -178,13 +185,12 @@ C*****************************************************************************
       implicit none
       integer :: LWORK, IPRINT_in
       real*8 :: WORK(LWORK)
-
 !  mpif.h   : for MPI
 #include "mpif.h"
 #include "mxcent.h"
 
-      logical :: DOERG,DO_MOLGRAD,DOATR,TRIPLET, DO_MOLHES
-      integer :: ND_SIM, NDMAT, NVxcMAT, NDMAT_in, IPRINT
+      logical :: DOERG,DO_MOLGRAD,DOATR,TRIPLET, DO_MOLHES, DOLND
+      integer :: ND_SIM, NDMAT, NVxcMAT, NDMAT_in, IPRINT, N_COMP
       integer :: KFREE, LFREE, KDMAT, KVxcMAT
       real*8 :: EDFT(3), HESDFT(MXCOOR,MXCOOR)
 
@@ -266,6 +272,8 @@ C     variables for SRCPBERI
      &     MASTER,MPI_COMM_WORLD,ierr_mpi)
       CALL MPI_BCAST(DO_MOLHES,1,my_MPI_LOGICAL,
      &     MASTER,MPI_COMM_WORLD,ierr_mpi)
+      CALL MPI_BCAST(DOLND,1,my_MPI_LOGICAL,
+     &     MASTER,MPI_COMM_WORLD,ierr_mpi)
       CALL MPI_BCAST(DOATR,1,my_MPI_LOGICAL,
      &     MASTER,MPI_COMM_WORLD,ierr_mpi)
       CALL MPI_BCAST(TRIPLET,1,my_MPI_LOGICAL,
@@ -276,11 +284,16 @@ C     variables for SRCPBERI
      &     MASTER,MPI_COMM_WORLD,ierr_mpi)
 
 !     6) Receive density matrices from master
+      IF (DOLND) THEN
+         N_COMP = 3  ! B_x, B_y, B_z
+      ELSE
+         N_COMP = 1
+      END IF
       IF (SRDFT_SPINDNS) THEN
-         NVxcMAT = 2
+         NVxcMAT = 2*N_COMP
          NDMAT   = 3
       ELSE
-         NVxcMAT = 1
+         NVxcMAT = 1*N_COMP
          NDMAT   = 1
       END IF
       IF (DOATR) NDMAT = NDMAT + 1
@@ -330,10 +343,10 @@ C     variables for SRCPBERI
       CALL DZERO(WORK(KVxcMAT),NVxcMAT*N2BASX)
       CALL SRDFT(
      &      ND_SIM,WORK(KVxcMAT),WORK(KDMAT),EDFT,HESDFT,
-     &      DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,TRIPLET,
+     &      DOERG,DO_MOLGRAD,DO_MOLHES,DOLND,DOATR,TRIPLET,
      &      WORK(KFREE),LFREE,IPRINT)
 !     SUBROUTINE SRDFT(ND_SIM,VxcMAT,DMAT,EDFT(1:3),HESDFT,
-!    &                 DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,
+!    &                 DOERG,DO_MOLGRAD,DO_MOLHES,DOLND,DOATR,
 !    &                 WORK,LWORK,IPRINT)
 
       if (iprint .ge. 5) then

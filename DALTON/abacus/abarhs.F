@@ -433,13 +433,15 @@ C
       DIMENSION EMYD(3),  WORK(LWORK), ISYMDM(MXDMAT), IFCTYP(MXDMAT),
      &          HESFS1(*)
       LOGICAL   DERIV(3), NOORBI, LONDON, DOSFD, DOREAL, DOIMAG,
-     &          DOBRHS, DOPRHS, ANTI, DDFOCK, PERTUR, DOTD, FEXIST,
-     &          NOBLK, OLDDX, FOUND, PANTI, DIA2SO, ZFS2EL, LDUMMY
+     &          DOBRHS, DOPRHS, ANTI, PERTUR, DOTD, FEXIST,
+     &          NOBLK, OLDDX, FOUND, PANTI, DIA2SO, ZFS2EL, LDUMMY,
+     &          NODV_SAVE, NOPV_SAVE, DDFOCK
 C
 C Used from common blocks:
 C   CBIRHS : *
 C   INFPAR : NODTOT, PARHER
 C
+#include "gnrinf.h"
 #include "cbirhs.h"
 #include "abainf.h"
 #include "nuclei.h"
@@ -471,6 +473,7 @@ C
       I2TYP  = 0
       DOTD  = .TRUE.
 C
+      IPRMAX = 10
       CALL TIMER('START ',TIMEIN,TIMOUT)
       IF (IPRMAX .GT. 0) WRITE (LUPRI,'(A/)')
      *   '  ---------- Output from RHSIDE ----------'
@@ -613,6 +616,7 @@ C
                KFDC   = KDFTFD
             END IF
             KFDV   = KFDC   + 3*N2BASX
+            call dzero(work(kfdc),3*n2basx)
 C
 C           Calculated in GETSD:
 C
@@ -816,12 +820,13 @@ C
                L2INT  = LWORK - K2INT + 1
 C
 #if defined (VAR_MPI)
-               IF (PARHER .AND. DDFOCK) THEN
+               IF (PARHER_IS_OK .AND. DDFOCK) THEN
 C
                   KNSTAT = KLAST
                   KLAST  = KNSTAT + (NODTOT + 1)/IRAT
                   IF (KLAST .GT. LWRK)
      &               CALL STOPIT('RHSIDE','PARDRV',KLAST,LWRK)
+                  END IF
                   LWRK = LWRK - KLAST
                   IPRTYP = HER_WORK
                   HFXM0 = HFXMU
@@ -837,26 +842,27 @@ C
                      KFCTMP = KLAST
                      KLAST  = KFCTMP + NFMAT*N2BASX
                      IF (KLAST .GT. LWRK)
-     &                    CALL STOPIT('TWOEXP','PARDRV',KLAST,LWRK)
+     &                  CALL STOPIT('TWOEXP','PARDRV',KLAST,LWRK)
                      LWRK = LWRK - NFMAT*N2BASX
                      
                      HFXFC0 = HFXFAC
                      HFXFAC = HFXATT
                      CALL DCOPY(NFMAT*N2BASX,WORK(KFMAT),1,
-     &                    WORK(KFCTMP),1)
+     &                     WORK(KFCTMP),1)
                      CALL PARDRV(WORK(KFMAT),WORK(KDMAT),NDMAT,ISYMDM,
-     &                    IFCTYP,WORK(KLAST),WORK(KNSTAT),DUMMY,
-     &                    LWRK,ITYPE,MAXDIF,IATOM,NODV,NOPV,.FALSE.,
-     &                    TKTIME,RETUR,IPRINT,IPRTYP,
-     &                    IDUMMY,IDUMMY,DUMMY,DUMMY,DUMMY,
-     &                    DUMMY,LDUMMY)
+     &                     IFCTYP,WORK(KLAST),WORK(KNSTAT),DUMMY,
+     &                     LWRK,ITYPE,MAXDIF,IATOM,NODV,NOPV,.FALSE.,
+     &                     TKTIME,RETUR,IPRINT,IPRTYP,
+     &                     IDUMMY,IDUMMY,DUMMY,DUMMY,DUMMY,
+     &                     DUMMY,LDUMMY)
                      CALL DAXPY(NFMAT*N2BASX,1D0,WORK(KFCTMP),1,
-     &                    WORK(KFMAT),1)
+     &                     WORK(KFMAT),1)
                      HFXFAC = HFXFC0
+                     END IF
                   END IF               
                   IF (IPRALL .GT. 2 .AND. (MAGSUS .OR. MOLGFA)) THEN
                      CALL HEADER('Two-electron expectation value '
-     &                    //'contribution to susceptibilities',-1)
+     &                     //'contribution to susceptibilities',-1)
                      CALL OUTPUT(SUS2EL,1,3,1,3,3,3,1,LUPRI)
                   END IF
                ELSE
@@ -864,6 +870,16 @@ C
 C                IF (.NOT.DOERIP) THEN
                     HFXM0 = HFXMU
                     HFXMU = D0
+                    HFXFC0 = HFXFAC
+                    IF (SRDFTRUN) THEN
+                      IF (SRDFT_SPINDNS .AND. ISPIN .NE. 1) THEN
+                       CALL QUIT('srDFT: spin density not implemented'//
+     &                  ' in GRADEE contribution to molecular gradient')
+                      END IF
+                      SRINTS = .FALSE.
+                      HFXFAC = 1.0D0 ! full exchange for long-range srDFT
+                      DFTADD = .FALSE. ! otherwise TWOINT uses ROKS code
+                    END IF
                     CALL TWOINT(WORK(K2INT),L2INT,DUMMY,WORK(KFMAT),
      &                          WORK(KDMAT),NDMAT,ISYMDM,IFCTYP,
      &                          DUMMY,IDUMMY,NUMDIS,1,ITYPE,MAXDIF,
@@ -874,10 +890,20 @@ C                IF (.NOT.DOERIP) THEN
      &                          WORK(KIORBS),IDUMMY,IDUMMY,DUMMY,
      &                          DUMMY,DUMMY,DUMMY,.FALSE.,.false.)
                     HFXMU = HFXM0
-                    IF (HFXMU.NE.D0) THEN
-                       HFXFC0 = HFXFAC
-                       HFXFAC = HFXATT
-                       CALL TWOINT(WORK(K2INT),L2INT,DUMMY,WORK(KFMAT),
+                    HFXFAC = HFXFC0
+                    IF (SRDFTRUN .OR. HFXMU.NE.D0) THEN
+                        NODV_SAVE = NODV
+                        NOPV_SAVE = NOPV
+                        IF (HFXMU.NE.D0) THEN
+                           HFXFC0 = HFXFAC
+                           HFXFAC = HFXATT
+                        ELSE ! SRDFTRUN nuclear derivatives of short-range Hartree term
+                           SRINTS = .TRUE. ! short-range 2-electron integrals
+                           NODV   = .TRUE. ! WORK(KDMAT) contains DTAO = DCAO + DVAO
+                           NOPV   = .TRUE. ! no 2-electron density matrix for Hartree term
+                           DFTADD = .TRUE. ! use HFXFAC for exchange
+                        END IF
+                        CALL TWOINT(WORK(K2INT),L2INT,DUMMY,WORK(KFMAT),
      &                             WORK(KDMAT),NDMAT,ISYMDM,IFCTYP,
      &                             DUMMY,IDUMMY,NUMDIS,1,ITYPE,MAXDIF,
      &                             IATOM,NODV,NOPV,.FALSE.,TKTIME,
@@ -886,7 +912,10 @@ C                IF (.NOT.DOERIP) THEN
      &                             WORK(KNPRIM),WORK(KNCONT),
      &                             WORK(KIORBS),IDUMMY,IDUMMY,DUMMY,
      &                             DUMMY,DUMMY,DUMMY,.FALSE.,.false.)
-                       HFXFAC = HFXFC0
+                        HFXFAC = HFXFC0
+                        SRINTS = .FALSE.
+                        NODV   = NODV_SAVE
+                        NOPV   = NOPV_SAVE
                     END IF
 C                ELSE
 C                   KCCFBT = KLAST
@@ -911,7 +940,6 @@ C                END IF
      &            DDFOCK,.FALSE.,PERTUR,NODV,MAXDIF,LONDON,NDMAT,
      &            ISYMDM,IFCTYP,IATOM,.FALSE.)
                ENDIF
-
 C
                IF ((MAGSUS .OR. MOLGFA) .AND. LONDON .AND. RUNPTR)
      &                    CALL GPCLOSE(LUPAS,'DELETE')
@@ -989,6 +1017,7 @@ C           *********************************************************
 C
             IF (RUNSDR .AND. .NOT.(IATOM .EQ. 0 .AND. NOLOND) .AND.
      &           .NOT. (IATOM .GT. 0 .AND. HELFEY)) THEN
+               write(lupri,*) 'GETSD CALLED'
                IF (IPRSDR .GT. 2)
      &            CALL TIMER('START ',TIMSTR,TIMEND)
                IF (IATOM .EQ. 0) THEN
@@ -1135,16 +1164,16 @@ C
       CALL QENTER('MAKEGD')
       SUSCEP = IATOM .EQ. 0 .AND. (MAGSUS .OR. MOLGFA)
 C
-      IF (IPRMAX .GT. 0) WRITE (LUPRI,'(/A/)')
+      IF (IPRMAX .GT. -10) WRITE (LUPRI,'(/A/)')
      &   '  ---------- Output from MAKEGD ----------'
-      IF (IPRMAX .GT. 5) THEN
+      IF (IPRMAX .GT. -5) THEN
          WRITE (LUPRI,'(1X,A,I5)')  ' IATOM ', IATOM
          WRITE (LUPRI,'(1X,A,3L5)') ' DERIV ', (DERIV(I),I=1,3)
          WRITE (LUPRI,'(1X,A,I5)')  ' MAXSIM ', MAXSIM
          WRITE (LUPRI,'(1X,A,3L5)') ' NODC, NODV, NOPV ',NODC,NODV,NOPV
          WRITE (LUPRI,'(1X,A,L5)')  ' RUNTRA ', RUNTRA
          WRITE (LUPRI,'(1X,A,3F12.6)') ' EMYD ', (EMYD(I),I=1,3)
-         IF (IPRMAX .GT. 10) THEN
+         IF (IPRMAX .GT. -10) THEN
             CALL HEADER('DV matrix',-1)
             CALL OUTPAK(DV,NASHT,1,LUPRI)
             IF (DERIV(1)) THEN
@@ -1197,8 +1226,9 @@ C
          END IF
       END IF
 C
-      IF ((SHIELD .OR. SPINRO) .AND. IATOM .EQ. 0) 
-     &   CALL DZERO(WMAT,3*N2ORBX)
+      IF ((SHIELD .OR. SPINRO) .AND. IATOM .EQ. 0) THEN
+         CALL DZERO(WMAT,3*N2ORBX)
+      END IF
 C
 C     **************************
 C     ***** CI information *****

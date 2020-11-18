@@ -5188,9 +5188,9 @@ C        Calculate the srxc potential for the MCSCF-srDFT density
 
          CALL SRDFT(1,WRK(KVSRAO),WRK(KDAO),ESRDFT,VDUMMY,
      &              .TRUE.,.FALSE.,.FALSE.,.FALSE.,.FALSE.,
-     &              WRK(KFREE),LFREE,IPRFCK)
+     &              .FALSE.,WRK(KFREE),LFREE,IPRFCK)
 C     CALL SRDFT(ND_SIM,EXCMAT,DMAT,EDFT(1:3),HESMOL,
-C    &           DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,TRIPLET,
+C    &           DOERG,DO_MOLGRAD,DO_MOLHES,DOLND,DOATR,TRIPLET,
 C    &           WORK,LWORK,IPRINT_in)
 
 C Comment Manu: we do not care about the energy contribution ESRDFT. It

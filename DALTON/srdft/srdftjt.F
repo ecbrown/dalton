@@ -160,8 +160,9 @@ C     ... GRD2(6) = grdab = RHG(:,3) . RHG(:,4)
       WRITE(LUPRI,*) 'SRDFT1JT: LUPRI,IPRINT  =',LUPRI, IPRINT
       WRITE(LUPRI,*) 'SRDFT1JT: CHIVAL =',CHIVAL
       WRITE(LUPRI,*) 'SRDFT1JT: HFXFAC =',HFXFAC
-      WRITE(LUPRI,*) 'SRDFT1JT: DOERG,DOATR,DO_MOLGRAD,DOGGA,TRIPLET  ='
-     &   ,DOERG,DOATR,DO_MOLGRAD,DOGGA,TRIPLET
+      WRITE(LUPRI,*) 'SRDFT1JT: DOERG,DOATR,DO_MOLGRAD,DO_MOLHES, DOLND,
+     &                DOGGA,TRIPLET  =',DOERG,DOATR,DO_MOLGRAD,
+     &                                  DO_MOLHES,DOLND,DOGGA,TRIPLET
       WRITE(LUPRI,*) 'SRDFT1JT: ERFEXP(0:2)=',ERFEXP(0:2)
       WRITE(LUPRI,*) 'SRDFT1JT: DOSRX_PBERI=',DOSRX_PBERI
       WRITE(LUPRI,*) 'SRDFT1JT: SRDFT_SPINDNS=',SRDFT_SPINDNS
@@ -190,11 +191,6 @@ C     ... GRD2(6) = grdab = RHG(:,3) . RHG(:,4)
       IF (ND_SIM .NE. 1) THEN
          WRITE(LUPRI,*) 'SRDFT1: illegal ND_SIM ',ND_SIM
          CALL QUIT('SRDFT1jt: illegal ND_SIM value')
-      END IF
-
-      IF (DOLND) THEN
-         CALL QUIT(
-     &   'SRDFT1JT: London orbitals (DOLND) not implemented yet')
       END IF
       IF (DO_MOLGRAD) THEN
         CALL DZERO(GRADFT, MXCOOR)
@@ -471,6 +467,7 @@ C
 C     Number of electrons
       ELCTRN = ELCTRN + DELCTRN
 
+
       IF (DOERG) THEN
 C
 C      Exchange and correlation energies and derivatives
@@ -544,6 +541,7 @@ C      Exchange-correlation contribution to Kohn-Sham matrix (charge and spin co
 
       ENDIF  !DOERG
 
+
       if (do_molhes .or. do_molgrad) then
          ! molecular gradient and Hessian or only molecular gradient
          call SRDFTEXCJT(RHO,GRD2,tau,laplace,CHIVAL,2,ERFEXP,
@@ -571,8 +569,15 @@ C      Exchange-correlation contribution to Kohn-Sham matrix (charge and spin co
          end if
       end if ! do_molhes + do_molgrad
 
+      if (dolnd) then
+            call SRDFTEXCJT(RHO,GRD2,tau,laplace,CHIVAL,1,ERFEXP,
+     &                 .false.,Ex,d1Ex,d2Ex,Ec,d1Ec,d2Ec,VLAMBDA)
+            d1Exc(1:9) = WGHTX*d1Ex(1:9) + WGHTC*d1Ec(1:9)
+            call SRDFT_LOND(d1Exc(:), CORX(IPNT), CORY(IPNT),CORZ(IPNT),
+     &                      GSO(KSO0), GSO(KSO1), GSO(KSOB), GSO(KSOB1),
+     &                      VXCMAT, DOGGA, DO_METAGGA, rhg(:,:))
 
-C     Hessian transformation for second-order terms
+      end if !dolnd
       IF (DOATR) THEN
 C        Notation: "DT" for charge density, "DS" for spin density,
 C                  "DX*" for 1-index transformed or transition density

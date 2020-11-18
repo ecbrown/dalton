@@ -1,4 +1,4 @@
-#define SIRFCK_DEBUG -1
+#define SIRFCK_DEBUG 10
 #define SIRFCK_HERMIT_DEBUG -1
 #define SIRFCK_MANU_SRHFX -1
 !
@@ -97,7 +97,7 @@ Cholesky
 #include "choscf.h"
 Cholesky
 C
-      LOGICAL SFIRST, PREHF, IOPTVP, DO_CHOINT
+      LOGICAL SFIRST, PREHF, IOPTVP, DO_CHOINT, dolnd
       SAVE SFIRST
       DATA SFIRST  /.TRUE./
 C
@@ -105,7 +105,7 @@ C
 #include "memint.h"
       CALL QENTER('SIRFCK')
       CALL GETTIM(T0,W0)
-C
+
       iprfck = max(iprfck, SIRFCK_DEBUG)
       iprsrdft = iprfck
       IF (NDMAT.EQ.0) GO TO 9999
@@ -113,9 +113,18 @@ C
       IF (DODFT .OR. ADDSRI) THEN
          DOERG = DFTADD
          DOATR = .NOT.DFTADD
+
 C        ... DFTADD tells if add normal DFT Vxc or second order Vxc
       END IF
       TRIPLET_local = .FALSE. ! initialize
+
+      !Temp for SRDFT-LONDON implementation
+      if (srdftrun) then
+         if (dolnd) then
+            doatr = .false.
+         end if
+      end if
+      write(lupri,*) 'ATR', DOATR
 C
 C     Find out if we have spin-density terms
 C     Find out if we shall and can use Cholesky
@@ -189,7 +198,7 @@ C        in the calculation of the long-range contribution
          END IF
       ELSE IF (NASHT .EQ. 0 .OR. NDMAT .EQ. 1 .OR. .NOT. ADDSRI) THEN
 C        ... NDMAT typically .eq. 1 for CI or CI-srDFT,
-C        DC or DXC (closed shell SCF) / Dtot
+C       DC or DXC (closed shell SCF) / Dtot
          NSR_DMAT = NDMAT
          NDCandDV = NDMAT
       ELSE
@@ -314,6 +323,7 @@ C
          IF (SFIRST) THEN
             IPRHER = 2*IPRFCK
             CALL SETHER(IPRHER,.FALSE.,WRK,LWORK)
+            write(lupri,*) 's23', wrk(0)
 C           CALL SETHER(IPRHER,NEWGEO,WORK,LWORK)
             SFIRST = .FALSE.
          END IF
@@ -386,6 +396,7 @@ C          hjaaj mar 2006: dens_fit not for short range integrals (yet)
 #endif
            CALL HERFCK  (FMAT,DMAT,NDCandDV,ISYMDM_local,IFCTYP_local,
      &                   IPRHER,WRK,LWORK)
+            write(lupri,*) 's2', wrk(0)
          end if
 
          IF (LU_DMAT .NE. -1) THEN
@@ -458,15 +469,19 @@ C           ... total DMAT = DC when NASHT.eq.0 or CISRDFT
 C              ... put total DT = DC + DV into DSRAO
 C                  for Hartree SR term and HFXFAC*(exact exchange SR term)
                CALL DCOPY(NSR_DMAT*N2BASX,DMAT,1,WRK(KDSRAO),1)
+            write(lupri,*) 's3', wrk(0)
                CALL DAXPY(NSR_DMAT*N2BASX,D1,DMAT(1,NSR_DMAT+1),1,   ! DT = DC + DV
      &                    WRK(KDSRAO),1)
+            write(lupri,*) 's4', wrk(0)
                IF ( NFSRTYP .EQ. 2 ) THEN ! DO_SPINDNS .and. HFXFAC .ne. 0
                   KDS_SRAO = KDSRAO + NSR_DMAT*N2BASX
                   CALL DCOPY(NSR_DMAT*N2BASX,DMAT(1,2*NSR_DMAT+1),1, ! DS for exchange
      &                       WRK(KDS_SRAO),1)
+            write(lupri,*) 's5', wrk(0)
                END IF
             ELSE ! NASHT.eq.0 .or. DOCISRDFT
                CALL DCOPY(NSR_DMAT*N2BASX,DMAT,1,WRK(KDSRAO),1)      ! DT = DC
+            write(lupri,*) 's6', wrk(0)
             END IF
 
 #if SIRFCK_DEBUG > 0
@@ -492,6 +507,7 @@ C                  for Hartree SR term and HFXFAC*(exact exchange SR term)
 !           else
               CALL HERFCK(WRK(KFSRAO),WRK(KDSRAO),NFSRAO,
      &             ISYMDM_local,IFCTYP_local,IPRHER,WRK(KLAST),LWRK)
+            write(lupri,*) 's7', wrk(0)
 !             NB! WRK(KDSRAO) may be destroyed inside HERFCK, do not use below!
 !           end if
 
@@ -520,9 +536,11 @@ C
          END IF
 
          CALL DAXPY(NSR_DMAT*N2BASX,D1,WRK(KFSRAO),1,FMAT,1) ! adding short-range FT_sr = Jsr+HFXFAC*Ksr terms to FC_lr
+            write(lupri,*) 's8', wrk(0)
          IF (NFSRTYP .EQ. 2) THEN
             JFSRAO = KFSRAO + NSR_DMAT*N2BASX
             CALL DAXPY(NSR_DMAT*N2BASX,1.0d0,WRK(JFSRAO),1,FMAT(1,3),1) ! add Ksr_spin to FS
+            write(lupri,*) 's9', wrk(0)
 !           write (lupri,'(/A)') 'SIRFCK SPIN DENSITY EXX TERM DIRECT'
          END IF
 
@@ -589,6 +607,7 @@ C              ... make sure the "do exchange" bit is set in IFCTYP
 C        ... no long-range integrals if chival .eq. 0
             CALL SIRFCK2(LUINTA,'AOTWOINT',
      &                   FMAT,DMAT,NDCandDV,ISYMDM,IFCTYP,WRK,LWORK)
+            write(lupri,*) 's10', wrk(0)
          END IF ! (CHIVAL .ne. D0)
 
          if (lsrhybr) then
@@ -648,9 +667,12 @@ C
      &         (IFCTYP_local(I),I=1,NDMAT)
 #endif
             CALL DZERO(WRK(KFSRAO),NSR_DMAT*N2BASX)
+            write(lupri,*) 's11', wrk(0)
             CALL SIRFCK2(LUSRINT,'AOSR2INT',WRK(KFSRAO),
      &         DMAT,NSR_DMAT,ISYMDM,IFCTYP_local,WRK(KLAST),LWRK)
+            write(lupri,*) 's12', wrk(0)
             CALL DAXPY(N2BASX,D1,WRK(KFSRAO),1,FMAT,1) ! add FT_sr to FC_lr
+            write(lupri,*) 's13', wrk(0)
             EJSR = DP5*DDOT(N2BASX,DMAT(1,1),1,WRK(KFSRAO),1) ! EJsr+HFXFAC*EKsr from DT=DC+DV
             IF (NASHT.GT.0) THEN
                EJKVSR = -DP5*
@@ -671,8 +693,10 @@ C
      &         nsr_dmat.eq.1 .and. HFXFAC .NE. 0.0D0) then
                IFCTYP_local(1) = 12 ! exchange only
                CALL DZERO(WRK(KFSRAO),N2BASX)
+            write(lupri,*) 's14', wrk(0)
                CALL SIRFCK2(LUSRINT,'AOSR2INT',WRK(KFSRAO),
      &            DMAT,NSR_DMAT,ISYMDM,IFCTYP_local,WRK(KLAST),LWRK)
+            write(lupri,*) 's15', wrk(0)
                EKSR = DP5*DDOT(N2BASX,DMAT(1,1),1,WRK(KFSRAO),1)
                EJSR = EJSR - EKSR
             else
@@ -694,15 +718,18 @@ C
                ifctyp_local(1) = 12 ! only exchange
                isymdm_local(1) = 1
                CALL DZERO(WRK(KFSRAO),N2BASX)
+            write(lupri,*) 's16', wrk(0)
                CALL SIRFCK2(LUSRINT,'AOSR2INT',WRK(KFSRAO),
      &                   DMAT(1,3), 1 ,isymdm_local,ifctyp_local,
      &                   WRK(KLAST),LWRK)
+            write(lupri,*) 's17', wrk(0)
 #if SIRFCK_DEBUG > 0
                write (lupri,'(/A)')
      &         'SIRFCK SPIN DENSITY sr-DFT exact exchange Fock matrix'
            call output(wrk(kfsrao),1,nbast,1,nbast,nbast,nbast,-1,lupri)
 #endif
                CALL DAXPY(N2BASX,1.0D0,WRK(KFSRAO),1,FMAT(1,3),1)  ! add HFXFAC*Ksr_spin to FS
+            write(lupri,*) 's18', wrk(0)
                EKSR_S = DP5*DDOT(N2BASX,DMAT(1,3),1,WRK(KFSRAO),1) ! HFXFAC*EKsr_spin from HFXFAC * DS * Ksr(DS)
             ELSE
                EKSR_S = D0
@@ -712,6 +739,7 @@ C
                DO I = 1,NSR_DMAT
                   CALL DAXPY(N2BASX,-D1,DMAT(1,NSR_DMAT+I),1,
      &                                  DMAT(1,I)         ,1)
+            write(lupri,*) 'sF', wrk(0)
 C                 ... restore DC(I) = DTOT(I) -  DV(I)
                END DO
             END IF
@@ -814,6 +842,7 @@ C        ... one more EXCMAT from SRDFT when LSRHYBR
          JDXAO  = 0
          JDXSAO = 0
          IF (DOATR) THEN
+            write(lupri,*) 'WRONG DOATR'
             JDAO = NDMAT + 1
 C           ... DTOTAO is in DMAT(1,NDMAT+1) from TR1FCK or RSPOLI
 C           For SRHYBR we also need DVAO in DMAT(1,NDMAT+2) from TR1FCK.:
@@ -873,13 +902,17 @@ C           we need the symmetric part of DXTOTAO in DMAT(1,JDXAO) for SRDFT :
                     IF (NDOFF .EQ. 1) THEN
 C              closed shell SCF case
                        CALL DGETSI(NBAST,DMAT(1,JSRMAT),DMAT(1,JDXAO))
+            write(lupri,*) 'sE', wrk(0)
                     ELSE
                        CALL DCOPY(N2BASX,DMAT(1,JSRMAT),1,
      &                            DMAT(1,JDXAO),1)
+            write(lupri,*) 'sD', wrk(0)
                        CALL DAXPY(N2BASX,D1,DMAT(1,JSRMAT+NSR_DMAT),1,
      &                              DMAT(1,JDXAO),1)
+            write(lupri,*) 'sC', wrk(0)
 C              ... DXTOTAO = DXCAO + DXVAO
                        CALL DGETSI(NBAST,DMAT(1,JDXAO),DMAT(1,JDXAO))
+            write(lupri,*) 'sB', wrk(0)
 C              ... extract symmetric component (matrix is assumed
 C              symmetric in SRDFT, and it will in general not have any
 C              matrix symmetry e.g. when SIRFCK is called from RSPOLI)
@@ -898,10 +931,10 @@ C                 ... copy symmetric part of DXVAO
             JDAO = JSRMAT
             IF (NDOFF.NE.1)
      &      CALL DAXPY(N2BASX,D1,DMAT(1,JDAO+1),1,DMAT(1,JDAO),1)
+            write(lupri,*) 'sA', wrk(0)
 C           ... get total DMAT = DC + DV if NASHT .gt. 0
 C           ... spin DMAT: DS is expected in JDAO + 2
           END IF
-C         SRDFT(NDMAT,EXCMAT,DMAT,ESRDFT(1:3),DOERG,DOGRD,DOATR,WORK,LWORK,IPRINT)
 #if SIRFCK_DEBUG > 0
           WRITE(LUPRI,*) 'SIRFCK: calling SRDFT, DOERG,DOATR,NSRAO',
      &             DOERG,DOATR,NSRAO  !JT
@@ -912,30 +945,33 @@ C         SRDFT(NDMAT,EXCMAT,DMAT,ESRDFT(1:3),DOERG,DOGRD,DOATR,WORK,LWORK,IPRIN
              WRITE(LUPRI,*) 'DXT: DMAT(1,JDAO+1), JDAO+1 =',JDAO+1
              call output(DMAT(1,JDAO+1),1,NBAST,1,NBAST,NBAST,
      &                NBAST,-1,lupri)
-                END IF
+          END IF
 #endif
           WRITE(LUPRI,*) 'SIRFCK: DO_SPINDNS = ', DO_SPINDNS,
      &                   'BEFORE SRDFT'
-                IF (DO_SPINDNS) THEN
-                 WRITE(LUPRI,*) 'DS: DMAT(1,JDAO+2), JDAO+2 =',JDAO+2
-                 call output(DMAT(1,JDAO+2),1,NBAST,1,NBAST,NBAST,NBAST,
+          IF (DO_SPINDNS) THEN
+            WRITE(LUPRI,*) 'DS: DMAT(1,JDAO+2), JDAO+2 =',JDAO+2
+            call output(DMAT(1,JDAO+2),1,NBAST,1,NBAST,NBAST,NBAST,
      &                      -1,lupri)
-                 IF (DOATR) THEN
-                  WRITE(LUPRI,*) 'DXS: DMAT(1,JDAO+3), JDAO+3 =',JDAO+3
-                  call output(DMAT(1,JDAO+3),1,NBAST,1,NBAST,NBAST,
-     &                        NBAST,-1,lupri)
-                 END IF
-                END IF
+            IF (DOATR) THEN
+               WRITE(LUPRI,*) 'DXS: DMAT(1,JDAO+3), JDAO+3 =',JDAO+3
+               call output(DMAT(1,JDAO+3),1,NBAST,1,NBAST,NBAST,
+     &                     NBAST,-1,lupri)
+            END IF
+          END IF
 #endif
-                CALL DZERO(WRK(KSRAO),NSRAO*N2BASX)
-                SRDFT_SPINDNS_SAVE = SRDFT_SPINDNS
-                SRDFT_SPINDNS = DO_SPINDNS
-                CALL SRDFT(1,WRK(KSRAO),DMAT(1,JDAO),ESRDFT,VDUMMY,
-     &                     DOERG,.FALSE.,.FALSE.,DOATR,TRIPLET_local,
-     &                     WRK(KLAST),LWRK,IPRSRDFT)
-C                    SRDFT(NDMAT,EXCMAT,DMAT,ESRDFT,HESMOL,
-C                          DOERG,DOGRD,DOHES,DOATR,TRIPLET,WORK,LWORK,IPRINT)
-                SRDFT_SPINDNS = SRDFT_SPINDNS_SAVE
+          write(lupri,*) 'BEFORE', ksrao, nsrao, n2basx
+          CALL DZERO(WRK(KSRAO),NSRAO*N2BASX)
+          write(lupri,*) 's19', wrk(0)
+          SRDFT_SPINDNS_SAVE = SRDFT_SPINDNS
+          SRDFT_SPINDNS = DO_SPINDNS
+          CALL SRDFT(1,WRK(KSRAO),DMAT(1,JDAO),ESRDFT,VDUMMY,
+     &               DOERG,.FALSE.,.FALSE.,DOLND,DOATR,
+     &               TRIPLET_local,WRK(KLAST),LWRK,IPRSRDFT)
+C         SRDFT(NDMAT,EXCMAT,DMAT,ESRDFT,HESMOL,
+C               DOERG,DOGRD,DOHES,DOLND,DOATR,TRIPLET,WORK,LWORK,IPRINT)
+          write(lupri,*) 's20', wrk(0)
+          SRDFT_SPINDNS = SRDFT_SPINDNS_SAVE
 C         IF (DOATR)
 C    &      ESRLTR = ESRLTR + DDOT(N2BASX,WRK(KSRAO),1,DMAT(1,JDAO),1)
 C           ... for MCSRDFT csf sigma-vectors : - 2 ESRLTR cref(i)
@@ -949,6 +985,7 @@ C
 #endif
 
                 CALL DAXPY(N2BASX,D1,WRK(KSRAO),1,FMAT(1,JSRMAT),1) ! add VXsr/VTsr to FXCAO
+            write(lupri,*) 's21', wrk(0)
 
 #if SIRFCK_DEBUG > 2
          write(lupri,*) 'FMAT after DAXPY, jsrmat=', JSRMAT
@@ -957,6 +994,7 @@ C
                 IF (DO_SPINDNS)
      &             CALL DAXPY(N2BASX,1.0d0,WRK(KSRAO+N2BASX),1,
      &                        FMAT(1,JSRMAT+2*NSR_DMAT),1)          !  add VXSsr/VTSsr to FXSAO
+            write(lupri,*) 's22', wrk(0)
 
                 IF (LSRHYBR)
      &             CALL DCOPY(N2BASX,WRK(KSRAO+N2BASX),1,
@@ -1052,6 +1090,10 @@ C
      &   ' SIRFCK: CPU and WALL time used for srDFT terms             ',
      &      T2-T1,W2-W1
          END IF
+#if SIRFCK_DEBUG > 2
+         write(lupri,*) 'Final FMAT'
+          call output(fmat(1,1),1,10,1,10,nbast,nbast,1,lupri)
+#endif
 #endif  /* MOD_SRDFT */
       END IF ! (ADDSRI.AND.(DOHFSRDFT.OR.DOMCSRDFT).AND.(.NOT.PREHF))
 C

@@ -114,10 +114,10 @@ C     calculate DTAO in WORK(KDAO) (and DSAO in WORK(KDAO+N2BASX), if SRDFT_SPIN
 !     VxcMAT inside SRDFT is not modified by SRDFT,
 !     instead VxcMAT used to pass QTAO in to SRDFT_MOLHES
       CALL SRDFT(NDAO,WORK(KQTAO),WORK(KDAO),EDFT,WORK(KHESMOL),
-     &   .FALSE.,.FALSE.,.TRUE.,.FALSE.,.FALSE.,
+     &   .FALSE.,.FALSE.,.TRUE.,.FALSE.,.FALSE.,.FALSE.,
      &   WORK(KFREE),LFREE,IPRDFT)
 C     CALL SRDFT(ND_SIM,VxcMAT,DMAT,EDFT(1:3),HESMOL,
-C    &           DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,TRIPLET,
+C    &           DOERG,DO_MOLGRAD,DO_MOLHES,DOLND,DOATR,TRIPLET,
 C    &           WORK,LWORK,IPRINT_in)
 
       CALL MEMREL('SRDFT_MOLHES_DRIVER',WORK,1,1,KFREE,LFREE)
@@ -322,7 +322,10 @@ C ====== LDA LOOP ======
 !   where Tao is the connection matrix
 !
 ! intent(in) :
-!   IATOM, CMO, IPRINT
+!   IATOM < 0 : Geometrical derivatives of all atoms.
+!   IATOM > 0 : Geometrical derivatives of atom number iatom..
+!   IATOM = 0 : Magnetic-field derivatives.
+!   CMO, IPRINT
 !
 ! intent(inout) :
 !   WORK, KFREE, LFREE
@@ -357,7 +360,7 @@ C ====== LDA LOOP ======
       IF (NODIFC) THEN ! symmetric connection
          KEY = 'OMAT'
          FAC = 1.0D0
-         IF (IATOM.EQ.0) THEN
+         IF (IATOM.LT.0) THEN
             LUDA1 = -1
             CALL GPOPEN(LUDA1,'ABACUS.DA1','OLD',
      &                  'DIRECT',' ',LABUFI,OLDDX)
@@ -367,9 +370,12 @@ C ====== LDA LOOP ======
          FAC = 2.0D0
       END IF
 
-      IF (IATOM.NE.0) THEN ! geometric derivatives of one atom
+      IF (IATOM.GT.0) THEN ! geometric derivatives of one atom
          JSTRT = IATOM
          JSTOP = IATOM
+      ELSE IF (IATOM .EQ. 0) THEN
+         JSTRT = 0
+         JSTOP = 0
       ELSE ! geometric derivatives of all atoms
          JSTRT = 1
          JSTOP = NUCIND
@@ -412,7 +418,7 @@ C ====== LDA LOOP ======
          END DO
       END DO
 
-      IF (NODIFC .AND. IATOM.EQ.0) CALL GPCLOSE(LUDA1,'KEEP')
+      IF (NODIFC .AND. IATOM.LT.0) CALL GPCLOSE(LUDA1,'KEEP')
 
       CALL MEMREL('SRDFT_GET_QTAO',WORK,1,KFRSAV,KFREE,LFREE)
 
@@ -545,10 +551,10 @@ C     calculate DTAO in WORK(KDAO) (and DSAO in WORK(KDAO+N2BASX), if SRDFT_SPIN
 
       CALL MEMGET2('REAL','HESMOL',KHESMOL,0,WORK,KFREE,LFREE)
       CALL SRDFT(NDAO,WORK(KV_MAT),WORK(KDAO),EDFT,WORK(KHESMOL),
-     &   .FALSE.,.FALSE.,.TRUE.,.FALSE.,.FALSE.,
+     &   .FALSE.,.FALSE.,.TRUE.,.FALSE.,.FALSE.,.FALSE.,
      &   WORK(KFREE),LFREE,IPRDFT)
 C     CALL SRDFT(ND_SIM,VxcMAT,DMAT,EDFT(1:3),HESMOL,
-C    &           DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,TRIPLET,
+C    &           DOERG,DO_MOLGRAD,DO_MOLHES,DOLND,DOATR,TRIPLET,
 C    &           WORK,LWORK,IPRINT_in)
 
       CALL srFDFT_GD_SYM(WORK(KFC_D),WORK(KFDFT_D),NBAST)

@@ -484,7 +484,6 @@ C
          END IF
       END DO
       END IF
-
       CALL TR1LFK(NDERIV,TR1MAT,CMO,UDV,FXC,FXV,
      &            LONDON,WRK(KWRK1),LWRK1,IPRLIN)
 
@@ -1267,9 +1266,10 @@ C
       NXMAT = 0
       IF (NISHT .GT. 0) NXMAT = NXMAT + NTMAT
       IF (NASHT .GT. 0) NXMAT = NXMAT + NTMAT
+      write(lupri,*) 'TR1LFK DEBUG 1: NXMAT', NXMAT
       LDFAO = NXMAT*N2BASX
-      CALL MEMGET('REAL',KDXCAO,LDFAO,WRK,KFREE,LFREE)
-      CALL MEMGET('REAL',KFXCAO,LDFAO,WRK,KFREE,LFREE)
+      CALL MEMGET2('REAL','DXCAO',KDXCAO,LDFAO,WRK,KFREE,LFREE)
+      CALL MEMGET2('REAL','FXCAO',KFXCAO,LDFAO,WRK,KFREE,LFREE)
 C     Note: DXCAO and DXVAO must be contiguous.
 C     Note: FXCAO and FXVAO must be contiguous.
       IF (NISHT .GT. 0) THEN
@@ -1279,7 +1279,7 @@ C     Note: FXCAO and FXVAO must be contiguous.
          KDXVAO = KDXCAO
          KFXVAO = KFXCAO
       END IF
-C
+      write(lupri,*) 'TR1LFK DEBUG 2: KDXVAO, KFXVAO', KDXCAO, KFXCAO
       CALL LFKDEN(NTMAT,CMO,TMAT,UDV, WRK(KDXCAO),WRK(KDXVAO),
      &            LONDON,WRK(KFREE),LFREE)
 C
@@ -1294,6 +1294,7 @@ C     Scale anti-symmetric density to "get things right..."
       END IF
       ISYMDM(1:NXMAT) = JWOPSY
       IFCTYP(1:NXMAT) = IFCSET
+      call memchk('4',wrk, kfrsav) 
 
       DFTADD_save = DFTADD
       IF (LONDON) DFTADD = .FALSE.
@@ -1313,8 +1314,19 @@ C     Scale anti-symmetric density to "get things right..."
 
       IPRFCK_save = IPRFCK
       IPRFCK = IPRLIN
+      write(lupri,*) 'WRK(KDXCAO)' 
+      CALL OUTPUT(WRK(KDXCAO),1,NBAST,1,NBAST,
+     &            NBAST,NBAST,-1,LUPRI)
+!      CALL DZERO(WRK(KFXCAO),LDFAO)
+!      CALL DZERO(WRK(KDXCAO),LDFAO)
       CALL SIRFCK(WRK(KFXCAO),WRK(KDXCAO),NXMAT,ISYMDM,IFCTYP,
      &            DIRFCK,WRK(KFREE),LFREE)
+!          SIRFCK(FMAT,DMAT,NDMAT,ISYMDM,IFCTYP,AO_DIRECT,
+!    &                  WRK,LWORK)
+      write(lupri,*) 'FXCAO' 
+      CALL OUTPUT(WRK(KFXCAO),1,NBAST,1,NBAST,
+     &            NBAST,NBAST,-1,LUPRI)
+
       IPRFCK = IPRFCK_save
       DFTADD = DFTADD_save
 
@@ -1377,7 +1389,7 @@ C
          END IF
 C **  this symmetry block finished
  4000 CONTINUE
-C
+      write(lupri,*) 'MEMTEST', kfrsav, kfrsav, kfree, lfree
       CALL MEMREL('TR1LFK',WRK,KFRSAV,KFRSAV,KFREE,LFREE)
       RETURN
  5020 FORMAT (/A,' (no.',I3,' of',I3,')')

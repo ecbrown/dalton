@@ -503,7 +503,7 @@ C        then set HF exchange factor to zero.
 
 C*****************************************************************************
       SUBROUTINE SRDFT(ND_SIM,VxcMAT,DMAT,ESRDFT,HESDFT,
-     &                 DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,TRIPLET,
+     &                 DOERG,DO_MOLGRAD,DO_MOLHES,DOLND,DOATR,TRIPLET,
      &                 WORK,LWORK,IPRINT_in)
 C*****************************************************************************
 C    Purpose : Calculate SR DFT-energy and potential contribution for
@@ -564,8 +564,8 @@ C*****************************************************************************
 #include "dftcom.h"
 #include "energy.h"
       logical, intent(in) :: DO_MOLGRAD, DOERG, DOATR, TRIPLET,
-     &                       DO_MOLHES
-      logical :: DOLND, DOGGA, do_metagga
+     &                       DO_MOLHES, DOLND
+      logical :: DOGGA, do_metagga
       logical :: first_call, LSRHYBR
       DATA       first_call /.true./
       real*8 :: VxcMAT(NBAST,NBAST,*),DMAT(N2BASX,*),ESRDFT(3)
@@ -573,12 +573,11 @@ C*****************************************************************************
       real*8 :: WORK(LWORK)
       real*8 :: RESULTS(11), RESULTS_tmp(11)
       real*8, allocatable :: Vxcmat_tmp(:)
-      integer*8 :: i,j,loc
+      integer :: i,j,loc
 
       CALL QENTER('SRDFT')
       CALL TIMER('START ',TIMSTR,TIMEND)
       RESULTS(:) = 0.0D0
-
 #if SRDFT_DEBUG > 4
       IF (TRIPLET) THEN
          WRITE(lupri,*) 'srdft.F: Calling srDFT with triplet'
@@ -600,61 +599,21 @@ C*****************************************************************************
         NVxcMAT = 0
       ELSE IF (DO_MOLGRAD) THEN
         NVxcMAT = 0
+      ELSE IF (DOLND) THEN
+        NVxcMAT = 3
+        if (srdft_spindns) nvxcmat = 6
       ELSE IF (SRDFT_SPINDNS .OR. LSRHYBR) THEN
         NVxcMAT = 2
       ELSE
         NVxcMAT = 1
       ENDIF
-
-#if SRDFT_DEBUG > 10
-      IF (NVxcMAT.GT.0) THEN
-         WRITE(LUPRI,'(//A//)') ' --- SRDFT: Total VxcMAT on entry ---'
-         CALL OUTPUT(VxcMAT,1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
-      END IF
-      WRITE(LUPRI,'(//A//)') ' --- SRDFT: Total density matrix ---'
-      CALL OUTPUT(DMAT,1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
-      IF (LSRHYBR) THEN
-        WRITE(LUPRI,'(//A//)') ' --- SRDFT: Valence density matrix ---'
-        CALL OUTPUT(DMAT(1,2),1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
-        IF (DOATR) THEN
-          WRITE(LUPRI,'(//A//)') ' --- SRDFT: Total DTRMAT ---'
-          CALL OUTPUT(DMAT(1,3),1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
-          WRITE(LUPRI,'(//A//)') ' --- SRDFT: Valence DTRMAT ---'
-          CALL OUTPUT(DMAT(1,4),1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
-        ENDIF
-      ELSE IF (DOATR) THEN
-        WRITE(LUPRI,'(//A//)') ' --- SRDFT: Total DTRMAT ---'
-        CALL OUTPUT(DMAT(1,2),1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
-      END IF
-      IF (SRDFT_SPINDNS) THEN
-        WRITE(LUPRI,'(//A/)') ' --- SRDFT: Spin density matrix ---'
-        CALL OUTPUT(DMAT(1,3),1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
-        IF (DOATR) THEN
-          WRITE(LUPRI,'(//A/)') ' --- SRDFT: Spin DTRMAT ---'
-          CALL OUTPUT(DMAT(1,4),1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
-        END IF
-      IF (NVxcMAT.GT.0) THEN
-        WRITE(LUPRI,'(//A//)')' --- SRDFT: Total spin VxcMAT on entry'
-        CALL OUTPUT(VxcMAT(1,1,2),1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
-      END IF
-      END IF
-#endif
 !     Shall we go in MPI parallel mode for srdft ?
-
 #ifdef VAR_MPI
       IF (MYNUM .EQ. MASTER .AND. NODTOT .GT. 0) THEN
-#if SRDFT_DEBUG > 4
-         WRITE(lupri,*) 'calling srdft_par_master, iprint',iprint
-         flush(lupri)
-#endif
          CALL SRDFT_PAR_MASTER(
      &        ND_SIM,DMAT,ESRDFT,HESDFT,
-     &        DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,TRIPLET,
+     &        DOERG,DO_MOLGRAD,DO_MOLHES,DOLND,DOATR,TRIPLET,
      &        WORK,LWORK,IPRINT)
-#if SRDFT_DEBUG > 4
-         WRITE(lupri,*) 'returned from srdft_par_master'
-         flush(lupri)
-#endif
          GO TO 8000
       END IF
 #endif
@@ -667,7 +626,6 @@ C     =================================
       DFTHR0 = 1.0D-8
       DFTHRL = 1.0D-10
       DFTHRI = 1.0D-13
-      DOLND  = .FALSE.
 
 C     ... erk : For setting meta-GGAs
       do_metagga = DOSRC_TPSS_S .OR. DOSRX_TPSS_S .OR. DOSRC_TPSS .OR.
@@ -688,6 +646,7 @@ C     ... erk : Sets DOGGA active when using meta-GGAs
 C
 
       NDER  = 0
+      IF (DOLND)      NDER = 1
       IF (DO_MOLGRAD) NDER = 1
       IF (DO_MOLHES)  NDER = 2
       IF (LSRHYBR) THEN
@@ -721,11 +680,14 @@ C
       KSO2 = (NSO2-1)*NBAST + 1
       KSOB = (NSOB-1)*NBAST + 1
       KSOB1= (NSOB1-1)*NBAST + 1
+!      write(lupri,*) 'VXCMAT før SRDFT1JT', dolnd, doerg
+!      call output(vxcmat(:,:,1), 1, nbast,1,nbast,nbast,nbast,-1,lupri)
+!      call output(vxcmat(:,:,2), 1, nbast,1,nbast,nbast,nbast,-1,lupri)
+!      call output(vxcmat(:,:,3), 1, nbast,1,nbast,nbast,nbast,-1,lupri)
+!      call output(vxcmat(:,:,4), 1, nbast,1,nbast,nbast,nbast,-1,lupri)
+!      call output(vxcmat(:,:,5), 1, nbast,1,nbast,nbast,nbast,-1,lupri)
+!      call output(vxcmat(:,:,6), 1, nbast,1,nbast,nbast,nbast,-1,lupri)
 
-#if SRDFT_DEBUG > 4
-      write(lupri,*) 'Entered SRDFT, SDRDT_DEBUG defined'
-      write(lupri,*) 'NDER,NTYPSO,NVxcMAT =',NDER,NTYPSO,NVxcMAT
-#endif
 C     =============================
 C     Allocations
 C     =============================
@@ -749,13 +711,19 @@ C     =============================
       END IF
       LWRK  = LWORK + 1 - KWRK
       IF (KWRK .GT. LWORK) CALL ERRWRK('SRDFT',-KWRK,LWORK)
-
       IF(ISJT) THEN
         CALL SRDFT1JT(ND_SIM,VxcMAT,DMAT,DOLND,WORK(KX),WORK(KY),
      &            WORK(KZ),WORK(KW),NBUF,WORK(KGSO),WORK(KCNT),
      &            WORK(KDGASR),DOGGA,HESDFT,DOERG,DO_MOLGRAD,DO_MOLHES,
      &            DOATR,TRIPLET,do_metagga,
      &            RESULTS,WORK(KWRK),LWRK,IPRINT)
+!      write(lupri,*) 'VXCMAT efter SRDFT1JT'
+!      call output(vxcmat(:,:,1), 1, nbast,1,nbast,nbast,nbast,-1,lupri)
+!      call output(vxcmat(:,:,2), 1, nbast,1,nbast,nbast,nbast,-1,lupri)
+!      call output(vxcmat(:,:,3), 1, nbast,1,nbast,nbast,nbast,-1,lupri)
+!      call output(vxcmat(:,:,4), 1, nbast,1,nbast,nbast,nbast,-1,lupri)
+!      call output(vxcmat(:,:,5), 1, nbast,1,nbast,nbast,nbast,-1,lupri)
+!      call output(vxcmat(:,:,6), 1, nbast,1,nbast,nbast,nbast,-1,lupri)
       ELSE
         CALL SRDFT1(ND_SIM,VxcMAT,DMAT,DOLND,WORK(KX),WORK(KY),
      &            WORK(KZ),WORK(KW),NBUF,WORK(KGSO),WORK(KCNT),
@@ -848,6 +816,8 @@ C
       EXTOT     = RESULTS(10)
       ECTOT     = RESULTS(11)
 C
+!      write(lupri,*) 'VXCMAT(:,:,:)4a'!, Vxcmat(:,:,1:3)
+!      call output(vxcmat, 1, nbast,1,nbast,nbast,nbast,-1,lupri)
       IF (DOERG) THEN
          ESRDFT(1) = EXint + ECint
          ESRDFT(2) = Exint
@@ -858,18 +828,25 @@ C
          FAC = 0.5D0
       ELSE IF (DOATR) THEN
          FAC = 1.0D0
+      ELSE IF (dolnd) THEN
+         FAC = 1.0D0
       ELSE
-         CALL QUIT('both DOERG and DOATR are false')
+         CALL QUIT('ERROR: DOERG, DOLND, DOATR are all false.')
       END IF
-
       DO K = 1, NVxcMAT
-      DO I = 1, NBAST
-      DO J = 1, I - 1
-         AVERAG = FAC*(VxcMAT(I,J,K) + VxcMAT(J,I,K))
-         VxcMAT(I,J,K) = AVERAG
-         VxcMAT(J,I,K) = AVERAG
-      END DO
-      END DO
+         DO I = 1, NBAST
+            DO J = 1, I - 1
+               if (dolnd .and. .not. doerg) then
+                  AVERAG = FAC*(VxcMAT(I,J,K+3) - VxcMAT(J,I,K+3))
+                  VxcMAT(I,J,K+3) = AVERAG
+                  VxcMAT(J,I,K+3) = -AVERAG
+               else
+                  AVERAG = FAC*(VxcMAT(I,J,K) + VxcMAT(J,I,K))
+                  VxcMAT(I,J,K) = AVERAG
+                  VxcMAT(J,I,K) = AVERAG
+               end if
+            END DO
+         END DO
       END DO
 C
 C     Print section
@@ -932,10 +909,13 @@ C
       END IF  ! IPRINT .GE. 1
 
  9000 IF (IPRINT .GT. 0) CALL TIMER('SRDFT ',TIMSTR,TIMEND)
+      
+!      write(lupri,*) 'VXCMAT(:,:,:)5'!, Vxcmat(:,:,1:3)
+!      call output(vxcmat, 1, nbast,1,nbast,nbast,nbast,-1,lupri)
       CALL QEXIT('SRDFT')
       RETURN
       END
-
+      
 
 C*****************************************************************************
       SUBROUTINE SRDFT1(ND_SIM,VxcMAT,DMAT,DOLND,CORX,CORY,CORZ,
@@ -967,12 +947,12 @@ C*****************************************************************************
 #include "dftcom.h"
 #include "chrnos.h"
 
-      PARAMETER (D0 = 0.0D0, DP5 = 0.5D0, D1 = 1.0D0, D2 = 2.0D0)
-      PARAMETER (DP3 = 1.0D0/3.0D0)
+      REAL*8, PARAMETER :: D0 = 0.0D0, DP5 = 0.5D0, D1 = 1.0D0,
+     &                     D2 = 2.0D0, DP3 = 1.0D0/3.0D0
 
-      LOGICAL   DOLND,DOGGA,DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,TRIPLET
-      LOGICAL   LDOGGA,LSRHYBR,RTEST,ldebug
-      REAL*8    VxcMAT(NBAST,NBAST,*), DMAT(N2BASX,*),
+      LOGICAL :: DOLND,DOGGA,DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,TRIPLET,
+     &           LDOGGA,LSRHYBR,RTEST,ldebug
+      REAL*8 :: VxcMAT(NBAST,NBAST,*), DMAT(N2BASX,*),
      &          CORX(NBUF),CORY(NBUF),CORZ(NBUF),WEIGHT(NBUF),
      &          GSO(NBAST*NTYPSO),NCNT(NBAST),
      &          DMATGAOSR(NBAST),DMATGAOT(NBAST),RESULTS(11),
@@ -1016,11 +996,6 @@ C*****************************************************************************
 
       ldebug = .false.
       LSRHYBR = SRHYBR .AND. .NOT.DOHFSRDFT
-      IF (LSRHYBR) THEN
-         NVxcMAT = 2
-      ELSE
-         NVxcMAT = 1
-      END IF
 #if SRDFT_DEBUG > 10
 !     debug print of quadrature points between IPNTstart and IPNTend
       !IPNTstart = 8168
@@ -2284,10 +2259,10 @@ C     using total density matrix (stored in KDCAO)
 
       CALL DZERO(WRK(KFVAO),N2BASX)
 
-C     SRDFT(ND_SIM,VxcMAT,DMAT,EDFTY,HESDFT,DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,WORK,LWORK,IPRINT)
       CALL SRDFT(1,WRK(KFVAO),WRK(KDCAO),ESRDFT,VDUMMY,
      &           .TRUE.,.FALSE.,.FALSE.,.FALSE.,.FALSE.,
-     &           WRK(KFREE),LFREE,IPRFCK)
+     &           .FALSE., WRK(KFREE),LFREE,IPRFCK)
+C     SRDFT(ND_SIM,VxcMAT,DMAT,EDFTY,HESDFT,DOERG,DO_MOLGRAD,DO_MOLHES,DOLND,DOATR,WORK,LWORK,IPRINT)
       IF (IPRINT.GT.9) THEN
          WRITE(LUPRI,'(//5X,A//)')
      &   '----  Short-range Exchange-Correlation Fock-matrix ----'
@@ -2454,10 +2429,10 @@ C     using total density matrix (stored in KDCAO)
 
       CALL DZERO(WRK(KFVAO),N2BASX)
 
-C     SRDFT(ND_SIM,VxcMAT,DMAT,EDFTY,HESDFT,DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,WORK,LWORK,IPRINT)
       CALL SRDFT(1,WRK(KFVAO),WRK(KDCAO),uEDFT,VDUMMY,
      &           .TRUE.,.FALSE.,.FALSE.,.FALSE.,.FALSE.,
-     &           WRK(KFREE),LFREE,IPRFCK)
+     &           .FALSE., WRK(KFREE),LFREE,IPRFCK)
+C     SRDFT(ND_SIM,VxcMAT,DMAT,EDFTY,HESDFT,DOERG,DO_MOLGRAD,DO_MOLHES,DOLND,DOATR,WORK,LWORK,IPRINT)
       IF (IPRINT.GT.9) THEN
          WRITE(LUPRI,'(//5X,A//)')
      &   '----  Short-range Exchange-Correlation Fock-matrix ----'
@@ -2520,10 +2495,10 @@ C     using total density matrix (stored in KDCAO)
 
       CALL DZERO(WRK(KFVAO),N2BASX)
 
-C     SRDFT(ND_SIM,VxcMAT,DMAT,ESRDFT(1:3),HESDFT,DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,WORK,LWORK,IPRINT)
       CALL SRDFT(1,WRK(KFVAO),WRK(KDCAO),uEDFT,VDUMMY,
      &           .TRUE.,.FALSE.,.FALSE.,.FALSE.,.FALSE.,
-     &           WRK(KFREE),LFREE,IPRFCK)
+     &           .FALSE., WRK(KFREE),LFREE,IPRFCK)
+C     SRDFT(ND_SIM,VxcMAT,DMAT,ESRDFT(1:3),HESDFT,DOERG,DO_MOLGRAD,DO_MOLHES,DOLND,DOATR,WORK,LWORK,IPRINT)
       IF (IPRINT.GT.9) THEN
          WRITE(LUPRI,'(//5X,A//)')
      &   '----  Short-range Exchange-Correlation Fock-matrix ----'
