@@ -559,7 +559,7 @@ C
 C     HJ-860808 no absorption if orb.grd. .lt. fakabs*ci.grd.
 C
       IF ( ITABS .EQ. 0 .AND. GNORM(2) .LT. FAKABS*GNORM(1) ) THEN
-         IF (IPRI6.GE.5) WRITE (LUPRI,'(/A/A/)')
+         WRITE (LUPRI,'(/A/A/)')
      *   ' *** no orbital absorption this macro',
      *   '     orbital gradient significantly smaller than CI gradient.'
          ITABS = -1
@@ -2551,7 +2551,7 @@ C
 C Written 14-Feb-1985 Hans Joergen Aa. Jensen
 C Revisions:
 C  21-Nov-1985 hjaaj (for RHF)
-C   8-Feb-1987 hjaaj (full Fock matrix)
+C   8-Feb-1987 hjaaj (full generalized Fock matrix, aka Langrangian)
 C     Oct-1988 hjaaj (for non-guga mcscf)
 C   6-Sep-1989 hjaaj (corrected FCDIA calculation)
 C   2-Sep-1999 hjaaj (do not use FV for NASHT.eq.0)
@@ -2694,7 +2694,7 @@ C
      &            'UNKNOWN',' ','UNFORMATTED',IDUMMY,.FALSE.)
       REWIND (LUSIFC)
 
-      IF (IPRI6 .GE. 5) WRITE (LUPRI,'(/A)')
+      IF (IPRI6 .GE. 1) WRITE (LUPRI,'(/A)')
      *   ' --- Writing Sirius interface file for'//
      *   ' post-programs in WR_SIRIFC. ---'
 C
@@ -2782,7 +2782,27 @@ C
          WRITE (LUPRI,'(/A)') ' FC diagonal elememts from WR_SIRIFC :'
          WRITE (LUPRI,'(/,(1X,5F15.8))') (WRK(KFCDIA-1+I),I=1,NORBT)
       END IF
-C
+
+! save information for EKT
+
+      luekt = 69
+      open (luekt, file='dalton_ekt.dat', form='unformatted',
+     &   status='unknown')
+         rewind luekt
+         write (lupri,'(//)')
+         write (lupri,*) 'Test output from writing to dalton_ekt.dat'
+         write (lupri,*) 'nsym  ',nsym
+         write (lupri,*) 'nish  ',nish
+         write (lupri,*) 'nash  ',nash
+         write (lupri,*) 'norb  ',norb
+         write (lupri,*) 'nnashx',nnashx
+         write (lupri,*) 'n2orbt',n2orbt
+         flush (lupri)
+         write (luekt) nsym, nish, nash, norb, nnashx, n2orbt
+         write (luekt) dv(1:nnashx)
+         write (luekt) wrk(kfock:kfock-1+N2ORBT) ! all symmetries packed
+      close (luekt, STATUS='KEEP')
+
 C
       WRITE (LUSIFC) LAB123,LBSIFC
       WRITE (LUSIFC) POTNUC,EMY,EACTIV,EMCSCF,
