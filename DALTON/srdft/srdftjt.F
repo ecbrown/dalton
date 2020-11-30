@@ -27,7 +27,7 @@
 C*****************************************************************************
       SUBROUTINE SRDFT1JT(ND_SIM,VxcMAT,DMAT,DOLND,CORX,CORY,CORZ,
      &                  WEIGHT,NBUF,GSO,NCNT,DMATGAOSR,DOGGA,HESDFT,
-     &                  DOERG,DO_MOLGRAD,DO_MOLHES, DOATR,TRIPLET,
+     &                  DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,TRIPLET,
      &                  do_metagga,RESULTS,WORK,LWORK,IPRINT_in)
 C*****************************************************************************
 C     Calculate DFT energy and potential contributions for
@@ -69,7 +69,6 @@ C     Modified: 17-08-09, J. Toulouse, add spin density
 C     Modified: Feb. 2016 E. Hedegaard add spin gradient
 C*****************************************************************************
       implicit none
-
 #include "mxcent.h"
 #include "maxorb.h"
 #include "dummy.h"
@@ -88,40 +87,32 @@ C*****************************************************************************
 #include "dftinf.h"
 #include "dftcom.h"
 #include "chrnos.h"
-      ! Need intention on many of the inputs for this subroutine!
-      real*8, parameter :: D0 = 0.0D0
-      real*8, parameter :: DP5 = 0.5D0
-      real*8, parameter :: D1 = 1.0D0
-      real*8, parameter :: D2 = 2.0D0
-      real*8, parameter :: THRELCTOT = 1.0D-7
-      real*8, parameter :: THRESRHO  = 1.0D-8
-
+      real*8, parameter :: D0 = 0.0D0, DP5 = 0.5D0, D1 = 1.0D0, 
+     &                     D2 = 2.0D0, THRELCTOT = 1.0D-7,
+     &                     THRESRHO  = 1.0D-8
       logical, intent(in) :: DOLND, DOGGA, DOERG, DO_MOLGRAD, DOATR,
      &                       TRIPLET, do_metagga, DO_MOLHES
       integer, intent(in) :: ND_SIM, NBUF, IPRINT_in
-
+      integer, intent(inout) :: LWORK
+      real*8, intent(inout) :: WORK(LWORK), RESULTS(11), 
+     &                         VxcMAT(NBAST, NBAST, *), CORX(NBUF),
+     &                         CORY(NBUF), CORZ(NBUF), WEIGHT(NBUF),
+     &                         GSO(NBAST*NTYPSO), NCNT(NBAST), 
+     &                         DMAT(N2BASX,*), DMATGAOSR(NBAST,2),
+     &                         HESDFT(MXCOOR,MXCOOR)
       logical :: FROMVX
-      real*8 :: VxcMAT(NBAST,NBAST,*), DMAT(N2BASX,*),
-     &          CORX(NBUF), CORY(NBUF), CORZ(NBUF), WEIGHT(NBUF),
-     &          GSO(NBAST*NTYPSO), NCNT(NBAST),
-     &          DMATGAOSR(NBAST,2),
-     &          COR(3), RESULTS(11), WORK(LWORK),
-     &          HESDFT(MXCOOR,MXCOOR)
-
       character(len=17) :: QUADNAME
-
       integer, save :: NTOT_DFTGRID_save = -1
-
-      integer :: LWORK, i, IPNT, IPNT_END,
+      integer :: i, IPNT, IPNT_END,
      &           IPNT_ST, IPRINT, IPRINT_x, JDXSAO, JDXTAO, LDUMMY,
      &           LUQUAD, my_first_point, my_last_point, N_RS_GT_RT,
      &           NORDER, NPNT1, NPNTS, NPNTS_PER_NODE, NPOINT, NSKIP1,
      &           KSO1_gx, KSO1_gy, KSO1_gz
-      real*8 :: DELCTRN, EcInt, ELCTRN, ELCTRSKIP, ExInt,
+      real*8 :: COR(3), DELCTRN, EcInt, ELCTRN, ELCTRSKIP, ExInt,
      &          SPINDEN, THRELCTRN, THRINT, WGHT, WGHTC, WGHTX,
-     &          TAU_X, TAU_Y, TAU_Z
-
-      real*8 :: RHO(4), RHG(3,4), GRD2(6), tau(4), laplace(4)
+     &          TAU_X, TAU_Y, TAU_Z, RHO(4), RHG(3,4), GRD2(6), tau(4),
+     &          laplace(4), Ex, d1Ex(9), d2Ex(45), Ec, d1Ec(9), 
+     &          d2Ec(45), Exc, d1Exc(9), d2Exc(45)
 C     ... RHO(1) = rhoc = rho_a + rho_b
 C     ... RHO(2) = rhos = rho_a - rho_b
 C     ... RHO(3) = rhoa = rho_a
@@ -137,15 +128,10 @@ C     ... GRD2(4) = grdaa = RHG(:,3) . RHG(:,3)
 C     ... GRD2(5) = grdbb = RHG(:,4) . RHG(:,4)
 C     ... GRD2(6) = grdab = RHG(:,3) . RHG(:,4)
 
-!     these are not initialized to zero!
-      real*8 :: Ex,  d1Ex(9),  d2Ex(45)
-      ! d1Ex(1:5) =   d1Exdrhoc, d1Exdrhos, d1Exdgrdcc, d1Exdgrdss, d1Exdgrdcs
-
-      real*8 :: Ec,  d1Ec(9),  d2Ec(45)
-      ! d1Ec(1:5) =   d1Ecdrhoc, d1Ecdrhos, d1Ecdgrdcc, d1Ecdgrdss, d1Ecdgrdcs
-
-      real*8 :: Exc, d1Exc(9), d2Exc(45)
-      ! d1Exc(1:5) =  d1Excdrhoc, d1Excdrhos, d1Excdgrdcc, d1Excdgrdss, d1Excdgrdcs
+C     The following are not initialized to zero!
+C     d1Ex(1:5)  =  d1Exdrhoc,  d1Exdrhos,  d1Exdgrdcc,  d1Exdgrdss,  d1Exdgrdcs
+C     d1Ec(1:5)  =  d1Ecdrhoc,  d1Ecdrhos,  d1Ecdgrdcc,  d1Ecdgrdss,  d1Ecdgrdcs
+C     d1Exc(1:5) =  d1Excdrhoc, d1Excdrhos, d1Excdgrdcc, d1Excdgrdss, d1Excdgrdcs
 
 
 #if SRDFT_DEBUG > 10
@@ -689,14 +675,14 @@ C*****************************************************************************
 #include "dftinf.h"
 #include "dftcom.h"
 
+      logical, intent(in) :: triplet
+      integer, intent(in) :: NORDER
       real*8, intent(in) :: rho(4), grd2(6), tau(4), laplace(4),
      &                      CHIVAL, VLAMBDA
 !     grd2(1:6) = (grdcc, grdss, grdcs, grdaa, grdbb, grdab)
-      integer, intent(in) :: NORDER
-      logical, intent(in) :: triplet
 
-      real*8, intent(out) :: Ex, d1Ex(9), d2Ex(45)
-      real*8, intent(out) :: Ec, d1Ec(9), d2Ec(45)
+      real*8, intent(out) :: Ex, d1Ex(9), d2Ex(45), 
+     &                       Ec, d1Ec(9), d2Ec(45)
 
 !     Maybe ERFEXP should be set correctly before calling the 
 !     subroutine, such that no input that is not an output is
@@ -709,9 +695,9 @@ C*****************************************************************************
 !     special_case = 1 : Requests a Hessian for triplet response based
 !                        on a singlet reference.
 !                  = 2 : No more special cases yet.
+      integer, save :: icall = 0
       integer :: special_case
       real*8 :: mu
-      integer, save :: icall = 0
 
 C     exchange functionals
       external ESRX_PBEHSEERF, ESRX_PBETCSERF, ESRX_PBERIERF
@@ -928,35 +914,21 @@ C*****************************************************************************
 #include "dftinf.h"
 #include "dftcom.h"
 
+      logical, intent(in) :: DOGGA, ERFEXP(0:2), TRIPLET, do_metagga
       integer, intent(in) :: KSYMOP, IPRINT_X
-      logical, intent(in) :: DOGGA,ERFEXP(0:2),TRIPLET, do_metagga
       real*8, intent(in) :: rho(4), RHG(3,4), GRD2(6), tau(4),
-     &                      laplace(4)
-      real*8, intent(in) :: CHIVAL,VLAMBDA
-      real*8, intent(in) :: DTXMAT(NBAST,NBAST),DSXMAT(NBAST,NBAST)
-      real*8, intent(in) :: GAO(NBAST),GAO1(NBAST,3), DGAO(NBAST,2)
-      real*8, intent(in) :: WGHTX,WGHTC
-      
+     &                      laplace(4), CHIVAL, VLAMBDA,
+     &                      DTXMAT(NBAST,NBAST), DSXMAT(NBAST,NBAST),
+     &                      GAO(NBAST), GAO1(NBAST,3), DGAO(NBAST,2),
+     &                      WGHTX, WGHTC
       real*8, intent(inout) :: VxcMAT(NBAST,NBAST,2)
-
       integer, save :: n_call = 0
-
-!     local
-      integer :: I, J, ISYM, JSYM, JEND, JSTR, ISTR, IEND
-      integer :: NORDER, p, q
-
-      real*8 :: ddot
-
-      real*8 :: BR(4), B0(2), B3(3,2), BMAX, B4(2), B5(2)
-      real*8 :: AR(2), AB(2), AX, AY, AZ, RX(2), RY(2), RZ(2)
-
-      real*8 :: FAC0R, FAC0S, FACR, FACS, FAC_AR, FAC_RB, FAC_SB
-      real*8 :: FAC_RC, FAC_SC
-      real*8 :: G0, GX, GY, GZ, Xi
-
-!     X, C, and XC energies, and derivatives
-      real*8 :: Ex, Ec, d1Ex(9), d1Ec(9), d2Ex(45), d2Ec(45)
-      real*8 :: Exc, d1Exc(9), d2Exc(45)
+      integer :: I, J, ISYM, JSYM, JEND, JSTR, ISTR, IEND, NORDER, p, q
+      real*8 :: ddot, BR(4), B0(2), B3(3,2), BMAX, B4(2), B5(2) ,AR(2),
+     &          AB(2), AX, AY, AZ, RX(2), RY(2), RZ(2), FAC0R, FAC0S,
+     &          FACR, FACS, FAC_AR, FAC_RB, FAC_SB, FAC_RC, FAC_SC, G0,
+     &          GX, GY, GZ, Xi, Ex, Ec, d1Ex(9), d1Ec(9), d2Ex(45),
+     &          d2Ec(45), Exc, d1Exc(9), d2Exc(45)
 !     
 !     r = rho, g=gamma, t=tau, e=eta
 !     gamma = grad_rho . grad_rho

@@ -502,10 +502,12 @@ C
 C     T. Helgaker
 C
 C*****************************************************************************
-#include "implicit.h" 
-      DIMENSION X(NPOINT),Y(NPOINT),Z(NPOINT),WT(NPOINT)
+      IMPLICIT NONE
+      INTEGER, INTENT(IN) :: NPOINT, LUQUAD
+      REAL*8, INTENT(INOUT) :: X(NPOINT), Y(NPOINT), Z(NPOINT),
+     &                         WT(NPOINT)
       WRITE(LUQUAD) NPOINT
-      IF (NPOINT .GT. 0) WRITE(LUQUAD) X,Y,Z,WT
+      IF (NPOINT .GT. 0) WRITE(LUQUAD) X, Y, Z, WT
       RETURN
       END
 
@@ -517,10 +519,11 @@ C
 C     T. Helgaker
 C
 C*****************************************************************************
-#include "implicit.h" 
-#include "priunit.h"
-      DIMENSION X(NPOINT),Y(NPOINT),Z(NPOINT),WT(NPOINT)
-      READ(LUQUAD) X,Y,Z,WT
+      IMPLICIT NONE
+      INTEGER, INTENT(IN) :: NPOINT, LUQUAD
+      REAL*8, INTENT(INOUT) :: X(NPOINT), Y(NPOINT), Z(NPOINT),
+     &                         WT(NPOINT)
+      READ(LUQUAD) X, Y, Z, WT
       RETURN
       END
 
@@ -532,8 +535,10 @@ C
 C     T. Helgaker
 C
 C*****************************************************************************
-#include "implicit.h" 
-      DIMENSION X(*),Y(*),Z(*),WT(*)
+      IMPLICIT NONE
+      INTEGER, INTENT(IN) :: LUQUAD
+      REAL*8, INTENT(INOUT) :: X(*), Y(*), Z(*), WT(*)
+      INTEGER :: NPOINT
       REWIND LUQUAD
   100 CONTINUE
       READ(LUQUAD) NPOINT
@@ -552,9 +557,12 @@ C
 C     T. Helgaker
 C
 C*****************************************************************************
-#include "implicit.h" 
+      IMPLICIT NONE
 #include "priunit.h"
-      DIMENSION X(NPOINT),Y(NPOINT),Z(NPOINT),WT(NPOINT)
+      INTEGER, INTENT(IN) :: NPOINT, LUQUAD
+      REAL*8, INTENT(INOUT) :: X(NPOINT), Y(NPOINT), Z(NPOINT),
+     &                         WT(NPOINT)
+      INTEGER :: I
       READ(LUQUAD) X,Y,Z,WT
       DO 100 I = 1, NPOINT
          WRITE (LUPRI,'(2X,4F20.12)') X(I),Y(I),Z(I),WT(I)
