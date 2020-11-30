@@ -1,6 +1,6 @@
 !
 !  Dalton, a molecular electronic structure program
-!  Copyright (C) 2018 by the authors of Dalton.
+!  Copyright (C) by the authors of Dalton.
 !
 !  This program is free software; you can redistribute it and/or
 !  modify it under the terms of the GNU Lesser General Public
@@ -3804,8 +3804,8 @@ C
      &       N .LE. NUCIND) THEN
             NFLOAT = NFLOAT + NDEG
          ELSE IF (NFLOAT .GT. 0) THEN
-            CALL QUIT(
-     &      'All nuclei MUST come before floating orbital centers')
+!           CALL QUIT(
+!    &      'All nuclei MUST come before floating orbital centers')
 !           So 1:NATOMS run over the real nuclei
          END IF
          IF ( ISUBSY(N) .EQ. 0 ) THEN
