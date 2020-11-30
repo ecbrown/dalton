@@ -147,8 +147,6 @@ C     ... GRD2(6) = grdab = RHG(:,3) . RHG(:,4)
       real*8 :: Exc, d1Exc(9), d2Exc(45)
       ! d1Exc(1:5) =  d1Excdrhoc, d1Excdrhos, d1Excdgrdcc, d1Excdgrdss, d1Excdgrdcs
 
-      INTEGER :: KSO3 ! THIS IS NOT CORRECT PLACEMENT
-
 
 #if SRDFT_DEBUG > 10
       integer :: j, k

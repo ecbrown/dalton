@@ -22,6 +22,7 @@ C*****************************************************************************
 C*****************************************************************************
 C     T. Helgaker feb 01
 C*****************************************************************************
+      implicit none
 #include "priunit.h"
 #include "maxaqn.h"
 #include "maxorb.h"
@@ -30,10 +31,11 @@ C*****************************************************************************
 #include "symmet.h"
 
       LOGICAL, INTENT(IN) :: DOLND, DOGGA
-      INTEGER, INTENT(IN) :: IPRINT
+      INTEGER, INTENT(IN) :: IPRINT, NBAST
       REAL*8, INTENT(IN) :: DFTHRI
-      REAL*8, INTENT(INOUT) :: GSO(NBAST*NTYPSO), WORK(LWORK), 
-     &                         NCNT(NBAST), COR(3)
+      INTEGER, INTENT(INOUT) :: LWORK
+      REAL*8, INTENT(INOUT) :: GSO(NBAST*NTYPSO), NCNT(NBAST), COR(3),
+     &                         WORK(LWORK)
       INTEGER :: KGAO, KLST
 
       IF (MAXREP.EQ.0) THEN
@@ -61,6 +63,7 @@ C*****************************************************************************
 C     T. Helgaker sep 99
 C     Added GAO3, E. Kjellgren, nov 2020
 C*****************************************************************************
+      implicit none
 #include "priunit.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -83,7 +86,7 @@ C*****************************************************************************
      &                         GAO3(NBAST,10), GAB1(NBAST,3),
      &                         GAB2(NBAST,3,3), NCNT(NBAST)
       REAL*8, PARAMETER :: D0 = 0.0D0, DTHRS = 20.0D0
-      INTEGER :: IADR, ISHELA, ISYMOP
+      INTEGER :: IADR, ISHELA, ISYMOP, I
       REAL*8 :: PAX, PAY, PAZ, PA2
 
       CALL DZERO(GAO,NTYPSO*NBAST)
@@ -532,6 +535,7 @@ C*****************************************************************************
 C     Erik Kjellgren, 10 Nov. 2020
 C     Based on BLGETGA3
 C*****************************************************************************
+      implicit none
 #include "priunit.h"
 #include "aovec.h"
 #include "maxorb.h"
@@ -553,7 +557,7 @@ C*****************************************************************************
       real*8 :: CAOXXX(MXAQN), CAOXXY(MXAQN), CAOXXZ(MXAQN),
      &          CAOXYY(MXAQN), CAOXYZ(MXAQN), CAOXZZ(MXAQN),
      &          CAOYYY(MXAQN), CAOYYZ(MXAQN), CAOYZZ(MXAQN),
-     &          CAOZZZ(MXAQN), PXP, PYP, DZP, PXT, PYT, PZT, PXD, PYD,
+     &          CAOZZZ(MXAQN), PXP, PYP, PZP, PXT, PYT, PZT, PXD, PYD,
      &          PZD, PXM, PYM, PZM, PX0, PY0, PZ0, PXPM, PYPM, PZPM,
      &          P000, GAXXX, GAYYY, GAZZZ, GAXXY, GAXXZ, GAXYY, GAXZZ,
      &          GAYYZ, GAYZZ, GAXYZ, ALPHA, TALPH, T2A, T2AX, T2AY,
