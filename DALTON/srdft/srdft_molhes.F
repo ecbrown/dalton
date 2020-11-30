@@ -13,7 +13,6 @@ C     O.B. Lutnaes, D.J. Wilson  Jan 2004 tuh Sep 2004
 C
 C*****************************************************************************
       implicit none
-
 ! mxcent.h : MXCOOR
 ! priunit.h: LUPRI
 ! inftap.h : LUSIFC,LBSIFC
@@ -164,7 +163,6 @@ C*****************************************************************************
 !   dftcom.h(GRADFT) : add contribution to mol.grad. from this grid point
 C*****************************************************************************
         implicit none
-
 ! priunit.h: LUPRI
 ! energy.h : GRADFT()
 ! symmet.h : MAXREP, IPTCNT(), IPTSYM(), ?
@@ -184,6 +182,12 @@ C*****************************************************************************
 #include "nuclei.h"
 
       LOGICAL, intent(in) :: DOGGA
+      REAL*8, intent(in) :: d1E(9), d2E(45), GAO(NBAST), GAO1(NBAST,3),
+     &                      GAO2(NBAST,6), GAO3(NBAST,10),
+     &                      DMATGAOSR(NBAST,2), 
+     &                      QTAO(NBAST,NBAST,3,NUCDEP),
+     &                      DMAT_C(NBAST,NBAST), DMAT_S(NBAST, NBAST)
+      REAL*8, intent(inout) :: HESMOL(MXCOOR,MXCOOR)
       INTEGER :: N1, IREPA, ISTR, IEND, IREPAX, IORBA, ISHELA, ISCOOR,
      &           ICOMPA, IA, KAX, IRPAXY, KAXY, IORBB, IRPBX, ICOMPB,
      &           ISHELB, IB, JSCOOR, KBX, N2, N12X, IATOM, I, N1i, N2i,
@@ -193,19 +197,12 @@ C*****************************************************************************
      &         reshape([1, 2, 3, 2, 4, 5, 3, 5, 6, 2, 4, 5, 4, 7, 8,
      &                  5, 8, 9, 3, 5, 6, 5, 8, 9, 6, 9, 10],
      &                 [3,3,3])
-      REAL*8 :: HESMOL(MXCOOR,MXCOOR)
-      REAL*8 :: d1E(9), d2E(45),
-     &          GAO(NBAST), GAO1(NBAST,3),GAO2(NBAST,6),GAO3(NBAST,10)
-      REAL*8 :: DMATGAOSR(NBAST,2), QTAO(NBAST,NBAST,3,NUCDEP),
-     &          DMAT_C(NBAST,NBAST), DMAT_S(NBAST,NBAST)
       REAL*8 :: drho_c(3), drho_s(3), dArho_c(3), dArho_s(3), 
-     &          dABrho_c(3), dABrho_s(3), dBrho_c(3), dBrho_s(3)
-      REAL*8 :: DDOT ! blas library function
-
-! automatic arrays:
-      REAL*8 :: RHOCGRADVEC(3*NUCDEP,2), RHOSGRADVEC(3*NUCDEP,2),
+     &          dABrho_c(3), dABrho_s(3), dBrho_c(3), dBrho_s(3),
+     &          RHOCGRADVEC(3*NUCDEP,2), RHOSGRADVEC(3*NUCDEP,2),
      &          TMP(NBAST), GAMCCGRADVEC(3*NUCDEP,2), 
-     &          GAMSSGRADVEC(3*NUCDEP,2), GAMCSGRADVEC(3*NUCDEP,2)
+     &          GAMSSGRADVEC(3*NUCDEP,2), GAMCSGRADVEC(3*NUCDEP,2),
+     &          DDOT
 
       RHOCGRADVEC(1:3*NUCDEP,1:2) = 0.0D0
       RHOSGRADVEC(1:3*NUCDEP,1:2) = 0.0D0
@@ -493,7 +490,6 @@ C*****************************************************************************
 !   WORK, KFREE, LFREE
 C*****************************************************************************
       implicit none
-
 ! inforb.h : NBAST,NSYM,N2BASX, ...
 ! nuclei.h : NUCDEP
 ! abainf.h : NODIFC
@@ -511,11 +507,12 @@ C*****************************************************************************
       real*8, intent(in) :: CMO(*)
       integer, intent(inout) :: KFREE, LFREE
       real*8, intent(inout) :: WORK(*)
+      real*8, intent(out) :: QTAO(N2BASX,3,NUCDEP)
       logical :: OLDDX
+      character :: KEY*4
       integer :: KFRSAV, ISYM, JSTRT, JSTOP, KTDAO, KTDAOx, KTDAOy,
      &           KTDAOz, KSAOINV, NBASI, NORBI, JATOM, KATOM, I
-      real*8  :: QTAO(N2BASX,3,NUCDEP),FAC
-      character :: KEY*4
+      real*8  :: FAC
 
       IF (NODIFC) THEN ! symmetric connection
          KEY = 'OMAT'
@@ -602,7 +599,6 @@ C*****************************************************************************
 !     WORK(LWORK)
 C*****************************************************************************
       implicit none
-
 ! mxcent.h : MXCOOR
 ! priunit.h : LUPRI
 ! inftap.h : LUSIFC,LBSIFC
@@ -620,7 +616,9 @@ C*****************************************************************************
 
       integer, intent(in) :: JATOM, LWORK, IPRINT
       real*8, intent(in) :: WORK(LWORK)
-      real*8 :: EDFT(3), FC_D(N2BASX,3), FDFT_D(N2BASX,3)
+      real*8, intent(inout) :: FC_D(N2BASX,3)
+      real*8, intent(out) :: FDFT_D(N2BASX,3)
+      real*8 :: EDFT(3)
       integer :: KFREE, LFREE, I, KHESMOL, KCMO, NDAO, KDAO,KDCAO,KDVAO,
      &           KDV,KV_MAT, KQTAO, KFC_D, KFDFT_D
 
@@ -774,7 +772,6 @@ C*****************************************************************************
 !     WORK(LWORK)
 C*****************************************************************************
         implicit none
-
 ! priunit.h: LUPRI
 ! symmet.h : MAXREP, IPTCNT(), IPTSYM(), ?
 ! shells.h : KMAX, KHKT(), ?
@@ -794,16 +791,15 @@ C*****************************************************************************
 #include "srdft_info.h"
 
       REAL*8, intent(in) :: d1E(9), d2E(45), GAO(NBAST), GAO1(NBAST,3),
-     &                      GAO2(NBAST,6)
+     &                      GAO2(NBAST,6), DMATGAOSR(NBAST,2),
+     &                      QTAO(NBAST,NBAST,3,NUCDEP),
+     &                      DMAT_C(NBAST,NBAST), DMAT_S(NBAST,NBAST)
       REAL*8, intent(inout) :: V_MAT(NBAST,NBAST,6)
-      REAL*8  :: DMATGAOSR(NBAST,2), QTAO(NBAST,NBAST,3,NUCDEP),
-     &           DMAT_C(NBAST,NBAST), DMAT_S(NBAST,NBAST)
-      REAL*8  :: A_factor
-      REAL*8  :: DDOT ! blas library function
       INTEGER :: N1, ISTR, IEND, IREPAX, IORBA, IA, KAX, IB, IREPA,
      &           ISHELA, ICOMPA
-      REAL*8 :: RHOCGRADVEC(3), RHOSGRADVEC(3), TMP(NBAST)
-      REAL*8 :: FC_D(NBAST,NBAST,3), FDFT_D(NBAST,NBAST,3)
+      REAL*8 :: RHOCGRADVEC(3), RHOSGRADVEC(3), TMP(NBAST),
+     &          FC_D(NBAST,NBAST,3), FDFT_D(NBAST,NBAST,3),
+     &          A_factor, DDOT
 !       FC_D(i,j,1:3) = FC_D(i,j,1:3) 
 !           - 2 * GAO1(i,1:3) * D1E(1) * GAO(j)
 !       FDFT_D(i,j,1:3) = FDFT_D(i,j,1:3)
@@ -869,7 +865,6 @@ C ====== ACTUAL CONTRIBUTIONS TO RHOCGRADVEC AND RHOSGRADVEC ======
 
 C*****************************************************************************
       PURE SUBROUTINE srFDFT_GD_SYM(FC_D, FDFT_D, NBAST)
-C*****************************************************************************
 C*****************************************************************************
       implicit none
 
