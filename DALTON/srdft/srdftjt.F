@@ -146,7 +146,6 @@ C     ... GRD2(6) = grdab = RHG(:,3) . RHG(:,4)
 
       real*8 :: Exc, d1Exc(9), d2Exc(45)
       ! d1Exc(1:5) =  d1Excdrhoc, d1Excdrhos, d1Excdgrdcc, d1Excdgrdss, d1Excdgrdcs
-      
 
       INTEGER :: KSO3 ! THIS IS NOT CORRECT PLACEMENT
 
@@ -578,22 +577,22 @@ C      Exchange-correlation contribution to Kohn-Sham matrix (charge and spin co
 
 C     Hessian transformation for second-order terms
       IF (DOATR) THEN
-C        Notation: "DT" for charge density, "DS" for spin density,
-C                  "DX*" for 1-index transformed or transition density
-C                  "AO" for in AO basis
-C        Three cases:
-         if (srdft_spindns) then  ! open-shell non-singlet reference
-! four input matrices: DTAO,  DXTAO, DSAO,  DXSAO
+         ! Notation: "DT" for charge density, "DS" for spin density,
+         !          "DX*" for 1-index transformed or transition density
+         !          "AO" for in AO basis
+         ! Three cases:
+         if (srdft_spindns) then ! open-shell non-singlet reference
+         ! four input matrices: DTAO, DXTAO, DSAO, DXSAO
          ! two output matrices: VxcMAT(:,:,1) = W2CAO, VxcMAT(:,:,2) = W2SAO
             JDXTAO = 2
             JDXSAO = 4
-         else if (triplet) then !  singlet reference, triplet perturbation
+         else if (triplet) then ! singlet reference, triplet perturbation
          ! two input matrices: DTAO,  DXSAO
          ! one output matrix : VxcMAT(:,:,1) = W2SAO
          ! Note that DMAT(1,2) = DXSAO when TRIPLET = .TRUE.
             JDXTAO = 2
             JDXSAO = 2
-         else                   !  singlet reference, singlet perturbation
+         else ! singlet reference, singlet perturbation
          ! two input matrices: DTAO,  DXTAO
          ! one output matrix : VxcMAT(:,:,1) = W2CAO
             JDXTAO = 2
@@ -618,7 +617,6 @@ C        Three cases:
      &                 WGHTX,WGHTC,GSO(KSO0),GSO(KSO1),CHIVAL,VLAMBDA,
      &                 ERFEXP,RHO,RHG,GRD2,tau,laplace,DMATGAOSR,
      &                 DOGGA,do_metagga,TRIPLET,IPRINT_X)
-
       ENDIF ! DOATR
 
 #if SRDFT_DEBUG > 41
@@ -636,7 +634,6 @@ C        Three cases:
 
   300 CONTINUE
 C End of loop over grid points ------------------------------------------------
-C
          GO TO 200
       ELSE IF (NPOINT .EQ.0 ) THEN
          GO TO 200
@@ -674,7 +671,7 @@ C Termination --------------------------------------------------------------
 
 C*****************************************************************************
       SUBROUTINE SRDFTEXCJT(RHO,GRD2,tau,laplace,CHIVAL,NORDER,ERFEXP,
-     &           triplet,Ex,d1Ex,d2Ex,Ec,d1Ec,d2Ec,VLAMBDA)
+     &                      triplet,Ex,d1Ex,d2Ex,Ec,d1Ec,d2Ec,VLAMBDA)
 c*****************************************************************************
 C    Driver for short-range DFT exchange and correlation
 C    energies and derivatives
@@ -753,9 +750,7 @@ c  Exchange  ------------------------------------------------------------
          write (lupri,*)
      &   'WARNING srdftexcjt: erfexp true in call no. ',icall
          erfexp(1:2) = .false.
-!        CALL QUIT('erfgau not implemented in SRDFTEXCJT')
       END IF
-
 
 !     LDA exchange functional
       IF (DOSRX_LDA) THEN
@@ -774,7 +769,7 @@ c  Exchange  ------------------------------------------------------------
 !     short-range exchange PBE of GWS ! JT 11-08-09
       ELSE IF (DOSRX_PBEGWS) THEN
          call PBEX_GWS_ERF(rho, grd2, norder, chival,
-     &                      Ex, d1Ex, d2Ex)
+     &                     Ex, d1Ex, d2Ex)
 
 !     short-range exchange RI
       ELSE IF (DOSRX_PBERI) THEN ! added Manu 01-02-2006
@@ -784,7 +779,7 @@ c  Exchange  ------------------------------------------------------------
 !     TPSS exchange functional
       ELSE IF (DOSRX_TPSS) THEN
          call TPSSX_GWS_ERF(rho, grd2, tau, norder, chival,
-     &                       Ex, d1Ex, d2Ex)
+     &                      Ex, d1Ex, d2Ex)
 
 !     wPBE exchange functional
       ELSE IF (DOSRX_wPBE) THEN
@@ -800,9 +795,7 @@ C linear complement exchange PBE functional, Kamal SHARKAS 19-05-11
       ELSE IF (DOLAX_PBEGWS) THEN
          call ELAX_PBEGWS(rho,grd2,VLAMBDA,Ex)
          call DELA(ESRX_PBEGWSERF,rho,grd2,VLAMBDA,NORDER,d1Ex,d2Ex)
-
       ENDIF
-
 
 C  Correlation  ----------------------------------------------------------
 
@@ -905,7 +898,6 @@ C        mu_new = max(mu,CHIVAL)
 !     Short-range LDA functional with local CHIVAL parameter ! MNP 13-09-11
       ELSE IF(DOSRC_MULOE_GGA) THEN
         call DESR(ESRC_MULOE_GGA,rho,grd2,CHIVAL,NORDER,Ec,d1Ec,d2Ec)
-
       ENDIF
 
       RETURN
@@ -995,10 +987,10 @@ C*****************************************************************************
       END IF
 
       ! DGAO(1,1) = DTXMAT*GAO;
-      !  if (.not.triplet) DTXMAT is 1-index transformed or transition total (charge) density matrix
-      !  if (     triplet) DTXMAT is in fact 1-index transformed or transition spin (triplet) density matrix = DSXMAT
+      ! if (.not.triplet) DTXMAT is 1-index transformed or transition total (charge) density matrix
+      ! if (     triplet) DTXMAT is in fact 1-index transformed or transition spin (triplet) density matrix = DSXMAT
       if (triplet .and. .not.srdft_spindns) then
-         j = 2 ! triplet (spin)   terms in B0(2), B2(:,2)
+         j = 2 ! triplet (spin) terms in B0(2), B2(:,2)
       else
          j = 1 ! singlet (charge) terms in B0(1), B2(:,1)
       end if
@@ -1044,7 +1036,6 @@ C        B3(1:3,j) = B3(1:3,j) + GAO1(1:NBAST,1:3)'*DGAO((1:NBAST, 1)
 C           B3(2) = GAO1'*DGAO(1,2)
             CALL DGEMV('T',NBAST,3,1.0d0,GAO1,NBAST,
      &         DGAO(1,2),1,0.0d0,B3(1,2),1)
-
 C           DGAO(1,2) = DSXMAT'*GAO !!! HJAAJ: is this necessary ? We have D*XMAT symmetrized!
             CALL DGEMV('T',NBAST,NBAST,1.0d0,DSXMAT,NBAST,
      &         GAO,1,0.0d0,DGAO(1,2),1)

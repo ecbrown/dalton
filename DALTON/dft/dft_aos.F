@@ -15,60 +15,57 @@
 !  code, you can obtain one at https://www.gnu.org/licenses/old-licenses/lgpl-2.1.en.html.
 !
 !
+
+C*****************************************************************************
       SUBROUTINE GETSOS(GSO,NCNT,COR,WORK,LWORK,NBAST,
      &                  DOLND,DOGGA,DFTHRI,IPRINT)
-C
+C*****************************************************************************
 C     T. Helgaker feb 01
-C
-#include "implicit.h"
+C*****************************************************************************
 #include "priunit.h"
 #include "maxaqn.h"
 #include "maxorb.h"
 #include "mxcent.h"
-C
-      LOGICAL DOLND, DOGGA
-      DIMENSION GSO(NBAST*NTYPSO), WORK(LWORK), NCNT(NBAST),COR(3)
-C
 #include "dftinf.h"
 #include "symmet.h"
-C
 
-C
+      LOGICAL, INTENT(IN) :: DOLND, DOGGA
+      INTEGER, INTENT(IN) :: IPRINT
+      REAL*8, INTENT(IN) :: DFTHRI
+      REAL*8, INTENT(INOUT) :: GSO(NBAST*NTYPSO), WORK(LWORK), 
+     &                         NCNT(NBAST), COR(3)
+      INTEGER :: KGAO, KLST
+
       IF (MAXREP.EQ.0) THEN
-         CALL DFTAOS(GSO(KSO0),GSO(KSO1),GSO(KSO2),GSO(KSOB),GSO(KSOB1),
+         CALL DFTAOS(GSO(KSO0),GSO(KSO1),GSO(KSO2),GSO(KSO3),
+     &               GSO(KSOB),GSO(KSOB1),
      &               NCNT,COR(1),COR(2),COR(3),NBAST,
      &               DOLND,DOGGA,DFTHRI,IPRINT)
       ELSE
          KGAO = 1
          KLST = KGAO + NTYPSO*NBAST
          IF (KLST.GT.LWORK) CALL STOPIT('DFTAOS','LWORK',KLST,LWORK)
-         CALL DFTAOS(WORK(KSO0),WORK(KSO1),WORK(KSO2),WORK(KSOB),
-     &               WORK(KSOB1),NCNT,COR(1),COR(2),COR(3),
+         CALL DFTAOS(WORK(KSO0),WORK(KSO1),WORK(KSO2),WORK(KSO3),
+     &               WORK(KSOB),WORK(KSOB1),NCNT,COR(1),COR(2),COR(3),
      &               NBAST,DOLND,DOGGA,DFTHRI,IPRINT)
          CALL DFTSOS(WORK(KSO0),GSO,NBAST,NTYPSO,NCNT,IPRINT)
       END IF
-C
+
       RETURN
       END      
-C  /* Deck getaos */
-      SUBROUTINE DFTAOS(GAO,GAO1,GAO2,GAB1,GAB2,NCNT,CORPX,CORPY,CORPZ,
-     &                  NBAST,DOLND,DOGGA,DFTHRI,IPRINT)
-C
+
+C*****************************************************************************
+      SUBROUTINE DFTAOS(GAO,GAO1,GAO2,GAO3,GAB1,GAB2,NCNT,CORPX,CORPY,
+     &                  CORPZ,NBAST,DOLND,DOGGA,DFTHRI,IPRINT)
+C*****************************************************************************
 C     T. Helgaker sep 99
-C
-#include "implicit.h"
+C     Added GAO3, E. Kjellgren, nov 2020
+C*****************************************************************************
 #include "priunit.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "maxaqn.h"
 #include "aovec.h"
-C
-      PARAMETER (D0 = 0.0D0, DTHRS = 20.0D0)
-C   
-      LOGICAL DOLND, DOGGA
-      DIMENSION GAO(NBAST), GAO1(NBAST,3), GAO2(NBAST,6),
-     &          GAB1(NBAST,3), GAB2(NBAST,3,3), NCNT(NBAST)
-C
 #include "onecom.h"
 #include "lmns.h"
 #include "nuclei.h"
@@ -78,11 +75,19 @@ C
 #include "sphtrm.h"
 #include "orgcom.h"
 #include "dftinf.h"
-C
 
-C
+      LOGICAL, INTENT(IN) :: DOLND, DOGGA
+      INTEGER, INTENT(IN) :: IPRINT, NBAST
+      REAL*8, INTENT(IN) :: CORPX, CORPY, CORPZ, DFTHRI
+      REAL*8, INTENT(INOUT) :: GAO(NBAST), GAO1(NBAST,3), GAO2(NBAST,6),
+     &                         GAO3(NBAST,10), GAB1(NBAST,3),
+     &                         GAB2(NBAST,3,3), NCNT(NBAST)
+      REAL*8, PARAMETER :: D0 = 0.0D0, DTHRS = 20.0D0
+      INTEGER :: IADR, ISHELA, ISYMOP
+      REAL*8 :: PAX, PAY, PAZ, PA2
+
       CALL DZERO(GAO,NTYPSO*NBAST)
-C
+
       IADR = 1
       DO ISHELA = 1,KMAX
          NHKTA  = NHKT(ISHELA)
@@ -95,15 +100,13 @@ C
          MULA   = ISTBAO(ISHELA)
          DO ISYMOP = 0, MAXOPR
          IF (IAND(ISYMOP,MULA).EQ.0) THEN
-C
             PAX = CORPX-PT(IAND(ISYMAX(1,1),ISYMOP))*CENT(ISHELA,1,1)
             PAY = CORPY-PT(IAND(ISYMAX(2,1),ISYMOP))*CENT(ISHELA,2,1)
             PAZ = CORPZ-PT(IAND(ISYMAX(3,1),ISYMOP))*CENT(ISHELA,3,1)
             PA2 = PAX*PAX + PAY*PAY + PAZ*PAZ
-C
 C           This test has been commented out since in somce cases the 
 C           last exponent may not be the smallest
-C
+
 C           FAC = PRIEXP(JSTA + NUCA)*PA2
 C           IF (FAC.LT.DTHRS) THEN
                IF (NDER.GT.1 .OR. NHKTA.GT.2 .OR. DOLND) THEN
@@ -122,6 +125,13 @@ C           IF (FAC.LT.DTHRS) THEN
      &                           CSP(ISPADR(NHKTA)),PAX,PAY,PAZ,PA2,
      &                           DFTHRI)
                   END IF
+                  IF (NDER.GT.2) THEN
+                     CALL GETGA3(GAO3(IADR,1),GAO3(IADR,2),GAO3(IADR,3),
+     &                           GAO3(IADR,4),GAO3(IADR,5),GAO3(IADR,6),
+     &                           GAO3(IADR,7),GAO3(IADR,8),GAO3(IADR,9),
+     &                           GAO3(IADR,10),CSP(ISPADR(NHKTA)),PAX,
+     &                           PAY,PAZ,PA2,DFTHRI)
+                  END IF
                END IF
                IF (DOLND) THEN
                   CALL GETGB1(GAO(IADR),GAB1(IADR,1),GAB1(IADR,2),
@@ -135,14 +145,11 @@ C           IF (FAC.LT.DTHRS) THEN
                   END IF
                END IF
 C           END IF
-C
             IADR = IADR + KHKTA
          END IF
          END DO
       END DO
-C
 C     Print section
-C
       IF (IPRINT .GT. 100) THEN
           CALL HEADER('Output from DFTAOS',-1)
           WRITE (LUPRI,'(A,3F12.6)') ' CORP ', CORPX,CORPY,CORPZ 
@@ -162,11 +169,12 @@ C
       END IF
       RETURN
       END
-C  /* Deck getgao */
+
+C*****************************************************************************
       SUBROUTINE GETGAO(GAO,CSP,PAX,PAY,PAZ,PA2,DFTHRI)
-C
+C*****************************************************************************
 C     T. Helgaker Sep 99
-C
+C*****************************************************************************
 #include "implicit.h"
 #include "priunit.h"
 #include "aovec.h"
@@ -248,11 +256,12 @@ c                       END IF
       END IF
       RETURN
       END
-C  /* Deck getga1 */
+
+C*****************************************************************************
       SUBROUTINE GETGA1(GAO,GAOX,GAOY,GAOZ,CSP,PAX,PAY,PAZ,PA2,DFTHRI)
-C
+C*****************************************************************************
 C     T. Helgaker Sep 99
-C
+C*****************************************************************************
 #include "implicit.h"
 #include "priunit.h"
 #include "aovec.h"
@@ -394,29 +403,29 @@ C
          END IF
       END IF
       END
-C  /* Deck getga2 */
+
+C*****************************************************************************
       SUBROUTINE GETGA2(GAOXX,GAOXY,GAOXZ,GAOYY,GAOYZ,GAOZZ,CSP,
      &                  PAX,PAY,PAZ,PA2,DFTHRI)
-C
+C*****************************************************************************
 C     T. Helgaker Sep 99
-C
+C*****************************************************************************
 #include "implicit.h"
 #include "priunit.h"
 #include "aovec.h"
 #include "maxorb.h"
 #include "maxaqn.h"
+#include "lmns.h"
+#include "onecom.h"
+#include "primit.h"
+
       PARAMETER (D0 = 0.0D0, D1 = 1.0D0, D2 = 2.0D0) 
-C
       DIMENSION GAOXX(KCKTA), GAOXY(KCKTA), GAOXZ(KCKTA),
      &          GAOYY(KCKTA), GAOYZ(KCKTA), GAOZZ(KCKTA),
      &          CAOXX(MXAQN), CAOXY(MXAQN), CAOXZ(MXAQN),
      &          CAOYY(MXAQN), CAOYZ(MXAQN), CAOZZ(MXAQN)
       DIMENSION CSP(KHKTA,KCKTA)
-C
-#include "lmns.h"
-#include "onecom.h"
-#include "primit.h"
-C
+
       IF (SPHRA) THEN
          DO I=1,KCKTA
             CAOXX(I) = D0
@@ -514,24 +523,258 @@ C
       END IF
       RETURN
       END
-C  /* Deck getgb1 */
+
+C*****************************************************************************
+      SUBROUTINE GETGA3(GAOXXX,GAOXXY,GAOXXZ,GAOXYY,GAOXYZ,
+     &                  GAOXZZ,GAOYYY,GAOYYZ,GAOYZZ,GAOZZZ,
+     &                  CSP,PAX,PAY,PAZ,PA2,DFTHRI)
+C*****************************************************************************
+C     Erik Kjellgren, 10 Nov. 2020
+C     Based on BLGETGA3
+C*****************************************************************************
+#include "priunit.h"
+#include "aovec.h"
+#include "maxorb.h"
+#include "maxaqn.h"
+#include "lmns.h"
+#include "onecom.h"
+#include "primit.h"
+
+      real*8, parameter :: d0 = 0.0d0, d1 = 1.0d0, d2 = 2.0d0,
+     &                     d3 = 3.0d0
+      real*8, intent(in) :: DFTHRI, PAX, PAY, PAZ, PA2
+      real*8, intent(inout) :: GAOXXX(KCKTA), GAOXXY(KCKTA), 
+     &                         GAOXXZ(KCKTA), GAOXYY(KCKTA), 
+     &                         GAOXYZ(KCKTA), GAOXZZ(KCKTA),
+     &                         GAOYYY(KCKTA), GAOYYZ(KCKTA), 
+     &                         GAOYZZ(KCKTA), GAOZZZ(KCKTA), 
+     &                         CSP(KHKTA,KCKTA)
+      integer :: K, I, J, IPRIMA, ICOMPA, L, M, N
+      real*8 :: CAOXXX(MXAQN), CAOXXY(MXAQN), CAOXXZ(MXAQN),
+     &          CAOXYY(MXAQN), CAOXYZ(MXAQN), CAOXZZ(MXAQN),
+     &          CAOYYY(MXAQN), CAOYYZ(MXAQN), CAOYZZ(MXAQN),
+     &          CAOZZZ(MXAQN), PXP, PYP, DZP, PXT, PYT, PZT, PXD, PYD,
+     &          PZD, PXM, PYM, PZM, PX0, PY0, PZ0, PXPM, PYPM, PZPM,
+     &          P000, GAXXX, GAYYY, GAZZZ, GAXXY, GAXXZ, GAXYY, GAXZZ,
+     &          GAYYZ, GAYZZ, GAXYZ, ALPHA, TALPH, T2A, T2AX, T2AY,
+     &          T2AZ, TAPAX, TAPAY, TAPAZ, GA, SPHXXX, SPHXXY, SPHXXZ,
+     &          SPHXYY, SPHXYZ, SPHXZZ, SPHYYY, SPHYYZ, SPHYZZ, SPHZZZ,
+     &          SPHFAC
+
+      IF (SPHRA) THEN
+         DO K = 1, KCKTA
+            CAOXXX(K) = D0
+            CAOYYY(K) = D0
+            CAOZZZ(K) = D0
+            CAOXXY(K) = D0
+            CAOXXZ(K) = D0
+            CAOXYY(K) = D0
+            CAOXZZ(K) = D0
+            CAOYYZ(K) = D0
+            CAOYZZ(K) = D0
+            CAOXYZ(K) = D0
+         END DO
+      END IF
+
+      DO IPRIMA = JSTA + 1, JSTA + NUCA
+         ALPHA = PRIEXP(IPRIMA)
+         TALPH = -D2*ALPHA
+         T2A   = TALPH*TALPH
+         T2AX  = T2A*PAX
+         T2AY  = T2A*PAY
+         T2AZ  = T2A*PAZ
+         TAPAX = TALPH*PAX
+         TAPAY = TALPH*PAY
+         TAPAZ = TALPH*PAZ
+         GA = PRICCF(IPRIMA,NUMCFA)*DEXP(-ALPHA*PA2)
+         IF (DABS(GA).GT.DFTHRI) THEN
+            DO ICOMPA = 1, KCKTA
+               L = LVALUA(ICOMPA)
+               M = MVALUA(ICOMPA)
+               N = NVALUA(ICOMPA)
+               PXP = D0
+               PYP = D0
+               PZP = D0
+               PXT = D0
+               PYT = D0
+               PZT = D0
+               IF (L.GT.2) PXT=(L*(L-1)*(L-2))*(PAX**(L-3))
+               IF (M.GT.2) PYT=(M*(M-1)*(M-2))*(PAY**(M-3))
+               IF (N.GT.2) PZT=(N*(N-1)*(N-2))*(PAZ**(N-3))
+               PXD = D0
+               PYD = D0
+               PZD = D0
+               IF (L.GT.1) PXD = (L*(L-1))*(PAX**(L-2))
+               IF (M.GT.1) PYD = (M*(M-1))*(PAY**(M-2))
+               IF (N.GT.1) PZD = (N*(N-1))*(PAZ**(N-2))
+               PXM = D0
+               PYM = D0
+               PZM = D0
+               IF (L.GT.0) PXM = L*(PAX**(L-1))
+               IF (M.GT.0) PYM = M*(PAY**(M-1))
+               IF (N.GT.0) PZM = N*(PAZ**(N-1))
+               PX0  = PAX**L
+               PY0  = PAY**M
+               PZ0  = PAZ**N
+               PXP  = TAPAX*PX0
+               PYP  = TAPAY*PY0
+               PZP  = TAPAZ*PZ0
+               PXPM = PXP + PXM
+               PYPM = PYP + PYM
+               PZPM = PZP + PZM
+               P000 = PX0*PY0*PZ0
+C       s orbitals 
+               IF (NHKTA.EQ.1) THEN
+                  GAXXX = TAPAX**3 + D3*TAPAX*TALPH
+                  GAYYY = TAPAY**3 + D3*TAPAY*TALPH
+                  GAZZZ = TAPAZ**3 + D3*TAPAZ*TALPH
+                  GAXXY = TAPAX**2*TAPAY + TALPH*PYP
+                  GAXXZ = TAPAX**2*TAPAZ + TALPH*PZP
+                  GAXYY = TAPAY**2*TAPAX + TALPH*PXP
+                  GAXZZ = TAPAZ**2*TAPAX + TALPH*PXP
+                  GAYYZ = TAPAY**2*TAPAZ + TALPH*PZP
+                  GAYZZ = TAPAZ**2*TAPAY + TALPH*PYP
+                  GAXYZ = TAPAX*TAPAY*TAPAZ
+C       p orbitals
+               ELSE IF (NHKTA.EQ.2) THEN
+                  GAXXX = (TAPAX**3 + (3*L+3)*TALPH*TAPAX)*P000
+     &                  + D3*TALPH*PXM*PY0*PZ0
+                  GAYYY = (TAPAY**3 + (3*M+3)*TALPH*TAPAY)*P000
+     &                  + D3*TALPH*PYM*PX0*PZ0
+                  GAZZZ = (TAPAZ**3 + (3*N+3)*TALPH*TAPAZ)*P000
+     &                  + D3*TALPH*PZM*PX0*PY0
+                  GAXXY = TAPAX**2*TAPAY*P000 + TAPAX*PXP*PYM*PZ0
+     &                  + (2*L+1)*TALPH*PX0*PZ0*PYPM
+                  GAXXZ = TAPAX**2*TAPAZ*P000 + TAPAX*PXP*PZM*PY0
+     &                  + (2*L+1)*TALPH*PX0*PY0*PZPM
+                  GAXYY = TAPAX*TAPAY**2*P000 + TAPAY*PYP*PXM*PZ0
+     &                  + (2*M+1)*TALPH*PY0*PZ0*PXPM
+                  GAXZZ = TAPAX*TAPAZ**2*P000 + TAPAZ*PZP*PXM*PY0
+     &                  + (2*N+1)*TALPH*PZ0*PY0*PXPM
+                  GAYYZ = TAPAY**2*TAPAZ*P000 + TAPAY*PYP*PZM*PX0
+     &                  + (2*M+1)*TALPH*PY0*PX0*PZPM
+                  GAYZZ = TAPAY*TAPAZ**2*P000 + TAPAZ*PZP*PYM*PX0
+     &                  + (2*N+1)*TALPH*PZ0*PX0*PYPM
+                  GAXYZ = TAPAX*TAPAY*TAPAZ*P000 + PXM*PYP*PZP
+     &                  + PXP*PYM*PZP + PXP*PYP*PZM
+C       d and higher orbitals
+               ELSE  
+                  GAXXX = (TAPAX**3 + (3*L+3)*TALPH*TAPAX)*P000
+     &                  + (PXT + (3*L)*TALPH*PXM)*PY0*PZ0 
+                  GAYYY = (TAPAY**3 + (3*M+3)*TALPH*TAPAY)*P000
+     &                  + (PYT + (3*M)*TALPH*PYM)*PX0*PZ0 
+                  GAZZZ = (TAPAZ**3 + (3*N+3)*TALPH*TAPAZ)*P000
+     &                  + (PZT + (3*N)*TALPH*PZM)*PX0*PY0
+                  GAXXY = TAPAX**2*TAPAY*P000
+     &                  + (PXD + (2*L+1)*TALPH*PX0)*PZ0*PYPM
+     &                  + PXP*TAPAX*PYM*PZ0
+                  GAXXZ = TAPAX**2*TAPAZ*P000
+     &                  + (PXD + (2*L+1)*TALPH*PX0)*PY0*PZPM
+     &                  + PXP*TAPAX*PY0*PZM
+                  GAXYY = TAPAX*TAPAY**2*P000
+     &                  + (PYD + (2*M+1)*TALPH*PY0)*PZ0*PXPM
+     &                  + PYP*TAPAY*PXM*PZ0
+                  GAXZZ = TAPAX*TAPAZ**2*P000
+     &                  + (PZD + (2*N+1)*TALPH*PZ0)*PY0*PXPM
+     &                  + PZP*TAPAZ*PXM*PY0
+                  GAYYZ = TAPAY**2*TAPAZ*P000
+     &                  + (PYD + (2*M+1)*TALPH*PY0)*PX0*PZPM
+     &                  + PYP*TAPAY*PZM*PX0
+                  GAYZZ = TAPAY*TAPAZ**2*P000
+     &                  + (PZD + (2*N+1)*TALPH*PZ0)*PX0*PYPM
+     &                  + PZP*TAPAZ*PYM*PX0
+                  GAXYZ = TAPAX*TAPAY*TAPAZ*P000
+     &                  + PXM*PYM*PZM
+     &                  + PXM*PYM*PZP + PXM*PYP*PZM + PXP*PYM*PZM
+     &                  + PXM*PYP*PZP + PXP*PYM*PZP + PXP*PYP*PZM
+               END IF
+
+               IF (SPHRA) THEN
+                  CAOXXX(ICOMPA) = CAOXXX(ICOMPA) + GAXXX*GA
+                  CAOYYY(ICOMPA) = CAOYYY(ICOMPA) + GAYYY*GA
+                  CAOZZZ(ICOMPA) = CAOZZZ(ICOMPA) + GAZZZ*GA
+                  CAOXXY(ICOMPA) = CAOXXY(ICOMPA) + GAXXY*GA
+                  CAOXXZ(ICOMPA) = CAOXXZ(ICOMPA) + GAXXZ*GA
+                  CAOXYY(ICOMPA) = CAOXYY(ICOMPA) + GAXYY*GA
+                  CAOXZZ(ICOMPA) = CAOXZZ(ICOMPA) + GAXZZ*GA
+                  CAOYYZ(ICOMPA) = CAOYYZ(ICOMPA) + GAYYZ*GA
+                  CAOYZZ(ICOMPA) = CAOYZZ(ICOMPA) + GAYZZ*GA
+                  CAOXYZ(ICOMPA) = CAOXYZ(ICOMPA) + GAXYZ*GA
+               ELSE
+                  GAOXXX(ICOMPA) = GAOXXX(ICOMPA) + GAXXX*GA
+                  GAOXXY(ICOMPA) = GAOXXY(ICOMPA) + GAXXY*GA
+                  GAOXXZ(ICOMPA) = GAOXXZ(ICOMPA) + GAXXZ*GA
+                  GAOXYY(ICOMPA) = GAOXYY(ICOMPA) + GAXYY*GA
+                  GAOXYZ(ICOMPA) = GAOXYZ(ICOMPA) + GAXYZ*GA
+                  GAOXZZ(ICOMPA) = GAOXZZ(ICOMPA) + GAXZZ*GA
+                  GAOYYY(ICOMPA) = GAOYYY(ICOMPA) + GAYYY*GA
+                  GAOYYZ(ICOMPA) = GAOYYZ(ICOMPA) + GAYYZ*GA
+                  GAOYZZ(ICOMPA) = GAOYZZ(ICOMPA) + GAYZZ*GA
+                  GAOZZZ(ICOMPA) = GAOZZZ(ICOMPA) + GAZZZ*GA
+               END IF
+            END DO
+         END IF
+      END DO
+
+      IF (SPHRA) THEN
+         DO I = 1, KHKTA
+            SPHXXX = D0
+            SPHXXY = D0
+            SPHXXZ = D0
+            SPHXYY = D0
+            SPHXYZ = D0
+            SPHXZZ = D0
+            SPHYYY = D0
+            SPHYYZ = D0
+            SPHYZZ = D0
+            SPHZZZ = D0
+            DO J = 1, KCKTA
+               SPHFAC = CSP(I,J)
+               IF (ABS(SPHFAC).GT.D0) THEN
+                  SPHXXX = SPHXXX + SPHFAC*CAOXXX(J)
+                  SPHYYY = SPHYYY + SPHFAC*CAOYYY(J)
+                  SPHZZZ = SPHZZZ + SPHFAC*CAOZZZ(J)
+                  SPHXXY = SPHXXY + SPHFAC*CAOXXY(J)
+                  SPHXXZ = SPHXXZ + SPHFAC*CAOXXZ(J)
+                  SPHXYY = SPHXYY + SPHFAC*CAOXYY(J)
+                  SPHXZZ = SPHXZZ + SPHFAC*CAOXZZ(J)
+                  SPHYYZ = SPHYYZ + SPHFAC*CAOYYZ(J)
+                  SPHYZZ = SPHYZZ + SPHFAC*CAOYZZ(J)
+                  SPHXYZ = SPHXYZ + SPHFAC*CAOXYZ(J)
+               END IF
+            END DO
+            GAOXXX(I) = SPHXXX
+            GAOYYY(I) = SPHYYY
+            GAOZZZ(I) = SPHZZZ
+            GAOXXY(I) = SPHXXY
+            GAOXXZ(I) = SPHXXZ
+            GAOXYY(I) = SPHXYY
+            GAOXZZ(I) = SPHXZZ
+            GAOYYZ(I) = SPHYYZ
+            GAOYZZ(I) = SPHYZZ
+            GAOXYZ(I) = SPHXYZ
+         END DO   
+      END IF      
+      RETURN         
+      END
+
+C*****************************************************************************
       SUBROUTINE GETGB1(GAO,GAOX,GAOY,GAOZ,PAX,PAY,PAZ)
-C
+C*****************************************************************************
 C     T. Helgaker Oct 99
-C
+C*****************************************************************************
 #include "implicit.h"
 #include "priunit.h"
 #include "aovec.h"
 #include "maxorb.h"
 #include "maxaqn.h"
-C
-      PARAMETER (DP5 = 0.5D0)
-      DIMENSION GAOX(KHKTA), GAOY(KHKTA), GAOZ(KHKTA), GAO(KHKTA)
-C
 #include "onecom.h"
 #include "primit.h"
 #include "orgcom.h"
-C
+
+      REAL*8, PARAMETER :: DP5 = 0.5D0
+      REAL*8 :: GAOX(KHKTA), GAOY(KHKTA), GAOZ(KHKTA), GAO(KHKTA)
+
       FCX = DP5*PAX
       FCY = DP5*PAY
       FCZ = DP5*PAZ
@@ -543,8 +786,11 @@ C
       END DO
       RETURN
       END
-C /* Deck dftsph */
+
+C*****************************************************************************
       SUBROUTINE DFTSPH(CARINT,SPHINT,CSP,KHKTA,KCKTA)
+C*****************************************************************************
+C*****************************************************************************
 #include "implicit.h"
 #include "priunit.h"
       PARAMETER (D0 = 0.0D0)
@@ -561,9 +807,11 @@ C
       END DO
       RETURN
       END
-C  /* Deck dftsos */
+
+C*****************************************************************************
       SUBROUTINE DFTSOS(GAO,GSO,NBAST,NVEC,NCNT,IPRINT)
-C
+C*****************************************************************************
+C*****************************************************************************
 #include "implicit.h"
 #include "priunit.h"
 #include "maxaqn.h"
@@ -609,23 +857,22 @@ C
       END IF
       RETURN
       END
-c ===================================================================
-c BLOCKED VERSION OF ORBTIAL EVALUATION ROUTINES
-c Written by Pawel Salek, closely based on the above.
-c ===================================================================
-c RETURNS: GSO: evaluated orbitals for a batch of grid points.
-c     GSO(:,:,1) contains orbital values.
-c     GSO(:,:,2:4) contains first geom. derivatives. - if requested.
-c     GSO(:,:,5:10) contains second derivatives - if requested.
-c     GSO(:,:,11:20) contains third derivatives - if requested.
-c     After requested geometric derivatives, LND related derivatives
-c     are placed.
-C  /* Deck blgetsos */
+
+C*****************************************************************************
       SUBROUTINE BLGETSOS(NVCLEN,GSO,COOR,NBLCNT,IBLCKS,WORK,LWORK,
      &                    NBAST,DOLND,DOGGA,DFTHRI,IPRINT)
-C
+C*****************************************************************************
 C     T. Helgaker feb 01, P. Salek 03
-C
+C BLOCKED VERSION OF ORBTIAL EVALUATION ROUTINES
+C Written by Pawel Salek, closely based on the above.
+C RETURNS: GSO: evaluated orbitals for a batch of grid points.
+C     GSO(:,:,1) contains orbital values.
+C     GSO(:,:,2:4) contains first geom. derivatives. - if requested.
+C     GSO(:,:,5:10) contains second derivatives - if requested.
+C     GSO(:,:,11:20) contains third derivatives - if requested.
+C     After requested geometric derivatives, LND related derivatives
+C     are placed.
+C*****************************************************************************
 #include "implicit.h"
 #include "priunit.h"
 #include "maxaqn.h"
@@ -658,12 +905,13 @@ C
 C
       RETURN
       END      
-C  /* Deck getaos */
+
+C*****************************************************************************
       SUBROUTINE BLDFTAOS(NVCLEN,GAO,COOR,NBLCNT,IBLCKS,WORK,LWORK,
      &                    NBAST,DOLND,DOGGA,DFTHRI,IPRINT)
-C
+C*****************************************************************************
 C     T. Helgaker sep 99, P. Salek 03
-C
+C*****************************************************************************
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
@@ -690,10 +938,6 @@ c     grid point.
 #include "orgcom.h"
 #include "dftinf.h"
 C
-
-
-
-C
       IF(NDER.GT.1) THEN
 c        fixme - this won't scale linearly 
          CALL DZERO(GAO(1,1,5),6*NBAST*NVCLEN)
@@ -702,10 +946,8 @@ c        fixme - this won't scale linearly
          END IF
       END IF
 
-
       DO IBL = 1, NBLCNT
       DO ISHELA = IBLCKS(1,IBL),IBLCKS(2,IBL)
-
 
          IADR =   KSTRT(ISHELA)+1
          NHKTA  = NHKT(ISHELA)
@@ -783,15 +1025,14 @@ C        call output(gao(1,1,9),1,nvclen,1,nbast,nvclen,nbast,1,2)
 C        write (2,*) ' zz integrals from BLDFTAOS '
 C        call output(gao(1,1,10),1,nvclen,1,nbast,nvclen,nbast,1,2)
 C     end if
-
-
       RETURN
       END
-C  /* Deck blgetgao */
+
+C*****************************************************************************
       SUBROUTINE BLGETGAO(NVCLEN,GAO,CSP,PA,PA2,DFTHRI)
-C
+C*****************************************************************************
 C     T. Helgaker Sep 99, P. Salek 03
-C
+C*****************************************************************************
 #include "implicit.h"
 #include "priunit.h"
 #include "aovec.h"
@@ -904,11 +1145,12 @@ c     do a dgemm here?
       END IF
       RETURN
       END
-C  /* Deck blgetga1 */
+
+C*****************************************************************************
       SUBROUTINE BLGETGA1(NVCLEN,NBAST,GAO,CSP,PA,PA2,DFTHRI)
-C
+C*****************************************************************************
 C     T. Helgaker Sep 99, P. Salek 03
-C
+C*****************************************************************************
 #include "implicit.h"
 #include "priunit.h"
 #include "aovec.h"
@@ -1113,16 +1355,17 @@ c              FIXME: take timings without use of the temporary arrays
          END IF
       END IF
       END
-C  /* Deck blgetga2 */
+
+C*****************************************************************************
       SUBROUTINE BLGETGA2(NVCLEN,
      &                    GAOXX,GAOXY,GAOXZ,GAOYY,GAOYZ,GAOZZ,CSP,
      &                    PA,PA2,DFTHRI)
-C
+C*****************************************************************************
 C     T. Helgaker Sep 99
 C     P. Salek    Oct 03 - vector version.
 C
-c     routine sets GAO__(1:NVCLEN, 1:KCKTA)
-c
+C     routine sets GAO__(1:NVCLEN, 1:KCKTA)
+C*****************************************************************************
 #include "implicit.h"
 #include "priunit.h"
 #include "aovec.h"
@@ -1270,16 +1513,17 @@ C
       END DO
       RETURN
       END
-C
-C  /* Deck blgetga3 */
+
+C*****************************************************************************
       SUBROUTINE BLGETGA3(NVCLEN,
      &                    GAOXXX,GAOXXY,GAOXXZ,GAOXYY,GAOXYZ,
      &                    GAOXZZ,GAOYYY,GAOYYZ,GAOYZZ,GAOZZZ,
      &                    CSP,PA,PA2,DFTHRI)
-C
+C*****************************************************************************
 C     O. Lutnaes, D. Wilson Feb 04
 C
-c     routine sets GAO___(1:NVCLEN, 1:KCKTA)
+C     routine sets GAO___(1:NVCLEN, 1:KCKTA)
+C*****************************************************************************
 #include "implicit.h"
 #include "priunit.h"
 #include "aovec.h"
@@ -1503,13 +1747,13 @@ C
       END DO         
       RETURN         
       END            
-C
-C  /* Deck blgetgb1 */
+
+C*****************************************************************************
       SUBROUTINE BLGETGB1(NVCLEN,NBAST,GAO,PA,GABX,GABY,GABZ)
-C
+C*****************************************************************************
 C     T. Helgaker Oct 99
-c     vectorized by Pawel Salek, Apr 03
-C
+C     vectorized by Pawel Salek, Apr 03
+C*****************************************************************************
 #include "implicit.h"
 #include "priunit.h"
 #include "aovec.h"
@@ -1537,9 +1781,11 @@ C
       END DO
       RETURN
       END
-C  /* Deck bldftsos */
+
+C*****************************************************************************
       SUBROUTINE BLDFTSOS(NVCLEN,GAO,GSO,NBAST,NVEC,IPRINT)
-C
+C*****************************************************************************
+C*****************************************************************************
 #include "implicit.h"
 #include "priunit.h"
 #include "maxaqn.h"
@@ -1585,12 +1831,13 @@ c               print *,I,'th GSO has contribution from GAO=',INDA
       END DO
       RETURN
       END
-C
+
+C*****************************************************************************
       SUBROUTINE SETUPSOS(GEODRV,DOLND,ITYPE,IOFF)
-C
+C*****************************************************************************
 C     Set DFTINF common block up so it is ready for subsequent
 C     execution of GETSOS.
-C
+C*****************************************************************************
 #include "implicit.h"
 c     Pawel Salek, feb 2001
 c     GEODRV - 0 for just orbital values, 1 for first order orbital
@@ -1650,8 +1897,11 @@ C
       CALL QEXIT('SETUPSOS')
       RETURN
       END
-C
+
+C*****************************************************************************
       SUBROUTINE zeroorbs(TMP,NBLOCKS,IBLOCKS,LDAIB,NVCLEN)
+C*****************************************************************************
+C*****************************************************************************
 #include "implicit.h"
 #include "inforb.h"
       DIMENSION TMP(NVCLEN,NBAST),NBLOCKS(NSYM),IBLOCKS(2,LDAIB,NSYM)

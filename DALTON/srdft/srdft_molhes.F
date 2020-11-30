@@ -512,8 +512,8 @@ C*****************************************************************************
       integer, intent(inout) :: KFREE, LFREE
       real*8, intent(inout) :: WORK(*)
       logical :: OLDDX
-      integer :: KFRSAV, ISYM, JSTRT, JSTOP KTDAO, KTDAOx, KTDAOy,
-     &           KTDAOz, KSAOINV NBASI, NORBI, JATOM, KATOM, I
+      integer :: KFRSAV, ISYM, JSTRT, JSTOP, KTDAO, KTDAOx, KTDAOy,
+     &           KTDAOz, KSAOINV, NBASI, NORBI, JATOM, KATOM, I
       real*8  :: QTAO(N2BASX,3,NUCDEP),FAC
       character :: KEY*4
 
@@ -802,10 +802,8 @@ C*****************************************************************************
       REAL*8  :: DDOT ! blas library function
       INTEGER :: N1, ISTR, IEND, IREPAX, IORBA, IA, KAX, IB, IREPA,
      &           ISHELA, ICOMPA
-
-! automatic arrays:
       REAL*8 :: RHOCGRADVEC(3), RHOSGRADVEC(3), TMP(NBAST)
-      REAL*8  :: FC_D(NBAST,NBAST,3), FDFT_D(NBAST,NBAST,3)
+      REAL*8 :: FC_D(NBAST,NBAST,3), FDFT_D(NBAST,NBAST,3)
 !       FC_D(i,j,1:3) = FC_D(i,j,1:3) 
 !           - 2 * GAO1(i,1:3) * D1E(1) * GAO(j)
 !       FDFT_D(i,j,1:3) = FDFT_D(i,j,1:3)
@@ -813,15 +811,14 @@ C*****************************************************************************
 !
 ! where i = IA, j = IB below
 
-
       DO N1 = 1,3 ! x,y,z of nucleus A
 C ====== RHOCGRADVEC AND RHOSGRADVEC REORTHO CONTRIBUTION
          CALL DGEMV('N',NBAST,NBAST,-1.0D0,QTAO(1,1,N1,IATOM_GD),
-     &              NBAST,DMATGAOSR(1,1),1,0.0D0,TMP,1) !Skal der ændres i det her call?
+     &              NBAST,DMATGAOSR(1,1),1,0.0D0,TMP,1)
          RHOCGRADVEC(N1) = RHOCGRADVEC(N1) + DDOT(NBAST,GAO,1,TMP,1)
          IF (srdft_spindns) THEN
             CALL DGEMV('N',NBAST,NBAST,-1.0D0,QTAO(1,1,N1,IATOM_GD),
-     &                 NBAST,DMATGAOSR(1,2),1,0.0D0,TMP,1) !Skal der ændres i det her call?
+     &                 NBAST,DMATGAOSR(1,2),1,0.0D0,TMP,1)
             RHOSGRADVEC(N1) = RHOSGRADVEC(N1) + DDOT(NBAST,GAO,1,TMP,1)
          END IF !spindns
       END DO !N1
@@ -861,7 +858,7 @@ C ====== ACTUAL CONTRIBUTIONS TO RHOCGRADVEC AND RHOSGRADVEC ======
                FDFT_D(IB,IA,N1) = FDFT_D(IB,IA,N1)
      &                    + GAO(IB) * D2E(1) * GAO(IA) * RHOCGRADVEC(N1)
                IF (srdft_spindns) THEN  
-                  FDFT_D(IB,IA,N1) = FDFT_D(IB,IA,N1)    !Skal det her være med?
+                  FDFT_D(IB,IA,N1) = FDFT_D(IB,IA,N1)
      &                    + GAO(IB) * D2E(2) * GAO(IA) * RHOSGRADVEC(N1)
                END IF !spindns
             END DO !IB
