@@ -903,6 +903,7 @@ C                IF (.NOT.DOERIP) THEN
                            NOPV   = .TRUE. ! no 2-electron density matrix for Hartree term
                            DFTADD = .TRUE. ! use HFXFAC for exchange
                         END IF
+         IF (LU2DER .GT. 0) CALL GPCLOSE(LU2DER,'DELETE')
                         CALL TWOINT(WORK(K2INT),L2INT,DUMMY,WORK(KFMAT),
      &                             WORK(KDMAT),NDMAT,ISYMDM,IFCTYP,
      &                             DUMMY,IDUMMY,NUMDIS,1,ITYPE,MAXDIF,

@@ -2341,9 +2341,11 @@ C
                DIAPAR = 'diamagnetic '
             END IF
             IF (PRTSHI(I))          ! Selected atom if CTOMAG
-     &      WRITE (LUPRI,'(2A,7F10.4)') '@2 ',
-     &         NAMDEP(IATOM),AVETOT(IATOM),AVEDIA(IATOM),AVEPAR(IATOM),
-     &         ANIS(IATOM),ASYM(IATOM),SPAR(IATOM),APAR(IATOM)
+!    &      WRITE (LUPRI,'(2A,7F10.4)') '@2 ',
+!    &         NAMDEP(IATOM),AVETOT(IATOM),AVEDIA(IATOM),AVEPAR(IATOM),
+!    &         ANIS(IATOM),ASYM(IATOM),SPAR(IATOM),APAR(IATOM)
+     &      WRITE (LUPRI,'(2A,7F16.10)') '@2 ',
+     &         NAMDEP(IATOM),AVETOT(IATOM)
          END IF
   410    CONTINUE
   310 CONTINUE

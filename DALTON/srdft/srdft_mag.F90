@@ -36,7 +36,7 @@
       CALL QENTER('SRDFTBRHS')
       KFREE = 1
       LFREE = LWORK
-
+      write(lupri,*) 'SRDFT_SPINDNS, NASHT', srdft_spindns, nasht
       IF (NASHT .GT. 0) THEN
          IF (SRDFT_SPINDNS) THEN
             NDAO = 2 ! DT=DC+DV and DS
@@ -90,6 +90,7 @@
       IF (NISHT .GT. 0 .AND. NASHT .GT. 0) THEN
          CALL DAXPY(N2BASX,1.0D0,WORK(KDCAO),1,WORK(KDVAO),1)
       END IF 
+      write(lupri,*) 'NDAO a', NDAO
 
 !*********************************************************************
 !     Calculate QTAO_a = SAO^(-1) * SAO_a
@@ -99,6 +100,7 @@
 !                               WORK,KFREE,LFREE,IPRINT)
       CALL MEMREL('after SRDFT_GET_QTAO',WORK,1,KCMO,KFREE,LFREE)
 !*********************************************************************
+      write(lupri,*) 'NDAO b', NDAO
 
       call SRDFT(NDAO,WORK(KQTAO),WORK(KDAO),EDFT,vdummy,.FALSE., &
                  .FALSE.,.FALSE.,.TRUE.,.FALSE.,.FALSE.,WORK(KFREE), &
@@ -122,6 +124,7 @@
 ! Calculations of magnetic properties within srDFT by implementation of
 ! London Atomic Orbitals(LAOs).
 
+! r:                 Position of basis function (R).
 ! rho_grad(i,j):     2*gao(:)*gao1(:,i)  (i = x, y, z | j = charge, spin)
 ! gab1(:,i):         gao(:)*R(i)  (i = x, y, z)
 ! gab2(:,i,j):       gao1(:,i)*r(j)  (i,j = x, y, z)
@@ -149,9 +152,8 @@
                    ss_comp1_2, ss_comp2_1, ss_comp2_2, ss_comp3_1, &
                    ss_comp3_2, cc_cross_dot, ss_cross_dot, cc_grad_dot, &
                    ss_grad_dot, cc_cross, cc_dot, ss_cross, ss_dot, &
-                   tau_c_cross1, tau_c_cross2, tau_c_dot, tau_s_cross1, &
-                   tau_s_cross2, tau_s_dot, rho1_cc, rho1_ss, rho2_cc, &
-                   rho2_ss
+                   tau_c_cross1, tau_c_cross2, tau_c_dot, tau_s_cross1, & 
+                   tau_s_cross2, tau_s_dot, tau
          real*8, intent(in) :: gao(nbast), gao1(nbast, 3), gab1(nbast, 3), &
                                gab2(nbast, 3, 3), d1E(9), rho_grad(3,2)
          logical, intent(in) :: do_gga, do_metagga
@@ -166,28 +168,16 @@
                r2 = roy
                k1 = 2
                k2 = 3
-               rho1_cc = rho_grad(2,1)
-               rho2_cc = rho_grad(3,1)
-               rho1_ss = rho_grad(2,2)
-               rho2_ss = rho_grad(3,2)
             else if (i .eq. 2) then
                r1 = rox
                r2 = roz
                k1 = 3
                k2 = 1
-               rho1_cc = rho_grad(1,1)
-               rho2_cc = rho_grad(3,1)
-               rho1_ss = rho_grad(1,2)
-               rho2_ss = rho_grad(3,2)
             else
                r1 = roy
                r2 = rox
                k1 = 1
                k2 = 2
-               rho1_cc = rho_grad(1,1)
-               rho2_cc = rho_grad(2,1)
-               rho1_ss = rho_grad(1,2)
-               rho2_ss = rho_grad(2,2)
             end if
             lda_c_lnd = 0.0d0
             lda_s_lnd = 0.0d0
@@ -244,108 +234,90 @@
 !                 do q = jstr, jend
                      do q = 1, nbast
                         !Matrix vector multiplication of the "(B x r)" matrix with nabla_rho.
-                        cc_cross_dot = cc_comp1_1*gab2(q, 1, k1) &
+                        cc_cross_dot = rho_grad(k2, 1)*gab1(q, k1) &
+                                     - rho_grad(k1, 1)*gab1(q, k2) &
+                                     + cc_comp1_1*gab2(q, 1, k1) &
                                      - cc_comp1_2*gab2(q, 1, k2) &
-                                     + cc_comp2_1*gab2(q, 2, k1) &
+                                     + cc_comp2_1*gab2(q, 2, k1) & 
                                      - cc_comp2_2*gab2(q, 2, k2) &
                                      + cc_comp3_1*gab2(q, 3, k1) &
                                      - cc_comp3_2*gab2(q, 3, k2)
-                        ss_cross_dot = ss_comp1_1*gab2(q, 1, k1) &
+                        ss_cross_dot = rho_grad(k2, 2)*gab1(q, k1) & 
+                                     - rho_grad(k1, 2)*gab1(q, k2) &
+                                     + ss_comp1_1*gab2(q, 1, k1) &
                                      - ss_comp1_2*gab2(q, 1, k2) &
                                      + ss_comp2_1*gab2(q, 2, k1) &
                                      - ss_comp2_2*gab2(q, 2, k2) &
                                      + ss_comp3_1*gab2(q, 3, k1) &
                                      - ss_comp3_2*gab2(q, 3, k2)
-                        !Dot product in the (nabla_rho . nabla_rho) term.
-                        cc_grad_dot = gao(q)*(rho_grad(k1,1)*r1 &
-                                            - rho_grad(k2,1)*r2)
-                        cc_grad_dot = gao(q)*(rho_grad(k1,2)*r1 &
-                                            - rho_grad(k2,2)*r2)
+                        !Dot product in the (Omega . nabla_rho) term.
+                        cc_grad_dot = gao1(q,1)*rho_grad(1,1) &
+                                    + gao1(q,2)*rho_grad(2,1) &
+                                    + gao1(q,3)*rho_grad(3,1)
+                        ss_grad_dot = gao1(q,1)*rho_grad(1,2) &
+                                    + gao1(q,2)*rho_grad(2,2) &
+                                    + gao1(q,3)*rho_grad(3,2)
 !                    do p = istr, iend
                         do p = 1, nbast
                            cc_cross = cc_cross_dot*gao(p)
-                           cc_dot = cc_grad_dot*gao(p)
+                           cc_dot = r1*cc_grad_dot*gab1(p,k1) &
+                                  - r2*cc_grad_dot*gab1(p,k2)
                            if (srdft_spindns) then
                               ss_cross = ss_cross_dot*gao(p)
-                              ss_dot = ss_grad_dot*gao(p)
+                              ss_dot = r1*ss_grad_dot*gab1(p,k1) &
+                                     - r2*ss_grad_dot*gab1(p,k2)
                            end if
                            vxcmat(p, q, i+3) = vxcmat(p, q, i+3) &
-                                             + 0.5d0*d1E(3)*(cc_dot + cc_cross) &   
-                                             + 0.5d0*d1E(4)*(ss_dot + ss_cross) &
+                                             + 2.0d0*d1E(3)*(cc_cross - cc_dot) &   
+                                             + 2.0d0*d1E(4)*(ss_cross - ss_dot) &
                                              + d1E(5)*(cc_dot + ss_dot &
                                              + cc_cross)
                         end do
                      end do
 !                 end do
-            else if (do_metagga) then
-               !Sorts basis functions by symmetry.
-!              do jsym = 1, nsym
-!                 isym = muld2h(jsym, ksym)
-!                 jstr = ibas(jsym) + 1
-!                 jend = ibas(jsym) + nbas(jsym)
-!                 istr = ibas(isym) + 1
-!                 iend = ibas(isym) + nbas(isym)
-!                 do j = jstr, jend
+!              end do
+            end if
+            if (do_metagga) then
+                  tau = 0.0d0
+                  tau_c_dot = 0.0d0
+                  tau_s_dot = 0.0d0
+                  tau_c_cross1 = 0.0d0
+                  tau_s_cross1 = 0.0d0
+                  tau_c_cross2 = 0.0d0
+                  tau_s_cross2 = 0.0d0
                   do q = 1, nbast
-!                    tau_c_cross1 = r1*gab2(q, 1, k1) &
-!                                     - r2*gab2(q, 1, k2) &
-!                                     + r1*gab2(q, 2, k1) &
-!                                     - r2*gab2(q, 2, k2) &
-!                                     + r1*gab2(q, 3, k1) &
-!                                     - r2*gab2(q, 3, k2)
-                     tau_c_cross1 = (r1*gab1(q, k1) &
-                                      - r2*gab1(q, k2))*gao1(p,1) &
-                                      + (r1*gab1(q, k1) &
-                                      - r2*gab1(q, k2))*gao1(p,2) &
-                                      + (r1*gab1(q, k1) &
-                                      - r2*gab1(q, k2))*gao1(p,3)
                      do p = 1, nbast
-!                    do k = istr, iend
-!                       tau_c_cross2 = r1*gab2(p, 1, k1) &
-!                                        - r2*gab2(p, 1, k2) &
-!                                        + r1*gab2(p, 2, k1) &
-!                                        - r2*gab2(p, 2, k2) &
-!                                        + r1*gab2(p, 3, k1) &
-!                                        - r2*gab2(p, 3, k2)
-                     tau_c_cross2 = (r1*gab1(p, k1) &
-                                      - r2*gab1(p, k2))*gao1(q,1) &
-                                      + (r1*gab1(p, k1) &
-                                      - r2*gab1(p, k2))*gao1(q,2) &
-                                      + (r1*gab1(p, k1) &
-                                      - r2*gab1(p, k2))*gao1(q,3)
-                        tau_c_dot = (gab2(q, 1, k1)*r1 &
-                                       - gab2(q, 1, k2)*r2)*gao1(p, 1) &
-                                      + (gab2(q, 2, k1)*r1 &
-                                       - gab2(q, 2, k2)*r2)*gao1(p, 2) &
-                                      + (gab2(q, 3, k1)*r1 &
-                                       - gab2(q, 3, k2)*r2)*gao1(p, 3)
+                        tau = gao1(q,1)*gao1(p,1) &
+                            + gao1(q,2)*gao1(p,2) &
+                            + gao1(q,3)*gao1(p,3)
+                        tau_c_cross1 = gab1(q, k1)*gao1(p, k1) & 
+                                     - gab1(q, k2)*gao1(p, k2)
+                        tau_c_cross2 = gab1(p, k1)*gao1(q, k1) & 
+                                     - gab1(p, k2)*gao1(q, k2)
+                        tau_c_dot = r1*gab2(q, 1, k1)*gao1(p, 1) &
+                                  - r2*gab2(q, 1, k2)*gao1(p, 1) &
+                                  + r1*gab2(q, 2, k1)*gao1(p, 2) &
+                                  - r2*gab2(q, 2, k2)*gao1(p, 2) &
+                                  + r1*gab2(q, 3, k1)*gao1(p, 3) &
+                                  - r2*gab2(q, 3, k2)*gao1(p, 3)
+
                         if (srdft_spindns) then
-                           tau_s_cross1 = r1*gab2(q, 1, k1) &
-                                            - r2*gab2(q, 1, k2) &
-                                            + r1*gab2(q, 2, k1) &
-                                            - r2*gab2(q, 2, k2) &
-                                            + r1*gab2(q, 3, k1) &
-                                            - r2*gab2(q, 3, k2)
-                           tau_s_cross2 = r1*gab2(p, 1, k1) &
-                                            - r2*gab2(p, 1, k2) &
-                                            + r1*gab2(p, 2, k1) &
-                                            - r2*gab2(p, 2, k2) &
-                                            + r1*gab2(p, 3, k1) &
-                                            - r2*gab2(p, 3, k2)
-                           tau_s_dot = (gab2(q, 1, k1)*r1 &
-                                       - gab2(q, 1, k2)*r2)*gao1(p, 1) &
-                                       + (gab2(q, 2, k1)*r1 &
-                                       - gab2(q, 2, k2)*r2)*gao1(p, 2) &
-                                       + (gab2(q, 3, k1)*r1 &
-                                       - gab2(q, 3, k2)*r2)*gao1(p, 3)
+                           tau_s_cross1 = gab1(q, k1)*gao1(p, k1) & 
+                                        - gab1(q, k2)*gao1(p, k2)
+                           tau_s_cross2 = gab1(p, k1)*gao1(q, k1) & 
+                                        - gab1(p, k2)*gao1(q, k2)
+                           tau_s_dot = r1*gab2(q, 1, k1)*gao1(p, 1) &
+                                     - r2*gab2(q, 1, k2)*gao1(p, 1) &
+                                     + r1*gab2(q, 2, k1)*gao1(p, 2) &
+                                     - r2*gab2(q, 2, k2)*gao1(p, 2) &
+                                     + r1*gab2(q, 3, k1)*gao1(p, 3) &
+                                     - r2*gab2(q, 3, k2)*gao1(p, 3)
                         end if
                         vxcmat(p, q, i+3) = vxcmat(p, q, i+3) &
-                                          + d1E(6)*(tau_c_cross1 &
-                                                    - tau_c_cross2 &
-                                                    + tau_c_dot) &
-                                          + d1E(7)*(tau_s_cross1 &
-                                                    - tau_s_cross2 &
-                                                    + tau_s_dot)
+                                          + d1E(6)*(tau + tau_c_dot &
+                                          + tau_c_cross1 - tau_c_cross2) &  
+                                          + d1E(7)*(tau + tau_s_dot &
+                                          + tau_s_cross1 - tau_s_cross2) 
                      end do
                   end do
 !              end do

@@ -116,15 +116,7 @@ C
 #include "nuclei.h"
 #include "inftap.h"
 #include "eribuf.h"
-      write(lupri,*) 'FCSOX before REE', nbast
-          flush(lupri)
-            call outpak(fcsox, nbast, -1, lupri)
-            flush(lupri)
-            write(lupri,*) 'FCSOY before REE' 
-            call outpak(fcsoy, nbast, -1, lupri)
-            write(lupri,*) 'FCSOZ before REE' 
-            call outpak(fcsoz, nbast, -1, lupri)
-            flush(lupri)
+
       DOFV = (NISHT .GT. 0) .AND. (NASHT .GT. 0) .AND. (.NOT.NOORBI)
       DERX = DERIV(1)
       DERY = DERIV(2)
@@ -159,8 +151,6 @@ C     *******************************************************
 C
 C     Inactive FOCK matrix
 C
-!       CALL DZERO(FCD,3*N2BASX)
-       write(lupri,*) 'FCD(:,:) zero', FCD(:,:)
       IF (NOH1) THEN
          EMY1X = D0
          EMY1Y = D0
@@ -170,12 +160,8 @@ C
 C     Due to changes in GETSD, UFCSOX/Y/Z are now square, K.Ruud, Nov.-93
 C     Note that in order to save memory, we use FCD for UFCDSOX/Y/Z
 C
-         write(lupri,*) 'FCD(1,1) ONEDRL before'
-               call output(FCD, 1, nbast,1,nbast,nbast,nbast,-1,lupri)
          CALL ONEDRL('HMAT',FCD(1,1),FCD(1,2),FCD(1,3),IATOM,DERX,
      &               DERY,DERZ,WORK,LWORK,IPRINT,INTPRI)
-         write(lupri,*) 'FCD(1,1) ONEDRL after'
-               call output(FCD, 1, nbast,1,nbast,nbast,nbast,-1,lupri)
 C
 C        DFT contribution
 C
@@ -194,8 +180,6 @@ C
                ELSE ! KS-DFT
                   CALL DFTBRHS(FCD,WORK,LWORK,IPRINT)
                END IF
-               write(lupri,*) 'OUTPUT FCD'
-               call output(FCD, 1, nbast,1,nbast,nbast,nbast,-1,lupri)
             END IF
          END IF
 
@@ -207,31 +191,9 @@ C
             IF (DERY) EMY1Y = DDOT(NNBASX,DCFOLD,1,FCSOY,1)
             IF (DERZ) EMY1Z = DDOT(NNBASX,DCFOLD,1,FCSOZ,1)
          ELSE ! magnetic field - antisymmetric matrix
-            write(lupri,*) 'FCSOX before REE', nbast
-            flush(lupri)
-            call outpak(fcsox, nbast, -1, lupri)
-            flush(lupri)
-            write(lupri,*) 'FCSOY before REE' 
-            call outpak(fcsoy, nbast, -1, lupri)
-            write(lupri,*) 'FCSOZ before REE' 
-            call outpak(fcsoz, nbast, -1, lupri)
-            flush(lupri)
-C
-            write(lupri,*) 'FCD(1,1)', FCD(1,1)
             CALL DGETAP(NBAST,FCD(1,1),FCSOX)
             CALL DGETAP(NBAST,FCD(1,2),FCSOY)
             CALL DGETAP(NBAST,FCD(1,3),FCSOZ)
-
-            write(lupri,*) 'FCSOX after REE', nbast
-            flush(lupri)
-            call outpak(fcsox, nbast, -1, lupri)
-            flush(lupri)
-            write(lupri,*) 'FCSOY after REE' 
-            call outpak(fcsoy, nbast, -1, lupri)
-            write(lupri,*) 'FCSOZ after REE' 
-            call outpak(fcsoz, nbast, -1, lupri)
-            flush(lupri)
-C
          END IF
       END IF
 C
@@ -253,18 +215,6 @@ C
 C        Magnetic Field Derivatives
 C        ==========================
          IF (IATOM.EQ.0) THEN
-         write(lupri,*) 'iatom fckddr, nolond', iatom, fckddr,
-     &                  nolond
-         flush(lupri)
-            write(lupri,*) 'FCSOX before fckmg2', nbast
-            flush(lupri)
-            call outpak(fcsox, nbast, -1, lupri)
-            flush(lupri)
-            write(lupri,*) 'FCSOY before fckmg2' 
-            call outpak(fcsoy, nbast, -1, lupri)
-            write(lupri,*) 'FCSOZ before fckmg2' 
-            call outpak(fcsoz, nbast, -1, lupri)
-            flush(lupri)
 C
             IF (FCKDDR) THEN
                KREAD = 1
@@ -306,15 +256,6 @@ C
      &                     WORK(KFVSQ),WORK(KDCSQ),WORK(KDVSQ),IINDX4,
      &                     IPRINT,.TRUE.,WORK(LLAST))
             END IF
-            write(lupri,*) 'FCSOX efter fckmg2', nbast
-            flush(lupri)
-            call outpak(fcsox, nbast, -1, lupri)
-            flush(lupri)
-            write(lupri,*) 'FCSOY efter fckmg2' 
-            call outpak(fcsoy, nbast, -1, lupri)
-            write(lupri,*) 'FCSOZ efter fckmg2' 
-            call outpak(fcsoz, nbast, -1, lupri)
-            flush(lupri)
 C
 C        Geometrical Derivatives
 C        =======================

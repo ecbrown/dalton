@@ -188,10 +188,10 @@ C     ... GRD2(6) = grdab = RHG(:,3) . RHG(:,4)
 
 !     Is the requested calculation implemented ?
 
-      IF (ND_SIM .NE. 1) THEN
-         WRITE(LUPRI,*) 'SRDFT1: illegal ND_SIM ',ND_SIM
-         CALL QUIT('SRDFT1jt: illegal ND_SIM value')
-      END IF
+!      IF (ND_SIM .NE. 1) THEN
+!         WRITE(LUPRI,*) 'SRDFT1: illegal ND_SIM ',ND_SIM
+!         CALL QUIT('SRDFT1jt: illegal ND_SIM value')
+!      END IF
       IF (DO_MOLGRAD) THEN
         CALL DZERO(GRADFT, MXCOOR)
       END IF

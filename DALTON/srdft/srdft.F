@@ -601,7 +601,9 @@ C*****************************************************************************
         NVxcMAT = 0
       ELSE IF (DOLND) THEN
         NVxcMAT = 3
-        if (srdft_spindns) nvxcmat = 6
+        if (srdft_spindns) then
+         NVxcMAT = 6
+        end if
       ELSE IF (SRDFT_SPINDNS .OR. LSRHYBR) THEN
         NVxcMAT = 2
       ELSE
@@ -816,8 +818,6 @@ C
       EXTOT     = RESULTS(10)
       ECTOT     = RESULTS(11)
 C
-!      write(lupri,*) 'VXCMAT(:,:,:)4a'!, Vxcmat(:,:,1:3)
-!      call output(vxcmat, 1, nbast,1,nbast,nbast,nbast,-1,lupri)
       IF (DOERG) THEN
          ESRDFT(1) = EXint + ECint
          ESRDFT(2) = Exint
@@ -910,8 +910,6 @@ C
 
  9000 IF (IPRINT .GT. 0) CALL TIMER('SRDFT ',TIMSTR,TIMEND)
       
-!      write(lupri,*) 'VXCMAT(:,:,:)5'!, Vxcmat(:,:,1:3)
-!      call output(vxcmat, 1, nbast,1,nbast,nbast,nbast,-1,lupri)
       CALL QEXIT('SRDFT')
       RETURN
       END
