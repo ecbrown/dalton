@@ -1641,6 +1641,9 @@ C
       END IF
       ISPIN = MULTS
 C     .. ISPIN in infinp.h, MULTS in spinfo.h for CI module
+      IF (ISPIN .EQ. 1) THEN
+         SRDFT_SPINDNS = .FALSE.
+      END IF
 C
 C     Call AVESET to set up super symmetry information
 C     (If SUPSYM false, then super symmetry information

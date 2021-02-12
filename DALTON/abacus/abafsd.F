@@ -40,7 +40,6 @@ C
       CALL QENTER('GETFD')
       write(lupri,*) 'GETFD CALLED'
             write(lupri,*) 'FCDx' 
-            flush(lupri)
             call output(fcd(1,1),
      &       1, nbast, 1, nbast, nbast, nbast, -1, lupri)
             flush(lupri)
@@ -53,7 +52,6 @@ C
       KFCAOX = 1
       KFCAOY = KFCAOX + NNBASX
       KFCAOZ = KFCAOY + NNBASX
-      call dzero(work(kfcaox), 3*nnbasx)
       IF (NODV) THEN
          KFVAOX = KFCAOZ + NNBASX
          KFVAOY = KFVAOX
@@ -81,6 +79,9 @@ C
      &            WORK(KIINDX4),WORK(KGETFD),LGETFD,AOMAT,DOREAL,
      &            INTPRI)
       CALL QEXIT('GETFD')
+      write(lupri,*) 'After GETFD1 FCDx' 
+      call output(fcd(1,1),
+     &       1, nbast, 1, nbast, nbast, nbast, -1, lupri)
       RETURN
       END
 C  /* Deck getfd1 */
@@ -144,6 +145,12 @@ C     ***** density matrices in SO basis            *****
 C     ***************************************************
 C
       CALL DCDVSO(CMO,DV,DCSO,DVSO,DCFOLD,IPRINT,NODC,NODV)
+         write(lupri,*) 'DCSO' 
+         call output(DCSO,
+     &               1, nbast, 1, nbast, nbast, nbast, -1, lupri)
+         write(lupri,*) 'DVSO' 
+         call output(DVSO,
+     &               1, nbast, 1, nbast, nbast, nbast, -1, lupri)
 C
 C     *******************************************************
 C     ***** One-electron contributions to Fock matrices *****
@@ -159,9 +166,15 @@ C
 C
 C     Due to changes in GETSD, UFCSOX/Y/Z are now square, K.Ruud, Nov.-93
 C     Note that in order to save memory, we use FCD for UFCDSOX/Y/Z
+         write(lupri,*) 'FCDx before ONEDRL' 
+         call output(fcd(1,1),
+     &               1, nbast, 1, nbast, nbast, nbast, -1, lupri)
 C
          CALL ONEDRL('HMAT',FCD(1,1),FCD(1,2),FCD(1,3),IATOM,DERX,
      &               DERY,DERZ,WORK,LWORK,IPRINT,INTPRI)
+      write(lupri,*) 'a FCDx' 
+      call output(fcd(1,1),
+     &       1, nbast, 1, nbast, nbast, nbast, -1, lupri)
 C
 C        DFT contribution
 C
@@ -183,6 +196,10 @@ C
             END IF
          END IF
 
+         write(lupri,*) 'b FCDx' 
+         call output(fcd(1,1),
+     &               1, nbast, 1, nbast, nbast, nbast, -1, lupri)
+
          IF (IATOM .GT. 0) THEN ! nuclear derivative - symmetric matrix
             CALL DSITSP(NBAST,FCD(1,1),FCSOX)
             CALL DSITSP(NBAST,FCD(1,2),FCSOY)
@@ -196,6 +213,12 @@ C
             CALL DGETAP(NBAST,FCD(1,3),FCSOZ)
          END IF
       END IF
+      write(lupri,*) 'c FCDx' 
+      call output(fcd(1,1),
+     &               1, nbast, 1, nbast, nbast, nbast, -1, lupri)
+      write(lupri,*) 'c FCSOX' 
+      call output(fcsox,
+     &               1, nbast, 1, nbast, nbast, nbast, -1, lupri)
 C
 C     Active Fock matrix
 C
@@ -204,6 +227,7 @@ C
          CALL DZERO(FVSOY,NNBASX)
          CALL DZERO(FVSOZ,NNBASX)
       END IF
+      write(lupri,*) 'DOFV in GETFD1 and FCKDDR', DOFV, FCKDDR
 C
 C     *******************************************************
 C     ***** Two-electron contributions to Fock matrices *****
@@ -252,10 +276,23 @@ C
                IF (LVLAST.GT.LWORK) 
      &              CALL STOPIT('GETFD1',' ',LVLAST,LWORK)
 C
+               write(lupri,*) 'd1 FCSOX' 
+               call output(fcsox,
+     &               1, nbast, 1, nbast, nbast, nbast, -1, lupri)
+               write(lupri,*) 'd1 DCSO' 
+               call output(DCSO,
+     &               1, nbast, 1, nbast, nbast, nbast, -1, lupri)
+               write(lupri,*) 'CALLED FCKMG2'
                CALL FCKMG2(FCSOX,FVSOX,DCSO,DVSO,WORK(KFCSQ),
      &                     WORK(KFVSQ),WORK(KDCSQ),WORK(KDVSQ),IINDX4,
      &                     IPRINT,.TRUE.,WORK(LLAST))
             END IF
+         write(lupri,*) 'd FCDx' 
+         call output(fcd(1,1),
+     &               1, nbast, 1, nbast, nbast, nbast, -1, lupri)
+      write(lupri,*) 'd2 FCSOX' 
+      call output(fcsox,
+     &               1, nbast, 1, nbast, nbast, nbast, -1, lupri)
 C
 C        Geometrical Derivatives
 C        =======================
@@ -302,6 +339,9 @@ C
            END IF
         END IF
       END IF
+      write(lupri,*) 'e FCDx' 
+      call output(fcd(1,1),
+     &               1, nbast, 1, nbast, nbast, nbast, -1, lupri)
 C
 C     ********************************************************
 C     ***** Transform matrices to MO basis and calculate *****
@@ -335,8 +375,22 @@ C
          ELSE
             CALL DSPTSI(NBAST,FCSOX,WORK(KFSOSQ))
          END IF
+
+         write(lupri,*) 'f FCDx, iatom', iatom 
+         call output(fcd(1,1),
+     &               1, nbast, 1, nbast, nbast, nbast, -1, lupri)
+
+         write(lupri,*) 'f WORK(KFSOSQ)'
+         call output(work(kfsosq),
+     &               1, nbast, 1, nbast, nbast, nbast, -1, lupri)
+
          CALL ONETRA(CMO,FCD(1,ISIM),WORK(KFSOSQ),WORK(KLAST),LFREE,
      &               IATOM,1,IPRINT)
+
+         write(lupri,*) 'ff FCDx' 
+         call output(fcd(1,1),
+     &               1, nbast, 1, nbast, nbast, nbast, -1, lupri)
+
          IF (DOFV) THEN
             IF (IATOM .GT. 0) THEN
                CALL DSPTSI(NBAST,FVSOX,WORK(KFSOSQ))
@@ -362,6 +416,9 @@ C
             END IF
          END IF
       END IF
+      write(lupri,*) 'g FCDx' 
+      call output(fcd(1,1),
+     &               1, nbast, 1, nbast, nbast, nbast, -1, lupri)
 C
 C     y direction
 C     ===========
@@ -958,6 +1015,12 @@ C
             CALL DSPTSI(NBAST,DV,DVSQ)
          END IF
       END IF
+      write(lupri,*) 'd1 DCSQ'
+      call output(DCSQ,
+     &               1, nbast, 1, nbast, nbast, nbast, -1, lupri)
+      write(lupri,*) 'FCKMG2 FCSQ'
+      call output(FCSQ,
+     &               1, nbast, 1, nbast, nbast, nbast, -1, lupri)
 C
 C     Read integrals into buffers and process the integrals
 C     =====================================================
@@ -968,6 +1031,9 @@ C
  300  CONTINUE
          CALL READI4(LU2DER,LENINT4,WORK(KINT))
          CALL AOLAB4(WORK(KIINT),LBUF,NIBUF,NBITS,IINDX4,LENGTH)
+         do i = 1, 100
+            write(lupri,*), 'CINT', CINT
+         end do
          IF (IPRINT .GE. 05) WRITE (LUPRI, '(/,A,I5)')
      *      ' Two-electron integral buffer read, LENGTH =', LENGTH
          IF (LENGTH .GT. 0) THEN
@@ -1493,6 +1559,10 @@ C
          CALL HEADER('Square SO matrix',-1)
          CALL OUTPUT(SQSO,1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
       END IF
+      IF (IPRINT .GE. 1) THEN
+         CALL HEADER('Square SO matrix',-1)
+         CALL OUTPUT(SQSO,1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+      END IF
 C
 C     ***** Transform matrix from SO to MO basis *****
 C
@@ -1550,6 +1620,10 @@ C
       END IF
  100  CONTINUE
       IF (IPRINT.GT.15) THEN
+         CALL HEADER('Matrix in MO basis',-1)
+         CALL OUTPUT(SQMO,1,NORBT,1,NORBT,NORBT,NORBT,1,LUPRI)
+      END IF
+      IF (IPRINT.GE.1) THEN
          CALL HEADER('Matrix in MO basis',-1)
          CALL OUTPUT(SQMO,1,NORBT,1,NORBT,NORBT,NORBT,1,LUPRI)
       END IF

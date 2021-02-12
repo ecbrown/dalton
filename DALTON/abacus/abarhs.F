@@ -616,7 +616,7 @@ C
                KFDC   = KDFTFD
             END IF
             KFDV   = KFDC   + 3*N2BASX
-            call dzero(work(kfdc),3*n2basx)
+            write(lupri,*) 'DFTADD in KFDC, RUNFCK', DFTADD, RUNFCK
 C
 C           Calculated in GETSD:
 C
@@ -625,6 +625,7 @@ C
             ELSE
                KTD    = KFDV   + 3*N2ORBX
             END IF
+            write(lupri,*) 'NODV in KFDC', NODV
 C
 C           Read in from SIRIFC:
 C           KTD should have dimension N2ORBX, but in order to be usable
@@ -1002,6 +1003,7 @@ C           ** AO differentiated inactive and active MO Fock matrices **
 C           ************************************************************
 C
             IF (RUNFCK) THEN
+               
                IF (IPRFD .GT. 2)
      &            CALL TIMER('START ',TIMSTR,TIMEND)
                CALL GETFD(IATOM,NOORBI,TWOH1,NOH1,NOH2,NODC,NODV,IPRFD,
@@ -1018,7 +1020,6 @@ C           *********************************************************
 C
             IF (RUNSDR .AND. .NOT.(IATOM .EQ. 0 .AND. NOLOND) .AND.
      &           .NOT. (IATOM .GT. 0 .AND. HELFEY)) THEN
-               write(lupri,*) 'GETSD CALLED'
                IF (IPRSDR .GT. 2)
      &            CALL TIMER('START ',TIMSTR,TIMEND)
                IF (IATOM .EQ. 0) THEN
@@ -1060,6 +1061,11 @@ C
 C           **************************************
 C           ***** Construct GD and Y vectors *****
 C           **************************************
+C           call dzero(work(KFCD), 3*n2basx)
+C           write(lupri,*) 'FDCx MATRIX BEFORE MAKEGD'
+C           CALL OUTPUT(WORK(KFDC),1,NORBT,1,NORBT,NBAST,NBAST,1,
+C    &                     LUPRI)
+C           call dzero(work(kfdc),3*n2orbx)
 C
             CALL MAKEGD(DOSFD,EMYD,WORK(KCMO),WORK(KDV),WORK(KFDC),
      &                  WORK(KFDV),WORK(KTD),WORK(KFOCK),
@@ -3420,7 +3426,7 @@ C
      &            WORK(KINDX),WORK(KLAST),LWRK,NODDY,IPRALL,
      &            (SHIELD .OR. SPINRO),RALLCO,IPRGDY)
 C
-      IF ((SHIELD .OR. SPINRO) .AND. IPRALL .GE. 4) THEN
+      IF ((SHIELD .OR. SPINRO) .AND. IPRALL .GE. 1) THEN
          CALL HEADER('Reorthonormalization part of shielding',-1)
          CALL FCPRI(SIGMAS,'SIGMA',WORK(KCSTRA),WORK(KSCTRA))
       END IF

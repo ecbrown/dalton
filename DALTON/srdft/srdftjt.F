@@ -188,10 +188,10 @@ C     ... GRD2(6) = grdab = RHG(:,3) . RHG(:,4)
 
 !     Is the requested calculation implemented ?
 
-!      IF (ND_SIM .NE. 1) THEN
-!         WRITE(LUPRI,*) 'SRDFT1: illegal ND_SIM ',ND_SIM
-!         CALL QUIT('SRDFT1jt: illegal ND_SIM value')
-!      END IF
+!     IF (ND_SIM .NE. 1) THEN
+!        WRITE(LUPRI,*) 'SRDFT1: illegal ND_SIM ',ND_SIM
+!        CALL QUIT('SRDFT1jt: illegal ND_SIM value')
+!     END IF
       IF (DO_MOLGRAD) THEN
         CALL DZERO(GRADFT, MXCOOR)
       END IF
@@ -344,6 +344,7 @@ C     Density
       CALL GETRHO_srdft(DMAT(1,1),GSO(KSO0),RHO(1),
      &       DMATGAOSR(1,1),THRINT,IPRINT_x)
 
+
 C     Contribution to electron number (N_alpha + N_beta)
       DELCTRN = WGHT*RHO(1)
 
@@ -374,7 +375,6 @@ C     Spin density rho_s ( in RHO(2) )
 C        DMAT(1,3) is the spin density matrix
          CALL GETRHO_srdft(DMAT(1,3),GSO(KSO0),RHO(2),
      &                   DMATGAOSR(1,2),THRINT,IPRINT)
-
          IF (SRDFT_LOCALSPIN) THEN
 C        In our local spin model we can get unphysical densities
 C        because we allow DS > DV in some regions.
@@ -396,6 +396,22 @@ C        Contribution to spin density (N_alpha - N_beta)
       end do
       if (rho(1) .gt. 1.d-10) then
          if ((rho(1) - abs(rho(2))) .le. 0.0d0) then
+!           write(lupri,*) 'RHO_C, RHO_S', RHO(1), RHO(2)
+!           write(lupri,*) 'RHO_a, RHO_b', RHO(3), RHO(4)
+!           write(lupri,*) 'ipnt, weight', ipnt, wght
+!           write(lupri,*) 'coordinates', COR(1:3)
+
+
+!           write(lupri,*) 'DMAT1'
+!           call output(dmat(1,1), 1, nbast, 1, nbast,nbast,
+!    &                              nbast, -1, lupri) 
+!           write(lupri,*) 'DMAT2'
+!           call output(dmat(1,2), 1, nbast, 1, nbast,nbast,
+!    &                              nbast, -1, lupri) 
+!           write(lupri,*) 'DMAT3'
+!           call output(dmat(1,3), 1, nbast, 1, nbast,nbast,
+!    &                              nbast, -1, lupri) 
+
             call quit('rho_c is less or equal to |rho_s|')
          end if
          if ((rho(1) - abs(rho(2)) - 1.d-4*rho(1)) .le. 0.0d0 ) then

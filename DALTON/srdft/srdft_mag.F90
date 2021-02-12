@@ -30,13 +30,9 @@
       integer :: NDAO, KFREE, LFREE, KDAO, KDCAO, KDVAO, &
                  KCMO, KDV, KLAO, KQTAO, QTAO, NUCDEP
 
-      !write(lupri,*) 'FD(:,:)a', FD(:,1)
-      !call output(FD(:,1), 1, nbast,1,nbast,nbast,nbast,-1,lupri)
-
       CALL QENTER('SRDFTBRHS')
       KFREE = 1
       LFREE = LWORK
-      write(lupri,*) 'SRDFT_SPINDNS, NASHT', srdft_spindns, nasht
       IF (NASHT .GT. 0) THEN
          IF (SRDFT_SPINDNS) THEN
             NDAO = 2 ! DT=DC+DV and DS
@@ -48,6 +44,13 @@
       END IF
       CALL MEMGET2('REAL','DAO',KDAO,NDAO*N2BASX,WORK,KFREE,LFREE)
 
+!     write(lupri,*) 'DAO-C1'
+!     call output(work(kdao),1, nbast,1, nbast, nbast, &
+!                                            nbast, -1, lupri)
+!     write(lupri,*) 'DAO-S1'
+!     call output(work(kdao+n2basx),1, nbast,1, nbast, nbast, &
+!                                            nbast, -1, lupri)
+
       ! allocation for MO reortho contribution QTAO (see comment below)
       ! and 3 FD matrices (x,y,z).
       CALL MEMGET2('REAL','QTAO',KQTAO,6*N2BASX, &
@@ -55,7 +58,6 @@
 
 !     get mo coefficients in CMO, and DV, DS if needed
       CALL MEMGET2('REAL','CMO',KCMO,NCMOT,WORK,KFREE,LFREE)
-
       IF (LUSIFC .LE. 0) THEN !Remember to open LUSIFC
          CALL QUIT('SIRIFC not open in SRDFTBRHS')
       END IF
@@ -70,7 +72,7 @@
          CALL MEMGET2('REAL','DV',KDV,NDAO*NNASHX,WORK,KFREE,LFREE)
          READ (LUSIFC)
          CALL READT (LUSIFC,NDAO*NNASHX,WORK(KDV))
-      
+      ELSE
          CALL MEMGET2('REAL','DV',KDV, 0,WORK,KFREE,LFREE)
       END IF
 
@@ -98,15 +100,38 @@
                           WORK, KFREE, LFREE, IPRDFT)
 !     SUBROUTINE SRDFT_GET_QTAO(IATOM,CMO,QTAO,
 !                               WORK,KFREE,LFREE,IPRINT)
+
+      write(lupri,*) 'KQTAO1a'
+      call output(work(kqtao+3*n2basx),1, nbast,1, nbast, nbast, &
+                                             nbast, -1, lupri)
+      write(lupri,*) 'KQTAO2b'
+      call output(work(kqtao+4*n2basx),1, nbast,1, nbast, nbast, &
+                                             nbast, -1, lupri)
+      write(lupri,*) 'KQTAO3c'
+      call output(work(kqtao+5*n2basx),1, nbast,1, nbast, nbast, &
+                                             nbast, -1, lupri)
+
       CALL MEMREL('after SRDFT_GET_QTAO',WORK,1,KCMO,KFREE,LFREE)
 !*********************************************************************
-      write(lupri,*) 'NDAO b', NDAO
+!     write(lupri,*) 'NDAO b', NDAO
 
+!     write(lupri,*) 'DAO-C'
+!     write(lupri,*) 'WORK(KDAO)', WORK(KDAO)
       call SRDFT(NDAO,WORK(KQTAO),WORK(KDAO),EDFT,vdummy,.FALSE., &
                  .FALSE.,.FALSE.,.TRUE.,.FALSE.,.FALSE.,WORK(KFREE), &
                  LFREE, IPRDFT)
 !     CALL SRDFT(ND_SIM,VXCMAT,DMAT,EDFT,HESDFT,DOERG,
 !    &           DO_MOLGRAD,DO_MOLHES,DOLND,DOATR,TRIPLET,WORK,LWORK,IPRINT_in)
+
+      write(lupri,*) 'KQTAO1'
+      call output(work(kqtao+3*n2basx),1, nbast,1, nbast, nbast, &
+                                             nbast, -1, lupri)
+      write(lupri,*) 'KQTAO2'
+      call output(work(kqtao+4*n2basx),1, nbast,1, nbast, nbast, &
+                                             nbast, -1, lupri)
+      write(lupri,*) 'KQTAO3'
+      call output(work(kqtao+5*n2basx),1, nbast,1, nbast, nbast, &
+                                             nbast, -1, lupri)
 
       ! Contributions from SRDFT into 3 FD matrices.
       CALL DAXPY(3*N2BASX,1.0D0,WORK(KQTAO+3*N2BASX),1,FD,1)
@@ -217,7 +242,6 @@
                cc_comp2_2 = r2*rho_grad(2, 1)
                cc_comp3_1 = r1*rho_grad(3, 1)
                cc_comp3_2 = r2*rho_grad(3, 1)
-
                ss_comp1_1 = r1*rho_grad(1, 2)
                ss_comp1_2 = r2*rho_grad(1, 2)
                ss_comp2_1 = r1*rho_grad(2, 2)

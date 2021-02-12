@@ -682,13 +682,6 @@ C
       KSO2 = (NSO2-1)*NBAST + 1
       KSOB = (NSOB-1)*NBAST + 1
       KSOB1= (NSOB1-1)*NBAST + 1
-!      write(lupri,*) 'VXCMAT før SRDFT1JT', dolnd, doerg
-!      call output(vxcmat(:,:,1), 1, nbast,1,nbast,nbast,nbast,-1,lupri)
-!      call output(vxcmat(:,:,2), 1, nbast,1,nbast,nbast,nbast,-1,lupri)
-!      call output(vxcmat(:,:,3), 1, nbast,1,nbast,nbast,nbast,-1,lupri)
-!      call output(vxcmat(:,:,4), 1, nbast,1,nbast,nbast,nbast,-1,lupri)
-!      call output(vxcmat(:,:,5), 1, nbast,1,nbast,nbast,nbast,-1,lupri)
-!      call output(vxcmat(:,:,6), 1, nbast,1,nbast,nbast,nbast,-1,lupri)
 
 C     =============================
 C     Allocations
@@ -714,18 +707,24 @@ C     =============================
       LWRK  = LWORK + 1 - KWRK
       IF (KWRK .GT. LWORK) CALL ERRWRK('SRDFT',-KWRK,LWORK)
       IF(ISJT) THEN
+        write(lupri,*) 'ISJT in SRDFT.F, NVxcMAT', ISJT, NVxMAT
+         write(lupri,*) 'DMAT_11 SRDFT.F'
+         call output(dmat(1,1),1, nbast,1, nbast, nbast, 
+     &                                         nbast, -1, lupri)
+         write(lupri,*) 'DMAT_12 SRDFT.F'
+         call output(dmat(1,2),1, nbast,1, nbast, nbast, 
+     &                                         nbast, -1, lupri)
+         write(lupri,*) 'DMAT_13 SRDFT.F'
+         call output(dmat(1,3),1, nbast,1, nbast, nbast, 
+     &                                         nbast, -1, lupri)
+         write(lupri,*) 'a WORK(KGSO) SRDFT.F'
+         call output(work(kgso),1, nbast,1, nbast, nbast, 
+     &                                         nbast, -1, lupri)
         CALL SRDFT1JT(ND_SIM,VxcMAT,DMAT,DOLND,WORK(KX),WORK(KY),
      &            WORK(KZ),WORK(KW),NBUF,WORK(KGSO),WORK(KCNT),
      &            WORK(KDGASR),DOGGA,HESDFT,DOERG,DO_MOLGRAD,DO_MOLHES,
      &            DOATR,TRIPLET,do_metagga,
      &            RESULTS,WORK(KWRK),LWRK,IPRINT)
-!      write(lupri,*) 'VXCMAT efter SRDFT1JT'
-!      call output(vxcmat(:,:,1), 1, nbast,1,nbast,nbast,nbast,-1,lupri)
-!      call output(vxcmat(:,:,2), 1, nbast,1,nbast,nbast,nbast,-1,lupri)
-!      call output(vxcmat(:,:,3), 1, nbast,1,nbast,nbast,nbast,-1,lupri)
-!      call output(vxcmat(:,:,4), 1, nbast,1,nbast,nbast,nbast,-1,lupri)
-!      call output(vxcmat(:,:,5), 1, nbast,1,nbast,nbast,nbast,-1,lupri)
-!      call output(vxcmat(:,:,6), 1, nbast,1,nbast,nbast,nbast,-1,lupri)
       ELSE
         CALL SRDFT1(ND_SIM,VxcMAT,DMAT,DOLND,WORK(KX),WORK(KY),
      &            WORK(KZ),WORK(KW),NBUF,WORK(KGSO),WORK(KCNT),
@@ -733,6 +732,9 @@ C     =============================
      &            DOGGA,DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,
      &            TRIPLET,RESULTS,WORK(KWRK),LWRK,IPRINT)
       ENDIF
+         write(lupri,*) 'b GSO SRDFT.F'
+         call output(GSO,1, nbast,1, nbast, nbast, 
+     &                                         nbast, -1, lupri)
 
 C
  8000 CONTINUE

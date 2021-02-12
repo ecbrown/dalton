@@ -146,6 +146,8 @@ C
      &       IFCTYP(I) .ne.  1 .and. IFCTYP(I) .ne.  0)
      &       DO_CHOINT = .FALSE.     ! actually all types are OK now ! /hjaaj Mar 2012
       END DO
+      write(lupri, *) 'srdft_spindns, do_spindns', srdft_spindns, 
+     &                                             do_spindns
       IF (DO_SPINDNS) THEN
          DO_CHOINT = .FALSE.
          IF (.NOT. ADDSRI) THEN

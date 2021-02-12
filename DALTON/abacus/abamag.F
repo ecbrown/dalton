@@ -1091,7 +1091,7 @@ C  /* Deck shitra */
          END IF
          STAVEC(IROW,MCOMP) = EXPVAL(ICOMP)
  10   CONTINUE
-      IF (IPRINT .GT. 2) THEN
+      IF (IPRINT .GT. 0) THEN
          IF (INWORD .NE. 'NSTCGOS') THEN
             CALL HEADER('Diamagnetic part of shielding',-1)
             CALL FCPRI(SIGMAD,'SIGMA',CSTRA,SCTRA)
