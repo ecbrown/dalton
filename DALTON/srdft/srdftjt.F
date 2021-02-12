@@ -538,7 +538,7 @@ C      Exchange-correlation contribution to Kohn-Sham matrix (charge and spin co
          d1Exc(1:9)  = WGHTX*d1Ex(1:9)  + WGHTC*d1Ec(1:9)
          d2Exc(1:45) = WGHTX*d2Ex(1:45) + WGHTC*d2Ec(1:45)
          IF (do_molhes .and. IATOM_GD .gt. 0) then
-            CALL SRDFT_GD(VxcMAT(1,1,4), d1Exc, d2Exc,     ! VxcMAT(:,:,4:9) contains FC_D and FDFT_D
+            CALL SRDFT_GD(VxcMAT(1,1,4), d1Exc, d2Exc,     ! VxcMAT(:,:,4:9/15) contains FC_D and FDFT_D / + FS* versions
      &                    GSO(KSO0), GSO(KSO1), GSO(KSO2),
      &                    DMATGAOSR, DMAT(1,1), DMAT(1,3),
      &                    VxcMAT(1,1,1))                   ! VxcMAT(:,:,1:3) contains QTAO
@@ -548,7 +548,7 @@ C      Exchange-correlation contribution to Kohn-Sham matrix (charge and spin co
             call SRDFT_MOLHES(HESDFT,d1Exc, d2Exc,
      &                     GSO(KSO0), GSO(KSO1), GSO(KSO2), GSO(KSO3),
      &                     DMATGAOSR, DMAT(1,1), DMAT(1,3),
-     &                     VxcMAT, DOGGA) ! VxcMAT contains V1AO, see SRDFT_MOLHES_DRIVER
+     &                     VxcMAT, DOGGA) ! VxcMAT contains QTAO, see SRDFT_MOLHES_DRIVER
 
          else if (do_molgrad) then
             call SRDFT_MOLGRAD(d1Exc, GSO(KSO0), GSO(KSO1), GSO(KSO2),
