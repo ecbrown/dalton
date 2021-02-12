@@ -812,7 +812,7 @@ C        ... write SIRIFC and CI info for WESTA program
          END IF
       END IF
       IF (RNABAC .AND. SUPSYM .AND. ISPIN .NE. 1) THEN
-      ! .SUPSYM does not work ABACUS if not closed shell
+      ! .SUPSYM does not work in ABACUS if not closed shell
          SUPSYM = .FALSE.
          NWARN = NWARN + 1
          WRITE (LUPRI,'(/A)') ' WARNING: .SUPSYM disabled'//
@@ -1639,6 +1639,13 @@ C
       END IF
       ISPIN = MULTS
 C     .. ISPIN in infinp.h, MULTS in spinfo.h for CI module
+
+!     Feb.21: we now almost always use the spin version of the functionals
+!     in srdft module, therefore we must reset SRDFT_SPINDNS to .false.
+!     if we have a singlet case with zero spin density.
+      IF (ISPIN .EQ. 1 .AND. .NOT. SRDFT_LOCALSPIN)
+     &   SRDFT_SPINDNS = .FALSE.
+
 C
 C     Call AVESET to set up super symmetry information
 C     (If SUPSYM false, then super symmetry information
