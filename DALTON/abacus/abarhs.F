@@ -821,13 +821,12 @@ C
                L2INT  = LWORK - K2INT + 1
 C
 #if defined (VAR_MPI)
-               IF (PARHER_IS_OK .AND. DDFOCK) THEN
+               IF (PARHER .AND. DDFOCK) THEN
 C
                   KNSTAT = KLAST
                   KLAST  = KNSTAT + (NODTOT + 1)/IRAT
                   IF (KLAST .GT. LWRK)
      &               CALL STOPIT('RHSIDE','PARDRV',KLAST,LWRK)
-                  END IF
                   LWRK = LWRK - KLAST
                   IPRTYP = HER_WORK
                   HFXM0 = HFXMU
@@ -859,7 +858,6 @@ C
                      CALL DAXPY(NFMAT*N2BASX,1D0,WORK(KFCTMP),1,
      &                     WORK(KFMAT),1)
                      HFXFAC = HFXFC0
-                     END IF
                   END IF               
                   IF (IPRALL .GT. 2 .AND. (MAGSUS .OR. MOLGFA)) THEN
                      CALL HEADER('Two-electron expectation value '
