@@ -717,9 +717,6 @@ C     =============================
          write(lupri,*) 'DMAT_13 SRDFT.F'
          call output(dmat(1,3),1, nbast,1, nbast, nbast, 
      &                                         nbast, -1, lupri)
-         write(lupri,*) 'a WORK(KGSO) SRDFT.F'
-         call output(work(kgso),1, nbast,1, nbast, nbast, 
-     &                                         nbast, -1, lupri)
         CALL SRDFT1JT(ND_SIM,VxcMAT,DMAT,DOLND,WORK(KX),WORK(KY),
      &            WORK(KZ),WORK(KW),NBUF,WORK(KGSO),WORK(KCNT),
      &            WORK(KDGASR),DOGGA,HESDFT,DOERG,DO_MOLGRAD,DO_MOLHES,
@@ -732,10 +729,6 @@ C     =============================
      &            DOGGA,DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,
      &            TRIPLET,RESULTS,WORK(KWRK),LWRK,IPRINT)
       ENDIF
-         write(lupri,*) 'b GSO SRDFT.F'
-         call output(GSO,1, nbast,1, nbast, nbast, 
-     &                                         nbast, -1, lupri)
-
 C
  8000 CONTINUE
 !
