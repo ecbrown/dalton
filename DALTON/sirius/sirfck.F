@@ -119,11 +119,13 @@ C        ... DFTADD tells if add normal DFT Vxc or second order Vxc
       TRIPLET_local = .FALSE. ! initialize
 
       !Temp for SRDFT-LONDON implementation
-      if (srdftrun) then
-         if (dolnd) then
-            doatr = .false.
-         end if
-      end if
+      dolnd = .false.
+! hjaaj 16. feb. 21: why did we make the next 5 lines ???
+!      if (srdftrun) then
+!         if (dolnd) then
+!            doatr = .false.
+!         end if
+!      end if
 C
 C     Find out if we have spin-density terms
 C     Find out if we shall and can use Cholesky
