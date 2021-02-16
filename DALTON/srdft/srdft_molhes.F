@@ -706,7 +706,7 @@ C*****************************************************************************
 #include "srdft_info.h"
 
       integer, intent(in)   :: JATOM, LWORK, IPRINT_in
-      real*8, intent(in)    :: WORK(LWORK)
+      real*8, intent(inout) :: WORK(LWORK)
       real*8, intent(inout) :: FC_D(N2BASX,3,2)
       real*8, intent(out)   :: FDFT_D(N2BASX,3,2)
       real*8  :: EDFT(3)
@@ -1021,6 +1021,7 @@ C*****************************************************************************
 
 ! Some matrices have different places in V_MAT depending
 ! on  spin density or not
+
       IF (srDFT_spindns) THEN
         j_FC    = 1
         j_FS    = 2

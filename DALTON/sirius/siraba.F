@@ -78,7 +78,7 @@ C
 #include "implicit.h"
       DIMENSION DV(*), PV(*), FC(*), FV(*), CREF(*), CMO(*)
       DIMENSION FDC(N2ORBX,*),FDV(N2ORBX,*),FDQ(*)
-      DIMENSION H2DAC(LH2DAC,*), DFTFD(N2ORBX,*)
+      DIMENSION H2DAC(LH2DAC,*), DFTFD(N2BASX,*) ! only 1:N2ORBX used for column 1
       DIMENSION TD(*), GRDICT(NGD),  GRDACT(NGD),  GD(NVARPT,NGD)
       DIMENSION XNDXCI(*),    WRK(*)
       LOGICAL   LONDON
