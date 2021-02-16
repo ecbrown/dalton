@@ -821,7 +821,7 @@ C
                L2INT  = LWORK - K2INT + 1
 C
 #if defined (VAR_MPI)
-               IF (PARHER_IS_OK .AND. DDFOCK) THEN
+               IF (PARHER .AND. DDFOCK) THEN
 C
                   KNSTAT = KLAST
                   KLAST  = KNSTAT + (NODTOT + 1)/IRAT
