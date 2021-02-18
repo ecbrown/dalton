@@ -878,7 +878,7 @@ C     write(LUPRI,*) ' i am entering sirfck2'
 C     ADDSRI = .FALSE. 
 C     CALL SIRFCK(WRK(KFAO),WRK(DAO),NDAO,ISYMDM,IFCTYP,DIRECT,
 C    &                  WRK(KFREE),LFREE)
-      CALL SIRFCK2(LUSRINT,'AOSR2INT',FAO,DAO,
+      CALL SIRFCK2(LUINTA_SR,'AOSR2INT',FAO,DAO,
      &             NDAO,ISYMDM,IFCTYP,WRK(KFREE),LFREE)
 C Manu debug b
 C     WRITE(LUPRI,*) 'print FAO before calling srdft'

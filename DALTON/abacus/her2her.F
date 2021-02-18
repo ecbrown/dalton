@@ -416,7 +416,7 @@ c              ---
                END DO
             ELSE IF (PANAS .EQ. D0) THEN
 C
-C              Long-range two-electron integrals (MCDFT)
+C              Long-range two-electron integrals (MC-srDFT)
 C
                CHISQ     = CHIVAL**2
                DO IOD34 = 1, NUC34

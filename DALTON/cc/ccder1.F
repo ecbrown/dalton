@@ -407,7 +407,7 @@ C
 #include "inftap.h"
 
 C
-      CALL REWSPL(LU2DER)
+      REWIND LU2DER
 C
       IF (ITYPE.EQ.5) THEN
         CALL MOLLAB('AO2MGINT',LU2DER,LUPRI)

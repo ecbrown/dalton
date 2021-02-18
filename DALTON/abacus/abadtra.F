@@ -1,3 +1,4 @@
+#define DERTRA_DEBUG -1
 !
 !  Dalton, a molecular electronic structure program
 !  Copyright (C) 2018 by the authors of Dalton.
@@ -22,18 +23,18 @@ C  PURPOSE: MO transformation of derivative two-electron integrals
 C           for H2DAC(u,v,x,y) and FQD(p,u)
 C
 #ifdef UNDEF
-========================================================================
-/* Comdeck log */
-NOTE: H2DAO and H2DAC submatrices are transposed compared to abaltra
-  because of possible triangular NNASHX packing.
-
-TO DO: s/INFTRL/CBDTRA/ ????
-
-from abaltra.u:
-921117:to do: skip pack/unpack if NSYM .eq. 1
-              option for only FQD if open-shell Hartree-Fock ?
-              probably not worth the effort
-========================================================================
+!=======================================================================
+!* Comdeck log */
+!NOTE: H2DAO and H2DAC submatrices are transposed compared to abaltra
+!  because of possible triangular NNASHX packing.
+!
+!TO DO: s/INFTRL/CBDTRA/ ????
+!
+!from abaltra.u:
+!921117:to do: skip pack/unpack if NSYM .eq. 1
+!              option for only FQD if open-shell Hartree-Fock ?
+!              probably not worth the effort
+!========================================================================
 #endif
 C  /* Deck dertra */
       SUBROUTINE DERTRA(IATOM,JCOOR,JCORSY,CMO,PV,
@@ -83,10 +84,10 @@ C
       SAVE JATOM
       DATA JATOM /0/
       DATA OPRTYP /'x', 'y', 'z'/
-C
+
 C     This version runs from a file which contains only one
 C     symmetry-adapted integral derivative per label
-C
+
       NUMSIM = 1
 C
       IF (IPRTRD.GT.0) THEN
@@ -385,6 +386,16 @@ C
 C-B-HJTEMP-MAERKE
       PARAMETER (LBINT = 600)
 C-E-HJTEMP-MAERKE
+#if DERTRA_DEBUG > 0
+      character*20 :: fname
+      write(lupri,*) 'TRDDRV debug, lu2der =',lu2der
+      write(lupri,*) 'TRDDRV: JCOOR,JCORSY',
+     &                        JCOOR,JCORSY
+      if (lu2der .gt. 0) then
+         inquire(unit=lu2der, name=fname)
+         write(lupri,*) 'lu2der file name ',fname
+      end if
+#endif
 C
       KFREE = KFRSAV
       LFREE = LFRSAV
@@ -420,12 +431,12 @@ C
       ICASE = -1
       LRL   = 0
       LSL   = 0
-C
+
 C     Begin passes over AO file
-C
+
       NPASS = 0
   100 CONTINUE
-C
+
 C        Read as many /rs) AO distributions as fit in memory.
 C        INDDIS(r,s) is index for these distributions.
 C        H2DBUF(pq,inddis(r,s)) all (pq/ for given /rs)
@@ -438,7 +449,7 @@ C
 C        ... finished when ICASE .lt. 0 !
          NPASS = NPASS + 1
          if (iprint .gt. 4) then
-            write (lupri,*) 'TRDDRV: LU2DER pass no.  ',NPASS
+            write (lupri,*) 'TRDDRV: AO2DRINT pass no.  ',NPASS
             write (lupri,*) 'number of distributions: ',NDIS
             IF (IPRINT .GE. 15) THEN
                WRITE (LUPRI,*) 'INDRS  array:'
@@ -453,7 +464,7 @@ C        ... finished when ICASE .lt. 0 !
 C
          CALL DZERO(H2DBUF,NDIS*MXNDAO)
          CALL TRDRAO(LU2DER,JCOOR,JCORSY,WRK(KIINDX4),H2DBUF,
-     *               INDAO,INDDIS,WRK(KBUFW1))
+     &               INDAO,INDDIS,WRK(KBUFW1))
          if (iprint .gt. 20) then
             write (lupri,*) 'TRDDRV: finished TRDRAO in pass no. ',NPASS
             CALL FLSHFO(LUPRI)
@@ -473,6 +484,7 @@ C
 C        Use (uv/rs) for FQD and H2DAC
 C
          KRSYM = 0
+         ICMORA = 0 ! to quench compiler warnings
          DO 800 KR = 1,NBAST
             IF (ISAO(KR) .NE. KRSYM) THEN
                KRSYM = ISAO(KR)
@@ -875,11 +887,20 @@ C     Local variables:
 C
       CHARACTER*8 KEY
       LOGICAL DOCOOR
-C
-C
-      CALL REWSPL(LUDERA)
-C     KEY = 'AO2DRINT'
-C     CALL MOLLAB(KEY,LUDERA,LUPRI)
+
+      CALL QENTER('TRDRAO')
+
+C     If srDFT only long-range integrals needed here,
+C     i.e. we know we always need AO2DRINT here
+C     (and never AO2DRSRI with short-range derivative integrals)
+
+      IF (LUDERA .GT. 0) CALL GPCLOSE(LUDERA,'KEEP')
+      CALL GPOPEN(LUDERA,'AO2DRINT','OLD',' ','UNFORMATTED',
+     &            IDUMMY,.FALSE.)
+
+      REWIND LUDERA
+      KEY = 'AO2DRINT'
+      CALL MOLLAB(KEY,LUDERA,LUPRI)
       CALL ERIBUF_INI
       LBUF = 600
 C
@@ -920,6 +941,7 @@ C                 BUF(I) =  (P Q | R S)
          GO TO 150
 C
  300  CONTINUE
+      CALL QEXIT('TRDRAO')
       RETURN
       END
 C  /* Deck trfdis */

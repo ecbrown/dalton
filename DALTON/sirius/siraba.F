@@ -1,3 +1,4 @@
+#define ABARHS_DEBUG -1
 !
 !  Dalton, a molecular electronic structure program
 !  Copyright (C) 2018 by the authors of Dalton.
@@ -385,8 +386,8 @@ C
 C
 C
       CALL QENTER('ABATR1')
-!dbg  IPRLIN_save = IPRLIN
-!dbg  IPRLIN = 99
+      IPRLIN_save = IPRLIN
+      IPRLIN = max( IPRLIN, ABARHS_DEBUG ) ! for debug
 C
 C *** Check input
 C
@@ -407,7 +408,6 @@ C
 C *** Print one-index transformation matrices, if desired
 C
       IF (P6FLAG(19) .OR. IPRLIN .GE. 19) THEN
-      write(lupri,*) 'Hello from ABATR1. ADDTR1, LONDON:',ADDTR1,LONDON
          DO IDERIV = 1,NDERIV
             WRITE (LUPRI,2110) IDERIV,NDERIV
             CALL OUTPUT(TR1MAT(1,IDERIV),1,NORBT,1,NORBT,
@@ -528,7 +528,7 @@ C
       IF (KWRK1 .NE. KFRSAV)
      &   CALL MEMREL('ABATR1',WRK,KFRSAV,KFRSAV,KWRK1,LWRK1)
  9999 CALL QEXIT('ABATR1')
-!dbg  IPRLIN = IPRLIN_save
+      IPRLIN = IPRLIN_save
       RETURN
  5020 FORMAT (/A,' (no.',I3,' of',I3,')')
       END
@@ -1213,7 +1213,7 @@ C
       END
 C  /* Deck tr1lfk */
       SUBROUTINE TR1LFK (NTMAT,TMAT,CMO,UDV,FXC,FXV,
-     &                   LONDON,WRK,LWRK,IPRLIN)
+     &                   LONDON,WRK,LWRK,IPRLIN_in)
 C
 C     Hans Joergen Aa. Jensen and Rika Kobayashi 24-Apr-1992
 C     (based on GETFCK by Henrik Koch and Trygve Helgaker Nov 91)
@@ -1258,46 +1258,112 @@ C
       IF (NTMAT .GT. MXTMAT) THEN
          CALL QUIT('FATAL ERROR: increase MXTMAT parameter in TR1LFK')
       END IF
+      IPRLIN = max( IPRLIN_in, ABARHS_DEBUG) 
 C
       KFRSAV = 1
       KFREE  = KFRSAV
       LFREE  = LWRK
+
+      DFTADD_save = DFTADD
+      IF (LONDON) DFTADD = .FALSE.
 C
+!     compare with TR1FCK in sirtr1.F for allocations to DMATs and FMATs
+
       NXMAT = 0
-      IF (NISHT .GT. 0) NXMAT = NXMAT + NTMAT
-      IF (NASHT .GT. 0) NXMAT = NXMAT + NTMAT
-      write(lupri,*) 'TR1LFK DEBUG 1: NXMAT', NXMAT
-      LDFAO = NXMAT*N2BASX
-      CALL MEMGET2('REAL','DXCAO',KDXCAO,LDFAO,WRK,KFREE,LFREE)
-      CALL MEMGET2('REAL','FXCAO',KFXCAO,LDFAO,WRK,KFREE,LFREE)
-C     Note: DXCAO and DXVAO must be contiguous.
-C     Note: FXCAO and FXVAO must be contiguous.
-      IF (NISHT .GT. 0) THEN
-         KDXVAO = KDXCAO + NTMAT*N2BASX
+      IF (NISHT .GT. 0 .OR. ADDSRI) NXMAT = NXMAT + NTMAT
+      ! ... for FXCAO
+      IF (NASHT .GT. 0)             NXMAT = NXMAT + NTMAT
+      ! ... for FXVAO
+      IF (SRDFT_SPINDNS)            NXMAT = NXMAT + NTMAT
+      ! ... for FXSAO
+      LFAO = NXMAT*N2BASX
+      LDAO = LFAO ! one DMAT for each FMAT
+
+      IF (SRDFT_SPINDNS) ! compare with TR1FCK for how to implement this /hjaaj Feb.2021
+     &   call quit('srdft_spindns not implemented in tr1lfk')
+
+      IF (DOHFSRDFT .OR. DOMCSRDFT) THEN ! extra DMAT for 
+C     ... allocate for DTOTAO and DXTOTAO for DFTADD calls in SIRFCK
+         LDAO_DFT  = 2*N2BASX
+         IF (SRDFT_SPINDNS) THEN
+             LDAO_DFT = LDAO_DFT + 2*N2BASX ! for DSAO and DXSAO
+         END IF
+         LSRAO = 0
+         IF (SRHYBR .AND. .NOT.DOHFSRDFT) THEN
+            CALL QUIT('SRHYBR not implemented i TR1LFK')
+            IF (SRDFT_SPINDNS)
+     &      CALL QUIT('SRHYBR and SRDFT_SPINDNS not compatible')
+            LDAO_DFT = LDAO_DFT + 2*N2BASX
+            LSRAO = N2BASX
+         END IF
+C        ... if SRHYBR we also need space for DVAO and DXVAO in SIRFCK
+C            and SRHYBR extra valence Fock type matrix
+         LDAO = LDAO + LDAO_DFT + LSRAO
+      ELSE
+         LDAO_DFT = 0
+         LSRAO    = 0
+      END IF
+      CALL MEMGET2('REAL','DXCAO',KDXCAO,LDAO,WRK,KFREE,LFREE)
+      CALL MEMGET2('REAL','FXCAO',KFXCAO,LFAO,WRK,KFREE,LFREE)
+C     Note: DXCAO, DXVAO, DXSAO must be contiguous.
+C     Note: FXCAO, FXVAO, FXSAO must be contiguous.
+      IF (NISHT .GT. 0 .OR. ADDSRI) THEN
+         KDXVAO = KDXCAO + NTMAT*N2BASX ! for DXCAO
+         IF (NISHT.EQ.0) CALL DZERO(WRK(KDXCAO),NTMAT*N2BASX)
+C        ... because DXCAO not calculated in LFKDEN when NISHT.eq.0
+C            but we need it for SRDFT to handle the DFT part
          KFXVAO = KFXCAO + NTMAT*N2BASX
       ELSE
          KDXVAO = KDXCAO
          KFXVAO = KFXCAO
       END IF
-      write(lupri,*) 'TR1LFK DEBUG 2: KDXVAO, KFXVAO', KDXCAO, KFXCAO
+
+      IF (NASHT .GT. 0) THEN
+         KDXSAO = KDXVAO + NTMAT*N2BASX   ! space for DXVAO
+         KFXSAO = KFXVAO + NTMAT*N2BASX   ! space for FXVAO
+         IF (SRDFT_SPINDNS) THEN
+            KDAO  = KDXSAO + NTMAT*N2BASX ! space for DXSAO
+         ELSE
+            KDAO  = KDXSAO
+         END IF
+      ELSE
+         KDXSAO = KDXVAO
+         KDAO   = KDXSAO
+         KFXSAO = KFXVAO
+      END IF
       CALL LFKDEN(NTMAT,CMO,TMAT,UDV, WRK(KDXCAO),WRK(KDXVAO),
      &            LONDON,WRK(KFREE),LFREE)
 C
-      CALL DZERO(WRK(KFXCAO),LDFAO)
+C
+C     If this is srDFT (i.e. LDAO_DFT .gt. 0) then we must
+C     get DTOTAO = DCAO + DVAO in WRK(KDAO) for SIRFCK
+C     DFT call with DOATR .true. /Nov 2003
+C     If (SRDFT_SPINDNS) then FCKDEN returns DSAO in DVAO(1,2) = WRK(KDAO+2*N2BASX)
+C
+      IF (LDAO_DFT .GT. 0) THEN
+         CALL MEMGET2('REAL','DV',KDV,NNBASX,WRK,KFREE,LFREE)
+         CALL DGETSP(NBAST,UDV,WRK(KDV)) ! FCKDEN expects packed DV
+         CALL FCKDEN(.TRUE.,(NASHT.GT.0),WRK(KDAO),
+     *               WRK(KDAO+N2BASX),CMO,WRK(KDV),WRK(KFREE),LFREE)
+C        CALL FCKDEN(GETDC,GETDV,DCAO,DVAO,CMO,DV,WRK,LWRK)
+         IF (NASHT .GT. 0) THEN
+C           make DTOTAO in WRK(KDAO)
+            CALL DAXPY(N2BASX,1.0D0,WRK(KDAO+N2BASX),1,WRK(KDAO),1)
+         END IF
+         CALL MEMREL('after FCKDEN',WRK,KFRSAV,KDV,KFREE,LFREE)
+      END IF
+C
+      CALL DZERO(WRK(KFXCAO),LFAO)
 C
       IF (LONDON) THEN
 C     Scale anti-symmetric density to "get things right..."
          IFCSET = 22
-         CALL DSCAL(LDFAO,DM1,WRK(KDXCAO),1)
+         CALL DSCAL(LDAO,DM1,WRK(KDXCAO),1)
       ELSE
          IFCSET = 13
       END IF
       ISYMDM(1:NXMAT) = JWOPSY
       IFCTYP(1:NXMAT) = IFCSET
-      call memchk('4',wrk, kfrsav) 
-
-      DFTADD_save = DFTADD
-      IF (LONDON) DFTADD = .FALSE.
 
          IF (IPRLIN.GE.21) THEN
             IF (NISHT.GT.0) THEN
@@ -1310,22 +1376,19 @@ C     Scale anti-symmetric density to "get things right..."
                CALL OUTPUT(WRK(KDXVAO),1,NBAST,1,NBAST,
      &                     NBAST,NBAST,-1,LUPRI)
             END IF
+            IF (SRDFT_SPINDNS) THEN
+               WRITE (LUPRI,5020) 'TR1LFK: DXSAO',1,NTMAT
+               CALL OUTPUT(WRK(KDXSAO),1,NBAST,1,NBAST,
+     &                     NBAST,NBAST,-1,LUPRI)
+            END IF
          END IF
 
       IPRFCK_save = IPRFCK
       IPRFCK = IPRLIN
-      write(lupri,*) 'WRK(KDXCAO)' 
-      CALL OUTPUT(WRK(KDXCAO),1,NBAST,1,NBAST,
-     &            NBAST,NBAST,-1,LUPRI)
-!      CALL DZERO(WRK(KFXCAO),LDFAO)
-!      CALL DZERO(WRK(KDXCAO),LDFAO)
       CALL SIRFCK(WRK(KFXCAO),WRK(KDXCAO),NXMAT,ISYMDM,IFCTYP,
      &            DIRFCK,WRK(KFREE),LFREE)
-!          SIRFCK(FMAT,DMAT,NDMAT,ISYMDM,IFCTYP,AO_DIRECT,
-!    &                  WRK,LWORK)
-      write(lupri,*) 'FXCAO' 
-      CALL OUTPUT(WRK(KFXCAO),1,NBAST,1,NBAST,
-     &            NBAST,NBAST,-1,LUPRI)
+!          SIRFCK(FMAT,DMAT,NDMAT,ISYMDM,IFCTYP,
+!    &            AO_DIRECT,WRK,LWORK)
 
       IPRFCK = IPRFCK_save
       DFTADD = DFTADD_save
@@ -1389,7 +1452,6 @@ C
          END IF
 C **  this symmetry block finished
  4000 CONTINUE
-      write(lupri,*) 'MEMTEST', kfrsav, kfrsav, kfree, lfree
       CALL MEMREL('TR1LFK',WRK,KFRSAV,KFRSAV,KFREE,LFREE)
       RETURN
  5020 FORMAT (/A,' (no.',I3,' of',I3,')')

@@ -578,10 +578,10 @@ C*****************************************************************************
       CALL QENTER('SRDFT')
       CALL TIMER('START ',TIMSTR,TIMEND)
       RESULTS(:) = 0.0D0
-#if SRDFT_DEBUG > 4
-      IF (TRIPLET) THEN
-         WRITE(lupri,*) 'srdft.F: Calling srDFT with triplet'
-         flush(lupri)
+#if SRDFT_DEBUG > 0
+         WRITE(lupri,*) 'in srdft.F call: '//
+     &     'DOERG,DO_MOLGRAD,DO_MOLHES,DOLND,DOATR,TRIPLET',
+     &      DOERG,DO_MOLGRAD,DO_MOLHES,DOLND,DOATR,TRIPLET
       END IF
 #endif
 
@@ -707,16 +707,29 @@ C     =============================
       LWRK  = LWORK + 1 - KWRK
       IF (KWRK .GT. LWORK) CALL ERRWRK('SRDFT',-KWRK,LWORK)
       IF(ISJT) THEN
-        write(lupri,*) 'ISJT in SRDFT.F, NVxcMAT', ISJT, NVxMAT
-         write(lupri,*) 'DMAT_11 SRDFT.F'
-         call output(dmat(1,1),1, nbast,1, nbast, nbast, 
-     &                                         nbast, -1, lupri)
-         write(lupri,*) 'DMAT_12 SRDFT.F'
-         call output(dmat(1,2),1, nbast,1, nbast, nbast, 
-     &                                         nbast, -1, lupri)
-         write(lupri,*) 'DMAT_13 SRDFT.F'
-         call output(dmat(1,3),1, nbast,1, nbast, nbast, 
-     &                                         nbast, -1, lupri)
+#if SRDFT_DEBUG > 0
+         write(lupri,*) 'ISJT in SRDFT.F, NVxcMAT', ISJT, NVxMAT
+#endif
+#if SRDFT_DEBUG > 5
+         write(lupri,*) 'DMAT_11 SRDFT.F - DTAO'
+         call output(dmat(1,1),1, nbast,1, nbast,
+     &               nbast, nbast, -1, lupri)
+        if (doatr) then
+         write(lupri,*) 'DMAT_12 SRDFT.F - DXTAO'
+         call output(dmat(1,2),1, nbast,1, nbast,
+     &               nbast, nbast, -1, lupri)
+        end if
+        if (srdft_spindns) then
+         write(lupri,*) 'DMAT_13 SRDFT.F - DSAO'
+         call output(dmat(1,3),1, nbast,1, nbast,
+     &               nbast, nbast, -1, lupri)
+        if (doatr) then
+         write(lupri,*) 'DMAT_14 SRDFT.F - DXSAO'
+         call output(dmat(1,4),1, nbast,1, nbast,
+     &               nbast, nbast, -1, lupri)
+        end if
+        end if
+#endif
         CALL SRDFT1JT(ND_SIM,VxcMAT,DMAT,DOLND,WORK(KX),WORK(KY),
      &            WORK(KZ),WORK(KW),NBUF,WORK(KGSO),WORK(KCNT),
      &            WORK(KDGASR),DOGGA,HESDFT,DOERG,DO_MOLGRAD,DO_MOLHES,
@@ -2221,7 +2234,7 @@ C        only Coulomb (Hartree) term
          IFCTYP(2) = 11
       ENDIF
       CALL DZERO(WRK(KFCAO),NF*N2BASX)
-      CALL SIRFCK2(LUSRINT,'AOSR2INT',WRK(KFCAO),WRK(KDCAO),2,
+      CALL SIRFCK2(LUINTA_SR,'AOSR2INT',WRK(KFCAO),WRK(KDCAO),2,
      &             ISYMDM,IFCTYP,WRK(KFREE),LFREE)
       EJCSR   =  DP5*DDOT(N2BASX,WRK(KDCAO),1,WRK(KFCAO),1)
       EJVSR   = -DP5*DDOT(N2BASX,WRK(KDVAO),1,WRK(KFVAO),1)
@@ -2399,7 +2412,7 @@ C        only Coulomb (Hartree) term
          IFCTYP(2) = 11
       ENDIF
       CALL DZERO(WRK(KFCAO),NF*N2BASX)
-      CALL SIRFCK2(LUSRINT,'AOSR2INT',WRK(KFCAO),WRK(KDCAO),2,
+      CALL SIRFCK2(LUINTA_SR,'AOSR2INT',WRK(KFCAO),WRK(KDCAO),2,
      &             ISYMDM,IFCTYP,WRK(KFREE),LFREE)
       EJVSR   = -DP5*DDOT(N2BASX,WRK(KDVAO),1,WRK(KFVAO),1)
 C
@@ -2466,7 +2479,7 @@ C        only Coulomb (Hartree) term
          IFCTYP(2) = 11
       ENDIF
       CALL DZERO(WRK(KFCAO),NF*N2BASX)
-      CALL SIRFCK2(LUSRINT,'AOSR2INT',WRK(KFCAO),WRK(KDCAO),2,
+      CALL SIRFCK2(LUINTA_SR,'AOSR2INT',WRK(KFCAO),WRK(KDCAO),2,
      &             ISYMDM,IFCTYP,WRK(KFREE),LFREE)
 
       IF (IPRINT.GT.9) THEN
@@ -2522,7 +2535,7 @@ C        only Coulomb (Hartree) term
          IFCTYP(2) = 11
       ENDIF
       CALL DZERO(WRK(KFCAO),NF*N2BASX)
-      CALL SIRFCK2(LUSRINT,'AOSR2INT',WRK(KFCAO),WRK(KDCAO_backup),2,
+      CALL SIRFCK2(LUINTA_SR,'AOSR2INT',WRK(KFCAO),WRK(KDCAO_backup),2,
      &             ISYMDM,IFCTYP,WRK(KFREE),LFREE)
       EJVSR   = -DP5*DDOT(N2BASX,WRK(KDVAO_backup),1,WRK(KFVAO),1)
 

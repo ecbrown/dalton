@@ -309,7 +309,7 @@ C
       END IF
 C
       I2TYP = 0
-      IF (IPRALL .GE. 1) THEN
+      IF (IPRALL .GE. 1 .OR. IPRINT .GE. 1) THEN
          CALL TIMER('START ',TIMEIN,TIMOUT)
          WRITE (LUPRI,'(/A/)')
      *     '  ---------- Output from TWOEXP ---------- '
@@ -463,7 +463,11 @@ C
      &                  .AND. ITYPE.EQ.2 .AND. MAXDIF .LT. 2
          IF (SRDFTRUN) DOERI = .FALSE.
 
-         IF (SRDFTRUN) PARHER_IS_OK = .FALSE. ! TODO implement later parher for srDFT
+         IF (SRDFTRUN .AND. PARHER) THEN
+            write(lupri,'(/A)') ' INFO: PARHER not impemented for '//
+     &      'srDFT - using sequential code. TODO.'
+            PARHER_IS_OK = .FALSE. ! TODO implement later parher for srDFT
+         END IF
 C
          CALL GETDMT(WORK(KDMAT),NDMAT,WORK(KLAST),LWRK,NODC,NODV,
      &               .NOT.DOERI,IPRINT)
@@ -556,8 +560,11 @@ cfrj-end
                      CALL QUIT('srDFT: spin density not implemented'//
      &               ' in GRADEE contribution to molecular gradient')
                   END IF
+                  IF (ABS(ITYPE) .EQ. 5) call quit('TWOEXP ERROR, '//
+     &               'second derivative B-field integrals '//
+     &               'not implemented for srDFT')
                   SRINTS = .FALSE.
-                  HFXFAC = 1.0D0 ! full exchange for long-range srDFT
+                  HFXFAC = 1.0D0   ! full exchange for long-range srDFT
                   DFTADD = .FALSE. ! otherwise TWOINT uses ROKS code
                END IF
                CALL TWOINT(WORK(KLAST),LWRK,WORK(KHESEE),WORK(KFMAT),
@@ -573,7 +580,7 @@ cfrj-end
                IF (SRDFTRUN .OR. HFXMU.NE.D0) THEN
                   IF (IPRINT .GE. 2) THEN
                      CALL TIMER('lr TWOEXP/TWOINT',TIMSTR,TIMEND)
-                    IF (MOLHES) THEN
+                    IF (MOLHES .AND. SRDFTRUN) THEN
                       CALL HEADER('srDFT long-range'//
      &                ' two-electron integral Hessian',-1)
                       CALL PRIHES(WORK(KHESEE),'CENTERS',
@@ -585,19 +592,26 @@ cfrj-end
                   IF (HFXMU.NE.D0) THEN
                      HFXFC0 = HFXFAC
                      HFXFAC = HFXATT
+                     NDMAT_2 = NDMAT
                   ELSE ! SRDFTRUN nuclear derivatives of short-range Hartree term
                      SRINTS = .TRUE. ! short-range 2-electron integrals
                      NODV   = .TRUE. ! WORK(KDMAT) contains DTAO = DCAO + DVAO
                      NOPV   = .TRUE. ! no 2-electron density matrix for Hartree term
                      DFTADD = .TRUE. ! use HFXFAC for exchange
+                     JDVMAT = KDMAT + N2BASX
+                     CALL DAXPY(N2BASX,1.0D0,
+     &                     WORK(JDVMAT),1,WORK(KDMAT),1) ! now DTAO at WORK(KDMAT)
+                     NDMAT_2 = 1
+                     ! after next TWOINT: WORK(KFMAT) = FC_lr + FC_sr
+                     !                    WORK(KFMAT+N2BASX) = FV_lr (not touched)
                   END IF
                   CALL TWOINT(WORK(KLAST),LWRK,WORK(KHESEE),WORK(KFMAT),
-     &                     WORK(KDMAT),NDMAT,ISYMDM,IFCTYP,DUMMY,IDUMMY,
-     &                     NUMDIS,1,ITYPE,MAXDIF,0,NODV,NOPV,NOCONT,
-     &                     TKTIME,IPRINT,IPRNTA,IPRNTB,IPRNTC,IPRNTD,
-     &                     RETUR,IDUMMY,I2TYP,WORK(KJSTRS),WORK(KNPRIM),
-     &                     WORK(KNCONT),WORK(KIORBS),IDUMMY,IDUMMY,
-     &                     DUMMY,DUMMY,DUMMY,DUMMY,.FALSE.,.false.)
+     &                   WORK(KDMAT),NDMAT_2,ISYMDM,IFCTYP,DUMMY,IDUMMY,
+     &                   NUMDIS,1,ITYPE,MAXDIF,0,NODV,NOPV,NOCONT,
+     &                   TKTIME,IPRINT,IPRNTA,IPRNTB,IPRNTC,IPRNTD,
+     &                   RETUR,IDUMMY,I2TYP,WORK(KJSTRS),WORK(KNPRIM),
+     &                   WORK(KNCONT),WORK(KIORBS),IDUMMY,IDUMMY,
+     &                   DUMMY,DUMMY,DUMMY,DUMMY,.FALSE.,.false.)
                   HFXFAC = HFXFC0
                   SRINTS = .FALSE.
                   NODV   = NODV_SAVE

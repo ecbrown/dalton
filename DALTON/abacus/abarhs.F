@@ -1,3 +1,4 @@
+#define ABARHS_DEBUG -1
 !
 !  Dalton, a molecular electronic structure program
 !  Copyright (C) 2018 by the authors of Dalton.
@@ -259,8 +260,6 @@ C
             END IF
             IF (FCKTST) WRITE (LUPRI, '(A)')
      *         ' Testing of Fock matrices.'
-            IF (AOMAT) WRITE (LUPRI, '(A)')
-     *         ' AO printing of SO Fock matrices.'
             IF (TWOH1) THEN
                WRITE (LUPRI, '(A)')
      *           ' One-electron Hamiltonian multiplied by two in GETFD.'
@@ -386,7 +385,7 @@ C
       UNDIF  = .FALSE.
       TRATST = .FALSE.
       RUNGDY = MOLHES .OR. DIPDER .OR. SHIELD .OR. VCD .OR. MAGSUS
-     &                .OR. ECD .OR. VROA .OR. MOLGFA .OR. MCD 
+     &                .OR. ECD .OR. VROA .OR. MOLGFA .OR. MCD
      &                .OR. VERDET .OR. SPINRO .OR. OPTROT .OR. QPGRAD
       IPRGDY = IPRDEF
       NODC   = .FALSE.
@@ -401,7 +400,6 @@ C
       GDHAM  = .FALSE.
       RETUR  = .FALSE.
       TKTIME = .FALSE.
-      AOMAT  = .FALSE.
       NODDY  = .FALSE.
       NODPTR = .FALSE.
       RALLCO = .FALSE.
@@ -428,14 +426,16 @@ C
 #include "aovec.h"
       PARAMETER (D0 = 0.D0, D2 = 2.D0, DP5=0.50D0)
       PARAMETER (MXDMAT = 50)
-C
+      ! variables in parameter list:
+      REAL*8    HESFS1(*), WORK(LWORK)
+      LOGICAL   DOSFD,DOREAL,DOIMAG,DOBRHS,DOPRHS
+      ! local variables:
       CHARACTER*8 LABINT(9*MXCENT)
-      DIMENSION EMYD(3),  WORK(LWORK), ISYMDM(MXDMAT), IFCTYP(MXDMAT),
-     &          HESFS1(*)
-      LOGICAL   DERIV(3), NOORBI, LONDON, DOSFD, DOREAL, DOIMAG,
-     &          DOBRHS, DOPRHS, ANTI, PERTUR, DOTD, FEXIST,
+      LOGICAL   DERIV(3), NOORBI, LONDON, ANTI, PERTUR, DOTD, FEXIST,
      &          NOBLK, OLDDX, FOUND, PANTI, DIA2SO, ZFS2EL, LDUMMY,
-     &          NODV_SAVE, NOPV_SAVE, DDFOCK
+     &          NODV_SAVE, NOPV_SAVE, DFTADD_save, DDFOCK
+      ! automatic local arrays:
+      DIMENSION EMYD(3), ISYMDM(MXDMAT), IFCTYP(MXDMAT)
 C
 C Used from common blocks:
 C   CBIRHS : *
@@ -457,7 +457,7 @@ C
 #include "cbieri.h"
 #include "dftcom.h"
 #include "infinp.h"
-C defined parallel calculation types  
+C defined parallel calculation types
 #include "iprtyp.h"
 C
 C     For GDHAM true:
@@ -473,9 +473,8 @@ C
       I2TYP  = 0
       DOTD  = .TRUE.
 C
-      IPRMAX = 10
       CALL TIMER('START ',TIMEIN,TIMOUT)
-      IF (IPRMAX .GT. 0) WRITE (LUPRI,'(A/)')
+      IF (IPRMAX .GT. 0) WRITE (LUPRI,'(/A/)')
      *   '  ---------- Output from RHSIDE ----------'
 C
 C     Set for RHF and HSROHF
@@ -518,7 +517,7 @@ C     **********************************************
 C     ***** Loop over magnetic field and atoms *****
 C     **********************************************
 C
-      IF ((MCD .OR. VERDET) .AND. .NOT. NOLOND) 
+      IF ((MCD .OR. VERDET) .AND. .NOT. NOLOND)
      &     CALL GPOPEN(LUFDC,'FDCMAT','NEW','DIRECT',' ',IRAT*N2ORBX,
      &                 OLDDX)
       KWMAT = 1
@@ -554,8 +553,17 @@ C
             DERIV(2) = DOREAL .AND. DCORGD(IATOM,2,1)
             DERIV(3) = DOREAL .AND. DCORGD(IATOM,3,1)
             LONDON = .FALSE.
+            IF (LU2DER .gt. 0 .OR. LU2DER_SR .gt. 0)
+     &      call quit('RHSIDE error, LU2DER or LU2DER_SR positive')
             CALL GPOPEN(LU2DER,'AO2DRINT','NEW',' ','UNFORMATTED',
      &                  IDUMMY,.FALSE.)
+            IF (SRDFTRUN) ! also file for short-range integrals
+     &      CALL GPOPEN(LU2DER_SR,'AO2DRSRI','NEW',' ','UNFORMATTED',
+     &                  IDUMMY,.FALSE.)
+#if ABARHS_DEBUG > 1
+      write(lupri,*) 'SRDFTRUN',SRDFTRUN
+      write(lupri,*) 'AO2DRINT and AO2DRSRI units',LU2DER,LU2DER_SR
+#endif
          END IF
 C
 C     Restart checks
@@ -577,7 +585,7 @@ ckr                  ISCOOR = 3*NUCDEP + IPTAX(ICOOR,2)
 ckr                  ITOT = ITOT + 1
 ckr                  IF (IDORCI(ISCOOR,2) .NE.0) ICOUNT = ICOUNT + 1
 ckr               END IF
-ckr 101     CONTINUE 
+ckr 101     CONTINUE
 ckr         IF (ICOUNT .EQ. ITOT) GO TO 100
 C
 C     If all directions for this atom calculated in last run, skip
@@ -586,12 +594,11 @@ C     End of restart section
 C
          IF (DERIV(1) .OR. DERIV(2) .OR. DERIV(3)) THEN
             IF (IPRMAX .GT. 0) THEN
-               WRITE(LUPRI,'(//)')
                IF (IATOM .EQ. 0) THEN
                   CALL HEADER(
      &            'Differentiation with respect to magnetic field',1)
                ELSE
-                  WRITE(LUPRI,'(A,I3)')' Differentiation for nucleus',
+                  WRITE(LUPRI,'(/A,I3)')' Differentiation for nucleus',
      &                                   IATOM
                   WRITE(LUPRI,'(A/)')  ' ------------------------------'
                END IF
@@ -605,9 +612,9 @@ C
             KDV    = KCMO   + NCMOT
 C
 C           Calculated in GETFD:
-C           K.Ruud comment: FDC and FDV should be of dimension N2ORBX.
+C           K.Ruud comment: FDC and FDV are of dimension N2ORB after GETFD.
 C           However, in order to save memory, they are used as temporary
-C           arrays for AO-matrices in GETFD
+C           arrays for AO-matrices in GETFD of dimension N2BASX
 C
             KDFTFD = KDV    + NNASHX
             IF (DFTADD) THEN
@@ -616,7 +623,6 @@ C
                KFDC   = KDFTFD
             END IF
             KFDV   = KFDC   + 3*N2BASX
-            write(lupri,*) 'DFTADD in KFDC, RUNFCK', DFTADD, RUNFCK
 C
 C           Calculated in GETSD:
 C
@@ -625,7 +631,6 @@ C
             ELSE
                KTD    = KFDV   + 3*N2ORBX
             END IF
-            write(lupri,*) 'NODV in KFDC', NODV
 C
 C           Read in from SIRIFC:
 C           KTD should have dimension N2ORBX, but in order to be usable
@@ -666,7 +671,7 @@ C
             IF (IATOM .GT. 0) THEN
                NOORBI = NOORBT(IATOM)
                IF (HELFEY) NOORBI = .TRUE.
-            ELSE 
+            ELSE
                NOORBI = .FALSE.
             END IF
 C
@@ -844,7 +849,7 @@ C
                      IF (KLAST .GT. LWRK)
      &                  CALL STOPIT('TWOEXP','PARDRV',KLAST,LWRK)
                      LWRK = LWRK - NFMAT*N2BASX
-                     
+
                      HFXFC0 = HFXFAC
                      HFXFAC = HFXATT
                      CALL DCOPY(NFMAT*N2BASX,WORK(KFMAT),1,
@@ -858,7 +863,7 @@ C
                      CALL DAXPY(NFMAT*N2BASX,1D0,WORK(KFCTMP),1,
      &                     WORK(KFMAT),1)
                      HFXFAC = HFXFC0
-                  END IF               
+                  END IF
                   IF (IPRALL .GT. 2 .AND. (MAGSUS .OR. MOLGFA)) THEN
                      CALL HEADER('Two-electron expectation value '
      &                     //'contribution to susceptibilities',-1)
@@ -867,18 +872,30 @@ C
                ELSE
 #endif
 C                IF (.NOT.DOERIP) THEN
+                    IF (HFXMU .NE. 0.0D0 .AND. SRDFTRUN) THEN
+                       write(lupri,*) 'RHSIDE error, both HFXMU.ne.0 '//
+     &                 'and SRDFTRUN',HFXMU,SRDFTRUN
+                       CALL QUIT('RHSIDE error, both HFXMU and SDFTRUN')
+                    END IF
                     HFXM0 = HFXMU
-                    HFXMU = D0
+                    HFXMU = 0.0D0
                     HFXFC0 = HFXFAC
+                    DFTADD_save = DFTADD
                     IF (SRDFTRUN) THEN
                       IF (SRDFT_SPINDNS .AND. ISPIN .NE. 1) THEN
                        CALL QUIT('srDFT: spin density not implemented'//
-     &                  ' in GRADEE contribution to molecular gradient')
+     &                  ' in TWOINT call in abacus.RHSIDE')
                       END IF
                       SRINTS = .FALSE.
-                      HFXFAC = 1.0D0 ! full exchange for long-range srDFT
+                      HFXFAC = 1.0D0   ! full exchange for long-range srDFT
                       DFTADD = .FALSE. ! otherwise TWOINT uses ROKS code
                     END IF
+#if ABARHS_DEBUG > 0
+          write(lupri,*) '1 call TWOINT for HFXMU, itype',HFXMU,itype
+          write(lupri,*) '1 srdftrun, lu2der, lu2der_sr =',
+     &       srdftrun,lu2der, LU2DER_sr
+          write(lupri,*) '1 hfxfac =',hfxfac
+#endif
                     CALL TWOINT(WORK(K2INT),L2INT,DUMMY,WORK(KFMAT),
      &                          WORK(KDMAT),NDMAT,ISYMDM,IFCTYP,
      &                          DUMMY,IDUMMY,NUMDIS,1,ITYPE,MAXDIF,
@@ -888,23 +905,37 @@ C                IF (.NOT.DOERIP) THEN
      &                          WORK(KNPRIM),WORK(KNCONT),
      &                          WORK(KIORBS),IDUMMY,IDUMMY,DUMMY,
      &                          DUMMY,DUMMY,DUMMY,.FALSE.,.false.)
-                    HFXMU = HFXM0
+                    HFXMU  = HFXM0
                     HFXFAC = HFXFC0
+                    DFTADD = DFTADD_SAVE
                     IF (SRDFTRUN .OR. HFXMU.NE.D0) THEN
                         NODV_SAVE = NODV
                         NOPV_SAVE = NOPV
+                        LU2DER_save = LU2DER ! current version LU2DER is closed as part of TWOINT call
                         IF (HFXMU.NE.D0) THEN
                            HFXFC0 = HFXFAC
                            HFXFAC = HFXATT
+                           NDMAT_2 = NDMAT
                         ELSE ! SRDFTRUN nuclear derivatives of short-range Hartree term
                            SRINTS = .TRUE. ! short-range 2-electron integrals
                            NODV   = .TRUE. ! WORK(KDMAT) contains DTAO = DCAO + DVAO
                            NOPV   = .TRUE. ! no 2-electron density matrix for Hartree term
                            DFTADD = .TRUE. ! use HFXFAC for exchange
+                           LU2DER = LU2DER_SR ! if not DDFOCK, write integrals to AO2DRSRI; TWOINT uses always LU2DER
+                           JDVMAT = KDMAT + N2BASX
+                           CALL DAXPY(N2BASX,1.0D0,
+     &                        WORK(JDVMAT),1,WORK(KDMAT),1) ! now DTAO at WORK(KDMAT)
+                           NDMAT_2 = 1
+                     ! after next TWOINT: WORK(KFMAT) = FC_lr + FC_sr
+                     !                    WORK(KFMAT+N2BASX) = FV_lr (not touched)
                         END IF
-         IF (LU2DER .GT. 0) CALL GPCLOSE(LU2DER,'DELETE')
+#if ABARHS_DEBUG > 0
+          write(lupri,*) '2 call TWOINT for HFXMU, itype',HFXMU,itype
+          write(lupri,*) '2 srdftrun, lu2der, lu2der_sr, lu2der_save', srdftrun,lu2der
+          write(lupri,*) '2 hfxfac =',hfxfac
+#endif
                         CALL TWOINT(WORK(K2INT),L2INT,DUMMY,WORK(KFMAT),
-     &                             WORK(KDMAT),NDMAT,ISYMDM,IFCTYP,
+     &                             WORK(KDMAT),NDMAT_2,ISYMDM,IFCTYP,
      &                             DUMMY,IDUMMY,NUMDIS,1,ITYPE,MAXDIF,
      &                             IATOM,NODV,NOPV,.FALSE.,TKTIME,
      &                             IPRINT,IPRNTA,IPRNTB,IPRNTC,IPRNTD,
@@ -912,11 +943,15 @@ C                IF (.NOT.DOERIP) THEN
      &                             WORK(KNPRIM),WORK(KNCONT),
      &                             WORK(KIORBS),IDUMMY,IDUMMY,DUMMY,
      &                             DUMMY,DUMMY,DUMMY,.FALSE.,.false.)
+
                         HFXFAC = HFXFC0
                         SRINTS = .FALSE.
                         NODV   = NODV_SAVE
                         NOPV   = NOPV_SAVE
-                    END IF
+                        LU2DER_SR = LU2DER
+                        LU2DER    = LU2DER_SAVE
+                    END IF ! SRDFTRUN or HFXMU .ne. 0
+                    DFTADD = DFTADD_save
 C                ELSE
 C                   KCCFBT = KLAST
 C                   KINDXB = KCCFBT + MXPRIM*MXCONT
@@ -935,6 +970,9 @@ C                END IF
 #endif
                IF(DDFOCK) THEN
                   PERTUR = ITYPE.EQ.8
+#if ABARHS_DEBUG > 0
+                  write(lupri,*), 'DDFOCK kald af SKLFCK; itype',itype
+#endif
                   CALL SKLFCK(WORK(KFMAT),DUMMY,WORK(KLAST),LWRK,
      &            IPRINT,.FALSE.,
      &            DDFOCK,.FALSE.,PERTUR,NODV,MAXDIF,LONDON,NDMAT,
@@ -1001,13 +1039,13 @@ C           ** AO differentiated inactive and active MO Fock matrices **
 C           ************************************************************
 C
             IF (RUNFCK) THEN
-               
+
                IF (IPRFD .GT. 2)
      &            CALL TIMER('START ',TIMSTR,TIMEND)
                CALL GETFD(IATOM,NOORBI,TWOH1,NOH1,NOH2,NODC,NODV,IPRFD,
      &                    DERIV,EMYD,WORK(KCMO),WORK(KDV),WORK(KFDC),
      &                    WORK(KFDV),WORK(KDFTFD),WORK(KGETFD),LGETFD,
-     &                    AOMAT,DOREAL,IPRINT)
+     &                    DOREAL,IPRINT)
                IF (IPRFD .GT. 2)
      &            CALL TIMER('GETFD ',TIMSTR,TIMEND)
             END IF
@@ -1059,11 +1097,6 @@ C
 C           **************************************
 C           ***** Construct GD and Y vectors *****
 C           **************************************
-C           call dzero(work(KFCD), 3*n2basx)
-C           write(lupri,*) 'FDCx MATRIX BEFORE MAKEGD'
-C           CALL OUTPUT(WORK(KFDC),1,NORBT,1,NORBT,NBAST,NBAST,1,
-C    &                     LUPRI)
-C           call dzero(work(kfdc),3*n2orbx)
 C
             CALL MAKEGD(DOSFD,EMYD,WORK(KCMO),WORK(KDV),WORK(KFDC),
      &                  WORK(KFDV),WORK(KTD),WORK(KFOCK),
@@ -1076,7 +1109,8 @@ C
 C
 C        Close and delete AO2MGINT if it has been used
 C
-         IF (LU2DER .GT. 0) CALL GPCLOSE(LU2DER,'DELETE')
+         IF (LU2DER    .GT. 0) CALL GPCLOSE(LU2DER,'DELETE')
+         IF (LU2DER_SR .GT. 0) CALL GPCLOSE(LU2DER_SR,'DELETE') ! for AO2MGSRI when srDFT
          IF (DOPRHS .AND. IATOM .EQ. 0) THEN
             IF (.NOT. (SHIELD .OR. SPINRO)) THEN
                KWRK = KWMAT
@@ -1089,7 +1123,7 @@ C
 C
   100 CONTINUE
 C
-      IF ((MCD .OR. VERDET) .AND. .NOT. NOLOND) 
+      IF ((MCD .OR. VERDET) .AND. .NOT. NOLOND)
      &     CALL GPCLOSE(LUFDC,'KEEP')
 C
       IF (MOLHES .AND. .NOT. NODIFC .AND. .NOT. HELFEY) THEN
@@ -1169,16 +1203,16 @@ C
       CALL QENTER('MAKEGD')
       SUSCEP = IATOM .EQ. 0 .AND. (MAGSUS .OR. MOLGFA)
 C
-      IF (IPRMAX .GT. -10) WRITE (LUPRI,'(/A/)')
+      IF (IPRMAX .GT. 0) WRITE (LUPRI,'(/A/)')
      &   '  ---------- Output from MAKEGD ----------'
-      IF (IPRMAX .GT. -5) THEN
-         WRITE (LUPRI,'(1X,A,I5)')  ' IATOM ', IATOM
-         WRITE (LUPRI,'(1X,A,3L5)') ' DERIV ', (DERIV(I),I=1,3)
-         WRITE (LUPRI,'(1X,A,I5)')  ' MAXSIM ', MAXSIM
-         WRITE (LUPRI,'(1X,A,3L5)') ' NODC, NODV, NOPV ',NODC,NODV,NOPV
-         WRITE (LUPRI,'(1X,A,L5)')  ' RUNTRA ', RUNTRA
-         WRITE (LUPRI,'(1X,A,3F12.6)') ' EMYD ', (EMYD(I),I=1,3)
-         IF (IPRMAX .GT. -10) THEN
+      IF (IPRMAX .GT. 5) THEN
+         WRITE (LUPRI,'(A,I5)')  ' IATOM ', IATOM
+         WRITE (LUPRI,'(A,3L5)') ' DERIV ', (DERIV(I),I=1,3)
+         WRITE (LUPRI,'(A,I5)')  ' MAXSIM ', MAXSIM
+         WRITE (LUPRI,'(A,3L5)') ' NODC, NODV, NOPV ',NODC,NODV,NOPV
+         WRITE (LUPRI,'(A,L5)')  ' RUNTRA ', RUNTRA
+         WRITE (LUPRI,'(A,3F12.6)') ' EMYD ', (EMYD(I),I=1,3)
+         IF (IPRMAX .GT. 10) THEN
             CALL HEADER('DV matrix',-1)
             CALL OUTPAK(DV,NASHT,1,LUPRI)
             IF (DERIV(1)) THEN
@@ -1336,7 +1370,7 @@ C
          KFDCSQ = KFREE
          KFDVSQ = KFDCSQ + N2ORBX
          KTDSQ  = KFDVSQ + N2ORBX
-         KDFTSQ = KTDSQ  + N2ORBX 
+         KDFTSQ = KTDSQ  + N2ORBX
          IF (DFTADD) THEN
             KUMAT = KDFTSQ + N2ORBX
          ELSE
@@ -2994,6 +3028,9 @@ C
       END
 C  /* Deck rumog1 */
       SUBROUTINE RUMOG1(UMOGA,NORBT,NOH2,NOLOND,IINDX4,X,WORK)
+      !
+      ! Read magnetic B integral derivatives in explicitly for debug test.
+      !
 #include "implicit.h"
 #include "priunit.h"
       LOGICAL NOH2, NOLOND
@@ -3001,7 +3038,7 @@ C  /* Deck rumog1 */
       DIMENSION UMOGA(NORBT,NORBT,NORBT,NORBT), IINDX4(4,600), WORK(*)
 #include "mxcent.h"
 #include "nuclei.h"
-#include "inftap.h"      
+#include "inftap.h"
 #include "eribuf.h"
 C
       CALL ERIBUF_INI
@@ -3013,7 +3050,11 @@ C
       CALL DZERO(UMOGA,NORBT**4)
       IF (NOH2 .OR. NOLOND) RETURN
 C
-      CALL REWSPL(LU2DER)
+      IF (LU2DER .LE. 0) THEN
+         write(lupri,*)'ERRROR, LU2DER .le. 0 in RUMOG1',LU2DER
+         CALL QUIT('ERRROR, LU2DER negative in RUMOG1')
+      END IF
+      REWIND LU2DER
       CALL MOLLAB('AO2MGINT',LU2DER,LUPRI)
  150  CONTINUE
          CALL READI4(LU2DER,LENINT4,WORK(KINT))
@@ -3392,7 +3433,7 @@ C
 C INFRSP: using LPVMAT
 #include "infrsp.h"
 C
-      IF ((.NOT. (SHIELD .OR. SPNSPN .OR. SPINRO)) .OR. 
+      IF ((.NOT. (SHIELD .OR. SPNSPN .OR. SPINRO)) .OR.
      &   ((.NOT. (SHIELD .OR. SPINRO))
      &    .AND. (SPNSPN .AND. (.NOT. DOPSO)))) RETURN
       CALL QENTER('PSORHS')
@@ -3529,7 +3570,7 @@ C
           CALL OUTPUT(PVX,1,LPVMAT,1,1,LPVMAT,1,1,LUPRI)
         END IF
 C
-C       reads the MP2 or CCSD second order one particle density matrix 
+C       reads the MP2 or CCSD second order one particle density matrix
 C
         CALL READT (LUSIFC,NORBT*NORBT,UDV)
 C
@@ -4063,12 +4104,12 @@ C
       END IF
 C
 C     Some machines do not follow IEEE standard
-C     and get in trouble with exact comparison 
+C     and get in trouble with exact comparison
 C     /aug.98, Kenneth Ruud.
 C
       CAVDIF = ABS(CAVCNT(1) - CAVORG(1)) +
      &         ABS(CAVCNT(2) - CAVORG(2)) +
-     &         ABS(CAVCNT(3) - CAVORG(3)) 
+     &         ABS(CAVCNT(3) - CAVORG(3))
       IF (CAVDIF .GT. THRZER) THEN
          WRITE (LUPRI,'(//2A,3(/A,3F20.15))') ' SOLRH1 ERROR,',
      &   ' LUSOL center of cavity not consistent with ABACUS value',
@@ -4420,7 +4461,7 @@ C
       KZYVAR = 2*KZVAR
 C
 C------------------------------------------------------------
-C     allocate memory for MP2 density in UDV 
+C     allocate memory for MP2 density in UDV
 C                 and for MP2 correlation coefficients in PVX
 C------------------------------------------------------------
 C
@@ -4444,7 +4485,7 @@ C
 C-----------------------------------------------------------
 C     Read MP2/CCSD correlation coefficients in PVX
 C     and the unrelaxed density matrix in UDV.
-C     Remove the diagonal contribution to the density matrix 
+C     Remove the diagonal contribution to the density matrix
 C     from zeroth order, which was added in MP2FAC
 C-----------------------------------------------------------
 C
@@ -4493,7 +4534,7 @@ C-------------------------
 C
       CALL DZERO(GP,KZYVAR)
 C
-C----------------------------------------     
+C----------------------------------------
 C     Construct orbital part of GP vector
 C----------------------------------------
 C

@@ -5159,7 +5159,7 @@ C        calculate the srH potential (for the MCSCF-srDFT density)
          NSRDMAT = 1 ! only one density matrix (the MCSCF-srDFT one)
          ISYMDM  = 1 ! DMAT of symmetry 1
 
-         CALL SIRFCK2(LUSRINT,'AOSR2INT',WRK(KVSRAO),
+         CALL SIRFCK2(LUINTA_SR,'AOSR2INT',WRK(KVSRAO),
      &                WRK(KDAO),NSRDMAT,ISYMDM,IFCTMP,WRK(KFREE),LFREE)
 
 

@@ -2347,6 +2347,10 @@ C  /* Deck symlop */
 #include "mxcent.h"
 #include "aovec.h"
 #include "maxorb.h"
+
+! gnrinf.h : SRINTS, ?
+
+#include "gnrinf.h"
 #include "twocom.h"
 #include "symmet.h"
 #include "dorps.h"
@@ -2360,7 +2364,6 @@ C  /* Deck symlop */
 #include "blocks.h"
 #include "dftcom.h"
 #include "incore.h"
-#include "gnrinf.h"
       PARAMETER (D1 = 1.0D0, D0 = 0.0D0, D2 = 2.0D0, D4 = 4.0D0)
       CHARACTER COMP(2)*1,SPDCAR*1
       LOGICAL AACDX, AACDY, AACDZ, ABCCX, ABCCY, ABCCZ, NOPV, NODV,
@@ -3037,9 +3040,9 @@ C
             IF (IPRINT.GE.5) WRITE(LUPRI,*)
      &      'SYMLOP: processing differentiated integrals'
             IF (TKTIME) CALL GETTIM(TIMSTR,DUMTIM)
-            CALL DR2OUT(SOINT,IATOM,MULE,FIRST,LAST,SPNORB,SQ12EL,
-     &                  THRESH,IPNTNO,IPNTRP,IPNTLG,NINDAB,NINDCD,
-     &                  IPRINT)
+            CALL DR2OUT(SOINT,IATOM,MULE,FIRST,LAST,SRINTS,SPNORB,
+     &                  SQ12EL,THRESH,IPNTNO,IPNTRP,IPNTLG,
+     &                  NINDAB,NINDCD,IPRINT)
             IF (TKTIME) THEN
                CALL GETTIM(TIMEND,DUMTIM)
                TDSOUT = TDSOUT + TIMEND - TIMSTR
@@ -3053,8 +3056,8 @@ C
             IF (IPRINT.GE.5) WRITE(LUPRI,*)
      &      'SYMLOP: processing London integrals'
             IF (TKTIME) CALL GETTIM(TIMSTR,DUMTIM)
-            CALL MG2OUT(SOINT,FIRST,LAST,THRESH,IPNTNO,IPNTRP,IPNTLG,
-     &                  NINDAB,NINDCD,IPRINT)
+            CALL MG2OUT(SOINT,SRINTS,FIRST,LAST,THRESH,IPNTNO,IPNTRP,
+     &                  IPNTLG,NINDAB,NINDCD,IPRINT)
             IF (TKTIME) THEN
                CALL GETTIM(TIMEND,DUMTIM)
                TDSOUT = TDSOUT + TIMEND - TIMSTR

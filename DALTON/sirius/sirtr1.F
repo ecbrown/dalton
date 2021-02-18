@@ -594,21 +594,21 @@ C
       NDMAT  = 0
       IF (NISHT .GT. 0 .OR. ADDSRI) NDMAT = NDMAT + MOSIM
 C     ... for FXCAO
-      IF (NASHT .GT. 0) NDMAT = NDMAT + MOSIM
+      IF (NASHT .GT. 0)   NDMAT = NDMAT + MOSIM
 C     ... for FXVAO
       IF (SRDFT_SPINDNS)  NDMAT = NDMAT + MOSIM
 C     ... for FXSAO
 
-      IF (DOMCSRDFT)    NDMAT = NDMAT + MCSIM
+      IF (DOMCSRDFT)      NDMAT = NDMAT + MCSIM
 C     ... for MCSRDFT we also need "FTCAO" with sr-dft contribution
 C         from transition density matrix DTV
-                        NDMAT = NDMAT + MCSIM
+                          NDMAT = NDMAT + MCSIM
 C     ... for FTVAO (note that NCSIM .eq. 0 if NASHT .eq. 0)
       IF (SRDFT_SPINDNS)  NDMAT = NDMAT + MCSIM
 C     ... for FTSAO
 
       LDFAO  = 2*NDMAT*N2BASX ! Length for all Dmat and Fmat in AO basis
-      IF (DODFT .OR. DOHFSRDFT .OR. DOMCSRDFT) THEN
+      IF (DOHFSRDFT .OR. DOMCSRDFT) THEN
 C     ... allocate for DTOTAO and DXTOTAO for DFTADD calls in SIRFCK
          LDAO_DFT  = 2*N2BASX
          IF (SRDFT_SPINDNS) THEN
@@ -698,7 +698,7 @@ C            but we need it for SRDFT to handle the DFT part
          KFSCR  = KFTVAO
       END IF
 C
-C     If this is DFT (i.e. LDAO_DFT .gt. 0) then we must
+C     If this is srDFT (i.e. LDAO_DFT .gt. 0) then we must
 C     get DTOTAO = DCAO + DVAO in WRK(KDAO) for SIRFCK
 C     DFT call with DOATR .true. /Nov 2003
 C     If (SRDFT_SPINDNS) then FCKDEN returns DSAO in DVAO(1,2) = WRK(KDAO+2*N2BASX)
@@ -718,6 +718,7 @@ C
          ! to get the correct off-sets inside SIRFCK if both configuration and orbital trial vectors
          ! in SIRFCK call. The SIRFCK routine needs to be cleaned up! (But that takes too long time for me for now.)
          IF (NCSIM .GT. 0) THEN
+         ! density matrices: NOSIM dmat, NCSIM dmat, DAO for srDFT
             CALL TR1FCY(DIRFCK,NCSIM,0,FXC,FXV,FTV,
      *            UBO,CMO,DV,DTV,
      *            WRK(KDXCAO),WRK(KDXVAO),WRK(KDTCAO), ! if not MC-srDFT then KDTCAO = KDTVAO
@@ -726,6 +727,8 @@ C
          END IF
          IF (NOSIM .GT. 0) THEN
             IF (NCSIM .GT. 0) THEN
+            ! density matrices: NOSIM dmat, NCSIM dmat, DAO for srDFT, but SIRFCK expects
+            ! NOSIM dmat, DAO for srDFT; therefore we must copy the DAO for srDFT matrices
                KDAO_new = KDTCAO
                CALL DCOPY(LDAO_DFT,WRK(KDAO),1,WRK(KDAO_new),1)
             END IF

@@ -1,3 +1,4 @@
+#define SRDFT_MAG_DEBUG -1
 !*****************************************************************************
       SUBROUTINE SRDFTBRHS(FD, WORK,LWORK,IPRINT)
 !*****************************************************************************
@@ -92,7 +93,6 @@
       IF (NISHT .GT. 0 .AND. NASHT .GT. 0) THEN
          CALL DAXPY(N2BASX,1.0D0,WORK(KDCAO),1,WORK(KDVAO),1)
       END IF 
-      write(lupri,*) 'NDAO a', NDAO
 
 !*********************************************************************
 !     Calculate QTAO_a = SAO^(-1) * SAO_a
@@ -101,15 +101,17 @@
 !     SUBROUTINE SRDFT_GET_QTAO(IATOM,CMO,QTAO,
 !                               WORK,KFREE,LFREE,IPRINT)
 
-      write(lupri,*) 'KQTAO1a'
+#ifdef SRDFT_MAG_DEBUG > 5
+      write(lupri,*) 'KQTAO after SRDFT_GET_QTAO before SRDFT'
       call output(work(kqtao+3*n2basx),1, nbast,1, nbast, nbast, &
                                              nbast, -1, lupri)
-      write(lupri,*) 'KQTAO2b'
+      write(lupri,*) 'KQTAO2 after SRDFT_GET_QTAO before SRDFT'
       call output(work(kqtao+4*n2basx),1, nbast,1, nbast, nbast, &
                                              nbast, -1, lupri)
-      write(lupri,*) 'KQTAO3c'
+      write(lupri,*) 'KQTAO3 after SRDFT_GET_QTAO before SRDFT'
       call output(work(kqtao+5*n2basx),1, nbast,1, nbast, nbast, &
                                              nbast, -1, lupri)
+#endif
 
       CALL MEMREL('after SRDFT_GET_QTAO',WORK,1,KCMO,KFREE,LFREE)
 !*********************************************************************
@@ -123,15 +125,17 @@
 !     CALL SRDFT(ND_SIM,VXCMAT,DMAT,EDFT,HESDFT,DOERG,
 !    &           DO_MOLGRAD,DO_MOLHES,DOLND,DOATR,TRIPLET,WORK,LWORK,IPRINT_in)
 
-      write(lupri,*) 'KQTAO1'
+#ifdef SRDFT_MAG_DEBUG > 5
+      write(lupri,*) 'KQTAO1 after SRDFT'
       call output(work(kqtao+3*n2basx),1, nbast,1, nbast, nbast, &
                                              nbast, -1, lupri)
-      write(lupri,*) 'KQTAO2'
+      write(lupri,*) 'KQTAO2 after SRDFT'
       call output(work(kqtao+4*n2basx),1, nbast,1, nbast, nbast, &
                                              nbast, -1, lupri)
-      write(lupri,*) 'KQTAO3'
+      write(lupri,*) 'KQTAO3 after SRDFT'
       call output(work(kqtao+5*n2basx),1, nbast,1, nbast, nbast, &
                                              nbast, -1, lupri)
+#endif
 
       ! Contributions from SRDFT into 3 FD matrices.
       CALL DAXPY(3*N2BASX,1.0D0,WORK(KQTAO+3*N2BASX),1,FD,1)
@@ -437,9 +441,3 @@
                end do
          end do   
       end subroutine SRDFT_SUSCEP
-
-
-
-
-
-

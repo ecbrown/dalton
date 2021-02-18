@@ -34,6 +34,10 @@ C  /* Deck header */
 #include "priunit.h"
 C
       LHEAD = LNBLNK(HEAD)
+      if (iprstat .gt. 1) then
+         write(lustat,*) 'HEADER: ',HEAD(1:LHEAD)
+         flush lustat
+      end if
       IF (IN .GE. 0) THEN
          INDENT = IN + 1
       ELSE
@@ -176,6 +180,10 @@ C  /* Deck titler */
       CHARACTER HEAD*(*), A*(*)
 C
       LHEAD  = LNBLNK(HEAD)
+      if (iprstat .gt. 1) then
+         write(lustat,*) 'TITLER: ',HEAD(1:LHEAD)
+         flush lustat
+      end if
       LENGTH = LHEAD
       IF (IN .EQ. 200) THEN
          LENGTH = LENGTH + 2
@@ -1155,6 +1163,7 @@ C                  calculation.
       write (lugppri,*) 'GPOPEN opened unit',LUNIT,
      &' with file name ',FILENM(1:FILELN)
 #endif
+      if (iprsat .gt. 1) flush lustat
       CALL QEXIT('GPOPEN')
       RETURN
 C     
@@ -1308,14 +1317,22 @@ C
          CALL FLSHFO(LUGPPRI)
       END IF
       IF (DISP .EQ. 'KEEP') THEN
-         IF (IPRSTAT.gt.1) write (LUSTAT,*) 'GPCLOSE keep',LUNIT
+         IF (IPRSTAT.gt.1) then
+            INQUIRE(UNIT=LUNIT,NAME=FNNAME)
+            write (LUSTAT,*) 'GPCLOSE keep',LUNIT,FNNAME
+            flush lustat
+         end if
          CLOSE (LUNIT,STATUS='KEEP',ERR=9003)
          IUNTAB(LUNIT) = 0
          LUNIT = -30000-LUNIT
          GOTO 30
       ELSE
 #if !defined (VAR_SPLITFILES)
-         IF (IPRSTAT.gt.1) write (LUSTAT,*) 'GPCLOSE deleting ',LUNIT
+         if (IPRSTAT.gt.1) then
+            INQUIRE(UNIT=LUNIT,NAME=FNNAME)
+            write (LUSTAT,*) 'GPCLOSE deleting ',LUNIT,FNNAME
+            flush lustat
+         end if
          CLOSE (LUNIT,STATUS='DELETE',ERR=20)
 #else
          INQUIRE(UNIT=LUNIT,DIRECT=IODIR,NAME=FNNAME)
@@ -1341,7 +1358,7 @@ C
                OPEN (UNIT=LUNIT,FILE=FNNAME(1:LN),STATUS='OLD')
             END IF
          END IF
-         IF (IPRSTAT.gt.1) write (LUSTAT,*) 'GPCLOSE delete',LUNIT
+         IF (IPRSTAT.gt.1) write(LUSTAT,*) 'GPCLOSE delete',LUNIT,FNNAME
          CLOSE (LUNIT,STATUS='DELETE',ERR=20)
          IUNIT = 0
  16      CONTINUE
@@ -1376,6 +1393,8 @@ C
 #ifdef VAR_DEBUG
       write (lugppri,*) 'GPCLOSE closed unit',LUNIT
 #endif
+      if (iprstat .gt. 1)
+     &  write (lustat,*) 'GPCLOSE closed unit is at return',LUNIT
       RETURN
 C     
 C error branches
