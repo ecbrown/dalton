@@ -1,6 +1,6 @@
 !
 !  Dalton, a molecular electronic structure program
-!  Copyright (C) 2018 by the authors of Dalton.
+!  Copyright (C) by the authors of Dalton.
 !
 !  This program is free software; you can redistribute it and/or
 !  modify it under the terms of the GNU Lesser General Public
@@ -197,7 +197,7 @@ C
       IF (.NOT.(R12CAL .OR. DCCR12 .OR. R12EIN
      &     .OR. R12INT .OR. U12INT .OR. U21INT)) THEN
          WRITE(LUPRI,'(/A)') 'Calculation of 2-electron integrals'//
-     &   ' are postoned until they are needed.'
+     &   ' are postponed until they are needed.'
          RUNTWO = .FALSE.
       END IF
       END IF
@@ -3703,14 +3703,14 @@ C
             END IF
          END IF
 C
-C        ******************************************************
-C        ***** Short-range two-electron integrals (MCDFT) *****
-C        ******************************************************
+C        *********************************************************
+C        ***** Short-range two-electron integrals (MC-srDFT) *****
+C        *********************************************************
 C
          IF(DOSRIN) THEN
-            IF (PANAS .EQ. D0 .AND. CHIVAL .EQ. -1.d0) 
-     &      CALL QUIT('FATAL ERROR : Short-range integrals '//
-     &           'specified with the unmodified 2e-repulsion!')
+            IF (CHIVAL .EQ. -1.d0) 
+     &      CALL QUIT('FATAL ERROR : Short-range 2e integrals '//
+     &           'requested, but mu is not specified!')
             SRINTS = .TRUE.
             NPAO = MXSHEL*MXAOVC
             CALL MEMGET('INTE',KJSTRS,NPAO*2,WORK,KFREE,LFREE)

@@ -1,6 +1,6 @@
 !
 !  Dalton, a molecular electronic structure program
-!  Copyright (C) 2018 by the authors of Dalton.
+!  Copyright (C) by the authors of Dalton.
 !
 !  This program is free software; you can redistribute it and/or
 !  modify it under the terms of the GNU Lesser General Public
@@ -19,7 +19,8 @@ C
 C  /* Deck abactl */
       SUBROUTINE ABACTL(WORK,LWORK)
 C
-      USE SO_INFO, ONLY: SO_NUM_ACTIVE_MODELS, SO_ANY_ACTIVE_MODELS
+      USE SO_INFO, ONLY: SO_NUM_ACTIVE_MODELS, SO_ANY_ACTIVE_MODELS,
+     &                   SOP_LANCZOS
       use pelib_interface, only: use_pelib
 C
 #include "implicit.h"
@@ -398,6 +399,15 @@ C              Is this for vibrational stuff?
       END IF
       CALL GETTIM(TIMLNR,TIMDUM)
       TIMLNR = TIMLNR - TIMSTR
+C
+C
+C     **********************************************
+C     ***** RPA Lanczos mean excitation energy *****
+C     **********************************************
+C
+      IF (SOP_LANCZOS) THEN
+          CALL RP_LANCZOS_DRV(WORK(KLST1),LWRK1)
+      END IF
 C
 C     ***************************************
 C     ***** Sum Over States Calculation *****
@@ -1075,7 +1085,7 @@ C
             READ (LUCMD,*) NPERT
             READ (LUCMD, *) (IPOINT(I),I=1,NPERT)
             CALL HEADER('In this run only the following '//
-     *                  'perturbations are considered:',1)
+     *                  'nuclear perturbations are considered:',1)
             WRITE (LUPRI,'(5I5,5X,5I5)') (IPOINT(I), I = 1, NPERT)
             WRITE (LUPRI,'()')
             DOPERT(:,1) = .FALSE.

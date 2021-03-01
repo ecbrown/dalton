@@ -1,6 +1,6 @@
 !
 !  Dalton, a molecular electronic structure program
-!  Copyright (C) 2018 by the authors of Dalton.
+!  Copyright (C) by the authors of Dalton.
 !
 !  This program is free software; you can redistribute it and/or
 !  modify it under the terms of the GNU Lesser General Public
@@ -372,13 +372,11 @@ C     IORTO    = 1 stops calculation after orthogonalization
       NTIT  = 0
       IORTO = 0
 C
-      DO 660 I = 1,NFLAG
-         FLAG(I) = .FALSE.
-  660 CONTINUE
-      DO 670 I = 1,NPFLAG
-         P4FLAG(I) = .FALSE.
-         P6FLAG(I) = .FALSE.
-  670 CONTINUE
+      FLAG(1:NFLAG) = .FALSE.
+      FLAG(25) = .TRUE. ! nov.2020: revised default
+                        ! to always write SIRIFC if converged
+      P4FLAG(1:NPFLAG) = .FALSE.
+      P6FLAG(1:NPFLAG) = .FALSE.
 C
       DOSCF     = .FALSE.
       DODFT     = .FALSE.
@@ -420,7 +418,7 @@ C
 C********** Default values section WAVINP and more *****
 C
 C
-      DO 650 I = 1, 8
+      DO I = 1, 8
          NFRO(I) = 0
          NRHF(I) = 0
          NFRRHF(I) = 0
@@ -431,10 +429,10 @@ C
          NAS1(I) = 0
          NAS2(I) = 0
          NAS3(I) = 0
-  650 CONTINUE
+      END DO
       NMVOT = 0
       NASHT = 0
-      CALL IZERO(NOROT,MXCORB)
+      NOROT(1:MXCORB) = 0
       LNOROT = .FALSE.
       NACTEL = -1
       ISPIN  = -2
@@ -814,7 +812,7 @@ C        ... write SIRIFC and CI info for WESTA program
          END IF
       END IF
       IF (RNABAC .AND. SUPSYM .AND. ISPIN .NE. 1) THEN
-      ! .SUPSYM does not work ABACUS if not closed shell
+      ! .SUPSYM does not work in ABACUS if not closed shell
          SUPSYM = .FALSE.
          NWARN = NWARN + 1
          WRITE (LUPRI,'(/A)') ' WARNING: .SUPSYM disabled'//
@@ -1641,9 +1639,13 @@ C
       END IF
       ISPIN = MULTS
 C     .. ISPIN in infinp.h, MULTS in spinfo.h for CI module
-      IF (ISPIN .EQ. 1) THEN
-         SRDFT_SPINDNS = .FALSE.
-      END IF
+
+!     Feb.21: we now almost always use the spin version of the functionals
+!     in srdft module, therefore we must reset SRDFT_SPINDNS to .false.
+!     if we have a singlet case with zero spin density.
+      IF (ISPIN .EQ. 1 .AND. .NOT. SRDFT_LOCALSPIN)
+     &   SRDFT_SPINDNS = .FALSE.
+
 C
 C     Call AVESET to set up super symmetry information
 C     (If SUPSYM false, then super symmetry information
@@ -1996,15 +1998,15 @@ C 21 various Restricted Hartree-Fock optimization (QC-SCF)
 C 22 SRDIIS  use C2-DIIS algorithm                         RHF : C2DIIS
 C 23 various Active-active rotations included              OPT : ACTROT
 C 24 various No Active-active rotations in RAS             OPT : NO ACT
-C 25 var.OPT Write MC information to ABACUS on unit LUSIFC OPT : ABACUS
-C                  when MC is converged
+C 25 var.OPT Write WF information on SIRIFC file if wave   OPT : for later use,
+C            function is converged (SCF, MP2, CI, MCSCF)         e.g. ABACUS and RESPONS
 C 26 various string information on DISK (for WESTA)        OPT : WESTA
 C 27 var.OPT use determinant basis not CSF basis           OPT : DETERM
 C 28
 C 29
 C 30
 C 31 SIRINP  Punch orbitals to LUPNCH                      ORB : PUNCHI
-C 32 SIRINP  NEG: Gram-Schmidt; POS: sym. orbital orthog.  ORB ORTHGR..
+C 32 SIRINP  NEG: Gram-Schmidt; POS: sym. orbital orthog.  ORB : ORTHGR..
 C 33 SIRINP  Delete orbitals based on AO overlap matrix    ORB : AODEL
 C 34 intern. MO integrals not needed in MCSCF optimization
 C 35 SIRSTP  tight step control for ground state also      STP : TIGHT
@@ -2280,7 +2282,7 @@ C
      *            '.HF    ','.STOP  ','.PRINT ','.TITLE ','.MP2   ',  !  6:10
      *            '.NSYM  ','.CC ONL','.WESTA ','.INTERF','.BASIS ',  ! 11:15
      *            '.SCF   ','.DFT   ','.NEVPT2','.IFCSTA','.IT1STA',  ! 16:20
-     *            '.KSPT2 ','.GASCI ','xXXXXXX','xXXXXXX','xXXXXXX',  ! 21:25
+     *            '.KSPT2 ','.GASCI ','.NOINTE','xXXXXXX','xXXXXXX',  ! 21:25
      *            '.CISRDF','.HFSRDF','.MCSRDF','.SRLDA ','.SRFUN ',  ! 26:30
      *            '.SRHYBR','.COPFAC','.STEX  ','.APSG  ','.VIRTRU',  ! 31:35
      *            '.MULOFA','.DSFAC ','.PVALUE','.HFXFAC','.ERF   ',  ! 36:40
@@ -2303,7 +2305,7 @@ C
             DO 1102 II = 1, NTABLE
                IF (TABLE(II) .EQ. WORD) THEN
                   GO TO (101,102,103,104,105,106,107,108,109,110,
-     &                   111,112,113,114,115,106,117,118,119,120,
+     &                   111,112,113,114,115,116,117,118,119,120,
      &                   121,122,123,124,125,126,127,128,129,130,
      &                   131,132,133,134,135,136,137,138,139,140,
      &                   141), II
@@ -2489,7 +2491,7 @@ C *** Option 13 >WESTA <  Write information to WESTA on unit LUSYMB
       GO TO 100
 C
 C *** Option 14 >INTERF<  Write interface information to LUSIFC
-  114 CONTINUE
+  114 CONTINUE ! obsolete, new default is FLAG(25) true.
         FLAG(25) = .TRUE.
       GO TO 100
 C
@@ -2498,7 +2500,10 @@ C    Default: specified by integral program
   115 CONTINUE
         READ (LUCMD,*) (NBAS(I), I = 1,NSYM)
       GO TO 100
-
+C
+C *** Option 16 >SCF   <  Alias for '.HF    '
+  116 CONTINUE
+      GO TO 106
 
 C *** Option 17 >DFT   <  Restricted Kohn-Sham DFT
   117 CONTINUE
@@ -2568,8 +2573,9 @@ C *** Option 22: .GASCI
         NUMRUN   = NUMRUN + 1
       GO TO 100
 
-! *** Option 23: not in use
+C *** Option 23 >NOINTE<  Do not write interface information to LUSIFC
   123 CONTINUE
+        FLAG(25) = .FALSE.
       GO TO 100
 
 ! *** Option 24: not in use
@@ -3332,6 +3338,10 @@ C     Option 26 >MEP   <
       GO TO 100
 C
  2000 CONTINUE
+      IF (.NOT. DOSCF) THEN
+         HSROHF = .FALSE.
+         IOPRHF = 0
+      END IF
       IF (THR_REDFAC .GT. 0.0D0) THEN
 C         ICHANG = ICHANG + 1
          WRITE (LUPRI,'(3A,1P,D10.2)') '@ INFO ',WORD1,

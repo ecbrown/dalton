@@ -1,6 +1,6 @@
 !
 !  Dalton, a molecular electronic structure program
-!  Copyright (C) 2018 by the authors of Dalton.
+!  Copyright (C) by the authors of Dalton.
 !
 !  This program is free software; you can redistribute it and/or
 !  modify it under the terms of the GNU Lesser General Public
@@ -25,7 +25,7 @@ C
 C     T. Helgaker, Sep. 91
 C
 C     gnrinf.h needed for PANAS correction factor, and CHIVAL,ERFEXP,
-C              SRINTS for partition of r_12 (MCDFT)
+C              SRINTS for partition of r_12 (MC-srDFT)
 C
 #include "implicit.h"
 #include "priunit.h"
@@ -368,7 +368,7 @@ C
                END DO
             ELSE IF (SRINTS) THEN
 C
-C              Short-range two-electron integrals (MCDFT)
+C              Short-range two-electron integrals (MC-srDFT)
 C
                CHISQ     = CHIVAL**2
                DO IOD34 = 1, NUC34
@@ -591,7 +591,7 @@ C
                END DO
             ELSE IF (SRINTS) THEN
 C
-C              Short-range two-electron integrals (MCDFT)
+C              Short-range two-electron integrals (MC-srDFT)
 C
                CHISQ     = CHIVAL**2
                DO IOD34 = 1, NUC34

@@ -1,4 +1,5 @@
 \documentclass[11pt]{report}
+\usepackage[utf8]{inputenc}
 \usepackage{a4}
 \usepackage{makeidx}
 % separate longtable is needed for tetex-latex-2.0.2-21.3
@@ -12,8 +13,17 @@
  breaklinks=false,pdfborder={0 0 0},backref=false,colorlinks=true]
  {hyperref}
 \usepackage[dvipsnames,svgnames,x11names,hyperref]{xcolor}
-\hypersetup{
- urlcolor=brown,linkcolor=blue,citecolor=red}
+\hypersetup{urlcolor=brown,linkcolor=blue,citecolor=red}
+
+%****************************************************
+%****************************************************
+%****************************************************
+% Define release version, should correspond to the
+% content of the file VERSION in the root directory.
+\newcommand{\latestrelease}{Dalton2021.alpha}
+%****************************************************
+%****************************************************
+%****************************************************
 
 \newcommand{\ignore}[1]{}
 \newcommand{\nobibentry}[1]{{\let\nocite\ignore\bibentry{#1}}}
@@ -51,10 +61,6 @@
 %
 %    Options for Sirius
 %
-\newcommand{\beq}{\begin{equation}}
-\newcommand{\eeq}{\end{equation}}
-\newcommand{\beqar}{\begin{eqnarray}}
-\newcommand{\eeqar}{\end{eqnarray}}
 \newcommand{\bcen}{\begin{center}}
 \newcommand{\ecen}{\end{center}}
 \newcommand{\lrar}{\mbox{$\leftrightarrow$}}
@@ -109,7 +115,6 @@
 %\fi
 
 %\renewcommand{\thetable}{\Roman{table}}
-\newcommand{\latestrelease}{Dalton2020.0}
 \newcommand{\dalton}{{\sc Dalton}}
 \newcommand{\her}{{\sc Hermit}\index{\sc Hermit}}
 \newcommand{\hermit}{{\sc Hermit}\index{\sc Hermit}}
@@ -193,11 +198,12 @@ K.~L.~Bak,
 V.~Bakken,
 R.~Bast,
 L.~Boman,\\
+B.~N.~Cabral Tenorio,
 O.~Christiansen,
 R.~Cimiraglia,
 S.~Coriani,
-J.~Cukras,
-P.~Dahle,\\
+J.~Cukras,\\
+P.~Dahle,
 E.~K.~Dalskov,
 T.~Enevoldsen,
 J.~J.~Eriksen,
@@ -206,9 +212,10 @@ B.~Fern\'{a}ndez,\\
 L.~Ferrighi,
 H.~Fliegl,
 L.~Frediani,
+E.~Fromager,
 B.~Gao,
-A.~S.~P.~Gomes,
-K.~Hald,\\
+A.~S.~P.~Gomes,\\
+K.~Hald,
 A.~Halkier,
 F.~B.~K.~Hansen,
 E.~D.~Hedeg\aa{}rd,
@@ -230,45 +237,48 @@ P.~J{\o}rgensen,
 M.~Kami{\'n}ski,
 J.~Kauczor,\\
 S.~Kirpekar,
+E.~Kjellgren
 W.~Klopper,
 S.~Knecht,
 R.~Kobayashi,
-H.~Koch,
-J.~Kongsted,\\
+H.~Koch,\\
+J.~Kongsted,
 A.~Ligabue,
 N.~H.~List,
 O.~B.~Lutn\ae{}s,
 J.~I.~Melo,
-K.~V.~Mikkelsen,
-R.~H.~Myhre,\\
+K.~V.~Mikkelsen,\\
+R.~H.~Myhre,
 C.~Neiss,
 C.~B.~Nielsen,
 P.~Norman,
 J.~Olsen,
-J.~M.~H.~Olsen,
-A.~Osted,\\
+J.~M.~H.~Olsen,\\
+A.~Osted,
 M.~J.~Packer,
 F.~Pawlowski,
 M.~N.~Pedersen,
 T.~B.~Pedersen,
 P.~F.~Provasi,\\
+P.~Reinholdt,
 Z.~Rinkevicius,
 E.~Rudberg,
 T.~A.~Ruden,
 K.~Ruud,
-P.~Sa\l{}ek,
-C.~C.~M.~Samson,\\
+P.~Sa\l{}ek,\\
+C.~C.~M.~Samson,
 A.~S\'{a}nchez de Mer\'{a}s,
 T.~Saue,
 S.~P.~A.~Sauer,
-B.~Schimmelpfennig,
-K.~Sneskov,\\
+B.~Schimmelpfennig,\\
+K.~Sneskov,
 A.~H.~Steindal,
 C.~Steinmann,
 K.~O.~Sylvester-Hvid,
 P.~R.~Taylor,
 A.~M.~Teale,\\
 D.~P.~Tew,
+J.~Toulouse,
 O.~Vahtras,
 L.~Visscher,
 D.~J.~D.~Wilson
@@ -348,7 +358,7 @@ and H.~{\AA}gren.
 \include{Appendix}
 \part{References}
 \bibliographystyle{unsrt}
-\bibliography{dalton,dft,Symm_tut,fde,srdft}
+\bibliography{dalton,dft,Symm_tut,fde,srdft,embedding}
 %
 % Index
 %

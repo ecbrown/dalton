@@ -1,6 +1,6 @@
 !
 !  Dalton, a molecular electronic structure program
-!  Copyright (C) 2018 by the authors of Dalton.
+!  Copyright (C) by the authors of Dalton.
 !
 !  This program is free software; you can redistribute it and/or
 !  modify it under the terms of the GNU Lesser General Public
@@ -505,6 +505,7 @@ cfrj-end
      &                  DUMMY,LDUMMY)
             HFXMU = HFXM0
             IF (HFXMU.NE.D0) THEN
+!           IF (SRDFTRUN .OR. HFXMU.NE.D0) THEN <-- TODO to implement PARHER here
 
                KFCTMP = KLAST
                KLAST  = KFCTMP + NFMAT*N2BASX
@@ -533,7 +534,7 @@ cfrj-end
      &                                     WORK(KFCTMP),1,WORK(KFMAT),1)
                HFXFAC = HFXFC0
             END IF
-         ELSE
+         ELSE ! PARHER is not OK for MPI
             PARHER_SAVE = PARHER
             PARHER = .FALSE.
 #endif

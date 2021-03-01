@@ -27,7 +27,7 @@
 C*****************************************************************************
       SUBROUTINE SRDFT1JT(ND_SIM,VxcMAT,DMAT,DOLND,CORX,CORY,CORZ,
      &                  WEIGHT,NBUF,GSO,NCNT,DMATGAOSR,DOGGA,HESDFT,
-     &                  DOERG,DO_MOLGRAD,DO_MOLHES, DOATR,TRIPLET,
+     &                  DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,TRIPLET,
      &                  do_metagga,RESULTS,WORK,LWORK,IPRINT_in)
 C*****************************************************************************
 C     Calculate DFT energy and potential contributions for
@@ -69,7 +69,6 @@ C     Modified: 17-08-09, J. Toulouse, add spin density
 C     Modified: Feb. 2016 E. Hedegaard add spin gradient
 C*****************************************************************************
       implicit none
-
 #include "mxcent.h"
 #include "maxorb.h"
 #include "dummy.h"
@@ -88,40 +87,32 @@ C*****************************************************************************
 #include "dftinf.h"
 #include "dftcom.h"
 #include "chrnos.h"
-      ! Need intention on many of the inputs for this subroutine!
-      real*8, parameter :: D0 = 0.0D0
-      real*8, parameter :: DP5 = 0.5D0
-      real*8, parameter :: D1 = 1.0D0
-      real*8, parameter :: D2 = 2.0D0
-      real*8, parameter :: THRELCTOT = 1.0D-7
-      real*8, parameter :: THRESRHO  = 1.0D-8
-
+      real*8, parameter :: D0 = 0.0D0, DP5 = 0.5D0, D1 = 1.0D0, 
+     &                     D2 = 2.0D0, THRELCTOT = 1.0D-7,
+     &                     THRESRHO  = 1.0D-8
       logical, intent(in) :: DOLND, DOGGA, DOERG, DO_MOLGRAD, DOATR,
      &                       TRIPLET, do_metagga, DO_MOLHES
       integer, intent(in) :: ND_SIM, NBUF, IPRINT_in
-
+      integer, intent(inout) :: LWORK
+      real*8, intent(inout) :: WORK(LWORK), RESULTS(11), 
+     &                         VxcMAT(NBAST, NBAST, *), CORX(NBUF),
+     &                         CORY(NBUF), CORZ(NBUF), WEIGHT(NBUF),
+     &                         GSO(NBAST*NTYPSO), NCNT(NBAST), 
+     &                         DMAT(N2BASX,*), DMATGAOSR(NBAST,2),
+     &                         HESDFT(MXCOOR,MXCOOR)
       logical :: FROMVX
-      real*8 :: VxcMAT(NBAST,NBAST,*), DMAT(N2BASX,*),
-     &          CORX(NBUF), CORY(NBUF), CORZ(NBUF), WEIGHT(NBUF),
-     &          GSO(NBAST*NTYPSO), NCNT(NBAST),
-     &          DMATGAOSR(NBAST,2),
-     &          COR(3), RESULTS(11), WORK(LWORK),
-     &          HESDFT(MXCOOR,MXCOOR)
-
       character(len=17) :: QUADNAME
-
       integer, save :: NTOT_DFTGRID_save = -1
-
-      integer :: LWORK, i, IPNT, IPNT_END,
+      integer :: i, IPNT, IPNT_END,
      &           IPNT_ST, IPRINT, IPRINT_x, JDXSAO, JDXTAO, LDUMMY,
      &           LUQUAD, my_first_point, my_last_point, N_RS_GT_RT,
      &           NORDER, NPNT1, NPNTS, NPNTS_PER_NODE, NPOINT, NSKIP1,
      &           KSO1_gx, KSO1_gy, KSO1_gz
-      real*8 :: DELCTRN, EcInt, ELCTRN, ELCTRSKIP, ExInt,
+      real*8 :: COR(3), DELCTRN, EcInt, ELCTRN, ELCTRSKIP, ExInt,
      &          SPINDEN, THRELCTRN, THRINT, WGHT, WGHTC, WGHTX,
-     &          TAU_X, TAU_Y, TAU_Z
-
-      real*8 :: RHO(4), RHG(3,4), GRD2(6), tau(4), laplace(4)
+     &          TAU_X, TAU_Y, TAU_Z, RHO(4), RHG(3,4), GRD2(6), tau(4),
+     &          laplace(4), Ex, d1Ex(9), d2Ex(45), Ec, d1Ec(9), 
+     &          d2Ec(45), Exc, d1Exc(9), d2Exc(45)
 C     ... RHO(1) = rhoc = rho_a + rho_b
 C     ... RHO(2) = rhos = rho_a - rho_b
 C     ... RHO(3) = rhoa = rho_a
@@ -137,15 +128,11 @@ C     ... GRD2(4) = grdaa = RHG(:,3) . RHG(:,3)
 C     ... GRD2(5) = grdbb = RHG(:,4) . RHG(:,4)
 C     ... GRD2(6) = grdab = RHG(:,3) . RHG(:,4)
 
-!     these are not initialized to zero!
-      real*8 :: Ex,  d1Ex(9),  d2Ex(45)
-      ! d1Ex(1:5) =   d1Exdrhoc, d1Exdrhos, d1Exdgrdcc, d1Exdgrdss, d1Exdgrdcs
+C     The following are not initialized to zero!
+C     d1Ex(1:5)  =  d1Exdrhoc,  d1Exdrhos,  d1Exdgrdcc,  d1Exdgrdss,  d1Exdgrdcs
+C     d1Ec(1:5)  =  d1Ecdrhoc,  d1Ecdrhos,  d1Ecdgrdcc,  d1Ecdgrdss,  d1Ecdgrdcs
+C     d1Exc(1:5) =  d1Excdrhoc, d1Excdrhos, d1Excdgrdcc, d1Excdgrdss, d1Excdgrdcs
 
-      real*8 :: Ec,  d1Ec(9),  d2Ec(45)
-      ! d1Ec(1:5) =   d1Ecdrhoc, d1Ecdrhos, d1Ecdgrdcc, d1Ecdgrdss, d1Ecdgrdcs
-
-      real*8 :: Exc, d1Exc(9), d2Exc(45)
-      ! d1Exc(1:5) =  d1Excdrhoc, d1Excdrhos, d1Excdgrdcc, d1Excdgrdss, d1Excdgrdcs
 
 #if SRDFT_DEBUG > 10
       integer :: j, k
@@ -565,17 +552,17 @@ C      Exchange-correlation contribution to Kohn-Sham matrix (charge and spin co
          d1Exc(1:9)  = WGHTX*d1Ex(1:9)  + WGHTC*d1Ec(1:9)
          d2Exc(1:45) = WGHTX*d2Ex(1:45) + WGHTC*d2Ec(1:45)
          IF (do_molhes .and. IATOM_GD .gt. 0) then
-            CALL SRDFT_GD(VxcMAT(1,1,4), d1Exc, d2Exc,     ! VxcMAT(:,:,4:9) contains FC_D and FDFT_D
+            CALL SRDFT_GD(VxcMAT(1,1,4), d1Exc, d2Exc,     ! VxcMAT(:,:,4:9/15) contains FC_D and FDFT_D / + FS* versions
      &                    GSO(KSO0), GSO(KSO1), GSO(KSO2),
      &                    DMATGAOSR, DMAT(1,1), DMAT(1,3),
      &                    VxcMAT(1,1,1))                   ! VxcMAT(:,:,1:3) contains QTAO
-!           CALL SRDFT_GD(V_MAT, d1E, d2E, GAO, GAO1, GAO2,
-!    &                    DMATGAOSR, DMAT_C, DMAT_S, QTAO)
+!           CALL SRDFT_GD(V_MAT, d1E, d2E, GAO, GAO1, GAO2, GAO3,
+!    &                    DMATGAOSR, DMAT_C, DMAT_S, QTAO, DOGGA)
          else if (do_molhes) then
             call SRDFT_MOLHES(HESDFT,d1Exc, d2Exc,
-     &                     GSO(KSO0), GSO(KSO1), GSO(KSO2),
+     &                     GSO(KSO0), GSO(KSO1), GSO(KSO2), GSO(KSO3),
      &                     DMATGAOSR, DMAT(1,1), DMAT(1,3),
-     &                     VxcMAT) ! VxcMAT contains V1AO, see SRDFT_MOLHES_DRIVER
+     &                     VxcMAT, DOGGA) ! VxcMAT contains QTAO, see SRDFT_MOLHES_DRIVER
 
          else if (do_molgrad) then
             call SRDFT_MOLGRAD(d1Exc, GSO(KSO0), GSO(KSO1), GSO(KSO2),
@@ -595,22 +582,22 @@ C      Exchange-correlation contribution to Kohn-Sham matrix (charge and spin co
 
       end if !dolnd
       IF (DOATR) THEN
-C        Notation: "DT" for charge density, "DS" for spin density,
-C                  "DX*" for 1-index transformed or transition density
-C                  "AO" for in AO basis
-C        Three cases:
-         if (srdft_spindns) then  ! open-shell non-singlet reference
-! four input matrices: DTAO,  DXTAO, DSAO,  DXSAO
+         ! Notation: "DT" for charge density, "DS" for spin density,
+         !          "DX*" for 1-index transformed or transition density
+         !          "AO" for in AO basis
+         ! Three cases:
+         if (srdft_spindns) then ! open-shell non-singlet reference
+         ! four input matrices: DTAO, DXTAO, DSAO, DXSAO
          ! two output matrices: VxcMAT(:,:,1) = W2CAO, VxcMAT(:,:,2) = W2SAO
             JDXTAO = 2
             JDXSAO = 4
-         else if (triplet) then !  singlet reference, triplet perturbation
+         else if (triplet) then ! singlet reference, triplet perturbation
          ! two input matrices: DTAO,  DXSAO
          ! one output matrix : VxcMAT(:,:,1) = W2SAO
          ! Note that DMAT(1,2) = DXSAO when TRIPLET = .TRUE.
             JDXTAO = 2
             JDXSAO = 2
-         else                   !  singlet reference, singlet perturbation
+         else ! singlet reference, singlet perturbation
          ! two input matrices: DTAO,  DXTAO
          ! one output matrix : VxcMAT(:,:,1) = W2CAO
             JDXTAO = 2
@@ -635,7 +622,6 @@ C        Three cases:
      &                 WGHTX,WGHTC,GSO(KSO0),GSO(KSO1),CHIVAL,VLAMBDA,
      &                 ERFEXP,RHO,RHG,GRD2,tau,laplace,DMATGAOSR,
      &                 DOGGA,do_metagga,TRIPLET,IPRINT_X)
-
       ENDIF ! DOATR
 
 #if SRDFT_DEBUG > 41
@@ -653,7 +639,6 @@ C        Three cases:
 
   300 CONTINUE
 C End of loop over grid points ------------------------------------------------
-C
          GO TO 200
       ELSE IF (NPOINT .EQ.0 ) THEN
          GO TO 200
@@ -691,7 +676,7 @@ C Termination --------------------------------------------------------------
 
 C*****************************************************************************
       SUBROUTINE SRDFTEXCJT(RHO,GRD2,tau,laplace,CHIVAL,NORDER,ERFEXP,
-     &           triplet,Ex,d1Ex,d2Ex,Ec,d1Ec,d2Ec,VLAMBDA)
+     &                      triplet,Ex,d1Ex,d2Ex,Ec,d1Ec,d2Ec,VLAMBDA)
 c*****************************************************************************
 C    Driver for short-range DFT exchange and correlation
 C    energies and derivatives
@@ -711,14 +696,14 @@ C*****************************************************************************
 #include "dftinf.h"
 #include "dftcom.h"
 
+      logical, intent(in) :: triplet
+      integer, intent(in) :: NORDER
       real*8, intent(in) :: rho(4), grd2(6), tau(4), laplace(4),
      &                      CHIVAL, VLAMBDA
 !     grd2(1:6) = (grdcc, grdss, grdcs, grdaa, grdbb, grdab)
-      integer, intent(in) :: NORDER
-      logical, intent(in) :: triplet
 
-      real*8, intent(out) :: Ex, d1Ex(9), d2Ex(45)
-      real*8, intent(out) :: Ec, d1Ec(9), d2Ec(45)
+      real*8, intent(out) :: Ex, d1Ex(9), d2Ex(45), 
+     &                       Ec, d1Ec(9), d2Ec(45)
 
 !     Maybe ERFEXP should be set correctly before calling the 
 !     subroutine, such that no input that is not an output is
@@ -731,9 +716,9 @@ C*****************************************************************************
 !     special_case = 1 : Requests a Hessian for triplet response based
 !                        on a singlet reference.
 !                  = 2 : No more special cases yet.
+      integer, save :: icall = 0
       integer :: special_case
       real*8 :: mu
-      integer, save :: icall = 0
 
 C     exchange functionals
       external ESRX_PBEHSEERF, ESRX_PBETCSERF, ESRX_PBERIERF
@@ -770,9 +755,7 @@ c  Exchange  ------------------------------------------------------------
          write (lupri,*)
      &   'WARNING srdftexcjt: erfexp true in call no. ',icall
          erfexp(1:2) = .false.
-!        CALL QUIT('erfgau not implemented in SRDFTEXCJT')
       END IF
-
 
 !     LDA exchange functional
       IF (DOSRX_LDA) THEN
@@ -791,7 +774,7 @@ c  Exchange  ------------------------------------------------------------
 !     short-range exchange PBE of GWS ! JT 11-08-09
       ELSE IF (DOSRX_PBEGWS) THEN
          call PBEX_GWS_ERF(rho, grd2, norder, chival,
-     &                      Ex, d1Ex, d2Ex)
+     &                     Ex, d1Ex, d2Ex)
 
 !     short-range exchange RI
       ELSE IF (DOSRX_PBERI) THEN ! added Manu 01-02-2006
@@ -801,7 +784,7 @@ c  Exchange  ------------------------------------------------------------
 !     TPSS exchange functional
       ELSE IF (DOSRX_TPSS) THEN
          call TPSSX_GWS_ERF(rho, grd2, tau, norder, chival,
-     &                       Ex, d1Ex, d2Ex)
+     &                      Ex, d1Ex, d2Ex)
 
 !     wPBE exchange functional
       ELSE IF (DOSRX_wPBE) THEN
@@ -817,9 +800,7 @@ C linear complement exchange PBE functional, Kamal SHARKAS 19-05-11
       ELSE IF (DOLAX_PBEGWS) THEN
          call ELAX_PBEGWS(rho,grd2,VLAMBDA,Ex)
          call DELA(ESRX_PBEGWSERF,rho,grd2,VLAMBDA,NORDER,d1Ex,d2Ex)
-
       ENDIF
-
 
 C  Correlation  ----------------------------------------------------------
 
@@ -922,7 +903,6 @@ C        mu_new = max(mu,CHIVAL)
 !     Short-range LDA functional with local CHIVAL parameter ! MNP 13-09-11
       ELSE IF(DOSRC_MULOE_GGA) THEN
         call DESR(ESRC_MULOE_GGA,rho,grd2,CHIVAL,NORDER,Ec,d1Ec,d2Ec)
-
       ENDIF
 
       RETURN
@@ -955,35 +935,21 @@ C*****************************************************************************
 #include "dftinf.h"
 #include "dftcom.h"
 
+      logical, intent(in) :: DOGGA, ERFEXP(0:2), TRIPLET, do_metagga
       integer, intent(in) :: KSYMOP, IPRINT_X
-      logical, intent(in) :: DOGGA,ERFEXP(0:2),TRIPLET, do_metagga
       real*8, intent(in) :: rho(4), RHG(3,4), GRD2(6), tau(4),
-     &                      laplace(4)
-      real*8, intent(in) :: CHIVAL,VLAMBDA
-      real*8, intent(in) :: DTXMAT(NBAST,NBAST),DSXMAT(NBAST,NBAST)
-      real*8, intent(in) :: GAO(NBAST),GAO1(NBAST,3), DGAO(NBAST,2)
-      real*8, intent(in) :: WGHTX,WGHTC
-      
+     &                      laplace(4), CHIVAL, VLAMBDA,
+     &                      DTXMAT(NBAST,NBAST), DSXMAT(NBAST,NBAST),
+     &                      GAO(NBAST), GAO1(NBAST,3), DGAO(NBAST,2),
+     &                      WGHTX, WGHTC
       real*8, intent(inout) :: VxcMAT(NBAST,NBAST,2)
-
       integer, save :: n_call = 0
-
-!     local
-      integer :: I, J, ISYM, JSYM, JEND, JSTR, ISTR, IEND
-      integer :: NORDER, p, q
-
-      real*8 :: ddot
-
-      real*8 :: BR(4), B0(2), B3(3,2), BMAX, B4(2), B5(2)
-      real*8 :: AR(2), AB(2), AX, AY, AZ, RX(2), RY(2), RZ(2)
-
-      real*8 :: FAC0R, FAC0S, FACR, FACS, FAC_AR, FAC_RB, FAC_SB
-      real*8 :: FAC_RC, FAC_SC
-      real*8 :: G0, GX, GY, GZ, Xi
-
-!     X, C, and XC energies, and derivatives
-      real*8 :: Ex, Ec, d1Ex(9), d1Ec(9), d2Ex(45), d2Ec(45)
-      real*8 :: Exc, d1Exc(9), d2Exc(45)
+      integer :: I, J, ISYM, JSYM, JEND, JSTR, ISTR, IEND, NORDER, p, q
+      real*8 :: ddot, BR(4), B0(2), B3(3,2), BMAX, B4(2), B5(2) ,AR(2),
+     &          AB(2), AX, AY, AZ, RX(2), RY(2), RZ(2), FAC0R, FAC0S,
+     &          FACR, FACS, FAC_AR, FAC_RB, FAC_SB, FAC_RC, FAC_SC, G0,
+     &          GX, GY, GZ, Xi, Ex, Ec, d1Ex(9), d1Ec(9), d2Ex(45),
+     &          d2Ec(45), Exc, d1Exc(9), d2Exc(45)
 !     
 !     r = rho, g=gamma, t=tau, e=eta
 !     gamma = grad_rho . grad_rho
@@ -1012,10 +978,10 @@ C*****************************************************************************
       END IF
 
       ! DGAO(1,1) = DTXMAT*GAO;
-      !  if (.not.triplet) DTXMAT is 1-index transformed or transition total (charge) density matrix
-      !  if (     triplet) DTXMAT is in fact 1-index transformed or transition spin (triplet) density matrix = DSXMAT
+      ! if (.not.triplet) DTXMAT is 1-index transformed or transition total (charge) density matrix
+      ! if (     triplet) DTXMAT is in fact 1-index transformed or transition spin (triplet) density matrix = DSXMAT
       if (triplet .and. .not.srdft_spindns) then
-         j = 2 ! triplet (spin)   terms in B0(2), B2(:,2)
+         j = 2 ! triplet (spin) terms in B0(2), B2(:,2)
       else
          j = 1 ! singlet (charge) terms in B0(1), B2(:,1)
       end if
@@ -1061,7 +1027,6 @@ C        B3(1:3,j) = B3(1:3,j) + GAO1(1:NBAST,1:3)'*DGAO((1:NBAST, 1)
 C           B3(2) = GAO1'*DGAO(1,2)
             CALL DGEMV('T',NBAST,3,1.0d0,GAO1,NBAST,
      &         DGAO(1,2),1,0.0d0,B3(1,2),1)
-
 C           DGAO(1,2) = DSXMAT'*GAO !!! HJAAJ: is this necessary ? We have D*XMAT symmetrized!
             CALL DGEMV('T',NBAST,NBAST,1.0d0,DSXMAT,NBAST,
      &         GAO,1,0.0d0,DGAO(1,2),1)

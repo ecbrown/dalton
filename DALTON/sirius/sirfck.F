@@ -21,7 +21,7 @@
 ! -- FILE: DALTON/sirius/sirfck.F --
 C
 C
-      SUBROUTINE SIRFCK(FMAT,DMAT,NDMAT,ISYMDM,IFCTYP,AO_DIRECT,
+      SUBROUTINE SIRFCK(FMAT,DMAT,NDMAT,ISYMDM,IFCTYP,AO_DIRECT_in,
      &                  WORK,LWORK)
 C
 C     March 1997 - tsaue Screening
@@ -56,12 +56,12 @@ C         Y = 3 Coulomb + Exchange
 C       + sign: alpha + beta matrix (singlet)
 C       - sign: alpha - beta matrix (triplet)
 C
-C     AO_DIRECT = .TRUE.   Direct calculation using hermit.
-C                 .FALSE.  Read integrals from AOTWOINT/AOSR2INT
+C     AO_DIRECT_in = .TRUE.   Direct calculation using hermit.
+C                    .FALSE.  Read integrals from AOTWOINT/AOSR2INT
 Cholesky       Overridden by the CHOINT flag
 C
 #include "implicit.h"
-      LOGICAL   AO_DIRECT, DOERG, DOATR, LSRHYBR
+      LOGICAL   AO_DIRECT_in, AO_DIRECT, DOERG, DOATR, LSRHYBR
       LOGICAL   DO_SPINDNS, SRDFT_SPINDNS_SAVE, TRIPLET_local
       REAL*8    FMAT(N2BASX,NDMAT), DMAT(N2BASX,*)
       INTEGER   ISYMDM(NDMAT), IFCTYP(NDMAT)
@@ -107,6 +107,8 @@ C
 
       CALL QENTER('SIRFCK')
       CALL GETTIM(T0,W0)
+
+      AO_DIRECT = AO_DIRECT_in ! AO_DIRECT may be reset below
 
       iprfck = max(iprfck, SIRFCK_DEBUG)
       iprsrdft = iprfck
@@ -210,6 +212,18 @@ C        DC, DV or DXC, DXV
          IF (DOERG .AND. NSR_DMAT .GT. 1) THEN
             CALL QUIT('SIRFCK ERROR: nsr_dmat > 1 for sr gradient call')
          END IF
+         IF (DO_SPINDNS .AND. .NOT. AO_DIRECT) THEN
+            WRITE(lupri,'(//A/A)') 'SIRFCK INFO: Open-shell srDFT is '
+     &       //'only implemented for .DIRECT Fock matrix construction.',
+     &       'SIRFCK INFO: '
+     &       //'Dalton therefore shifts to AO DIRECT in this call.'
+            AO_DIRECT = .TRUE.
+!           WRITE(lupri,'(//A)') 'SIRFCK ERROR, open-shell srDFT is'
+!    &       //' only implemented for .DIRECT Fock matrix construction.'
+!           CALL QUIT('SIRFCK ERROR, open-shell srDFT only for'//
+!    &         ' AO-direct Fock matrices')
+         END IF
+
       END IF
 
 C     ...PREHF: Find out if this is a HF calculation preceding
@@ -492,7 +506,7 @@ C                  for Hartree SR term and HFXFAC*(exact exchange SR term)
 #endif
 !           if (atomdf .AND. CHIVAL .LT. D0) then
 !               hjaaj mar 2006: dens_fit not for short range integrals (yet)
-!               call dens_fit(work(KFSRAO),work(kdmat),NSR_DMAT,
+!               call dens_fit(WORK(KFSRAO),WORK(kdmat),NSR_DMAT,
 !    &                      ISYMDM,IFCTYP_local,IPRHER,WORK(KLAST),LWRK)
 !           else
               CALL HERFCK(WORK(KFSRAO),WORK(KDSRAO),NFSRAO,
@@ -612,13 +626,6 @@ C
 C        Add Short-range integrals to FC part of FMAT (SRDFT hybrid models)
 C
          IF (ADDSRI) THEN
-
-            IF (DO_SPINDNS) THEN
-               WRITE(lupri,'(//A)') 'SIRFCK ERROR, open-shell srDFT is'
-     &       //' only implemented for direct Fock matrix construction.'
-               CALL QUIT('SIRFCK ERROR, open-shell srDFT only for'//
-     &         ' AO-direct Fock matrices')
-            END IF
 
             IF (NASHT.GT.0 .AND. (.NOT.DOCISRDFT)) THEN
                ! IFCTYP(1) might be 0 for "FTC", thus we go for the FTV value
@@ -956,7 +963,7 @@ C               NOT NEEDED because we project out CREF component in sigma vector
 C
 #if SIRFCK_DEBUG > 2
           write(lupri,*) 'EXCMAT before DAXPY'
-          call output(wOrk(ksrao),1,10,1,10,nbast,nbast,1,lupri)
+          call output(WORK(ksrao),1,10,1,10,nbast,nbast,1,lupri)
           write(lupri,*) 'FMAT before DAXPY, jsrmat=', JSRMAT
           call output(fmat(1,jsrmat),1,10,1,10,nbast,nbast,1,lupri)
 #endif
@@ -1283,7 +1290,8 @@ C
          DO 200 I = 1,NDMAT
             IF (IFCTYP(I) .EQ. 13) THEN
 C           ... e.g. singlet, symmetric density matrix
-         CALL FCKD13(FMAT(1,I),DMAT(1,I),WORK(KINT),WORK(KIIN4),NINTS)
+             CALL FCKD13(FMAT(1,I),DMAT(1,I),
+     &          WORK(KINT),WORK(KIIN4),NINTS)
             ELSE IF (IFCTYP(I) .EQ. 22
      &          .OR. IFCTYP(I) .EQ. 23
      &          .OR. IFCTYP(I) .EQ. 12) THEN
@@ -1292,21 +1300,26 @@ C               (type 23: Coulomb term is zero because antisymmetric)
 C           ... e.g. singlet, antisymmetric density matrix OR
 C           ... or   triplet,     symmetric density matrix OR
 C           ... or   triplet, antisymmetric density matrix
-         CALL FCKD12(FMAT(1,I),DMAT(1,I),WORK(KINT),WORK(KIIN4),NINTS)
+             CALL FCKD12(FMAT(1,I),DMAT(1,I),
+     &          WORK(KINT),WORK(KIIN4),NINTS)
             ELSE IF (IFCTYP(I) .EQ. 11) THEN
 C           ... Symmetric, Only Coulomb
-         CALL FCKD11(FMAT(1,I),DMAT(1,I),WORK(KINT),WORK(KIIN4),NINTS)
+             CALL FCKD11(FMAT(1,I),DMAT(1,I),
+     &          WORK(KINT),WORK(KIIN4),NINTS)
             ELSE IF (IFCTYP(I) .EQ. 3) THEN
 C           ... Non-symmetric, Coulomb+Exchange
 C           ... e.g. singlet, non-symmetric (general) density matrix
-         CALL FCKD03(FMAT(1,I),DMAT(1,I),WORK(KINT),WORK(KIIN4),NINTS)
+             CALL FCKD03(FMAT(1,I),DMAT(1,I),
+     &          WORK(KINT),WORK(KIIN4),NINTS)
             ELSE IF (IFCTYP(I) .EQ. 2) THEN
 C           ... Non-symmetric, Only Exchange
 C           ... e.g. triplet, non-symmetric (general) density matrix
-         CALL FCKD02(FMAT(1,I),DMAT(1,I),WORK(KINT),WORK(KIIN4),NINTS)
+             CALL FCKD02(FMAT(1,I),DMAT(1,I),
+     &          WORK(KINT),WORK(KIIN4),NINTS)
             ELSE IF (IFCTYP(I) .EQ. 1) THEN
 C           ... Non-symmetric, Only Coulomb
-         CALL FCKD01(FMAT(1,I),DMAT(1,I),WORK(KINT),WORK(KIIN4),NINTS)
+             CALL FCKD01(FMAT(1,I),DMAT(1,I),
+     &          WORK(KINT),WORK(KIIN4),NINTS)
             ELSE IF (MOD(IFCTYP(I),10).EQ. 0 .OR. IFCTYP(I).EQ.21) THEN
 C              *0:  nothing
 C              21:  antisymmetric, only Coulomb gives a zero matrix
@@ -1325,6 +1338,7 @@ C
      &   'SIRFCK2: ', NREC,' records with integrals read.',
      &   NINTS_TOT,' integrals processed.'
       END IF
+      CALL MEMREL('2INT buffer',WORK,1,1,KFREE,LFREE)
 C
 C     Finish symmetric and antisymmetric Fock matrices
 C     Restore original density matrices

@@ -1,6 +1,6 @@
 !
 !  Dalton, a molecular electronic structure program
-!  Copyright (C) 2018 by the authors of Dalton.
+!  Copyright (C) by the authors of Dalton.
 !
 !  This program is free software; you can redistribute it and/or
 !  modify it under the terms of the GNU Lesser General Public
@@ -1098,7 +1098,8 @@ C***********************************************************************
 #include "cbirea.h"
 #include "symmet.h"
       DIMENSION WORK(LWORK)
-      LOGICAL   SEG,ANG,NOORBTS,NOFITFS,ZMAT_INPUT,CNTBAS, MM_ATOMTYPE
+      LOGICAL   SEG,ANG,NOORBTS,NOFITFS,ZMAT_INPUT,CNTBAS
+      LOGICAL   MM_ATOMTYPE, GHOST_ATOMTYPE
       LOGICAL   ADDSYM
       INTEGER   INT_TEMP
       DIMENSION NONT(KATOM),IQM(KATOM,KSETS),JCO(KANG,KATOM,KSETS),
@@ -1233,6 +1234,16 @@ C           correctly if all QM atoms before any MM atom
      &            'READ_MOL: All QM atoms must come before any MM atom')
             END IF
          END IF
+
+! Ghost atoms - same basis as normal, but zero nuclear charge
+         IPOS = INDEX(BKPLIN, 'GHOST')
+         IF (IPOS .GT. 0) THEN
+            GHOST_ATOMTYPE = .TRUE.
+         ELSE
+            GHOST_ATOMTYPE = .FALSE.
+         END IF
+
+
 C
 C        New or old input style ?
 C
@@ -1702,7 +1713,14 @@ C
                GNUEXP(K+INUC) = D0
             ELSE
                ! .. reset charge to effective charge (different from Q for ECP)
-               CHARGE(K+INUC) = QEFF
+               IF (GHOST_ATOMTYPE) THEN
+                  CHARGE(K+INUC) = D0
+                  NQ = NINT(Q)
+                  IZATOM(K+INUC) = -NQ
+                  GNUEXP(K+INUC) = D0
+               ELSE
+                  CHARGE(K+INUC) = QEFF
+               END IF
                IF (IQM(I,1) .EQ. 0) THEN
                ! ... this is a point charge (no basis fu.) /hjaaj Nov 2003
                   IZATOM(K+INUC) = -1234567890
@@ -2103,7 +2121,7 @@ C         ... code -1 to tell MBSI (value of 0 is floating orbitals)
         ELSE
           CHARGE(NCTOT) = Q
           IZATOM(NCTOT) = NQ
-C         ... if point charge this is reset outside to -1234567890
+C         ... if point charge IZATOM is reset outside to -1234567890
 C             to tell this is a point charge /hjaaj Nov 2003
           GNUEXP(NCTOT) = GEXP
         END IF
@@ -2505,7 +2523,7 @@ C
       NCHTOT = 0
       NQMBAS = 0
       QM3CHT = 0.0D0
-      DO 100 I = 1,NONTYP
+      DO I = 1,NONTYP
 C
 C        Convert information to a string that can be understood by the innocent user
 C
@@ -2572,10 +2590,10 @@ C               Output for multiple basis sets (WK/UniKA/04-11-2002).
      &            WRITE (LUCME,'(2X,A2,I11,F10.4,2I6,6X,A)')
      &                 NAMN(ICENT)(1:2),NUCTYP,CHTTYP,
      &                 NPRIM(1),NCONT(1),TSTRING(1)
-               END IF
-            END IF
-         END IF
-  100 CONTINUE
+               END IF ! LMULBS
+            END IF ! DIRAC
+         END IF ! IPREAD .gt. 0
+  100 END DO ! I = 1, NONTYP
       IF (IPREAD .GT. 0) THEN
          IF(DIRAC) THEN
             WRITE (LUPRI,'(2X,70A1)') ('-',I=1,70)
@@ -3786,8 +3804,8 @@ C
      &       N .LE. NUCIND) THEN
             NFLOAT = NFLOAT + NDEG
          ELSE IF (NFLOAT .GT. 0) THEN
-            CALL QUIT(
-     &      'All nuclei MUST come before floating orbital centers')
+!           CALL QUIT(
+!    &      'All nuclei MUST come before floating orbital centers')
 !           So 1:NATOMS run over the real nuclei
          END IF
          IF ( ISUBSY(N) .EQ. 0 ) THEN
@@ -4149,7 +4167,7 @@ C
                   JTRAN(NSORB) = JKB ! number of AOs contributing to this SO
 
                   IF (IC .EQ. ISETHUCKEL) THEN
-                     NQ     = IZATOM(NCENT(IA))
+                     NQ     = MAX(0, IZATOM(NCENT(IA)))
 C                    ... atomic charge of this center
                    IF (NQ .GT. 0) THEN
 C                  ... skip point charges (code NQ=-1234567890),

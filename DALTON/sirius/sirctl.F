@@ -1,6 +1,6 @@
 !
 !  Dalton, a molecular electronic structure program
-!  Copyright (C) 2018 by the authors of Dalton.
+!  Copyright (C) by the authors of Dalton.
 !
 !  This program is free software; you can redistribute it and/or
 !  modify it under the terms of the GNU Lesser General Public
@@ -518,11 +518,11 @@ C
 C ***************************************************
 C        *** reset to CI/MCSCF flags ***
 C
+      HSROHF = .FALSE.
+C     ... otherwise error in some MCSCF routines
+C         where HSROHF specifications erroneously will be used
       IF ( (DOSCF .OR. DOMP2) .AND.
      &     (DOMC .OR. DOCI .OR. DOCINO .OR. FCVORB) ) THEN
-         HSROHF = .FALSE.
-C        ... otherwise error in some MCSCF routines
-C            where HSROHF specifications erroneously will be used
          IOPRHF  = -1
          FLAG(25)   = FLAGSV(25)
          DO 25 ISYM = 1, NSYM

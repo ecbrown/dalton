@@ -112,8 +112,7 @@ C C K. Sharkas and J. Toulouse end
       ICWINT = 0
       mu_0   = -1.0D0
 
-!     set some srdft defaults (variables in dftcom.h)
-
+C     set some srdft defaults (variables in dftcom.h)
       SRDFT_ONTOP   = .FALSE.
 
 C Cut string SRFTMP
@@ -143,8 +142,7 @@ C Cut string SRFTMP
          SRLOCALSPIN = ' '
          SRDFT_LOCALSPIN = .FALSE.
          SRDFT_SPINDNS = .TRUE.
-      END IF
-      IF (Nfld .GE. 3) THEN ! fields 1:2 handled above
+      ELSE IF (Nfld .GE. 3) THEN ! fields 1:2 handled above
          SRLOCALSPIN = fields(3)
          IF (INDEX(SRLOCALSPIN,'SRLOCALSP') .GT. 0) THEN
             SRDFT_LOCALSPIN = .TRUE.
@@ -609,7 +607,43 @@ C*****************************************************************************
       ELSE
         NVxcMAT = 1
       ENDIF
-!     Shall we go in MPI parallel mode for srdft ?
+
+#if SRDFT_DEBUG > 10
+      IF (NVxcMAT.GT.0) THEN
+         WRITE(LUPRI,'(//A//)') ' --- SRDFT: Total VxcMAT on entry ---'
+         CALL OUTPUT(VxcMAT,1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+      END IF
+      WRITE(LUPRI,'(//A//)') ' --- SRDFT: Total density matrix ---'
+      CALL OUTPUT(DMAT,1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+      IF (LSRHYBR) THEN
+        WRITE(LUPRI,'(//A//)') ' --- SRDFT: Valence density matrix ---'
+        CALL OUTPUT(DMAT(1,2),1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+        IF (DOATR) THEN
+          WRITE(LUPRI,'(//A//)') ' --- SRDFT: Total DTRMAT ---'
+          CALL OUTPUT(DMAT(1,3),1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+          WRITE(LUPRI,'(//A//)') ' --- SRDFT: Valence DTRMAT ---'
+          CALL OUTPUT(DMAT(1,4),1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+        ENDIF
+      ELSE IF (DOATR) THEN
+        WRITE(LUPRI,'(//A//)') ' --- SRDFT: Total DTRMAT ---'
+        CALL OUTPUT(DMAT(1,2),1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+      END IF
+      IF (SRDFT_SPINDNS) THEN
+        WRITE(LUPRI,'(//A/)') ' --- SRDFT: Spin density matrix ---'
+        CALL OUTPUT(DMAT(1,3),1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+        IF (DOATR) THEN
+          WRITE(LUPRI,'(//A/)') ' --- SRDFT: Spin DTRMAT ---'
+          CALL OUTPUT(DMAT(1,4),1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+        END IF
+      IF (NVxcMAT.GT.0) THEN
+        WRITE(LUPRI,'(//A//)')' --- SRDFT: Total spin VxcMAT on entry'
+        CALL OUTPUT(VxcMAT(1,1,2),1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+      END IF
+      END IF
+#endif
+
+C     Shall we go in MPI parallel mode for srdft ?
+
 #ifdef VAR_MPI
       IF (MYNUM .EQ. MASTER .AND. NODTOT .GT. 0) THEN
          CALL SRDFT_PAR_MASTER(
@@ -620,7 +654,7 @@ C*****************************************************************************
       END IF
 #endif
 
-!     Enter here for sequential runs (NODTOT.eq.0) or for slaves
+C     Enter here for sequential runs (NODTOT.eq.0) or for slaves
 C     =================================
 C     Initializations :
 C     Number of AOs and their addresses
@@ -645,7 +679,6 @@ C     ... jkp : For gradient correction to SR-LDA
      &       .OR.DOSRX_wPBE
 C     ... erk : Sets DOGGA active when using meta-GGAs
      &        .OR. do_metagga
-C
 
       NDER  = 0
       IF (DOLND)      NDER = 1
@@ -658,17 +691,18 @@ C        ... we use DFTPOT for SRHYBR
          NDER = NDER + 1
          IF (.NOT.ISJT) NDER = NDER + 1
 C        ... we always use DFTPOT when not ISJT
-CC       IF (DFTPOT) NDER = NDER + 1
+C        IF (DFTPOT) NDER = NDER + 1
       END IF
-C
-C
+
       IF (NDER.EQ.0) NTYPSO =  1
       IF (NDER.EQ.1) NTYPSO =  4
       IF (NDER.EQ.2) NTYPSO = 10
-      IF (NDER.GT.2) CALL QUIT('NDER.gt.2 not implemented')
+      IF (NDER.EQ.3) NTYPSO = 20
+      IF (NDER.GT.3) CALL QUIT('NDER.GT.3 not implemented')
       NSO0 = 1
       NSO1 = 2
       NSO2 = 5
+      NSO3 = 9
       IF (DOLND) THEN
          NTYPSO = NTYPSO + 3
          NSOB   = NTYPSO - 2
@@ -680,6 +714,7 @@ C
       KSO0 = (NSO0-1)*NBAST + 1
       KSO1 = (NSO1-1)*NBAST + 1
       KSO2 = (NSO2-1)*NBAST + 1
+      KSO3 = (NSO3-1)*NBAST + 1
       KSOB = (NSOB-1)*NBAST + 1
       KSOB1= (NSOB1-1)*NBAST + 1
 
@@ -742,11 +777,11 @@ C     =============================
      &            DOGGA,DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,
      &            TRIPLET,RESULTS,WORK(KWRK),LWRK,IPRINT)
       ENDIF
-C
+
  8000 CONTINUE
-!
-!     parallel stuff
-!
+C
+C     parallel stuff
+C
 #if defined  (VAR_MPI)
       IF (NODTOT .GT. 0) THEN
       IF (DO_MOLGRAD) THEN
@@ -763,7 +798,6 @@ C
          call quit('srDFT molhes not implemented yet for MPI')
       ELSE
          CALL MPI_BARRIER(MPI_COMM_WORLD,ierr_mpi)
-C
          ! the four MPI_REDUCE calls below have been rewritten
          ! to avoid MPI_IN_PLACE, because MPI_IN_PLACE did not always 
          ! work with int64 code and int32 MPI.
@@ -805,11 +839,10 @@ C
       END IF ! NODTOT .GT. 0
 #endif
 
-!     if DO_MOLGRAD or DO_MOLHES, nothing more to do
-
+C     if DO_MOLGRAD or DO_MOLHES, nothing more to do
       IF (DO_MOLGRAD .OR. DO_MOLHES) GO TO 9000
 
-!     end of parallel stuff, now only master continues
+C     end of parallel stuff, now only master continues
 
       IF (SLAVE) GO TO 9000
 
@@ -1003,7 +1036,7 @@ C*****************************************************************************
       ldebug = .false.
       LSRHYBR = SRHYBR .AND. .NOT.DOHFSRDFT
 #if SRDFT_DEBUG > 10
-!     debug print of quadrature points between IPNTstart and IPNTend
+C     debug print of quadrature points between IPNTstart and IPNTend
       !IPNTstart = 8168
       IPNTstart = 0
 C     IPNTend   = 10210
@@ -1013,7 +1046,6 @@ C     =============================
 C     Calculate DFT grid
 C     (NTOT_DFTGRID is the total number of grid points)
 C     =============================
-
       IF (.NOT.DFTGRID_DONE_OLD .OR. NTOT_DFTGRID_save .LE. 0) THEN
          CALL MAKE_DFTGRID(WORK,LWORK,NTOT_DFTGRID,1,.FALSE.)
          CALL CONDFT
@@ -1284,7 +1316,7 @@ C              Exchange-correlation contribution to Kohn-Sham matrix
 C              =====================================================
 C -hjaaj: implement screening>             IF (ABS(Vxc) .GT. SCRTHR)
 C  --- NOTE ! This uses FROMVX.
-!      WRITE(LUPRI,*) 'SRDFT1JT: IPNT=',IPNT,' Vxc=',Vxc !JT
+              !WRITE(LUPRI,*) 'SRDFT1JT: IPNT=',IPNT,' Vxc=',Vxc !JT
 
                VXB = 0.25d0*VXB ! 23-Apr-2018 hjaaj: new definition of VXB
                CALL DFTKSM(VxcMAT,GSO(KSO0),GSO(KSO1),RHGSR,Vxc,VXB,
@@ -1332,7 +1364,6 @@ C                    matrix 2 is DXTAO
 
   300    CONTINUE
 C End of loop over points ------------------------------------------------
-C
          GO TO 200
       ELSE IF (NPOINT .EQ.0 ) THEN
          GO TO 200
@@ -1379,7 +1410,7 @@ C*****************************************************************************
       real*8   VLAMBDA
       LOGICAL ERFEXP(0:2),LSRLDA,ldebug
       DIMENSION XKSR(3,2), ZKSR(3,2), ZMU(3)
-C
+      
       VB    = 0.0D0
       VL    = 0.0D0
       VXB   = 0.0D0
@@ -1538,12 +1569,10 @@ C SCALED
 C*****************************************************************************
       SUBROUTINE MCRHO(CMO,INDXCI,WORK,LWORK,IPRINT)
 C*****************************************************************************
-C
 C     Written by Jesper Kielberg Pedersen, Jan. 2003
 C
 C     Purpose : Generate active density from multiconfigurationel
 C               wavefunction on a grid.
-C
 C*****************************************************************************
 #include "implicit.h"
 #include "priunit.h"
@@ -1555,7 +1584,7 @@ C*****************************************************************************
 
       LOGICAL DOGGA,DOBCK,DOLYP,DOLND,DO_MOLGRAD,DODCAO
       DIMENSION CMO(*),WORK(LWORK)
-C
+
       CALL TIMER('START ',TIMSTR,TIMEND)
 C     =================================
 C     Initializations :
@@ -1577,9 +1606,11 @@ C     =================================
       IF (NDER.EQ.0) NTYPSO =  1
       IF (NDER.EQ.1) NTYPSO =  4
       IF (NDER.EQ.2) NTYPSO = 10
+      IF (NDER.EQ.3) NTYPSO = 20
       NSO0 = 1
       NSO1 = 2
       NSO2 = 5
+      NSO3 = 10
       IF (DOLND) THEN
          NTYPSO = NTYPSO + 3
          NSOB   = NTYPSO - 2
@@ -1591,6 +1622,7 @@ C     =================================
       KSO0 = (NSO0-1)*NBAST + 1
       KSO1 = (NSO1-1)*NBAST + 1
       KSO2 = (NSO2-1)*NBAST + 1
+      KSO3 = (NSO3-1)*NBAST + 1
       KSOB = (NSOB-1)*NBAST + 1
       KSOB1= (NSOB1-1)*NBAST + 1
 C     =============================

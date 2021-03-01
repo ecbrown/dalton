@@ -1,7 +1,7 @@
 #define ABARHS_DEBUG -1
 !
 !  Dalton, a molecular electronic structure program
-!  Copyright (C) 2018 by the authors of Dalton.
+!  Copyright (C) by the authors of Dalton.
 !
 !  This program is free software; you can redistribute it and/or
 !  modify it under the terms of the GNU Lesser General Public
@@ -684,10 +684,10 @@ C
      &         .AND..NOT.(IATOM .EQ. 0 .AND. NOLOND)
      &         .AND..NOT.(FCKDDR.AND.EXPFCK.AND.IATOM.GT.0)) THEN
 C
-               IF (IATOM .EQ. 0) THEN
+               IF (IATOM .EQ. 0) THEN ! London B derivatives
                   ITYPE = 5
                   IF (FCKDDR) ITYPE = -5
-               ELSE
+               ELSE                   ! geometry derivatives for atom mo. IATOM
                   ITYPE = 1
                   IF (FCKDDR.AND..NOT.EXPFCK) ITYPE = 8
                END IF
@@ -715,7 +715,7 @@ CTROND
                KLAST = KJORBS
                LWRK = LWORK - KLAST + 1
 C
-               IF (ITYPE .EQ. 1) THEN
+               IF (ITYPE .EQ. 1) THEN ! nuclear derivatives for atom IATOM
                   NDMAT  = 1
                   NFMAT  = NDMAT
                   KDMAT  = KLAST
@@ -723,7 +723,7 @@ C
 C                 ... so KDMAT, KFMAT is defined in subroutine calls below,
 C                     also when WORK(KFMAT) is not used.
                   MAXDIF = 1
-               ELSE IF (ABS(ITYPE) .EQ. 5) THEN
+               ELSE IF (ABS(ITYPE) .EQ. 5) THEN ! London B field derivatives
                   NDMAT = 2
                   IF (NODV) NDMAT = 1
                   IF (MAGSUS .OR. MOLGFA) THEN
@@ -3751,8 +3751,11 @@ C  /* Deck psoor1 */
 C
       KSYMP = -1
       CALL PRPGET(LABEL,CMO,PSOINT,KSYMP,ANTSYM,WORK,LWORK,IPRINT)
-      IF (KSYMP.NE.KSYMPSO)
-     &   CALL QUIT('ERROR: unexpected property symmetry in PSOOR1')
+      IF (KSYMP.NE.KSYMPSO) THEN
+         WRITE(LUPRI,*) 'ERROR: unexpected property symmetry in PSOOR1'
+         WRITE(LUPRI,*) 'ERROR: expected & found ',KSYMP,KSYMPSO
+         CALL QUIT('ERROR: unexpected property symmetry in PSOOR1')
+      END IF
       DO 100 X = 1, 3
          ORTO = DDOT(N2ORBX,PSOINT,1,WMAT(1,X),1)
          SIGMAS(X,ISCOOR) = ORTO

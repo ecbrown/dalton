@@ -1,6 +1,6 @@
 !
 !  Dalton, a molecular electronic structure program
-!  Copyright (C) 2018 by the authors of Dalton.
+!  Copyright (C) by the authors of Dalton.
 !
 !  This program is free software; you can redistribute it and/or
 !  modify it under the terms of the GNU Lesser General Public
@@ -230,7 +230,7 @@ C
 #endif
 C
       IF (IERR.NE.0) THEN
-        WRITE (LUPRI,*) 'I/O ERROR IN CLOSE2:'
+        WRITE (LUPRI,*) 'I/O ERROR IN WCLOSE2:'
         WRITE (LUPRI,*) 'FILE:', FILE
         WRITE (LUPRI,*) 'UNIT:', LUNIT
         WRITE (LUPRI,*) 'MODE:', MODE

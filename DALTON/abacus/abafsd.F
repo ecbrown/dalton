@@ -1,7 +1,7 @@
 c -*-mode:fortran; fortran-continuation-string: "&" -*-
 !
 !  Dalton, a molecular electronic structure program
-!  Copyright (C) 2018 by the authors of Dalton.
+!  Copyright (C) by the authors of Dalton.
 !
 !  This program is free software; you can redistribute it and/or
 !  modify it under the terms of the GNU Lesser General Public
@@ -360,13 +360,13 @@ C
       IF (KLAST .GT. LWORK) CALL STOPIT('GETFD1',' ',KLAST,LWORK)
       IF (DERX) THEN
          IF (IPRINT .GE. 5) CALL TITLER
-     *      ('Differentiation in x direction',' ',200)
+     &      ('Differentiation in x direction',' ',200)
          ISIM = 1
-         IF (IATOM .EQ. 0) THEN !  x B-field derivative
-            CALL DAPTGE(NBAST,FCSOX,WORK(KFSOSQ))
-         ELSE                   !  x nuclear coordinate derivative
-            CALL DSPTSI(NBAST,FCSOX,WORK(KFSOSQ))
+         IF (IATOM .GT. 0) THEN !  x nuclear coordinate derivative
             EMYD(ISIM) = DP5*(EMY1X + DDOT(NNBASX,DCFOLD,1,FCSOX,1))
+            CALL DSPTSI(NBAST,FCSOX,WORK(KFSOSQ))
+         ELSE                   !  x B-field derivative
+            CALL DAPTGE(NBAST,FCSOX,WORK(KFSOSQ))
          END IF
 
          CALL ONETRA(CMO,FCD(1,ISIM),WORK(KFSOSQ),WORK(KLAST),LFREE,
@@ -406,8 +406,8 @@ C
      *      ('Differentiation in y direction',' ',200)
          ISIM = 2
          IF (IATOM .GT. 0) THEN
-            CALL DSPTSI(NBAST,FCSOY,WORK(KFSOSQ))
             EMYD(ISIM) = DP5*(EMY1Y + DDOT(NNBASX,DCFOLD,1,FCSOY,1))
+            CALL DSPTSI(NBAST,FCSOY,WORK(KFSOSQ))
          ELSE
             CALL DAPTGE(NBAST,FCSOY,WORK(KFSOSQ))
          END IF
