@@ -101,7 +101,7 @@
 !     SUBROUTINE SRDFT_GET_QTAO(IATOM,CMO,QTAO,
 !                               WORK,KFREE,LFREE,IPRINT)
 
-#ifdef SRDFT_MAG_DEBUG > 5
+#if SRDFT_MAG_DEBUG > 5
       write(lupri,*) 'KQTAO after SRDFT_GET_QTAO before SRDFT'
       call output(work(kqtao+3*n2basx),1, nbast,1, nbast, nbast, &
                                              nbast, -1, lupri)
@@ -125,7 +125,7 @@
 !     CALL SRDFT(ND_SIM,VXCMAT,DMAT,EDFT,HESDFT,DOERG,
 !    &           DO_MOLGRAD,DO_MOLHES,DOLND,DOATR,TRIPLET,WORK,LWORK,IPRINT_in)
 
-#ifdef SRDFT_MAG_DEBUG > 5
+#if SRDFT_MAG_DEBUG > 5
       write(lupri,*) 'KQTAO1 after SRDFT'
       call output(work(kqtao+3*n2basx),1, nbast,1, nbast, nbast, &
                                              nbast, -1, lupri)
