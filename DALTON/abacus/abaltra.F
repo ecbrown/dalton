@@ -215,6 +215,7 @@ C   INFTRL : MXNDAO
 C
 #include "maxash.h"
 #include "maxorb.h"
+#include "dummy.h"
 #include "inforb.h"
 #include "inftap.h"
 #include "infind.h"
@@ -224,6 +225,11 @@ C
 C
       CHARACTER*8, SAVE :: KEY = 'AO2MGINT' ! label for the desired 2-el integrals
 C
+      IF (LU2DER .GT. 0) CALL GPCLOSE(LU2DER,'KEEP')
+      CALL GPOPEN(LU2DER,'AO2MGINT','OLD',' ','UNFORMATTED',
+     &            IDUMMY,.FALSE.)
+      REWIND LU2DER
+
       KFREE = KFRSAV
       LFREE = LFRSAV
 C
@@ -240,10 +246,6 @@ C     record: BUF(LBINT),IBUF(LBINT,NIBUF),LENGTH + IINDX4(4,LBINT)
       KPVXR  = KW1
       KPVXRT = KVUYR
 C
-      IF (LU2DER .LE. 0) THEN
-         write(lupri,*)'TRLDRV ERROR: LU2DER not positive:',lu2der
-         call quit('TRLDRV ERROR: LU2DER not positive')
-      END IF
       if (iprint .gt. 20) then
          DO 10 ISYM = 1,NSYM
             JCMO1 = ICMO(ISYM) + 1
@@ -684,7 +686,7 @@ C
 C
       IF (LULONA .LE. 0) THEN
          write(lupri,*)'TRLRAO ERROR: LULONA not positive:',LULONA
-         call quit('TRDDRV ERROR: LULONA not positive')
+         call quit('TRLRAO ERROR: LULONA not positive')
       END IF
       REWIND LULONA
       CALL MOLLAB(KEY,LULONA,LUPRI)

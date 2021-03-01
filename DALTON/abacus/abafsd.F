@@ -1028,6 +1028,7 @@ C
 
       LOGICAL  :: DO_FV, DO_EXCH
 C
+      CALL QENTER('FCKMG2')
       CALL ERIBUF_INI
       DO_FV = NASHT .GE. 1
 C
@@ -1201,6 +1202,8 @@ C
          END IF
       END IF
 C
+      IF (LU2DER .GT. 0) CALL GPCLOSE(LU2DER,'KEEP')
+      CALL QEXIT('FCKMG2')
       RETURN
       END
 C  /* Deck trsoao */

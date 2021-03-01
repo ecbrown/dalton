@@ -905,13 +905,14 @@ C                IF (.NOT.DOERIP) THEN
      &                          WORK(KNPRIM),WORK(KNCONT),
      &                          WORK(KIORBS),IDUMMY,IDUMMY,DUMMY,
      &                          DUMMY,DUMMY,DUMMY,.FALSE.,.false.)
+                    IF (LU2DER .gt. 0) CALL GPCLOSE(LU2DER,'KEEP')
                     HFXMU  = HFXM0
                     HFXFAC = HFXFC0
                     DFTADD = DFTADD_SAVE
                     IF (SRDFTRUN .OR. HFXMU.NE.D0) THEN
                         NODV_SAVE = NODV
                         NOPV_SAVE = NOPV
-                        LU2DER_save = LU2DER ! current version LU2DER is closed as part of TWOINT call
+                        LU2DER_save = LU2DER ! for debug, save the negative number in LU2DER after GPCLOSE
                         IF (HFXMU.NE.D0) THEN
                            HFXFC0 = HFXFAC
                            HFXFAC = HFXATT
@@ -943,12 +944,12 @@ C                IF (.NOT.DOERIP) THEN
      &                             WORK(KNPRIM),WORK(KNCONT),
      &                             WORK(KIORBS),IDUMMY,IDUMMY,DUMMY,
      &                             DUMMY,DUMMY,DUMMY,.FALSE.,.false.)
-
+                        IF (LU2DER .gt. 0) CALL GPCLOSE(LU2DER,'KEEP')
                         HFXFAC = HFXFC0
                         SRINTS = .FALSE.
                         NODV   = NODV_SAVE
                         NOPV   = NOPV_SAVE
-                        LU2DER_SR = LU2DER
+                        LU2DER_SR = LU2DER ! for debug, save the negative number in LU2DER_SR after GPCLOSE
                         LU2DER    = LU2DER_SAVE
                     END IF ! SRDFTRUN or HFXMU .ne. 0
                     DFTADD = DFTADD_save
