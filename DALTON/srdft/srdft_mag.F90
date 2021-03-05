@@ -29,7 +29,7 @@
       integer :: LWORK, ipnt, ipnt_st, ipnt_end, iatom
       real*8  :: WORK(LWORK), EDFT(3), FD(n2basx,*)
       integer :: NDAO, KFREE, LFREE, KDAO, KDCAO, KDVAO, &
-                 KCMO, KDV, KLAO, KQTAO, QTAO, NUCDEP
+                 KCMO, KDV, KLAO, KQTAO, NUCDEP
 
       CALL QENTER('SRDFTBRHS')
       KFREE = 1
