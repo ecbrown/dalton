@@ -898,7 +898,7 @@ C        CALL OUTPUT(GRADFT,1,3,1,NATOMS,3,NATOMS,1,LUPRI)
          ELSE IF (.NOT.SECDER) THEN
             ! srDFT molgrad is calculated in abarlx.F when SECDER (= MOLHES)
             CALL SRDFT_MOLGRAD_DRIVER(WORK,LWORK,IPRINT)
-         END IF   
+         END IF
       END IF
 
 C     ****************************************

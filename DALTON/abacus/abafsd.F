@@ -1066,7 +1066,7 @@ C
          ELSE
             SRINTS = .TRUE.  ! short-range London integrals (srDFT part)
             HFXFAC = HFXFAC_save
-            CALL DAXPY(N2BASX,1.0D0,DVSQ,1,DCSQ,1) ! use total density matrix for short-range
+            IF (NASHT .GT. 0) CALL DAXPY(N2BASX,1.0D0,DVSQ,1,DCSQ,1) ! use total density matrix for short-range
             DO_FV  = .FALSE.
          END IF
       END IF

@@ -453,7 +453,7 @@ C           dimension ISYMDM(MXDMAT), IFCTYP(MXDMAT)
          END IF
 C
 C        Is it OK to do parallel calculation here ??
-         PARHER_IS_OK = PARHER ! has user wanted PARHER ?
+         PARHER_IS_OK = PARHER ! PARHER true when MPI (NODTOT .ge. 1)
          IF ((NASHT .GT. 0) .AND. (.NOT.(HSROHF.OR.DFTADD)))
      &      PARHER_IS_OK = .FALSE. ! parallel TWOEXP only for SCF 
 C
@@ -577,16 +577,25 @@ cfrj-end
      &                     DUMMY,DUMMY,DUMMY,DUMMY,.FALSE.,.false.)
                HFXMU  = HFXM0
                HFXFAC = HFXFC0
-
                IF (SRDFTRUN .OR. HFXMU.NE.D0) THEN
                   IF (IPRINT .GE. 2) THEN
                      CALL TIMER('lr TWOEXP/TWOINT',TIMSTR,TIMEND)
-                    IF (MOLHES .AND. SRDFTRUN) THEN
-                      CALL HEADER('srDFT long-range'//
-     &                ' two-electron integral Hessian',-1)
-                      CALL PRIHES(WORK(KHESEE),'CENTERS',
+                     IF (SRDFTRUN) THEN
+                       KCSTRA = KLAST
+                       KSCTRA = KCSTRA + 9*NUCDEP*NUCDEP
+                       KLAST  = KSCTRA + 9*NUCDEP*NUCDEP
+                       IF (MOLGRD) THEN
+                         CALL HEADER('srDFT long-range'//
+     &                   ' two-electron integral gradient',-1)
+                         CALL PRIGRD(GRADEE,WORK(KCSTRA),WORK(KSCTRA))
+                       END IF
+                       IF (MOLHES) THEN
+                         CALL HEADER('srDFT long-range'//
+     &                   ' two-electron integral Hessian',-1)
+                         CALL PRIHES(WORK(KHESEE),'CENTERS',
      &                            WORK(KCSTRA),WORK(KSCTRA))
-                    END IF
+                       END IF
+                     END IF
                   END IF
                   NODV_SAVE = NODV
                   NOPV_SAVE = NOPV
@@ -600,7 +609,7 @@ cfrj-end
                      NOPV   = .TRUE. ! no 2-electron density matrix for Hartree term
                      DFTADD = .TRUE. ! use HFXFAC for exchange
                      JDVMAT = KDMAT + N2BASX
-                     CALL DAXPY(N2BASX,1.0D0,
+                     IF (NASHT.GE.1) CALL DAXPY(N2BASX,1.0D0,
      &                     WORK(JDVMAT),1,WORK(KDMAT),1) ! now DTAO at WORK(KDMAT)
                      NDMAT_2 = 1
                      ! after next TWOINT: WORK(KFMAT) = FC_lr + FC_sr
