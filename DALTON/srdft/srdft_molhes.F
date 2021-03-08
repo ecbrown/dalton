@@ -938,12 +938,9 @@ C    &           WORK,LWORK,IPRINT_in)
          CALL OUTPUT(FDFT_D(1,3,2),1,NORBT,1,NORBT,NBAST,NBAST,-1,LUPRI)
       END IF ! SRDFT_SPINDNS
       END IF ! IPRINT test
-C
-      CALL QEXIT('SRDFT_GD_DRIVER')
 
       CALL QEXIT('SRDFT_GD_DRIVER')
       END SUBROUTINE ! SRDFT_GD_DRIVER
-
 
 C*****************************************************************************
       SUBROUTINE SRDFT_GD(V_MAT, d1E, d2E, GAO, GAO1, GAO2,

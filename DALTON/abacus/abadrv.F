@@ -975,6 +975,7 @@ C
          END DO
       END IF
       FCKDDR = .TRUE.
+      IF (SRDFTRUN) FCKDDR = .FALSE. ! TODO DEBUG - FCKDDR not implemented yet for srDFT
       EXPFCK = .FALSE.
       ABASOP = .FALSE.
       CCPPA  = .FALSE.

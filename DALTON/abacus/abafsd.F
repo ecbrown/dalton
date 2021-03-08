@@ -134,7 +134,11 @@ C
       END IF
 
       IF (FCKDDR .AND. SRDFTRUN) THEN
-         CALL QUIT('GETFD ERROR: FCKDDR not implemented for srDFT yet')
+         write(lupri,'(//A)')
+     &   'GETFD: FCKDDR disabled because not implemented for srSDFT yet'
+         FCKDDR = .FALSE.
+
+!        CALL QUIT('GETFD ERROR: FCKDDR not implemented for srDFT yet')
       END IF
 
       CALL ERIBUF_INI
