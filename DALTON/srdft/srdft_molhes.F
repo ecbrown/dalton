@@ -38,8 +38,8 @@ C*****************************************************************************
 #include "dftcom.h"
 #include "srdft_info.h"
 
-      integer, intent(in) :: iprint, LWORK
-      real*8, intent(in) :: WORK(LWORK)
+      integer, intent(in)   :: iprint, LWORK
+      real*8, intent(inout) :: WORK(LWORK)
       real*8  :: EDFT(3)
       integer :: NDAO, KFREE, LFREE, KDAO, KDCAO, KDVAO, KCMO, KVXCMAT,
      &           KDV, KQTAO, KHESMOL, KCSTRA, KSCTRA, KLAST
@@ -227,17 +227,17 @@ C*****************************************************************************
 !        IF (abs(d1E(1)).LT.THR.AND.abs(d2E(1)).LT.THR) RETURN
 !     ENDIF
 
-      RHOCGRADVEC(1:3*NUCDEP,1:2) = 0.0D0
-      RHOSGRADVEC(1:3*NUCDEP,1:2) = 0.0D0
+      RHOCGRADVEC(1:3*NUCDEP,1:2)  = 0.0D0
+      RHOSGRADVEC(1:3*NUCDEP,1:2)  = 0.0D0
       GAMCCGRADVEC(1:3*NUCDEP,1:2) = 0.0D0
       GAMSSGRADVEC(1:3*NUCDEP,1:2) = 0.0D0
       GAMCSGRADVEC(1:3*NUCDEP,1:2) = 0.0D0
-      drho_c(:) = 0.0d0
-      drho_s(:) = 0.0d0
-      dArho_c(:) = 0.0d0
-      dArho_s(:) = 0.0d0
-      dBrho_c(:) = 0.0d0
-      dBrho_s(:) = 0.0d0
+      drho_c(:)   = 0.0d0
+      drho_s(:)   = 0.0d0
+      dArho_c(:)  = 0.0d0
+      dArho_s(:)  = 0.0d0
+      dBrho_c(:)  = 0.0d0
+      dBrho_s(:)  = 0.0d0
       dABrho_c(:) = 0.0d0
       dABrho_s(:) = 0.0d0
 
@@ -261,8 +261,8 @@ C*****************************************************************************
       END DO ! IATOM = 1, NUCDEP
 
       IF (MAXREP .EQ. 0 .and. .not. DOGGA) THEN
-      ! simpler code if no symmetry
-      ! NB GGA not implemented here yet
+         ! simpler code if no symmetry
+         ! NB GGA not implemented here yet TODO
          DO IA = 1, NBAST
             ISCOOR = 3*(IPCEN(IA)-1)
             RHOCGRADVEC(ISCOOR+1,1) = RHOCGRADVEC(ISCOOR+1,1)
@@ -282,13 +282,14 @@ C*****************************************************************************
             DO N1 = 1,3
                DO N2 = 1,3
                   N12X=N12(N1,N2)
+                  ! these diagonal terms only when atom_a = atom_b
                   HESMOL(ISCOOR+N1,ISCOOR+N2) =
-     &            HESMOL(ISCOOR+N1,JSCOOR+N2) +
+     &            HESMOL(ISCOOR+N1,ISCOOR+N2) +
      &               d1E(1) * 2.0D0 * GAO2(IA,N12X) *
      &                DMATGAOSR(IA,1)
                   IF (srdft_spindns) THEN
                      HESMOL(ISCOOR+N1,ISCOOR+N2) =
-     &               HESMOL(ISCOOR+N1,JSCOOR+N2) +
+     &               HESMOL(ISCOOR+N1,ISCOOR+N2) +
      &               d1E(2) * 2.0D0 * GAO2(IA,N12X) *
      &                DMATGAOSR(IA,2)
                   END IF !srdft_spindns
@@ -794,7 +795,7 @@ C     calculate DTAO in WORK(KDAO) (and DSAO in WORK(KDAO+N2BASX), if SRDFT_SPIN
       CALL SRDFT_GET_QTAO(IATOM_GD,WORK(KCMO),WORK(KQTAO),
      &   WORK,KFREE,LFREE,IPRDFT)
 
-#ifdef SRDFT_DEBUG > 20
+#if SRDFT_DEBUG > 20
          CALL HEADER('srDFT QTAO derivative matrix (x direction)',
      &      -1)
          CALL OUTPUT(WORK(KQTAO),1,NBAST,1,NBAST,NBAST,NBAST,-1,LUPRI)
@@ -826,7 +827,7 @@ C     CALL SRDFT(ND_SIM,VxcMAT,DMAT,EDFT(1:3),HESMOL,
 C    &           DOERG,DO_MOLGRAD,DO_MOLHES,DOLND,DOATR,TRIPLET,
 C    &           WORK,LWORK,IPRINT_in)
 
-#ifdef SRDFT_DEBUG > 20
+#if SRDFT_DEBUG > 20
          CALL HEADER('srDFT QTAO derivative matrix (x direction)',
      &      -1)
          CALL OUTPUT(WORK(KQTAO),1,NBAST,1,NBAST,NBAST,NBAST,-1,LUPRI)
@@ -868,7 +869,7 @@ C    &           WORK,LWORK,IPRINT_in)
       END IF
       CALL DAXPY(NDAO*3*N2BASX,1.0D0,WORK(KFC_D),1,FC_D,1) ! add to H1_D
 
-#ifdef SRDFT_DEBUG > 20
+#if SRDFT_DEBUG > 20
          CALL HEADER('srDFT FC_D Fock derivative matrix (x direction)',
      &      -1)
          CALL OUTPUT(WORK(KFC_D),1,NBAST,1,NBAST,NBAST,NBAST,-1,LUPRI)
@@ -940,6 +941,7 @@ C    &           WORK,LWORK,IPRINT_in)
       END IF ! IPRINT test
 
       CALL QEXIT('SRDFT_GD_DRIVER')
+
       END SUBROUTINE ! SRDFT_GD_DRIVER
 
 C*****************************************************************************

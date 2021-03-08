@@ -651,6 +651,8 @@ CHJ Sep 2001 end
       END IF
       IF (DOSEL .OR. SYMTST) THEN
          DIFMAX = D0
+         IMX    = 0
+         JMX    = 0
          DO 300 I = 1, NOP
             DO 400 J = 1, I - 1
                DIF = ABS(REL(I,J) - REL(J,I))
@@ -668,7 +670,8 @@ CHJ Sep 2001 end
             CALL HEADER('Relaxation matrix after averaging',-1)
             CALL OUTPUT(REL,1,NOP,1,NOP,NOP,NOP,1,LUPRI)
             WRITE (LUPRI,'(A,1P,D16.8)') ' Largest deviation:', DIFMAX
-            WRITE (LUPRI,'(A,2I5)')      ' Element:          ', IMX,JMX
+            IF (IMX .NE. 0)
+     &      WRITE (LUPRI,'(A,2I5)')      ' Element:          ', IMX,JMX
          END IF
       END IF
       RETURN

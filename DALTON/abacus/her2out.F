@@ -799,7 +799,9 @@ C
 #include "nodint.h"
 #include "symmet.h"
 #include "chrxyz.h"
-      SAVE NBUF, NFLAGS, IRPOLD, ICROLD, ICTOLD, NBFOLD
+      INTEGER NBUF, NFLAGS, IRPOLD, ICROLD, ICTOLD, NBFOLD
+      SAVE    NBUF, NFLAGS, IRPOLD, ICROLD, ICTOLD, NBFOLD
+      CHARACTER*8 KEY
 C
 
 C
@@ -840,15 +842,17 @@ C
             IF (SRINTS) THEN ! for short-range integrals
                CALL GPOPEN (LU2DER,'AO2DRSRI','UNKNOWN',' ',
      &            'UNFORMATTED',IDUMMY,.FALSE.)
+               KEY = 'AO2DRSRI'
             ELSE
                CALL GPOPEN (LU2DER,'AO2DRINT','UNKNOWN',' ',
      &            'UNFORMATTED',IDUMMY,.FALSE.)
+               KEY = 'AO2DRINT'
             ENDIF
             REWIND LU2DER
             CALL NEWLAB('BASINFO ',LU2DER,LUPRI)
             LENINT4 = 2*LBUF + NIBUF*LBUF + 1 ! BUF(LBUF),IBUF4(LBUF*NIBUF),ICOUNT4
             WRITE (LU2DER) MAXREP+1,NAOS(1:8),LBUF,NIBUF,NBITS,LENINT4
-            CALL NEWLAB('AO2DRINT',LU2DER,LUPRI)
+            CALL NEWLAB(KEY,LU2DER,LUPRI)
          END IF
 C
          ICOUNT =  0
