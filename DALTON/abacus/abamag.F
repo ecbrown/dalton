@@ -2718,7 +2718,7 @@ C
 C
 C Print individual contributions, if requested
 C
-      IF (ISPPRI .GE. 10) THEN
+      IF (ISPPRI .GT. 5) THEN
          CALL HEADER('DSO-part of coupling constants',1)
          CALL PRIHES (SPNDSO,'SPNSPN',CSTRA,SCTRA)
          CALL HEADER ('PSO-part of coupling constants',1)
@@ -2818,7 +2818,7 @@ C
 C
 C Print section
 C
-      IF (ISPPRI .GT. 5) THEN
+      IF (ISPPRI .GE. 5) THEN
          DO 70 ITYP = 1, 5
             IF (ITYP .EQ. 1) THEN
                CALL HEADER('Total spin-spin couplings',-1)
@@ -2833,17 +2833,15 @@ C
             END IF
             CALL HEADER('Isotropic couplings',-1)
             CALL PRIDIS(NAMDEP,AVEISO(1,ITYP),NUCDEP)
-            IF (ISPPRI .GT. 10 .AND. ITYP .EQ. 1) THEN
+            IF (ITYP .EQ. 1) THEN
                CALL HEADER('Anisotropic couplings',-1)
                CALL PRIDIS(NAMDEP,ANISO(1),NUCDEP)
-               IF (ITYP .GT. 2) THEN
-                  CALL HEADER('Asymmetric part of couplings',-1)
-                  CALL PRIDIS(NAMDEP,ASYM(1),NUCDEP)
-                  CALL HEADER('S-parameter of couplings',-1)
-                  CALL PRIDIS(NAMDEP,APAR(1),NUCDEP)
-                  CALL HEADER('A-parameter of couplings',-1)
-                  CALL PRIDIS(NAMDEP,SPAR(1),NUCDEP)
-               END IF
+               CALL HEADER('Asymmetric part of couplings',-1)
+               CALL PRIDIS(NAMDEP,ASYM(1),NUCDEP)
+               CALL HEADER('S-parameter of couplings',-1)
+               CALL PRIDIS(NAMDEP,APAR(1),NUCDEP)
+               CALL HEADER('A-parameter of couplings',-1)
+               CALL PRIDIS(NAMDEP,SPAR(1),NUCDEP)
             END IF
  70      CONTINUE
       END IF
@@ -3045,7 +3043,7 @@ C
 C
 C Print section
 C
-      IF (ISPPRI .GT. 5) THEN
+      IF (ISPPRI .GE. 5) THEN
          DO 70 ITYP = 1, 5
             IF (ITYP .EQ. 1) THEN
                CALL HEADER('Total spin-spin couplings',-1)
@@ -3060,17 +3058,15 @@ C
             END IF
             CALL HEADER('Isotropic couplings',-1)
             CALL PRIDIS(NAMDEP,AVEISO(1,ITYP),NUCDEP)
-            IF (ISPPRI .GT. 10 .AND. ITYP .EQ. 1) THEN
+            IF (ITYP .EQ. 1) THEN
                CALL HEADER('Anisotropic couplings',-1)
                CALL PRIDIS(NAMDEP,ANISO(1),NUCDEP)
-               IF (ITYP .GT. 2) THEN
-                  CALL HEADER('Asymmetric part of couplings',-1)
-                  CALL PRIDIS(NAMDEP,ASYM(1),NUCDEP)
-                  CALL HEADER('S-parameter of couplings',-1)
-                  CALL PRIDIS(NAMDEP,APAR(1),NUCDEP)
-                  CALL HEADER('A-parameter of couplings',-1)
-                  CALL PRIDIS(NAMDEP,SPAR(1),NUCDEP)
-               END IF
+               CALL HEADER('Asymmetric part of couplings',-1)
+               CALL PRIDIS(NAMDEP,ASYM(1),NUCDEP)
+               CALL HEADER('S-parameter of couplings',-1)
+               CALL PRIDIS(NAMDEP,APAR(1),NUCDEP)
+               CALL HEADER('A-parameter of couplings',-1)
+               CALL PRIDIS(NAMDEP,SPAR(1),NUCDEP)
             END IF
  70      CONTINUE
       END IF
