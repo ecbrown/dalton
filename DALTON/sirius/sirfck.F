@@ -782,6 +782,7 @@ C           CALL OUTPUT(WORK(KSRAO),1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
 C
 C     ***************** ADD SR-DFT contribution if MCSCF-DFT or if HF-SRDFT
 C
+      IF (.NOT. SKIP_SRDFT) THEN
       IF (ADDSRI.AND.(DOHFSRDFT.OR.DOMCSRDFT).AND.(.NOT.PREHF)) THEN
 #ifndef MOD_SRDFT
          call quit('srdft not included in this version')
@@ -1080,6 +1081,7 @@ C
 #endif
 #endif  /* MOD_SRDFT */
       END IF ! (ADDSRI.AND.(DOHFSRDFT.OR.DOMCSRDFT).AND.(.NOT.PREHF))
+      END IF ! .not. SKIP_SRDFT
 C
       IF (NODDYDF) THEN
          IF (IFCTYP(1).NE.11) THEN

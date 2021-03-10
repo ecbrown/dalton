@@ -194,7 +194,7 @@ C (3) Calculate orbital part of GD vectors.
 C
 C     Adding last term of dft-contribution to fock derivative matrix
 C
-      IF (DFTADD) THEN
+      IF (DFTADD .OR. SRDFTRUN) THEN
          CALL DAXPY(N2ORBX,D1,DFTFD,1,FDC,1)
       END IF
 C
@@ -1234,10 +1234,11 @@ C
 #include "iratdef.h"
       PARAMETER (D2 = 2.0D0, DM1 = -1.0D0)
 C
-      LOGICAL   LONDON, DFTADD_save
-      DIMENSION TMAT(N2ORBX,NTMAT),CMO(*),UDV(*)
-      DIMENSION FXC(NORBT,NORBT,NTMAT), FXV(NORBT,NORBT,NTMAT)
-      DIMENSION WRK(LWRK)
+      INTEGER   NTMAT, LWRK, IPRLIN_in
+      REAL*8    TMAT(N2ORBX,NTMAT),CMO(*),UDV(*)
+      REAL*8    FXC(NORBT,NORBT,NTMAT), FXV(NORBT,NORBT,NTMAT)
+      LOGICAL   LONDON
+      REAL*8    WRK(LWRK)
 C
 C Used from common blocks:
 C   INFINP : DIRFCK
@@ -1252,12 +1253,9 @@ C
 #include "infpri.h"
 #include "dftcom.h"
 C
-      PARAMETER (MXTMAT = 50)
-      DIMENSION ISYMDM(MXTMAT), IFCTYP(MXTMAT)
+      INTEGER   ISYMDM(3*NTMAT), IFCTYP(3*NTMAT) ! automatic arrays
+      LOGICAL   DFTADD_save, SKIP_SRDFT_save
 C
-      IF (NTMAT .GT. MXTMAT) THEN
-         CALL QUIT('FATAL ERROR: increase MXTMAT parameter in TR1LFK')
-      END IF
       IPRLIN = max( IPRLIN_in, ABARHS_DEBUG) 
 C
       KFRSAV = 1
@@ -1385,10 +1383,13 @@ C     Scale anti-symmetric density to "get things right..."
 
       IPRFCK_save = IPRFCK
       IPRFCK = IPRLIN
+      SKIP_SRDFT_save = SKIP_SRDFT
+      SKIP_SRDFT = .TRUE.  ! if srdft, skip xc contribution but include Jsr constribution
       CALL SIRFCK(WRK(KFXCAO),WRK(KDXCAO),NXMAT,ISYMDM,IFCTYP,
      &            DIRFCK,WRK(KFREE),LFREE)
 !          SIRFCK(FMAT,DMAT,NDMAT,ISYMDM,IFCTYP,
 !    &            AO_DIRECT,WRK,LWORK)
+      SKIP_SRDFT = SKIP_SRDFT_save
 
       IPRFCK = IPRFCK_save
       DFTADD = DFTADD_save

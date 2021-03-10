@@ -395,6 +395,7 @@ C  ---> Initialize SR-DFT stuff here !
       SRHYBR    = .FALSE.
       SRDFT_SPINDNS = .FALSE.
       SRDFT_LOCALSPIN = .FALSE.
+      SKIP_SRDFT = .TRUE.
 C <---
       DOCINO    = .FALSE.
       DOFCI     = .FALSE. ! Do Full CI
@@ -2698,6 +2699,7 @@ C
 !     if long-range WFT short-range DFT, process functional keywords :
 #ifdef MOD_SRDFT
       IF (ADDSRI) THEN
+        SKIP_SRDFT= .FALSE. ! variable for skipping srDFT xc in SIRFCK, but do not skip sr 2-el integrals
         IF (SRFUN_set) THEN
           CALL SRFUN_INPUT(SR_FUNCS)
           IF (CHIVAL .LT. 0.0D0) THEN
@@ -2705,8 +2707,8 @@ C
             WRITE(LUPRI,'(/A)')
      &      ' mu value for srDFT set to 0.4 (default)'
           ELSE
-            WRITE(LUPRI,'(/A,F5.2,A)')
-     &      ' mu value for srDFT is',CHIVAL,' (user input)'
+            WRITE(LUPRI,'(/A,F15.6)')
+     &      ' (user input) mu value for srDFT set to',CHIVAL
           END IF
           DOSRIN = .TRUE.
           ! default is erf
@@ -5984,7 +5986,7 @@ C
       NFROT   = ISUM(NSYM,NFRO,1)
       NFRRHFT = ISUM(NSYM,NFRRHF,1)
       NFRMP2T = ISUM(NSYM,NFRMP2,1)
-      IF (DOSCF .AND. NFRHFT .GT. 0) THEN
+      IF (DOSCF .AND. NFRRHFT .GT. 0) THEN
          IF (DODFT) THEN
             WRITE (IWUNIT,6110) NFRRHFT,(NFRRHF(I),I=1,NSYM)
          ELSE IF (DOHFSRDFT) THEN
