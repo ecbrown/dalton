@@ -913,7 +913,7 @@ C     *************************
 C     ***** Print Section *****
 C     *************************
 C
-      IF (IPRINT .GT. 0) THEN
+      IF (IPRINT .GE. 2) THEN
          IF (EXPGRA) THEN
             CALL HEADER('One-electron part of alpha gradient',-1)
             WRITE (LUPRI,'(2X,5F12.8)') (ALPGRD(I),I=1,KMAX)

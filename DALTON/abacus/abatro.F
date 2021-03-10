@@ -1270,7 +1270,7 @@ C
       KLAST  = KSCTRA + 9*NUCDEP*NUCDEP
       IF (KLAST .GT. LWORK) CALL STOPIT('TRAROT','TRACOR',KLAST,LWORK)
       IF (TROHES) THEN
-         IF (IPRINT .GE. 5) THEN
+         IF (IPRINT .GE. 2) THEN
             CALL HEADER('Total molecular Hessian - TRAROT',-1)
             CALL PRIHES(HESTR,'CENTERS',WORK(KCSTRA),WORK(KSCTRA))
          END IF

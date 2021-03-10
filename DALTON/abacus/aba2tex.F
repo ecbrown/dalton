@@ -653,7 +653,7 @@ C
          KLAST  = KSCTRA + 9*NUCDEP*NUCDEP
          IF (KLAST .GT. LWORK) 
      &        CALL STOPIT('TWOLOP','PRINT ',KLAST,LWORK)
-         IF (IPRINT .GT. 0) THEN
+         IF (IPRINT .GE. 2) THEN
             IF (EXPGRA) THEN
                CALL HEADER('Alpha gradient',-1)
                WRITE (LUPRI,'(2X,5F12.8)') (ALPGRD(I),I=1,NPBAS)

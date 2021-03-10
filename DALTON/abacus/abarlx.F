@@ -460,7 +460,7 @@ C
          KLAST  = KSCTRA + 9*NUCDEP*NUCDEP
          IF (KLAST .GT. LWRK1) 
      &        CALL STOPIT('RELAX ','TRACOR',KLAST,LWRK1)
-         IF (MOLHES .AND. .NOT. DOTRPL) THEN
+         IF (MOLHES .AND. .NOT. DOTRPL .AND. IPRINT .GE. 2) THEN
             CALL HEADER('Relaxation part of Hessian',-1)
             CALL PRIHES(WORK(KHESRL),'CENTERS',
      &                  WORK(KCSTRA),WORK(KSCTRA))
