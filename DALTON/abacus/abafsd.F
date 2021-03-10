@@ -311,6 +311,7 @@ C
                ITURN = 0
   100          ITURN = ITURN + 1
 
+
                KINT  = 1
                KIINT = KINT + LBUF_INT
  150           CONTINUE
@@ -319,6 +320,8 @@ C
      &            IINDX4,LENGTH)
                   IF (IPRINT .GE. 05) WRITE (LUPRI, '(/A,I5)')
      &            ' Two-electron integral buffer read, LENGTH =',LENGTH
+                  if (LENGTH .gt. 0 .AND. IPRINT .GE. 25)
+     &            write(lupri,'(1P,10E12.5)') WORK(KINT:KINT-1+LENGTH)
                   IF (LENGTH .GT. 0) THEN
                      CALL FCKTWO(FCSOX,FVSOX,DCSO,DVSO,WORK(KINT),
      &                           IINDX4,LENGTH,IPRINT)
@@ -365,15 +368,15 @@ C
       IF (DERX) THEN
          IF (IPRINT .GE. 5) CALL TITLER
      &      ('Differentiation in x direction',' ',200)
-         ISIM = 1
+         Ixyz = 1
          IF (IATOM .GT. 0) THEN !  x nuclear coordinate derivative
-            EMYD(ISIM) = DP5*(EMY1X + DDOT(NNBASX,DCFOLD,1,FCSOX,1))
+            EMYD(Ixyz) = DP5*(EMY1X + DDOT(NNBASX,DCFOLD,1,FCSOX,1))
             CALL DSPTSI(NBAST,FCSOX,WORK(KFSOSQ))
          ELSE                   !  x B-field derivative
             CALL DAPTGE(NBAST,FCSOX,WORK(KFSOSQ))
          END IF
 
-         CALL ONETRA(CMO,FCD(1,ISIM),WORK(KFSOSQ),WORK(KLAST),LFREE,
+         CALL ONETRA(CMO,FCD(1,Ixyz),WORK(KFSOSQ),WORK(KLAST),LFREE,
      &               IATOM,1,IPRINT)
 
          IF (DOFV) THEN
@@ -382,23 +385,24 @@ C
             ELSE
                CALL DAPTGE(NBAST,FVSOX,WORK(KFSOSQ))
             END IF
-            CALL ONETRA(CMO,FVD(1,ISIM),WORK(KFSOSQ),WORK(KLAST),LFREE,
+            CALL ONETRA(CMO,FVD(1,Ixyz),WORK(KFSOSQ),WORK(KLAST),LFREE,
      &                  IATOM,1,IPRINT)
          END IF
          IF (IPRINT .GE. 5) THEN
-            WRITE (LUPRI,'(A,F24.10,/)')
-     *        ' Inactive contribution to molecular gradient:',EMYD(ISIM)
-            CALL HEADER('Inactive SO Fock matrix',-1)
+            WRITE (LUPRI,'(/A,F24.10)')
+     *        ' Inactive contribution to molecular gradient:',EMYD(Ixyz)
+            CALL HEADER('Inactive SO Fock matrix - x direction',-1)
             CALL OUTPAK(FCSOX,NBAST,1,LUPRI)
-            CALL HEADER('Inactive MO Fock matrix',-1)
-            CALL OUTPUT(FCD(1,ISIM),1,NORBT,1,NORBT,NBAST,NBAST,1,LUPRI)
+            CALL HEADER('Inactive MO Fock matrix - x direction',-1)
+            CALL OUTPUT(FCD(1,Ixyz),1,NORBT,1,NORBT,NBAST,NBAST,1,LUPRI)
             IF (DOFV) THEN
-               CALL HEADER('Active SO Fock matrix',-1)
+               CALL HEADER('Active SO Fock matrix - x direction',-1)
                CALL OUTPAK(FVSOX,NBAST,1,LUPRI)
-               CALL HEADER('Active MO Fock matrix',-1)
-               CALL OUTPUT(FVD(1,ISIM),1,NORBT,1,NORBT,NORBT,NORBT,1,
+               CALL HEADER('Active MO Fock matrix - x direction',-1)
+               CALL OUTPUT(FVD(1,Ixyz),1,NORBT,1,NORBT,NORBT,NORBT,1,
      &                     LUPRI)
             END IF
+            flush(lupri)
          END IF
       END IF
 C
@@ -408,14 +412,14 @@ C
       IF (DERY) THEN
          IF (IPRINT .GE. 5) CALL TITLER
      *      ('Differentiation in y direction',' ',200)
-         ISIM = 2
+         Ixyz = 2
          IF (IATOM .GT. 0) THEN
-            EMYD(ISIM) = DP5*(EMY1Y + DDOT(NNBASX,DCFOLD,1,FCSOY,1))
+            EMYD(Ixyz) = DP5*(EMY1Y + DDOT(NNBASX,DCFOLD,1,FCSOY,1))
             CALL DSPTSI(NBAST,FCSOY,WORK(KFSOSQ))
          ELSE
             CALL DAPTGE(NBAST,FCSOY,WORK(KFSOSQ))
          END IF
-         CALL ONETRA(CMO,FCD(1,ISIM),WORK(KFSOSQ),WORK(KLAST),LFREE,
+         CALL ONETRA(CMO,FCD(1,Ixyz),WORK(KFSOSQ),WORK(KLAST),LFREE,
      &               IATOM,2,IPRINT)
          IF (DOFV) THEN
             IF (IATOM .GT. 0) THEN
@@ -423,23 +427,24 @@ C
             ELSE
                CALL DAPTGE(NBAST,FVSOY,WORK(KFSOSQ))
             END IF
-            CALL ONETRA(CMO,FVD(1,ISIM),WORK(KFSOSQ),WORK(KLAST),LFREE,
+            CALL ONETRA(CMO,FVD(1,Ixyz),WORK(KFSOSQ),WORK(KLAST),LFREE,
      &                  IATOM,2,IPRINT)
          END IF
          IF (IPRINT .GE. 5) THEN
             WRITE (LUPRI,'(A,F24.10,/)')
-     *        ' Inactive contribution to molecular gradient:',EMYD(ISIM)
-            CALL HEADER('Inactive SO Fock matrix',-1)
+     *        ' Inactive contribution to molecular gradient:',EMYD(Ixyz)
+            CALL HEADER('Inactive SO Fock matrix - y direction',-1)
             CALL OUTPAK(FCSOY,NBAST,1,LUPRI)
-            CALL HEADER('Inactive MO Fock matrix',-1)
-            CALL OUTPUT(FCD(1,ISIM),1,NORBT,1,NORBT,NBAST,NBAST,1,LUPRI)
+            CALL HEADER('Inactive MO Fock matrix - y direction',-1)
+            CALL OUTPUT(FCD(1,Ixyz),1,NORBT,1,NORBT,NORBT,NORBT,1,LUPRI)
             IF (DOFV) THEN
-               CALL HEADER('Active SO Fock matrix',-1)
+               CALL HEADER('Active SO Fock matrix - y direction',-1)
                CALL OUTPAK(FVSOY,NBAST,1,LUPRI)
-               CALL HEADER('Active MO Fock matrix',-1)
-               CALL OUTPUT(FVD(1,ISIM),1,NORBT,1,NORBT,NORBT,NORBT,1,
+               CALL HEADER('Active MO Fock matrix - y direction',-1)
+               CALL OUTPUT(FVD(1,Ixyz),1,NORBT,1,NORBT,NORBT,NORBT,1,
      &                     LUPRI)
             END IF
+            flush(lupri)
          END IF
       END IF
 C
@@ -449,14 +454,14 @@ C
       IF (DERZ) THEN
          IF (IPRINT .GE. 5) CALL TITLER
      *      ('Differentiation in z direction',' ',200)
-         ISIM = 3
+         Ixyz = 3
          IF (IATOM .GT. 0) THEN
-            EMYD(ISIM) = DP5*(EMY1Z + DDOT(NNBASX,DCFOLD,1,FCSOZ,1))
+            EMYD(Ixyz) = DP5*(EMY1Z + DDOT(NNBASX,DCFOLD,1,FCSOZ,1))
             CALL DSPTSI(NBAST,FCSOZ,WORK(KFSOSQ))
          ELSE
             CALL DAPTGE(NBAST,FCSOZ,WORK(KFSOSQ))
          END IF
-         CALL ONETRA(CMO,FCD(1,ISIM),WORK(KFSOSQ),WORK(KLAST),LFREE,
+         CALL ONETRA(CMO,FCD(1,Ixyz),WORK(KFSOSQ),WORK(KLAST),LFREE,
      &               IATOM,3,IPRINT)
          IF (DOFV) THEN
             IF (IATOM .EQ. 0) THEN
@@ -464,23 +469,24 @@ C
             ELSE
                CALL DSPTSI(NBAST,FVSOZ,WORK(KFSOSQ))
             END IF
-            CALL ONETRA(CMO,FVD(1,ISIM),WORK(KFSOSQ),WORK(KLAST),LFREE,
+            CALL ONETRA(CMO,FVD(1,Ixyz),WORK(KFSOSQ),WORK(KLAST),LFREE,
      &                  IATOM,3,IPRINT)
          END IF
          IF (IPRINT .GE. 5) THEN
             WRITE (LUPRI,'(A,F24.10,/)')
-     *        ' Inactive contribution to molecular gradient:',EMYD(ISIM)
-            CALL HEADER('Inactive SO Fock matrix',-1)
+     *        ' Inactive contribution to molecular gradient:',EMYD(Ixyz)
+            CALL HEADER('Inactive SO Fock matrix - z direction',-1)
             CALL OUTPAK(FCSOZ,NBAST,1,LUPRI)
-            CALL HEADER('Inactive MO Fock matrix',-1)
-            CALL OUTPUT(FCD(1,ISIM),1,NORBT,1,NORBT,NBAST,NBAST,1,LUPRI)
+            CALL HEADER('Inactive MO Fock matrix - z direction',-1)
+            CALL OUTPUT(FCD(1,Ixyz),1,NORBT,1,NORBT,NBAST,NBAST,1,LUPRI)
             IF (DOFV) THEN
-               CALL HEADER('Active SO Fock matrix',-1)
+               CALL HEADER('Active SO Fock matrix - z direction',-1)
                CALL OUTPAK(FVSOZ,NBAST,1,LUPRI)
-               CALL HEADER('Active MO Fock matrix',-1)
-               CALL OUTPUT(FVD(1,ISIM),1,NORBT,1,NORBT,NORBT,NORBT,1,
+               CALL HEADER('Active MO Fock matrix - z direction',-1)
+               CALL OUTPUT(FVD(1,Ixyz),1,NORBT,1,NORBT,NORBT,NORBT,1,
      &                     LUPRI)
             END IF
+            flush(lupri)
          END IF
       END IF
       RETURN
@@ -547,6 +553,7 @@ C
          IOFF = IBAS(ISYM)
          DO 100 R = 1, NBAS(ISYM)
             DO 200 S = 1,R
+               RS = (IOFF + R)*(IOFF + R - 1)/2 + IOFF + S
 C
 C              (I) Inactive contribution DCRS
 C
@@ -556,8 +563,14 @@ C
                   DCRS = DCRS + CMO(ICEND+ICENDI+R)*CMO(ICEND+ICENDI+S)
                   ICENDI = ICENDI + NBAS(ISYM)
   300          CONTINUE
-               DCRS = DCRS + DCRS
+               DCRS = DCRS + DCRS ! doubly occupied
                IF (NODC) DCRS = D0
+               DCSO(RS) = DCRS
+               IF (R .EQ. S) THEN
+                  DCFOLD(RS) = DCRS
+               ELSE
+                  DCFOLD(RS) = DCRS + DCRS
+               END IF
 C
 C              (II) Active contribution DVRS
 C
@@ -582,15 +595,8 @@ C
   410                CONTINUE
                      UV = UV + IASHI
                      ICENDU = ICENDU + NBAS(ISYM)
+                     DVSO(RS) = DVRS
   400             CONTINUE
-               END IF
-               RS = (IOFF + R)*(IOFF + R - 1)/2 + IOFF + S
-               DCSO(RS) = DCRS
-               DVSO(RS) = DVRS
-               IF (R .EQ. S) THEN
-                  DCFOLD(RS) = DCRS
-               ELSE
-                  DCFOLD(RS) = DCRS + DCRS
                END IF
   200       CONTINUE
   100    CONTINUE
