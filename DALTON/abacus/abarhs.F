@@ -617,8 +617,8 @@ C           However, in order to save memory, they are used as temporary
 C           arrays for AO-matrices in GETFD of dimension N2BASX
 C
             KDFTFD = KDV    + NNASHX
-            IF (DFTADD) THEN
-               KFDC   = KDFTFD + 3*N2BASX
+            IF (DFTADD .OR. SRDFTRUN) THEN ! both DFT and srDFT
+               KFDC   = KDFTFD + 3*N2BASX  ! memory for the extra derivative matrices because of non-linearity in (sr)DFT
             ELSE
                KFDC   = KDFTFD
             END IF
@@ -627,9 +627,16 @@ C
 C           Calculated in GETSD:
 C
             IF (NODV) THEN
-               KTD    = KFDV
+               KFSV   = KFDV
+               KTD    = KFSV
             ELSE
-               KTD    = KFDV   + 3*N2ORBX
+               KFSV   = KFDV   + 3*N2ORBX
+               IF (SRDFTRUN .AND. SRDFT_SPINDNS) THEN
+                  KTD = KFSV   + 3*N2ORBX
+                  CALL QUIT('SRDFT_SPINDNS not implemented in RHSIDE')
+               ELSE
+                  KTD = KFSV
+               END IF
             END IF
 C
 C           Read in from SIRIFC:
@@ -648,13 +655,8 @@ C            IF (SHIELD .OR. SPINRO) THEN
                KWMAT = KTEMP
                KTEMP = KWMAT
             END IF
-            IF (MAGSUS .OR. MOLGFA) THEN
-               KSYMAT = KTEMP
-               KWRKGD  = KSYMAT + 3*N2ORBX
-            ELSE
-               KSYMAT = KTEMP
-               KWRKGD = KSYMAT + 3*N2ORBX
-            END IF
+            KSYMAT = KTEMP
+            KWRKGD = KSYMAT + 3*N2ORBX
             LWRKGD = LWORK  - KWRKGD + 1
             IF (KWRKGD.GT.LWORK)
      &         CALL STOPIT('RHSIDE','MAKEGD',KWRKGD,LWORK)
@@ -1214,8 +1216,10 @@ C
          WRITE (LUPRI,'(A,L5)')  ' RUNTRA ', RUNTRA
          WRITE (LUPRI,'(A,3F12.6)') ' EMYD ', (EMYD(I),I=1,3)
          IF (IPRMAX .GT. 10) THEN
-            CALL HEADER('DV matrix',-1)
-            CALL OUTPAK(DV,NASHT,1,LUPRI)
+            IF (.NOT. NODV) THEN
+               CALL HEADER('DV matrix',-1)
+               CALL OUTPAK(DV,NASHT,1,LUPRI)
+            END IF
             IF (DERIV(1)) THEN
                CALL HEADER('FDC matrix - x direction',-1)
                CALL OUTPUT(FDC(1,1),1,NORBT,1,NORBT,NBAST,NBAST,1,
@@ -1372,7 +1376,7 @@ C
          KFDVSQ = KFDCSQ + N2ORBX
          KTDSQ  = KFDVSQ + N2ORBX
          KDFTSQ = KTDSQ  + N2ORBX
-         IF (DFTADD) THEN
+         IF (DFTADD .OR. SRDFTRUN) THEN
             KUMAT = KDFTSQ + N2ORBX
          ELSE
             KUMAT = KDFTSQ
@@ -1494,7 +1498,7 @@ C
      &         WRITE(LUPRI,'(/A)') 'Calling EXFDTD with FDC'
             CALL EXFDTD(FDC(1,ICOOR),WORK(KFDCSQ),ISYM,IPRMAX)
 
-            IF (DFTADD) THEN
+            IF (DFTADD .OR. SRDFTRUN) THEN
                IF (IPRMAX .GT. 10)
      &            WRITE(LUPRI,'(/A)') 'Calling EXFDTD with DFTFD'
                CALL EXFDTD(DFTFD(1,ICOOR),WORK(KDFTSQ),ISYM,IPRMAX)
@@ -2098,14 +2102,17 @@ C
                CALL OUTPUT(FOCK(ISTRI),1,NORBI,1,NORBI,
      *                     NORBI,NORBI,1,LUPRI)
    50       CONTINUE
-            CALL AROUND('DV matrix in GETY')
-            CALL OUTPAK(DV,NASHT,1,LUPRI)
             CALL AROUND('FDC matrix in GETY')
             CALL OUTPUT(FDC,1,NORBT,1,NORBT,NORBT,NORBT,1,LUPRI)
+         IF (NASHT .GT. 0) THEN
+            CALL AROUND('DV matrix in GETY')
+            CALL OUTPAK(DV,NASHT,1,LUPRI)
             CALL AROUND('FDV matrix in GETY')
             CALL OUTPUT(FDV,1,NORBT,1,NORBT,NORBT,NORBT,1,LUPRI)
+         END IF
             CALL AROUND('FSC matrix in GETY')
             CALL OUTPUT(FSC,1,NORBT,1,NORBT,NORBT,NORBT,1,LUPRI)
+         IF (NASHT .GT. 0) THEN
             CALL AROUND('FSV matrix in GETY')
             CALL OUTPUT(FSV,1,NORBT,1,NORBT,NORBT,NORBT,1,LUPRI)
             CALL AROUND('QD matrix in GETY')
@@ -2113,6 +2120,7 @@ C
             CALL AROUND('QS matrix in GETY')
             CALL OUTPUT(QS,1,NORBT,1,NASHT,NORBT,NASHT,1,LUPRI)
             CALL AROUND('TD matrix in GETY')
+         END IF
             CALL OUTPUT(TD,1,NORBT,1,NORBT,NORBT,NORBT,1,LUPRI)
          END IF
       END IF
