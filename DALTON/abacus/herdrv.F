@@ -2073,7 +2073,8 @@ C&&&         NEW VERSION March 2010 mnp+hjaj
 C&&& DOSRIN : Calculate short-range 2-elec. integrals needed for
 C&&&          computing the short-range Hartree term (U_sr) in MC-srDFT
                DOSRIN = .TRUE.
-               WRITE(LUPRI,*) 'INFO: .DOSRIN option is obsolete'
+               WRITE(LUPRI,'(/A)') 'INFO: .DOSRIN option is obsolete,'//
+     &            ' it is automatically set when using .ERF or .ERFEXP'
                ! is set by .ERF* options, which always are needed
                ! for DOSRIN = .TRUE.
                GO TO 100
