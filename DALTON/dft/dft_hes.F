@@ -91,15 +91,13 @@ CAMT  Add Grimme empirical dispersion correction
       ENDIF
 
 C
-! hjaaj: DEBUG, remember to restore to original version
-!     IF (IPRINT.GT.1) THEN
+      IF (IPRINT.GE.2) THEN
         KCSTRA = KLAST
         KSCTRA = KCSTRA +  MXCOOR*MXCOOR
         KLAST  = KSCTRA +  MXCOOR*MXCOOR
         CALL HEADER('DFT static contribution to molecular Hessian',-1)
-        write(lupri,*) 'DEBUG OUTPUT, REMEMBER TO REMOVE AGAIN'
         CALL PRIHES(WORK(KDFTHS),'CENTERS',WORK(KCSTRA),WORK(KSCTRA))
-!     END IF
+      END IF
       CALL QEXIT('DFTMOLHES')
       RETURN
       END
@@ -140,6 +138,9 @@ C
      &     'DFT analytical Hessians do not work with symmetry')
       IF (NASHT.GT.0)CALL QUIT('ERROR: '//
      &     'DFT analytical Hessian not implemented for open-shell DFT')
+C
+C     Q = QMAT = Sao^(-1) = CMO * CMO^T - all orbitals
+C         DMAT = "DCAO" = CMO * DC_MO * CMO^T
 C
       DO ISYM = 1, NSYM
          NISHI  = NISH(ISYM)
@@ -192,11 +193,19 @@ C
          CALL ONEDRL(KEY,TMAT(1,1),TMAT(1,2),TMAT(1,3),JATOM,
      &               .TRUE.,.TRUE.,.TRUE.,WORK,LWRK,0,0)
          DO I = 1, 3
-            CALL DGEMM('N','N',NBAST,NBAST,NBAST,D1,TMAT(1,I),NBAST,
-     &                 DMAT,NBAST,D0,WORK,NBAST)
             CALL DGEMM('N','N',NBAST,NBAST,NBAST,FAC,QMAT,NBAST,
-     &                 WORK,NBAST,D0,V1MAT(1,I,KATOM),NBAST)
+     &                 TMAT(1,I),NBAST,D0, WORK,NBAST)
+            CALL DGEMM('N','N',NBAST,NBAST,NBAST,1.0D0,WORK,NBAST,
+     &                 DMAT,NBAST,D0,V1MAT(1,I,KATOM),NBAST)
             IF (IPRINT.GT.20) THEN
+               CALL HEADER('Derivative connection matrix, TDAO',-1)
+               WRITE (LUPRI,'(2X,A,2I5)') ' atom and coor:',JATOM,I
+               CALL OUTPUT(TMAT(1,I),1,NBAST,1,NBAST,
+     &                     NBAST,NBAST,-1,LUPRI)
+               CALL HEADER('Derivative connection matrix, QTAO',-1)
+               WRITE (LUPRI,'(2X,A,2I5)') ' atom and coor:',JATOM,I
+               CALL OUTPUT(WORK,1,NBAST,1,NBAST,
+     &                     NBAST,NBAST,-1,LUPRI)
                CALL HEADER('Derivative connection matrix, V1MAT',-1)
                WRITE (LUPRI,'(2X,A,2I5)') ' atom and coor:',JATOM,I
                CALL OUTPUT(V1MAT(1,I,KATOM),1,NBAST,1,NBAST,
@@ -574,6 +583,20 @@ C     Construct V1MAT = Sa * DMAT in AO basis from Sa in MO basis
 C
       CALL GETV1MAT(IATOM,WORK(KCMO),WORK(KDMAT),WORK(KV1MAT),
      &              WORK(KLAST),LWRK,IPRINT)
+
+      IF (IPRINT.GT.15) THEN
+         CALL HEADER('DFTHED: V1MAT derivative matrix (x direction)',
+     &      -1)
+         CALL OUTPUT(WORK(KV1MAT),1,NBAST,1,NBAST,NBAST,NBAST,-1,LUPRI)
+         CALL HEADER('DFTHED: V1MAT derivative matrix (y direction)',
+     &      -1)
+         CALL OUTPUT(WORK(KV1MAT+n2basx),1,NBAST,1,NBAST,
+     &      NBAST,NBAST,-1,LUPRI)
+         CALL HEADER('DFTHED: V1MAT derivative matrix (z direction)',
+     &      -1)
+         CALL OUTPUT(WORK(KV1MAT+2*n2basx),1,NBAST,1,NBAST,
+     &      NBAST,NBAST,-1,LUPRI)
+      END IF
 C
       CALL DZERO(WORK(KFCD),  3*N2BASX)
       CALL DZERO(WORK(KDFTFD),3*N2BASX)
@@ -591,17 +614,18 @@ C
 C
       IF (IPRINT.GT.10) THEN
          CALL HEADER('DFT FCD Fock derivative matrix (x direction)',-1)
-         CALL OUTPUT(FCD(1,1),1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+         CALL OUTPUT(FCD(1,1),1,NBAST,1,NBAST,NBAST,NBAST,-1,LUPRI)
          CALL HEADER('DFT FCD Fock derivative matrix (y direction)',-1)
-         CALL OUTPUT(FCD(1,2),1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+         CALL OUTPUT(FCD(1,2),1,NBAST,1,NBAST,NBAST,NBAST,-1,LUPRI)
          CALL HEADER('DFT FCD Fock derivative matrix (z direction)',-1)
-         CALL OUTPUT(FCD(1,3),1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+         CALL OUTPUT(FCD(1,3),1,NBAST,1,NBAST,NBAST,NBAST,-1,LUPRI)
          CALL HEADER('DFT FD MO basis (x direction)',-1)
-         CALL OUTPUT(FDFTD(1,1),1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+         CALL OUTPUT(FDFTD(1,1),1,NORBT,1,NORBT,NBAST,NBAST,-1,LUPRI)
          CALL HEADER('DFT FD MO basis (y direction)',-1)
-         CALL OUTPUT(FDFTD(1,2),1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+         CALL OUTPUT(FDFTD(1,2),1,NORBT,1,NORBT,NBAST,NBAST,-1,LUPRI)
          CALL HEADER('DFT FD MO basis (z direction)',-1)
-         CALL OUTPUT(FDFTD(1,3),1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+         CALL OUTPUT(FDFTD(1,3),1,NORBT,1,NORBT,NBAST,NBAST,-1,LUPRI)
+         flush(LUPRI)
       END IF
 C
       RETURN
