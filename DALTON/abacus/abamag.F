@@ -2272,7 +2272,7 @@ C
   100 CONTINUE
 C
       CALL AROUND('Summary of chemical shieldings')
-      WRITE (LUPRI,'(A/)') '@1  Definitions from J. Mason, Solid '//
+      WRITE (LUPRI,'(A/)') '@1 Definitions from J. Mason, Solid '//
      &       'state Nuc. Magn. Res. 2 (1993), 285'
       IF (NOLOND) THEN
          WRITE(LUPRI,'(A/A,3F20.12)')
@@ -2310,7 +2310,7 @@ C
       WRITE (LUPRI,'()')
 C
       CALL AROUND('Summary of chemical shieldings')
-      WRITE (LUPRI,'(A/)') '@2  Definitions from Smith, Palke, and'//
+      WRITE (LUPRI,'(A/)') '@2 Definitions from Smith, Palke, and'//
      &       ' Grieg, Concepts in Mag. Res. 4 (1992), 107'
       IF (NOLOND) THEN
          WRITE(LUPRI,'(A/A,3F20.12)')
