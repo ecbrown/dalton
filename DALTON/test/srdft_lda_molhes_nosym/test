@@ -14,7 +14,8 @@ from runtest_dalton import Filter, TestRun
 test = TestRun(__file__, sys.argv)
 
 f = Filter()
-f.add(string = 'Final srDFT energy',
+f.add(from_re = 'Final .* energy',
+      num_lines = 1,
       rel_tolerance = 1.0e-8)
 
 # Molecular gradients
@@ -47,9 +48,20 @@ f.add(from_string = 'Molecular Hessian (au)',
 
 # temporary calculation for comparison /hjaaj 23-apr-2020
 # NB! no testing so calculation continues to next test.run
-test.run(['dft_lda_molhes_nosym.dal'], ['H2.mol'])
+test.run(['lda_molhes_nosym.dal'], ['H2.mol'], f={'out': f})
+test.run(['lda_molhes_nosym_nodifc.dal'], ['H2.mol'], f={'out': f})
+test.run(['hf_molhes_nosym.dal'], ['H2.mol'], f={'out': f})
+test.run(['hf_molhes_nosym_nodifc.dal'], ['H2.mol'], f={'out': f})
 
-#test.run(['srdft_lda_molhes_nosym.dal'], ['C2H6_STO-3G.mol'], f={'out': f})
-test.run(['srdft_lda_molhes_nosym.dal'], ['H2.mol'], f={'out': f})
+test.run(['srlda_molhes_nosym.dal'], ['H2.mol'], f={'out': f})
+test.run(['srlda_molhes_nosym_nodifc.dal'], ['H2.mol'], f={'out': f})
+test.run(['srhf_molhes_nosym.dal'], ['H2.mol'], f={'out': f})
+test.run(['srhf_molhes_nosym_nodifc.dal'], ['H2.mol'], f={'out': f})
+
+test.run(['srlda04_molhes_nosym.dal'], ['H2.mol'])
+test.run(['srlda04_molhes_nosym_nodifc.dal'], ['H2.mol'])
+
+test.run(['srlda04_molhes_nosym.dal'], ['H2.mol'])
+test.run(['srlda04_molhes_nosym_nodifc.dal'], ['H2.mol'])
 
 sys.exit(test.return_code)
