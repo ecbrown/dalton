@@ -645,7 +645,7 @@ C*****************************************************************************
       IF (IPRINT .GE. 5) THEN
          CALL TITLER('Output from SRDFT_GET_QTAO','*',103)
          WRITE(LUPRI,'(A,I0)') 'IATOM  = ',IATOM
-         WRITE(LUPRI,'(A,L0)') 'NODIFC = ',NODIFC
+         WRITE(LUPRI,'(A,L1)') 'NODIFC = ',NODIFC
       END IF
 
       KFRSAV = KFREE
