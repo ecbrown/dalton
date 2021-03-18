@@ -293,8 +293,6 @@ hjaaj 19-Mar-2020:
             enddo ! loop over symmetry representations
          enddo ! loop over points
 
-!        call flush()
-
          deallocate(gao)
          deallocate(ncnt)
          deallocate(buffer)
@@ -394,6 +392,8 @@ hjaaj 19-Mar-2020:
      &               WORK(KSOB1),NCNT,COR(1),COR(2),COR(3),              &
      &               NBAST,DOLND,DOGGA,DFTHRI,IPRINT)
          CALL DFTSOS(WORK(KSO0),GSO,NBAST,NTYPSO,NCNT,IPRINT)
+!        CALL DFTAOS(GAO,GAO1,GAO2,GAO3,GAB1,GAB2,NCNT,CORPX,CORPY,
+!    &                  CORPZ,NBAST,DOLND,DOGGA,DFTHRI,IPRINT)
       END IF
 
       END SUBROUTINE FDE_GETSOS

@@ -30,12 +30,12 @@ C*****************************************************************************
 #include "dftinf.h"
 #include "symmet.h"
 
-      LOGICAL, INTENT(IN) :: DOLND, DOGGA
-      INTEGER, INTENT(IN) :: IPRINT, NBAST
-      REAL*8, INTENT(IN) :: DFTHRI
-      INTEGER, INTENT(INOUT) :: LWORK
-      REAL*8, INTENT(INOUT) :: GSO(NBAST*NTYPSO), NCNT(NBAST), COR(3),
-     &                         WORK(LWORK)
+      LOGICAL, INTENT(IN)    :: DOLND, DOGGA
+      INTEGER, INTENT(IN)    :: IPRINT, NBAST
+      REAL*8,  INTENT(IN)    :: DFTHRI
+      INTEGER, INTENT(INOUT) :: NCNT(NBAST), LWORK
+      REAL*8,  INTENT(INOUT) :: GSO(NBAST*NTYPSO), COR(3),
+     &                          WORK(LWORK)
       INTEGER :: KGAO, KLST
 
       IF (MAXREP.EQ.0) THEN
@@ -79,15 +79,16 @@ C*****************************************************************************
 #include "orgcom.h"
 #include "dftinf.h"
 
-      LOGICAL, INTENT(IN) :: DOLND, DOGGA
-      INTEGER, INTENT(IN) :: IPRINT, NBAST
-      REAL*8, INTENT(IN) :: CORPX, CORPY, CORPZ, DFTHRI
-      REAL*8, INTENT(INOUT) :: GAO(NBAST), GAO1(NBAST,3), GAO2(NBAST,6),
-     &                         GAO3(NBAST,10), GAB1(NBAST,3),
-     &                         GAB2(NBAST,3,3), NCNT(NBAST)
-      REAL*8, PARAMETER :: D0 = 0.0D0, DTHRS = 20.0D0
-      INTEGER :: IADR, ISHELA, ISYMOP, I
-      REAL*8 :: PAX, PAY, PAZ, PA2
+      LOGICAL, INTENT(IN)    :: DOLND, DOGGA
+      INTEGER, INTENT(IN)    :: IPRINT, NBAST
+      REAL*8,  INTENT(IN)    :: CORPX, CORPY, CORPZ, DFTHRI
+      INTEGER, INTENT(INOUT) :: NCNT(NBAST)
+      REAL*8,  INTENT(INOUT) :: GAO(NBAST), GAO1(NBAST,3),
+     &                          GAO2(NBAST,6), GAO3(NBAST,10),
+     &                          GAB1(NBAST,3), GAB2(NBAST,3,3)
+      REAL*8,  PARAMETER     :: D0 = 0.0D0, DTHRS = 20.0D0
+      INTEGER                :: IADR, ISHELA, ISYMOP, I
+      REAL*8                 :: PAX, PAY, PAZ, PA2
 
       CALL DZERO(GAO,NTYPSO*NBAST)
 
@@ -168,7 +169,7 @@ C     Print section
                CALL OUTPUT(GAO2,1,NBAST,1,6,NBAST,6,1,LUPRI)
              END IF
           END IF
-          WRITE (LUPRI,'(1X,A)') ' '
+          WRITE (LUPRI,'()')
       END IF
       RETURN
       END
