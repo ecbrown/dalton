@@ -247,7 +247,8 @@ C*****************************************************************************
       dABrho_c(:) = 0.0d0
       dABrho_s(:) = 0.0d0
 
-! calculate reortho contribution to RHOCGRADVEC & RHOSGRADVEC
+! calculate reortho contribution to RHOCGRADVEC & RHOSGRADVEC,
+! save in RHOCGRADVEC(:,2) and RHOSGRADVEC(:,2)
       DO IATOM = 1, NUCDEP
          DO N1 = 1, 3
          CALL DGEMV('N',NBAST,NBAST,-1.0D0,
@@ -266,12 +267,18 @@ C*****************************************************************************
          END DO ! N1 = 1,3
       END DO ! IATOM = 1, NUCDEP
 
-!     IF (MAXREP .EQ. 0 .and. .not. DOGGA) THEN
-      if (.false.) then
+      IF (MAXREP .EQ. 0 .and. .not. DOGGA) THEN
+
+#if SRMOLHES_DEBUG > 4
+         IF (ii .eq. 1) write(lupri,*)
+     &      'srdft_molhes debug: simpler lda code for nosym used'
+#endif
+
          ! simpler code if no symmetry
          ! NB GGA not implemented here yet TODO
 
-         ! Dervative contributions to RHOCGRADVEC & RHOSGRADVEC
+         ! Derivative contributions to RHOCGRADVEC & RHOSGRADVEC,
+         ! save in RHOCGRADVEC(:,1) and RHOSGRADVEC(:,1)
          DO IA = 1, NBAST
             ISCOOR = 3*(IPCEN(IA)-1)
             RHOCGRADVEC(ISCOOR+1,1) = RHOCGRADVEC(ISCOOR+1,1)
@@ -322,7 +329,7 @@ C*****************************************************************************
          GO TO 1000 ! skip MAXREP > 0 code
       END IF ! MAXREP .eq. 0 (no symmetry)
 
-        DO N1 = 1,3 ! x,y,z of nucleus A
+      DO N1 = 1,3 ! x,y,z of nucleus A
           DO IREPA = 0, MAXREP
             ISTR = IBAS(IREPA+1) + 1
             IEND = IBAS(IREPA+1) + NBAS(IREPA+1)
@@ -354,8 +361,7 @@ C*****************************************************************************
      &                               )
                       drho_c(i) = DMAT_C(IB,IA) * GAO1(KAX,i) * GAO(IB)
                       GAMCCGRADVEC(ISCOOR,1) = GAMCCGRADVEC(ISCOOR,1)
-     &                                    - 4.0d0 * dArho_c(i)*drho_c(i)
-     &                                    - 4.0d0 * dArho_c(i)*drho_c(i)
+     &                                    - 8.0d0 * dArho_c(i)*drho_c(i)
                       IF (srdft_spindns) THEN
                         dArho_s(i) = DMAT_S(IB,IA)
      &                              * (
@@ -364,8 +370,7 @@ C*****************************************************************************
      &                                )
                         drho_s(i) = DMAT_S(IB,IA) * GAO1(KAX,i)*GAO(IB)
                         GAMSSGRADVEC(ISCOOR,1) = GAMSSGRADVEC(ISCOOR,1)
-     &                                    - 4.0d0 * dArho_s(i)*drho_s(i)
-     &                                    - 4.0d0 * dArho_s(i)*drho_s(i)
+     &                                    - 8.0d0 * dArho_s(i)*drho_s(i)
                         GAMCSGRADVEC(ISCOOR,1) = GAMCSGRADVEC(ISCOOR,1)
      &                                    - 4.0d0 * dArho_c(i)*drho_s(i)
      &                                    - 4.0d0 * dArho_s(i)*drho_c(i)
@@ -411,13 +416,13 @@ C*****************************************************************************
                       KBX = IPTSYM(IORBB,IRPBX)
                       IF (KAX.GT.0 .and. KBX.GT.0) THEN
                         HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR) +
-     &                  d1E(1) * 2.0D0 * GAO1(KAX,N1) * GAO1(KBX,N2) *
-     &                  DMAT_C(IB,IA)
+     &                    d1E(1) * 2.0D0 * GAO1(KAX,N1) * GAO1(KBX,N2) *
+     &                    DMAT_C(IB,IA)
                       IF (srdft_spindns) THEN
                         HESMOL(ISCOOR,JSCOOR)= HESMOL(ISCOOR,JSCOOR) +
-     &                    d1E(2) * 2.0D0 * GAO1(KAX,N1) * GAO1(KBX,N2)
-     &                    * DMAT_S(IB,IA)
-                        END IF !srdft_spindns
+     &                    d1E(2) * 2.0D0 * GAO1(KAX,N1) * GAO1(KBX,N2) *
+     &                    DMAT_S(IB,IA)
+                      END IF !srdft_spindns
                       IF (DOGGA) THEN
                         DO i = 1,3
                           N1i = N12(N1,i)
@@ -428,7 +433,7 @@ C*****************************************************************************
      &                                    GAO2(KBX,N1i)*GAO(KAX) 
      &                                  + GAO1(KBX,i)*GAO1(KAX,N1)
      &                                   )
-                         dABrho_c(i) = -4.0d0*DMAT_C(IB,IA)
+                          dABrho_c(i) = -4.0d0*DMAT_C(IB,IA)
      &                                 * (
      &                                    GAO1(KBX,i)*GAO1(KAX,N1)
      &                                  + GAO2(KBX,N1)*GAO(KAX)
@@ -456,28 +461,24 @@ C*****************************************************************************
                              dABrho_s(i) = dABrho_s(i) 
      &                                     + 2.0d0*DMAT_S(IB,IA)
      &                                     * (
-     &                                         GAO3(KBX,N123X)*GAO(KAX) 
+     &                                        GAO3(KBX,N123X)*GAO(KAX) 
      &                                      + GAO2(KBX,N1i)*GAO1(KAX,N2)
      &                                      + GAO2(KBX,N2i)*GAO1(KAX,N1)
      &                                       )
                            end if
                          END IF
                          HESMOL(ISCOOR,JSCOOR) = HESMOL(ISCOOR,JSCOOR) 
-     &                                          + d1E(3)
+     &                                          + d1E(3) * 2.0D0
      &                                          * (
      &                                             dABrho_c(i)*drho_c(i)
      &                                           + dArho_c(i)*dBrho_c(i)
-     &                                           + drho_c(i)*dABrho_c(i)
-     &                                           + dBrho_c(i)*dArho_c(i)
      &                                            )
                           if (srdft_spindns) then
                             HESMOL(ISCOOR,JSCOOR) =HESMOL(ISCOOR,JSCOOR)
-     &                                             + d1E(4)
+     &                                             + d1E(4) * 2.0D0
      &                                             * (
      &                                             dABrho_s(i)*drho_s(i)
      &                                           + dArho_s(i)*dBrho_s(i)
-     &                                           + drho_s(i)*dABrho_s(i)
-     &                                           + dBrho_s(i)*dArho_s(i)
      &                                               )
                             HESMOL(ISCOOR,JSCOOR) =HESMOL(ISCOOR,JSCOOR)
      &                                             + d1E(5)
@@ -497,7 +498,7 @@ C*****************************************************************************
               END DO !ICOMPA
             END DO !ISHELA
           END DO !IREPA
-        END DO !N1
+      END DO !N1
 
  1000 CONTINUE ! goto here from special nsym=1 code above
 
