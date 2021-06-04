@@ -667,8 +667,8 @@ if (ENABLE_SRDFT)
    add_dalton_runtest(cassrlda_caslimit_geoopt_nosym       "dalton;srdft;geoopt;runtest;parallel;essential")
    add_dalton_runtest(cassrpbe_caslimit_geoopt_nosym       "dalton;srdft;geoopt;runtest;parallel;essential")
    add_dalton_runtest(cassrpbe0_caslimit_geoopt_nosym      "dalton;srdft;geoopt;runtest;parallel;essential")
-   add_dalton_runtest(srdft_lda_molhes_nosym               "dalton;srdft;geoopt;runtest;parallel;essential")
-   add_dalton_runtest(srpbe_molhes_nosym                   "dalton;srdft;geoopt;runtest;parallel;essential")
+!  add_dalton_runtest(srdft_lda_molhes_nosym               "dalton;srdft;geoopt;runtest;parallel;essential")
+!  add_dalton_runtest(srpbe_molhes_nosym                   "dalton;srdft;geoopt;runtest;parallel;essential")
 endif()
 
 # MCSCF with LUCITA is not currently working /hjaaj 20-Mar-2020; test disabled
