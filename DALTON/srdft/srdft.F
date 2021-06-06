@@ -142,17 +142,18 @@ C Cut string SRFTMP
          SRLOCALSPIN = ' '
          SRDFT_LOCALSPIN = .FALSE.
          SRDFT_SPINDNS = .TRUE.
-      ELSE IF (Nfld .GE. 3) THEN ! fields 1:2 handled above
-         SRLOCALSPIN = fields(3)
-         IF (INDEX(SRLOCALSPIN,'SRLOCALSP') .GT. 0) THEN
-            SRDFT_LOCALSPIN = .TRUE.
-            SRDFT_SPINDNS   = .TRUE.
-            write (lupri,*) 'SRDFT_LOCALSPIN activated! ',SRLOCALSPIN
-            ! Do not quit if field 3 not used here.
-            ! field 3 might be mu_0 for SRCPBERI below 
-            ! 160523-hjaaj
-         ELSE IF (SRLOCALSPIN .EQ. 'NO_SPINDENSITY') THEN
-            SRDFT_SPINDNS = .FALSE.
+         IF (Nfld .GE. 3) THEN ! fields 1:2 handled above
+            SRLOCALSPIN = fields(3)
+            IF (INDEX(SRLOCALSPIN,'SRLOCALSP') .GT. 0) THEN
+               SRDFT_LOCALSPIN = .TRUE.
+               SRDFT_SPINDNS   = .TRUE.
+               write (lupri,*) 'SRDFT_LOCALSPIN activated! ',SRLOCALSPIN
+               ! Do not quit if field 3 not used here.
+               ! field 3 might be mu_0 for SRCPBERI below 
+               ! 160523-hjaaj
+            ELSE IF (SRLOCALSPIN .EQ. 'NO_SPINDENSITY') THEN
+               SRDFT_SPINDNS = .FALSE.
+            END IF
          END IF
       END IF
       
