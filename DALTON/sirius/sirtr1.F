@@ -1050,13 +1050,13 @@ C            IFCTYP = 13 : singlet Fock matrix and DUNP symmetric
                ! in SIRFCK to calculate the right off-sets for adding DCs and DVs to Dtots
                ! when both types). /hjaaj Oct16
             END IF
-            AODRCT_tmp = AODRCT .OR. NOSIM .GT. 1
+            AODRCT_tmp = AODRCT .OR. NDXMAT .GT. 1
             ! ADDSRI works only for AO-direct Fock matrices if NOSIM .gt. 1
             ! /hjaaj 16-Oct-2016
             IF (NDXMAT .GT. 0)
      &      CALL SIRFCK(FXCAO,DXCAO,NDXMAT,ISYMDM,IFCTYP,
      &                  AODRCT_tmp,WRK(KFREE),LFREE)
-            AODRCT_tmp = AODRCT .OR. NCSIM .GT. 1
+            AODRCT_tmp = AODRCT .OR. NDTMAT .GT. 1
             ! ADDSRI works only for AO-direct Fock matrices if NCSIM .gt. 1
             ! /hjaaj 16-Oct-2016
             IF (NDTMAT .GT. 0)
