@@ -2698,9 +2698,8 @@ C
  8000 CONTINUE
 
 !     if long-range WFT short-range DFT, process functional keywords :
-#ifdef MOD_SRDFT
       IF (ADDSRI) THEN
-        SKIP_SRDFT= .FALSE. ! variable for skipping srDFT xc in SIRFCK, but do not skip sr 2-el integrals
+        SKIP_SRDFT= .FALSE. ! variable for skipping srDFT xc in SIRFCK, but not skipping sr 2-el integrals
         IF (SRFUN_set) THEN
           CALL SRFUN_INPUT(SR_FUNCS)
           IF (CHIVAL .LT. 0.0D0) THEN
@@ -2726,9 +2725,6 @@ C
         END IF
       END IF
 
-#else
-      IF (ADDSRI) CALL QUIT('srDFT is not available in this version')
-#endif
 
       ! here we parse the functional
       if (functional_line_read) then

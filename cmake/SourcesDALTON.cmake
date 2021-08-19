@@ -883,6 +883,7 @@ if(ENABLE_SRDFT)
     message("-- Enable srdft module")
     add_definitions(-DMOD_SRDFT)
     set(DALTON_srdft_SOURCES
+        DALTON/sirius/sirfck_srdft.F
         DALTON/srdft/dftaux_srdft.F
         DALTON/srdft/dftfunjt.F
         DALTON/srdft/dftfun_srdft.F
