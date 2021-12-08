@@ -381,15 +381,16 @@ hjaaj 19-Mar-2020:
 #include "symmet.h"
 !
       IF (MAXREP.EQ.0) THEN
-         CALL DFTAOS(GSO(KSO0),GSO(KSO1),GSO(KSO2),GSO(KSOB),GSO(KSOB1), &
+         CALL DFTAOS(GSO(KSO0),GSO(KSO1),GSO(KSO2),GSO(KSO3),            &
+     &               GSO(KSOB),GSO(KSOB1), &
      &               NCNT,COR(1),COR(2),COR(3),NBAST,                    &
      &               DOLND,DOGGA,DFTHRI,IPRINT)
       ELSE
          KGAO = 1
          KLST = KGAO + NTYPSO*NBAST
          IF (KLST.GT.LWORK) CALL STOPIT('DFTAOS','LWORK',KLST,LWORK)
-         CALL DFTAOS(WORK(KSO0),WORK(KSO1),WORK(KSO2),WORK(KSOB),        &
-     &               WORK(KSOB1),NCNT,COR(1),COR(2),COR(3),              &
+         CALL DFTAOS(WORK(KSO0),WORK(KSO1),WORK(KSO2),WORK(KSO3),        &
+     &               WORK(KSOB),WORK(KSOB1),NCNT,COR(1),COR(2),COR(3),   &
      &               NBAST,DOLND,DOGGA,DFTHRI,IPRINT)
          CALL DFTSOS(WORK(KSO0),GSO,NBAST,NTYPSO,NCNT,IPRINT)
 !        CALL DFTAOS(GAO,GAO1,GAO2,GAO3,GAB1,GAB2,NCNT,CORPX,CORPY,
