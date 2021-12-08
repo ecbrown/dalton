@@ -703,7 +703,7 @@ C        IF (DFTPOT) NDER = NDER + 1
       NSO0 = 1
       NSO1 = 2
       NSO2 = 5
-      NSO3 = 9
+      NSO3 = 11
       IF (DOLND) THEN
          NTYPSO = NTYPSO + 3
          NSOB   = NTYPSO - 2
@@ -1611,7 +1611,7 @@ C     =================================
       NSO0 = 1
       NSO1 = 2
       NSO2 = 5
-      NSO3 = 10
+      NSO3 = 11
       IF (DOLND) THEN
          NTYPSO = NTYPSO + 3
          NSOB   = NTYPSO - 2
