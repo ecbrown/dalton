@@ -38,7 +38,7 @@ C
 C PURPOSE : Driver routine for the calculation of the srDFT
 C           part of the fock matrices.
 C           We assume the densities and fock matrices are full
-C           squares and without symmtry reduction.
+C           squares and without symmetry reduction.
 C
 C  input:
 C     DOATR     : second order derivative, for Hessian times vector

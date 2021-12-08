@@ -1382,6 +1382,9 @@ C     Scale anti-symmetric density to "get things right..."
             END IF
          END IF
 
+!     -- SKIP_SRDFT is needed for the one-index transformation
+!        for the lowest order reorthornormalization term when srDFT -
+!        the reortho terms for the srDFT xc part is calculated in SRDFT_GD_DRIVER.
       IPRFCK_save = IPRFCK
       IPRFCK = IPRLIN
       SKIP_SRDFT_save = SKIP_SRDFT

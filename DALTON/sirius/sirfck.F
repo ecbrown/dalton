@@ -31,7 +31,7 @@ C
 C PURPOSE : Driver routine for the calculation of the two-electron
 C           part of the fock matrices from AO integrals.
 C           We assume the densities and fock matrices are full
-C           squares and without symmtry reduction.
+C           squares and without symmetry reduction.
 C           The subroutine offers the possibility of calculating
 C           the fock matrices directly or by reading the integrals
 C           from disk.
@@ -2732,4 +2732,6 @@ C     -------------
 
       RETURN
       END
+
+#define SIRFCK_DEBUG -1
 ! -- end of sirius/sirfck.F --
