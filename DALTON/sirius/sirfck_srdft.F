@@ -1,14 +1,5 @@
-!  - sirfck_srdft.F log, compared to original sirfck.F :
-! ???? let Esr_cicorrection(1:2) = ECSRY, EVSRY ??
-
-!  1. removed all CHOINT code
-!  2. removed all other subroutines in sirfck.F (SIRFCK2, FCKD*, FCKEN* etc.)
-!  3: removed all twoint code, leave only srdft code
-
-! NB! should not be called from sirfck if:
-!  1. PREHF true, code here assumes PREHF false (no srdft contribution for PREHF)
-
 #define SIRFCK_DEBUG -1 
+! ???? define Esr_cicorrection(1:2) = ECSRY, EVSRY ??
 !
 !  Dalton, a molecular electronic structure program
 !  Copyright (C) by the authors of Dalton.
@@ -36,8 +27,8 @@ C
 C     srDFT part extracted from SIRFCK in sirfck.F Aug. 2021 hjaaj
 C
 C PURPOSE : Driver routine for the calculation of the srDFT
-C           part of the fock matrices.
-C           We assume the densities and fock matrices are full
+C           energy and srDFT potential contributions to Fock matrices.
+C           We assume the densities and Fock matrices are full
 C           squares and without symmetry reduction.
 C
 C  input:
