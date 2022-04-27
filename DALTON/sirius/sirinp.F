@@ -1642,10 +1642,12 @@ C
       ISPIN = MULTS
 C     .. ISPIN in infinp.h, MULTS in spinfo.h for CI module
 
-!     Feb.21: we now almost always use the spin version of the functionals
-!     in srdft module, therefore we must reset SRDFT_SPINDNS to .false.
-!     if we have a singlet case with zero spin density.
-      IF (ISPIN .EQ. 1 .AND. .NOT. SRDFT_LOCALSPIN)
+! Feb.21: we now almost always use the spin version of the functionals in
+! srdft module. We here make sure SRDFT_SPINDNS is false for singlet wave
+! functions without spin density from local spin model or on-top pair density.
+! It saves CPU time not calculating contributions from zero spin density
+! matrices ... /hjaaj
+      IF (ISPIN.EQ.1 .AND. .NOT.SRDFT_LOCALSPIN .AND. .NOT.SRDFT_ONTOP)
      &   SRDFT_SPINDNS = .FALSE.
 
 C
@@ -1682,16 +1684,6 @@ C         SETORB has already been called.
          CALL SIRSET(CMO(K1),LCMO-K1,.FALSE.)
 C        CALL SIRSET(WRK,LWRK,OLDWOP)
          CALL AVECHK(INPERR)
-      END IF
-C
-C DFT_SPINDNS is by default set .true. in srdft input unless explicitly
-C disabled with NO_SPINDENSITY. We here disable spin density for singlet
-C wave functions without spin density from local spin model.
-C This saves CPU time not calculate contributions from zero spin density
-C matrices ... /Dec2021, hjaaj
-C
-      IF (ISPIN.EQ.1 .AND. DFT_SPINDNS .AND. .NOT.DFT_LOCALSPIN) THEN
-         DFT_SPINDNS = .FALSE.
       END IF
 C
 C  Do we use embedding ?

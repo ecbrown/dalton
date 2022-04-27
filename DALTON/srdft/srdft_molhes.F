@@ -716,10 +716,10 @@ C*****************************************************************************
 !     IPRINT : print level
 !
 ! intent(inout)
-!     FC_D()   : in - H1D, out - H1D + VxcD; first for rho_C, second for rho_S, but only if SRDFT_SPNDNS
+!     FC_D()   : in - H1D, out - H1D + VxcD; first for rho_C, second for rho_S, but only if SRDFT_SPINDNS
 !
 ! intent(out)
-!     FDFT_D() : first for rho_C, second for rho_S, but only if SRDFT_SPNDNS
+!     FDFT_D() : first for rho_C, second for rho_S, but only if SRDFT_SPINDNS
 !     (see SRDFT_GD for more explanation of srDFT FC_D and FDFT_D contributions)
 !
 ! note: FC_D is in AO basis, FDFT_D is in MO basis.
