@@ -415,7 +415,7 @@ Cholesky orbitals
 C
 C********** Default values section HAMINP *****
 C
-CWMK  NFIELD = 0
+CWMK  NFIELD = 0 (is initialized in HERINI)
 C
 C********** Default values section WAVINP and more *****
 C
@@ -1643,8 +1643,11 @@ C
 C     .. ISPIN in infinp.h, MULTS in spinfo.h for CI module
 
 !     Feb.21: we now almost always use the spin version of the functionals
-!     in srdft module, therefore we must reset SRDFT_SPINDNS to .false.
+!     in srdft module, therefore we reset SRDFT_SPINDNS to .false.
 !     if we have a singlet case with zero spin density.
+!     It saves CPU time to not calculate contributions from zero spin density
+!     matrices ...
+
       IF (ISPIN .EQ. 1 .AND. .NOT. SRDFT_LOCALSPIN)
      &   SRDFT_SPINDNS = .FALSE.
 
