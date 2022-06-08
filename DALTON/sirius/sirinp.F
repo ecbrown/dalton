@@ -1642,13 +1642,12 @@ C
       ISPIN = MULTS
 C     .. ISPIN in infinp.h, MULTS in spinfo.h for CI module
 
-!     Feb.21: we now almost always use the spin version of the functionals
-!     in srdft module, therefore we reset SRDFT_SPINDNS to .false.
-!     if we have a singlet case with zero spin density.
-!     It saves CPU time to not calculate contributions from zero spin density
-!     matrices ...
-
-      IF (ISPIN .EQ. 1 .AND. .NOT. SRDFT_LOCALSPIN)
+! Feb.21: we now almost always use the spin version of the functionals in
+! srdft module. We here make sure SRDFT_SPINDNS is false for singlet wave
+! functions without spin density from local spin model or on-top pair density.
+! It saves CPU time not calculating contributions from zero spin density
+! matrices ... /hjaaj
+      IF (ISPIN.EQ.1 .AND. .NOT.SRDFT_LOCALSPIN .AND. .NOT.SRDFT_ONTOP)
      &   SRDFT_SPINDNS = .FALSE.
 
 C

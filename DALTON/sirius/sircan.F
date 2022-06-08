@@ -473,7 +473,7 @@ C        CALL MAKDV(CREF,DV,INDXCI,WRK,LFREE)
      *      ' density matrix is less than',THRCAN
       END IF
       IF (GETOCC .AND. .NOT.TRTONO) THEN
-C     ... orbitals are already NO's
+C     ... orbitals are already NOs
          DO 77 I = 1,NASHT
             AOCC(I) = WRK(KDV-1+IROW(I+1))
    77    CONTINUE
