@@ -928,10 +928,8 @@ C
          LUGPPRI = 6
       END IF
 
-      if (LUSTAT.lt.0) then ! do not print if DALTON.STAT is not open
-         iprstat_save = iprstat
-         iprstat = -1
-      end if
+      iprstat_save = iprstat
+      if (LUSTAT.lt.0) iprstat = -1 ! do not print if DALTON.STAT is not open
 
       IF (MYNUM .GT. 0) THEN
          IF (MYNUM .GT. 9999) THEN
@@ -1304,10 +1302,9 @@ C
          LUGPPRI = 6
       END IF
 
-      if (LUSTAT.lt.0) then ! do not print if DALTON.STAT is not open
-         iprstat_save = iprstat
-         iprstat = -1
-      end if
+      iprstat_save = iprstat
+      if (LUSTAT.lt.0) iprstat = -1 ! do not print to DALTON.STAT if it is not open
+      if (lunit .eq. lustat) iprstat = -1 ! do not print to DALTON.STAT if it is going to be closed
 
 C
 C     We first deal with the unit number
