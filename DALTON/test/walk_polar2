@@ -261,7 +261,7 @@ TEST[16]=`expr $CRIT1 \+ $CRIT2 \+ $CRIT3`
 CTRL[16]=3
 ERROR[16]="GEOMETRY OPTIMIZATION FAILED"
 
-o Dipole moment gradient:
+# Dipole moment gradient:
 CRIT1=`$GREP "OS * x * (0| )\.0389247" $log | wc -l`
 CRIT2=`$GREP "OP * x * (\-0|\-)\.0389247" $log | wc -l`
 CRIT3=`$GREP "OP * y * (0| )\.4111820" $log | wc -l`
@@ -330,7 +330,7 @@ ERROR[23]="IR INTENSITIES NOT CORRECT"
 # Molecular partition function:
 CRIT1=`$GREP "200\.00 * 4\.8150(D\+|E\+)06 * 3752\.7. * 1\.0072 * 1\.8199[0-9]*(D\+|E\+)10" $log | wc -l`
 CRIT2=`$GREP "273\.15 * 1\.0496(D\+|E\+)07 * 5988\.1. * 1\.0325 * 6\.4895[0-9]*(D\+|E\+)10" $log | wc -l`
-CRIT3=`$GREP "298\.15 * 1\.3065(D\+|E\+)07 * 6828\... * 1\.0467 * 9\.3379..D\+|E\+)10" $log | wc -l`
+CRIT3=`$GREP "298\.15 * 1\.3065(D\+|E\+)07 * 6828\... * 1\.0467 * 9\.3379..(D\+|E\+)10" $log | wc -l`
 CRIT4=`$GREP "1000\.00 * 2\.6916(D\+|E\+)08 * 41925\... * 2\.562. * 2\.891...(D\+|E\+)13" $log | wc -l`
 CRIT5=`$GREP "2000\.00 * 1\.5226(D\+|E\+)09 * 11857.\... * 8\.83.. * 1\.5943..(D\+|E\+)15" $log | wc -l`
 TEST[24]=`expr $CRIT1  \+ $CRIT2  \+ $CRIT3  \+ $CRIT4  \+ $CRIT5`
