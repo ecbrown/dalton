@@ -34,7 +34,7 @@ C  /* Deck header */
 #include "priunit.h"
 C
       LHEAD = LNBLNK(HEAD)
-      if (iprstat .gt. 1) then
+      if (iprstat .gt. 1 .and. lustat .ge. 0) then
          write(lustat,*) 'HEADER: ',HEAD(1:LHEAD)
          flush lustat
       end if
@@ -180,7 +180,7 @@ C  /* Deck titler */
       CHARACTER HEAD*(*), A*(*)
 C
       LHEAD  = LNBLNK(HEAD)
-      if (iprstat .gt. 1) then
+      if (iprstat .gt. 1 .and. lustat .ge. 0) then
          write(lustat,*) 'TITLER: ',HEAD(1:LHEAD)
          flush lustat
       end if
@@ -928,6 +928,11 @@ C
          LUGPPRI = 6
       END IF
 
+      if (LUSTAT.lt.0) then ! do not print if DALTON.STAT is not open
+         iprstat_save = iprstat
+         iprstat = -1
+      end if
+
       IF (MYNUM .GT. 0) THEN
          IF (MYNUM .GT. 9999) THEN
             CALL QUIT('Reprogram GPOPEN to allow more than 9999 nodes')
@@ -1165,7 +1170,8 @@ C                  calculation.
       write (lugppri,*) 'GPOPEN opened unit',LUNIT,
      &' with file name ',FILENM(1:FILELN)
 #endif
-      if (iprsat .gt. 1) flush lustat
+      if (iprstat .gt. 1) flush lustat
+      iprstat = iprstat_save
       CALL QEXIT('GPOPEN')
       RETURN
 C     
@@ -1298,6 +1304,11 @@ C
          LUGPPRI = 6
       END IF
 
+      if (LUSTAT.lt.0) then ! do not print if DALTON.STAT is not open
+         iprstat_save = iprstat
+         iprstat = -1
+      end if
+
 C
 C     We first deal with the unit number
 C
@@ -1393,10 +1404,11 @@ C     We release that saved unit number by resetting it to -(code)-LUNIT
 C
  30   CONTINUE
 #ifdef VAR_DEBUG
-      write (lugppri,*) 'GPCLOSE closed unit',LUNIT
+      write (lugppri,*) 'GPCLOSE closed unit is at return',LUNIT
 #endif
       if (iprstat .gt. 1)
      &  write (lustat,*) 'GPCLOSE closed unit is at return',LUNIT
+      iprstat = iprstat_save
       RETURN
 C     
 C error branches
