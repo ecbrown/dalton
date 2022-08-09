@@ -13,12 +13,18 @@
 - LRESC (Juanjo Aucar)
   - Implementation for the Electric Field Gradient at first order in 1/c2
 - The MP3 model has been added to the CC module for the calculation of ground-state energies. (Andreas Erbs Hillers-Bendtsen, Frederik Ørsted Kjeldal, Nicolai Machholdt Høyer, and Kurt V. Mikkelsen)
-- ENUE - print effective number of unpaired electrons ENUE = sum(i) (2\*n\_i - n\_i\*\*2) in final wave function output (H. J. Aa. Jensen)
+- Print two effective numbers of unpaired electrons in final wave function output (H. J. Aa. Jensen)
+  - 1) sum(i)  n\_i (2 - n\_i)
+  - 2) sum(i) (n\_i (2 - n\_i))\*\*2
 - Analysis of SSCCs in terms of localized orbitals
   - Implementation of an extra keyword .SOCVIR which initiates the calculation of contributions to the coupling constants from pairs of one localized occupied and one localized virtual orbital. This is possible for RPA and DFT calculations. (Ronan Gleeson and Stephan P. A. Sauer)
 
+### Other new features added
+- Print total oscillator strenghts when calculating excitations using \*\*RESPONS (H. J. Aa. Jensen)
+
 ### Fixed
 - Fixed error in PE-MCSCF calculation with GSPOL
+- Fixed parallel calculation of molecular gradient with CAMB3LYP
 
 
 ## [2020.1] (2022-01-20)

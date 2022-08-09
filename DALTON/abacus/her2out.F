@@ -1,6 +1,6 @@
 !
 !  Dalton, a molecular electronic structure program
-!  Copyright (C) by the authors of Dalton.
+!  Copyright (C) The Dalton Authors (see AUTHORS file for details).
 !
 !  This program is free software; you can redistribute it and/or
 !  modify it under the terms of the GNU Lesser General Public
@@ -226,8 +226,9 @@ C
          CALL UN2WRT(BUF,IBUF4,LBUF,NIBUF,ICOUNT,1,NBITS,0,IPRINT)
       END IF
       IF (SRINTS) THEN
-         LUINTA_SR = LUINTA ! LUINTA has changed to negatie value if AO2SRINT file has been closed
-         LUINTA    = LUINTA_save
+         LUINTA_SR = LUINTA ! to signal if closed or not
+                            ! LUINTA has changed to negatie value if AO2SRINT file has been closed
+         LUINTA  = LUINTA_save
       END IF
       RETURN
       END   ! subroutine UN2OUT

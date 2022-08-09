@@ -1,25 +1,19 @@
 #define SRDFT_DEBUG -1
 !
-!...   Copyright (c) 2014 by the authors of Dalton (see below).
-!...   All Rights Reserved.
-!...
-!...   The source code in this file is part of
-!...   "Dalton, a molecular electronic structure program,
-!...    Release DALTON2014 (2014), see http://daltonprogram.org"
-!...
-!...   This source code is provided under a written licence and may be
-!...   used, copied, transmitted, or stored only in accord with that
-!...   written licence.
-!...
-!...   In particular, no part of the source code or compiled modules may
-!...   be distributed outside the research group of the licence holder.
-!...   This means also that persons (e.g. post-docs) leaving the research
-!...   group of the licence holder may not take any part of Dalton,
-!...   including modified files, with him/her, unless that person has
-!...   obtained his/her own licence.
-!...
-!...   For further information, including how to get a licence, see:
-!...      http://daltonprogram.org
+!  Dalton, a molecular electronic structure program
+!  Copyright (C) The Dalton Authors (see AUTHORS file for details).
+!
+!  This program is free software; you can redistribute it and/or
+!  modify it under the terms of the GNU Lesser General Public
+!  License version 2.1 as published by the Free Software Foundation.
+!
+!  This program is distributed in the hope that it will be useful,
+!  but WITHOUT ANY WARRANTY; without even the implied warranty of
+!  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+!  Lesser General Public License for more details.
+!
+!  If a copy of the GNU LGPL v2.1 was not distributed with this
+!  code, you can obtain one at https://www.gnu.org/licenses/old-licenses/lgpl-2.1.en.html.
 !
 !
 
@@ -179,14 +173,14 @@ C     d1Exc(1:5) =  d1Excdrhoc, d1Excdrhos, d1Excdgrdcc, d1Excdgrdss, d1Excdgrdc
 !        WRITE(LUPRI,*) 'SRDFT1: illegal ND_SIM ',ND_SIM
 !        CALL QUIT('SRDFT1jt: illegal ND_SIM value')
 !     END IF
-      IF (DO_MOLGRAD) THEN
+      IF (DO_MOLGRAD .OR. DO_MOLHES) THEN
         CALL DZERO(GRADFT, MXCOOR)
       END IF
       IF (SRDFT_SPINDNS .AND. TRIPLET) THEN
-         CALL QUIT('SRDFT1JT: triplet only for closed shell')
+         CALL QUIT('ERROR in SRDFT1JT: triplet only for closed shell')
       END IF
       IF (DOERG .AND. TRIPLET) THEN
-         CALL QUIT('SRDFT1JT: triplet only for response')
+         CALL QUIT('ERROR in SRDFT1JT: triplet only for response')
       END IF
 
 C     Initializations -------------------------------------------------------
@@ -229,9 +223,7 @@ C     THRELCTRN makes sure that error in no. of electrons
 C     from grid integration less than DFTHR
       !real*8, parameter :: THRELCTOT = 1.0D-7
       !real*8, parameter :: THRESRHO  = 1.0D-8
-      DFTHRI    = D0 ! real*8 from dftcom.h
-      DFTHRL    = D0 ! real*8 from dftcom.h
-      THRELCTRN = D0
+      THRELCTRN = 1.0D-9
 
 C     Skipped grid points and nb of electrons
 C     NSKIP1 is not used anywhere? -E. R. K.
@@ -362,6 +354,7 @@ C     Spin density rho_s ( in RHO(2) )
 C        DMAT(1,3) is the spin density matrix
          CALL GETRHO_srdft(DMAT(1,3),GSO(KSO0),RHO(2),
      &                   DMATGAOSR(1,2),THRINT,IPRINT)
+
          IF (SRDFT_LOCALSPIN) THEN
 C        In our local spin model we can get unphysical densities
 C        because we allow DS > DV in some regions.
@@ -531,7 +524,7 @@ C      Exchange-correlation contribution to Kohn-Sham matrix (charge and spin co
              end if
           end if
        else ! if hfsrdft
-          IF (SRDFT_SPINDNS) CALL QUIT('no HFsrDFT with open shells')
+          IF (srDFT_SPINDNS) CALL QUIT('no HFsrDFT with open shells')
           if (do_metagga) then
              CALL DFTKSM_MGGA(VxcMAT, GSO(KSO0), GSO(KSO1), 0.0d0,
      &                            RHG, d1Exc, DFTHRL, .FALSE.)

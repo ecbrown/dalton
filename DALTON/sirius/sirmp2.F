@@ -1,6 +1,6 @@
 !
 !  Dalton, a molecular electronic structure program
-!  Copyright (C) by the authors of Dalton.
+!  Copyright (C) The Dalton Authors (see AUTHORS file for details).
 !
 !  This program is free software; you can redistribute it and/or
 !  modify it under the terms of the GNU Lesser General Public
@@ -616,8 +616,9 @@ C
                   CALL SRDFT(1,WRK(KVSRAO),WRK(KDHFAO),ESRDFTCMD,VDUMMY,
      &                       .TRUE.,.FALSE.,.FALSE.,.FALSE.,.FALSE.,
      &                       .FALSE., WRK(KFREE),LFREE,IPRMANU)
-C                      SRDFT(ND_SIM,EXCMAT,DMAT,EDFTY,HESMOL,
-!                            DOERG,DOGRD,DOHES,DOLND,DOATR,triplet,WORK,LWORK,IPRINT)
+!                      SRDFT(ND_SIM,VxcMAT,DMAT,ESRDFT,HESDFT,
+!    &                       DOERG,DO_MOLGRAD,DO_MOLHES,DOLND,DOATR,
+!    &                       TRIPLET,WORK,LWORK,IPRINT_in)
                    write(lupri,*) 'Esrcmd_dft = ', ESRDFTCMD 
 !
 ! *** Compute the srHFX term ***

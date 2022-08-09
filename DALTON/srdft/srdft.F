@@ -1,26 +1,20 @@
 #define SRDFT_DEBUG -1
 #define LDAembed
 !
-!...   Copyright (c) 2014 by the authors of Dalton (see below).
-!...   All Rights Reserved.
-!...
-!...   The source code in this file is part of
-!...   "Dalton, a molecular electronic structure program,
-!...    Release DALTON2014 (2014), see http://daltonprogram.org"
-!...
-!...   This source code is provided under a written licence and may be
-!...   used, copied, transmitted, or stored only in accord with that
-!...   written licence.
-!...
-!...   In particular, no part of the source code or compiled modules may
-!...   be distributed outside the research group of the licence holder.
-!...   This means also that persons (e.g. post-docs) leaving the research
-!...   group of the licence holder may not take any part of Dalton,
-!...   including modified files, with him/her, unless that person has
-!...   obtained his/her own licence.
-!...
-!...   For further information, including how to get a licence, see:
-!...      http://daltonprogram.org
+!  Dalton, a molecular electronic structure program
+!  Copyright (C) The Dalton Authors (see AUTHORS file for details).
+!
+!  This program is free software; you can redistribute it and/or
+!  modify it under the terms of the GNU Lesser General Public
+!  License version 2.1 as published by the Free Software Foundation.
+!
+!  This program is distributed in the hope that it will be useful,
+!  but WITHOUT ANY WARRANTY; without even the implied warranty of
+!  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+!  Lesser General Public License for more details.
+!
+!  If a copy of the GNU LGPL v2.1 was not distributed with this
+!  code, you can obtain one at https://www.gnu.org/licenses/old-licenses/lgpl-2.1.en.html.
 !
 !
 
@@ -117,6 +111,7 @@ C     set some srdft defaults (variables in dftcom.h)
 
 C Cut string SRFTMP
 
+      SRDFT_ONTOP = .FALSE. ! not implemented yet
       call CUT_INTO_FIELDS(SRFTMP, ' ', maxfld, fields, lenfld, Nfld)
       IF (NFld .LE. 0) THEN
           WRITE(LUPRI,'(//A/A/2A)') ' FATAL INPUT ERROR, '//
@@ -455,8 +450,8 @@ C mu independt VWN5 spin-unpolarized correlation functional (erk 01 mar. 19)
   20  CONTINUE
 
       IF ((Nfld .EQ. 1) .AND. (.NOT.SETXFUN) .AND. (.NOT.SETCFUN)) THEN
-          WRITE(LUPRI,'(/2A/,A/)')
-     & '  SRFUN_INPUT : Invalid or no SR exchange func. specified : ',
+          WRITE(LUPRI,'(/2A/,A/)') '  SRFUN_INPUT : '//
+     & 'Invalid or no SR exchange-correlation functional specified : ',
      &    SRXCFUN,'             Currently implemented functionals are :'
           DO J = 1,NXCTABLE
               WRITE(LUPRI,'(13X,A)') XCTABLE(J)
@@ -780,9 +775,15 @@ C     =============================
       ENDIF
 
  8000 CONTINUE
-C
-C     parallel stuff
-C
+
+      IF (SRDFT_SPINDNS .OR. LSRHYBR) THEN
+        NEXCMAT = 2
+      ELSE
+        NEXCMAT = 1
+      ENDIF
+!
+!     parallel stuff
+!
 #if defined  (VAR_MPI)
       IF (NODTOT .GT. 0) THEN
       IF (DO_MOLGRAD) THEN
@@ -2301,7 +2302,9 @@ C     using total density matrix (stored in KDCAO)
       CALL SRDFT(1,WRK(KFVAO),WRK(KDCAO),ESRDFT,VDUMMY,
      &           .TRUE.,.FALSE.,.FALSE.,.FALSE.,.FALSE.,
      &           .FALSE., WRK(KFREE),LFREE,IPRFCK)
-C     SRDFT(ND_SIM,VxcMAT,DMAT,EDFTY,HESDFT,DOERG,DO_MOLGRAD,DO_MOLHES,DOLND,DOATR,WORK,LWORK,IPRINT)
+C     SRDFT(ND_SIM,VxcMAT,DMAT,ESRDFT(1:3),HESDFT,
+C           DOERG,DO_MOLGRAD,DO_MOLHES,DOLND,DOATR,
+C           TRIPLET,WORK,LWORK,IPRINT)
       IF (IPRINT.GT.9) THEN
          WRITE(LUPRI,'(//5X,A//)')
      &   '----  Short-range Exchange-Correlation Fock-matrix ----'
@@ -2471,7 +2474,9 @@ C     using total density matrix (stored in KDCAO)
       CALL SRDFT(1,WRK(KFVAO),WRK(KDCAO),uEDFT,VDUMMY,
      &           .TRUE.,.FALSE.,.FALSE.,.FALSE.,.FALSE.,
      &           .FALSE., WRK(KFREE),LFREE,IPRFCK)
-C     SRDFT(ND_SIM,VxcMAT,DMAT,EDFTY,HESDFT,DOERG,DO_MOLGRAD,DO_MOLHES,DOLND,DOATR,WORK,LWORK,IPRINT)
+C     SRDFT(ND_SIM,VxcMAT,DMAT,ESRDFT(1:3),HESDFT,
+C           DOERG,DO_MOLGRAD,DO_MOLHES,DOLND,DOATR,
+C           TRIPLET,WORK,LWORK,IPRINT)
       IF (IPRINT.GT.9) THEN
          WRITE(LUPRI,'(//5X,A//)')
      &   '----  Short-range Exchange-Correlation Fock-matrix ----'
@@ -2537,6 +2542,9 @@ C     using total density matrix (stored in KDCAO)
       CALL SRDFT(1,WRK(KFVAO),WRK(KDCAO),uEDFT,VDUMMY,
      &           .TRUE.,.FALSE.,.FALSE.,.FALSE.,.FALSE.,
      &           .FALSE., WRK(KFREE),LFREE,IPRFCK)
+C     SRDFT(ND_SIM,VxcMAT,DMAT,ESRDFT(1:3),HESDFT,
+C           DOERG,DO_MOLGRAD,DO_MOLHES,DOLND,DOATR,
+C           TRIPLET,WORK,LWORK,IPRINT)
 C     SRDFT(ND_SIM,VxcMAT,DMAT,ESRDFT(1:3),HESDFT,DOERG,DO_MOLGRAD,DO_MOLHES,DOLND,DOATR,WORK,LWORK,IPRINT)
       IF (IPRINT.GT.9) THEN
          WRITE(LUPRI,'(//5X,A//)')

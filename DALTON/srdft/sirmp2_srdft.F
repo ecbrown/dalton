@@ -902,10 +902,12 @@ C
 !!!!!! are the AOs in the "right order" (by symmetry) ?  
 C     write(LUPRI,*) ' i am entering srdft'
 C
-      CALL SRDFT(1,VxcMAT,DHFAO,VDUMMY,
+      CALL SRDFT(1,VxcMAT,DHFAO,VDUMMY,VDUMMY,
      &           .FALSE.,.FALSE.,.FALSE.,.TRUE.,.FALSE.,
      &           WRK(KFREE),LFREE,IPRFCK)
-C          SRDFT(ND_SIM,VxcMAT,DMAT,EDFT(1:3),DOERG,DOGRD,DOHES,DOATR,WORK,LWORK,IPRINT)
+C          SRDFT(ND_SIM,VxcMAT,DMAT,EDFT(1:3),HESMOL,
+C                DOERG,DOGRD,DOHES,DOATR,TRIPLET,
+C                WORK,LWORK,IPRINT)
 C
 C     WRITE(LUPRI,*) 'print VxcMAT after calling srdft'
 C     CALL OUTPUT(WRK(KVxcMAT),1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
