@@ -2,7 +2,6 @@
 .RUN WAVE FUNCTION
 **INTEGRALS
 *TWOINT
-.DOSRINTEGRALS
 .ERF
  0.0 ! no long-range integrals, i.e. KS-DFT calculation
 **WAVE FUNCTIONS
