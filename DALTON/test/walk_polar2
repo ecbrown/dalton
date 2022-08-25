@@ -207,8 +207,8 @@ CTRL[10]=3
 ERROR[10]="INITIAL DIPOLE MOMENT NOT CORRECT"
 
 # Step, 1st iteration:
-CRIT1=`$GREP "OP *_1 * (0| )\.00438....[0-9] * (0| )\.01693....[0-9] * (0| )\.0000000000" $log | wc -l`
-CRIT2=`$GREP "OP *_2 * (0| )\.00438....[0-9] * (\-0|\-)\.01693....[0-9] * (0| )\.0000000000" $log | wc -l`
+CRIT1=`$GREP "OP *_1 * (0| )\.00438....[0-9] * (0| )\.0169.....[0-9] * (0| )\.0000000000" $log | wc -l`
+CRIT2=`$GREP "OP *_2 * (0| )\.00438....[0-9] * (\-0|\-)\.0169.....[0-9] * (0| )\.0000000000" $log | wc -l`
 TEST[11]=`expr $CRIT1  \+ $CRIT2`
 CTRL[11]=4
 ERROR[11]="INITIAL STEP NOT CORRECT"
@@ -221,7 +221,7 @@ CTRL[12]=4
 ERROR[12]="SECOND GEOMETRY NOT CORRECT"
 
 # Energy, 2nd iteration:
-CRIT1=`$GREP "Total energy * \-224\.51875646[0-9]* au \(Hartrees\)" $log | wc -l`
+CRIT1=`$GREP "Total energy * \-224\.5187564[0-9]* au \(Hartrees\)" $log | wc -l`
 CRIT2=`$GREP "\-6109\.466144[0-9]* eV" $log | wc -l`
 CRIT3=`$GREP "\-589473\.904[0-9] kJ\/mol" $log | wc -l`
 TEST[13]=`expr $CRIT1 \+ $CRIT2 \+ $CRIT3`
