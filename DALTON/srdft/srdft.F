@@ -40,13 +40,14 @@ C     variables for SRCPBERI
 C     general variables
       character, intent(in) :: SRFTMP*80
       logical :: SETXFUN, SETCFUN
-      integer, parameter :: NXTABLE=21, NCTABLE=36, NXCTABLE=6, maxfld=3
+      integer, parameter :: NXTABLE=21, NCTABLE=36, NXCTABLE=7, maxfld=3
       integer :: lenfld(maxfld), I, J, IXWINT, ICWINT, Nfld
       character(len=23) :: XTABLE(NXTABLE), CTABLE(NCTABLE),
      &                     XCTABLE(NXCTABLE), SRXCFUN, fields(maxfld)
       DATA XCTABLE/'SRLDA                  ','SRPBEGWS               ', ! 1:2
      &             'SRPBERI                ','SRPBE0GWS              ', ! 3:4
-     &             'LRCLDA                 ','LRCPBEGWS              '/ ! 5:6
+     &             'LRCLDA                 ','LRCPBEGWS              ', ! 5:6
+     &             'SRTPSS                 '/                           ! 7
       DATA XTABLE /'NULL                   ','SRXLDA                 ', ! 1:2
      &             'SRXGGA                 ','SRBCK                  ', ! 3:4
      &             'HFEXCH                 ','SRGGA2                 ', ! 5:6
@@ -144,17 +145,17 @@ C Cut string SRFTMP
                SRDFT_SPINDNS   = .TRUE.
                write (lupri,*) 'SRDFT_LOCALSPIN activated! ',SRLOCALSPIN
                ! Do not quit if field 3 not used here.
-               ! field 3 might be mu_0 for SRCPBERI below 
+               ! field 3 might be mu_0 for SRCPBERI below
                ! 160523-hjaaj
             ELSE IF (SRLOCALSPIN .EQ. 'NO_SPINDENSITY') THEN
                SRDFT_SPINDNS = .FALSE.
             END IF
          END IF
       END IF
-      
+
       DO I = 1, NXCTABLE
         IF (XCTABLE(I) .EQ. SRXCFUN) THEN
-          GO TO (301, 302, 303, 304, 305, 306),I
+          GO TO (301, 302, 303, 304, 305, 306, 307),I
         END IF
       END DO
       GO TO 10
@@ -183,6 +184,10 @@ C Long-range correction LDA functional (erk 30 jun. 20)
 C Long-range correction PBE functional with GWS exchange (erk 30 jun. 20)
 306   SRXFUN = 'SRXPBEGWS              '
       SRCFUN = 'CPBE                   '
+      GO TO 10
+C Short-range TPSS functional
+307   SRXFUN = 'SRXTPSS                '
+      SRCFUN = 'SRCTPSS                '
       GO TO 10
 
   10  CONTINUE
@@ -255,7 +260,7 @@ C  based on DOSRX_LDA_S of JT for mu=0
 115   DOLAX_LDAS = .TRUE.
       ISJT    = .TRUE.
       GO TO 15
-C  based on standard dalton DOSRX_LDA for mu=0 (KS 2011) 
+C  based on standard dalton DOSRX_LDA for mu=0 (KS 2011)
 116   DOLAX_LDA = .TRUE.
       GO TO 15
 C  Complement exchange PBE functional (KS 08-08-11)
@@ -292,11 +297,11 @@ C Short-range wPBE exchange functional (erk 27 feb. 19)
       GO TO 20
 
 C     No correlation functional
-201   ISJT      = .TRUE. 
+201   ISJT      = .TRUE.
       GO TO 20 ! NULL
 C     No description
 202   DOSRC_LDA = .TRUE.
-      ISJT      = .TRUE. 
+      ISJT      = .TRUE.
       GO TO 20
 C     No description
 203   DOSRC_GGA = .TRUE.
@@ -355,16 +360,16 @@ C     Weighted interpolation
       GO TO 20
 C Short-range correlation PBE function of GWS (JT 11-08-09)
 215   DOSRC_PBEGWS = .TRUE.
-      ISJT         = .TRUE. 
+      ISJT         = .TRUE.
       GO TO 20
 C Short-range spin-dependent correlation LDA function (JT 18-08-09)
 216   DOSRC_LDA = .TRUE.
-      ISJT    = .TRUE. 
+      ISJT    = .TRUE.
       GO TO 20
 C     SRCMULO_B :
 C Short-range LDA type correlation functional with lokal mu value
 C of mu=2*sqrt(alpha/pi)/sqrt(r_s)
-217   DOSRC_MULOCAL(0) = .TRUE.   
+217   DOSRC_MULOCAL(0) = .TRUE.
       DOSRC_MULOCAL(2) = .TRUE.
       GO TO 20
 C     SRCMULO_C :
@@ -383,7 +388,7 @@ C Extension of the SRCMULO_A functional: XMULFAC depends on grd/rho
       ISJT = .TRUE.
       GO TO 20
 C Short-range correlation LDA function with multideterminant reference (for OEP) (JT 26-08-11)
-C ... or for RSDHf calculations (Manu 06-12-2012) 
+C ... or for RSDHf calculations (Manu 06-12-2012)
 221   DOSRC_MD_LDA = .TRUE.
 !     IF(DOSRX_OEP) THEN
 !      DOSRXC_NOLRSYS=.TRUE.
@@ -414,7 +419,7 @@ C Non-scaled Complement correlation LYP functional (KS 08-08-11)
 C Scaled complement correlation LYP functional (KS 08-08-11)
 228   DOLASC_GGALYP = .TRUE.
       GO TO 20
-C Rational interpolation LYP functional                             
+C Rational interpolation LYP functional
 229   DOSRC_LYPRI = .TRUE.
       ISJT    = .TRUE.
       GO TO 20
@@ -541,7 +546,7 @@ C*****************************************************************************
 !  mpif.h   : for MPI
 #include "mpif.h"
       integer(kind=MPI_INTEGER_KIND) :: my_MPI_REAL8 = MPI_REAL8
-      integer(kind=MPI_INTEGER_KIND) :: my_MPI_SUM   = MPI_SUM  
+      integer(kind=MPI_INTEGER_KIND) :: my_MPI_SUM   = MPI_SUM
       integer(kind=MPI_INTEGER_KIND) :: ierr_mpi, len_mpi
 #endif
 
@@ -801,7 +806,7 @@ C     =============================
       ELSE
          CALL MPI_BARRIER(MPI_COMM_WORLD,ierr_mpi)
          ! the four MPI_REDUCE calls below have been rewritten
-         ! to avoid MPI_IN_PLACE, because MPI_IN_PLACE did not always 
+         ! to avoid MPI_IN_PLACE, because MPI_IN_PLACE did not always
          ! work with int64 code and int32 MPI.
          IF (MYNUM .EQ. MASTER) THEN
 
@@ -952,11 +957,11 @@ C
       END IF  ! IPRINT .GE. 1
 
  9000 IF (IPRINT .GT. 0) CALL TIMER('SRDFT ',TIMSTR,TIMEND)
-      
+
       CALL QEXIT('SRDFT')
       RETURN
       END
-      
+
 
 C*****************************************************************************
       SUBROUTINE SRDFT1(ND_SIM,VxcMAT,DMAT,DOLND,CORX,CORY,CORZ,
@@ -1412,7 +1417,7 @@ C*****************************************************************************
       real*8   VLAMBDA
       LOGICAL ERFEXP(0:2),LSRLDA,ldebug
       DIMENSION XKSR(3,2), ZKSR(3,2), ZMU(3)
-      
+
       VB    = 0.0D0
       VL    = 0.0D0
       VXB   = 0.0D0
@@ -1435,7 +1440,7 @@ C     -------------------------------------------------------
       IF (DOSRX_GGA) THEN
           CALL VXSRGGA(XKSR,RHO,RHO13,RHOGRD,RHOLAP,RHOGHG,
      &                 CHIVAL,ERFEXP)
-      END IF 
+      END IF
 
       IF (DOLAX_GGABCK) THEN
           CALL VLAXBEK(XKSR,RHO,RHO13,RHOGRD,RHOLAP,RHOGHG,
@@ -1518,7 +1523,7 @@ C  NON-SCALED
           CALL VNCLALYP(ZKSR,RHO,RHO13,RHOGRD,RHOLAP,VLAMBDA)
       END IF
 
-C SCALED 
+C SCALED
 
       IF (DOLASC_GGALYP) THEN
           CALL VSCLALYP(ZKSR,RHO,RHO13,RHOGRD,RHOLAP,VLAMBDA)
@@ -1529,7 +1534,7 @@ C SCALED
           CALL VLYP(ZKSR(2,1),RHO,RHO13,RHOGRD,RHOLAP)
           IF (IWINT.EQ.1) THEN
              CALL VCSRLDA(ZMU,RHO,RHO13,CHIVAL,DOSRC_MULOCAL,1,ERFEXP)
-  
+
              CALL WVWN(VLDA,RHO,RHO13,ELDA,.TRUE.,.TRUE.)
              ZKSR(1,1) = ZKSR(1,1) - ELDA*RHO
              ZKSR(2,1) = ZKSR(2,1) - VLDA
@@ -1562,7 +1567,7 @@ C SCALED
           ZKSR(1,2) = EL
           ZKSR(2,2) = VL
       ENDIF
-      
+
       RETURN
       END
 
@@ -1597,7 +1602,7 @@ C     =================================
       DOLYP = .FALSE.
       DO_MOLGRAD = .FALSE.
       DOGGA = DOBCK .OR. DOLYP
-      
+
       NDER  = 0
       IF (DO_MOLGRAD) NDER = 1
       IF (DOGGA) THEN
@@ -2194,16 +2199,16 @@ C
 C     EJCSR =  0.5 * Tr (D^c . J^sr . D^c)
 C     EJVSR = -0.5 * Tr (D^{v,ref} . J^sr . D^{v,ref})
 C     EDSR  = -1.0 * Tr (V^{sr,ref}_{xc} . D^{v,ref})
-C     ESRDFT  = E^{sr}_{xc} [D^c+D^{v,ref}] 
+C     ESRDFT  = E^{sr}_{xc} [D^c+D^{v,ref}]
 C
-C     23-Aug-2012 modified by Manu 
-C   
+C     23-Aug-2012 modified by Manu
+C
 C     * added a new argument, EMYDFTAUX, that contains the inactive
 C       short-range contributions to auxiliary energy:
 C
 C       EMYDFTAUX = 1.0 * Tr (D^c . J^sr . D^c)
 C                  +1.0 * Tr (D^{v,ref} . J^sr . D^c)
-C                  +1.0 * Tr (V^{sr,ref}_{xc} . D^c) 
+C                  +1.0 * Tr (V^{sr,ref}_{xc} . D^c)
 C       UEJCVSR   = 1.0 * Tr (D^{v,updated} . J^sr . D^c)
 C
 C     * Note that for ensemble CI-srDFT, D^{v,ref} should be, here, equal to the
@@ -2273,11 +2278,11 @@ C        only Coulomb (Hartree) term
       EJCSR   =  DP5*DDOT(N2BASX,WRK(KDCAO),1,WRK(KFCAO),1)
       EJVSR   = -DP5*DDOT(N2BASX,WRK(KDVAO),1,WRK(KFVAO),1)
       UEJCVSR =      DDOT(N2BASX,WRK(KDCAO),1,WRK(KFVAO),1)
-     
+
 C Manu: compute first and second terms in EMYDFTAUX
 
-      EMYDFTAUX = 2.0D0*EJCSR 
-      EMYDFTAUX = EMYDFTAUX 
+      EMYDFTAUX = 2.0D0*EJCSR
+      EMYDFTAUX = EMYDFTAUX
      &         +DDOT(N2BASX,WRK(KDCAO),1,WRK(KFVAO),1)
 
       IF (IPRINT.GT.9) THEN
@@ -2373,7 +2378,7 @@ C*****************************************************************************
 C
 C     !> brief: calculate various terms needed to make a variational ensemble energy
 C     !> author: S. Knecht and E. Fromager based on the routine by J. K. Pedersen
-C     
+C
 C     EJCSR =  0.5 * Tr (D^c . J^sr . D^c)
 C     EJVSR = -0.5 * Tr (D^{v,ref} . J^sr . D^{v,ref})
 C     EDSR  = -1.0 * Tr (V^{sr,ref}_{xc} . D^{v,ref})
@@ -2382,7 +2387,7 @@ C     uEDFT(2:3) = exchange and correlation contributions, respectively
 C
 C     !> input: ensemble density matrices D^{v,ref}, D^{v,upd} and D^{v,diff} = D^{v,upd}-D^{v,ref}
 C*****************************************************************************
- 
+
 #include "implicit.h"
       REAL*8    FMAT(*),CMO(*),UDVREF(*),DVREF(*),DIFFDVREF(*),WRK(*)
       REAL*8    uEDFT(3)
