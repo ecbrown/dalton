@@ -4,9 +4,10 @@
 
 ### New features added
 - EKT, i.e. ionization potentials using the extended Koopmans' theorem for MCSCF and MC-srDFT. Is always activated for these types of wave functions. (Martin J. R. Jensen and H. J. Aa. Jensen)
-- SOPPA (Luna Zamok)
-  - Block Lanczos RPA eigenvalue solver for computing mean excitation energy and the dipole oscillator strength sums in Lanczos basis at RPA level. The solver is a part of AO-SOPPA and its driver is called from ABACUS driver.
+- SOPPA
+  - Block Lanczos RPA eigenvalue solver for computing mean excitation energy and the dipole oscillator strength sums in Lanczos basis at RPA level. The solver is a part of AO-SOPPA and its driver is called from ABACUS driver (Luna Zamok)
   - Added PE-AO-SOPPA/RPA (Peter Reinholdt)
+  - First terms of the TOPPA A-matrix implemented: terms involving the second order doubles correlation coeffiients (Javier Sanz Rodrigo & Stephan P. A. Sauer)
 - Atomic Integrals (Juanjo Aucar)
   - Divergence of the zz Electric Field Gradient component
   - Laplacian of xx,yy and zz Electric Field Gradient components
@@ -18,8 +19,10 @@
   - 2) sum(i) (n\_i (2 - n\_i))\*\*2
 - Analysis of SSCCs in terms of localized orbitals
   - Implementation of an extra keyword .SOCVIR which initiates the calculation of contributions to the coupling constants from pairs of one localized occupied and one localized virtual orbital. This is possible for RPA and DFT calculations. (Ronan Gleeson and Stephan P. A. Sauer)
-- PDE-London: Added implementation of London orbitals, or gauge-including atomic orbitals (GIAO), for PDE 
-    - F. J. Kamper, P. Reinholdt, E. D. Hedegård, and J. Kongsted, J. Chem. Theory Comput. XX, XXX-XXX (2022), https://doi.org/10.1021/acs.jctc.2c00829
+- PDE-London: Added implementation of London orbitals, or gauge-including atomic orbitals (GIAO), for PDE
+  - F. J. Kamper, P. Reinholdt, E. D. Hedegård, and J. Kongsted, J. Chem. Theory Comput. 18, 7384-7393 (2022), https://doi.org/10.1021/acs.jctc.2c00829
+- Polarizable embedding (PE) with periodic boundary conditions (PBC)
+  - S. Kvedaraviciute, D. Carrasco-Busturia, K. B. Møller, and J. M. H. Olsen, ChemRxiv, (2022), https://doi.org/10.26434/chemrxiv-2023-fc0gk
 
 ### Other new features added
 - Performance improvement for .FCKTRA integral transformation: the second order integral transformation (gg|aa) plus (ga|ga)=\<gg|aa\> has been implemented.

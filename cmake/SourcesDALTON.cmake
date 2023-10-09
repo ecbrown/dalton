@@ -497,7 +497,6 @@ set(DALTON_FIXED_FORTRAN_SOURCES
     DALTON/gp/gpsimen.F
     DALTON/gp/gptrygve.F
     DALTON/gp/graphic.F
-    DALTON/gp/intf7790.F
     DALTON/gp/mempkg.F
     DALTON/gp/mpimacro.F
     DALTON/gp/qpack.F
@@ -703,6 +702,7 @@ set(DALTON_FIXED_FORTRAN_SOURCES
     DALTON/soppa/so_densai1.F
     DALTON/soppa/so_densai2.F
     DALTON/soppa/so_dens.F
+    DALTON/soppa/so_dens3.F
     DALTON/soppa/so_diag.F
     DALTON/soppa/so_ediag1.F
     DALTON/soppa/so_ediag2.F
