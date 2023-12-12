@@ -44,7 +44,7 @@ C
      &          NINDAB(NORBA*NORBB,2), NINDCD(NORBC*NORBD,2)
 
 
-      PARAMETER (LBUF_alloc = 600)
+      PARAMETER (LBUF_alloc = 12000)
       REAL*8    BUF(LBUF_alloc)
       INTEGER*4 IBUF4(LBUF_alloc*2)
       SAVE      BUF, IBUF4, ICOUNT
@@ -1555,10 +1555,10 @@ C        NALL   = NDIST*(NBASIS + 1)*(NBASIS**2)/2
          FNALL  = NDIST*(FNBASIS+1.0D0)*FNBASIS*FNBASIS*0.5D0
          PERCNT = NWRIT
          PERCNT = 100.0D0*PERCNT / FNALL
-         IF ((.NOT. CHOINT) .AND. (IPRINT.GE.0))
-     &         WRITE (LUPRI,'(/A,I10,A,F4.1,A)')
-     &         ' Number of two-electron spin-orbit integrals written:',
-     &         NWRIT,' (',PERCNT,'%)'
+         IF ((.NOT. CHOINT) .AND. (IPRINT.GE.1))
+     &      WRITE (LUPRI,'(/A,I5,A,I10,A,F4.1,A)')
+     &      ' Number of AO two-electron integrals written for ',NDIST,
+     &      'ADISTR:', NWRIT,' (',PERCNT,'%)'
       END IF
 C
       RETURN
