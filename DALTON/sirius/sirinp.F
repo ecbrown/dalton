@@ -526,6 +526,8 @@ C Use average (approximate) orbital Hessian diagonal
       RESPHP = .FALSE.
       JOLSEN = .FALSE.
       MAXPHP = 0
+
+      MIN_MOL_CHARGE = -3 ! a lower molecular charge is usually an input error
 !
 !     default CI program used as MCSCF backbone 
       ci_program = 'SIRIUS-CI'
@@ -686,7 +688,7 @@ C
       IPRTRA = -1
 C     MWORK is defined in block data SBDDIM
 C
-      IF (FCKTRA_TYPE .gt. 0) THEN
+      IF (FCKTRA_TYPE .ge. 0) THEN ! FCKTRA or NEWTRA
          USEDRC= .TRUE.
       ELSE
          USEDRC= .FALSE.
@@ -1462,6 +1464,7 @@ C
             NASH(LSYM) = 1
             NASHT  = 1
             NACTEL = 1
+            NROHF(1:8) = NASH(1:8) ! so it will work if HSROHF switched on because open-shell DFT
          ELSE IF (HSROHF) THEN
             LSYM = 1
             DO ISYM = 2, NSYM
@@ -1617,6 +1620,7 @@ C
      &      '.SYMMETRY must be specified for MCSCF/CI calculations.')
       END IF
 
+      IF (MCTYPE .LE. 0) MULTS = -2 ! if only SCF, then ignore any .SPIN MULTIPLICITY in *CONFIGURATION input for MC/CI
       IF (MS2 .EQ. -12345) THEN ! MS2 = 2*MS
          IF (MULTS .LE. 0) MULTS = MOD(NACTEL,2) + 1
          IF (FLAG(27) .OR. DOMCSRDFT) THEN ! determinants or open-shell MC-srDFT
@@ -1653,11 +1657,6 @@ C
       IF (INPERR .GT. 0 .AND. SUPSYM) THEN
          WRITE(LUPRI,'(/A)') ' NOTE: super symmetry analysis'//
      &   ' not possible because of input errors.'
-         SUPSYM = .FALSE.
-      END IF
-      IF (NFIELD .GT. 0) THEN
-         WRITE(LUPRI,'(/A)') ' NOTE: super symmetry analysis'//
-     &   ' not possible because of finite field.'
          SUPSYM = .FALSE.
       END IF
 
@@ -1885,10 +1884,10 @@ C
          END IF
       END IF
 C
-      IF (MCTYPE .GT. 0 .AND. PARCAL) THEN
+!     IF (MCTYPE .GT. 0 .AND. PARCAL) THEN
          ! IF (RNRESP) CALL PARQUIT('MCSCF in RESPONSE')
          ! IF (RNABAC) CALL PARQUIT('MCSCF in ABACUS')
-      END IF
+!     END IF
 
 C
 C *****  END OF INPUT PROCESSING *****
@@ -2257,7 +2256,7 @@ C
 C 1-Oct 1987 Hans Agren
 C
 #include "implicit.h"
-      PARAMETER (NTABLE = 41)
+      PARAMETER (NTABLE = 42)
       CHARACTER WORD*7, WORD1*7, PROMPT*1, TABLE(NTABLE)*7,
      &          REWORD*20, TITLIN*80, SR_FUNCS*80
       LOGICAL ALLOPT
@@ -2296,7 +2295,7 @@ C
      *            '.CISRDF','.HFSRDF','.MCSRDF','.SRLDA ','.SRFUN ',  ! 26:30
      *            '.SRHYBR','.COPFAC','.STEX  ','.APSG  ','.VIRTRU',  ! 31:35
      *            '.MULOFA','.DSFAC ','.PVALUE','.HFXFAC','.ERF   ',  ! 36:40
-     *            '.MP2SRD'/                                          ! 41
+     *            '.MP2SRD','.MINCHA'/                                ! 41:42
 C
       functional_line_read = .false.
 C
@@ -2318,7 +2317,7 @@ C
      &                   111,112,113,114,115,116,117,118,119,120,
      &                   121,122,123,124,125,126,127,128,129,130,
      &                   131,132,133,134,135,136,137,138,139,140,
-     &                   141), II
+     &                   141,142), II
                END IF
  1102       CONTINUE
             IF (WORD .EQ. '.OPTION' .OR. WORD .EQ. '.ALLOPT') THEN
@@ -2695,12 +2694,18 @@ C     Multiplication factor for DS in the localspin model
   140 CONTINUE ! .ERF
       READ (LUCMD,*) CHIVAL
       GO TO 100
-C *** Option  10 >MP2SRD<  srDFT Moeller-Plesset PT2 calculation
+C *** Option  41 >MP2SRD<  srDFT Moeller-Plesset PT2 calculation
   141 CONTINUE
         DOMP2    = .TRUE.
         ADDSRI   = .TRUE.
         NUMRUN   = NUMRUN + 1
         FLAG(3)  = .FALSE.
+      GO TO 100
+  142 CONTINUE ! .MINCHArge
+      READ (LUCMD,*) MIN_MOL_CHARGE
+      WRITE(LUPRI,'(/A,I0,A)')
+     &   'User input .MINCHA: molecular charge down to ',MIN_MOL_CHARGE,
+     &   ' allowed.'
       GO TO 100
 C
  8000 CONTINUE
@@ -5948,6 +5953,13 @@ C
      *        /'@    Total number of variables  ',I15)
 C
 C
+      IF (ICHARG .LT. MIN_MOL_CHARGE) THEN
+         WRITE(LUPRI,'(//A,I0/A,I0/A,I0,A)')
+     &'@ Fatal error: Molecule charge is too negative: ',ICHARG,
+     &'@ Fatal error: Minimum charge allowed         : ',MIN_MOL_CHARGE,
+     &'@ Specify .MINCHARGE to ',ICHARG,' to allow this calculation.'
+         CALL QUIT('Fatal error: too negative charge of molecule')
+      END IF
 C
       IF (DOMC) THEN
          WRITE(IWUNIT,1600) MAXMAC,MAXMIC,THRMC,
