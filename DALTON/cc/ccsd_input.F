@@ -2465,7 +2465,7 @@ c/* deck cc_opainp */
       SUBROUTINE CC_OPAINP(WORD,MSYM)
 C---------------------------------------------------------------------*
 C
-C    Purpose: Read input for absorption strenghts
+C    Purpose: Read input for absorption strengths
 C             WORD='*CCOPA '  ground  to ex. state one-photon transit.
 C             WORD='*CCTPA '  ground  to ex. state two-photon transit.
 C             WORD='*CCXOPA'  excited to ex. state one-photon transit.
@@ -2788,7 +2788,7 @@ C           -----------------------------------------------------
 
 C           ------------------------------------------------------
 C           .ANGMOM: calculate complete magnetic dipole transition 
-C                    vectors and if possible rotatory strenghts
+C                    vectors and if possible rotatory strengths
 C           ------------------------------------------------------
 6           CONTINUE
             IF (GSTOPA) THEN

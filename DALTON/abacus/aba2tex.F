@@ -465,7 +465,7 @@ C
          IF (SRDFTRUN) DOERI = .FALSE.
 
          IF (SRDFTRUN .AND. PARHER) THEN
-            write(lupri,'(/A)') ' INFO: PARHER not impemented for '//
+            write(lupri,'(/A)') ' INFO: PARHER not implemented for '//
      &      'srDFT - using sequential code. TODO.'
             PARHER_IS_OK = .FALSE. ! TODO implement later parher for srDFT
          END IF

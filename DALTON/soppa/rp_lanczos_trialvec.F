@@ -28,7 +28,7 @@ C     LDENSIJ       Length of the occ.-occ. part of MP2 density
 C     DENSAB        Virt.-virt. part of MP2 density          
 C     LDENSAB       Length of virt.-virt. part of MP2 density                     
 C     DENSAI        Virt.-occ. part of MP2 density
-C     LDENSAI       Lenght of virt.-occ. part of MP2 density 
+C     LDENSAI       Length of virt.-occ. part of MP2 density 
 C                   
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC          
 C                   
