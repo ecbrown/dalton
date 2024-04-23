@@ -20,11 +20,13 @@ command_d = {}
 
 # Fotran compilers
 command_d['mpif90']       = 'mpif90       --version'
+command_d['mpiifx']       = 'mpiifx       --version'
 command_d['gfortran']     = 'gfortran     --version'
 command_d['gfortran.exe'] = 'gfortran.exe --version'
 command_d['gfortran44']   = 'gfortran44   --version'
 command_d['f95']          = 'f95          --version'
 command_d['ifort']        = 'ifort        --version'
+command_d['ifx']          = 'ifx          --version'
 command_d['pgf90']        = 'pgf90        -V'
 command_d['xlf']          = 'xlf          -qversion'
 
@@ -35,17 +37,19 @@ command_d['gcc.exe']      = 'gcc.exe      --version'
 command_d['gcc44']        = 'gcc44        --version'
 command_d['cc']           = 'cc           --version'
 command_d['icc']          = 'icc          --version'
+command_d['icx']          = 'icx          --version'
 command_d['pgcc']         = 'pgcc         -V'
 command_d['xlc']          = 'xlc          -qversion'
 
 # C++ compilers
-command_d['mpiCC']        = 'mpiCC        --version'
+#command_d['mpiCC']        = 'mpiCC        --version'
 command_d['g++']          = 'g++          --version'
 command_d['g++.exe']      = 'g++.exe      --version'
 command_d['c++']          = 'c++          --version'
 command_d['g++44']        = 'g++44        --version'
 command_d['iCC']          = 'iCC          --version'
 command_d['icpc']         = 'icpc         --version'
+command_d['icpx']         = 'icpx         --version'
 command_d['pgCC']         = 'pgCC         -V'
 command_d['xlCC']         = 'xlCC         -qversion'
 

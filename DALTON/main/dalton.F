@@ -158,7 +158,7 @@ C integer (we used IEIR=3000000).
       END IF
 Cef end
 
-      LEN_BASDIR = MAX(1,LNBLNK(BASDIR))
+      LEN_BASDIR = MAX(1,LEN_TRIM(BASDIR))
       IF (MYNUM .LE. 1) THEN
          WRITE(*,'(/I4,A/5X,A)')
      &      MYNUM,': Directories for basis set searches:',
@@ -479,7 +479,7 @@ C
 C
          WRITE(LUPRI,'(/A)')
      &   ' * Directories for basis set searches:'
-         J_END = LNBLNK(BASDIR)
+         J_END = LEN_TRIM(BASDIR)
          IF (J_END .LE. 0) THEN
             WRITE(LUPRI,'(5X,A)') 'NONE SPECIFIED!'
          ELSE
@@ -520,7 +520,11 @@ C           structure of BASDIR: 'dir1:dir2:dir3'
 #endif
 
 #ifdef VAR_OMP
+#ifdef NO_FORTRAN_2008
          call getenv('OMP_NUM_THREADS', env_value)
+#else
+         call get_environment_variable('OMP_NUM_THREADS', env_value)
+#endif
          read(env_value, '(i6)') omp_num_threads
          if (omp_num_threads > 1) then
             WRITE(LUPRI,'(/A,I0,A)')
@@ -772,9 +776,15 @@ C         options to transfer UNIX environment variables to
 C         slave nodes. /hjaaj June 2005
         WRKMEM = ' '
         NODE_WRKMEM = ' '
-        CALL GETENV('WRKMEM',WRKMEM)
-        CALL GETENV('NODE_WRKMEM',NODE_WRKMEM)
-        CALL GETENV('BASDIR',BASDIR)
+#ifdef NO_FORTRAN_2008
+        call getenv('WRKMEM',WRKMEM)
+        call getenv('NODE_WRKMEM',NODE_WRKMEM)
+        call getenv('BASDIR',BASDIR)
+#else
+        call get_environment_variable('WRKMEM',WRKMEM)
+        call get_environment_variable('NODE_WRKMEM',NODE_WRKMEM)
+        call get_environment_variable('BASDIR',BASDIR)
+#endif
         !debug! write (0,*) 'GETENV WRKMEM ',WRKMEM
         !debug! write (0,*) 'GETENV BASDIR ',BASDIR
 
@@ -807,7 +817,7 @@ C
 C
 C       ... or user specified memory size.
 C
-          LWMEM = MAX(1,LNBLNK(WRKMEM))
+          LWMEM = MAX(1,LEN_TRIM(WRKMEM))
           WRITE(*,'(/A/3A)')
      &    ' DALTON: user specified work memory size used,',
      &    '         environment variable WRKMEM = "',WRKMEM(1:LWMEM),'"'
@@ -844,7 +854,7 @@ C
 C
 C       ... or user specified memory size.
 C
-          LWMEM = MAX(1,LNBLNK(NODE_WRKMEM))
+          LWMEM = MAX(1,LEN_TRIM(NODE_WRKMEM))
           WRITE(*,'(/A/3A)')
      &    ' DALTON: user specified work memory size used,',
      &    '         environment variable NODE_WRKMEM = "',
@@ -854,7 +864,7 @@ C
 
       END IF ! .not. slave
 
-      IF (LNBLNK(BASDIR) .LT. 1) BASDIR = './:'
+      IF (LEN_TRIM(BASDIR) .LT. 1) BASDIR = './:'
 #ifdef VAR_MPI
 
 !     scan input for RMA (remote memory access model parallelization) keyword
