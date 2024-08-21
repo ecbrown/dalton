@@ -539,6 +539,7 @@ C
 C    Created: Jesper Kielberg Pedersen, Mar. 2003
 C    Modified: 17-08-09, J. Toulouse, add spin density matrix
 C*****************************************************************************
+      use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
 #include "implicit.h"
 #include "priunit.h"
 
@@ -566,7 +567,7 @@ C*****************************************************************************
       logical, intent(in) :: DO_MOLGRAD, DOERG, DOATR, TRIPLET,
      &                       DO_MOLHES, DOLND
       logical :: DOGGA, do_metagga
-      logical :: first_call, LSRHYBR, dp_is_NAN
+      logical :: first_call, LSRHYBR
       DATA       first_call /.true./
       real*8 :: VxcMAT(NBAST,NBAST,*),DMAT(N2BASX,*),ESRDFT(3)
       real*8 :: HESDFT(MXCOOR,MXCOOR)
@@ -790,7 +791,7 @@ C     =============================
 !
 !     parallel stuff
 !
-#if defined  (VAR_MPI)
+#if defined (VAR_MPI)
       IF (NODTOT .GT. 0) THEN
       IF (DO_MOLGRAD) THEN
          len_mpi = MXCOOR
@@ -871,8 +872,8 @@ C
          ESRDFT(1) = EXint + ECint
          ESRDFT(2) = Exint
          ESRDFT(3) = Ecint
-         if (dp_is_NAN(Exint) .or. dp_is_NAN(Ecint))
-     &      iprint = 787 ! code for NaN, which 1) makes sure values are printed below, 2) then used for quit
+         if (.not. ieee_is_finite(Exint+Ecint))
+     &      iprint = 787 ! makes sure values are printed below
          IF (LSRHYBR) THEN
             ESRDFT(1) = ESRDFT(1) + EXTOT - EXSR + ECTOT - ECSR
          END IF
@@ -936,10 +937,10 @@ C
      & ' DFT exchange-correlation energy                :',ESRDFT(1),
      & ' Number of times RHO(2) > RHO(1)                :',NRSGTR
 
-            if (iprint .eq. 787) then
-               call quit('Fatal error in srDFT functional evaluation:'//
-     &         ' Excint is NaN')
-            end if
+         if (.not. ieee_is_finite(Exint+Ecint)) then
+             call quit('Fatal error in srDFT functional evaluation:'//
+     &         ' Excint is not finite')
+         end if
       END IF ! DOERG
       IF (DOATR) THEN
          WRITE(LUPRI,'(/A)') ' srDFT linear transformation finished'
