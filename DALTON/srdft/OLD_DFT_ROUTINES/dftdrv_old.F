@@ -15,9 +15,6 @@
 !  code, you can obtain one at https://www.gnu.org/licenses/old-licenses/lgpl-2.1.en.html.
 !
 !
-
-
-#ifdef INCLUDE_DFTDRV_SRDFT
 C*****************************************************************************
       SUBROUTINE DFTEXC(DMAT,NDMAT,EXCMAT,NXCMAT,MAKDEN,DOERG,DOGRD,
      &                  DOLND,DOATR,TRPLET,HES,DOHES,WORK,LWORK,KPRINT)
@@ -809,7 +806,3 @@ C
       END IF
       RETURN
       END
-#else
-      subroutine dummy_dftdrv_srdft ! to avoid warnings about no symbols
-      end
-#endif /* INCLUDE_DFTDRV_SRDFT */

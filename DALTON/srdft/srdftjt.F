@@ -204,7 +204,6 @@ C     Initializations -------------------------------------------------------
 C     DFT grid (NTOT_DFTGRID is the total number of grid points)
       IF (.NOT.DFTGRID_DONE_OLD .OR. NTOT_DFTGRID_save .LE. 0) THEN
          CALL MAKE_DFTGRID(WORK,LWORK,NTOT_DFTGRID,1,.FALSE.)
-         CALL CONDFT
          NTOT_DFTGRID_save = NTOT_DFTGRID
          DFTGRID_DONE_OLD = .TRUE.
       ELSE
