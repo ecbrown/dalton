@@ -1,3 +1,4 @@
+#define OLD_DALTON_QUAD
 !
 !  Dalton, a molecular electronic structure program
 !  Copyright (C) The Dalton Authors (see AUTHORS file for details).
@@ -18,16 +19,20 @@
 
 
 C*****************************************************************************
-      SUBROUTINE MAKE_DFTGRID(WORK,LWORK,NTOTAL,IPRINT,TEST)
+      SUBROUTINE MAKE_srDFTGRID(WORK,LWORK,NTOTAL,IPRINT,TEST)
 C*****************************************************************************
 C                                                                      
 C     Interface routine for grid points                                
 C     T. Helgaker                                                      
 C                                                                      
 C*****************************************************************************
-
 #include "implicit.h"
 #include "priunit.h"
+
+      integer LWORK, NTOTAL, IPRINT
+      real*8  WORK(LWORK)
+      LOGICAL TEST
+
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -37,28 +42,26 @@ C*****************************************************************************
 #include "symmet.h"
 #include "ccom.h"
 
+      logical :: FEXIST
 
-      PARAMETER (D0=0.0D0)
-      real*8  WORK(LWORK)
-      LOGICAL TEST
-
-      INTEGER NAT, NUM, ZAN
-      COMMON /INFOA/ NAT,NUM,ZAN(MXCENT),C(3,MXCENT)
+      INTEGER NAT, ZAN
+      COMMON /INFOA/ C(3,MXCENT),NAT,ZAN(MXCENT)
 
       CALL TIMER('START ',TIMSTR,TIMEND)
 
-#include "memint.h"
+      KWORK = 1
+      KFREE = KWORK
+      LFREE = LWORK
 
-C
 C     ********************************
 C     ***** Set up common blocks *****
 C     ********************************
 C
 C     INFOA
 C     =====
+C Note: we cannot use NAT = NUCDEP, because we are skipping some center types
 CTROND: Modified to handle symmetry dependent atoms as well
       NAT = 0
-      NUM = NBASIS
       DO ICENT = 1, NUCIND
          MULCNT = ISTBNU(ICENT)
          IF(NAMN(ICENT)(1:2).NE.'Gh' .AND.
@@ -82,17 +85,10 @@ C     *******************************************
 C     ***** Prepare arguments for CONSTRUCT *****
 C     *******************************************
 C
-CTROND      IBIG  = 100000
-      IBIG  = 1000000
       IVECL = 100
       NNAT  = NAT*(NAT-1)/2
-      N2AT = NAT*NAT 
+      N2AT  = NAT*NAT
 
-      CALL MEMGET('REAL',KSP   ,4*NUM    ,WORK,KFREE,LFREE)
-      CALL MEMGET('REAL',KX8   ,IBIG     ,WORK,KFREE,LFREE)
-      CALL MEMGET('REAL',KY8   ,IBIG     ,WORK,KFREE,LFREE)
-      CALL MEMGET('REAL',KZ8   ,IBIG     ,WORK,KFREE,LFREE)
-      CALL MEMGET('REAL',KW8   ,IBIG     ,WORK,KFREE,LFREE)
       CALL MEMGET('REAL',KPSMU ,IVECL*NAT,WORK,KFREE,LFREE)
       CALL MEMGET('REAL',KRJ   ,IVECL*NAT,WORK,KFREE,LFREE)
       CALL MEMGET('REAL',KACCUM,IVECL    ,WORK,KFREE,LFREE)
@@ -105,36 +101,57 @@ CTROND      IBIG  = 100000
       CALL MEMGET('REAL',KRVEC ,3*IVECL  ,WORK,KFREE,LFREE)
 C..added for the MOLCAS scheme:
       NDIM=2*NHTYP*NUCIND
-      CALL MEMGET('INTE',KNUCO,NDIM  ,WORK,KFREE,LFREE)
-      CALL MEMGET('REAL',KAA  ,2*NDIM,WORK,KFREE,LFREE)
+      CALL MEMGET('INTE',KNUCO ,NDIM     ,WORK,KFREE,LFREE)
+      CALL MEMGET('REAL',KAA   ,2*NDIM   ,WORK,KFREE,LFREE)
+
+      IBIG  = 1000000
+      CALL MEMGET('REAL',KX8   ,IBIG     ,WORK,KFREE,LFREE)
+      CALL MEMGET('REAL',KY8   ,IBIG     ,WORK,KFREE,LFREE)
+      CALL MEMGET('REAL',KZ8   ,IBIG     ,WORK,KFREE,LFREE)
+      CALL MEMGET('REAL',KW8   ,IBIG     ,WORK,KFREE,LFREE)
 C
 C     Open unit LUQUAD
 C     ================
 C     (When MPI parallel, then GPOPEN adds a node number
 C      as e.g. DALTON.QUAD.n0001 for mynum=1)
 C
+#ifdef OLD_DALTON_QUAD
       LUQUAD = -1
       CALL GPOPEN(LUQUAD,'DALTON.QUAD',
      &     'UNKNOWN','SEQUENTIAL','UNFORMATTED',IDUMMY,.FALSE.)
       REWIND LUQUAD
+#else
+      inquire(file='DALTON.dftgrid',exist=FEXIST)
+      if (FEXIST) THEN
+         open(newunit=LUQUAD, file='DALTON.dftgrid',form='unformatted',
+     &   access='stream',status='OLD')
+      else
+         open(newunit=LUQUAD, file='DALTON.dftgrid',form='unformatted',
+     &   access='stream',status='NEW')
+      end if
+#endif
 C     
 C
 C     Calculate abscissas and weights
 C     ===============================
 C
-      CALL CONSTRUC(WORK(KSP),WORK(KX8),WORK(KY8),WORK(KZ8),WORK(KW8),
+      CALL CONSTRUC(WORK(KX8),WORK(KY8),WORK(KZ8),WORK(KW8),
      &              WORK(KPSMU),WORK(KRJ),WORK(KACCUM),
      &              WORK(KXMUJN),WORK(KXMUJ2),
      &              WORK(KRIJ),WORK(KAIJ),IVECL,IBIG,
      &              WORK(KRBC),WORK(KRVEC),
-     &              RADINT, ANGINT, ! grid density
+     &              RADINT, ANGINT, ! grid specification
      &              WORK(KNUCO),WORK(KAA),LUQUAD,NTOTAL,IPRINT)
 c      IF (TEST) CALL DFTEST(WORK,LWORK,IBIG,LUQUAD,IPRINT)
 C
 C     Close unit LUQUAD
 C     =================
 C
+#ifdef OLD_DALTON_QUAD
       CALL GPCLOSE(LUQUAD,'KEEP')
+#else
+      close(LUQUAD, status='KEEP')
+#endif
 
       CALL TIMER('MAKE_DFTGRID',TIMSTR,TIMEND)
 
@@ -145,7 +162,7 @@ C
 
 
 C*****************************************************************************
-      SUBROUTINE CONSTRUC(WRKSP,X8,Y8,Z8,WT8,PSMU,RJ,ACCUM,XMUIJN,
+      SUBROUTINE CONSTRUC(X8,Y8,Z8,WT8,PSMU,RJ,ACCUM,XMUIJN,
      &                    XMUIJ2,RIJ,AIJ,IVECL,IBIG,RBC,RVEC,
      &                    RADERR,NSCHEME,
      &                    NUCORB,AA,LUQUAD,NTOTAL,IPRINT)
@@ -165,28 +182,28 @@ C*****************************************************************************
 
       PARAMETER(D0=0.0D0,D1=1.0D0,D2=2.0D0,D3=3.0D0)
 
-      LOGICAL SWITCH
-      DIMENSION X8(IBIG),Y8(IBIG),Z8(IBIG),WT8(IBIG)
-      real*8    RADERR,NSCHEME ! DFT grid definition
+      real*8   X8(IBIG),Y8(IBIG),Z8(IBIG),WT8(IBIG)
+! DFT grid definition
+      real*8   RADERR  
+      integer  NSCHEME
 
       CHARACTER SPDCAR*1
 
 #include "mxcent.h"
 
-      INTEGER NAT, NUM, ZAN
-      COMMON /INFOA/ NAT,NUM,ZAN(MXCENT),C(3,MXCENT)
+      INTEGER NAT, ZAN
+      COMMON /INFOA/ C(3,MXCENT),NAT,ZAN(MXCENT)
 
-#include "dummy.h"
 #include "maxaqn.h"
 #include "maxorb.h"
 #include "nuclei.h"
 #include "symmet.h"
 #include "ccom.h"
 
-      DIMENSION WRKSP(4*NUM),
-     &          ACCUM(IVECL),XMUIJN(IVECL),XMUIJ2(IVECL),
+      DIMENSION ACCUM(IVECL),XMUIJN(IVECL),XMUIJ2(IVECL),
      &          PSMU(IVECL,NAT),RJ(IVECL,NAT)
       DIMENSION NUCORB(NHTYP,2,NUCIND),AA(2,NHTYP,2,NUCIND)
+      LOGICAL   SWITCH
 C
 C     CARE: Some equivalencing through argument list!
 C
@@ -240,8 +257,6 @@ C       Fr*    Ra     Ac
 CTROND rad(U): 1.75 --> 1.37D0
 C       Th     Pa     U      Np     Pu     Am     Cm*     
      &  1.80D0,1.80D0,1.37D0,1.75D0,1.75D0,1.75D0,1.75D0,
-CTROND       Th     Pa     U      Np     Pu     Am     Cm*     
-CTROND     &  1.80D0,1.80D0,1.75D0,1.75D0,1.75D0,1.75D0,1.75D0,
 C       Bk*    Cf*    Es*    Fm*    Md*    No*    Lw*
      &  1.75D0,1.75D0,1.75D0,1.75D0,1.75D0,1.75D0,1.75D0/ 
 
@@ -275,8 +290,8 @@ C
       DO 7 JNA=1,INA-1
           ITEMP=ITEMP+1
           RIJ(ITEMP) = 1.0D0/(sqrt((C(1,INA)-C(1,JNA))**2
-     &                             +(C(2,INA)-C(2,JNA))**2
-     &                             +(C(3,INA)-C(3,JNA))**2))
+     &                            +(C(2,INA)-C(2,JNA))**2
+     &                            +(C(3,INA)-C(3,JNA))**2))
           RBC(INA,JNA) = 1.0D0/RIJ(ITEMP)
           RBC(JNA,INA) = 1.0D0/RIJ(ITEMP)
           CHI=BRAGG(ZAN(INA))/BRAGG(ZAN(JNA))
@@ -314,13 +329,13 @@ CTROND: define scaling factor for Bragg: set to one !!!!
          ! /hjaaj-2016
          IF(IZATOM(IATOM) .LE. 0) GOTO 15
       DO 10 ISYMOP = 0, MXOPR         
-      IF (IAND(ISYMOP,ISTBNU(IATOM)).EQ.0) THEN 
+      IF (IAND(ISYMOP,ISTBNU(IATOM)).NE.0) CYCLE
          NDEG  = MULT(ISTBNU(IATOM))
          WRITE(LUPRI,'(A,A4)') '** Atom ',NAMN(IATOM)
          MULA  = ISTBNU(IATOM)
          NDEG  = MULT(MULA)
          IPT   = 0
-         INDEX = 0
+         JNDEX = 0
          NDEX  = 1
          NTHIS = 0
          NTHAT = 0
@@ -333,8 +348,8 @@ C     Roland Lindh, Per-Aake Malmqvist and Laura Gagliardi
 C
 
 C        Grid spacing....
-         WRITE(LUPRI,'(A)') '* Grid spacing'
-         H = DUMMY
+         IF (IPRINT.GE.3) WRITE(LUPRI,'(A)') '* Radial grid spacing'
+         H = 1.0D50
          DO LL = 1,NHTYP
            L = LL-1
            NBAS=NUCORB(LL,1,IATOM)+NUCORB(LL,2,IATOM)
@@ -348,23 +363,23 @@ C        Grid spacing....
            ENDIF
          ENDDO
          EPH = EXP(H)
-         WRITE(LUPRI,'(A,F6.3)') ' Value chosen: ',H
+         WRITE(LUPRI,'(A,F6.3)') ' Radial grid spacing value chosen: ',H
 C...     Inner grid point
          AH = D2*MAX(AA(1,1,1,IATOM),AA(1,1,2,IATOM))
-         WRITE(LUPRI,*) 'AH = ',AH
+         WRITE(LUPRI,*) 'AH     = ',AH
          WRITE(LUPRI,*) 'RADERR = ',RADERR
          RL = ((1.9D0+LOG(RADERR))/D3)-(LOG(AH)/D2)
          RL = EXP(RL)
          WRITE(LUPRI,'(A,1P,E12.5)') '* Inner grid point:',RL
 C...     Outer point
-         WRITE(LUPRI,'(A)') '* Outer point:'
+         IF (IPRINT.GE.3) WRITE(LUPRI,'(A)') '* Outer point:'
          RH = D0
          DO LL = 1,NHTYP
            L = LL-1
-           AL=DUMMY
+           AL=1.0D50
            IF(NUCORB(LL,1,IATOM).GT.0) AL=AA(2,LL,1,IATOM)
            IF(NUCORB(LL,2,IATOM).GT.0) AL=MIN(AL,AA(2,LL,2,IATOM))
-           IF(AL.LT.DUMMY) THEN
+           IF(AL.LT.1.0D50) THEN
              AL = AL+AL
              RHTMP = GRID_OUTERR(AL,L,RADERR)           
              RH=MAX(RH,RHTMP)
@@ -374,11 +389,11 @@ C...     Outer point
              ENDIF
            ENDIF
          ENDDO
-         WRITE(LUPRI,'(A,F9.3)')  ' Value chosen: ',RH
+         WRITE(LUPRI,'(A,1P,E12.5)') '* Outer grid point:',RH
          GRDC = RL/(EPH-D1)
          WRITE(LUPRI,'(A,1P,E12.5)') ' Constant c:',GRDC
          NR = NINT(LOG(D1+(RH/GRDC))/H)
-         WRITE(LUPRI,'(A,I6)') ' Number of points:',NR
+         WRITE(LUPRI,'(A,I6)') ' Number of radial points:',NR
          RADNDE(1) = RL
          RADWT(1)  = (RL+GRDC)*RL*RL*H
          DO IR = 2,NR
@@ -417,11 +432,11 @@ C           ========================
 C
             DO 30 IQ = 1, NANG
                IPT   = IPT + 1
-               INDEX = INDEX + 1
-               X8(INDEX)  = XANG(IQ)*RNODE+C(1,NATOM)
-               Y8(INDEX)  = YANG(IQ)*RNODE+C(2,NATOM)
-               Z8(INDEX)  = ZANG(IQ)*RNODE+C(3,NATOM)
-               WT8(INDEX) = RWT*ANGWT(IQ)
+               JNDEX = JNDEX + 1
+               X8(JNDEX)  = XANG(IQ)*RNODE+C(1,NATOM)
+               Y8(JNDEX)  = YANG(IQ)*RNODE+C(2,NATOM)
+               Z8(JNDEX)  = ZANG(IQ)*RNODE+C(3,NATOM)
+               WT8(JNDEX) = RWT*ANGWT(IQ)
 C
 C              Becke partitioning
 C              ==================
@@ -434,7 +449,7 @@ C
                   NDEX   = NDEX  + IPT
 CVT               NTOTAL = NTOTAL+ IPT
                   NTHIS  = NTHIS + IPT
-                  INDEX  = INDEX - IVECL + IPT
+                  JNDEX  = JNDEX - IVECL + IPT
                   IPT    = 0
                END IF
 30          CONTINUE
@@ -451,7 +466,7 @@ C
             NDEX   = NDEX   + IPT
 CVT         NTOTAL = NTOTAL + IPT
             NTHIS  = NTHIS  + IPT
-            INDEX  = INDEX  - JPT + IPT
+            JNDEX  = JNDEX  - JPT + IPT
             IPT = 0
          END IF
          IF(NDEG.GT.0) THEN
@@ -464,18 +479,23 @@ C
 C        Write to file LUQUAD
 C        ====================
 C
+#ifdef OLD_DALTON_QUAD
          CALL WRTQUA_srdft(X8,Y8,Z8,WT8,LUQUAD,NTHIS)
+#else
+#endif
          NTOTAL = NTOTAL + NTHIS
          NALL = NALL + NTHAT
          NATOM = NATOM + NDEG
          WRITE(LUPRI,'(A4,I3,3I8)') NAMN(IATOM),NDEG,NTHIS,NR,NANG
 
-      END IF
-10    CONTINUE
-15    CONTINUE
+10    CONTINUE !  DO 10 ISYMOP = 0, MXOPR
+15    CONTINUE !  DO 15 IATOM = 1, NUCIND
 
+#ifdef OLD_DALTON_QUAD
       NLAST = -1
       CALL WRTQUA_srdft(X8,Y8,Z8,WT8,LUQUAD,NLAST)
+#else
+#endif
 
       WRITE (LUPRI,'(/,2X,A,I10,A,F5.1,A/)') 
      &     ' Number of grid points in quadrature:',NTOTAL,
@@ -497,7 +517,7 @@ C     T. Helgaker
 C
 C*****************************************************************************
       IMPLICIT NONE
-      INTEGER, INTENT(IN) :: NPOINT, LUQUAD
+      INTEGER, INTENT(IN)   :: NPOINT, LUQUAD
       REAL*8, INTENT(INOUT) :: X(NPOINT), Y(NPOINT), Z(NPOINT),
      &                         WT(NPOINT)
       WRITE(LUQUAD) NPOINT
@@ -683,11 +703,11 @@ C*****************************************************************************
 C*****************************************************************************
 #include "implicit.h" 
 #include "priunit.h" 
+! dftcom.h : ANGMIN,?
 #include "dftcom.h"
 #include "pi.h"
 
-      PARAMETER (MAXNUM=1455)
-      DIMENSION X(MAXNUM),Y(MAXNUM),Z(MAXNUM),WT(MAXNUM)
+      DIMENSION X(*),Y(*),Z(*),WT(*)
 
 C
 C     Lebedev schemes programmed by Cristoph van Wüllen
@@ -861,7 +881,6 @@ C*****************************************************************************
 #include "implicit.h"
 #include "mxcent.h"
 
-      PARAMETER (MAXBFN=1000)
       DIMENSION RJ(IVECL,NAT),
      &          PSMU(IVECL,NAT),
      &          RIJ(NAT*(NAT-1)/2),
@@ -869,16 +888,16 @@ C*****************************************************************************
      &          X(IVECL),Y(IVECL),Z(IVECL),WT(IVECL),
      &          XMUIJN(IVECL),XMUIJ2(IVECL),ACCUM(IVECL),XPASC(20)
 
-      INTEGER NAT, NUM, ZAN
-      COMMON /INFOA/ NAT,NUM,ZAN(MXCENT),C(3,MXCENT)
+      INTEGER NAT, ZAN
+      COMMON /INFOA/ C(3,MXCENT),NAT,ZAN(MXCENT)
 C
 C     WORK OUT THE WEIGHT FUNCTION BY BECKE PARTITIONING
 C
       DO 100 INA=1,NAT
       DO 100 M=1,IPT
          RJ(M,INA)=sqrt((C(1,INA)-X(M))**2
-     &                  +(C(2,INA)-Y(M))**2
-     &                  +(C(3,INA)-Z(M))**2)
+     &                 +(C(2,INA)-Y(M))**2
+     &                 +(C(3,INA)-Z(M))**2)
          PSMU(M,INA)=1.0D0
   100 CONTINUE
 C
@@ -893,16 +912,17 @@ C
             XMUIJN(M)=XMUIJ
             ACCUM(M)=0.0D0
   210    CONTINUE
-         DO 220 I=1,NTRANS+1
-         DO 220 M=1,IPT
+         DO I=1,NTRANS+1
+         DO M=1,IPT
             ACCUM(M)=ACCUM(M)+XPASC(I)*XMUIJN(M)
             XMUIJN(M)=XMUIJN(M)*XMUIJ2(M)
-  220    CONTINUE
-         DO 230 M=1,IPT
+         END DO
+         END DO
+         DO M=1,IPT
             PSMU(M,INA)=PSMU(M,INA)*(0.5D0-APASC*ACCUM(M))
             PSMU(M,JNA)=PSMU(M,JNA)*(0.5D0+APASC*ACCUM(M))
-  230    CONTINUE
-  200 CONTINUE
+         END DO
+  200 CONTINUE ! JNA, INA
 C
       CALL DZERO(ACCUM,IPT)
       DO 300 INA=1,NAT

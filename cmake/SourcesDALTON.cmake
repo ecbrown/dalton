@@ -902,7 +902,7 @@ if(ENABLE_SRDFT)
         DALTON/srdft/dftaux_srdft.F
         DALTON/srdft/dftfunjt.F
         DALTON/srdft/dftfun_srdft.F
-        DALTON/srdft/dftgrd_srdft.F
+        DALTON/srdft/srdftgrid.F
         DALTON/srdft/sirmp2_srdft.F
         DALTON/srdft/sir_srdft.F
         DALTON/srdft/srdft.F
@@ -923,6 +923,7 @@ if(ENABLE_SRDFT)
         DALTON/srdft/srfunctionals/VWN5_ERF_correlation.F
         DALTON/srdft/srfunctionals/VWN5_nomu_correlation.F)
     set(DALTON_srdft_FREE_SOURCES
+        DALTON/srdft/srdftgrid_io.F90
         DALTON/sirius/sir_ensembledft.F90)
     set(DALTON_FIXED_FORTRAN_SOURCES
         ${DALTON_FIXED_FORTRAN_SOURCES}

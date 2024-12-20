@@ -1062,8 +1062,8 @@ C     Calculate DFT grid
 C     (NTOT_DFTGRID is the total number of grid points)
 C     =============================
       IF (.NOT.DFTGRID_DONE_OLD .OR. NTOT_DFTGRID_save .LE. 0) THEN
-         CALL MAKE_DFTGRID(WORK,LWORK,NTOT_DFTGRID,1,.FALSE.)
-         CALL CONDFT
+         CALL MAKE_srDFTGRID(WORK,LWORK,NTOT_DFTGRID,1,.FALSE.)
+         CALL CONDFT ! define constants for LYP
          NTOT_DFTGRID_save = NTOT_DFTGRID
          DFTGRID_DONE_OLD = .TRUE.
       ELSE
@@ -1742,8 +1742,8 @@ C     Calculate grid
 C     =============================
 
       IF (.NOT.DFTGRID_DONE_OLD) THEN
-         CALL MAKE_DFTGRID(WORK,LWORK,NTOT_DFTGRID,1,.FALSE.)
-         CALL CONDFT
+         CALL MAKE_srDFTGRID(WORK,LWORK,NTOT_DFTGRID,1,.FALSE.)
+         CALL CONDFT ! define constants for LYP
          DFTGRID_DONE_OLD = .TRUE.
       END IF
 
