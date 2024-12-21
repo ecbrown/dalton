@@ -26,8 +26,10 @@ C     Interface routine for grid points
 C     T. Helgaker                                                      
 C                                                                      
 C*****************************************************************************
+      use srdftgrid
+
 #include "implicit.h"
-#include "priunit.h"
+!include "priunit.h" (is included in srdftgrid module)
 
       integer LWORK, NTOTAL, IPRINT
       real*8  WORK(LWORK)
@@ -44,7 +46,7 @@ C*****************************************************************************
 
       logical :: FEXIST
 
-      INTEGER NAT, ZAN
+      INTEGER*4 NAT, ZAN
       COMMON /INFOA/ C(3,MXCENT),NAT,ZAN(MXCENT)
 
       CALL TIMER('START ',TIMSTR,TIMEND)
@@ -105,10 +107,7 @@ C..added for the MOLCAS scheme:
       CALL MEMGET('REAL',KAA   ,2*NDIM   ,WORK,KFREE,LFREE)
 
       IBIG  = 1000000
-      CALL MEMGET('REAL',KX8   ,IBIG     ,WORK,KFREE,LFREE)
-      CALL MEMGET('REAL',KY8   ,IBIG     ,WORK,KFREE,LFREE)
-      CALL MEMGET('REAL',KZ8   ,IBIG     ,WORK,KFREE,LFREE)
-      CALL MEMGET('REAL',KW8   ,IBIG     ,WORK,KFREE,LFREE)
+      CALL MEMGET('REAL',KXYZW ,IBIG*4   ,WORK,KFREE,LFREE)
 C
 C     Open unit LUQUAD
 C     ================
@@ -121,21 +120,14 @@ C
      &     'UNKNOWN','SEQUENTIAL','UNFORMATTED',IDUMMY,.FALSE.)
       REWIND LUQUAD
 #else
-      inquire(file='DALTON.dftgrid',exist=FEXIST)
-      if (FEXIST) THEN
-         open(newunit=LUQUAD, file='DALTON.dftgrid',form='unformatted',
-     &   access='stream',status='OLD')
-      else
-         open(newunit=LUQUAD, file='DALTON.dftgrid',form='unformatted',
-     &   access='stream',status='NEW')
-      end if
 #endif
+      call srdftgrid_open(NAT,ZAN,C,RADINT,ANGINT)
 C     
 C
 C     Calculate abscissas and weights
 C     ===============================
 C
-      CALL CONSTRUC(WORK(KX8),WORK(KY8),WORK(KZ8),WORK(KW8),
+      CALL CONSTRUC(WORK(KXYZW),
      &              WORK(KPSMU),WORK(KRJ),WORK(KACCUM),
      &              WORK(KXMUJN),WORK(KXMUJ2),
      &              WORK(KRIJ),WORK(KAIJ),IVECL,IBIG,
@@ -150,19 +142,19 @@ C
 #ifdef OLD_DALTON_QUAD
       CALL GPCLOSE(LUQUAD,'KEEP')
 #else
-      close(LUQUAD, status='KEEP')
 #endif
+      call srdftgrid_close('KEEP')
 
-      CALL TIMER('MAKE_DFTGRID',TIMSTR,TIMEND)
+      CALL TIMER('MAKE_srDFTGRID',TIMSTR,TIMEND)
 
-      CALL MEMREL('MAKE_DFTGRID',WORK,1,1,KFREE,LFREE)
+      CALL MEMREL('MAKE_srDFTGRID',WORK,1,1,KFREE,LFREE)
 
       RETURN
       END
 
 
 C*****************************************************************************
-      SUBROUTINE CONSTRUC(X8,Y8,Z8,WT8,PSMU,RJ,ACCUM,XMUIJN,
+      SUBROUTINE CONSTRUC(XYZW,PSMU,RJ,ACCUM,XMUIJN,
      &                    XMUIJ2,RIJ,AIJ,IVECL,IBIG,RBC,RVEC,
      &                    RADERR,NSCHEME,
      &                    NUCORB,AA,LUQUAD,NTOTAL,IPRINT)
@@ -177,12 +169,14 @@ C      Adapted for DIRAC by T.Saue
 C                                                                      
 C*****************************************************************************
 
+      use srDFTGRID
+
 #include "implicit.h"
-#include "priunit.h"
+!include "priunit.h" (is included in srdftgrid module)
 
       PARAMETER(D0=0.0D0,D1=1.0D0,D2=2.0D0,D3=3.0D0)
 
-      real*8   X8(IBIG),Y8(IBIG),Z8(IBIG),WT8(IBIG)
+      real*8   XYZW(4,IBIG)
 ! DFT grid definition
       real*8   RADERR  
       integer  NSCHEME
@@ -191,7 +185,7 @@ C*****************************************************************************
 
 #include "mxcent.h"
 
-      INTEGER NAT, ZAN
+      INTEGER*4 NAT, ZAN
       COMMON /INFOA/ C(3,MXCENT),NAT,ZAN(MXCENT)
 
 #include "maxaqn.h"
@@ -414,8 +408,8 @@ C           angular abscissas and weights for this radial point
 C           ===================================================
 C
             IF (.NOT.SWITCH) THEN
-               CALL SLEB(XANG,YANG,ZANG,ANGWT,NSCHEME,NANG,NATOM,RNODE,
-     &                   RBRAGG)
+               CALL SLEB(XANG,YANG,ZANG,ANGWT,NSCHEME,NANG,NATOM,
+     &                   RNODE,RBRAGG)
                IF (RNODE.GT.RBRAGG) SWITCH = .TRUE.
             END IF
             IF (NR*NANG.GT.IBIG) THEN
@@ -433,17 +427,17 @@ C
             DO 30 IQ = 1, NANG
                IPT   = IPT + 1
                JNDEX = JNDEX + 1
-               X8(JNDEX)  = XANG(IQ)*RNODE+C(1,NATOM)
-               Y8(JNDEX)  = YANG(IQ)*RNODE+C(2,NATOM)
-               Z8(JNDEX)  = ZANG(IQ)*RNODE+C(3,NATOM)
-               WT8(JNDEX) = RWT*ANGWT(IQ)
+               XYZW(1,JNDEX) = XANG(IQ)*RNODE+C(1,NATOM)
+               XYZW(2,JNDEX) = YANG(IQ)*RNODE+C(2,NATOM)
+               XYZW(3,JNDEX) = ZANG(IQ)*RNODE+C(3,NATOM)
+               XYZW(4,JNDEX) = RWT*ANGWT(IQ)
 C
 C              Becke partitioning
 C              ==================
 C
                IF (IPT.EQ.IVECL) THEN
                   CALL BWGHT(RJ,PSMU,RIJ,AIJ,APASC,XPASC,
-     &                       X8(NDEX),Y8(NDEX),Z8(NDEX),WT8(NDEX),
+     &                       XYZW(1,NDEX),
      &                       ACCUM,XMUIJN,XMUIJ2,IVECL,IPT,NTRANS,
      &                       NATOM)
                   NDEX   = NDEX  + IPT
@@ -461,7 +455,7 @@ C
          IF (IPT.NE.0) THEN
             JPT = IPT
             CALL BWGHT(RJ,PSMU,RIJ,AIJ,APASC,XPASC,
-     &                 X8(NDEX),Y8(NDEX),Z8(NDEX),WT8(NDEX),ACCUM,
+     &                 XYZW(1,NDEX),ACCUM,
      &                 XMUIJN,XMUIJ2,IVECL,IPT,NTRANS,NATOM)
             NDEX   = NDEX   + IPT
 CVT         NTOTAL = NTOTAL + IPT
@@ -472,7 +466,7 @@ CVT         NTOTAL = NTOTAL + IPT
          IF(NDEG.GT.0) THEN
 C          Scale weights with multiplicity of center
            FAC = NDEG 
-           CALL DSCAL(NTHIS,FAC,WT8,1)
+           CALL DSCAL(NTHIS,FAC,XYZW(4,1),4)
          ENDIF
          NTHAT = NTHIS
 C
@@ -480,12 +474,13 @@ C        Write to file LUQUAD
 C        ====================
 C
 #ifdef OLD_DALTON_QUAD
-         CALL WRTQUA_srdft(X8,Y8,Z8,WT8,LUQUAD,NTHIS)
+         CALL WRTQUA_srdft(XYZW,LUQUAD,NTHIS)
 #else
 #endif
+         CALL srDFTGRID_ADD(NTHIS,XYZW)
          NTOTAL = NTOTAL + NTHIS
-         NALL = NALL + NTHAT
-         NATOM = NATOM + NDEG
+         NALL   = NALL   + NTHAT
+         NATOM  = NATOM  + NDEG
          WRITE(LUPRI,'(A4,I3,3I8)') NAMN(IATOM),NDEG,NTHIS,NR,NANG
 
 10    CONTINUE !  DO 10 ISYMOP = 0, MXOPR
@@ -493,9 +488,11 @@ C
 
 #ifdef OLD_DALTON_QUAD
       NLAST = -1
-      CALL WRTQUA_srdft(X8,Y8,Z8,WT8,LUQUAD,NLAST)
+      CALL WRTQUA_srdft(XYZW,LUQUAD,NLAST)
 #else
 #endif
+      CALL srDFTGRID_finish(NTOTAL_test)
+      if (NTOTAL .ne. NTOTAL_test) CALL QUIT('NTOTAL.ne.NTOTAL_test')
 
       WRITE (LUPRI,'(/,2X,A,I10,A,F5.1,A/)') 
      &     ' Number of grid points in quadrature:',NTOTAL,
@@ -503,14 +500,14 @@ C
 C
 C     Print file
 C
-      IF (IPRINT .GT. 20) CALL PRIQUA(X8,Y8,Z8,WT8,LUQUAD)
+      IF (IPRINT .GT. 20) CALL PRIQUA(LUQUAD)
 
       RETURN
       END
 
 
 C*****************************************************************************
-      SUBROUTINE WRTQUA_srdft(X,Y,Z,WT,LUQUAD,NPOINT)
+      SUBROUTINE WRTQUA_srdft(XYZW,LUQUAD,NPOINT)
 C*****************************************************************************
 C
 C     T. Helgaker
@@ -518,10 +515,11 @@ C
 C*****************************************************************************
       IMPLICIT NONE
       INTEGER, INTENT(IN)   :: NPOINT, LUQUAD
-      REAL*8, INTENT(INOUT) :: X(NPOINT), Y(NPOINT), Z(NPOINT),
-     &                         WT(NPOINT)
+      REAL*8, INTENT(INOUT) :: XYZW(4,NPOINT)
       WRITE(LUQUAD) NPOINT
-      IF (NPOINT .GT. 0) WRITE(LUQUAD) X, Y, Z, WT
+      IF (NPOINT .GT. 0) WRITE(LUQUAD)
+     &   XYZW(1,1:NPOINT),XYZW(2,1:NPOINT),
+     &   XYZW(3,1:NPOINT),XYZW(4,1:NPOINT)
       RETURN
       END
 
@@ -543,7 +541,7 @@ C*****************************************************************************
 
 
 C*****************************************************************************
-      SUBROUTINE PRIQUA(X,Y,Z,WT,LUQUAD)
+      SUBROUTINE PRIQUA(LUQUAD)
 C*****************************************************************************
 C
 C     T. Helgaker
@@ -551,13 +549,12 @@ C
 C*****************************************************************************
       IMPLICIT NONE
       INTEGER, INTENT(IN) :: LUQUAD
-      REAL*8, INTENT(INOUT) :: X(*), Y(*), Z(*), WT(*)
       INTEGER :: NPOINT
       REWIND LUQUAD
   100 CONTINUE
       READ(LUQUAD) NPOINT
       IF (NPOINT .LT. 0) GO TO 200
-      CALL PRIQU2(X,Y,Z,WT,LUQUAD,NPOINT)
+      CALL PRIQU2(LUQUAD,NPOINT)
       GO TO 100
   200 CONTINUE
       RETURN
@@ -565,7 +562,7 @@ C*****************************************************************************
 
 
 C*****************************************************************************
-      SUBROUTINE PRIQU2(X,Y,Z,WT,LUQUAD,NPOINT)
+      SUBROUTINE PRIQU2(LUQUAD,NPOINT)
 C*****************************************************************************
 C
 C     T. Helgaker
@@ -573,9 +570,8 @@ C
 C*****************************************************************************
       IMPLICIT NONE
 #include "priunit.h"
-      INTEGER, INTENT(IN) :: NPOINT, LUQUAD
-      REAL*8, INTENT(INOUT) :: X(NPOINT), Y(NPOINT), Z(NPOINT),
-     &                         WT(NPOINT)
+      INTEGER, INTENT(IN) :: LUQUAD, NPOINT
+      REAL*8 :: X(NPOINT), Y(NPOINT), Z(NPOINT), WT(NPOINT) ! automatic arrays
       INTEGER :: I
       READ(LUQUAD) X,Y,Z,WT
       DO 100 I = 1, NPOINT
@@ -699,7 +695,7 @@ C*****************************************************************************
 
 C*****************************************************************************
       SUBROUTINE SLEB(X,Y,Z,WT,NSCHEME,NCOUNT,NATOM,
-     &RNODE,RBRAGG)
+     &  RNODE,RBRAGG)
 C*****************************************************************************
 #include "implicit.h" 
 #include "priunit.h" 
@@ -707,7 +703,7 @@ C*****************************************************************************
 #include "dftcom.h"
 #include "pi.h"
 
-      DIMENSION X(*),Y(*),Z(*),WT(*)
+      REAL*8 :: X(*), Y(*), Z(*), WT(*)
 
 C
 C     Lebedev schemes programmed by Cristoph van Wüllen
@@ -737,12 +733,10 @@ C
          END IF 
       ENDIF
 
-      DO K=1,NTOT
-         X(K)=0.0D0
-         Y(K)=0.0D0
-         Z(K)=0.0D0
-         WT(K)=0.0D0
-      ENDDO
+      X(1:NTOT)  = 0.0D0
+      Y(1:NTOT)  = 0.0D0
+      Z(1:NTOT)  = 0.0D0
+      WT(1:NTOT) = 0.0D0
 
       IF(NSCHEME.GT.131) THEN
          CALL LD5810(X,Y,Z,WT,NCOUNT)
@@ -869,7 +863,7 @@ C     the surface of the unit sphere. It is then divided by NCOUNT.
 
 
 C*****************************************************************************
-      SUBROUTINE BWGHT(RJ,PSMU,RIJ,AIJ,APASC,XPASC,X,Y,Z,WT,
+      SUBROUTINE BWGHT(RJ,PSMU,RIJ,AIJ,APASC,XPASC,XYZW,
      &                 ACCUM,XMUIJN,XMUIJ2,IVECL,IPT,NTRANS,NATOM)
 C*****************************************************************************
 C                                                                      
@@ -885,19 +879,19 @@ C*****************************************************************************
      &          PSMU(IVECL,NAT),
      &          RIJ(NAT*(NAT-1)/2),
      &          AIJ(NAT*(NAT-1)/2),
-     &          X(IVECL),Y(IVECL),Z(IVECL),WT(IVECL),
+     &          XYZW(4,IVECL),
      &          XMUIJN(IVECL),XMUIJ2(IVECL),ACCUM(IVECL),XPASC(20)
 
-      INTEGER NAT, ZAN
+      INTEGER*4 NAT, ZAN
       COMMON /INFOA/ C(3,MXCENT),NAT,ZAN(MXCENT)
 C
 C     WORK OUT THE WEIGHT FUNCTION BY BECKE PARTITIONING
 C
       DO 100 INA=1,NAT
       DO 100 M=1,IPT
-         RJ(M,INA)=sqrt((C(1,INA)-X(M))**2
-     &                 +(C(2,INA)-Y(M))**2
-     &                 +(C(3,INA)-Z(M))**2)
+         RJ(M,INA)=sqrt((C(1,INA)-XYZW(1,M))**2
+     &                 +(C(2,INA)-XYZW(2,M))**2
+     &                 +(C(3,INA)-XYZW(3,M))**2)
          PSMU(M,INA)=1.0D0
   100 CONTINUE
 C
@@ -938,7 +932,7 @@ C
   400 CONTINUE
 C
       DO 500 M=1,IPT
-         WT(M)=WT(M)*PSMU(M,NATOM)
+         XYZW(4,M)=XYZW(4,M)*PSMU(M,NATOM)
   500 CONTINUE
 
       RETURN
@@ -946,7 +940,8 @@ C
 
 
 C*****************************************************************************
-      SUBROUTINE CMPRSQ(X,Y,Z,WT,NPOINT,KPOINT)                  
+#ifdef NOT_USED
+      SUBROUTINE CMPRSQ(X,Y,Z,WT,NPOINT,KPOINT)
 C*****************************************************************************
 C                                                                      
 C     T. Helgaker                                                      
@@ -1012,3 +1007,6 @@ C
 
       RETURN
       END
+#endif
+! endif NOT USED
+! end of srdftgrid.F
