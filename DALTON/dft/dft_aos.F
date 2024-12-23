@@ -17,7 +17,7 @@
 !
 
 C*****************************************************************************
-      SUBROUTINE GETSOS(GSO,NCNT,COR,WORK,LWORK,NBAST,
+      SUBROUTINE GETSOS(GSO,COR,WORK,LWORK,NBAST,
      &                  DOLND,DOGGA,DFTHRI,IPRINT)
 C*****************************************************************************
 C     T. Helgaker feb 01
@@ -33,7 +33,7 @@ C*****************************************************************************
       LOGICAL, INTENT(IN)    :: DOLND, DOGGA
       INTEGER, INTENT(IN)    :: IPRINT, NBAST
       REAL*8,  INTENT(IN)    :: DFTHRI
-      INTEGER, INTENT(INOUT) :: NCNT(NBAST), LWORK
+      INTEGER, INTENT(INOUT) :: LWORK
       REAL*8,  INTENT(INOUT) :: GSO(NBAST*NTYPSO), COR(3),
      &                          WORK(LWORK)
       INTEGER :: KGAO, KLST
@@ -41,23 +41,22 @@ C*****************************************************************************
       IF (MAXREP.EQ.0) THEN
          CALL DFTAOS(GSO(KSO0),GSO(KSO1),GSO(KSO2),GSO(KSO3),
      &               GSO(KSOB),GSO(KSOB1),
-     &               NCNT,COR(1),COR(2),COR(3),NBAST,
+     &               COR(1),COR(2),COR(3),NBAST,
      &               DOLND,DOGGA,DFTHRI,IPRINT)
       ELSE
          KGAO = 1
          KLST = KGAO + NTYPSO*NBAST
          IF (KLST.GT.LWORK) CALL STOPIT('DFTAOS','LWORK',KLST,LWORK)
          CALL DFTAOS(WORK(KSO0),WORK(KSO1),WORK(KSO2),WORK(KSO3),
-     &               WORK(KSOB),WORK(KSOB1),NCNT,COR(1),COR(2),COR(3),
+     &               WORK(KSOB),WORK(KSOB1),COR(1),COR(2),COR(3),
      &               NBAST,DOLND,DOGGA,DFTHRI,IPRINT)
-         CALL DFTSOS(WORK(KSO0),GSO,NBAST,NTYPSO,NCNT,IPRINT)
+         CALL DFTSOS(WORK(KSO0),GSO,NBAST,NTYPSO,IPRINT)
       END IF
 
       RETURN
       END      
-
 C*****************************************************************************
-      SUBROUTINE DFTAOS(GAO,GAO1,GAO2,GAO3,GAB1,GAB2,NCNT,CORPX,CORPY,
+      SUBROUTINE DFTAOS(GAO,GAO1,GAO2,GAO3,GAB1,GAB2,CORPX,CORPY,
      &                  CORPZ,NBAST,DOLND,DOGGA,DFTHRI,IPRINT)
 C*****************************************************************************
 C     T. Helgaker sep 99
@@ -82,7 +81,6 @@ C*****************************************************************************
       LOGICAL, INTENT(IN)    :: DOLND, DOGGA
       INTEGER, INTENT(IN)    :: IPRINT, NBAST
       REAL*8,  INTENT(IN)    :: CORPX, CORPY, CORPZ, DFTHRI
-      INTEGER, INTENT(INOUT) :: NCNT(NBAST)
       REAL*8,  INTENT(INOUT) :: GAO(NBAST), GAO1(NBAST,3),
      &                          GAO2(NBAST,6), GAO3(NBAST,10),
      &                          GAB1(NBAST,3), GAB2(NBAST,3,3)
@@ -814,15 +812,14 @@ C
       END
 
 C*****************************************************************************
-      SUBROUTINE DFTSOS(GAO,GSO,NBAST,NVEC,NCNT,IPRINT)
-C*****************************************************************************
+      SUBROUTINE DFTSOS(GAO,GSO,NBAST,NVEC,IPRINT)
 C*****************************************************************************
 #include "implicit.h"
 #include "priunit.h"
 #include "maxaqn.h"
 #include "maxorb.h"
 #include "mxcent.h"
-      DIMENSION GSO(NBAST,NVEC), GAO(NBAST,NVEC), NCNT(NBAST)
+      DIMENSION GSO(NBAST,NVEC), GAO(NBAST,NVEC)
 #include "shells.h"
 #include "pincom.h"
 #include "symmet.h"
