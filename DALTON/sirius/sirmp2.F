@@ -546,22 +546,22 @@ C
          IF (SRMP2_SRINTS) THEN
             IF (DCPT2) WRITE (LUPRI,'(/A)') '@   *** DCPT2 result:'
             if (isrints_loop .eq. 1) then
-               WRITE (LUPRI,'(//A,F25.10)') '@     MP2 contribution'//
+               WRITE (LUPRI,'(/A,F25.10)') '@     MP2 contribution'//
      &          ' from short-range integrals :',EMP2
                EMP2_SR = EMP2
             ELSE IF (ISRINTS_LOOP .EQ. 2) THEN
-               WRITE (LUPRI,'(//A,F25.10)') '@     MP2 contribution'//
+               WRITE (LUPRI,'(/A,F25.10)') '@     MP2 contribution'//
      &          ' from  long-range integrals :',EMP2
                EMP2_LR = EMP2
             ELSE IF (ISRINTS_LOOP .EQ. 3) THEN
                CHIVAL = CHIVAL_SAVE
                EMP2_SRLR = EMP2 - EMP2_SR - EMP2_LR
-               WRITE (LUPRI,'(//A,F25.10)') '@     MP2 contribution'//
+               WRITE (LUPRI,'(/A,F25.10)') '@     MP2 contribution'//
      &         ' from       sr-lr integrals :',EMP2_SRLR
                EMP2_SRLR = EMP2_SRLR + EMP2_SR
-               WRITE (LUPRI,'(//A,F25.10)') '@     MP2 contribution'//
+               WRITE (LUPRI,'(A,F25.10)') '@     MP2 contribution'//
      &         ' from sr-sr+sr-lr integrals :',EMP2_SRLR
-               WRITE (LUPRI,'(//A,F25.10)') '@     MP2 contribution'//
+               WRITE (LUPRI,'(A,F25.10)') '@     MP2 contribution'//
      &          ' from        full integrals :',EMP2
 !     
 ! Manu 06-12-2012: If RSDHf calculation then ... 

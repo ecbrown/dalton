@@ -117,8 +117,9 @@ C
      &     status='UNKNOWN',access='SEQUENTIAL',form='UNFORMATTED')
       REWIND LUQUAD
 #else
-#endif
+      LUQUAD = 989898
       call srdftgrid_open(NAT,ZAN,C,RADINT,ANGINT)
+#endif
 C     
 C
 C     Calculate abscissas and weights
@@ -139,8 +140,8 @@ C
 #ifdef OLD_DALTON_QUAD
       CLOSE(LUQUAD,status='KEEP')
 #else
-#endif
       call srdftgrid_close('KEEP')
+#endif
 
       CALL TIMER('MAKE_srDFTGRID',TIMSTR,TIMEND)
 
@@ -473,8 +474,8 @@ C
 #ifdef OLD_DALTON_QUAD
          CALL WRTQUA_srdft(XYZW,LUQUAD,NTHIS)
 #else
-#endif
          CALL srDFTGRID_ADD(NTHIS,XYZW)
+#endif
          NTOTAL = NTOTAL + NTHIS
          NALL   = NALL   + NTHAT
          NATOM  = NATOM  + NDEG
@@ -487,17 +488,21 @@ C
       NLAST = -1
       CALL WRTQUA_srdft(XYZW,LUQUAD,NLAST)
 #else
-#endif
       CALL srDFTGRID_finish(NTOTAL_test)
       if (NTOTAL .ne. NTOTAL_test) CALL QUIT('NTOTAL.ne.NTOTAL_test')
+#endif
 
-      WRITE (LUPRI,'(/,2X,A,I10,A,F5.1,A/)') 
-     &     ' Number of grid points in quadrature:',NTOTAL,
-     &     ' (',FLOAT(100*NTOTAL)/FLOAT(NALL),'%)'
+      WRITE (LUPRI,'(/A,I10/)') 
+     &     ' Number of grid points in srDFT quadrature:',NTOTAL
+!     WRITE (LUPRI,'(/A,I10,A,F5.1,A/)') 
+!    &     ' Number of grid points in srDFT quadrature:',NTOTAL,
+!    &     ' (',FLOAT(100*NTOTAL)/FLOAT(NALL),'%)'
 C
 C     Print file
 C
+#ifdef OLD_DALTON_QUAD
       IF (IPRINT .GT. 20) CALL PRIQUA(LUQUAD)
+#endif
 
       RETURN
       END
