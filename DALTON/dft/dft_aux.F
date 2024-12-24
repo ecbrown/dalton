@@ -47,7 +47,7 @@ C------------------------------------------------------------------------------
       ANGMIN = 15
       DFTADD = .FALSE.
       DFTGRID_DONE = .FALSE.
-      DFTGRID_DONE_OLD = .FALSE.
+      srDFTGRID_DONE = .FALSE.
       DFTRUN = .FALSE.
       DFTPOT = .FALSE.
       DFTORD = .FALSE.

@@ -902,7 +902,7 @@ if(ENABLE_SRDFT)
         DALTON/srdft/dftaux_srdft.F
         DALTON/srdft/dftfunjt.F
         DALTON/srdft/dftfun_srdft.F
-        DALTON/srdft/srdftgrid.F
+        DALTON/srdft/srdft_grid.F
         DALTON/srdft/sirmp2_srdft.F
         DALTON/srdft/sir_srdft.F
         DALTON/srdft/srdft.F

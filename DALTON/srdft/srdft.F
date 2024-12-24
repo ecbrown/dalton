@@ -579,11 +579,15 @@ C*****************************************************************************
       CALL QENTER('SRDFT')
       CALL TIMER('START ',TIMSTR,TIMEND)
       RESULTS(:) = 0.0D0
+
+      KFRSAV = 1
+      KFREE  = KFRSAV
+      LFREE  = LWORK
+
 #if SRDFT_DEBUG > 0
-         WRITE(lupri,*) 'in srdft.F call: '//
+      WRITE(lupri,*) 'in srdft.F call: '//
      &     'DOERG,DO_MOLGRAD,DO_MOLHES,DOLND,DOATR,TRIPLET',
      &      DOERG,DO_MOLGRAD,DO_MOLHES,DOLND,DOATR,TRIPLET
-      END IF
 #endif
 
       IPRINT  = max(IPRINT_in, SRDFT_DEBUG)
@@ -645,7 +649,18 @@ C*****************************************************************************
       END IF
 #endif
 
-C     Shall we go in MPI parallel mode for srdft ?
+C     =============================
+C     Calculate srDFT grid, if not already done
+C     (NTOT_DFTGRID is the total number of grid points)
+C     (only on master, if MPI copy to slaves)
+C     =============================
+      IF (MYNUM .EQ. MASTER .AND. .NOT.srDFTGRID_done) THEN
+         CALL MAKE_srDFTGRID(WORK,LWORK,NTOT_DFTGRID,1,.FALSE.)
+         CALL CONDFT ! define constants for LYP
+         srDFTGRID_done = .TRUE.
+      END IF
+
+!     Shall we go in MPI parallel mode for srdft ?
 
 #ifdef VAR_MPI
       IF (MYNUM .EQ. MASTER .AND. NODTOT .GT. 0) THEN
@@ -724,26 +739,21 @@ C        IF (DFTPOT) NDER = NDER + 1
 C     =============================
 C     Allocations
 C     =============================
-      NBUF   = 1 000 000
-      KX     = 1
-      KY     = KX    + NBUF
-      KZ     = KY    + NBUF
-      KW     = KZ    + NBUF
-      KGSO   = KW    + NBUF
-      KCNT   = KGSO  + NTYPSO*NBAST
-      KDGASR = KCNT  + NBAST
+      IF (NTOT_DFTGRID .LE. 0) THEN
+         CALL QUIT('NTOT_DFTGRID .le. 0 in SRDFT')
+      END IF
+      CALL MEMGET2('REAL','XYZW',KXYZW,4*NTOT_DFTGRID,WORK,KFREE,LFREE)
+      CALL MEMGET2('REAL','GSO ',KGSO ,NTYPSO*NBAST  ,WORK,KFREE,LFREE)
       IF (SRDFT_SPINDNS) THEN
-         KDGAT = KDGASR + 2*NBAST
+         CALL MEMGET2('REAL','DGASR',KDGASR, 2*NBAST  ,WORK,KFREE,LFREE)
       ELSE
-         KDGAT = KDGASR + NBAST
+         CALL MEMGET2('REAL','DGASR',KDGASR,   NBAST  ,WORK,KFREE,LFREE)
       END IF
       IF (LSRHYBR) THEN
-         KWRK  = KDGAT  + NBAST
+         CALL MEMGET2('REAL','DGAT ',KDGAT ,   NBAST  ,WORK,KFREE,LFREE)
       ELSE
-         KWRK  = KDGAT
+         CALL MEMGET2('REAL','DGAT ',KDGAT ,     0    ,WORK,KFREE,LFREE)
       END IF
-      LWRK  = LWORK + 1 - KWRK
-      IF (KWRK .GT. LWORK) CALL ERRWRK('SRDFT',-KWRK,LWORK)
       IF(ISJT) THEN
 #if SRDFT_DEBUG > 0
          write(lupri,*) 'ISJT in SRDFT.F, NVxcMAT', ISJT, NVxMAT
@@ -768,25 +778,25 @@ C     =============================
         end if
         end if
 #endif
-        CALL SRDFT1JT(ND_SIM,VxcMAT,DMAT,DOLND,WORK(KX),WORK(KY),
-     &            WORK(KZ),WORK(KW),NBUF,WORK(KGSO),WORK(KCNT),
+        CALL SRDFT1JT(ND_SIM,VxcMAT,DMAT,DOLND,WORK(KXYZW),
+     &            NTOT_DFTGRID,WORK(KGSO),
      &            WORK(KDGASR),DOGGA,HESDFT,DOERG,DO_MOLGRAD,DO_MOLHES,
      &            DOATR,TRIPLET,do_metagga,
-     &            RESULTS,WORK(KWRK),LWRK,IPRINT)
+     &            RESULTS,WORK(KFREE),LFREE,IPRINT)
       ELSE
-        CALL SRDFT1(ND_SIM,VxcMAT,DMAT,DOLND,WORK(KX),WORK(KY),
-     &            WORK(KZ),WORK(KW),NBUF,WORK(KGSO),WORK(KCNT),
-     &            WORK(KDGASR),WORK(KDGAT),
-     &            DOGGA,DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,
-     &            TRIPLET,RESULTS,WORK(KWRK),LWRK,IPRINT)
+        CALL SRDFT1(ND_SIM,VxcMAT,DMAT,DOLND,WORK(KXYZW),
+     &            NTOT_DFTGRID,WORK(KGSO),
+     &            WORK(KDGASR),WORK(KDGAT),DOGGA,DOERG,DO_MOLGRAD,DOATR,
+     &            TRIPLET,RESULTS,WORK(KFREE),LFREE,IPRINT)
       ENDIF
+      CALL MEMREL('SRDFT',WORK,KFRSAV,KFRSAV,KFREE,LFREE)
 
  8000 CONTINUE
 
       IF (SRDFT_SPINDNS .OR. LSRHYBR) THEN
-        NEXCMAT = 2
+        NVxcMAT = 2
       ELSE
-        NEXCMAT = 1
+        NVxcMAT = 1
       ENDIF
 !
 !     parallel stuff
@@ -972,8 +982,8 @@ C
 
 
 C*****************************************************************************
-      SUBROUTINE SRDFT1(ND_SIM,VxcMAT,DMAT,DOLND,CORX,CORY,CORZ,
-     &                  WEIGHT,NBUF,GSO,NCNT,DMATGAOSR,DMATGAOT,DOGGA,
+      SUBROUTINE SRDFT1(ND_SIM,VxcMAT,DMAT,DOLND,XYZW,
+     &                  NBUF,GSO,DMATGAOSR,DMATGAOT,DOGGA,
      &                  DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,TRIPLET,
      &                  RESULTS,WORK,LWORK,IPRINT)
 C*****************************************************************************
@@ -986,9 +996,15 @@ C
 C*****************************************************************************
 #include "implicit.h"
 #include "priunit.h"
+
+#ifdef VAR_MPI
+#include "mpif.h"
+      integer(mpi_integer_kind) :: ierr_mpi
+#endif
+
 #include "mxcent.h"
 #include "dummy.h"
-! infpar.h : MYNUM, NODTOT
+! infpar.h : MYNUM, MASTER, NODTOT
 #include "maxorb.h"
 #include "gnrinf.h"
 #include "infpar.h"
@@ -1006,16 +1022,22 @@ C*****************************************************************************
 
       LOGICAL :: DOLND,DOGGA,DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,TRIPLET,
      &           LDOGGA,LSRHYBR,RTEST,ldebug
+      REAL*8    XYZW(NBUF,4)
       REAL*8 :: VxcMAT(NBAST,NBAST,*), DMAT(N2BASX,*),
-     &          CORX(NBUF),CORY(NBUF),CORZ(NBUF),WEIGHT(NBUF),
-     &          GSO(NBAST*NTYPSO),NCNT(NBAST),
+     &          GSO(NBAST*NTYPSO),
      &          DMATGAOSR(NBAST),DMATGAOT(NBAST),RESULTS(11),
      &          WORK(LWORK),
      &          RHGT(3),RHGSR(3),ZKSR(3,3),XKSR(3,3), COR(3)
 
+!    &          CORX(NBUF),CORY(NBUF),CORZ(NBUF),WEIGHT(NBUF),
+
       CHARACTER*17 QUADNAME
 
-      INTEGER, SAVE :: NTOT_DFTGRID_save = -1
+!     statement functions (because the four vectors now are in one array XYZW )
+      CORX(i)   = XYZW(i,1)
+      CORY(i)   = XYZW(i,2)
+      CORZ(i)   = XYZW(i,3)
+      WEIGHT(i) = XYZW(i,4)
 
 #if SRDFT_DEBUG > 0
       write(lupri,*) 'Entered SRDFT1, SRDFT_DEBUG defined =',SRDFT_DEBUG
@@ -1028,6 +1050,9 @@ C*****************************************************************************
       WRITE(LUPRI,*) 'SRDFT1: ERFEXP(0:2) =',ERFEXP(0:2)
 #endif
 
+      IF (NBUF .NE. NTOT_DFTGRID) THEN
+         CALL QUIT('SRDFT1 error: NBUF .ne. NTOT_DFTGRID')
+      END IF
       IF (ND_SIM .NE. 1) THEN
          WRITE(LUPRI,*) 'SRDFT1: illegal ND_SIM ',ND_SIM
          CALL QUIT('SRDFT1: illegal ND_SIM value')
@@ -1057,19 +1082,6 @@ C     debug print of quadrature points between IPNTstart and IPNTend
 C     IPNTend   = 10210
       IPNTend   = SRDFT_DEBUG
 #endif
-C     =============================
-C     Calculate DFT grid
-C     (NTOT_DFTGRID is the total number of grid points)
-C     =============================
-      IF (.NOT.DFTGRID_DONE_OLD .OR. NTOT_DFTGRID_save .LE. 0) THEN
-         CALL MAKE_srDFTGRID(WORK,LWORK,NTOT_DFTGRID,1,.FALSE.)
-         CALL CONDFT ! define constants for LYP
-         NTOT_DFTGRID_save = NTOT_DFTGRID
-         DFTGRID_DONE_OLD = .TRUE.
-      ELSE
-         NTOT_DFTGRID = NTOT_DFTGRID_save
-         ! because wrong NTOT_DFTGRID has been transferred from master in SRDFT_PAR_NODE
-      END IF
 
       LDOGGA = DOGGA .OR. LSRHYBR
 
@@ -1121,25 +1133,19 @@ C     HJAaJ: skip eval. of neighbour points with same RHO
       NSKIP1 = 0
       NSKIP2 = 0
 
-C     Make quadname: Can take 9999 procs
-
-      IF (MYNUM .EQ. MASTER) THEN
+      IF (MYNUM .EQ. MASTER) THEN ! this is not a parallel run
          QUADNAME = 'DALTON.QUAD'
-      ELSE
-         QUADNAME = 'DALTON.QUAD.n'//chrnos(mynum/1000)
-     &     //chrnos((mynum-(mynum/1000)*1000)/100)
-     &     //chrnos((mynum-(mynum/100)*100)/10)
-     &     //chrnos(mynum-(mynum/10)*10)
-      END IF
-
-      LUQUAD = -1
-      CALL GPOPEN(LUQUAD,QUADNAME,'OLD','SEQUENTIAL',
-     &     'UNFORMATTED',IDUMMY,LDUMMY)
-
-      IF (MYNUM .EQ. MASTER) THEN
+         open(newunit=LUQUAD,file=QUADNAME,status='OLD',
+     &      access='SEQUENTIAL',form='UNFORMATTED')
+         CALL GET_srDFTGRID_XYZW_old(XYZW,LUQUAD,NBUF)
+         close(LUQUAD)
          my_first_point = 1
          my_last_point  = NTOT_DFTGRID
-      ELSE
+      ELSE ! recieve grid points from master
+#ifdef VAR_MPI
+         CALL MPI_BCAST(XYZW,4*NTOT_DFTGRID,MPI_DOUBLE_PRECISION,
+     &     MASTER,MPI_COMM_WORLD,ierr_mpi)
+#endif
          NPNTS_PER_NODE = (NTOT_DFTGRID-1)/NODTOT + 1
          my_first_point = NPNTS_PER_NODE*(MYNUM-1) + 1
          my_last_point  = MIN(NPNTS_PER_NODE*MYNUM, NTOT_DFTGRID)
@@ -1148,24 +1154,16 @@ C     Make quadname: Can take 9999 procs
      &       MYNUM,NPNTS_PER_NODE,my_first_point,my_last_point
       END IF
       NPNTS = 0
-  200 CONTINUE
-      READ(LUQUAD) NPOINT
-CDBG  kpoint = npoint/10
+CDBG  kpoint = ntot_dftgrid/10
 
-      IF (NPOINT.GT.0) THEN
-         NPNT1 = NPNTS + 1       ! first integration point from this record
-         NPNTS = NPNTS + NPOINT  ! last  integration point from this record
-         IPNT_ST  = max(NPNT1,my_first_point) + 1 - NPNT1
-         IPNT_END = min(NPNTS,my_last_point) + 1 - NPNT1
-         if (iprint .gt. 5) write(lupri,*)
-     &      'MYNUM,IPNT_ST,IPNT_END', MYNUM,IPNT_ST,IPNT_END
-         IF (IPNT_ST .GT. IPNT_END) THEN
-            READ (LUQUAD) ! skip this record
-            GO TO 200
-         END IF
-         CALL REAQUA_srdft(CORX,CORY,CORZ,WEIGHT,LUQUAD,NPOINT)
-C   Loop over grid points -----------------------------------------------
-         DO 300 IPNT = IPNT_ST, IPNT_END
+      IF (ntot_dftgrid.LE.0) THEN
+         CALL QUIT('ERROR: not DFT integration points found')
+      END IF
+
+C   ***************************
+C   * Loop over grid points     -----------------------------------------------
+C   ***************************
+         DO IPNT = my_first_point, my_last_point
             IF (IPRINT .GT. 100) THEN
 C              Print grid information
                WRITE (LUPRI,'(I8,4F12.6)')
@@ -1181,7 +1179,7 @@ C           ===
             COR(1) = CORX(IPNT)
             COR(2) = CORY(IPNT)
             COR(3) = CORZ(IPNT)
-            CALL GETSOS(GSO,NCNT,COR,WORK,LWORK,
+            CALL GETSOS(GSO,COR,WORK,LWORK,
      &                  NBAST,DOLND,LDOGGA,THRINT,IPRINT)
 C           =============================
 C           Density
@@ -1377,14 +1375,8 @@ C                    matrix 2 is DXTAO
                END IF
             ENDIF
 
-  300    CONTINUE
-C End of loop over points ------------------------------------------------
-         GO TO 200
-      ELSE IF (NPOINT .EQ.0 ) THEN
-         GO TO 200
-      END IF
-
- 1000 CALL GPCLOSE(LUQUAD,'KEEP')
+         END DO !IPNT = my_first_point, my_last_point
+C End of loop over grid points ------------------------------------------------
 
       RESULTS(1) = ELCTRN
       RESULTS(2) = ELCTRSKIP
@@ -1578,282 +1570,6 @@ C SCALED
 
       RETURN
       END
-
-
-#ifdef JKP_DEBUG
-C*****************************************************************************
-      SUBROUTINE MCRHO(CMO,INDXCI,WORK,LWORK,IPRINT)
-C*****************************************************************************
-C     Written by Jesper Kielberg Pedersen, Jan. 2003
-C
-C     Purpose : Generate active density from multiconfigurationel
-C               wavefunction on a grid.
-C*****************************************************************************
-#include "implicit.h"
-#include "priunit.h"
-#include "maxorb.h"
-#include "inforb.h"
-#include "infvar.h"
-#include "dftinf.h"
-#include "dftcom.h"
-
-      LOGICAL DOGGA,DOBCK,DOLYP,DOLND,DO_MOLGRAD,DODCAO
-      DIMENSION CMO(*),WORK(LWORK)
-
-      CALL TIMER('START ',TIMSTR,TIMEND)
-C     =================================
-C     Initializations :
-C     Number of AOs and their addresses
-C     =================================
-      DOLND = .FALSE.
-      DOBCK = .FALSE.
-      DOLYP = .FALSE.
-      DO_MOLGRAD = .FALSE.
-      DOGGA = DOBCK .OR. DOLYP
-
-      NDER  = 0
-      IF (DO_MOLGRAD) NDER = 1
-      IF (DOGGA) THEN
-         NDER = NDER + 1
-         IF (DFTPOT) NDER = NDER + 1
-      END IF
-
-      IF (NDER.EQ.0) NTYPSO =  1
-      IF (NDER.EQ.1) NTYPSO =  4
-      IF (NDER.EQ.2) NTYPSO = 10
-      IF (NDER.EQ.3) NTYPSO = 20
-      NSO0 = 1
-      NSO1 = 2
-      NSO2 = 5
-      NSO3 = 11
-      IF (DOLND) THEN
-         NTYPSO = NTYPSO + 3
-         NSOB   = NTYPSO - 2
-         IF (DOGGA) THEN
-            NTYPSO = NTYPSO + 9
-            NSOB1  = NTYPSO - 8
-         END IF
-      END IF
-      KSO0 = (NSO0-1)*NBAST + 1
-      KSO1 = (NSO1-1)*NBAST + 1
-      KSO2 = (NSO2-1)*NBAST + 1
-      KSO3 = (NSO3-1)*NBAST + 1
-      KSOB = (NSOB-1)*NBAST + 1
-      KSOB1= (NSOB1-1)*NBAST + 1
-C     =============================
-C     Allocations
-C     =============================
-      DODCAO = (NISHT.GT.0)
-      NBUF   = 1000000
-      KCREF  = 1
-      KX     = KCREF + NCONF
-      KY     = KX    + NBUF
-      KZ     = KY    + NBUF
-      KW     = KZ    + NBUF
-      KGSO   = KW    + NBUF
-      KCNT   = KGSO  + NTYPSO*NBAST
-      KDGA   = KCNT  + NBAST
-      KDV    = KDGA  + NBAST
-      KDVAO  = KDV   + NNASHX
-      KDCAO  = KDVAO + N2BASX
-      IF (DODCAO) THEN
-          KWRK  = KDCAO  + N2BASX
-      ELSE
-          KWRK  = KDCAO
-      ENDIF
-      LWRK  = LWORK + 1 - KWRK
-      CALL MCRHO1(CMO,WORK(KDV),DOLND,WORK(KX),WORK(KY),
-     &            WORK(KZ),WORK(KW),NBUF,WORK(KGSO),WORK(KCNT),
-     &            WORK(KDGA),DOGGA,WORK(KCREF),INDXCI,DODCAO,
-     &            WORK(KDCAO),WORK(KDVAO),WORK(KWRK),LWRK,IPRINT)
-
-      CALL TIMER('MCRHO',TIMSTR,TIMEND)
-      RETURN
-      END
-
-
-C*****************************************************************************
-      SUBROUTINE MCRHO1(CMO,DV,DOLND,CORX,CORY,CORZ,WEIGHT,NBUF,GSO,
-     &                  NCNT,DMATGAO,DOGGA,CREF,INDXCI,DODCAO,DCAO,DVAO,
-     &                  WORK,LWORK,IPRINT)
-C*****************************************************************************
-C
-C     Written by Jesper Kielberg Pedersen, Jan. 2003
-C
-C     Purpose : Generate density from multiconfigurationel
-C               wavefunction on a grid.
-C
-C*****************************************************************************
-#include "implicit.h"
-#include "priunit.h"
-#include "mxcent.h"
-#include "pi.h"
-#include "dummy.h"
-      PARAMETER (D0 = 0.0D0, DP5 = 0.5D0)
-#include "maxorb.h"
-#include "infinp.h"
-#include "inforb.h"
-#include "infvar.h"
-#include "inftap.h"
-#include "infpar.h"
-#include "nuclei.h"
-#include "dftinf.h"
-#include "dftcom.h"
-      LOGICAL   DOLND,DOGGA,DODCAO
-      DIMENSION CMO(*),DV(NNASHX),CORX(NBUF),CORY(NBUF),
-     &          CORZ(NBUF),WEIGHT(NBUF),GSO(NBAST*NTYPSO),
-     &          NCNT(NBAST),DMATGAO(NBAST),CREF(NCONF),
-     &          DCAO(NBAST,NBAST),DVAO(NBAST,NBAST),WORK(LWORK), COR(3)
-      CHARACTER*17 QUADNAME
-#include "chrnos.h"
-
-C     =============================
-C     Open file for dumping density
-C     =============================
-      CALL GPOPEN(LUDDUMP,'DENSITY.GRID','UNKNOWN',
-     &                ' ','FORMATTED',IDUMMY,.FALSE.)
-
-C     =============================
-C     Retrieve CREF
-C     =============================
-C
-      REWIND LUIT1
-      CALL MOLLAB('STARTVEC ',LUIT1,LUERR)
-      DO 100 I = 1, (ISTACI-1)
-         READ (LUIT1)
-  100 CONTINUE
-      CALL READT(LUIT1,NCONF,CREF)
-
-C     =============================
-C     Calculate DV
-C     =============================
-C
-      CALL MAKDV(CREF,DV,INDXCI,WORK,LWORK)
-
-C     =============================
-C     Calculate inactive and active
-C     density matrises in AO-basis
-C     =============================
-C
-      CALL FCKDEN(DODCAO,.TRUE.,DCAO,DVAO,CMO,DV,WORK,LWORK)
-C
-C     =============================
-C     Calculate grid
-C     =============================
-
-      IF (.NOT.DFTGRID_DONE_OLD) THEN
-         CALL MAKE_srDFTGRID(WORK,LWORK,NTOT_DFTGRID,1,.FALSE.)
-         CALL CONDFT ! define constants for LYP
-         DFTGRID_DONE_OLD = .TRUE.
-      END IF
-
-      CELCTRN = D0
-      VELCTRN = D0
-
-      LUQUAD = -1
-
-C     Make quadname: Can take 10000 procs
-
-      IF (SLAVE) THEN
-         QUADNAME = 'DALTON.QUAD.n'//chrnos(mynum/1000)
-     &     //chrnos((mynum-(mynum/1000)*1000)/100)
-     &     //chrnos((mynum-(mynum/100)*100)/10)
-     &     //chrnos(mynum-(mynum/10)*10)
-C
-         CALL GPOPEN(LUQUAD,QUADNAME,'OLD','SEQUENTIAL',
-     &     'UNFORMATTED',IDUMMY,LDUMMY)
-      ELSE
-         CALL GPOPEN(LUQUAD,'DALTON.QUAD','OLD','SEQUENTIAL',
-     &     'UNFORMATTED',IDUMMY,.FALSE.)
-      END IF
-
-      NPNTS = 0
-  200 CONTINUE
-      READ(LUQUAD) NPOINT
-      IF (NPOINT.GT.0) THEN
-         NPNTS = NPNTS + NPOINT
-         CALL REAQUA_srdft(CORX,CORY,CORZ,WEIGHT,LUQUAD,NPOINT)
-#if defined (VAR_SRDFT_MPI)
-         DO 300 IPNT = 1+MYNUM, NPOINT, NODTOT+1
-#else
-         DO 300 IPNT = 1, NPOINT
-#endif
-            IF (IPRINT .GT. 100) THEN
-               WRITE (LUPRI,'(2X,I6,4F12.6)')
-     &            IPNT,CORX(IPNT),CORY(IPNT),CORZ(IPNT),WEIGHT(IPNT)
-            END IF
-
-            WGHT = WEIGHT(IPNT)
-
-C           AOs
-C           ===
-
-            THRINT = DFTHRI/WGHT
-            COR(1) = CORX(IPNT)
-            COR(2) = CORY(IPNT)
-            COR(3) = CORZ(IPNT)
-            CALL GETSOS(GSO,NCNT,COR,WORK,LWORK,
-     &                  NBAST,DOLND,DOGGA,THRINT,IPRINT)
-
-C           Density & Number of electrons
-C           =============================
-
-C           ... inactive part
-            IF (DODCAO) THEN
-               CALL GETRHO_srdft(DCAO,GSO,RHO,DMATGAO,THRINT,IPRINT)
-               CELCTRN = CELCTRN + WGHT*RHO
-            ENDIF
-C           ... active part
-            CALL GETRHO_srdft(DVAO,GSO,RHO,DMATGAO,THRINT,IPRINT)
-            VELCTRN = VELCTRN + WGHT*RHO
-
-C           Dump active density to file
-C           =============================
-
-            WRITE(LUDDUMP,'(4F25.13)') CORX(IPNT),CORY(IPNT),
-     &           CORZ(IPNT),RHO
-
-  300    CONTINUE
-
-         GO TO 200
-      ELSE IF (NPOINT .EQ.0 ) THEN
-         GO TO 200
-      END IF
-
-      CALL GPCLOSE(LUQUAD,'KEEP')
-
-C     Test on the number of electrons
-
-      ELCTRX = FLOAT(2*NRHFT)
-      ELCTRN = CELCTRN + VELCTRN
-      ERROR  = ELCTRN - ELCTRX
-
-C     Print section
-
-      WRITE (LUPRI,'(3(/2X,A,F14.6))')
-     &' Nr. of inactive electrons from numerical integration :',CELCTRN,
-     &' Nr. of active electrons from numerical integration   :',VELCTRN,
-     &' Total nr. of electrons from numerical integration    :',ELCTRN
-      WRITE (LUPRI,'(2(/2X,A,F14.6))')
-     &' Number of electrons from orbial occupations          :',ELCTRX,
-     &' Error in the number of electrons                     :',ERROR
-      IF (ABS(ERROR) .GT. DFTELS) THEN
-         WRITE (LUPRI,'(/2X,A,F14.6,/2X,A)')
-     &' Error larger than DFTELS (set input)                 :',DFTELS,
-     &   ' Calculation aborted.'
-         CALL QUIT
-     &    ('Wrong number of electrons in DFTDRV. Calculation aborted.')
-      END IF
-
-      IF (IPRINT .GT. 5) THEN
-         WRITE (LUPRI,'(/2X,A,F14.7,6X,D8.2,I14)')
-     &      ' Number of electrons/abscissas:  ',
-     &        ELCTRN,ELCTRN-ELCTRX,NPNTS
-      END IF
-      RETURN
-      END
-#endif  /* JKP_DEBUG */
-
 
 C*****************************************************************************
       SUBROUTINE SRDFTLTR(KSYMOP,DTRMAT,VxcMAT,WGHT,GAO,GAO1,CHIVAL,

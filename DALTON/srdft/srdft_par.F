@@ -54,6 +54,7 @@ C*****************************************************************************
 !  infinp.h : /LOGINP/ for DOHFSRDFT, SRHYBR, ?
 !  infvar.h : JWOPSY
 !  inforb.h : N2BASX, ?
+!  inftap.h : LUQUAD
 !  infpar.h : MYNUM, MASTER
 !  dftcom.h : /DFTCOM/ transferred to slaves
 !  iprtyp.h : PAR_SRDFT_INTEGRATION
@@ -64,6 +65,7 @@ C*****************************************************************************
 #include "infinp.h"
 #include "infvar.h"
 #include "inforb.h"
+#include "inftap.h"
 #include "infpar.h"
 #include "dftcom.h"
 #include "iprtyp.h"
@@ -74,7 +76,7 @@ C     variables for SRCPBERI
 
       integer IPRTYP, IPRINT, IPRINT_slaves, IWHO, NWHO
       integer KFREE, LFREE
-      integer NDMAT, NVxcMAT, N_COMP
+      integer NDMAT, NVxcMAT, N_COMP, LUQUAD
 
       integer(mpi_integer_kind) :: bytesize_mpi, ierr_mpi
 
@@ -153,6 +155,15 @@ C     variables for SRCPBERI
       CALL MPI_BCAST(NDMAT,1,my_MPI_INTEGER,
      &     MASTER,MPI_COMM_WORLD,ierr_mpi)
       CALL MPI_BCAST(DMAT,NDMAT*N2BASX,MPI_DOUBLE_PRECISION,
+     &     MASTER,MPI_COMM_WORLD,ierr_mpi)
+
+!     7) finally, transfer the srDFT integration grid
+      open(newunit=LUQUAD,file='DALTON.QUAD',status='OLD',
+     &     access='SEQUENTIAL',form='UNFORMATTED')
+      CALL GET_srDFTGRID_XYZW_old(WORK,LUQUAD,NTOT_DFTGRID)
+!     CALL GET_srDFTGRID_XYZW_old(XYZW,LUQUAD,NTOT_DFTGRID)
+      close(LUQUAD)
+      CALL MPI_BCAST(WORK,4*NTOT_DFTGRID,MPI_DOUBLE_PRECISION,
      &     MASTER,MPI_COMM_WORLD,ierr_mpi)
 
       IF (iprint .gt. 5) then
@@ -245,13 +256,6 @@ C     variables for SRCPBERI
       call getbytespan(HFXFAC, DFTCOMlast, bytesize_mpi)
       call mpi_bcast(HFXFAC, bytesize_mpi, mpi_byte,
      &   MASTER, mpi_comm_world, ierr_mpi)
-      ! master does not know if the grid file
-      ! DALTON.QUAD has been generated for this node or not
-      if (first_call .or. NEWGEO .or. NEWBAS) then
-         DFTGRID_DONE_OLD = .FALSE.
-      else
-         DFTGRID_DONE_OLD = .TRUE.
-      end if
 
 !     4) Make sure /LOGINP/ in infinp.h is known to nodes
 !        (need at least DOHFSRDFT and SRHYBR)
