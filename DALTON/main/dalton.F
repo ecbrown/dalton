@@ -994,6 +994,7 @@ C
       LUMOLDEN    = -9050
       LUMOLDEN_MOS= -9051
       LU2DER_SR   = -9052
+      LU_GAB      = -9053
 C
 C     /R12INT/ (WK/UniKA/26-11-2002).
 C
