@@ -485,8 +485,8 @@ C
       IF (DIACAB) KCKTAB = KCKTA*(KCKTA + 1)/2
       KHKTCD = KHKTAB
       KCKTCD = KCKTAB
-      NORBAB = IMXVEC(NORTAB,NODCAB)
-      NORBCD = IMXVEC(NORTCD,NODCCD)
+      NORBAB = MAXVAL( NORTAB(1:NODCAB) )
+      NORBCD = MAXVAL( NORTCD(1:NODCCD) )
       NOABCD = NORBAB*NORBCD
       IF (MAXDER .EQ. 0) THEN
          NCFTYP = 1
@@ -499,12 +499,12 @@ C
 C     Allocate work space
 C
 C     Electron 1
-      MXUCAB = IMXVEC(NUCTAB,NODCAB)
+      MXUCAB = MAXVAL( NUCTAB(1:NODCAB) )
       LCOFAB = MXUCAB*(JMAXA+JMAXB+1)*(JMAXA+1)*(JMAXB+1)*3*NCFTYP
       CALL MEMGET('REAL',KCOFAB,LCOFAB,WORK,KFREE,LFREE)
 C
 C     Electron 2
-      MXUCCD = IMXVEC(NUCTCD,NODCCD)
+      MXUCCD = MAXVAL( NUCTCD(1:NODCCD) )
       LCOFCD = MXUCCD*(JMAXC+JMAXD+1)*(JMAXC+1)*(JMAXD+1)*3*NCFTYP
       CALL MEMGET('REAL',KCOFCD,LCOFCD,WORK,KFREE,LFREE)
 C
@@ -1006,8 +1006,7 @@ C
 #include "symmet.h"
 C
 
-C
-      IF (IPRINT .GT. 6) CALL HEADER('Subroutine GABPCK',-1)
+      IF (IPRINT .GT. 6) CALL HEADER('Subroutine GABGAT',-1)
       IF (IPRINT .GT. 10) THEN
          WRITE (LUPRI,'(2X,A,4I5)') 'NHKT? ', NHKTA, NHKTB, NHKTC, NHKTD
          WRITE (LUPRI,'(2X,A,4I5)') 'MUL?  ', MULA,  MULB,  MULC,  MULD
@@ -1081,7 +1080,6 @@ C*****************************************************************************
       PARAMETER(D1 = 1.0D0)
       INTEGER A,B,C,D
       LOGICAL SUSCEP
-#include "nuclei.h"
       DIMENSION ICORBA(NORBA),ICORBB(NORBB),
      &          ICORBC(NORBC),ICORBD(NORBD),
      &          AOINT(NCCINT), GABM(NBASIS,NBASIS),
@@ -1091,6 +1089,7 @@ C*****************************************************************************
 #include "twocom.h"
 #include "expcom.h"
 #include "symmet.h"
+#include "nuclei.h"
 #include "blocks.h"
 C
 

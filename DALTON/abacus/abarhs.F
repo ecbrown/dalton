@@ -843,7 +843,7 @@ C
      &                        LWRK,ITYPE,MAXDIF,IATOM,NODV,NOPV,.FALSE.,
      &                        TKTIME,RETUR,IPRINT,IPRTYP,
      &                        IDUMMY,IDUMMY,DUMMY,DUMMY,DUMMY,
-     &                        DUMMY,LDUMMY)
+     &                        DUMMY)
                   HFXMU = HFXM0
                   IF (HFXMU.NE.D0) THEN
                      KFCTMP = KLAST
@@ -857,11 +857,11 @@ C
                      CALL DCOPY(NFMAT*N2BASX,WORK(KFMAT),1,
      &                     WORK(KFCTMP),1)
                      CALL PARDRV(WORK(KFMAT),WORK(KDMAT),NDMAT,ISYMDM,
-     &                     IFCTYP,WORK(KLAST),WORK(KNSTAT),DUMMY,
-     &                     LWRK,ITYPE,MAXDIF,IATOM,NODV,NOPV,.FALSE.,
-     &                     TKTIME,RETUR,IPRINT,IPRTYP,
-     &                     IDUMMY,IDUMMY,DUMMY,DUMMY,DUMMY,
-     &                     DUMMY,LDUMMY)
+     &                    IFCTYP,WORK(KLAST),WORK(KNSTAT),DUMMY,
+     &                    LWRK,ITYPE,MAXDIF,IATOM,NODV,NOPV,.FALSE.,
+     &                    TKTIME,RETUR,IPRINT,IPRTYP,
+     &                    IDUMMY,IDUMMY,DUMMY,DUMMY,DUMMY,
+     &                    DUMMY)
                      CALL DAXPY(NFMAT*N2BASX,1D0,WORK(KFCTMP),1,
      &                     WORK(KFMAT),1)
                      HFXFAC = HFXFC0
@@ -906,7 +906,7 @@ C                IF (.NOT.DOERIP) THEN
      &                          RETUR,IDUMMY,I2TYP,WORK(KJSTRS),
      &                          WORK(KNPRIM),WORK(KNCONT),
      &                          WORK(KIORBS),IDUMMY,IDUMMY,DUMMY,
-     &                          DUMMY,DUMMY,DUMMY,.FALSE.,.false.)
+     &                          DUMMY,DUMMY,DUMMY,.FALSE.)
                     IF (LU2DER .gt. 0) CALL GPCLOSE(LU2DER,'KEEP')
                     HFXMU  = HFXM0
                     HFXFAC = HFXFC0
@@ -945,7 +945,7 @@ C                IF (.NOT.DOERIP) THEN
      &                             RETUR,IDUMMY,I2TYP,WORK(KJSTRS),
      &                             WORK(KNPRIM),WORK(KNCONT),
      &                             WORK(KIORBS),IDUMMY,IDUMMY,DUMMY,
-     &                             DUMMY,DUMMY,DUMMY,.FALSE.,.false.)
+     &                             DUMMY,DUMMY,DUMMY,.FALSE.)
                         IF (LU2DER .gt. 0) CALL GPCLOSE(LU2DER,'KEEP')
                         HFXFAC = HFXFC0
                         SRINTS = .FALSE.

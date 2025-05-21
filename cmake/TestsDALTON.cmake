@@ -1,7 +1,7 @@
 macro(add_dalton_test _name _labels)
     add_test(
         ${_name}
-        ${CMAKE_SOURCE_DIR}/DALTON/test/TEST -dalton ${CMAKE_BINARY_DIR}/dalton -log /dev/null -result-directory ${CMAKE_BINARY_DIR}/test_${_name} ${_name}
+        ${CMAKE_SOURCE_DIR}/DALTON/test/TEST -dalton ${CMAKE_BINARY_DIR}/dalton -param "-gb 4" -log /dev/null -result-directory ${CMAKE_BINARY_DIR}/test_${_name} ${_name}
         )
     if(NOT "${_labels}" STREQUAL "")
         set_tests_properties(${_name} PROPERTIES LABELS "${_labels}")
@@ -41,7 +41,7 @@ endmacro()
 # tests which are run only on master
 
 add_dalton_runtest(dft_ac_grac                   "dalton;runtest;dft;short")
-add_dalton_runtest(dft_ac_multpole               "dalton;runtest;dft;medium")
+add_dalton_runtest(dft_ac_multpole               "dalton;runtest;dft;long")
 add_dalton_runtest_v2(dft_b3lyp_cart             "dalton;runtest;dft;short")
 add_dalton_runtest(dft_b3lyp_magsus_nosym        "dalton;runtest;dft;short")
 add_dalton_runtest(dft_b3lyp_molhes_nosym        "dalton;runtest;dft;short")
@@ -159,7 +159,7 @@ add_dalton_runtest(prop_newtramcscf              "dalton;serial;runtest;mcscf;pr
 add_dalton_runtest(prop_vibg1                    "dalton;serial;runtest;mcscf;prop;short;essential")
 add_dalton_runtest(prop_vibg2                    "dalton;serial;runtest;mcscf;prop;short;essential")
 add_dalton_runtest(prop_cpp_ecd                  "dalton;runtest;prop;short")
-add_dalton_runtest(prop_lresc                    "dalton;runtest;prop;short")
+add_dalton_runtest(prop_lresc                    "dalton;runtest;prop;medium")
 add_dalton_runtest(prop_lresc_efg                "dalton;runtest;prop;short")
 add_dalton_runtest(prop_nolondon_soppacc         "dalton;serial;runtest;prop;soppa;short")
 add_dalton_runtest(prop_soppa_vibavg_twobas      "dalton;serial;runtest;prop;soppa;long")
@@ -187,7 +187,7 @@ add_dalton_runtest(prop_alpha_aosoppa            "dalton;runtest;prop;aosoppa;sh
 add_dalton_runtest(prop_alpha_aotoppa            "dalton;runtest;prop;aosoppa;short")
 add_dalton_runtest(rsp_dipvel_aosoppa            "dalton;runtest;prop;aosoppa;short")
 add_dalton_runtest(prop_spinspin_aosoppa         "dalton;runtest;prop;aosoppa;medium")
-add_dalton_runtest(prop_spinspin_aotoppa         "dalton;runtest;prop;aosoppa;medium")
+add_dalton_runtest(prop_spinspin_aotoppa         "dalton;runtest;prop;aosoppa;verylong")
 
 add_dalton_runtest(prop_vibana                   "dalton;runtest;prop;long")
 add_dalton_runtest(prop_expgrad                  "dalton;runtest;prop;dft;short")
@@ -672,7 +672,7 @@ add_dalton_runtest(cino                          "dalton;runtest;short;essential
     add_dalton_runtest(energy_vwn5_openshell                "dalton;srdft;rsp;runtest;parallel;short;essential")
     add_dalton_runtest(rsp_srdft_triplet                    "dalton;srdft;rsp;runtest;parallel;short;essential")
     add_dalton_runtest(rsp_srdft_singlet                    "dalton;srdft;rsp;runtest;parallel;short;essential")
-    add_dalton_runtest(rsp_srdft_fermi                      "dalton;srdft;rsp;runtest;parallel;short;essential")
+    add_dalton_runtest(rsp_srdft_fermi                      "dalton;srdft;rsp;runtest;parallel;medium;essential")
     add_dalton_runtest(rsp_srdft_triplet_not_essential      "dalton;srdft;rsp;runtest;parallel;short")
     add_dalton_runtest(rsp_srdft_singlet_not_essential      "dalton;srdft;rsp;runtest;parallel;short")
     add_dalton_runtest(rsp_srdft_fermi_not_essential        "dalton;srdft;rsp;runtest;parallel;short")
