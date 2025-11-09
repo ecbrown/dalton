@@ -1,58 +1,8 @@
-gcc-8-ompi-2.1:
-  image: fedora:29
-  variables:
-    OMP_NUM_THREADS: "1"
-  rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-      when: always
-    - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && $CI_PIPELINE_SOURCE != 'schedules'
-      when: manual
-  script:
-    - !reference [.define-cores, script]
-    - export DALTON_LAUNCHER="${DALTON_LAUNCHER} --allow-run-as-root --oversubscribe --bind-to none"
-    - echo "Openmpi options added to DALTON_LAUNCHER. Its current value is $DALTON_LAUNCHER"
-    - module load mpi/openmpi-x86_64
-    - mpirun --version
-    - alternatives --install /usr/bin/python python /usr/bin/python3 1
-    - python setup --mpi --blas=none --lapack=none --explicit-libs="-lopenblas -llapack" --type=release
-                   -DENABLE_PDE=ON
-    - cd build
-    - make -j $N_PROC
-    - ctest -j $M --timeout 120 --output-on-failure -L essential -LE serial
-  interruptible: true
-
-gcc-8-ompi-2.1-int64:
-  image: fedora:29
-  variables:
-    OMP_NUM_THREADS: "1"
-  rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-      when: always
-    - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && $CI_PIPELINE_SOURCE != 'schedules'
-      when: manual
-  script:
-    - !reference [.define-cores, script]
-    - export DALTON_LAUNCHER="${DALTON_LAUNCHER} --allow-run-as-root --oversubscribe --bind-to none"
-    - echo "Openmpi options added to DALTON_LAUNCHER. Its current value is $DALTON_LAUNCHER"
-    - dnf install -y -q lapack64 lapack64-devel
-    - module load mpi/openmpi-x86_64
-    - mpirun --version
-    - alternatives --install /usr/bin/python python /usr/bin/python3 1
-    - python setup --int64 --mpi --blas=none --lapack=none --explicit-libs="-lopenblas64 -llapack64_" --type=release
-    - cd build
-    - make -j $N_PROC
-    - ctest -j $M --timeout 120 --output-on-failure -L essential -LE serial
-  interruptible: true
-  
 gcc-9-ompi-4.0:
   image: fedora:31
   variables:
     OMP_NUM_THREADS: "1"
-  rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-      when: always
-    - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && $CI_PIPELINE_SOURCE != 'schedules'
-      when: manual
+  rules: !reference [.define-build-rules, rules]
   script:
     - !reference [.define-cores, script]
     - export DALTON_LAUNCHER="${DALTON_LAUNCHER} --allow-run-as-root --oversubscribe --bind-to none"
@@ -71,11 +21,7 @@ gcc-9-ompi-4.0-int64:
   image: fedora:31
   variables:
     OMP_NUM_THREADS: "1"
-  rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-      when: always
-    - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && $CI_PIPELINE_SOURCE != 'schedules'
-      when: manual
+  rules: !reference [.define-build-rules, rules]
   script:
     - !reference [.define-cores, script]
     - export DALTON_LAUNCHER="${DALTON_LAUNCHER} --allow-run-as-root --oversubscribe --bind-to none"
@@ -94,11 +40,7 @@ gcc-12-ompi-4.1:
   image: fedora:37
   variables:
     OMP_NUM_THREADS: "1"
-  rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-      when: always
-    - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && $CI_PIPELINE_SOURCE != 'schedules'
-      when: manual
+  rules: !reference [.define-build-rules, rules]
   script:
     - !reference [.define-cores, script]
     - export DALTON_LAUNCHER="${DALTON_LAUNCHER} --allow-run-as-root --oversubscribe --bind-to none"
@@ -117,11 +59,7 @@ gcc-12-ompi-4.1-int64:
   image: fedora:37
   variables:
     OMP_NUM_THREADS: "1"
-  rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-      when: always
-    - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && $CI_PIPELINE_SOURCE != 'schedules'
-      when: manual
+  rules: !reference [.define-build-rules, rules]
   script:
     - !reference [.define-cores, script]
     - export DALTON_LAUNCHER="${DALTON_LAUNCHER} --allow-run-as-root --oversubscribe --bind-to none"

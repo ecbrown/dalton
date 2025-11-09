@@ -62,11 +62,11 @@ C     Created : 15-02-05, J. Toulouse
 C     Modified: 17-08-09, J. Toulouse, add spin density
 C     Modified: Feb. 2016 E. Hedegaard add spin gradient
 C*****************************************************************************
+      use dalton_mpi_interface
       implicit none
 #include "priunit.h"
 
 #ifdef VAR_MPI
-#include "mpif.h"
       integer(mpi_integer_kind) :: ierr_mpi
 #endif
 
@@ -353,11 +353,22 @@ C        Contribution to spin density (N_alpha - N_beta)
       end do
       if (rho(1) .gt. 1.d-10) then
          if ((rho(1) - abs(rho(2))) .le. 0.0d0) then
-!           write(lupri,*) 'RHO_C, RHO_S', RHO(1), RHO(2)
-!           write(lupri,*) 'RHO_a, RHO_b', RHO(3), RHO(4)
-!           write(lupri,*) 'ipnt, weight', ipnt, wght
-!           write(lupri,*) 'coordinates', COR(1:3)
-
+            i = 0 ! or i = lupri
+            write(i,*) 'ERROR: rho_c is less or equal to |rho_s|'
+            write(i,*) '    rho_c, rho_s', RHO(1), RHO(2)
+            write(i,*) '    rho_a, rho_b', RHO(3), RHO(4)
+            write(i,*) '    ipnt, weight', ipnt, wght
+            write(i,'(A,3F15.10)') '    coordinates', COR(1:3)
+            if (rho(2) .lt. 0) then
+               rho(2) = -0.999999d0*rho(1)
+            else
+               rho(2) = +0.999999d0*rho(1)
+            end if
+            RHO(3) = 0.5d0 * ( RHO(1) + RHO(2) ) ! rho_a
+            RHO(4) = 0.5d0 * ( RHO(1) - RHO(2) ) ! rho_b
+            write(i,*) 'new rho_c, rho_s', RHO(1), RHO(2)
+            write(i,*) 'new rho_a, rho_b', RHO(3), RHO(4)
+            
 
 !           write(lupri,*) 'DMAT1'
 !           call output(dmat(1,1), 1, nbast, 1, nbast,nbast,
@@ -369,11 +380,11 @@ C        Contribution to spin density (N_alpha - N_beta)
 !           call output(dmat(1,3), 1, nbast, 1, nbast,nbast,
 !    &                              nbast, -1, lupri) 
 
-            call quit('rho_c is less or equal to |rho_s|')
+!!!debug    call quit('rho_c is less or equal to |rho_s|')
          end if
-         if ((rho(1) - abs(rho(2)) - 1.d-4*rho(1)) .le. 0.0d0 ) then
-            call quit('rho_c and rho_s are too close for finite diff.')
-         end if
+!        if ((rho(1) - abs(rho(2)) - 1.d-4*rho(1)) .le. 0.0d0 ) then
+!           call quit('rho_c and rho_s are too close for finite diff.')
+!        end if
       end if
 
 C     Gradients of densities

@@ -1,133 +1,9 @@
-gcc-6:
-  image: fedora:25
-  variables:
-    DALTON_LAUNCHER: ""
-    OMP_NUM_THREADS: "1"
-  rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-      when: always
-    - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && $CI_PIPELINE_SOURCE != 'schedules'
-      when: manual
-  script:
-    - !reference [.define-cores, script]
-    - alternatives --install /usr/bin/python python /usr/bin/python3 1
-    - python setup --blas=none --lapack=none --explicit-libs="-lopenblas -llapack" --type=release
-                   -DENABLE_PDE=ON
-    - cd build
-    - make -j $N_PROC
-    - ctest -j $N_PROC --timeout 120 --output-on-failure -L essential -E rsp_mnf
-  interruptible: true
-
-gcc-6-int64:
-  image: fedora:25
-  variables:
-    DALTON_LAUNCHER: ""
-    OMP_NUM_THREADS: "1"
-  rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-      when: always
-    - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && $CI_PIPELINE_SOURCE != 'schedules'
-      when: manual
-  script:
-    - !reference [.define-cores, script]
-    - dnf install -y -q lapack64 lapack64-devel
-    - alternatives --install /usr/bin/python python /usr/bin/python3 1
-    - python setup --int64 --blas=none --lapack=builtin --explicit-libs="-lopenblas64" --type=release
-    - cd build
-    - make -j $N_PROC
-    - ctest -j $N_PROC --timeout 120 --output-on-failure -L essential -E rsp_mnf
-  interruptible: true
-
-gcc-7:
-  image: fedora:27
-  variables:
-    DALTON_LAUNCHER: ""
-    OMP_NUM_THREADS: "1"
-  rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-      when: always
-    - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && $CI_PIPELINE_SOURCE != 'schedules'
-      when: manual
-  script:
-    - !reference [.define-cores, script]
-    - alternatives --install /usr/bin/python python /usr/bin/python3 1
-    - python setup --blas=none --lapack=none --explicit-libs="-lopenblas -llapack" --type=release
-                   -DENABLE_PDE=ON
-    - cd build
-    - make -j $N_PROC
-    - ctest -j $N_PROC --timeout 120 --output-on-failure -L essential
-  interruptible: true
-
-gcc-7-int64:
-  image: fedora:27
-  variables:
-    DALTON_LAUNCHER: ""
-    OMP_NUM_THREADS: "1"
-  rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-      when: always
-    - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && $CI_PIPELINE_SOURCE != 'schedules'
-      when: manual
-  script:
-    - !reference [.define-cores, script]
-    - dnf install -y -q lapack64 lapack64-devel
-    - alternatives --install /usr/bin/python python /usr/bin/python3 1
-    - python setup --int64 --blas=none --lapack=none --explicit-libs="-lopenblas64 -llapack64_" --type=release
-    - cd build
-    - make -j $N_PROC
-    - ctest -j $N_PROC --timeout 120 --output-on-failure -L essential
-  interruptible: true
-
-gcc-8:
-  image: fedora:29
-  variables:
-    DALTON_LAUNCHER: ""
-    OMP_NUM_THREADS: "1"
-  rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-      when: always
-    - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && $CI_PIPELINE_SOURCE != 'schedules'
-      when: manual
-  script:
-    - !reference [.define-cores, script]
-    - alternatives --install /usr/bin/python python /usr/bin/python3 1
-    - python setup --blas=none --lapack=none --explicit-libs="-lopenblas -llapack" --type=release
-                   -DENABLE_PDE=ON
-    - cd build
-    - make -j $N_PROC
-    - ctest -j $N_PROC --timeout 120 --output-on-failure -L essential
-  interruptible: true
-
-gcc-8-int64:
-  image: fedora:29
-  variables:
-    DALTON_LAUNCHER: ""
-    OMP_NUM_THREADS: "1"
-  rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-      when: always
-    - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && $CI_PIPELINE_SOURCE != 'schedules'
-      when: manual
-  script:
-    - !reference [.define-cores, script]
-    - dnf install -y -q lapack64 lapack64-devel
-    - alternatives --install /usr/bin/python python /usr/bin/python3 1
-    - python setup --int64 --blas=none --lapack=none --explicit-libs="-lopenblas64 -llapack64_" --type=release
-    - cd build
-    - make -j $N_PROC
-    - ctest -j $N_PROC --timeout 120 --output-on-failure -L essential
-  interruptible: true
-
 gcc-9:
   image: fedora:31
   variables:
     DALTON_LAUNCHER: ""
     OMP_NUM_THREADS: "1"
-  rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-      when: always
-    - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && $CI_PIPELINE_SOURCE != 'schedules'
-      when: manual
+  rules: !reference [.define-build-rules, rules]
   script:
     - !reference [.define-cores, script]
     - export FFLAGS="-I/usr/lib64/gfortran/modules"
@@ -143,11 +19,7 @@ gcc-9-int64:
   variables:
     DALTON_LAUNCHER: ""
     OMP_NUM_THREADS: "1"
-  rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-      when: always
-    - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && $CI_PIPELINE_SOURCE != 'schedules'
-      when: manual
+  rules: !reference [.define-build-rules, rules]
   script:
     - !reference [.define-cores, script]
     - dnf install -y -q lapack64 lapack64-devel
@@ -163,11 +35,7 @@ gcc-10:
   variables:
     DALTON_LAUNCHER: ""
     OMP_NUM_THREADS: "1"
-  rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-      when: always
-    - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && $CI_PIPELINE_SOURCE != 'schedules'
-      when: manual
+  rules: !reference [.define-build-rules, rules]
   script:
     - !reference [.define-cores, script]
     - export FFLAGS="-I/usr/lib64/gfortran/modules"
@@ -183,11 +51,7 @@ gcc-10-int64:
   variables:
     DALTON_LAUNCHER: ""
     OMP_NUM_THREADS: "1"
-  rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-      when: always
-    - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && $CI_PIPELINE_SOURCE != 'schedules'
-      when: manual
+  rules: !reference [.define-build-rules, rules]
   script:
     - !reference [.define-cores, script]
     - dnf install -y -q lapack64 lapack64-devel
@@ -203,11 +67,7 @@ gcc-11:
   variables:
     DALTON_LAUNCHER: ""
     OMP_NUM_THREADS: "1"
-  rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-      when: always
-    - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && $CI_PIPELINE_SOURCE != 'schedules'
-      when: manual
+  rules: !reference [.define-build-rules, rules]
   script:
     - !reference [.define-cores, script]
     - export FFLAGS="-I/usr/lib64/gfortran/modules"
@@ -223,11 +83,7 @@ gcc-11-int64:
   variables:
     DALTON_LAUNCHER: ""
     OMP_NUM_THREADS: "1"
-  rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-      when: always
-    - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && $CI_PIPELINE_SOURCE != 'schedules'
-      when: manual
+  rules: !reference [.define-build-rules, rules]
   script:
     - !reference [.define-cores, script]
     - dnf install -y -q lapack64
@@ -243,11 +99,7 @@ gcc-12:
   variables:
     DALTON_LAUNCHER: ""
     OMP_NUM_THREADS: "1"
-  rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-      when: always
-    - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && $CI_PIPELINE_SOURCE != 'schedules'
-      when: manual
+  rules: !reference [.define-build-rules, rules]
   script:
     - !reference [.define-cores, script]
     - export FFLAGS="-I/usr/lib64/gfortran/modules"
@@ -263,11 +115,7 @@ gcc-12-debug:
   variables:
     DALTON_LAUNCHER: ""
     OMP_NUM_THREADS: "1"
-  rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-      when: always
-    - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && $CI_PIPELINE_SOURCE != 'schedules'
-      when: manual
+  rules: !reference [.define-build-rules, rules]
   script:
     - !reference [.define-cores, script]
     - export FFLAGS="-I/usr/lib64/gfortran/modules"
@@ -283,11 +131,7 @@ gcc-12-int64:
   variables:
     DALTON_LAUNCHER: ""
     OMP_NUM_THREADS: "1"
-  rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-      when: always
-    - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && $CI_PIPELINE_SOURCE != 'schedules'
-      when: manual
+  rules: !reference [.define-build-rules, rules]
   script:
     - !reference [.define-cores, script]
     - dnf install -y -q lapack64

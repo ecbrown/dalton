@@ -1224,8 +1224,8 @@ C
   51     CONTINUE
          IF (JZDIM .LT. KZDIM) THEN
             WRITE (LUPRI,'(/A/A,I5,A,I5/A)')
-     *      ' --- Restart in LRST ---',
-     *      ' Half-dimnsion of reduced space reduced from',KZDIM,
+     *      ' --- INFO: Restart in LRST ---',
+     *      ' Half-dimension of reduced space reduced from',KZDIM,
      *      ' to',JZDIM,
      *      ' because that was the number of sigma vectors on LURSP5'
          END IF
@@ -4145,9 +4145,9 @@ C ---------------------------- not non-adiabatic coupling:
      &   ' => excited state symmetry',KSYMST,'  ( ',REP(KSYMST-1),')'
          CALL TITLER(PRI_LINE,'*',103)
          IF (TRPLET) THEN
-            CALC_TYPE = '- singlet excitation'
-         ELSE
             CALC_TYPE = '- triplet excitation'
+         ELSE
+            CALC_TYPE = '- singlet excitation'
          END IF
          IF (TDA) THEN
             IF (NCONF .gt. 1) THEN

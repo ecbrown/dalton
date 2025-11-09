@@ -30,39 +30,39 @@ C
       DIMENSION WORK(LWORK)
 #include "energy.h"
       EXTERNAL DFTMOLGRD
-      EXTERNAL DFTMOLGRDAB 
+      EXTERNAL DFTMOLGRDAB
       LOGICAL DFT_ISGGA
       EXTERNAL DFT_ISGGA
 C
       DOGGA = DFT_ISGGA()
-C      
+C
       CALL DZERO(GRADFT,MXCOOR)
 C
-      IF (NASHT .GT. 0) THEN 
+      IF (NASHT .GT. 0) THEN
          NDMAT = 2
-      ELSE 
+      ELSE
          NDMAT = 1
-      END IF  
+      END IF
       KDMAT = 1
       KLAST = KDMAT + NDMAT*NBAST*NBAST
       LWRK  = LWORK - KLAST +1
       IF(KLAST.GT.LWORK) CALL QUIT('NOMEM IN DFTGRAD')
       IF (NASHT .GT. 0) THEN
-         CALL DFTDNSAB(WORK(KDMAT),WORK(KDMAT+NBAST*NBAST), 
-     &                 WORK(KLAST),LWRK,0) 
-      ELSE    
+         CALL DFTDNSAB(WORK(KDMAT),WORK(KDMAT+NBAST*NBAST),
+     &                 WORK(KLAST),LWRK,0)
+      ELSE
          CALL DFTDNS(WORK(KDMAT),WORK(KLAST),LWRK,0)
-      END IF   
+      END IF
       CALL KICK_SLAVES_GRAD(NBAST,NDMAT,WORK(KDMAT),IPRINT)
-      IF (NASHT .GT. 0) THEN 
+      IF (NASHT .GT. 0) THEN
          CALL DFTINT(WORK(KDMAT),NDMAT,1,.FALSE.,WORK(KLAST),LWRK,
      &               DFTMOLGRDAB,WORK(KDMAT),ELE)
-      ELSE    
+      ELSE
          CALL DFTINT(WORK(KDMAT),NDMAT,1,.FALSE.,WORK(KLAST),LWRK,
      &               DFTMOLGRD,WORK(KDMAT),ELE)
-      END IF  
+      END IF
       CALL GRADSLAVE_COLLECT(GRADFT,WORK(KLAST),LWRK)
-CAMT  Add Grimme empirical dispersion correction  
+CAMT  Add Grimme empirical dispersion correction
       IF (DODFTD) THEN
          NDERIV=1
          CALL DFT_D_DAL_IFC(EDISP,NDERIV,WORK(KLAST),LWRK)
@@ -104,19 +104,19 @@ c
       DATA ((KVALS(I,J), I = 1,3), J = 1,3) /1, 2, 3, 2, 4, 5, 3, 5, 6/
 C
 
-C 
+C
       DO I = 0, NBAST
          ACTIVE(I) = .FALSE.
       END DO
       DO ISYM = 1, NSYM
          DO IBLA = 1, NBLCNT(ISYM)
-         DO I = NBLOCKS(1,IBLA,ISYM), NBLOCKS(2,IBLA,ISYM) 
+         DO I = NBLOCKS(1,IBLA,ISYM), NBLOCKS(2,IBLA,ISYM)
             ACTIVE(I) = .TRUE.
          END DO
          END DO
       END DO
 C
-C     Exchange-correlation contribution to molecular gradient 
+C     Exchange-correlation contribution to molecular gradient
 C
       IF (DOGGA) THEN
          DO I = 1, NBLEN
@@ -147,7 +147,7 @@ C
                            TMP(I) = D0
                         END DO
                         DO IBLB = 1, NBLCNT(ISYM)
-                        DO IB=NBLOCKS(1,IBLB,ISYM),NBLOCKS(2,IBLB,ISYM) 
+                        DO IB=NBLOCKS(1,IBLB,ISYM),NBLOCKS(2,IBLB,ISYM)
                            DO I = 1, NBLEN
                               TMP(I) = TMP(I) + GAO(I,IB,1)*DMAT(IB,IA)
                            END DO
@@ -167,14 +167,14 @@ C
                            GAX = GRADA(1,I)*GA
                            GAY = GRADA(2,I)*GA
                            GAZ = GRADA(3,I)*GA
-                           GA2 = GRADA(1,I)*GAO(I,KA,K1) 
+                           GA2 = GRADA(1,I)*GAO(I,KA,K1)
      &                         + GRADA(2,I)*GAO(I,KA,K2)
      &                         + GRADA(3,I)*GAO(I,KA,K3)
                            GD = D0
                            GF = D0
                            DO IBLB = 1, NBLCNT(ISYM)
                               ISTRB = NBLOCKS(1,IBLB,ISYM)
-                              IENDB = NBLOCKS(2,IBLB,ISYM) 
+                              IENDB = NBLOCKS(2,IBLB,ISYM)
                               DO IB = ISTRB, IENDB
                                  GD = GD + DMAT(IB,IA)*GAO(I,IB,1)
                                  GF = GF + DMAT(IB,IA)*(GAO(I,IB,1)*GA2
@@ -186,7 +186,7 @@ C
                            FRC = FRC + VXC(I)*GD*GA + VXB(I)*GF
                         END DO
                      END IF
-                     GRADFT(ISCOOR) = GRADFT(ISCOOR) - FRC 
+                     GRADFT(ISCOOR) = GRADFT(ISCOOR) - FRC
                    END IF
                END DO
             END DO
@@ -195,11 +195,11 @@ C
       RETURN
       END
 C
-      SUBROUTINE DFTMOLGRDAB(NBLEN,NBLCNT,NBLOCKS,LDAIB,GAO,RHOA,RHOB, 
+      SUBROUTINE DFTMOLGRDAB(NBLEN,NBLCNT,NBLOCKS,LDAIB,GAO,RHOA,RHOB,
      &                       GRADA,GRADB,COORD,WGHT,DMAT)
-C                           
-C     Open-shell adaptation of DFTMOLGRD 
-C                                        
+C
+C     Open-shell adaptation of DFTMOLGRD
+C
 #include "implicit.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -207,24 +207,24 @@ C
       PARAMETER (D0 = 0.0D0, D2 = 2.0D0)
 #include "dftmolgrad.h"
 #include "inforb.h"
-C                                                                                                                                                                                                                
+C
       DIMENSION GAO(NBLEN,NBAST,*), COORD(3,NBLEN),WGHT(NBLEN),
      &          RHOA(NBLEN), GRADA(3,NBLEN),
      &          RHOB(NBLEN), GRADB(3,NBLEN),
      &          NBLCNT(8),NBLOCKS(2,LDAIB,8),
      &          DMAT(NBAST,NBAST,2)
-C                                                                                                                                                                                                                
+C
 #include "dftinf.h"
 #include "energy.h"
 #include "symmet.h"
 #include "shells.h"
-c                                                                                                                                                                                                                
+c
       LOGICAL ACTIVE(0:NBAST)
-      DIMENSION VXA(NBLEN), VXB(NBLEN), VXGA(NBLEN), VXGB(NBLEN), 
-     &          VXZ(NBLEN),VX(5)  
+      DIMENSION VXA(NBLEN), VXB(NBLEN), VXGA(NBLEN), VXGB(NBLEN),
+     &          VXZ(NBLEN),VX(5)
       DIMENSION TMPA(NBLEN), TMPB(NBLEN), KVALS(3,3)
       DATA ((KVALS(I,J), I = 1,3), J = 1,3) /1, 2, 3, 2, 4, 5, 3, 5, 6/
-C                                                                          
+C
 
 C
        DO I = 0, NBAST
@@ -237,16 +237,16 @@ C
          END DO
          END DO
       END DO
-C 
+C
 C     Exchange-correlation contribution to molecular gradient
-C                           
+C
       IF (DOGGA) THEN
          DO I = 1, NBLEN
             GRDA  = SQRT(GRADA(1,I)**2+GRADA(2,I)**2+GRADA(3,I)**2)
             GRDB  = SQRT(GRADB(1,I)**2+GRADB(2,I)**2+GRADB(3,I)**2)
-            GRDAB   = GRADA(1,I)*GRADB(1,I)+GRADA(2,I)*GRADB(2,I) 
+            GRDAB   = GRADA(1,I)*GRADB(1,I)+GRADA(2,I)*GRADB(2,I)
      &              + GRADA(3,I)*GRADB(3,I)
-            CALL VXCFAB(RHOA(I),RHOB(I),GRDA,GRDB,GRDAB,WGHT(I),VX)  
+            CALL VXCFAB(RHOA(I),RHOB(I),GRDA,GRDB,GRDAB,WGHT(I),VX)
             VXA(I)  = D2*VX(1)
             VXB(I)  = D2*VX(2)
             VXGA(I) = D2*VX(3)/GRDA
@@ -256,11 +256,11 @@ C
       ELSE
          DO I = 1, NBLEN
              CALL VXCFAB(RHOA(I),RHOB(I),D0,D0,D0,WGHT(I),VX)
-             VXA(I) = D2*VX(1) 
-             VXB(I) = D2*VX(2)     
+             VXA(I) = D2*VX(1)
+             VXB(I) = D2*VX(2)
          END DO
       END IF
-C 
+C
       DO IX = 1, 3
          DO ISYM = 1, NSYM
             IORBA = 0
@@ -287,7 +287,7 @@ C
                         FRC = D0
                         DO I = 1, NBLEN
                            FRC = FRC + VXA(I)*TMPA(I)*GAO(I,KA,IX+1)
-     &                         + VXB(I)*TMPB(I)*GAO(I,KA,IX+1)      
+     &                         + VXB(I)*TMPB(I)*GAO(I,KA,IX+1)
                         END DO
                      ELSE
                         FRC = D0
@@ -307,7 +307,7 @@ C
                            GBZ = GRADB(3,I)*GA
                            GB2 = GRADB(1,I)*GAO(I,KA,K1)
      &                         + GRADB(2,I)*GAO(I,KA,K2)
-     &                         + GRADB(3,I)*GAO(I,KA,K3) 
+     &                         + GRADB(3,I)*GAO(I,KA,K3)
                            GDA = D0
                            GDB = D0
                            GFA = D0
@@ -319,10 +319,10 @@ C
                               IENDB = NBLOCKS(2,IBLB,ISYM)
                               DO IB = ISTRB, IENDB
                                  GDA = GDA + DMAT(IB,IA,1)*GAO(I,IB,1)
-                                 GDB = GDB + DMAT(IB,IA,2)*GAO(I,IB,1) 
+                                 GDB = GDB + DMAT(IB,IA,2)*GAO(I,IB,1)
                                  GFA = GFA + DMAT(IB,IA,1)*(GAO(I,IB,1)
      &                               * GA2 + GAO(I,IB,2)*GAX
-     &                               + GAO(I,IB,3)*GAY 
+     &                               + GAO(I,IB,3)*GAY
      &                               + GAO(I,IB,4)*GAZ)
                                  GFB = GFB + DMAT(IB,IA,2)*(GAO(I,IB,1)
      &                               * GB2 + GAO(I,IB,2)*GBX
@@ -331,7 +331,7 @@ C
                                  GGA = GGA + DMAT(IB,IA,1)*(GAO(I,IB,1)
      &                               * GB2 + GAO(I,IB,2)*GBX
      &                               + GAO(I,IB,3)*GBY
-     &                               + GAO(I,IB,4)*GBZ) 
+     &                               + GAO(I,IB,4)*GBZ)
                                  GGB = GGB + DMAT(IB,IA,2)*(GAO(I,IB,1)
      &                               * GA2 + GAO(I,IB,2)*GAX
      &                               + GAO(I,IB,3)*GAY
@@ -340,7 +340,7 @@ C
                            END DO
                            FRC = FRC + GA*(VXA(I)*GDA + VXB(I)*GDB)
      &                         + VXGA(I)*GFA + VXGB(I)*GFB
-     &                         + VXZ(I)*(GGA+GGB) 
+     &                         + VXZ(I)*(GGA+GGB)
                         END DO
                      END IF
                      GRADFT(ISCOOR) = GRADFT(ISCOOR) - FRC
@@ -350,16 +350,16 @@ C
          END DO
       END DO
       RETURN
-      END  
+      END
 C
       SUBROUTINE KICK_SLAVES_GRAD(NBAST,NDMAT,DMAT,IPRINT)
+      use dalton_mpi_interface
 #if defined (VAR_MPI)
 #include "implicit.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "infpar.h"
-#include "mpif.h"
-C defined parallel calculation types  
+C defined parallel calculation types
 #include "iprtyp.h"
 C
       DIMENSION DMAT(NBAST,NBAST,NDMAT)
@@ -372,13 +372,14 @@ C
          CALL DFTINTBCAST
          CALL MPI_BCAST(NDMAT,1,my_MPI_INTEGER,0,MPI_COMM_WORLD,IERR)
          CALL MPI_BCAST(DMAT,NDMAT*NBAST*NBAST,MPI_DOUBLE_PRECISION,0,
-     &                  MPI_COMM_WORLD,IERR)        
+     &                  MPI_COMM_WORLD,IERR)
       END IF
       RETURN
 #endif
       END
 #if defined (VAR_MPI)
       SUBROUTINE DFT_GRAD_SLAVE(WORK,LWORK,IPRINT)
+      use dalton_mpi_interface
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
@@ -387,9 +388,8 @@ C
 #include "inforb.h"
 #include "dftmolgrad.h"
 #include "energy.h"
-#include "mpif.h"
       DIMENSION WORK(LWORK)
-      EXTERNAL DFTMOLGRD 
+      EXTERNAL DFTMOLGRD
       EXTERNAL DFTMOLGRDAB
       LOGICAL DFT_ISGGA
       EXTERNAL DFT_ISGGA
@@ -402,24 +402,24 @@ C
       CALL DFTINTBCAST
       CALL MPI_BCAST(NDMAT,1,my_MPI_INTEGER,0,MPI_COMM_WORLD,IERR)
       CALL MPI_BCAST(WORK(KDMAT),NDMAT*NBAST*NBAST,MPI_DOUBLE_PRECISION,
-     &               0,MPI_COMM_WORLD,IERR)       
+     &               0,MPI_COMM_WORLD,IERR)
       CALL DZERO(GRADFT,MXCOOR)
-      IF (NDMAT .EQ. 2 ) THEN 
+      IF (NDMAT .EQ. 2 ) THEN
          CALL DFTINT(WORK(KDMAT),NDMAT,1,.FALSE.,WORK(KFREE),LFREE,
      &               DFTMOLGRDAB,WORK(KDMAT),ELE)
-      ELSE 
+      ELSE
         CALL DFTINT(WORK(KDMAT),NDMAT,1,.FALSE.,WORK(KFREE),LFREE,
      &               DFTMOLGRD,WORK(KDMAT),ELE)
-      END IF 
+      END IF
       CALL GRADSLAVE_COLLECT(GRADFT,WORK(KFREE),LFREE)
       RETURN
       END
 #endif
       SUBROUTINE GRADSLAVE_COLLECT(GRADMOL,WORK,LWORK)
+      use dalton_mpi_interface
 #if defined (VAR_MPI)
 #include "implicit.h"
 #include "mxcent.h"
-#include "mpif.h"
       DIMENSION GRADMOL(MXCOOR), WORK(LWORK)
       CALL DCOPY(MXCOOR,GRADMOL,1,WORK(1),1)
       CALL MPI_Reduce(WORK,GRADMOL,MXCOOR,MPI_DOUBLE_PRECISION,

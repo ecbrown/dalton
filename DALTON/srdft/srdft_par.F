@@ -36,6 +36,7 @@ C  Parameter list same as for subroutine SRDFT,
 C  see SRDFT for an explanation of the parameters.
 C
 C*****************************************************************************
+      use dalton_mpi_interface
       implicit none
 
 #include "priunit.h"
@@ -46,8 +47,6 @@ C*****************************************************************************
       real*8 :: DMAT(N2BASX,*),EDFT(3),
      &          WORK(LWORK), HESDFT(MXCOOR,MXCOOR)
 
-!  mpif.h   : for MPI
-#include "mpif.h"
 
 ! Used from include files:
 !  gnrinf.h : CHIVAL
@@ -187,17 +186,16 @@ C
 C  Node (slave) driver for parallel integration over srdft functional.
 C
 C*****************************************************************************
+      use dalton_mpi_interface
       implicit none
       integer :: LWORK, IPRINT_in
-      real*8 :: WORK(LWORK)
-!  mpif.h   : for MPI
-#include "mpif.h"
-#include "mxcent.h"
+      real*8  :: WORK(LWORK)
 
       logical :: DOERG,DO_MOLGRAD,DOATR,TRIPLET, DO_MOLHES, DOLND
       integer :: ND_SIM, NDMAT, NVxcMAT, NDMAT_in, IPRINT, N_COMP
       integer :: KFREE, LFREE, KDMAT, KVxcMAT
-      real*8 :: EDFT(3), HESDFT(MXCOOR,MXCOOR)
+#include "mxcent.h"
+      real*8  :: EDFT(3), HESDFT(MXCOOR,MXCOOR)
 
       logical, save :: first_call
       DATA      first_call/.true./
@@ -336,7 +334,7 @@ C     variables for SRCPBERI
 !     and transfer results to master in SRDFT
 !     ==================
 
-      ND_SIM = 1 
+      ND_SIM = 1
       EDFT(1:3)  = 0.0D0
       CALL DZERO(WORK(KVxcMAT),NVxcMAT*N2BASX)
       CALL SRDFT(

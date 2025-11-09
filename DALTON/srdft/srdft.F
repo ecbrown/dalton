@@ -540,12 +540,11 @@ C    Created: Jesper Kielberg Pedersen, Mar. 2003
 C    Modified: 17-08-09, J. Toulouse, add spin density matrix
 C*****************************************************************************
       use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+      use dalton_mpi_interface
 #include "implicit.h"
 #include "priunit.h"
 
 #ifdef VAR_MPI
-!  mpif.h   : for MPI
-#include "mpif.h"
       integer(kind=MPI_INTEGER_KIND) :: my_MPI_REAL8 = MPI_REAL8
       integer(kind=MPI_INTEGER_KIND) :: my_MPI_SUM   = MPI_SUM
       integer(kind=MPI_INTEGER_KIND) :: ierr_mpi, len_mpi
@@ -995,11 +994,11 @@ C     Purpose : Calculate DFT-energy and potential contribution for
 C               SR-DFT hybrid methods.
 C
 C*****************************************************************************
+      use dalton_mpi_interface
 #include "implicit.h"
 #include "priunit.h"
 
 #ifdef VAR_MPI
-#include "mpif.h"
       integer(mpi_integer_kind) :: ierr_mpi
 #endif
 

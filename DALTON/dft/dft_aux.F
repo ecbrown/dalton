@@ -357,8 +357,8 @@ c
       END
 #ifdef VAR_MPI
       SUBROUTINE DFTLRSYNC
+      use dalton_mpi_interface
 #include "implicit.h"
-#include "mpif.h"
 #include "maxorb.h"
 #include "infpar.h"
 #include "inforb.h"
