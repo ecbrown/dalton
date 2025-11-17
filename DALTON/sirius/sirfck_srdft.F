@@ -57,7 +57,7 @@ C
 
 C
 C Used from common blocks
-C  infinp.h : ADDSRI,SKIP_SRDFT,?
+C  infinp.h : ADDSRI,SKIP_SRDFT,HSROHF,?
 C  inforb.h : NBAST, N2BASX
 C  infpri.h : IPRFCK
 C  dftcom.h : SRDFT_SPINDNS, ??
@@ -285,7 +285,8 @@ C              closed shell SCF case
                   ELSE ! MC-srDFT
                        CALL DCOPY(N2BASX,DMAT(1,JSRMAT),1,
      &                            DMAT(1,JDXAO),1)
-                       CALL DAXPY(N2BASX,1.0D0,
+                       IF (.NOT.HSROHF) ! for HSROHF DXCAO is already DXCAO+DXVAO
+     &                 CALL DAXPY(N2BASX,1.0D0,
      &                            DMAT(1,JSRMAT+NSR_DMAT),1,
      &                            DMAT(1,JDXAO),1)
 C              ... DXTOTAO = DXCAO + DXVAO
@@ -306,7 +307,7 @@ C                 ... copy symmetric part of DXVAO
             END IF
           ELSE ! (.not. DOATR, i.e. DOERG)
             JDAO = JSRMAT
-            IF (NDOFF.NE.1)
+            IF (NDOFF.NE.1 .AND. .NOT.HSROHF) ! for HSROHF DC is already DC+DV
      &      CALL DAXPY(N2BASX,1.0D0,DMAT(1,JDAO+1),1,DMAT(1,JDAO),1)
 C           ... get total DMAT = DC + DV if NASHT .gt. 0
 C           ... spin DMAT: DS is expected in JDAO + 2
@@ -379,7 +380,7 @@ C
 C
 C
          IF (DOERG) THEN
-            IF (NDOFF.NE.1)
+            IF (NDOFF.NE.1 .AND. .NOT.HSROHF)
      &         CALL DAXPY(N2BASX,-1.0D0,DMAT(1,2),1,DMAT(1,1),1)
 C        ... restore DC = DTOT - DV
 
@@ -391,6 +392,10 @@ C           EVSRY =     -Tr( Vxcsr Dv )
                EVSRY = -DDOT(N2BASX,DMAT(1,2),1,WORK(KSRAO),1)
             ELSE
                EVSRY = 0.0D0
+            END IF
+            IF (HSROHF) THEN
+               EVSRY = -EVSRY ! DMAT(,2) is -DV for HSROHF
+               ECSRY = ECSRY - 0.5D0*EVSRY ! DMAT(,1) is DT = DC + DV for HSROHF
             END IF
          END IF ! (DOERG)
          IF (IPRFCK .GT. 0) THEN

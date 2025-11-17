@@ -484,18 +484,18 @@ C ***************************************************
 C        *** MP2 ***
 C
       IF (DOMP2) THEN
+         NUMRUN = NUMRUN + 1
          IF (DOCI .OR. DOMC .OR. DOLUCITA) THEN
             FLAG(25) = .FALSE. ! do not write to SIRIFC if MP2 followed by MC or CI
          END IF
-         IF (SRDFT_SPINDNS .OR. SRDFT_LOCALSPIN .OR. SRDFT_ONTOP) THEN
+         IF (SRDFT_LOCALSPIN .OR. SRDFT_ONTOP) THEN
             NWARN = NWARN + 1
-            WRITE(LUPRI,'(//A)') 'WARNING - srDFT spin density is '//
+            WRITE(LUPRI,'(//A)')
+     &      'WARNING - srDFT local spin or ontop is '//
      &      'not implemented in MP2 module and is ignored.'
+            SRDFT_LOCALSPIN      = .FALSE.
+            SRDFT_ONTOP          = .FALSE.
          END IF
-         SRDFT_SPINDNS        = .FALSE.
-         SRDFT_LOCALSPIN      = .FALSE.
-         SRDFT_ONTOP          = .FALSE.
-         NUMRUN = NUMRUN + 1
          IF (DOSCF .AND. ICONV .LE. 0) THEN
             WRITE (LUPRI,7020)
             WRITE (LUERR,7020)
@@ -629,15 +629,15 @@ C ***************************************************
 C        *** CI ***
 C
       IF (DOCI) THEN
+         NUMRUN = NUMRUN + 1
          IF (SRDFT_SPINDNS .OR. SRDFT_LOCALSPIN .OR. SRDFT_ONTOP) THEN
             NWARN = NWARN + 1
-            WRITE(LUPRI,'(//A)') 'WARNING - DFT spin density is not '//
-     &      'implemented in CI module and is ignored.'
+            WRITE(LUPRI,'(//A)') 'WARNING - srDFT spin density is not'//
+     &      ' implemented in CI module and is ignored.'
+            SRDFT_SPINDNS   = .FALSE.
+            SRDFT_LOCALSPIN = .FALSE.
+            SRDFT_ONTOP     = .FALSE.
          END IF
-         SRDFT_SPINDNS   = .FALSE.
-         SRDFT_LOCALSPIN = .FALSE.
-         SRDFT_ONTOP     = .FALSE.
-         NUMRUN = NUMRUN + 1
          DOHFSRDFT = .FALSE.
 C        ... no more HFSRDFT
          FLAG( 4) = .TRUE.  ! CI
@@ -702,10 +702,10 @@ C ***************************************************
 C        *** MCSCF ***
 C
       IF (DOMC) THEN
+         NUMRUN = NUMRUN + 1
          DOHFSRDFT = .FALSE.
          DOCISRDFT = .FALSE.
 C        ... no more HFSRDFT nor CISRDFT
-         NUMRUN = NUMRUN + 1
 C
 C Recover MCSCF flags and settings
          DO 3 IFLAG = 1, NFLAG

@@ -476,7 +476,8 @@ C           ... total DMAT = DC when NASHT.eq.0 or CISRDFT
 C              ... put total DT = DC + DV into DSRAO
 C                  for Hartree SR term and HFXFAC*(exact exchange SR term)
                CALL DCOPY(NSR_DMAT*N2BASX,DMAT,1,WORK(KDSRAO),1)
-               CALL DAXPY(NSR_DMAT*N2BASX,D1,DMAT(1,NSR_DMAT+1),1,   ! DT = DC + DV
+               IF (.NOT. HSROHF) ! for HSROHF "DC" contains DC + DV and "DV" contains -DV
+     &         CALL DAXPY(NSR_DMAT*N2BASX,D1,DMAT(1,NSR_DMAT+1),1,   ! DT = DC + DV
      &                    WORK(KDSRAO),1)
                IF ( NFSRTYP .EQ. 2 ) THEN ! DO_SPINDNS .and. HFXFAC .ne. 0
                   KDS_SRAO = KDSRAO + NSR_DMAT*N2BASX
@@ -519,7 +520,9 @@ C
          IF (DOERG) THEN
             IF (NSR_DMAT .GT. 1)
      &         CALL QUIT('SIRFCK SRINTS ERROR: DOERG and NSR_DMAT>1')
-            EJSR = DP5*DDOT(N2BASX,DMAT,1,WORK(KFSRAO),1) ! Inactive part of EJsr+HFXFAC*EKsr (DMAT is DC)
+            ! Calculate inactive part of EJsr+HFXFAC*EKsr (DMAT is DC)
+            ! For HSROHF, DMAT = DT = DC + DV, so full EJsr+HFXFAC*EKsr
+            EJSR = DP5*DDOT(N2BASX,DMAT,1,WORK(KFSRAO),1)
             EKSR = D0
             IF (NFSRTYP .EQ. 1) THEN
                EKSR_S = D0
@@ -529,12 +532,17 @@ C
             ELSE
                CALL QUIT('NFSRTYP neither 1 nor 2')
             END IF
-            IF (NASHT.GT.0) THEN
-              EJKVSR = -DP5*DDOT(N2BASX,DMAT(1,2),1,WORK(KFSRAO),1) ! -0.5 * (DV * Fsr) correction for CI (see below)
+            ! Calculate EJKVsr =  -0.5 * (DV * Fsr) correction for CI (see below)
+            IF (HSROHF) THEN
+              ! for HSROHF: DMAT(,2) is -DV, so "+"
+              ! EJKVSR = +DP5*DDOT(N2BASX,DMAT(1,2),1,WORK(KFSRAO),1)
+              EJKVSR = 0.0D0 ! for HSROHF no CI part, thus nothing to correct
+            ELSE IF (NASHT.GT.0) THEN
+              EJKVSR = -DP5*DDOT(N2BASX,DMAT(1,2),1,WORK(KFSRAO),1)
+              EJSR = EJSR - EJKVSR ! Now total EJsr + HFXFAC*Eksr from DT=DC+DV
             ELSE
               EJKVSR =  D0
             END IF
-            EJSR = EJSR - EJKVSR ! Now total EJsr + HFXFAC*Eksr from DT=DC+DV
          END IF
 
          CALL DAXPY(NSR_DMAT*N2BASX,D1,WORK(KFSRAO),1,FMAT,1) ! adding short-range FT_sr = Jsr+HFXFAC*Ksr terms to FC_lr
@@ -644,13 +652,13 @@ C
                IF (IFC_Y .GT. 1) IFC_Y = IFC_Y - 2 ! only Coulomb
             END IF
             IFCTYP_local(1:NSR_DMAT) = IFC_X + IFC_Y
-            IF (NASHT.GT.0 .AND. (.NOT.DOCISRDFT))THEN
-C              ... get total DMAT = DC + DV if NASHT.gt.0
-C                  for Hartree SR term
-               DO I = 1,NSR_DMAT
-                  CALL DAXPY(N2BASX,D1,DMAT(1,NSR_DMAT+I),1,DMAT(1,I),1)
-C                 ... add DV(I) to DC(I)
-               END DO
+
+C           get total DMAT = DC + DV for Hartree SR term
+            IF (NASHT.GT.0 .AND. .NOT.DOCISRDFT
+     &                     .AND. .NOT.HSROHF) THEN ! for HSROHF "DC" already contains DC + DV and "DV" contains -DV
+               CALL DAXPY(NSR_DMAT*N2BASX,D1,DMAT(1,NSR_DMAT+1),1,
+     &                                       DMAT(1,1),1)
+C                 ... add DV() to DC()
             END IF
             IF (NSR_DMAT.GT.1) CALL QUIT(
      &        'ERROR, NOT IMPLEMENTED: NSR_DMAT>1 for ADDSRI & SIRFCK2')
@@ -669,9 +677,14 @@ C
      &         DMAT,NSR_DMAT,ISYMDM,IFCTYP_local,WORK(KLAST),LWRK)
             CALL DAXPY(N2BASX,D1,WORK(KFSRAO),1,FMAT,1) ! add FT_sr to FC_lr
             EJSR = DP5*DDOT(N2BASX,DMAT(1,1),1,WORK(KFSRAO),1) ! EJsr+HFXFAC*EKsr from DT=DC+DV
-            IF (NASHT.GT.0) THEN
+            ! Calculate EJKVsr =  -0.5 * (DV * Fsr) correction for CI (see below)
+            IF (HSROHF) THEN
+               EJKVSR = +DP5*
+     &            DDOT(N2BASX,DMAT(1,NSR_DMAT+1),1,WORK(KFSRAO),1)
+              ! for HSROHF: DMAT(,2) is -DV, so "+"
+            ELSE IF (NASHT.GT.0) THEN
                EJKVSR = -DP5*
-     &            DDOT(N2BASX,DMAT(1,NSR_DMAT+1),1,WORK(KFSRAO),1) ! -0.5 * (DV * Fsr) correction for CI (see below)
+     &            DDOT(N2BASX,DMAT(1,NSR_DMAT+1),1,WORK(KFSRAO),1)
             ELSE
                EJKVSR = D0
             END IF
@@ -766,34 +779,40 @@ C
 !           EJSR   =  0.5*Tr( Jsr(Dtot) Dtot )
 !           EKSR   =  0.5*Tr( Ksr(Dtot) Dtot ) * HFXFAC
 !           (EJSR and EKSR are included in EMCSCF via modified FCAC and therefore not included in ESRDFTY)
-!           IF (iprsrdft .GT. 0) then
+            IF (iprsrdft .GE. 0) then
                WRITE (LUPRI,'(/A,F20.10)')
-     &            '   Ex-sr                          ',ESRDFT(2)
+     &            '   E(sr,x)                         ',ESRDFT(2)
                WRITE (LUPRI,'(A,F20.10)')
-     &            '   Ec-sr                          ',ESRDFT(3)
+     &            '   E(sr,c)                         ',ESRDFT(3)
                WRITE (LUPRI,'(A,F20.10)')
-     &            '   Ex-sr + Ec-sr                  ',ESRDFT(1)
+     &            '   E(sr,xc)                        ',ESRDFT(1)
                IF (EKSR .ne. 0.0D0) THEN
                   WRITE (LUPRI,'(A,F20.10)')
-     &            ' + EJsr = sr Coulomb energy       ',EJSR,
-     &            ' + EKsr = sr exchange energy      ',EKSR
+     &            ' + E(sr,J) = sr Coulomb energy     ',EJSR,
+     &            ' + E(sr,K) = sr exchange energy    ',EKSR
                ELSE IF (HFXFAC .eq. 0.0D0) THEN
                   WRITE (LUPRI,'(A,F20.10)')
-     &            ' + EJsr = sr Coulomb energy       ',EJSR
+     &            ' + E(sr,J) = sr Coulomb energy     ',EJSR
                ELSE
                   WRITE (LUPRI,'(A,F20.10)')
-     &            ' + EJKsr = sr Coulomb + exchange  ',EJSR
+     &            ' + E(sr,JK) = sr Coulomb + exchange',EJSR
                END IF
                IF (DO_SPINDNS .and. HFXFAC .ne. D0)
      &            WRITE (LUPRI,'(A,F20.10)')
-     &            ' + EKsr_S from spin density       ',EKSR_S
-               WRITE (LUPRI,'(A,F20.10/)')
-     &            ' = Total E(srDFT)                 ',
+     &            ' + E(sr,K_S) spin density exchange ',EKSR_S
+               IF (HFXFAC .ne. D0) THEN
+                  WRITE (LUPRI,'(A,F20.10/)')
+     &            ' = Total E(sr,xcHK)                ',
      &            ESRDFT(1)+EJSR+EKSR+EKSR_S
+               ELSE
+                  WRITE (LUPRI,'(A,F20.10/)')
+     &            ' = Total E(sr,xcH)                 ',
+     &            ESRDFT(1)+EJSR+EKSR+EKSR_S
+               ENDIF
                flush(lupri)
-!           end if
+            end if ! iprsrdft
             ESRDFT(1)  = ESRDFT(1) + EKSR_S
-            ESRDFTY = ESRDFT(1)
+            ESRDFTY    = ESRDFT(1)
             ESRDFT(1)  = ESRDFT(1) + EJSR + EKSR
             ! ESRDFT and ESRDFTY are returned in common block dfterg.h
 
@@ -807,6 +826,7 @@ C
 !           In CIGRAD we get the correct JKsr(DC)*DV contribution but
 !           also JKsr(DV) * DV, i.e. double counting, and we need to subtract half of it again
 !           (this correction is in EJKVsr)
+            IF (HSROHF) EVSRY = EVSRY / 2 ! because calculated as part of EMCMY and not in CIGRAD
             ESRDFTY  = ESRDFTY + ECSRY + EVSRY + EJKVSR
 
 C           ECSRY  = -0.5*Tr( Vxcsr Dc ) from SIRFCK_srdft
@@ -815,19 +835,27 @@ C           EJKVSR = -0.5*Tr( (Jsr+HFXFAC*Ksr) Dv)
 C           note: ECSR + EVSR + EJKVSR corrections are added
 C                 to get right energy contributions from MCSCF code.
 C
-!           IF (iprsrdft .GT. 0) then
-!
-            IF (DOMCSRDFT.OR.DOCISRDFT) THEN
+          IF (iprsrdft .ge. 0) then
+            IF (DOMCSRDFT .OR. DOCISRDFT) THEN
                WRITE (LUPRI,'(/A)')
      &         ' Corrections needed for correct CI energy evaluation:'
                WRITE (LUPRI,'(A,F20.10)')
-     &         ' - 0.5 Tr(Vxc-sr Dcore)           ',ECSRY,
-     &         ' -     Tr(Vxc-sr Dval)            ',EVSRY,
-     &         ' - 0.5 Tr( (Jsr+HFXFAC*Ksr) Dval )',EJKVSR
+     &         ' - 0.5 Tr(Vxc-sr Dcore)            ',ECSRY,
+     &         ' -     Tr(Vxc-sr Dval)             ',EVSRY, ! text not correct for HSROHF, but ...
+     &         ' - 0.5 Tr( (Jsr+HFXFAC*Ksr) Dval ) ',EJKVSR,
+     &         ' = Total correction for CI energy  ',ECSRY+EVSRY+EJKVSR
+            IF (EKSR_S .ne. 0.0d0) THEN
+               WRITE (LUPRI,'(A,F16.10)')
+     &         ' + E(xc,srK_S) = effective srdft energy',ESRDFTY
+            ELSE
+               WRITE (LUPRI,'(A,F19.10)')
+     &         ' + E(xc,sr) = effective srdft energy',ESRDFTY
+            END IF
                flush(lupri)
             END IF
-!           END IF
-         END IF
+          END IF ! iprsrdft .ge. 0
+
+         END IF ! DOERG
 #if SIRFCK_DEBUG > 3
        do i = 1,NDCandDV
          write(lupri,*) 'SIRFCK: Final FMAT no.',i
