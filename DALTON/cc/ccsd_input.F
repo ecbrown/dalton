@@ -4448,6 +4448,7 @@ Cholesky
 CTOCD  
 #include "ctocdcc.h"
 CTOCD  
+#include "ccfop.h" ! for setting dipmom = true in atmmom response
 
 
 * local parameters:
@@ -4455,7 +4456,7 @@ CTOCD
       PARAMETER (SECNAM='CC_LRINP')
 
       INTEGER NTABLE
-      PARAMETER (NTABLE = 25)
+      PARAMETER (NTABLE = 26)
 
       DOUBLE PRECISION ZERO, TOLFRQ
       PARAMETER (ZERO = 0.0d00)
@@ -4468,6 +4469,8 @@ CTOCD
       CHARACTER WORD*(7), LINE*(80)
       CHARACTER*8 LABELA,LABELB
       CHARACTER*8 LABDIP(3), LABDPV(3), LABANG(3)
+      CHARACTER*8 LABATM(100)
+      CHARACTER*2 CHG2, IND2
       CHARACTER TABLE(NTABLE)*(8)
 
       LOGICAL LRELAX, LRELAS, LOCSTAT
@@ -4489,7 +4492,8 @@ CTOCD
      *            '.OLD_LR','.ASYMSD','.DISPCF','.OPERAT','.AVERAG',
      *            '.PRINT ','.STATIC','.DIPGRA','.OR LEN','.OR VEL', 
      *            '.OR    ','.OR MVE','.ORGANL','.ORIGIN','.WAVELE', 
-     *            '.INCLRL','.EXCLRL','.CTOSUS','.CTOSHI','.XXXXXX'/ 
+     *            '.INCLRL','.EXCLRL','.CTOSUS','.CTOSHI','.ATMMOM',
+     *            '.SELATM'/ 
 
 *---------------------------------------------------------------------*
 * begin:
@@ -4571,7 +4575,7 @@ c         jump to the appropriate input section:
           IF (IJUMP .LE. NTABLE) THEN
             ICHANG = ICHANG + 1
             GOTO (1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,
-     &            21,22,23,24,25), IJUMP
+     &            21,22,23,24,25,26), IJUMP
             CALL QUIT('Illegal address in computed GOTO in CC_LRINP.')
 C
 C-----------------------
@@ -5026,12 +5030,35 @@ C
               CTOSHI = .TRUE.
             GO TO 100
 C
-C           -------------------------------------------------
-C           .XXXXXXX unused keywords
-C           -------------------------------------------------
+C-------------------------------------------------
+C           '.ATMMOM': atomic moment integrals
+C-------------------------------------------------
 C
 25          CONTINUE
+!              IF (MSYM.NE.1)
+!    &            CALL QUIT('SYMMETRY NOT TESTED YET')
+                  ! nsym is always zero here?
+                  ! is it msym? see call to cc_input
+
+               ATMMOM = .TRUE.
+               DIPMOM = .TRUE.
+               ! Dipmom is set so we enter a density calculation
+               ! LTBAR0 is set automaticly by having CCLR = True
+
+               ! Read order of multipole integrals
+               READ (LUCMD,*) IORATM 
+               IF (IORATM .GT. 1) 
+     &            CALL QUIT('IORATM > 1 NOT IMPLEMENTED')
+               IF (IORATM .LT. -1) 
+     &            CALL QUIT('IORATM < -1 NOT IMPLEMENTED')
             GO TO 100
+
+26          CONTINUE
+            ATMSEL = .TRUE.
+               READ (LUCMD,*) NATM
+               READ (LUCMD,*) (ATMIND(I),I=1,NATM)
+            GO TO 100 
+
 C
           ELSE
            WRITE (LUPRI,'(/5A/)') ' Prompt "',WORD,
@@ -5053,6 +5080,42 @@ C
       END IF
 
 200   CONTINUE
+C
+C------------------------------------------------
+C     Setup of labels for atomic moments
+C------------------------------------------------
+C
+      if (atmmom) then
+         if (.not. atmsel) then
+            natm = nucdep
+            do i=1,natm
+               atmind(i) = i
+            end do
+         end if
+         istr = 0
+         if (ioratm .lt. 0) istr = abs(ioratm)
+         k = 0
+         do iorder = istr, abs(ioratm)
+            do i=1,natm
+               j = atmind(i)
+               write(ind2,'(I2.2)') j
+               ichg = charge(j) 
+               write(chg2,'(I2.2)') ichg
+               if (iorder .eq. 0) then
+                  k = k + 1
+                  labatm(k) = 'AM'// ind2 // chg2 // '00'
+               else if (iorder .eq. 1) then
+                  k = k + 1
+                  labatm(k) = 'AM'// ind2 // chg2 // '0x'
+                  k = k + 1
+                  labatm(k) = 'AM'// ind2 // chg2 // '0y'
+                  k = k + 1
+                  labatm(k) = 'AM'// ind2 // chg2 // '0z'
+               endif
+            end do
+         end do
+         call cc_lrinpreq(labatm,labatm,k,k,.false.,lrelax)
+      end if
 C
 C------------------------------------------------
 C     Do some checking for Cholesky calculations:

@@ -1,6 +1,6 @@
 # DALTON Change Log -- All notable changes to the DALTON program will be documented in this file.
 
-## [2025.0-dev] (unreleased)
+## [2026.0-dev] (unreleased)
 
 ### New features added
 - Population analysis for all MCSCF and CI wave functions. (H. J. Aa. Jensen)
@@ -28,6 +28,8 @@
 - Polarizable embedding (PE) with periodic boundary conditions (PBC)
   - S. Kvedaraviciute, D. Carrasco-Busturia, K. B. Møller, and J. M. H. Olsen, ChemRxiv, (2022), https://doi.org/10.26434/chemrxiv-2023-fc0gk
 - Print total oscillator strengths when calculating excitations using \*\*RESPONS (H. J. Aa. Jensen)
+- Static and dynamic distributed polarizabilities using MBIS, the minimal basis iterative stockholder definition of atoms
+  - J. E. S. Mikkelsen, S. Reine, T. B. Pedersen, F. Jensen, ChemRxiv (2026) https://doi.org/10.26434/chemrxiv.15002905/v1
 
 ### Technical improvements
 - Rewritten srDFT integration -- now grid points are read once from file and broadcasted to any MPI workers.

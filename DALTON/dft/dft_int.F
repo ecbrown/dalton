@@ -200,7 +200,8 @@ C
 C     WRITE(2,*) ' node ', mynum,' knows of ', electrons
       CALL  DFTINTCOLLECT(ELECTRONS)
       IF (MYNUM.EQ.0) THEN
-        ELCTRX = FLOAT(2*NISHT + NASHT)
+        NROHFT = SUM( NROHF(1:8) )
+        ELCTRX = 2*NRHFT + NROHFT
         ERROR  = ELECTRONS - ELCTRX
         IF (ABS(ERROR) .GT. DFTELS*ELCTRX) THEN
           WRITE (LUPRI,'(4(/2X,A,F14.6),/2X,A)')

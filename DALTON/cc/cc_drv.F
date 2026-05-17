@@ -811,6 +811,26 @@ C        ***** general set up for response calculations *****
 C        ****************************************************
 C------------------------------------------------------------
 C
+
+C
+C---------------------------------------------------------------
+C        calculate numerical atomic moment integrals
+C---------------------------------------------------------------
+C
+         IF (ATMMOM) THEN
+            KDENS = 1
+            KFREE = KDENS + N2BST(ISYMOP)
+            LFREE = LWORK - KFREE
+            LUDMATAO = -1
+            CALL DZERO(WORK(KDENS),N2BST(ISYMOP))
+            CALL GPOPEN(LUDMATAO,'CCDENSITY.MAT','OLD',
+     &                  ' ','UNFORMATTED',IDUMMY,.false.)
+            REWIND(LUDMATAO)
+            READ(LUDMATAO) (WORK(KDENS+J-1),J=1,N2BST(ISYMOP))
+            CALL GPCLOSE(LUDMATAO,'KEEP')
+            CALL NUMINT_DRIVER(WORK(KDENS),WORK(KFREE),LFREE,.TRUE.)
+         END IF
+
          IF (LRSPSYM) THEN
            Call CCRSPSYM(MOLGRD,WORK,LWORK)
          END IF
