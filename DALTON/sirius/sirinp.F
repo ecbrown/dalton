@@ -553,7 +553,7 @@ C
       MXHFMI = 12
       HSROHF = .FALSE.
       BCKSTP = .TRUE.
-      CALL IZERO(NROHF,8)
+      NROHF(1:8) = 0
 C 960625-hjaaj: NISHT and NACTEL used in MOLCHR in
 C               ICHARG = ICHRGNU - (2*NISHT+NACTEL)
       NISHT  = 0
@@ -945,9 +945,9 @@ C     even if DOSCF false and DOMP2 false; JWOP information
 C     may be needed for RESPONSE
 C
       IF (MCTYPE .LE. 0) THEN
-         CALL ICOPY(8,NFRRHF,1,NFRO,1)
-         CALL ICOPY(8,NRHF,1,NISH,1)
-         CALL IZERO(NASH,8)
+         NFRO(1:8) = NFRRHF(1:8)
+         NISH(1:8) = NRHF(1:8)
+         NASH(1:8) = 0
          IF (IOPRHF .GT. 0) THEN
             LSYM   = IOPRHF
             ISPIN  = 2
@@ -965,7 +965,7 @@ C
             ISPIN  = NASHT + 1
             MS2    = NASHT
             NACTEL = NASHT
-            CALL ICOPY(8,NROHF,1,NASH,1)
+            NASH(1:8) = NROHF(1:8)
          ELSE
             LSYM   = 1
             ISPIN  = 1
@@ -1438,8 +1438,8 @@ C     NRHF(*),IOPRHF may have changed since previous RHF setting above.
 C     (INIOCC .ge. 2: NRHF(*) from LUIT1, LUSIFC, H1OCC, or HUCDRV)
 C
       IF (INIOCC .GE. 2 .AND. MCTYPE.LE.0) THEN
-         CALL ICOPY(8,NRHF,1,NISH,1)
-         CALL IZERO(NASH,8)
+         NISH(1:8) = NRHF(1:8)
+         NASH(1:8) = 0
          IF (IOPRHF .NE. 0) THEN
             LSYM   = IOPRHF
             ISPIN  = 2
@@ -1457,7 +1457,7 @@ C
             ISPIN  = NASHT + 1
             MS2    = NASHT
             NACTEL = NASHT
-            CALL ICOPY(8,NROHF,1,NASH,1)
+            NASH(1:8) = NROHF(1:8)
          ELSE
             LSYM   = 1
             ISPIN  = 1
