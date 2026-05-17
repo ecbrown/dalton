@@ -1,3 +1,23 @@
+!
+!  Dalton, a molecular electronic structure program
+!  Copyright (C) The Dalton Authors (see AUTHORS file for details).
+!
+!  This program is free software; you can redistribute it and/or
+!  modify it under the terms of the GNU Lesser General Public
+!  License version 2.1 as published by the Free Software Foundation.
+!
+!  This program is distributed in the hope that it will be useful,
+!  but WITHOUT ANY WARRANTY; without even the implied warranty of
+!  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+!  Lesser General Public License for more details.
+!
+!  If a copy of the GNU LGPL v2.1 was not distributed with this
+!  code, you can obtain one at https://www.gnu.org/licenses/old-licenses/lgpl-2.1.en.html.
+!
+!
+!  Principal author: Jonas Mikkelsen, Aarhus University, Denmark. 2024-2026.
+!  See J. E. S. Mikkelsen, S. Reine, T. B. Pedersen, F. Jensen, ChemRxiv (2026) https://doi.org/10.26434/chemrxiv.15002905/v1
+!
       subroutine numint_driver(ao_density,work,lwork,cc_flag)
 !*****************************************************************************
 !     Driver routine for numerical integration of atomic moments
@@ -444,7 +464,7 @@
       call gpclose(luquad,'KEEP')
 
 ! testing we integrate correct num. of electrons
-      elctrx = float(2*nrhft)
+      elctrx = 2*nrhft
       error  = nelctrn - elctrx
 
 ! print section for num int
