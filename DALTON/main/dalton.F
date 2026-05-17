@@ -259,7 +259,7 @@ C
      &'   Dalton, a molecular electronic structure program,',
      &'   Release '//
      &DALTON_VERSION
-     &//', see http://daltonprogram.org'
+     &//', see https://daltonprogram.org'
 C
          WRITE (LUPRI,'(3X,A)') SEPARATOR(1:76)
          WRITE (LUPRI,'(/T5,A//,(T3,A,T32,A,T59,A,T71,A))')
@@ -383,6 +383,8 @@ C
      &  '(DFT Hessian)',
      *'Juan I. Melo,','University of Buenos Aires,','Argentina',
      &  '(LRESC, Relativistic Effects on NMR Shieldings)',
+     *'Jonas Mikkelsen,','Aarhus University,','Denmark',
+     &  '(MBIS pop.ana. and ATMMOM)',
      *'Kurt V. Mikkelsen,','University of Copenhagen,','Denmark',
      &  '(MC-SCRF, QM/MM, and MP3)',
      *'Rolf H. Myhre,', 'NTNU,','Norway',
