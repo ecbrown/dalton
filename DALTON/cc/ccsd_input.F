@@ -5094,6 +5094,7 @@ C
          end if
          istr = 0
          if (ioratm .lt. 0) istr = abs(ioratm)
+         k = 0
          do iorder = istr, abs(ioratm)
             do i=1,natm
                j = atmind(i)

@@ -77,7 +77,9 @@
          ! set up dft orbital common block and grid
          call setupsos(0,.false.,idum1,idum2)
          if (.not. srDFTGRID_done) then
-            call make_dftgrid(work,lwork,ntot_dftgrid,iprlr,.false.)
+            call quit('old_grid ERROR: make_dftgrid not available')
+            ! make_dftgrid has been replaced by another routine on master
+!           call make_dftgrid(work,lwork,ntot_dftgrid,iprlr,.false.)
             srDFTGRID_done = .true.
          end if
 
