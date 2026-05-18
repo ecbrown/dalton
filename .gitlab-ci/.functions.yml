@@ -52,5 +52,6 @@
     - module purge
     - echo "=== Available modules ==="
     - module avail
-    - module load tbb/2022.3 compiler-rt/2025.3.2 compiler/2025.3.2 mkl/2025.3 mpi/2021.17
+    - module load --latest tbb compiler-rt compiler mkl mpi
+#   - module load tbb/2023.0 compiler-rt/2026.0.0 compiler/2026.0.0 mkl/2026.0 mpi/2021.18
 
