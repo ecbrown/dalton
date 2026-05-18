@@ -52,5 +52,8 @@
     - module purge
     - echo "=== Available modules ==="
     - module avail
-    - module load tbb/2022.3 compiler-rt/2025.3.2 compiler/2025.3.2 mkl/2025.3 mpi/2021.17
+    - module load tbb/2023.0 compiler-rt/2026.0.0 compiler/2026.0.0 mkl/2026.0 mpi/2021.18
+# hjaaj 21-May-2026: tried the line below, if it had worked we do not need to update this module load each time Intel updates their API
+#   (It worked for sequential Dalton, but not for MPI parallel Dalton)
+#   - module load --latest tbb compiler-rt compiler mkl mpi
 
