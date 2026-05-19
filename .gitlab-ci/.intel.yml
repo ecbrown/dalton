@@ -98,7 +98,7 @@ intel-oneapi-mpi-32:
     - make -j $N_PROC
     - ldd dalton.x
     - export I_MPI_SHM_HEAP_VSIZE=32
-    - export I_MPI_FABRICS=shm
+    - export I_MPI_FABRICS=ofi
     - echo "Running ctest with $M jobs"
     - ctest -j$M --output-on-failure -L dalton -LE "serial|long|verylong"
   interruptible: true
@@ -133,7 +133,7 @@ intel-oneapi-mpi-64:
     - make -j $N_PROC
     - ldd dalton.x
     - export I_MPI_SHM_HEAP_VSIZE=32
-    - export I_MPI_FABRICS=shm
+    - export I_MPI_FABRICS=ofi
     - echo "Running ctest with $M jobs"
     - ctest -j$M --output-on-failure -L dalton -LE "serial|long|verylong"
   artifacts:
