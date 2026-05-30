@@ -110,8 +110,11 @@ C
 #include "infvar.h"
 #include "dftcom.h"
 #include "pcmlog.h"
+#include "nuclei.h"
 C
-      LOGICAL SAVLR, DORESP, FLAGSV, EX, NEED_PVX
+      LOGICAL SAVLR, DORESP, FLAGSV, EX, NEED_PVX, FOUND
+      CHARACTER*2 CHG2, IND2
+      CHARACTER*8 LABEL, LABFND
 C
       CALL QENTER('RSPDRV')
 C
@@ -189,6 +192,89 @@ C
          CALL READT (LUSIFC,NCMOT,WRK(KCMO))
          CALL DFTSOI(WRK(KCMO),WRK(KLST),LFREE,IPRONE)
       END IF
+
+C
+C     ATMMOM integrals calculated here to support population analysis methods using the density
+C
+      if (.not.(atmmom .or. atmmomc6)) then
+         if (atmsel) call quit('SELATM error: no ATMMOM keyword')
+      end if
+C
+C     Generate labels for atomic multipole moment operators
+C
+      if (atmmom .or. atmmomc6) then
+         if (.not. atmsel) then
+            natm = nucdep
+            do i=1,natm
+               atmind(i) = i
+            end do
+         end if
+         istr = 0
+         if (ioratm .lt. 0) istr = abs(ioratm)
+         do iorder = istr, abs(ioratm)
+            do i=1,natm
+               j = atmind(i)
+               write(ind2,'(I2.2)') j
+               ichg = charge(j) 
+               write(chg2,'(I2.2)') ichg
+               if (iorder .eq. 0) then
+                  label = 'AM'// ind2 // chg2 // '00'
+                  if (atmmom) llrop(indprp(label)) = .true.
+                  if (atmmomc6) lc6op(indprp(label)) = .true.
+               else if (iorder .eq. 1) then
+                  label = 'AM'// ind2 // chg2 // '0x'
+                  if (atmmom) llrop(indprp(label)) = .true.
+                  if (atmmomc6) lc6op(indprp(label)) = .true.
+                  label = 'AM'// ind2 // chg2 // '0y'
+                  if (atmmom) llrop(indprp(label)) = .true.
+                  if (atmmomc6) lc6op(indprp(label)) = .true.
+                  label = 'AM'// ind2 // chg2 // '0z'
+                  if (atmmom) llrop(indprp(label)) = .true.
+                  if (atmmomc6) lc6op(indprp(label)) = .true.
+               endif
+            end do
+         end do
+C
+C     Get density matrices and calculate ATMMOM integrals
+C
+         kfree  = 1
+         lfree  = lwrk
+         if (nisht>0) then
+            call memget('REAL',kcmo,ncmot,wrk,kfree,lfree)
+            call memget('REAL',kdcao,n2basx,wrk,kfree,lfree) 
+            call dzero(wrk(kdcao),n2basx)
+            call rd_sirifc('CMO',found,wrk(kcmo))
+            if (.not.found)
+     &         call quit('ATMMOM error: CMO not found on SIRIFC')
+         else
+            call memget('REAL',kcmo,0,wrk,kfree,lfree)
+            call memget('REAL',kdcao,0,wrk,kfree,lfree) 
+         end if
+         if (nasht>0) then
+            call memget('REAL',kdv,nnashx,wrk,kfree,lfree) 
+            call memget('REAL',kdvao,n2basx,wrk,kfree,lfree) 
+            call dzero(wrk(kdvao),n2basx)
+            call rd_sirifc('DV',found,wrk(kdv))
+            if (.not.found)
+     &         call quit('ATMMOM error: DV not found on SIRIFC')
+         else
+            call memget('REAL',kdv,0,wrk,kfree,lfree) 
+            call memget('REAL',kdvao,0,wrk,kfree,lfree) 
+         end if
+         call fckden((nisht>0),(nasht>0),wrk(kdcao),wrk(kdvao),
+     &      wrk(kcmo),wrk(kdv),wrk(kfree),lwrk)
+         if (nisht>0 .and. nasht>0) then
+            call daxpy(n2basx,1.0d0,wrk(kdvao),1,wrk(kdcao),1)
+            call numint_driver(wrk(kdcao),wrk(kfree),lfree,.false.)
+         else if (nisht>0) then
+            call numint_driver(wrk(kdcao),wrk(kfree),lfree,.false.)
+         else if (nasht>0) then
+            call numint_driver(wrk(kdvao),wrk(kfree),lfree,.false.)
+         end if
+         call memrel('outside numint',wrk,1,1,kfree,lfree)
+      end if
+
+
       KWSYM = 1
       LWSYM = LWRK  - KWSYM
       IF (LWSYM.LT.0) CALL ERRWRK('RSPDRV 2',KWSYM,LWRK)
@@ -1998,7 +2084,7 @@ C
 C--------------------
 C
       LOGICAL NEWDEF, SPNDEF, NXTLAB
-      PARAMETER ( NTABLE = 48 )
+      PARAMETER ( NTABLE = 49 )
       CHARACTER PROMPT*1, WORD*7, TABLE(NTABLE)*7, WORD1*7
       CHARACTER*8 LABEL, LABFND
       INTEGER NUMBER_ORBS(8)
@@ -2026,7 +2112,9 @@ C
 !                   41         42         43         44
      &            '.SPIN-D', '.DIPLF ', '.DIPLFX', '.DIPLFY',
 !                   45         46         47         48
-     &            '.DIPLFZ', '.CHANNE', '.VIRTUA', '.xxxxxx'/
+     &            '.DIPLFZ', '.CHANNE', '.VIRTUA', '.ATMMOM',
+!                   49
+     &            '.SELATM'/
 C
 C
 C
@@ -2048,7 +2136,7 @@ C
                      GO TO (1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,
      *                      16,17,18,19,20,21,22,23,24,25,26,27,
      *                      28,29,30,31,32,33,34,35,36,37,38,39,40,41,
-     *                      42,43,44,45,46,47,48),I
+     *                      42,43,44,45,46,47,48,49),I
                   END IF
   200          CONTINUE
                IF (WORD .EQ. '.OPTION') THEN
@@ -2349,9 +2437,23 @@ C     .VIRTUAL
                READ (LUCMD,*) (CHANNEL_VIRT(I),I=1,NSYM)
                GO TO 100
 
- 48            continue
-!                do nothing
-                 go to 100
+ 48            CONTINUE 
+               ATMMOM = .TRUE.
+               IF (NSYM.NE.1)
+     &            CALL QUIT('SYMMETRY NOT SUPORTED')
+               ! Read in order of multipole integrals
+               READ (LUCMD,*) IORATM 
+               IF (IORATM .GT. 1) 
+     &            CALL QUIT('IORATM > 1 NOT IMPLEMENTED')
+               IF (IORATM .LT. -1) 
+     &            CALL QUIT('IORATM < -1 NOT IMPLEMENTED')
+               GO TO 100 
+
+   49          CONTINUE ! SELATM - only calc. ATMMOM for specific atoms.
+               ATMSEL = .TRUE.
+               READ (LUCMD,*) NATM
+               READ (LUCMD,*) (ATMIND(I),I=1,NATM)
+               GO TO 100 
 
             ELSE IF (PROMPT .EQ. '*') THEN
                GO TO 300
@@ -2375,7 +2477,7 @@ C
          DO 500 I = 1,NPRLBL
             IF (LLROP(I)) NLRTOT = NLRTOT + 1
  500     CONTINUE
-         IF (NLRTOT .EQ. 0) THEN
+         IF (NLRTOT .EQ. 0 .AND. .NOT. ATMMOM) THEN
             NINFO = NINFO + 1
             WRITE (LUPRI,'(/3A)') '@INFO: ',WORD1,
      *      ' input ignored because no operators requested.'
@@ -2496,11 +2598,15 @@ C
 #include "infc6.h"
 #include "infpri.h"
 #include "inftap.h"
+!#include "maxorb.h"
+#include "mxcent.h"
+#include "nuclei.h"
+#include "inforb.h"
 C
       LOGICAL NEWDEF
-      PARAMETER ( NTABLE = 41 )
+      PARAMETER ( NTABLE = 44 )
       CHARACTER PROMPT*1, WORD*7, TABLE(NTABLE)*7, WORD1*7
-      CHARACTER*8 LABEL
+      CHARACTER*8 LABEL, LABFND
 C
       DATA TABLE /'.DIPLEN', '.DIPLNX', '.DIPLNY', '.DIPLNZ',
      *            '.DIPVEL', '.DIPVLX', '.DIPVLY', '.DIPVLZ',
@@ -2512,7 +2618,7 @@ C
      *            '.FREQUE', '.XXXXXX', '.GSLEGN', '.NGRID ',
      *            '.XXXXXX', '.C10SPH', '.C6ATM ', '.C8ATM ',
      *            '.C10ATM', '.C6LMO ', '.C8LMO ', '.C10LMO',
-     *            '.RESTC6'/
+     *            '.RESTC6', '.ATMMOM', '.ORIENT', '.SELATM'/
 C
 C
 C READ IN  INPUT
@@ -2532,7 +2638,7 @@ C
                   IF (TABLE(I) .EQ. WORD) THEN
                      GO TO (1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,
      *                      18,19,20,21,22,23,24,25,26,27,28,29,30,31,
-     *                      32,33,34,35,36,37,38,39,40,41), I
+     *                      32,33,34,35,36,37,38,39,40,41,42,43,44), I
                   END IF
   200          CONTINUE
                IF (WORD .EQ. '.OPTION') THEN
@@ -2792,6 +2898,27 @@ C     .C10LMO
    41          CONTINUE
                   RESTC6 = .TRUE.
                GO TO 100
+   42          CONTINUE
+                  ATMMOMC6 = .TRUE.
+                  IF (NSYM.NE.1)
+     &               CALL QUIT('SYMMETRY NOT SUPORTED')
+   
+                  ! Read in order of multipole integrals
+                  READ (LUCMD,*) IORATM 
+                  IF (IORATM .GT. 1) 
+     &               CALL QUIT('IORATM > 1 NOT IMPLEMENTED')
+                  IF (IORATM .LT. -1) 
+     &               CALL QUIT('IORATM < -1 NOT IMPLEMENTED')
+
+               GO TO 100
+   43          CONTINUE
+                  ORIENT_FREQ = .TRUE.
+               GO TO 100
+   44          CONTINUE
+                  ATMSEL = .TRUE.
+                  READ (LUCMD,*) NATM
+                  READ (LUCMD,*) (ATMIND(I),I=1,NATM)
+               GO TO 100
             ELSE IF (PROMPT .EQ. '*') THEN
                GO TO 300
             ELSE
@@ -2814,7 +2941,7 @@ C
          DO 500 I = 1,NPRLBL
             IF (LC6OP(I)) NC6TOT = NC6TOT + 1
  500     CONTINUE
-         IF (NC6TOT .EQ. 0) WRITE (LUPRI,'(/A)')
+         IF (NC6TOT .EQ. 0 .AND. .NOT. ATMMOMC6) WRITE (LUPRI,'(/A)')
      *      '@ *RSPC6 input ignored because no operators requested.'
       END IF
       IF (NC6TOT .GT. 0) THEN

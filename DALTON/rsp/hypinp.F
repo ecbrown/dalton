@@ -132,7 +132,8 @@ C
                             IF (.NOT. RNLRSCSHI) THEN
                               BQROP(INDPRP(LABFND)) = .TRUE.
                            ELSE IF (RNLRSCSHI .AND.
-     &                        LABFND(4:5) .NE. 'KE') THEN
+     &                        (LABFND(4:5) .NE. 'KE') .AND.
+     &                        (LABFND(4:5) .NE. 'KJ')) THEN
                               BQROP(INDPRP(LABFND)) = .TRUE.
                            END IF
                         END IF
@@ -207,7 +208,8 @@ C
                            IF (.NOT. RNLRSCSHI) THEN
                               CQROP(INDPRP(LABFND)) = .TRUE.
                            ELSE IF (RNLRSCSHI .AND.
-     &                        LABFND(4:5) .NE. 'KE') THEN
+     &                        (LABFND(4:5) .NE. 'KE') .AND.
+     &                        (LABFND(4:5) .NE. 'KJ')) THEN
                               CQROP(INDPRP(LABFND)) = .TRUE.
                            END IF
                         END IF
@@ -282,7 +284,8 @@ C
                            IF (.NOT. RNLRSCSHI) THEN
                               AQROP(INDPRP(LABFND)) = .TRUE.
                            ELSE IF (RNLRSCSHI .AND.
-     &                        LABFND(4:5) .NE. 'KE') THEN
+     &                        (LABFND(4:5) .NE. 'KE') .AND.
+     &                        (LABFND(4:5) .NE. 'KJ')) THEN
                               BQROP(INDPRP(LABFND)) = .TRUE.
                            END IF
                         END IF
