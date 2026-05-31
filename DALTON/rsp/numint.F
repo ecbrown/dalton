@@ -516,12 +516,6 @@
 ! luwdump:        writing per-point MBIS atom weights (passed as argument)
 ! lupri:          printing convergence progress and final results
 !
-! TODO:
-! * most defined in here should be allocated with memget instead 
-! * 10 used as max l, but currently only imp. for 3 in zeffini
-! * introduce common block for max vals
-! * use Dalton variables instead of redefining charge etc.
-! * cleanup of print -> conditional lupri print on print level
       parameter (d0 = 0.0d0, pi=acos(-1.0d0), epi=8.0d0*pi,
      &           qconv=1.0d-9, eps=1.0d-14, dencut=1.0d-10)
 ! incoming
@@ -531,6 +525,7 @@
       integer   max_pnt,max_atm
       logical   old_grid
 ! defined in here
+! * 10 used as max l, but currently only imp. for 3 in zeffini
       integer   npoint,lmax(max_atm),ipt,tmp2
       real*8    zan(max_atm),qatm(max_atm),qtmp(max_atm),
      &          zeff(10,max_atm),zstmp(10,max_atm),
@@ -1285,4 +1280,4 @@
 
       return
       end
-
+! end of numint.F

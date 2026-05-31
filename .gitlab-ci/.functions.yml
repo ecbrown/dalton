@@ -54,4 +54,3 @@
     - module avail
     - module load --latest tbb compiler-rt compiler mkl mpi
 #   - module load tbb/2023.0 compiler-rt/2026.0.0 compiler/2026.0.0 mkl/2026.0 mpi/2021.18
-
