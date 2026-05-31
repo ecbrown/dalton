@@ -98,11 +98,11 @@ intel-oneapi-mpi-32:
     - make -j $N_PROC
     - ldd dalton.x
     - export I_MPI_FABRICS=ofi
+    - echo "Running energy_lucita_gasci test"
+    - ctest -R energy_lucita_gasci
     - export I_MPI_SHM_HEAP_VSIZE=3
     - echo "Running ctest with $M jobs"
     - ctest -j$M --output-on-failure -L dalton -LE "serial|long|verylong" -E "energy_lucita_gasci"
-    - export I_MPI_SHM_HEAP_VSIZE=8
-    - ctest -R energy_lucita_gasci
   artifacts:
     when: always
     paths:
@@ -140,11 +140,11 @@ intel-oneapi-mpi-64:
     - make -j $N_PROC
     - ldd dalton.x
     - export I_MPI_FABRICS=ofi
+    - echo "Running energy_lucita_gasci test"
+    - ctest -R energy_lucita_gasci
     - export I_MPI_SHM_HEAP_VSIZE=3
     - echo "Running ctest with $M jobs"
     - ctest -j$M --output-on-failure -L dalton -LE "serial|long|verylong" -E "energy_lucita_gasci"
-    - export I_MPI_SHM_HEAP_VSIZE=8
-    - ctest -R energy_lucita_gasci
   artifacts:
     when: always
     paths:
