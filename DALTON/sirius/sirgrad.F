@@ -1,4 +1,4 @@
-!#define notSIRGRAD_DEBUG
+#define SIRGRAD_DEBUG -1
 !
 !  Dalton, a molecular electronic structure program
 !  Copyright (C) The Dalton Authors (see AUTHORS file for details).
@@ -54,7 +54,7 @@ C
 #include "infvar.h"
 #include "cbgetdis.h"
 
-#ifdef SIRGRAD_DEBUG
+#if SIRGRAD_DEBUG > 0
 #include "priunit.h"
 #endif
 C
@@ -78,9 +78,9 @@ C
 C *** 3 *** Finish the CI gradient calculation:
 C           GCI(I) = 2*( GCI(I) - EMCACT * CREF(I) )
 C
-      DO 100 II = 1,NCONF
+      DO II = 1,NCONF
          GCI(II) = D2*( GCI(II) - EMCACT * CREF(II) )
-  100 CONTINUE
+      END DO
 C
 C *** End of subroutine CIGRAD
 C
@@ -98,7 +98,7 @@ C of Fock matrices in AO basis ( contravariant transformation ).
 C
 C Input:
 C   GETDC   if true calculate DCAO
-C   GETDV   if true calculate DVAO
+C   GETDV   if true calculate DVAO, DSAO
 C   CMO(*)  molecular orbital coefficients
 C   DV(*)   active part of one-electron density matrix
 C           (over MOs)
@@ -106,7 +106,7 @@ C Scratch:
 C   WRK(LFRSAV)
 C
 #include "implicit.h"
-      DIMENSION CMO(*),DV(NNASHX,*),DCAO(NBAST,*),DVAO(NBAST,NBAST,*), 
+      DIMENSION CMO(*),DV(NNASHX,*),DCAO(NBAST,*),DVAO(NBAST,NBAST,*),
      &          WRK(*)
       LOGICAL   GETDC, GETDV
 C
@@ -138,7 +138,7 @@ C
 C     ************************************
 C     DVAO matrix
 C
-      
+
       IF (GETDV) THEN
          CALL DZERO(DVAO,N2BASX)
       IF (NASHT .GT. 0) THEN
@@ -173,7 +173,6 @@ C
 C     ************************************
 C     DVSAO matrix
 C
-C JT Aug 09 beg
 C do spin density matrix
       IF (GETDV .AND. SRDFT_SPINDNS) THEN
          CALL DZERO(DVAO(1,1,2),N2BASX)
@@ -183,7 +182,7 @@ C do spin density matrix
 ! edh: FOR HFSRDF DV(1,2) = 0 - this gave rise to unphyscial values
           IF (DOHFSRDFT) THEN ! DV only unpaired elec.
              CALL DSPTSI(NASHT,DV,WRK(KUDV))
-          ELSE 
+          ELSE
              CALL DSPTSI(NASHT,DV(1,2),WRK(KUDV))
          END IF
          DO 2010 ISYM = 1,NSYM
@@ -210,8 +209,6 @@ C do spin density matrix
          CALL MEMREL('FCKDEN DSAO',WRK,KFRSAV,KFRSAV,KFREE,LFREE)
       END IF  ! IF (NASHT .GT. 0) THEN
       END IF  ! IF (GETDV .AND. SRDFT_SPINDNS) THEN
-C JT Aug 09 end
-C
 C
 C     ************************************
 C     DCAO matrix
@@ -266,7 +263,7 @@ C *** end of subroutine FCKDEN
 C
        END
 C  /* Deck gtdmso */
-      SUBROUTINE GTDMSO(UDV,CMO,DCAO,DVAO,WRK) 
+      SUBROUTINE GTDMSO(UDV,CMO,DCAO,DVAO,WRK)
 C
 C     Compute inactive (DCAO) and active (DVAO) density matrices in AO basis
 C     from molecular orbitals given in CMO matrix and the occupation
@@ -400,10 +397,9 @@ C
          CALL QUIT('SRHYBR and non-singlet not implemented')
       END IF
 C
-! Manu debug
-#ifdef SIRGRAD_DEBUG
-      write(lupri,*) 'from FCKMAT: ONLYFC =', ONLYFC 
-      write(lupri,*) 'from FCKMAT: NOFV =', NOFV 
+#if SIRGRAD_DEBUG > 0
+      write(lupri,*) 'from FCKMAT: ONLYFC =', ONLYFC
+      write(lupri,*) 'from FCKMAT: NOFV =', NOFV
 #endif
       KFRSAV = 1
       KFREE  = KFRSAV
@@ -436,11 +432,11 @@ C        ... FSRAO(1) = WRK(KSRAO) is only for LSRHYBR /hjaaj
       ELSE
          ND = 1
          NF = 1
-         CALL MEMGET('REAL',KFCAO,N2BASX,WRK,KFREE,LFREE)
-         CALL MEMGET('REAL',KFVAO,0,WRK,KFREE,LFREE)
+         CALL MEMGET2('REAL','FCAO',KFCAO,N2BASX,WRK,KFREE,LFREE)
+         CALL MEMGET2('REAL','FVAO',KFVAO,0,WRK,KFREE,LFREE)
          KFSAO = KFVAO
-         CALL MEMGET('REAL',KDCAO,N2BASX,WRK,KFREE,LFREE)
-         CALL MEMGET('REAL',KDVAO,0,WRK,KFREE,LFREE)
+         CALL MEMGET2('REAL','DCAO',KDCAO,N2BASX,WRK,KFREE,LFREE)
+         CALL MEMGET2('REAL','DVAO',KDVAO,0,WRK,KFREE,LFREE)
          KDSAO = KDVAO
       END IF
 C
@@ -546,7 +542,7 @@ C  If (onlyfc) only inactive Fock matrix FCAO is calculated.
 C
 C
 #include "implicit.h"
-      DIMENSION FCAO(*),DCAO(*), FVAO(*),DVAO(*),DV(*),CMO(*)
+      DIMENSION FCAO(*),DCAO(*), FVAO(N2BASX,*),DVAO(*),DV(*),CMO(*)
       DIMENSION WRK(LFRSAV)
       LOGICAL   ONLYFC
 C
@@ -572,7 +568,7 @@ C
 C
       CALL QENTER('FCKMAO')
 C
-#ifdef SIRGRAD_DEBUG
+#if SIRGRAD_DEBUG > 0
       P6FLAG(11) = .true.
       P6FLAG(18) = .true.
       P6FLAG(15) = .true.
@@ -593,21 +589,19 @@ C         (ESRDFTY is in common block and is calculated inside FCK2AO)
 !! Manu march 2014: as HFXFAC is set to zero in conventional CI-srDFT
 !calculations, FCK2AO initially computed long-range coulomb integrals only. Consequently the inactive CI-srDFT energy did not
 !reduce to the regular inactive CI one for large mu values. Long-range exchange
-!integrals are now added to FCAO by setting HFXFAC to 1.0 
+!integrals are now added to FCAO by setting HFXFAC to 1.0
       IF (DOCISRDFT) THEN
          HFXFAC_save=HFXFAC
          HFXFAC=D1
       END IF
-#ifdef SIRGRAD_DEBUG
+#if SIRGRAD_DEBUG > 0
       write(lupri,*) 'from FCKMAO: ONLYFC =', ONLYFC
 #endif
-!!      
+!!
       CALL FCK2AO(ONLYFC,FCAO,DCAO,WRK,KFREE,LFREE)
 !!
-      IF (DOCISRDFT) THEN
-      HFXFAC=HFXFAC_save ! set HFXFAC to its initial value
-      END IF
-!!      
+      IF (DOCISRDFT) HFXFAC=HFXFAC_save ! set HFXFAC to its initial value
+!!
       IF(DODFT) THEN
          IF(NASHT.NE.0)
      &   CALL QUIT('Wave function gradient not implemented for RO-DFT')
@@ -639,16 +633,15 @@ C
          IF (P6FLAG(11)) WRITE (LUPRI,'(A,F25.12)')
      &   ' Inactive one-electron energy :',EMCMY1
          EMCMY = EMCMY1 + HALF*DDOT(N2BASX,DCAO,1,FCAO,1)
+#if SIRGRAD_DEBUG > 1
 !! Manu debug
-#ifdef SIRGRAD_DEBUG
         write(lupri,*) 'printing H1AO ...'
         CALL OUTPUT(WRK(KH1AO),1,NBAST,1,NBAST,NBAST,NBAST,-1,LUPRI)
         write(lupri,*) 'DCAO ...'
         CALL OUTPUT(DCAO,1,NBAST,1,NBAST,NBAST,NBAST,-1,LUPRI)
-        write(lupri,*) 'FCAO ...'
+        write(lupri,*) 'FC2AO ...'
         CALL OUTPUT(FCAO,1,NBAST,1,NBAST,NBAST,NBAST,-1,LUPRI)
 #endif
-!!
       ELSE
          EMCMY1 = 0.0D0
          EMCMY  = 0.0D0
@@ -664,7 +657,7 @@ C
 C
 C ***** add one-electron contribution to FCAO
 C
-C     One-electron contribution is not added for the construction of 
+C     One-electron contribution is not added for the construction of
 C     the exchange operator in the auxilliary basis (WK/UniKA/04-11-2002).
       IF (.NOT. (R12TRA .OR. R12ECO))
      &     CALL DAXPY(N2BASX,D1,WRK(KH1AO),1,FCAO,1)
@@ -677,15 +670,20 @@ C
         ELSE
           WRITE(LUPRI,1001)
         END IF
-        CALL OUTPUT(FCAO,1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+        CALL OUTPUT(FCAO,1,NBAST,1,NBAST,NBAST,NBAST,-1,LUPRI)
         IF (.NOT.ONLYFC) THEN
           WRITE(LUPRI,1100)
-          CALL OUTPUT(FVAO,1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+          CALL OUTPUT(FVAO,1,NBAST,1,NBAST,NBAST,NBAST,-1,LUPRI)
+          IF (SRDFT_SPINDNS) THEN
+             WRITE(LUPRI,1100)
+             CALL OUTPUT(FVAO(1,2),1,NBAST,1,NBAST,NBAST,NBAST,-1,LUPRI)
+          END IF
         END IF
       END IF
  1000 FORMAT(/' FCAO = Fock matrix, inactive part (AO-basis)')
  1001 FORMAT(/' FCAO = Fock matrix, inactive part (auxilliary basis)')
  1100 FORMAT(/' FVAO = Fock matrix, active part (AO-basis)')
+ 1101 FORMAT(/' FSAO = Fock matrix, spin-density part (AO-basis)')
 C
 C *** End of subroutine FCKMAO
 C
@@ -741,7 +739,7 @@ C
       LUSUPM_here = LUSUPM
       ! setting "LUSUPM_here = -1" below for cases not OK in RDSUPM
       ISYMDM(1:3) = 1
-#ifdef SIRGRAD_DEBUG
+#if SIRGRAD_DEBUG > 0
       write(lupri,*) 'from FCK2AO: HFXFAC =', HFXFAC
 #endif
       IF (HFXFAC .eq. 0.0D0) THEN
@@ -778,7 +776,7 @@ C
          IOFFAO = 1
          IF (NISHT.EQ.0) CALL DZERO(DCAO,N2BASX)
 C        ... zero DCAO for ADDSRI with NISHT.eq.0
-      ELSE IF (NASHT.EQ.1 .AND. NACTEL.EQ.1) THEN 
+      ELSE IF (NASHT.EQ.1 .AND. NACTEL.EQ.1) THEN
 C     one-electron system
          NDMAT = 2
          IF (DODFT .OR. DOHFSRDFT .OR. DOMCSRDFT) THEN
@@ -821,8 +819,11 @@ C     ... note: NDMAT = # of DCAO and FCAO matrices; NFMAT = # of non-zero FCAO 
          CALL RDSUPM(NFMAT,FCAO(IOFFAO),DCAO(IOFFAO),ISYMDM,
      &      WRK(KFREE),LFREE)
       ELSE
-         if (iprsir .gt. 5) write(lupri,*)
+#if SIRGRAD_DEBUG > 0
+         write(lupri,*)
      &   'SIRFCK called. NFMAT, ISYMDM(1:NFMAT)',NFMAT,ISYMDM(1:NFMAT)
+         write(lupri,*) 'NDMAT, IOFFAO',NDMAT,IOFFAO
+#endif
          IF (DIRFCK) THEN ! density matrices may be destroyed in SIRFCK
             CALL MEMGET('REAL',KDMAT_SAVE,N2BASX*NDMAT,WRK,KFREE,LFREE)
             CALL DCOPY(NDMAT*N2BASX,DCAO(IOFFAO),1,WRK(KDMAT_SAVE),1)
@@ -1474,9 +1475,11 @@ C
       use lucita_mcscf_ci_cfg ! needed for storage of EMCMY
 
 #include "implicit.h"
-      DIMENSION CREF(*),CMO(*),DV(NNASHX,*),PV(*),FC(*),FV(*),FQ(*)
-      DIMENSION FCAC(NNASHX,*),H2AC(*)
-      DIMENSION INDXCI(*), G(*), WRK(LFREE)
+      REAL*8  CREF(*),CMO(*),DV(NNASHX,*),PV(*)
+      REAL*8  FC(*),FV(*),FQ(*)
+      REAL*8  FCAC(NNASHX,*),H2AC(*)
+      REAL*8  G(*), WRK(LFREE)
+      INTEGER INDXCI(*)
 #include "iratdef.h"
 C
 C -- local constants
@@ -1528,10 +1531,8 @@ C     If spin-dependent srDFT then both charge and spin density 1-el matrices
       ELSE
          NDV = 1
       END IF
-#ifdef SIRGRAD_DEBUG
-CFRAN 18/02/2010
-      WRITE(LUPRI,*) ' SRDFT_SPINDNS,NDV= ', SRDFT_SPINDNS,NDV
-CFRAN 18/02/2010 END
+#if SIRGRAD_DEBUG > 0
+      WRITE(LUPRI,*) ' SRDFT_SPINDNS,NDV= ', SRDFT_SPINDNS,NDV !FRAN 18/02/2010
 #endif
 C
 C ******************************************************************
@@ -1591,11 +1592,9 @@ C        CALL MAKDM(CREF,DV,PV,INDXCI,WRK,LFREE)
          END IF
       END IF
 C
-#ifdef SIRGRAD_DEBUG
-CFRAN 17/02/2010
-      WRITE(LUPRI,*) ' I SET P6FLAG(15) = .TRUE. !'
+#if SIRGRAD_DEBUG > 0
+      WRITE(LUPRI,*) ' I SET P6FLAG(15) = .TRUE. !' !FRAN 17/02/2010
       P6FLAG(15) = .TRUE.
-CFRAN 17/02/2010 END
 #endif
       IF (P6FLAG(15)) THEN
          WRITE (LUPRI,'(/A)')
@@ -1621,8 +1620,7 @@ C Step 2: calculate inactive and active Fock matrices.
 C
       CALL FCKMAT((NASHT.EQ.0),DV,CMO,EMCMY,FC,FV,WRK(KWRKF),LWRKF)
 C     CALL FCKMAT(ONLYFC,DV,CMO,EMCMY,FC,FV,WRK,LFREE)
-#ifdef SIRGRAD_DEBUG
-         ! debug
+#if SIRGRAD_DEBUG > 1
          write(lupri,*) 'FC after FCKMAT'
          call outpkb(fc,NORB,NSYM,-1,lupri)
          write(lupri,*) 'FV after FCKMAT'
@@ -1669,7 +1667,7 @@ C
      &              WRK(KW3),LW3)
 C        CALL GETH2(DV,PV,H2AC,FQ,ORDIAG,FULODG,WRK,LFRSAV)
 
-#ifdef SIRGRAD_DEBUG
+#if SIRGRAD_DEBUG > 1
          write(lupri,*) 'Total FQ after GETH2'
          call output(FQ,1,NORBT,1,NASHT,norbt,nasht,-1,lupri)
 #endif
@@ -2071,7 +2069,7 @@ C    (only other possibility, inactive, is already eliminated):
                END IF
   100       CONTINUE
             GORB(IG) = GORB(IG) + D2*(TEMP + TEMPS + FQ(L,NKW))
-#ifdef SIRGRAD_DEBUG
+#if SIRGRAD_DEBUG > 1
             write(lupri,*) 'K,L,G(KL)-1',K,L,GORB(IG)
             write(lupri,*) 'TEMP,TEMPS,FQ(L,NKW),F(L,K)',
      &      TEMP, TEMPS,FQ(L,NKW), TEMP+TEMPS+FQ(L,NKW)
@@ -2096,7 +2094,7 @@ C ** second index active:
                END IF
   200       CONTINUE
             GORB(IG) = GORB(IG) - D2*(TEMP + TEMPS + FQ(K,NLW))
-#ifdef SIRGRAD_DEBUG
+#if SIRGRAD_DEBUG > 1
             write(lupri,*) 'L,K,G(KL)-2',K,L,GORB(IG)
             write(lupri,*) 'TEMP,TEMPS,FQ(K,NLW),F(K,L)',
      &      TEMP, TEMPS, FQ(K,NLW), TEMP+TEMPS+FQ(K,NLW)
@@ -3005,8 +3003,8 @@ C
         EV_ACT = EV_ACT + 0.5D0*FQ(I,NI) - DV(NII)*FCAC(NII)
       END DO
       ENRACT = EV_ACT
-#ifdef SIRGRAD_DEBUG
-      write(lupri,'(/A,3F16.10)'))
+#if SIRGRAD_DEBUG > 0
+      write(lupri,'(/A,3F16.10)')
      &  'dbg ENRACT: EV_ACT =',EV_ACT
 #endif
       RETURN
@@ -3379,7 +3377,7 @@ C      END
 C  /* Deck Make_ds_localspin */
       SUBROUTINE MAKE_DS_LOCALSPIN(DT,DS,WORK,LWORK)
 C
-C MNP & HJJ  - NOV 2011               
+C MNP & HJJ  - NOV 2011
 C
 C PURPOSE:
 C  Do the Spin-Density as DS = f(DT) * DT
@@ -3417,15 +3415,17 @@ C
      &      WORK(KUDI),NASHT,
      &      WORK(KUDI),NASHT, 1.0D0,
      &      WORK(KUDS),NASHT)
+
       IF (DSLOCALFAC) THEN
          CALL DSCAL(N2ASHX,DSFAC,WORK(KUDS),1)
       END IF
-         CALL DGETSP(NASHT,WORK(KUDS),DS)
+
+      CALL DGETSP(NASHT,WORK(KUDS),DS)
 C
-C     IF (P6FLAG(15)) THEN
+      IF (P6FLAG(15)) THEN
          WRITE (LUPRI,1000)
-         CALL OUTPUT(WORK(KUDS),1,NASHT,1,nasht,nasht,nasht,1,LUPRI)
-C     END IF
+         CALL OUTPUT(WORK(KUDS),1,NASHT,1,nasht,nasht,nasht,-1,LUPRI)
+      END IF
  1000 FORMAT(/' Spin. den. mat.: DS = (2-Dtot)**2*Dtot Dtot , MO-basis')
 C
 C END OF MAKE_DS_LOCALSPIN

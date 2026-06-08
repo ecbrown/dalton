@@ -1152,12 +1152,12 @@ C     *******************************************
 C
       IF (DOVCD) THEN
          WRITE (LUPRI,'()')
-         CALL HEADER('Dipole and rotational strengths',1)
+         CALL HEADER('Vibrational dipole and rotational strengths',1)
          WRITE (LUPRI,'(2X,A,/2X,A)')
      &      'Units: 10**(-40) (esu**2)*(cm**2) (dipole strength)',
      &      '       10**(-44) (esu**2)*(cm**2) (rotational strength)'
          WRITE (LUPRI,'(2(/,1X,A))')
-     &      ' mode       frequency      dip. str.      rot. str.',
+     &      ' mode       frequency      dip. str.  VCD rot. str.',
      &      ' --------------------------------------------------'
          IFREQ = 0
          DO 740 IMODE = 1, NUMMOD
