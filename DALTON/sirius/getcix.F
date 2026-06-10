@@ -66,11 +66,11 @@ C
 
 C     
       CALL QENTER('GETCIX')
+      DTIM = SECOND()
       IF (IPRCIX .GT. 0) THEN
          WRITE (LUPRI,'(//A/)') ' ----- OUTPUT FROM GETCIX -----'
          WRITE (LUPRI,'(A,3I5/)')
      *      ' ICSYM, IHCSYM, NOSYM :',ICSYM,IHCSYM,NOSYM
-         DTIM = SECOND()
       END IF
       IF (ci_program .eq. 'LUCITA') GOTO 9000
       IF (MCTYPE .GT. 0) THEN
@@ -117,8 +117,8 @@ C     ... RHF or ROHF
      &     ' RHF with at most one open shell or high spin.',
      &     ' No determinant string information needed.'
       END IF
-      IF (IPRCIX .GT. 0) THEN
-         DTIM = SECOND() - DTIM
+      DTIM = SECOND() - DTIM
+      IF (IPRCIX .GT. 0 .OR. DTIM .GE. 10.0D0) THEN
          WRITE (LUPRI,'(/A,F10.2,A)') ' Time used in GETCIX :',DTIM,'s'
       END IF
  9000 CALL QEXIT('GETCIX')
@@ -291,8 +291,8 @@ CMAERKE-hjaaj-910730: code missing in NUMST2, NUMSTR, DETGN4, ?
      *         ' CSF:1 or determ:0  :',ICSF,
      *         ' CSF spin multipl.  :',ISPIN,
      *         ' 2 * M_S value      :',MS2
-            DTIM = SECOND()
          END IF
+         DTIM = SECOND()
 
 C        Specify singlet-singlet 2-electron density matrix
 C
@@ -379,10 +379,10 @@ C
             WRITE (LUPRI,'(/A,I12)')
      *      ' Number of configurations:',NCCSF
          END IF
-         IF (IPRCIX .GT. 0 .OR. DTIM .GT. 1.0D0) THEN
-            DTIM = SECOND() - DTIM
+         DTIM = SECOND() - DTIM
+         IF (IPRCIX .GT. 0 .OR. DTIM .GT. 10.0D0) THEN
             WRITE (LUPRI,'(/A,F10.2,A)')
-     *         ' Time used in SETCI :',DTIM,'s'
+     &         ' Time used in SETCI :',DTIM,'s'
          END IF
       END IF
 C

@@ -281,9 +281,9 @@ C
 C
       CALL QENTER('CICTL ')
       TIMTOT = SECOND()
-      WRITE (LUW4,'(//A///)')
+      WRITE (LUW4,'(//A/)')
      *   ' ----- Output from SIRIUS CI module (CICTL) -----'
-      IF (LUPRI .NE. LUW4) WRITE (LUPRI,'(//A///)')
+      IF (LUPRI .NE. LUW4) WRITE (LUPRI,'(//A/)')
      *   ' ----- Output from SIRIUS CI module (CICTL) -----'
       IF (NASHT .LE. 1) THEN
          WRITE(LUPRI,'(//A,I8/)')
@@ -312,6 +312,7 @@ C
          CALL QUIT('SIRCI, number of CI roots exceeds predefined '//
      &             'maximum')
       END IF
+      flush(lupri)
 C
 C
 C     *****************************************************************
