@@ -1086,7 +1086,6 @@ c
 #include "infdim.h"
 #include "qrinf.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "infind.h"
 #include "infpri.h"
 c
@@ -1142,7 +1141,6 @@ c
 #include "infdim.h"
 #include "qrinf.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "infind.h"
 #include "infpri.h"
 c

@@ -16,8 +16,7 @@
 !
 !
 C
-#ifdef comments
-=======================================================================
+!=======================================================================
 C/* Comdeck comments */
 C CSFDIM --- CISIZE
 C        --- IWEYLF
@@ -35,8 +34,7 @@ C
 C  CSDIAG
 C
 C  CSDTVC
-=======================================================================
-#endif
+!=======================================================================
 C  /* Deck csdtmt */
       SUBROUTINE CSDTMT(IDFTP,ICFTP,DTOC,WORK,IPRINT)
 C
@@ -3289,7 +3287,6 @@ c before IASM .GT. IBSM
 #include "tstjep.h"
 c
 #include "mxpdim.h"
-#include "maxash.h"
 #include "mxsmob.h"
 c
       LOGICAL PERMSM  , IH8SM
@@ -4541,7 +4538,6 @@ c
       DIMENSION ISELST(*),ISELTP(*)
 c
 #include "mxpdim.h"
-#include "maxash.h"
       COMMON/ADDON/NL1FTP(MXOCTP,2),NL2FTP(MXOCTP,2),NL3FTP(MXOCTP,3),
      &             IJTYP(MAXASH**2),IJTST(9,MXPTP,2)
 c
@@ -4705,7 +4701,6 @@ c.Output
       DIMENSION ISCAT(*),NSCPTP(*)
 c
 #include "mxpdim.h"
-#include "maxash.h"
       COMMON/ADDON/NL1FTP(MXOCTP,2),NL2FTP(MXOCTP,2),NL3FTP(MXOCTP,3),
      &             IJTYP(MAXASH**2),IJTST(9,MXPTP,2)
 
@@ -5339,7 +5334,6 @@ C
 C
 #include "priunit.h"
 #include "mxpdim.h"
-#include "maxash.h"
       COMMON/ADDON/NL1FTP(MXOCTP,2),NL2FTP(MXOCTP,2),NL3FTP(MXOCTP,3),
      &             IJTYP(MAXASH**2),IJTST(9,MXPTP,2)
       INTEGER   R,DISSYM(*),SXSTSM(NSMSX,*)
@@ -5674,7 +5668,6 @@ c. Detailed string information for lower level routines
 c. Output
       DIMENSION RHO1(*),RHO2(*)
 #include "mxpdim.h"
-#include "maxash.h"
 c. Scratch blocks
       DIMENSION ILOFF(MXPTP,MXPTP),IROFF(MXPTP,MXPTP)
       DIMENSION ILOFF2(MXPTP,MXPTP),IROFF2(MXPTP,MXPTP)

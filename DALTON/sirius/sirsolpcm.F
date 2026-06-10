@@ -60,7 +60,6 @@ C   INFTAP: LUSOL,  LUIT2
 C   INFPRI: IPRSOL
 C   dftcom.h : SRDFT_SPINDNS
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "pcmdef.h"
 #include "pcm.h"
@@ -499,7 +498,6 @@ C
 #include "pcmlog.h"
 #include "nuclei.h"
 #include "pcmnuclei.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "infinp.h"
 #include "inforb.h"
@@ -904,7 +902,6 @@ C    INFVAR : NWOPH
 C    INFLIN : NCONST, NVARPT, NWOPPT
 C   dftcom.h : SRDFT_SPINDNS
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "pcmdef.h"
 #include "infinp.h"
@@ -1122,7 +1119,6 @@ C    INFPRI : IPRSOL
 C   dftcom.h : SRDFT_SPINDNS
 C
 #include "pcmdef.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "mxcent.h"
       CHARACTER*8 LABINT(9*MXCENT)

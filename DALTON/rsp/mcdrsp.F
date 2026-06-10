@@ -2411,7 +2411,6 @@ C
 !  /INFPRI/: ??
 !
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "inftap.h"
 #include "wrkrsp.h"

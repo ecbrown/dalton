@@ -50,7 +50,6 @@ C  /* Deck locinp */
        SUBROUTINE LOCINP(WORD)
 #include "implicit.h"
 #include "priunit.h"
-#include "maxash.h"
 #include "maxorb.h"
 C
        PARAMETER (NTABLE = 10, D0 = 0.0D0, NLAB = 20)
@@ -400,7 +399,6 @@ C MXCENT is needed in COMMON /
 C inforb for NBAST
 #include "iratdef.h"
 #include "priunit.h"
-#include "maxash.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "nuclei.h"
@@ -911,9 +909,7 @@ C
 C
 C LUPRI used from include file priunit.h
 C MAXORB is needed in COMMON /INFIND/
-C MAXASH is needed in COMMON /INFIND/
 #include "maxorb.h"
-#include "maxash.h"
 C
 C NSYM, NOCCT, NORBT, NRHF(8), NVIR(8) used from COMMON /INFORB/
 C ISX(MAXORB) used from COMMON /INFIND/
@@ -1225,7 +1221,6 @@ C     DD     WORK ARRAY
 C
 #include "implicit.h"
 #include "maxorb.h"
-#include "maxash.h"
 C
       PARAMETER (D4 = 4.0D+00)
 C
@@ -1275,7 +1270,6 @@ C      RM     DIPOLE LENGTH INTEGRALS TO BE UPDATED
 C      SS     TRANSFORMATION MATRIX TO BE UPDATED
 C
 #include "implicit.h"
-#include "maxash.h"
 #include "maxorb.h"
 C
       DIMENSION   RM(NOCCT,NOCCT,3)
@@ -1351,9 +1345,7 @@ C
 C
 #include "implicit.h"
 C
-C MAXASH used from include file maxash.h
 C MAXORB, MAXOCC used from include file maxorb.h
-#include "maxash.h"
 #include "maxorb.h"
 C
 C JTINAC, JTSEC, IOBTYP, ISW(MAXORB) used from COMMON /INFIND/
@@ -1422,9 +1414,7 @@ C      TM   DITTO
 C
 #include "implicit.h"
 C
-C MAXASH used from include file maxash.h
 C MAXORB, MAXOCC used from include file maxorb.h
-#include "maxash.h"
 #include "maxorb.h"
 C
 C JWOP used from COMMON /INFVAR/
@@ -1744,9 +1734,7 @@ C-------------------------------------------------------------------
 C
 #include "implicit.h"
 C
-C MAXASH used from include file maxash.h
 C MAXORB, MAXOCC used from include file maxorb.h
-#include "maxash.h"
 #include "maxorb.h"
 C
 C JWOP used from COMMON /INFVAR/
@@ -1909,7 +1897,6 @@ C   INFORB : NSYM,...
 C   INFIND : ISSMO(),
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "infinp.h"
 #include "inforb.h"
 #include "infind.h"
@@ -1986,7 +1973,6 @@ C
 #include "implicit.h"
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "infinp.h"
 #include "inforb.h"
@@ -2045,9 +2031,7 @@ C
 C
 C LUPRI used from include file priunit.h
 C MAXORB is needed in COMMON /INFIND/
-C MAXASH is needed in COMMON /INFIND/
 #include "maxorb.h"
-#include "maxash.h"
 #include "mxcent.h"
 C
 C NSYM, NOCCT, NORBT, NRHF(8), NVIR(8) used from COMMON /INFORB/
@@ -2156,9 +2140,7 @@ C
 C     
 C     LUPRI used from include file priunit.h
 C     MAXORB is needed in COMMON /INFIND/
-C     MAXASH is needed in COMMON /INFIND/
 #include "maxorb.h"
-#include "maxash.h"
 #include "mxcent.h"
 C     NSYM, NOCCT, NORBT, NRHF(8), NVIR(8) used from COMMON /INFORB/
 C     ISX(MAXORB) used from COMMON /INFIND/
@@ -2216,9 +2198,7 @@ C
 C
 C LUPRI used from include file priunit.h
 C MAXORB is needed in COMMON /INFIND/
-C MAXASH is needed in COMMON /INFIND/
 #include "maxorb.h"
-#include "maxash.h"
 #include "mxcent.h"
 C
 C NSYM, NOCCT, NORBT, NRHF(8), NVIR(8) used from COMMON /INFORB/
@@ -2256,9 +2236,7 @@ C
 C
 C LUPRI used from include file priunit.h
 C MAXORB is needed in COMMON /INFIND/
-C MAXASH is needed in COMMON /INFIND/
 #include "maxorb.h"
-#include "maxash.h"
 #include "mxcent.h"
 C
 C NSYM, NOCCT, NORBT, NRHF(8), NVIR(8) used from COMMON /INFORB/

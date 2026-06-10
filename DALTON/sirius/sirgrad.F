@@ -552,7 +552,6 @@ C Used from common blocks:
 C   INFINP : DIRFCK
 C dftcom.h ! Manu: for HFXFAC
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "r12int.h"
@@ -718,7 +717,6 @@ C   INFINP : DIRFCK
 C   INFORB : NISHT
 C   INFTAP : LUSUPM
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "infinp.h"
 #include "inforb.h"
@@ -890,7 +888,6 @@ C   INFVAR : JWOPSY
 C   INFPRI : IPRSIR
 C CBGETDIS : IADH2
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
@@ -1126,7 +1123,6 @@ C   INFORB : NNASHX,NORBT,...
 C   INFIND : JTACT,JTSEC,ISW(*),IOBTYP(*),...
 C   INFVAR : NWOPT,JWOP(2,*),JWOPSY
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infind.h"
@@ -1497,7 +1493,6 @@ C   -- GNORM, norm of the CI, the orbital, and the total gradient.
 C   INFTAP : LUIT2,?
 C   INFTIM : NCALLS,TIMCPU,TIMWAL;   IDTIM above is index for these
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "infinp.h"
@@ -1997,7 +1992,6 @@ C   INFVAR : NWOPT,NWOPH,JWOP(2,*)
 C   INFIND : IROW(*),?
 C   DFTCOM : SRDFT_SPINDNS
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "infvar.h"
@@ -2158,7 +2152,6 @@ C Used from common blocks:
 C   INFORB : NNASHX,MULD2H,...
 C   INFIND : IROW(*)
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infind.h"
@@ -2302,7 +2295,6 @@ C   INFORB : NISH(8),NASH(8),...
 C   INFIND : ISW(*),ICH(*),?
 C   INFVAR : NWOPT,JWOP(2,*),
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infind.h"
@@ -2473,7 +2465,6 @@ C   INFORB : NISH(8),NASH(8),...
 C   INFIND : ISW(*),ICH(*),?
 C   INFVAR : NWOPT,JWOP(2,*),
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infind.h"
@@ -2988,7 +2979,6 @@ C  INFORB : NORBT,NNASHX,NASHT,NISHT
 C  INFIND : IROW(),ISX()
 C  dftcom.h : SRDFT_SPINDNS
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
@@ -3026,7 +3016,6 @@ C Used from common blocks:
 C   INFORB : NSYM, MULD2H, NORBT, NASHT, IASH, NASH
 C   INFIND : ISX, NSM, IROW
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infind.h"
@@ -3067,7 +3056,6 @@ C   INFORB : NORBT, NASHT, ...
 C   INFVAR : JWOPSY
 C   INFIND : NSM
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infvar.h"

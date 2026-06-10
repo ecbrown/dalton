@@ -13,7 +13,6 @@ module so_parutils
 !
 ! Various other common-blocks that set occasionally used parameters
 #include "maxorb.h"
-#include "maxash.h"
 #include "mxcent.h"
 #include "aovec.h"
 #include "iratdef.h"

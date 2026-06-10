@@ -34,7 +34,6 @@ C  /* Deck resinp */
 #include "priunit.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "maxash.h"
       PARAMETER (NTABLE = 16)
       LOGICAL NEWDEF
       CHARACTER PROMPT*1, WORD*7, TABLE(NTABLE)*7, WORD1*7
@@ -369,7 +368,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "ibndxdef.h"
 #include "iratdef.h"
@@ -704,7 +702,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "iratdef.h"
 #include "ibndxdef.h"

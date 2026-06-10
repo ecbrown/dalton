@@ -48,7 +48,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "dummy.h"
-#include "maxash.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "aovec.h"

@@ -3972,7 +3972,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "dummy.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "aovec.h"
@@ -5584,7 +5583,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "dummy.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "aovec.h"
@@ -6437,7 +6435,6 @@ C              frozen core contributions.
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "aovec.h"
@@ -6845,7 +6842,6 @@ C     CC2 (without frozen core) by A. Halkier & S. Coriani 20/01-2000.
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "maxaqn.h"

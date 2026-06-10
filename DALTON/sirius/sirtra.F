@@ -2761,7 +2761,6 @@ C   INFORB : NORBT
 C   INFIND : JTACT,JTSEC,ISW(*),...
 C   INFTAP : LUINTM,LBINTM
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infind.h"
@@ -3044,7 +3043,6 @@ C   INFORB : NORBT
 C   INFIND : JTACT,JTSEC,ISW(*),...
 C   INFTAP : LUINTD,LBINTD
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infind.h"

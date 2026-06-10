@@ -1776,7 +1776,6 @@ C       rec i.3) H2DAC (NNASHX,NNASHX,icrd)
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxash.h"
 #include "maxorb.h"
       PARAMETER ( D0 = 0.0D0, DP5 = 0.5D0, D2 = 2.0D0 )
       DIMENSION FDC(NNORBT), FDV(NNORBT), QD(NASHT,NORBT),
@@ -1869,7 +1868,6 @@ C     molecular gradient (double weight on two-electron terms).
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxash.h"
 #include "maxorb.h"
       PARAMETER (D0 = 0.0D0, DP5 = 0.5D0, D2 = 2.0D0)
 C
@@ -1994,7 +1992,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "abainf.h"
       PARAMETER(D0=0.0D0, DP5=0.5D0, D1 = 1.0D0, D2 = 2.0D0)
@@ -2155,7 +2152,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "maxash.h"
 #include "maxorb.h"
       PARAMETER (D0 = 0.0D0, DP5 = 0.5D0, D2 = 2.0D0)
       PARAMETER (THRS = 1.0D-10)
@@ -3846,7 +3842,6 @@ C     tuh 210992 - apres Oui!
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxash.h"
 #include "maxorb.h"
       PARAMETER(D2 = 2.D0)
 C

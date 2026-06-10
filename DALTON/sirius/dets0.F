@@ -308,7 +308,7 @@ C
       INTEGER   OCC(NORB),UNOCC(NORB),ISIGN(NORB)
       INTEGER   IEXP(NORB),STRIN2(NORB)
 #else
-#include "maxash.h"
+#include "mxpdim.h"
       INTEGER   OCC(MAXASH),UNOCC(MAXASH),ISIGN(MAXASH)
       INTEGER   IEXP(MAXASH),STRIN2(MAXASH)
 #endif
@@ -752,7 +752,6 @@ C
 #include "iratdef.h"
 C
 #include "mxpdim.h"
-#include "maxash.h"
 #include "detbas.h"
 #include "ciinfo.h"
 #include "strnum.h"

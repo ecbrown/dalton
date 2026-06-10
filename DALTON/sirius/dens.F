@@ -1826,7 +1826,6 @@ C
       PARAMETER ( DP5 = 0.5D0 , D1 = 1.0D0 )
 C
 #include "priunit.h"
-#include "maxash.h"
 C
 C Used from common blocks:
 C   INFINP : ?

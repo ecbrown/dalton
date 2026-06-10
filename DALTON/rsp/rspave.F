@@ -275,7 +275,6 @@ C
       DIMENSION GRA(NORBT,NORBT,*), EVECS(KZYVAR,*)
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "infvar.h"
 #include "inforb.h"
 #include "infind.h"

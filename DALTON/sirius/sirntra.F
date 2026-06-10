@@ -479,7 +479,6 @@ C   INFIND : IROW(*)
 C   INFTAP : LUMINT
 C   INFPRI : IPRSIR
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
@@ -868,7 +867,6 @@ C   INFIND : IROW(*)
 C   INFTAP : LUMINT
 C   INFPRI : IPRSIR
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
@@ -3138,7 +3136,6 @@ C   INFORB : IBAS(8)
 C   INFIND : IROW(*),ISAO(*)
 C   TRINFO : ISP,ISQ,ISR,ISS,NBQ,NPQ,NBRS
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "nuclei.h"
 #include "inforb.h"

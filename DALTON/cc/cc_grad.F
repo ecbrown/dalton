@@ -40,7 +40,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "dummy.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "maxaqn.h"

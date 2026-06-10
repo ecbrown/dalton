@@ -731,7 +731,6 @@ C   INFIND : IROW(*),ISMO(*)
 C   INFDIM : NASHDI
 C   DFTCOM : SRDFT_SPINDNS
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infind.h"

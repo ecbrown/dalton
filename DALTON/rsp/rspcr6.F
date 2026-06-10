@@ -164,7 +164,6 @@ C
 #include "priunit.h"
 #include "infdim.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "inforb.h"
 #include "infvar.h"
 #include "infrsp.h"

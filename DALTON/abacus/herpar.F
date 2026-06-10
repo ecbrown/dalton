@@ -2974,7 +2974,6 @@ C
 #include "implicit.h"
 #include "maxorb.h"
 #include "mxcent.h"
-#include "maxash.h"
 #include "pcmdef.h"
 C
       LOGICAL TOFILE, TRPLET
@@ -3068,7 +3067,6 @@ C
 #include "mxcent.h"
 #include "maxaqn.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "pcmdef.h"
 #include "iratdef.h"
       PARAMETER (D0 = 0.0D0)

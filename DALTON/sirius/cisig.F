@@ -745,7 +745,6 @@ C   DETBAS : core allocation
 C   STRNUM : NAEL,NBEL,NASTR,NBSTR,?
 C   CIINFO : NDTASM(*),ICOMBI
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "infinp.h"
 #include "inforb.h"

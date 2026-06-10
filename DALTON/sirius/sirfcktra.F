@@ -452,7 +452,6 @@ C --- start of executable code
 !  infpar.h : MYNUM, MASTER
 !  mtags.h  : MTAG7
 #include "maxorb.h"
-#include "maxash.h"
 #include "infpri.h"
 #include "inftra.h"
 #include "infinp.h"
@@ -907,7 +906,6 @@ C --- start of executable code
 !  mtags.h  : MTAG7
 
 #include "maxorb.h"
-#include "maxash.h"
 #include "gnrinf.h"
 #include "inforb.h"
 #include "infinp.h"
@@ -1038,7 +1036,6 @@ C --- start of executable code
 !  inftap.h : LUSUPM
 !  cbihr2.h : IFTHRS
 #include "maxorb.h"
-#include "maxash.h"
 #include "gnrinf.h"
 #include "infinp.h"
 #include "infind.h"
@@ -1193,7 +1190,6 @@ C --- start of executable code
 !  inftra.h : LBUF
 !  inftap.h : LUINTM, LUMINT
 #include "maxorb.h"
-#include "maxash.h"
 #include "dummy.h"
 #include "iratdef.h"
 #include "inforb.h"
@@ -1369,7 +1365,6 @@ C --- start of executable code
 !  inftra.h : LBUF
 !  inftap.h : LUINTM, LUMINT
 #include "maxorb.h"
-#include "maxash.h"
 #include "dummy.h"
 #include "iratdef.h"
 #include "inforb.h"

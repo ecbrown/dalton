@@ -16,20 +16,18 @@
 !
 !
 C
-#ifdef UNDEF
-===========================================================================
-/* Comdeck log */
-TO DO/941223-hjaaj:
-(1)transpose matrices in QDENS[12]; new QDENS[12] as the new LFKDEN ?
-(2)check what triplet means for IFCTYP and for QDENS[12].
-(3)990505:Note that QDENS[12] have been replaced by CDENS[21] during
-   implementation of CR.
-990505-hjaaj: Use d.m. symm. in IFCTYP to save time in TWOINT
-941221-hjaaj
- new parameter list (including spin values)
- implemented new SIRFCK
-===========================================================================
-#endif
+!===========================================================================
+!/* Comdeck log */
+!TO DO/941223-hjaaj:
+!(1)transpose matrices in QDENS[12]; new QDENS[12] as the new LFKDEN ?
+!(2)check what triplet means for IFCTYP and for QDENS[12].
+!(3)990505:Note that QDENS[12] have been replaced by CDENS[21] during
+!   implementation of CR.
+!990505-hjaaj: Use d.m. symm. in IFCTYP to save time in TWOINT
+!941221-hjaaj
+! new parameter list (including spin values)
+! implemented new SIRFCK
+!===========================================================================
 C  /* Deck qfock */
       SUBROUTINE QFOCK(NOSIM,MSYMB,MSYMC,IGRSPI,ISPIN1,ISPIN2,
      &                 ZYMATB,ZYMATC,FC,CMO,FDTI,WRK,KFREE,LFREE)
@@ -66,7 +64,6 @@ C  WRKRSP : KSYMOP
 C
 #include "thrzer.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "inforb.h"
 #include "infinp.h"
 #include "wrkrsp.h"

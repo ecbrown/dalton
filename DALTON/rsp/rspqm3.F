@@ -31,7 +31,6 @@ C
 #include "inforb.h"
 #include "infvar.h"
 #include "infrsp.h"
-#include "maxash.h"
 #include "infind.h"
 #include "qm3.h"
 #include "mxcent.h"
@@ -677,7 +676,6 @@ C
 #include "inforb.h"
 #include "infvar.h"
 #include "infrsp.h"
-#include "maxash.h"
 #include "infind.h"
 #include "qm3.h"
 #include "mxcent.h"
@@ -897,7 +895,6 @@ C
 #include "inforb.h"
 #include "infvar.h"
 #include "infrsp.h"
-#include "maxash.h"
 #include "infind.h"
 #include "qm3.h"
 #include "mxcent.h"
@@ -1008,7 +1005,6 @@ C
 #include "inforb.h"
 #include "infvar.h"
 #include "infrsp.h"
-#include "maxash.h"
 #include "infind.h"
 #include "qm3.h"
 #include "mxcent.h"
@@ -2131,7 +2127,6 @@ C Used from common blocks:
 C  INFORB: NISHT,NASHT
 C  INFIND: IROW(*), ISX(*)
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infind.h"

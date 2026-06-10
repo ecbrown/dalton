@@ -66,7 +66,6 @@ C Used from common blocks:
 C  INFORB : NSYM,NASHT,...
 C  WRKRSP : KSYMOP
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infrsp.h"
@@ -324,7 +323,6 @@ C
 C Used from common blocks:
 C  INFORB : NSYM,NASHT,...
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infrsp.h"

@@ -761,7 +761,6 @@ C  /INFIND/: IROW(*). ?
 C  /INFPRI/: ??
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "infrsp.h"
 #include "wrkrsp.h"

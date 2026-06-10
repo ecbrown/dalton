@@ -135,7 +135,6 @@ C  INFORB : MULD2H(), N2BASX, NCMOT, ICMO(),NBAS()
 C  INFIND : ISMO()
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "inforb.h"
 #include "infind.h"
 C

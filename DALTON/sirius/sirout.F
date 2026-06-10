@@ -73,7 +73,6 @@ C   INFORB : NCMOT,NORBT,NNASHX,NISHT,?
 C   INFDIM : LCINDX
 C   dipole.h : DIPMN(1:3)
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "priunit.h"

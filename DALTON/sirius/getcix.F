@@ -146,7 +146,6 @@ C   INFIND : IROW(*)
 C   INFTAP : LUH2AC
 C   CBGETDIS : IADH2
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infind.h"
@@ -214,7 +213,6 @@ C   CIINFO : ICOMBI,IPSIGN, MXNDT, MXNCS
 C   CBESPN : ISPIN1,ISPIN2
 C   SPINFO : MULTS,MS2
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "infinp.h"
@@ -463,7 +461,6 @@ C   CIINFO : MXNDT, MXNCS
 C   CBESPN : ISPIN1,ISPIN2
 C   SPINFO : MULTS,MS2
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "infinp.h"
@@ -573,7 +570,6 @@ C   INFORB : NASHT,NAS1(*),NAS2(*),NAS3(*)
 C   CIINFO : ICOMBI,IPSIGN, MXNDT, MXNCS
 C   SPINFO : MULTS,MS2
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "infinp.h"
 #include "inforb.h"

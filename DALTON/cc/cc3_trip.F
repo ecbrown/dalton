@@ -42,7 +42,6 @@ C  /* Deck cc3_triplet */
 #include "priunit.h"
 #include "dummy.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "mxcent.h"
 #include "aovec.h"
 #include "iratdef.h"
@@ -1307,7 +1306,6 @@ C  /* Deck cc33_transtemp */
 !
 #include "priunit.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "mxcent.h"
 #include "aovec.h"
 #include "ccsdsym.h"

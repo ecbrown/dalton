@@ -1013,7 +1013,6 @@ C   INFORB : NNASHX,NNBAST,?
 C   INFIND : ISMO,?
 C CBGETDIS : IADH2
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
@@ -1137,7 +1136,6 @@ C   INFTAP : LUH2AC
 C   INFPRI : P6FLAG
 C CBGETDIS : IADH2
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
       LOGICAL OLDDX
@@ -2122,7 +2120,6 @@ C Used from common blocks:
 C   INFVAR : NCONF
 C   INFIND : IROW(*)
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "infinp.h"
 #include "infind.h"
@@ -2290,7 +2287,6 @@ C   INFIND : ?
 C   INFDIM : ?
 C   INFTAP : LUIT1,?
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "infinp.h"

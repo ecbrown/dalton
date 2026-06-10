@@ -259,7 +259,6 @@ C infinp.h : HSROHF, DODFT, ?
 C
 #include "infdim.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "infinp.h"
 #include "inforb.h"
 #include "infvar.h"
@@ -1207,7 +1206,6 @@ C INFINP : DIRFCK
 C
 #include "dftcom.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "wrkrsp.h"
 #include "infrsp.h"
@@ -1388,7 +1386,6 @@ C Used from common blocks:
 C  ?
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infind.h"
@@ -1672,7 +1669,6 @@ C
 #include "rspprp.h"
 #include "infhyp.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "infdim.h"
 #include "infind.h"
@@ -1759,7 +1755,6 @@ C     tions.
 C
 #include "implicit.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infdim.h"
@@ -1851,7 +1846,6 @@ C
       PARAMETER ( D0 = 0.0D0, D2 = 2.0D0, DM1 = -1.0D0 )
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "infvar.h"
 #include "inforb.h"
@@ -2035,7 +2029,6 @@ C Used from common blocks:
 C   INFORB : NSYM, MULD2H, NORBT, NASHT, IASH, NASH
 C   INFIND : ISX, NSM, IROW
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
@@ -2092,7 +2085,6 @@ C
       PARAMETER ( D0 = 0.0D0, D1 = 1.0D0, DM1 = -1.0D0, D2 = 2.0D0 )
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "wrkrsp.h"
 #include "infrsp.h"
@@ -2327,7 +2319,6 @@ C
 #include "implicit.h"
 #include "infdim.h"
 #include "inforb.h"
-#include "maxash.h"
 #include "infvar.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
@@ -2378,7 +2369,6 @@ C
 #include "infdim.h"
 #include "inforb.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
 #include "rspprp.h"
@@ -2780,7 +2770,6 @@ C     the Z and the Y part of the vector.
 C
 #include "implicit.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "infvar.h"
 #include "inforb.h"
@@ -2833,7 +2822,6 @@ C     does the transformation
 C
 #include "implicit.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "infvar.h"
 #include "inforb.h"
@@ -2894,7 +2882,6 @@ C
 #include "implicit.h"
 #include "infdim.h"
 #include "inforb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "infvar.h"
 #include "infrsp.h"
@@ -2986,7 +2973,6 @@ C
       PARAMETER (D0 = 0.0D0, D1 = 1.0D0, DM1 = -1.0D0 )
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infind.h"
@@ -3262,7 +3248,6 @@ C
 C     Layout the core for the calculation of A[2] times one vector
 C
 #include "implicit.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "infdim.h"
 #include "inforb.h"
@@ -3347,7 +3332,6 @@ C
       PARAMETER( D0 = 0.0D0, D1 = 1.0D0, DH = 0.5D0 )
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "infdim.h"
 #include "inforb.h"
@@ -3710,7 +3694,6 @@ C    7) k(u,t) = sum(x) zymat(u,x) D(t,x) - zymat(x,t) D(x,u)
 C
 #include "implicit.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "infvar.h"
 #include "inforb.h"
@@ -3873,7 +3856,6 @@ C
       PARAMETER ( D0 = 0.0D0, D1 = 1.0D0, DM1 = -1.0D0, D2 = 2.0D0 )
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "wrkrsp.h"
 #include "infrsp.h"

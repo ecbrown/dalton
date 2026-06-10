@@ -389,7 +389,6 @@ C   INFIND: ISW(*)
 C   INFVAR: NWOPT,JWOP(2,*)
 C
 #include "priunit.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infind.h"
@@ -936,7 +935,6 @@ C INFORB : NASHT, NNASHX, NSYM, NASH(*), IIORB(*),
 C          NISH(*), NOCC(*)
 C INFIND : IROW(*), ICH(*)
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infind.h"
@@ -990,7 +988,6 @@ C
 C INFORB : NORBT, NASHT, N2ASHX
 C INFIND : IOBTYP(*), ICH(*)
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infind.h"
@@ -1032,7 +1029,6 @@ C
 C INFORB : NORBT, NASHT, NNORBX,NNASHX
 C INFIND : IOBTYP(*), ICH(*)
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infind.h"
@@ -1820,7 +1816,6 @@ C   INFIND : IROW(:),ISAO(:)
 C   INFTAP : LUSUPM
 C   PRIUNIT: LUERR, IPRSTAT
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"

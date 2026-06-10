@@ -33,7 +33,6 @@ C
       DATA SPD/'S','P','D','F','G','H','I'/
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "inforb.h"
 #include "infrsp.h"
 #include "infind.h"

@@ -659,7 +659,6 @@ C Used from common blocks:
 C   INFVAR : NWOPT
 C   INFIND : IROW(*)
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "infind.h"
@@ -983,7 +982,6 @@ C
 C
 C Common blocks:
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"

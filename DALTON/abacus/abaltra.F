@@ -61,7 +61,6 @@ C  INFORB : NASHT,NBAST,N2BASX,N2ASHX
 C  INFIND : NSM()
 C  INFTRL : NDAC(),MXNDAO
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infind.h"
@@ -218,7 +217,6 @@ C   INFORB : NCMOT,NBAST,NASHT,...
 C   INFIND : ISAO(*)
 C   INFTRL : MXNDAO
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "inftap.h"
@@ -545,7 +543,6 @@ C   INFORB : NBAST, NCMOT
 C   INFIND : ISAO(*)
 C   INFTRL : MXNDAO
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
@@ -661,7 +658,6 @@ C   INFIND : IROW(*),ISAO(*)
 C   INFTRL : MXNDAO
 C   ERIBUF : LBUF,NIBUF
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infind.h"
@@ -849,7 +845,6 @@ C Used from common blocks:
 C  INFORB : NASHT,NASH(),IASH()
 C  INFIND : NSM()
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infind.h"

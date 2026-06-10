@@ -167,7 +167,6 @@ C Used from common blocks:
 C  INFORB: NISHT,NASHT
 C  INFIND: IROW(*), ISX(*)
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infind.h"
@@ -529,7 +528,6 @@ C    INFORB: NISHT,NASHT
 C    INFVAR: NWOPH,JWOP(2,*)
 C    INFIND: IROW(*),IOBTYP(*),ISX(*)
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infvar.h"
@@ -633,7 +631,6 @@ C   INFTAP: LUSOL,  LUIT2
 C   INFPRI: IPRSOL
 C   dftcom.h : SRDFT_SPINDNS
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "infinp.h"
@@ -1049,7 +1046,6 @@ C   INFINP: NLMSOL, LSOLMX, EPSOL, RSOL(3)
 C   INFORB: NNASHX, NNBASX, NNORBX, etc.
 C   INFTAP: LUSOL
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "infinp.h"
@@ -1407,7 +1403,6 @@ C    INFLIN : NCONST, NVARPT, NWOPPT
 C    INFTAP : LUSOL
 C   dftcom.h : SRDFT_SPINDNS
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "infinp.h"
@@ -1654,7 +1649,6 @@ C    INFTAP : LUSOL
 C    INFPRI : IPRSOL
 C   dftcom.h : SRDFT_SPINDNS
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "infinp.h"

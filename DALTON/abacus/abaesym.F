@@ -546,7 +546,6 @@ C
       DIMENSION FC(*),FV(*),FOCK(*),UDV(NASHDI,NASHDI)
       DIMENSION EODIA(*)
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "mxcent.h"
       PARAMETER (D0 = 0.0D0, D2 =2.0D0)
