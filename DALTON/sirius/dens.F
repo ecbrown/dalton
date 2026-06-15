@@ -16,11 +16,9 @@
 !
 !
 C
-#ifdef UNDEF
-/* Comdeck last_changes */
 C modifications by jeppe sunday jan 17  1988  ( DSPDM3 ADDED )
 C 880715-hjaaj: Lunar to Sirius orbital reordering.
-#endif
+C
 C  /* Deck dispdm */
       SUBROUTINE DISPDM(RHOA,RHOB,RHO1,RHO2,NORB,K,L,
      *                  RHOW,ILTSOB,ISTLOB,L1,L2,IRA,IRB)
@@ -1873,6 +1871,9 @@ C
       LUR = -1
 c. Allocate local memory
       KFREEO = KFREE
+      CALL GET_MXPST(MXPST,XNDXCI(KNSSOA),XNDXCI(KNSSOB),
+     &   NOCTPA,NOCTPB,MAXSYM)
+!     write (lupri,*) 'from get_mxpst:',mxpst
       CALL MEMADD(KLLSOS,MAXSYM,KFREE,1)
       CALL MEMADD(KLRSOS,MAXSYM,KFREE,1)
       CALL MEMADD(KLSXST,MAXSYM ** 2, KFREE,1)
@@ -1881,9 +1882,12 @@ c. Allocate local memory
       CALL MEMADD(KL,MXPST,KFREE,1)
       CALL MEMADD(KR,MXPST,KFREE,1)
       CALL MEMADD(KSIGNA,MXPST,KFREE,2)
-      CALL MEMADD(KSGNAR,MXPST,KFREE,2)
-      CALL MEMADD(KIIJSX,MXPST,KFREE,1)
-      CALL MEMADD(KITSOX,MXPST,KFREE,1)
+      ! make sure enough space for single excitations from a string (incl. E_ii)
+      ! (for small test cases, as CAS(6,4), this can be bigger than MXPST)
+      MXPST_1 = MXPST + NASHT
+      CALL MEMADD(KSGNAR,MXPST_1,KFREE,2)
+      CALL MEMADD(KIIJSX,MXPST_1,KFREE,1)
+      CALL MEMADD(KITSOX,MXPST_1,KFREE,1)
       CALL MEMADD(KVEC1,MXPST,KFREE,2)
       CALL MEMADD(KSCR1,MXPST,KFREE,2)
       CALL MEMADD(KNSXPT,MXPTP,KFREE,1)
@@ -1905,7 +1909,7 @@ c. And then , the density matrix
      &            XNDXCI(KISSOA),XNDXCI(KNSSOA),
      &            XNDXCI(KISSOB),XNDXCI(KNSSOB),NOCTPA,NOCTPB,
      &            XNDXCI(KISSYM),WORK(KLSXST),MAXSYM,MAXSYM,
-     &            XNDXCI(1),NASHT,RHO1,RHO2,WORK(KLC2) ,
+     &            XNDXCI(1),NASHT,MXPST,RHO1,RHO2,WORK(KLC2) ,
      &            XNDXCI(KICREA),XNDXCI(KIANNI),
      &            IDMTYP,PERMSM,XNDXCI(KTPFOB),ISPIN1,ISPIN2,ILVERV,
      &            XNDXCI(KLTSOB),XNDXCI(KSTLOB),
@@ -2014,3 +2018,15 @@ C
       END IF
       RETURN
       END
+      SUBROUTINE GET_MXPST(MXPST,NSSOA,NSSOB,
+     &   NOCTPA,NOCTPB,MAXSYM)
+      implicit none
+      INTEGER MXPST, NOCTPA, NOCTPB, MAXSYM
+      INTEGER NSSOA(NOCTPA,MAXSYM), NSSOB(NOCTPB,MAXSYM)
+      INTEGER IMXSOA, IMXSOB
+      IMXSOA = MAXVAL( NSSOA(1:NOCTPA,1:MAXSYM) )
+      IMXSOB = MAXVAL( NSSOB(1:NOCTPB,1:MAXSYM) )
+      MXPST  = MAX(IMXSOA,IMXSOB)
+      RETURN
+      END
+! -- end of sirius/dens.F --
