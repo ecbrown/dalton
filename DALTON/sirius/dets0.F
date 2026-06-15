@@ -304,14 +304,9 @@ c. Output
 C
 #include "priunit.h"
 C
-#if defined (VAR_STACKMEM)
+C - automatic arrays:
       INTEGER   OCC(NORB),UNOCC(NORB),ISIGN(NORB)
       INTEGER   IEXP(NORB),STRIN2(NORB)
-#else
-#include "mxpdim.h"
-      INTEGER   OCC(MAXASH),UNOCC(MAXASH),ISIGN(MAXASH)
-      INTEGER   IEXP(MAXASH),STRIN2(MAXASH)
-#endif
 C
 C T*(NUM,STRING GIVES THE FOLLOWING INFORMATION :
 C TIJ(NUM,STRING) : IJVALUE FOR SINGLE EXCITATION
@@ -320,14 +315,6 @@ C
 C NEXFST ( I ) : NUMBER OF ALLOWED SINGLE EXCITATIONS FOR STRING I
 C
        CALL ISETVC(NEXFST,NEL,NSTRIN)
-#if !defined (VAR_STACKMEM)
-      IF (NORB .GT. MAXASH) THEN
-         WRITE (LUPRI,'(/A,I5,A,I5,A)')
-     *   ' ERROR in SEXCI, NORB =',NORB,' is greater than dimension',
-     *   MAXASH,' of local variables OCC,UNOCC,IEXP,ISIGN,STRIN2.'
-         CALL QUIT('SEXCI error: increase MAXASH')
-      END IF
-#endif
       IF ( NTEST .GE. 15 ) THEN
          WRITE(LUPRI,*) ' NEWORD ARRAY IN SEXCI '
          CALL IWRTMA(NEWORD,1,NSTRIN,1,NSTRIN)
@@ -770,11 +757,12 @@ C
 C     Check max number of active orbitals
 C
       IF (NORB .GT. MAXASH) THEN
-         WRITE (LUPRI,'(/A,2(/A,I5))')
-     &      ' DETINF ERROR, this version of CI module cannot'//
+         WRITE (LUPRI,'(/A,2(/A,I5)/A)')
+     &      ' DETINF ERROR, this version of SIRIUS CI module cannot'//
      &      ' handle so many orbitals.',
      &      ' The total number of active orbitals:   ',NORB,
-     &      ' is greater than fixed parameter MAXASH=',MAXASH
+     &      ' is greater than fixed parameter MAXASH=',MAXASH,
+     &      ' Increase MAXASH parameter in sirius/mxpdim.h to proceed.'
          CALL QUIT('DETINF: Too many active orbitals for this version')
       END IF
 C
