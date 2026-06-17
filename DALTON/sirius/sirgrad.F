@@ -1,4 +1,4 @@
-!#define notSIRGRAD_DEBUG
+!define SIRGRAD_DEBUG
 !
 !  Dalton, a molecular electronic structure program
 !  Copyright (C) The Dalton Authors (see AUTHORS file for details).
@@ -106,7 +106,7 @@ C Scratch:
 C   WRK(LFRSAV)
 C
 #include "implicit.h"
-      DIMENSION CMO(*),DV(NNASHX,*),DCAO(NBAST,*),DVAO(NBAST,NBAST,*), 
+      DIMENSION CMO(*),DV(NNASHX,*),DCAO(NBAST,*),DVAO(NBAST,NBAST,*),
      &          WRK(*)
       LOGICAL   GETDC, GETDV
 C
@@ -138,7 +138,7 @@ C
 C     ************************************
 C     DVAO matrix
 C
-      
+
       IF (GETDV) THEN
          CALL DZERO(DVAO,N2BASX)
       IF (NASHT .GT. 0) THEN
@@ -244,16 +244,16 @@ C
         IF (GETDC) THEN
           WRITE(LUPRI,'(/A)')
      &    ' FCKDEN: DCAO = Density matrix, inactive part (AO-basis)'
-          CALL OUTPUT(DCAO,1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+          CALL OUTPUT(DCAO,1,NBAST,1,NBAST,NBAST,NBAST,-1,LUPRI)
         END IF
         IF (GETDV) THEN
           WRITE(LUPRI,'(/A)')
      &    ' FCKDEN: DVAO = Density matrix,   active part (AO-basis)'
-          CALL OUTPUT(DVAO,1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+          CALL OUTPUT(DVAO,1,NBAST,1,NBAST,NBAST,NBAST,-1,LUPRI)
         IF (SRDFT_SPINDNS) THEN
           WRITE(LUPRI,'(/A)')
      &    ' FCKDEN: DSAO = Spin density matrix, active part (AO-basis)'
-          CALL OUTPUT(DVAO(1,1,2),1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+          CALL OUTPUT(DVAO(1,1,2),1,NBAST,1,NBAST,NBAST,NBAST,-1,LUPRI)
         END IF
         END IF
       END IF
@@ -645,7 +645,7 @@ C
         CALL OUTPUT(WRK(KH1AO),1,NBAST,1,NBAST,NBAST,NBAST,-1,LUPRI)
         write(lupri,*) 'DCAO ...'
         CALL OUTPUT(DCAO,1,NBAST,1,NBAST,NBAST,NBAST,-1,LUPRI)
-        write(lupri,*) 'FCAO ...'
+        write(lupri,*) 'FC2AO ...'
         CALL OUTPUT(FCAO,1,NBAST,1,NBAST,NBAST,NBAST,-1,LUPRI)
 #endif
 !!
@@ -664,7 +664,7 @@ C
 C
 C ***** add one-electron contribution to FCAO
 C
-C     One-electron contribution is not added for the construction of 
+C     One-electron contribution is not added for the construction of
 C     the exchange operator in the auxilliary basis (WK/UniKA/04-11-2002).
       IF (.NOT. (R12TRA .OR. R12ECO))
      &     CALL DAXPY(N2BASX,D1,WRK(KH1AO),1,FCAO,1)
@@ -677,10 +677,10 @@ C
         ELSE
           WRITE(LUPRI,1001)
         END IF
-        CALL OUTPUT(FCAO,1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+        CALL OUTPUT(FCAO,1,NBAST,1,NBAST,NBAST,NBAST,-1,LUPRI)
         IF (.NOT.ONLYFC) THEN
           WRITE(LUPRI,1100)
-          CALL OUTPUT(FVAO,1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+          CALL OUTPUT(FVAO,1,NBAST,1,NBAST,NBAST,NBAST,-1,LUPRI)
         END IF
       END IF
  1000 FORMAT(/' FCAO = Fock matrix, inactive part (AO-basis)')
@@ -1001,7 +1001,7 @@ C
          IF (IPRSIR .GT. 65) THEN
             WRITE (LUPRI,*)
             WRITE (LUPRI,*) 'H2CD matrix for this |cd) distribution :'
-            CALL OUTPUT(WRK(KH2CD),1,NORBT,1,NORBT,NORBT,NORBT,1,LUPRI)
+            CALL OUTPUT(WRK(KH2CD),1,NORBT,1,NORBT,NORBT,NORBT,-1,LUPRI)
          END IF
          IF (ITYPCD .EQ. 3) THEN
 C        ... |cd) active-active distribution
@@ -1520,7 +1520,6 @@ C
       DATA TABLE/'********','ORBDIAG ','EODATA  '/
 C
       CALL QENTER('GRAD  ')
-
 C
 C     If spin-dependent srDFT then both charge and spin density 1-el matrices
       IF (SRDFT_SPINDNS) THEN
@@ -1623,6 +1622,8 @@ C
 C     CALL FCKMAT(ONLYFC,DV,CMO,EMCMY,FC,FV,WRK,LFREE)
 #ifdef SIRGRAD_DEBUG
          ! debug
+         write(lupri,*) 'CMO in FCKMAT'
+         CALL PRORB(CMO,.FALSE.,LUPRI)
          write(lupri,*) 'FC after FCKMAT'
          call outpkb(fc,NORB,NSYM,-1,lupri)
          write(lupri,*) 'FV after FCKMAT'
@@ -1661,7 +1662,7 @@ C
                WRITE(LUPRI,'(/A)')
      &         ' FSAC, active block of spin-density Fock matrix FS'
                CALL OUTPAK (FCAC(1,2),NASHT,-1,LUPRI)
-            EN DIF
+            END IF
          END IF
       END IF
       IF (NASHT .GT. 1 .AND. .NOT. HSROHF) THEN
@@ -1789,8 +1790,8 @@ C
 C           WRITE (LUW4,'(/A)')
 C    &         ' No redundant orbital variations found.'
          ELSE
-            DO 135 J = 1,MXCORB
-               DO 135 I = 1,MAXOCC
+            DO 135 J = 1,NORBT
+               DO 135 I = 1,NOCCT
                   KLWOP(I,J) = 0
   135       CONTINUE
             IGNEW = 0
@@ -2020,9 +2021,12 @@ C
          CALL QUIT('ORBGRD error, NWOPX .ne. NWOPT,NWOPH')
       END IF
 C
+#ifdef SIRGRAD_DEBUG
+      P6FLAG(16) = .true.
+#endif
       IF (P6FLAG(16) .AND. NASHT .GT. 0) THEN
         WRITE (LUPRI,1000)
-        CALL OUTPUT(FQ,1,NORBT,1,NASHT,NORBT,NASHT,1,LUPRI)
+        CALL OUTPUT(FQ,1,NORBT,1,NASHT,NORBT,NASHT,-1,LUPRI)
       END IF
  1000 FORMAT(/' FQ contribution to Fock matrix')
 C
@@ -2047,10 +2051,14 @@ C
          NL    = L - IORBI
          ITYPK = IOBTYP(K)
          ITYPL = IOBTYP(L)
+          write(lupri,*) 'IG,K,L',IG,K,L,ITYPK,ITYPL
          IF (ITYPK .EQ. JTINAC) THEN
 C ** first index inactive:
             LK = IIORBI + IROW(NL) + NK
             GORB(IG) = GORB(IG) + D4*(FC(LK) + FV(LK,1))
+#ifdef SIRGRAD_DEBUG
+            write(lupri,*) 'I K,L',K,L,FC(LK),FV(LK,1),FV(LK,2),gorb(ig)
+#endif
          ELSE
 C ** first index active
 C    (only other possibility, inactive, is already eliminated):
@@ -2097,7 +2105,8 @@ C ** second index active:
   200       CONTINUE
             GORB(IG) = GORB(IG) - D2*(TEMP + TEMPS + FQ(K,NLW))
 #ifdef SIRGRAD_DEBUG
-            write(lupri,*) 'L,K,G(KL)-2',K,L,GORB(IG)
+            write(lupri,*) 'A K,L',K,L,TEMP,FQ(K,NLW)
+            write(lupri,*) 'K,L,G(KL)-2',K,L,GORB(IG)
             write(lupri,*) 'TEMP,TEMPS,FQ(K,NLW),F(K,L)',
      &      TEMP, TEMPS, FQ(K,NLW), TEMP+TEMPS+FQ(K,NLW)
 #endif
@@ -2109,6 +2118,15 @@ C Make microcanonical average on GORB
 C (AVERAG returns immediately if no averageing requested)
 C
       CALL AVERAG(GORB,NWOPT,1)
+#ifdef SIRGRAD_DEBUG
+      write(lupri,'(/A)') 'Final orbital gradient'
+      do ig = 1, nwopx
+         K = JWOP(1,IG)
+         L = JWOP(2,IG)
+         write(lupri,'(I10,A,2I10,F20.10)') IG,' :',K,L,GORB(IG)
+      end do
+      call quit('quitting, end of ORBGRD test')
+#endif
       CALL QEXIT('ORBGRD')
       RETURN
       END
@@ -2856,6 +2874,7 @@ C Step 4: calculate Fock matrix contributions to the diagonal of the
 C         orbital Hessian.
 C
       IF (ICTL .EQ. 3) THEN
+         IF (HSROHF) CALL DAXPY(NNORBT,-D1,FV,1,FC,1)
          CALL ORDIAG(DV,PV,FC,FV,FQ,WRK(KH2AC),DIAOR,
      *               AVEODG,IPRSIR)
 C        CALL ORDIAG(DV,PV,FC,FV,FQ,H2AC,DIAOR,AVEODG,IPRSIR)
@@ -3006,7 +3025,7 @@ C
       END DO
       ENRACT = EV_ACT
 #ifdef SIRGRAD_DEBUG
-      write(lupri,'(/A,3F16.10)'))
+      write(lupri,'(/A,3F16.10)')
      &  'dbg ENRACT: EV_ACT =',EV_ACT
 #endif
       RETURN
@@ -3417,14 +3436,16 @@ C
      &      WORK(KUDI),NASHT,
      &      WORK(KUDI),NASHT, 1.0D0,
      &      WORK(KUDS),NASHT)
+
       IF (DSLOCALFAC) THEN
          CALL DSCAL(N2ASHX,DSFAC,WORK(KUDS),1)
       END IF
-         CALL DGETSP(NASHT,WORK(KUDS),DS)
+
+      CALL DGETSP(NASHT,WORK(KUDS),DS)
 C
 C     IF (P6FLAG(15)) THEN
-         WRITE (LUPRI,1000)
-         CALL OUTPUT(WORK(KUDS),1,NASHT,1,nasht,nasht,nasht,1,LUPRI)
+        WRITE (LUPRI,1000)
+        CALL OUTPUT(WORK(KUDS),1,NASHT,1,nasht,nasht,nasht,1,LUPRI)
 C     END IF
  1000 FORMAT(/' Spin. den. mat.: DS = (2-Dtot)**2*Dtot Dtot , MO-basis')
 C
