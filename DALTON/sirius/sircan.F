@@ -1,3 +1,4 @@
+#define SIRCAN_DEBUG -1
 !
 !  Dalton, a molecular electronic structure program
 !  Copyright (C) The Dalton Authors (see AUTHORS file for details).
@@ -123,10 +124,10 @@ C
          DO J = 1,NISHI
             OCC(JOCC1+J) = 2.0D0
          END DO
+         JOCC1  = JOCC1 + NISHI
 C
          NASHI  = NASH(ISYM)
       IF (NASHI.EQ.0) GO TO 300
-         JOCC1  = JOCC1 + NISHI
          OCCSUM = 0.0D0
          ENUE1_SYM = 0.0D0
          ENUE2_SYM = 0.0D0
@@ -141,8 +142,8 @@ C
          ENUE_1 = ENUE_1 + ENUE1_SYM
          ENUE_2 = ENUE_2 + ENUE2_SYM
          IF (NCONF.GT.1 .AND. .NOT.ONLYFD .AND. IPRCAN .GT. 0) THEN
-            WRITE (LUW4,3040) ISYM, OCCSUM, (OCC(JOCC1+I),I=1,NASHI)
-            WRITE (LUW4,3041) ENUE1_SYM, ENUE2_SYM
+            WRITE(LUW4,3040) ISYM, OCCSUM, (OCC(JOCC1+I),I=1,NASHI)
+            WRITE(LUW4,3041) ENUE1_SYM, ENUE2_SYM
          END IF
   300 CONTINUE
       WRITE(LUW4,3042) ENUE_1, ENUE_2
@@ -252,6 +253,7 @@ C            are described in Chapter 8 Section E.4 of MOTECC-90
 C            "Transformation to Natural and Fock Type Orbitals"
 C
 C Input:
+C   KEYCNO:
 C   CVECS : NCVECS CI-vectors, no. ICREF determines transformation
 C   CMO   : orbitals corresponding to the CI expansion in CVECS
 C
@@ -264,7 +266,8 @@ C
 #include "implicit.h"
 #include "infvar.h"
       CHARACTER*6 KEYCNO
-      DIMENSION CVECS(NCONF,*),  CMO(*), AOCC(*), INDXCI(*), WRK(*)
+      REAL*8  CVECS(NCONF,*),  CMO(*), AOCC(*), WRK(*)
+      INTEGER INDXCI(*)
 C
 C -- local variables and constants
 C
@@ -355,6 +358,8 @@ C
      *   '     canonical/natural orbital transformation abandoned.'
          GO TO 9999
       END IF
+      IF (IPRCNO .GE. 1)
+     &   write(lupri,*) 'TRTOFC, TRTONO, TRTOCO',TRTOFC,TRTONO, TRTOCO
 C
 C     Exit if LNOROT .true., that is, if orbitals are frozen with
 C     .NO ROT (old input) or .FREEZE (new input).
@@ -410,8 +415,8 @@ C     If spin-dependent srDFT then both charge and spin density 1-el matrices
          NDV = 1
       END IF
       KDV    = KFRSAV
-      KUNO   = KDV    + NDV*NNASHX
       KDSV   = KDV    + NNASHX
+      KUNO   = KDV    + NDV*NNASHX
       KWRK1  = KUNO   + N2ASHX
       LWRK1  = LWRK   - KWRK1
 C .. 1.2 .. (FCKMAT)
@@ -423,6 +428,10 @@ C .. 1.2 .. (FCKMAT)
          KWRK2  = KFV    + NNORBT
       END IF
       IF (SRHYBR) KWRK2 = KWRK2 + NNORBT
+#if SIRCAN_DEBUG > 1
+      write(lupri,*) 'TRTOFC, TRTONO, TRTOCO',TRTOFC,TRTONO, TRTOCO
+#endif
+C
 C     ... space for extra matrix for SRHYBR
 C         but we do not use this matrix in SIRCNO /hjaaj oct 04
       LWRK2  = LWRK   - KWRK2
@@ -462,8 +471,8 @@ C        CALL MAKDV(CREF,DV,INDXCI,WRK,LFREE)
          IF (GETOCC) AOCC(1) = WRK(KDV)
          IF (NDV.EQ.2) WRK(KDSV)=MOD(NACTEL,2)
       END IF
-      IF (NDV .EQ. 2) THEN
-      END IF
+C
+
       IF (TRTONO) THEN
          TRTONO = .FALSE.
          DO J = 2, NASHT
@@ -496,11 +505,14 @@ C
 C     CALL FCKMAT(ONLYFC,DV,CMO,EMY,FC,FV,WRK,LFREE)
       IF (NASHT .GT. 0) THEN
          CALL DAXPY(NNORBT,1.0D0,WRK(KFV),1,WRK(KFC),1)
-         IF (SRDFT_SPINDNS) THEN
-            CALL DAXPY(NNORBT,1.0D0,WRK(KFV+NNORBT),1,WRK(KFC),1)
-         END IF
       END IF
       IF (SUPSYM) CALL AVEFCK(WRK(KFC))
+#if SIRCAN_DEBUG > 4
+      write(lupri,*) 'SIRCNO debug, CMO'
+      call prorb(cmo,.false.,lupri)
+      write(lupri,*) 'SIRCNO debug, FD matrix'
+      call outpkb(WRK(KFC),norb,nsym,-1,lupri)
+#endif
 C
 C     If (TRTOCO) then extract FDAC=FCAC+FVAC+FSAC for TRACI to canon. orb.
 C
@@ -529,7 +541,7 @@ C
          NFROI = NFRO(ISYM)
          NISHI = NISH(ISYM)
          NOCCI = NOCC(ISYM)
-         NASHI = NOCCI - NISHI
+         NASHI = NASH(ISYM)
          IF (NFROI .GT. 0) THEN
 C           zero off-diagonal frozen-frozen elements
             DO I = 2,NFROI
@@ -551,10 +563,17 @@ C           zero active-secondary block
             CALL DSPZERO(NORBI,WRK(JFC),NISHI+1,NOCCI,NOCCI+1,NORBI)
          END IF
 C
-C
+#if SIRCAN_DEBUG > 4
+      write(lupri,*) 'SIRCNO debug, FD matrix after zeroing, sym',isym
+      call outpkb(WRK(KFC),norb,nsym,-1,lupri)
+#endif
          CALL JACO_THR(WRK(JFC),WRK(JCMO2),NORBI,NORBI,NBASI,0.0D0)
 C        CALL JACO_THR (F,VEC,NB,NMAX,NROWV,THR_JACO)
 C
+#if SIRCAN_DEBUG > 4
+      write(lupri,*) 'SIRCNO debug, FD matrix after JACO, sym',isym
+      call outpkb(WRK(KFC),norb,nsym,-1,lupri)
+#endif
          DO I=1,NORBI
             WRK(KBIG-1 + I) = WRK(JFC-1 + IROW(I+1))
          END DO
@@ -583,8 +602,8 @@ C           order secondary orbitals
          END IF
 C
          IF (IPRCNO .GE. 10)
-     *   WRITE (LUPRI,'(/A,I3,//,(5F14.9))')
-     *   ' Symmetry',ISYM, (WRK(KBIG-1 + I),I=1,NORBI)
+     &   WRITE (LUPRI,'(/A,I3,//,(5F14.9))')
+     &   ' Symmetry',ISYM, (WRK(KBIG-1 + I),I=1,NORBI)
   200 CONTINUE
       IF (SUPSYM) CALL AVEORD()
 C     ... remake ISSORD() as ISSMO() may have changed in ORDRSS
@@ -789,8 +808,8 @@ C   UNO(NASHT,NASHT)
 C   WRK(KFRSAV:KFRSAV+LFRSAV-1)
 C
 #include "implicit.h"
-      DIMENSION CVEC(*), OCCNO(*), UNO(NASHT,*), CMO(*), INDXCI(*),
-     *          WRK(*)
+      REAL*8    CVEC(*), OCCNO(*), UNO(NASHT,NASHT), CMO(*), WRK(*)
+      INTEGER   INDXCI(*)
       LOGICAL   ORDER_in, ORDER, NATORB, MOISNO, NOAVER
 #include "thrzer.h"
 C
@@ -1110,5 +1129,6 @@ C
 
       END DO
 
+      deallocate( TMP )
       END
 C     --- end of DALTON/sirius/sircan.F ---
