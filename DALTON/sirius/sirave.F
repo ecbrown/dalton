@@ -1,3 +1,4 @@
+#define SIRAVE_DEBUG 21
 !
 !  Dalton, a molecular electronic structure program
 !  Copyright (C) The Dalton Authors (see AUTHORS file for details).
@@ -24,13 +25,13 @@ C
 !        HJMAERKE: this means that debug SUPSYM for abelian group
 !        cannot be performed without commenting new code in AVESET!
 !940815-hjaaj:
-!AVESE1,AVEDEG,AVEGTU,AVEPHA: use THRSSY from INFINP (new in INFINP)
+!AVESET_1,AVEDEG,AVEGTU,AVEPHA: use THRSSY from INFINP (new in INFINP)
 !   instead of THREQL parameter; include INFINP
-!AVESE1: Check and reset THRSSY if needed; more print if disentangling
+!AVESET_1: Check and reset THRSSY if needed; more print if disentangling
 !940427-hjaaj: SCALAR directives for Cray (as SCALSUB does not work
 !  for Cray because directive has to be after SUBROUTINE statement)
 !930715-hjaaj
-!AVESE0: define MXDGSS and NINFSS(*,3)
+!AVESET_0: define MXDGSS and NINFSS(*,3)
 !AVEDEG: define MXDGSS
 !===========================================================================
 C  /* Deck averag */
@@ -212,7 +213,7 @@ C
 C  /* Deck aveset */
       SUBROUTINE AVESET(CMO,WRK,KFREE,LFREE)
 C
-C 2-Jul-1992 hjaaj : core allocation for AVESE1
+C 2-Jul-1992 hjaaj : core allocation for AVESET_1
 C
 #include "implicit.h"
       REAL*8  CMO(*), WRK(*)
@@ -228,6 +229,7 @@ C
 #include "infpri.h"
 C
       CALL QENTER('AVESET')
+      IPRAVE = MAX(IPRAVE,SIRAVE_DEBUG)
       IF (SUPSYM) THEN
          IF (IPRAVE .GE. 3) THEN
             WRITE(LUPRI,'(//A)') ' TEST OUTPUT FROM AVESET'
@@ -236,7 +238,7 @@ C
          LFRSAV = LFREE
          CALL MEMGET('REAL',KTKMO,N2ORBX,WRK,KFREE,LFREE)
          CALL MEMGET('INTE',KNDEGS,MXSSYM,WRK,KFREE,LFREE)
-         CALL AVESE1(CMO,WRK(KTKMO),WRK(KNDEGS),
+         CALL AVESET_1(CMO,WRK(KTKMO),WRK(KNDEGS),
      *               WRK,KFREE,LFREE)
          CALL MEMREL('AVESET',WRK,KFRSAV,KFRSAV,KFREE,LFREE)
 C
@@ -259,13 +261,13 @@ C
   300    CONTINUE
       END IF
       IF (.NOT.SUPSYM) THEN
-         CALL AVESE0
+         CALL AVESET_0
       END IF
       CALL QEXIT('AVESET')
       RETURN
       END
-C  /* Deck avese0 */
-      SUBROUTINE AVESE0
+C  /* Deck AVESET_0 */
+      SUBROUTINE AVESET_0
 C
 C 7-Jul-1992 hjaaj
 C Set super symmetry information as symmetry information
@@ -281,7 +283,7 @@ C
 #include "inforb.h"
 #include "infind.h"
 C
-      CALL QENTER('AVESE0')
+      CALL QENTER('AVESET_0')
       NSSYM = NSYM
       DO 100 ISYM = 1,NSYM
          NORBSS(ISYM) = NORB(ISYM)
@@ -295,11 +297,11 @@ C
          ISSORD(IMO) = IMO
   200 CONTINUE
       MXDGSS = 1
-      CALL QEXIT('AVESE0')
+      CALL QEXIT('AVESET_0')
       RETURN
       END
-C  /* Deck avese1 */
-      SUBROUTINE AVESE1(CMO,TKMO,NDEGSS,WRK,KFREE,LFREE)
+C  /* Deck AVESET_1 */
+      SUBROUTINE AVESET_1(CMO,TKMO,NDEGSS,WRK,KFREE,LFREE)
 C
 C Written 29-Jun-1992 Hans Joergen Aa. Jensen and Hinne Hettema
 C
@@ -334,18 +336,18 @@ C
 #include "infpri.h"
 C
 C
-      CALL QENTER('AVESE1')
+      CALL QENTER('AVESET_1')
       IF (THRSSY .GT. TMXSSY) THEN
          NWARN = NWARN + 1
-         WRITE (LUPRI,'(/A/2(A,1P,D10.2))') ' AVESE1-WARNING: SUPSYM'//
-     &      ' threshold for degeneracy and "zero" elements too big;',
+         WRITE (LUPRI,'(/A/2(A,1P,D10.2))') ' AVESET_1-WARNING: SUPSYM'
+     &    //' threshold for degeneracy and "zero" elements too big;',
      &      '                 value reset from',THRSSY,' to',TMXSSY
          THRSSY = TMXSSY
       END IF
       IF (THRSSY .LT. THREQL) THEN
 C        ... THREQL must be .gt. accuracy of diagonalization routine
          NINFO = NINFO + 1
-         WRITE (LUPRI,'(/A/2(A,1P,D10.2))') ' AVESE1-INFO:'//
+         WRITE (LUPRI,'(/A/2(A,1P,D10.2))') ' AVESET_1-INFO:'//
      &      ' SUPSYM threshold for degeneracy and "zero" elements',
      &      '              is reset from',THRSSY,' to',THREQL
          THRSSY = THREQL
@@ -380,6 +382,7 @@ C
          DO 170 IMO = IOFFMO+1,IOFFMO+NORB(ISYM)
             IF (ISSMO(IMO) .EQ. 0) THEN
                NSSYMX = NSSYMX + 1
+               write(lupri,*) 'New supsym',nssymx,' for orbital',imo
                IF (NSSYMX .GT. MXSSYM) GO TO 901
 C     v-------- error exit
                ISSMO(IMO) = NSSYMX
@@ -389,6 +392,7 @@ C     v-------- error exit
             DO 160 JMO = IMO+1,IOFFMO+NORB(ISYM)
             IF (ABS(TKMO(JMO,IMO)) .GT. THRSSY) THEN
             IF (ISSMO(JMO) .EQ. 0) THEN
+               write(lupri,*) '-- coupling to ',JMO, TKMO(JMO,IMO)
 C -- We have a new orbital in the supersymmetry rep.
                ISSMO(JMO) = ISSYM
                NORBSS(ISSYM) = NORBSS(ISSYM) + 1
@@ -397,8 +401,10 @@ C -- We have a conflict and must collapse the two supersym.s
                JSSYMH = MAX(ISSMO(JMO),ISSYM)
                JSSYML = MIN(ISSMO(JMO),ISSYM)
                IF (IPRAVE .GE. 4) THEN
-                  WRITE(LUPRI,'(/A,2I4)')
-     *             ' Collapsing super symmetries :',JSSYML,JSSYMH
+                  WRITE(LUPRI,'(/A,2I4/A,2I5,F20.10/A,2F20.10)')
+     *             ' Collapsing super symmetries :',JSSYML,JSSYMH,
+     &             ' imo, jmo, TKMO coupling',imo,jmo,TKMO(JMO,IMO),
+     &             ' degeneracy: ',TKMO(imo,imo),TKMO(jmo,jmo)
                END IF
                DO 140 KMO = IOFFMO+1,IOFFMO+NORB(ISYM)
                   IF (ISSMO(KMO) .EQ. JSSYMH) ISSMO(KMO) = JSSYML
@@ -418,7 +424,7 @@ C
          NSSYM = NSSYMX
          CALL IZERO(IORBSS,NSSYM)
          WRITE(LUPRI,'(/A/A/)')
-     *      ' After initializing in AVESE1 (step 1)',
+     *      ' After initializing in AVESET_1 (step 1)',
      *      ' ====================================='
          CALL AVEDMP(LUPRI)
       END IF
@@ -454,7 +460,7 @@ C  in case of debugging, get out some print
 C
       IF ( IPRAVE .GE. 3) THEN
          WRITE(LUPRI,'(/A/A/)')
-     *      ' After clearing up in AVESE1 (step 2)',
+     *      ' After clearing up in AVESET_1 (step 2)',
      *      ' ===================================='
          CALL AVEDMP(LUPRI)
       END IF
@@ -480,7 +486,7 @@ C
             NSSMOI = NORBSS(ISSYM)
             NSSMON = NSSMOI / NDEGI
             IF (NDEGI*NSSMON .NE. NSSMOI) THEN
-               CALL QUIT('AVESE1 error: NDEGI*NSSMON .ne. NSSMOI')
+               CALL QUIT('AVESET_1 error: NDEGI*NSSMON .ne. NSSMOI')
             END IF
             KFREE4 = KFREE
             CALL MEMGET('REAL',KUMAT,NDEGI*NDEGI,WRK,KFREE,LFREE)
@@ -489,30 +495,30 @@ C
             CALL AVEDIS(ISSYM,ISYM,NDEGI,NORBI,NBASI,NSSMOI,NSSMON,
      *                  CMO(JCMOI),TKMO,WRK(KINDX1),
      *                  WRK(KUMAT),WRK(KIMODE),WRK(KWRK))
-            CALL MEMREL('AVESE1.AVEDIS',WRK,1,KFREE4,KFREE,LFREE)
+            CALL MEMREL('AVESET_1.AVEDIS',WRK,1,KFREE4,KFREE,LFREE)
          END IF
          END IF
   480 CONTINUE
 C
-      CALL MEMREL('AVESE1.step 4',WRK,1,KFREE1,KFREE,LFREE)
+      CALL MEMREL('AVESET_1.step 4',WRK,1,KFREE1,KFREE,LFREE)
 C
       IF (NDIS .GT. 0) THEN
          IF (ITURN .EQ. 1) THEN
             IF (IPRAVE .GE. 3) WRITE(LUPRI,'(/A)')
-     &         ' AVESE1: new super symmetry analysis after'//
+     &         ' AVESET_1: new super symmetry analysis after'//
      &         ' disentangling degenerate super symmetries.'
             GO TO 100
          END IF
          WRITE(LUPRI,'(/A)')
-     &      ' AVESE1 error: disentangling failed, sorry!'
-         CALL QUIT('AVESE1 error: disentangling failed, sorry!')
+     &      ' AVESET_1 error: disentangling failed, sorry!'
+         CALL QUIT('AVESET_1 error: disentangling failed, sorry!')
       END IF
 C
 C Step 5: Check (and change) relative phases of MO's
 C
       IF (IPRAVE .GE. 4) THEN
          WRITE(LUPRI,'(/A)')
-     &      ' AVESE1 : checking relative phases of degenerate MOs'
+     &      ' AVESET_1 : checking relative phases of degenerate MOs'
       END IF
       IPHCHA = 0
       DO 580 ISSYM = 1, NSSYM
@@ -525,18 +531,18 @@ C        --- we have a degeneracy to other supersym.(s)
   580 CONTINUE
       IF (IPRAVE .GE. 4 .AND. IPHCHA .GT. 0) THEN
          WRITE(LUPRI,'(A,I5)')
-     &      ' AVESE1 : # of phase shifts of degenerate MOs :',IPHCHA
+     &      ' AVESET_1 : # of phase shifts of degenerate MOs :',IPHCHA
       END IF
 C
-C *** end of subroutine AVESE1
+C *** end of subroutine AVESET_1
 C
-      CALL QEXIT('AVESE1')
+      CALL QEXIT('AVESET_1')
       RETURN
 C
   901 CONTINUE
-      CALL QUIT('AVESE1: NSSYM .gt. MXSSYM in AVESET code 901')
+      CALL QUIT('AVESET_1: NSSYM .gt. MXSSYM in AVESET code 901')
   902 CONTINUE
-      CALL QUIT('AVESE1: Inconsistent NORBSS(NSSYM) code 902')
+      CALL QUIT('AVESET_1: Inconsistent NORBSS(NSSYM) code 902')
       END
 C  /* Deck aveord */
       SUBROUTINE AVEORD()

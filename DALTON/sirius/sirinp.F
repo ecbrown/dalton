@@ -887,9 +887,10 @@ C
          END IF
       END IF
       IF (MCTYPE .LE. 0 .AND. (DOMC .OR. DOCI)) THEN
-         WRITE (LUPRI,'(/A)')
+         WRITE (LUPRI,'(/A/A,I0)')
      &      'INPUT ERROR: MCSCF or CI requested,'//
-     &      ' but neither CAS nor RAS space defined.'
+     &      ' but neither CAS nor RAS space defined.',
+     &      ' MCTYPE = ',MCTYPE
          INPERR = INPERR + 1
       END IF
       IF (DONEVPT) THEN
@@ -3017,10 +3018,10 @@ C
 C ----------------------------------------------
  8010 CONTINUE ! NSYM error (probably)
       WRITE (LUPRI,'(///2A/A,I5/)')
-     &   ' INPUT ERROR in *OPTIMI for keyword ',WORD,
+     &   ' INPUT ERROR in *CONFIG for keyword ',WORD,
      &   ' INPUT ERROR is probably wrong number of symmetries, expected'
      &      ,NSYM
-      CALL QUIT('Input error in *OPTIMI')
+      CALL QUIT('Input error in *CONFIG')
       END
 C  /* Deck scfinp */
       SUBROUTINE SCFINP(WORD,INPERR,ALLOPT)
@@ -3775,6 +3776,8 @@ C
       END
 C  /* Deck cicinp */
       SUBROUTINE CICINP(WORD,INPERR,ALLOPT)
+C
+C Reading *CI INPUT
 C
 C 1-Oct 1987 Hans Agren
 C
@@ -5511,6 +5514,7 @@ C     formulation of NEVPT.
          ELSE
 C          hjaaj Aug 2005 - program validity check, should not be possible
 C          to get here unless someone modifies SIRIUS incorrectly
+           WRITE(IWUNIT,'(/A,I0)') 'ERROR - MCTYPE invalid : ',MCTYPE
            CALL QUIT('SIR_PRTINP ERROR - MCTYPE invalid for DOMC/DOCI')
          END IF
          IF (FLAG(23)) THEN
