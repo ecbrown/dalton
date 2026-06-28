@@ -2044,7 +2044,9 @@ C
          NL    = L - IORBI
          ITYPK = IOBTYP(K)
          ITYPL = IOBTYP(L)
+#if SIRGRAD_DEBUG > 3
           write(lupri,*) 'IG,K,L',IG,K,L,ITYPK,ITYPL
+#endif
          IF (ITYPK .EQ. JTINAC) THEN
 C ** first index inactive:
             LK = IIORBI + IROW(NL) + NK
