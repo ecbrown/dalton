@@ -1416,7 +1416,7 @@ C
       character (len=4), allocatable :: ao_cent(:)
       character (len=4), allocatable :: ao_type(:)
 !     ------------------------------------------------------------------
-      
+
       found   = .false.
       nsym_lu = -1
       call izero(nbas_lu,nsym)
@@ -1775,7 +1775,7 @@ C
          CALL DGEFSP(NBAST,WORK,DMAT(JDG))
       END DO
 C
-C     note equivalence(WORK, IWORK)
+C     RDSUPP call: note equivalence(WORK, IWORK)
 C
       CALL RDSUPP(NSIM,FMAT,DMAT,ISYMDM,WORK,WORK,LFREE)
 C
@@ -1953,6 +1953,27 @@ C                    note NRS = IPQ
             CALL READI4(LUSUPM,LENP,IWORK)
             INDP  = 2*NRS ! "2" as IWORK is always integer*4
             IPQ   = IROW(NP1) + NQ1
+
+
+#ifndef OLD_CODE
+! rewritten Feb 2020, hjaaj, to use BLAS
+            KFREE = 1 + (LENP/2 + 1)
+            IF (KFREE+NNBASX .GT. LFREE) GO TO 820
+            WORK(KFREE:KFREE+NNBASX) = 0.0D0
+            DO IRS = 1, NPQRS
+               WORK(KFREE-1 + IWORK(INDP+IRS)) = WORK(IRS)
+            END DO
+            ! FMAT(1:RSQ,1:NSIM) += H2PQ(1:IRS) * DMAT(  IPQ,1:NSIM)
+            ! FMAT(  IPQ,1:NSIM) += H2PQ(1:IPQ) * DMAT(1:IPQ,1:NSIM)
+            DO ISIM = 1, NSIM
+               DPQ = DMAT(IPQ,ISIM)
+               IF (ABS(DPQ) .GT. THRZER)
+     &            CALL DAXPY(IPQ,DPQ,WORK(KFREE),1,FMAT(1,ISIM),1)
+               FMAT( IPQ , ISIM ) = FMAT( IPQ , ISIM ) +
+     &            DDOT(IPQ,WORK(KFREE),1,DMAT(1,ISIM),1)
+            END DO
+
+#else
             DO 380 ISIM = 1,NSIM
                DPQ = DMAT(IPQ,ISIM)
                IF (ABS(DPQ) .GT. THRZER) THEN
@@ -1971,6 +1992,7 @@ C otherwise use second line.
                FMAT( IPQ , ISIM ) = FMAT( IPQ , ISIM ) + FPQ
 C              FMAT( IPQ , ISIM ) = FPQ
   380       CONTINUE
+#endif
          ELSE
             WRITE (LUPRI,'(//5X,A,I5/5X,A,I12/5X,A/5X,5I5,2I12)')
      &         'RDSUPP ERROR, unrecognized type on LUSUPM:',ITYP,
