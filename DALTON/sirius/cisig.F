@@ -1522,7 +1522,7 @@ C
       CALL GETTIM(T2,W2)
       IF (IPRSIG .GE. 3) WRITE (LUPRI,'(/A,2I10)')
      &   ' CISIGD : KFREE, LFREE =           ',KFREE,LFREE
-      IF (IPRSIG .GE. 1) WRITE (LUPRI,'(A,2F10.3)')
+      IF (IPRSIG .GE. 2) WRITE (LUPRI,'(A,2F10.3)')
      &   ' CISIGD : CPU and wall time (sec) :',T2-T1,W2-W1
 C
       RETURN

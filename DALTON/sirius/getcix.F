@@ -232,7 +232,7 @@ C
 C
       CALL QENTER('SETCI ')
 C
-      IF (IPRCIX .GT. 0)
+      IF (IPRCIX .GT. 1)
      &   WRITE (LUPRI,'(//A/)') ' ----- OUTPUT FROM SETCI -----'
 C
 C CHCKCI returns true if new ci, either because it is first call
