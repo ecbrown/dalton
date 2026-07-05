@@ -61,14 +61,10 @@ C
       DO 20 ITP = 1, NTYP
         IOPEN = MINOP+ITP-1
         IF( IPRINT.GT.20 ) THEN
-          WRITE(LUPRI,*)
-          WRITE(LUPRI,'(A)')
+          WRITE(LUPRI,'(/A/A,I3,A/A/)')
+     &    '  *************************************************',
+     &    '    INFORMATION FOR TYPE WITH ',IOPEN,' OPEN ORBITALS',
      &    '  *************************************************'
-          WRITE(LUPRI,'(A,I3,A)')
-     &    '    INFORMATION FOR TYPE WITH ',IOPEN,' OPEN ORBITALS '
-          WRITE(LUPRI,'(A)')
-     &    '  *************************************************'
-          WRITE(LUPRI,*)
         END IF
         IF( ITP .EQ. 1 ) THEN
           IDTBS = 1
@@ -115,14 +111,12 @@ C. matrix expressing csf's in terms of determinants
         END IF
         IF(NDTFTP(ITP)*NCSFTP(ITP).EQ.0) GOTO 30
         IF( IPRINT.GT.20 ) THEN
-          WRITE(LUPRI,*)
-          WRITE(LUPRI,'(A)')
+          WRITE(LUPRI,'(/A)')
      &    '  *************************************************'
           WRITE(LUPRI,'(A,I3,A)')
      &    '    INFORMATION FOR TYPE WITH ',IOPEN,' OPEN ORBITALS '
-          WRITE(LUPRI,'(A)')
+          WRITE(LUPRI,'(A/)')
      &    '  *************************************************'
-          WRITE(LUPRI,*)
         END IF
         IF(IOPEN .EQ. 0 ) THEN
           DTOC(ICDCBS) = 1.0D0
@@ -3327,18 +3321,13 @@ c
       DIMENSION ILTSOB(*),ISTLOB(*)
       DIMENSION ISTINA(NAEL,*),ISTINB(NBEL,*)
 C
-!     integer, parameter :: mxpst=40000, mxstrin=60000
-!     integer :: lorb(30), nklsta(30)
-!     integer :: INDEX2(MXPST,MXPTP)
-!     integer :: INDX4(MXPST), INDX5(MXPST),INDX6(MXPST)
-!     integer :: IOST(MXSTRIN)
-!     real*8  :: F3(mxpst,mxptp)
-      INTEGER, allocatable ::   LORB(:),NKLSTA(:),INDEX2(:,:) ! INDEX2(MXPST,MXPTP)
-      INTEGER, allocatable ::   INDX4(:),INDX5(:),INDX6(:) !   INDX4(MXPST), INDX5(MXPST),INDX6(MXPST)
-      INTEGER, allocatable ::   IOST(:)
-      REAL*8, allocatable  ::   F3(:,:) ! F3(MXPST,MXPTP)
+      INTEGER, allocatable ::   LORB(:),NKLSTA(:) ! LORB(NORB), NKLSTA(NORB)
+      INTEGER, allocatable ::   INDEX2(:,:) ! INDEX2(MXPST,MXPTP)
+      INTEGER, allocatable ::   INDX4(:),INDX6(:) ! INDX4(MXSTAS), INDX6(MXSTAS) (as INDX1, INDX2 from outside)
+      INTEGER, allocatable ::   IOST(:) ! IOST(MXSTRIN)
+      REAL*8,  allocatable ::   F3(:,:) ! F3(MXPST,MXPTP)
 c
-      INTEGER, SAVE :: SYMPRO(8,8)
+      INTEGER, SAVE        ::   SYMPRO(8,8)
       DATA  SYMPRO/1,2,3,4,5,6,7,8,
      &             2,1,4,3,6,5,8,7,
      &             3,4,1,2,7,8,5,6,
@@ -3355,9 +3344,10 @@ c. MXPST: Largest number of strings in a given SO class
       IMXSOB = MAXVAL( NSSOB(1:NOCTPB,1:MAXSYM) )
       MXPST  = MAX(IMXSOA,IMXSOB)
       MXSTRIN = 2*MXPST
-!     write(lupri,*) 'CISIG9: MXSTRIN, MXPST, NORB',MXSTRIN,MXPST,NORB
-  
-      allocate( INDX4(MXPST), INDX5(MXPST),INDX6(MXPST) )
+!     write(lupri,*) 'CISIG9: MXSTRIN, MXSTAS, MXPST, NORB',
+!    &                        MXSTRIN, MXSTAS, MXPST, NORB
+
+      allocate( INDX4(MXSTAS), INDX6(MXSTAS) )
       allocate( INDEX2(MXPST,MXPTP), F3(MXPST,MXPTP) )
       allocate( LORB(NORB), NKLSTA(NORB) )
       allocate( IOST(MXSTRIN) )
@@ -4056,9 +4046,9 @@ c
         CALL WRTMAT(HC,1,NHCDET,1,NHCDET,0)
       END IF
 c
-      deallocate( INDX4, INDX5, INDX6, INDEX2, F3, LORB, NKLSTA, IOST )
+      deallocate( INDX4, INDX6, INDEX2, F3, LORB, NKLSTA, IOST )
       RETURN
-      END
+      END ! CISIG9
 C  /* Deck lrfex */
 #if defined (VAR_SECSEC)
       SUBROUTINE LRFEX(IJ,JI,IJSM,L,R,SIGN,NLFTP,NRFTP,ITYPST,
