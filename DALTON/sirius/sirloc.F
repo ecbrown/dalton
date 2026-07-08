@@ -25,7 +25,6 @@ C     Written by Claire C.M. Samson (University of Karlsruhe, 28 April 2003).
       PARAMETER (THRES = 1.0D-10)
 #include "priunit.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "infinp.h"
 #include "inforb.h"
 #include "infind.h" 
@@ -619,7 +618,6 @@ C     Written by Claire C.M. Samson (University of Karlsruhe, 28 April 2003).
 #include "implicit.h"
 #include "priunit.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "infinp.h"
 #include "inforb.h"
       DIMENSION ARRA(*)

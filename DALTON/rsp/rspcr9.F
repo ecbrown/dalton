@@ -38,7 +38,6 @@ C  INFINP : DIRFCK
 C  WRKRSP : KSYMOP
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infinp.h"
@@ -89,7 +88,6 @@ C  INFINP : DIRFCK
 C  WRKRSP : KSYMOP
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infinp.h"
@@ -295,7 +293,6 @@ C  INFINP : DIRFCK
 C  WRKRSP : KSYMOP
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infinp.h"
@@ -522,7 +519,6 @@ C  INFINP : DIRFCK
 C  WRKRSP : KSYMOP
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infinp.h"
@@ -565,7 +561,6 @@ C  INFINP : DIRFCK
 C  WRKRSP : KSYMOP
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infinp.h"
@@ -858,7 +853,6 @@ C  INFINP : DIRFCK
 C  WRKRSP : KSYMOP
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infinp.h"
@@ -1165,7 +1159,6 @@ C
       DIMENSION FAO(N2BASX),FMO(N2ORBX),CMO(*),WRK(*)
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "inforb.h"
 #include "infinp.h"
 #include "wrkrsp.h"

@@ -37,7 +37,6 @@ C     for CCD, CCSD
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "maxaqn.h"

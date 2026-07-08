@@ -537,7 +537,6 @@ C   INFORB : NSYM,...
 C   INFIND : ISSMO(),
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "infinp.h"
 #include "inforb.h"
 #include "infind.h"
@@ -632,7 +631,6 @@ C#######################################################################
 #include "inftap.h"
 #include "stex.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "infind.h"
       DIMENSION MULD2H_(8,8) ,
      &   NFRO_(8), NRHF_(8), NISH_(8), NASH_(8), NORB_(8), NBAS_(8)
@@ -1729,7 +1727,6 @@ C#######################################################################
       REAL*8 ANT(*), ANX(*)
 #include "inforb.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "infind.h"
       CALL QENTER('NT2NX')
       CALL DCOPY(NNBAS(1),ANT,1,ANX,1)
@@ -2254,7 +2251,6 @@ cvc
 #include "stex.h"
 #include "inftap.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "infind.h"
 #include "priunit.h"
       CHARACTER*8 STRCOU, STREXC, LABEL

@@ -563,7 +563,6 @@ C
 C  INFDIM : NASHDI
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "inforb.h"
 #include "infind.h"
 #include "infdim.h"
@@ -765,7 +764,6 @@ C
 #include "thrzer.h"
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infind.h"
@@ -893,7 +891,6 @@ C
 C  INFDIM : NASHDI
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "inforb.h"
 #include "infind.h"
 #include "infdim.h"
@@ -1006,7 +1003,6 @@ C
       DIMENSION EVECS(KZYVAR,*),XINDX(*),WRK(*)
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "wrkrsp.h"
 #include "infrsp.h"
@@ -1753,7 +1749,6 @@ C
 C  INFDIM : NASHDI
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "infvar.h"
 #include "inforb.h"
@@ -1885,7 +1880,6 @@ C
       DIMENSION PVDC3(NASHDI,*),WRK(*)
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "inforb.h"
 #include "infdim.h"
 #include "infind.h"
@@ -2141,7 +2135,6 @@ C
 #include "implicit.h"
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infind.h"
@@ -2281,7 +2274,6 @@ C
 #include "implicit.h"
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "inforb.h"
 #include "infdim.h"
 #include "infind.h"
@@ -6630,7 +6622,6 @@ C
       DIMENSION CMO2(NORBT,NORBT,2)
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "infind.h"
 #include "inforb.h"
 #include "infvar.h"
@@ -6693,7 +6684,6 @@ C
 C
 #include "codata.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "infind.h"
 #include "inforb.h"
 #include "infvar.h"

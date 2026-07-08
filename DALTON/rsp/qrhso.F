@@ -61,7 +61,6 @@ C
       PARAMETER (D0 = 0.0D0, D1 = 1.0D0, DM1 = -1.0D0 )
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infind.h"
@@ -406,7 +405,6 @@ C
       PARAMETER (D2 = 2.0D0)
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "infdim.h"
 #include "inftap.h"
@@ -823,7 +821,6 @@ C Used from common blocks:
 C  ?
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infind.h"

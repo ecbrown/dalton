@@ -45,7 +45,6 @@ C
 #include "priunit.h"
 #include "dummy.h"
 #include "ccinftap.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "aovec.h"

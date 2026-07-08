@@ -30,7 +30,6 @@ C
 #include "implicit.h"
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "infinp.h"
 #include "inforb.h"
 #include "infind.h"
@@ -110,7 +109,6 @@ C Used from common blocks:
 C   INFORB :
 C   INFIND : ISMO,IOBTYP
 #include "maxorb.h"
-#include "maxash.h"
 #include "inforb.h"
 #include "infind.h"
 #include "wrkrsp.h"
@@ -274,7 +272,6 @@ C Used from common blocks:
 C   INFORB :
 C   INFIND : ISMO,IOBTYP
 #include "maxorb.h"
-#include "maxash.h"
 #include "inforb.h"
 #include "infind.h"
 #include "infrsp.h"
@@ -529,7 +526,6 @@ C Used from common blocks:
 C   INFORB :
 C   INFIND : ISMO,IOBTYP
 #include "maxorb.h"
-#include "maxash.h"
 #include "inforb.h"
 #include "infind.h"
 #include "infrsp.h"
@@ -600,7 +596,6 @@ C Used from common blocks:
 C   INFORB :
 C   INFIND : ISMO,IOBTYP
 #include "maxorb.h"
-#include "maxash.h"
 #include "inforb.h"
 #include "infind.h"
 #include "infrsp.h"

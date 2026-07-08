@@ -246,7 +246,7 @@ C
          IF (ABACUS_ACTIVE)
      &   CALL QUIT('SETSIR ERROR: .SUPSYM not implemented in ABACUS.')
       ELSE
-         CALL AVESE0
+         CALL AVESET_0
       END IF
       IF (IPRINT .GT. 5) THEN
          CALL HEADER('Information from SIRIFC file in SETSIR',-1)
@@ -406,7 +406,6 @@ C
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "iratdef.h"
 #include "mxcent.h"

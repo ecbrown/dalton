@@ -204,7 +204,6 @@ C   INFIND : IROW(*),ISAO(*)
 C   TRHSO  : ILXYZ
 C   TRINFO : ISP,ISQ,ISR,ISS,NBQ,NPQ,NBRS
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "nuclei.h"
 #include "inforb.h"
@@ -440,7 +439,6 @@ C   INFORB : NORBX,NORBT,NSYM
 C   INFIND : IROW(*)
 C   INFPRI : IPRSIR
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inftap.h"

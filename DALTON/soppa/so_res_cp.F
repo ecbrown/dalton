@@ -33,7 +33,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "mxcent.h"
 CSPAS:10/11-2003: is merged with maxorb.h
 C#include "mxorb.h"

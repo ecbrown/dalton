@@ -84,7 +84,6 @@ C  INFSOP : A2EXIST,KABSAD,KABTAD,...
 C
 #include "gnrinf.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infind.h"

@@ -31,7 +31,6 @@ C
 #include "priunit.h"
 #include "dummy.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "mxcent.h"
 #include "aovec.h"
 #include "iratdef.h"

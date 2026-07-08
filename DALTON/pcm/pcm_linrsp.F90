@@ -81,7 +81,6 @@ contains
     !    WRKRSP :
     !    INFTAP : LUSOL,  LBSYMB
     !
-#include "maxash.h"
 #include "maxorb.h"
 #include "mxcent.h"
     integer(4) :: intrep(9*mxcent), intadr(9*mxcent)

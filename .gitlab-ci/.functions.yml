@@ -35,7 +35,7 @@
   before_script:
     # Update system and install necessary packages
     - dnf -y update
-    - dnf -y install git python python3 python3-pip wget pkg-config ca-certificates gnupg cmake environment-modules
+    - dnf -y install git python python3 python3-pip wget pkg-config ca-certificates gnupg cmake environment-modules which
     # Download Intel GPG key
     - wget https://yum.repos.intel.com/intel-gpg-keys/GPG-PUB-KEY-INTEL-SW-PRODUCTS.PUB
     # Import Intel GPG key
@@ -46,17 +46,11 @@
     - dnf -y update
     - dnf -y install intel-oneapi-compiler-dpcpp-cpp intel-oneapi-compiler-fortran intel-oneapi-mkl intel-oneapi-mpi intel-oneapi-mpi-devel
     # Set up environment for Intel oneAPI
-#   - . /etc/profile.d/modules.sh
-#   - /opt/intel/oneapi/modulefiles-setup.sh --ignore-latest --output-dir=~/intel-oneapi-modulefiles --force
-#   - module use ~/intel-oneapi-modulefiles
-#   - module purge
-#   - echo "=== Available modules ==="
-#   - module avail
-# hjaaj 21-May-2026-1: tried the line below, if it had worked we do not need to update this module load each time Intel updates their API
-#   (It worked for sequential Dalton, but not for MPI parallel Dalton)
-#   - module load --latest tbb compiler-rt compiler mkl mpi
-# hjaaj 21-May-2026-2: tried the explicit line below, gave same result (MPI not working, sequential working; same modules were loaded)
+    - . /etc/profile.d/modules.sh
+    - /opt/intel/oneapi/modulefiles-setup.sh --ignore-latest --output-dir=~/intel-oneapi-modulefiles --force
+    - module use ~/intel-oneapi-modulefiles
+    - module purge
+    - echo "=== Available modules ==="
+    - module avail
+    - module load --latest tbb compiler-rt compiler mkl mpi
 #   - module load tbb/2023.0 compiler-rt/2026.0.0 compiler/2026.0.0 mkl/2026.0 mpi/2021.18
-# hjaaj 21-May-2026-3: Now trying with setvars.sh
-    - source /opt/intel/oneapi/setvars.sh
-

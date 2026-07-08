@@ -301,7 +301,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "mxpdim.h"
-#include "maxash.h"
 #include "strnum.h"
 #include "ciinfo.h"
 c.Added sept 90
@@ -718,7 +717,6 @@ C NOSYM added Nov '88
 C
 #include "mxsmob.h"
 #include "mxpdim.h"
-#include "maxash.h"
 C
 #include "priunit.h"
 #include "spinfo.h"

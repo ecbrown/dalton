@@ -345,7 +345,6 @@ C   INFVAR : JWOPSY
 C   INFLIN : IPRLIN
 C   INFPRI : P6FLAG(11)
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
@@ -404,7 +403,6 @@ C  INFORB : NSYM,NASHT,...
 C  INFVAR : JWOPSY
 C  DFTCOM : SRDFT_SPINDNS
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infvar.h"
@@ -813,7 +811,6 @@ C   INFDIM : NBASMA,?
 C   INFTAP : LUSUPM
 C   DFTCOM : SRDFT_SPINDNS, ?
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
@@ -1458,7 +1455,6 @@ C  INFORB : NORBT, NASHT, N2ASHX, NNASHX, MULD2H(8,8)
 C  INFIND : IROW(:),ISMO(:),NSM(:),ICH(:),IOBTYP(:)
 C  INFVAR : JWOPSY
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infind.h"
@@ -1592,7 +1588,6 @@ C
       DIMENSION FCOEX(NORBT,NORBT,*),FVOEX(NORBT,NORBT,*)
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "inflin.h"
 #include "inforb.h"
@@ -1699,7 +1694,6 @@ C   INFORB :
 C   INFIND : ISMO,IOBTYP
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "inflin.h"
 #include "inforb.h"
 #include "infind.h"
@@ -1829,7 +1823,6 @@ C   INFORB :
 C   INFIND : ISMO,IOBTYP
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "inflin.h"
 #include "inforb.h"
 #include "infind.h"
@@ -2043,7 +2036,6 @@ C   INFORB :
 C   INFIND : ISMO,IOBTYP
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "inflin.h"
 #include "inforb.h"
 #include "infind.h"
@@ -2115,7 +2107,6 @@ C   INFORB :
 C   INFIND : ISMO,IOBTYP
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "inflin.h"
 #include "inforb.h"
 #include "infind.h"
@@ -2185,7 +2176,6 @@ C   INFVAR : JWOPSY
 C   INFIND : ISW, NSM
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "inflin.h"
 #include "inforb.h"
 #include "infvar.h"
@@ -2356,7 +2346,6 @@ C   INFLIN : IPRLIN
 C   INFPRI : P6FLAG(*),?
 C CBGETDIS : IADH2X
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "infinp.h"
@@ -2664,7 +2653,6 @@ C  INFLIN : IPRLIN
 C  INFPRI : P6FLAG(*)
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infind.h"
@@ -2821,7 +2809,6 @@ C
 C   THE MATRIX UDXV IS STORED WITHOUT USING SYMMETRY
 C
 #include "implicit.h"
-#include "maxash.h"
 #include "maxorb.h"
 C
       DIMENSION UDV(NASHT,*),UBOVEC(NORBT,NORBT,*)

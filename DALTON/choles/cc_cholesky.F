@@ -14,7 +14,6 @@ C
       PARAMETER (MXCHRD = 200)
       PARAMETER (MAXQUA = 75)
 #include "maxorb.h"
-#include "maxash.h"
 #include "aovec.h"
 #include "priunit.h"
 #include "iratdef.h"
@@ -986,7 +985,6 @@ C     Purpose: Read destribution of AO integrals.
 C
 #include "implicit.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "iratdef.h"
 C
@@ -1237,7 +1235,6 @@ C
 #include "implicit.h"
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
 #include "maxorb.h"
-#include "maxash.h"
 #include "aovec.h"
 #include "priunit.h"
 #include "iratdef.h"
@@ -2328,7 +2325,6 @@ C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "aovec.h"
 #include "priunit.h"
 #include "iratdef.h"
@@ -2572,7 +2568,6 @@ C
 C
 #include "implicit.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "aovec.h"
 #include "priunit.h"
 #include "iratdef.h"
@@ -2605,7 +2600,6 @@ C
 #include "implicit.h"
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
 #include "maxorb.h"
-#include "maxash.h"
 #include "aovec.h"
 #include "priunit.h"
 #include "iratdef.h"
@@ -2634,7 +2628,6 @@ C/* Deck cho_name */
 C
 #include "implicit.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "aovec.h"
 #include "priunit.h"
 #include "iratdef.h"
@@ -2762,7 +2755,6 @@ C                IND1,IND2  dummy
 C
 #include "implicit.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "aovec.h"
 #include "priunit.h"
 #include "iratdef.h"
@@ -2933,7 +2925,6 @@ C
 C
 #include "implicit.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "aovec.h"
 #include "priunit.h"
 #include "iratdef.h"
@@ -2959,7 +2950,6 @@ C
 #include "implicit.h"
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
 #include "maxorb.h"
-#include "maxash.h"
 #include "aovec.h"
 #include "priunit.h"
 #include "iratdef.h"
@@ -2993,7 +2983,6 @@ C     Purpose: Read destribution of AO integrals.
 C
 #include "implicit.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "iratdef.h"
 C
@@ -3264,7 +3253,6 @@ C
 #include "implicit.h"
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "aovec.h"
 #include "priunit.h"
 #include "iratdef.h"
@@ -3551,7 +3539,6 @@ C
 C
 #include "implicit.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "aovec.h"
 #include "priunit.h"
 #include "iratdef.h"
@@ -3603,7 +3590,6 @@ C
 #include "implicit.h"
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
 #include "maxorb.h"
-#include "maxash.h"
 #include "aovec.h"
 #include "priunit.h"
 #include "iratdef.h"
@@ -3649,7 +3635,6 @@ C     Read NREAD vectors.
 C
 #include "implicit.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "aovec.h"
 #include "priunit.h"
 #include "iratdef.h"
@@ -3867,7 +3852,6 @@ C
 C
 #include "implicit.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "aovec.h"
 #include "priunit.h"
 #include "iratdef.h"
@@ -4106,7 +4090,6 @@ C     Final analysis after overall convergence.
 C
 #include "implicit.h"
 #include "maxorb.h"
-#include "maxash.h"
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION DIAG(*)
       DIMENSION XSEL0(8),YSEL0(8)
@@ -4185,7 +4168,6 @@ C
 #include "implicit.h"
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
 #include "maxorb.h"
-#include "maxash.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "blocks.h"
@@ -4222,7 +4204,6 @@ C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION INDRED(*)
 #include "maxorb.h"
-#include "maxash.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "blocks.h"
@@ -4292,7 +4273,6 @@ C     Purpose: Read destribution of AO integrals.
 C
 #include "implicit.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "iratdef.h"
 C

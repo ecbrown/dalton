@@ -2340,7 +2340,6 @@ C  Used from common blocks:
 C    INFORB: NISHT,NASHT
 C    INFVAR: NWOPH,JWOP(2,*)
 C    INFIND: IOBTYP(*),ISX(*)
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infvar.h"
@@ -2415,7 +2414,6 @@ C  Used from common blocks:
 C    INFORB: NISHT,NASHT
 C    INFVAR: NWOPH,JWOP(2,*)
 C    INFIND: IOBTYP(*),ISX(*)
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infvar.h"

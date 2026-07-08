@@ -641,7 +641,6 @@ C infind.h : ISAO(*)
 C inftap.h : LUPROP
 #include "inforb.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "infind.h"
 #include "inftap.h"
 C -- local constants:
@@ -777,7 +776,6 @@ C
 C  INFDIM : NASHDI
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "infvar.h"
 #include "inforb.h"
@@ -893,7 +891,6 @@ C
       DIMENSION PRPAO(NBAST,*),PRPMO(NORBT,*),WRK(*)
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "inforb.h"
 #include "infind.h"
 #include "infpri.h"

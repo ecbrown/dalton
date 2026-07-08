@@ -1327,7 +1327,6 @@ C          correct in DIIS if AUTOCC and occupations have changed.
 C     SCBRHF : IOPRHF,NFRRHF(*)
 C     INFIND : IROW(*),ISW(*)
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "pgroup.h"
 #include "molde.h"
@@ -1594,7 +1593,6 @@ C   INFTAP: LUIT1,?
 C   INFPRI: ?
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "exeinf.h"
 #include "infinp.h"
@@ -2677,7 +2675,6 @@ C   CBIREA : LMULBS
 C   R12INT : R12CAL
 C dftcom.h : SRDFT_SPINDNS
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "pcmdef.h"

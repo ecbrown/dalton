@@ -58,17 +58,6 @@ orbitals.\index{occupied orbitals!max limit}\index{limits}\\
 orbitals.\index{orbitals!max limit}\index{limits!orbitals}\\
 \verb|MAXWOP| & \verb|infvar.h| & Maximum number of orbital
 rotations.\index{orbital rotations!max limit}\index{limits}\\
-\verb|MXPST| & \verb|mxpdim.h| & The parameter MXPST is the largest
-allowed number\index{limits!CI string types} of \\
-&& string types.  A string type is defined by a given number \\
-&& of electrons in RAS1 and RAS3. So for a normal CAS or \\
-&& FCI calculation there is only a single string type (all elec-\\
-&&trons in for example RAS2). The number of string types \\
-&& become large when one allows a large number of electrons \\
-&& in  RAS3  and a large number of holes on RAS1. If the \\
-&& number of  string types in a given calculation exceeds \\
-&& MXPST the program stops, and informs the user to raise\\
-&& MXPST.\\
 \verb|MXCENT| & \verb|mxcent.h| & Maximum number of nuclear centers +
 point charges + ghost orbital centers.\index{nuclei!change max number}\index{limits!number of nuclei}\\
 \verb|MXQN| & \verb|maxaqn.h| & Maximum angular momentum + 1 ($l+1$) in basis
@@ -107,8 +96,8 @@ code} within the
 \dalton\ author group, but not part of any release of the program. In
 such cases, users are asked to take direct contact with one of the
 authors of that code, and ask him/her for the new code
-needed. Such requests are {\em not} to be sent to
-\verb|dalton-admin@kjemi.uio.no|. Note also that this may lead to user
+needed.
+Note also that this may lead to user
 restrictions of the program not contained in the license agreement
 signed for a released version of the program.
 

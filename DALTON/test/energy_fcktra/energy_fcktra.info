@@ -4,3 +4,13 @@
    Wave Functions:   RHF, SOS-MP2, and MCSCF (CAS) / cc-pVDZ
    Test Purpose:     Check energy calculation with symmetry and FCKTRA type 2 direct integral transformation
                      (same as energy_symm test, except that .FCKTRA is used)
+
+   !.2TRATYpe
+   ! "Secret option" for debugging/enhancing 2-electron integral transformation
+
+   !  negative: old integral transformation (before 1988)
+   !  zero    : new integral transformation (from 1988)
+   !  1: standard .FCKTRA
+   !  2: .FCKTRA not parallel, even when PARHER
+   !  3: .FCKTRA not parallel with ONLY_J on AO2_JINT file
+   !  4: .FCKTRA not parallel, do not use ONLY_J on AO2_JINT file

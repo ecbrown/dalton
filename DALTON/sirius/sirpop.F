@@ -39,7 +39,6 @@ C   INFPOP ? a lot
 C   INFTAP : LUIT1
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "mxcent.h"
 #include "priunit.h"
 #include "infinp.h"
@@ -256,7 +255,6 @@ C   INFORB : NBAST,
 C   INFOPT : EMCSCF,
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "mxcent.h"
 #include "priunit.h"
 #include "infpop.h"
@@ -508,7 +506,6 @@ C
 #include "dummy.h"
 #include "mxcent.h"
 #include "maxaqn.h"
-#include "maxash.h"
 #include "maxorb.h"
 C
 ! aosotr: AOINFO(:,3)
@@ -983,7 +980,6 @@ C
 C   INFORB ? NBAST,
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "mxcent.h"
 #include "priunit.h"
 #include "infpop.h"
@@ -1113,7 +1109,6 @@ C   INFORB ? NBAST,
 C
 #include "mxcent.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "infind.h"
 #include "inforb.h"

@@ -242,7 +242,7 @@ CFRAN 17/02/2010 END
       HFXFACSAVE = HFXFAC
       CHIVALSAVE = CHIVAL
       IF (DO_CHOINT) THEN
-         IF (IPRFCK .GT. 0) THEN
+         IF (IPRFCK .GT. 1) THEN
             WRITE(LUPRI,'(/A,I4,A/A,(20I5))')
      &      'SIRFCK: Cholesky construction of',NDMAT,' Fock matrices',
      &      '        IFCTYP:',(IFCTYP(I),I=1,NDMAT)
@@ -309,7 +309,7 @@ C
 
          ENDDO ! I = 1,NDMAT
          DTIME = SECOND() - DTIME
-         IF (IPRFCK .GT. 0 .AND. ICOUN3 .EQ. NDMAT) THEN
+         IF (IPRFCK .GT. 1 .AND. ICOUN3 .EQ. NDMAT) THEN
             WRITE(LUPRI,'(/A,I3,A,F10.2,A,/)')
      &     ' --- SIRFCK Cholesky: ',NDMAT,
      &     ' non-symmetric Fock matrices calculated in',DTIME,' seconds'
@@ -321,7 +321,7 @@ C
 C     ****************** AO direct Fock matrices ***************
 C
 C
-         IF (IPRFCK .GT. 0) THEN
+         IF (IPRFCK .GT. 1) THEN
             WRITE(LUPRI,'(/A,I4,A/A,(20I5))')
      &      'SIRFCK: AO-direct construction of',NDMAT,' Fock matrices',
      &      '        IFCTYP:',(IFCTYP(I),I=1,NDMAT)
@@ -570,7 +570,7 @@ C
       ELSE ! not Cholesky and not AO-direct; i.e. conventional from AOTWOINT and AOSRINT files
 
          IFCTYP_local(1:NDMAT) = IFCTYP(1:NDMAT)
-         IF (IPRFCK .GT. 0) THEN
+         IF (IPRFCK .GT. 1) THEN
             WRITE(LUPRI,'(/A,I4,A/A,(20I5))')
      &      'SIRFCK: Construction of',NDMAT,
      &      ' Fock matrices from integrals on file',
@@ -752,7 +752,7 @@ C                 ... restore DC(I) = DTOT(I) -  DV(I)
          write(lupri,*) 'SIRFCK: final first FMAT'
          call output(FMAT,1,nbast,1,nbast,nbast,nbast,-1,lupri)
 #endif
-      IF (IPRFCK .GT. 0) THEN
+      IF (IPRFCK .GT. 1) THEN
          CALL GETTIM(T1,W1)
          WRITE(LUPRI,'(/A,2F10.3)')
      &   ' SIRFCK: CPU and WALL time used in Fock matrix constructions',
@@ -855,7 +855,13 @@ C
             END IF
           END IF ! iprsrdft .ge. 0
 
-         END IF ! DOERG
+         END IF ! (DOERG)
+         IF (IPRFCK .GT. 1) THEN
+            CALL GETTIM(T2,W2)
+            WRITE(LUPRI,'(/A,2F10.3)')
+     &   ' SIRFCK: CPU and WALL time used for srDFT terms             ',
+     &      T2-T1,W2-W1
+         END IF
 #if SIRFCK_DEBUG > 3
        do i = 1,NDCandDV
          write(lupri,*) 'SIRFCK: Final FMAT no.',i
@@ -1124,7 +1130,7 @@ C
 C
     2 CONTINUE
       CALL GPCLOSE(LU2INT,'KEEP')
-      IF (IPRFCK .GE. 1) THEN
+      IF (IPRFCK .GE. 2) THEN
          WRITE(LUPRI,'(/A,I0,A,I0,A)')
      &   'SIRFCK2: ', NREC,' records with integrals read,  ',
      &   NINTS_TOT,' integrals processed.'

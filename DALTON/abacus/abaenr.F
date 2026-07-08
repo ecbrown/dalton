@@ -55,7 +55,6 @@ C
 #include "priunit.h"
 #include "ibndxdef.h"
 #include "iratdef.h"
-#include "maxash.h"
 #include "maxorb.h"
       PARAMETER (D0 = 0.0D0)
 C
@@ -488,7 +487,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "ibndxdef.h"
-#include "maxash.h"
 #include "maxorb.h"
 C
       DIMENSION SOLEQ(NREDH,*),RD(NVARPT,*),IBNDX(*),WRK(*)
@@ -555,7 +553,6 @@ C
 #include "priunit.h"
 #include "ibndxdef.h"
 #include "dummy.h"
-#include "maxash.h"
 #include "maxorb.h"
       PARAMETER ( FKAPC = 0.4D0, FKAPO = 0.01D0, FKAPNR = 0.25D0)
       PARAMETER ( MAXTST=30, THRLDP = 1.D-20, DTEST=1.0D-4  )
@@ -965,7 +962,6 @@ C  IWRK, integer scratch array(dimension nredh)
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "ibndxdef.h"
       PARAMETER (D0 = 0.0D0)
@@ -1103,7 +1099,7 @@ C  /* Deck anrrst */
 C
 C 13-Aug-1985 hjaaj
 C
-C Purpose: recover restart information in for ANRCTL module.
+C Purpose: recover restart information for ANRCTL module.
 C
 #include "implicit.h"
 #include "dummy.h"

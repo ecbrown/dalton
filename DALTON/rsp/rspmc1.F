@@ -32,7 +32,6 @@ C
 #include "infdim.h"
 #include "inforb.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "infvar.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
@@ -156,7 +155,6 @@ C
       PARAMETER ( D0 = 0.0D0, D1 = 1.0D0, D3 = 3D0, D6 = 6.0D0 )
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "inforb.h"
 #include "infind.h"
 #include "infvar.h"
@@ -294,7 +292,6 @@ C
       PARAMETER ( D1 = 1.0D0, DMH = -0.5D0 )
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "inforb.h"
 #include "infind.h"
 #include "infvar.h"
@@ -390,7 +387,6 @@ C
       PARAMETER ( D0 = 0.0D0, DMH = -0.5D0 , D1 = 1.0D0, D3 = 3.0D0 )
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "inforb.h"
 #include "infind.h"
 #include "infvar.h"
@@ -492,7 +488,6 @@ C
 #include "infdim.h"
 #include "inforb.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "infvar.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
@@ -608,7 +603,6 @@ C
       PARAMETER ( D0 = 0.0D0, D1 = 1.0D0, DH = 0.5D0 )
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "inforb.h"
 #include "infind.h"
 #include "infvar.h"
@@ -814,7 +808,6 @@ C
       PARAMETER ( D1 = 1.0D0 )
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "inforb.h"
 #include "infind.h"
 #include "infvar.h"
@@ -930,7 +923,6 @@ C
       PARAMETER ( D0 = 0.0D0, DH = 0.5D0 , D1 = 1.0D0 )
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "inforb.h"
 #include "infind.h"
 #include "infvar.h"

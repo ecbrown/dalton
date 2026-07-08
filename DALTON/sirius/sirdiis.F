@@ -2336,7 +2336,6 @@ C  INFINP : SUPSYM, LNOROT, NOROT()
 C  SCBRHF : NFRRHF(*), AUTOCC
 C  INFIND : IROW(*),...,ISSMO(*),?
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "infinp.h"
@@ -2694,7 +2693,6 @@ C
 #include "priunit.h"
       REAL*8  FD(norbt)
 
-#include "maxash.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "inforb.h"

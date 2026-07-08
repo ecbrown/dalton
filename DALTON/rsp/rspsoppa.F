@@ -34,7 +34,6 @@ C   INFORB : NSYM,MULD2H(8,8),NRHF(),NVIR(),...
 C   INFMP2 : ...,NFRMP2(),IFRMP2(NORBT),...
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "infpri.h"
 #include "inforb.h"
 #include "infmp2.h"
@@ -138,7 +137,6 @@ C  /* Deck set2soppa */
       INTEGER A,AA,B,BEND,ASYM,BSYM,ABSYM,ABSNDX,ABTNDX
       PARAMETER (IBIG = -100 000 000)
 #include "maxorb.h"
-#include "maxash.h"
 #include "infpri.h"
 #include "inforb.h"
 #include "infsop.h"
@@ -275,7 +273,6 @@ C
 C
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "inforb.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
@@ -406,7 +403,6 @@ C
 C
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "inforb.h"
 #include "infind.h"
 #include "infrsp.h"
@@ -440,7 +436,6 @@ C
 C
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "infmp2.h"
       DIMENSION IADR1(NP,NH)
 #include "inforb.h"
@@ -657,7 +652,6 @@ C
 #include "implicit.h"
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "infmp2.h"
       DIMENSION IADR1(NP,NH)
 #include "inforb.h"
@@ -825,7 +819,6 @@ C
 C
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "infmp2.h"
 #include "inforb.h"
 #include "infrsp.h"
@@ -903,7 +896,6 @@ C
 #include "implicit.h"
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "infmp2.h"
       DIMENSION IADR1(NP,NH)
 #include "inforb.h"
@@ -958,7 +950,6 @@ C
 #include "implicit.h"
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "infmp2.h"
 #include "inforb.h"
 #include "infind.h"
@@ -1041,7 +1032,6 @@ C
 C
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "infpri.h"
 #include "inforb.h"
 #include "infsop.h"
@@ -1184,7 +1174,6 @@ C
 C
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "wrkrsp.h"
 #include "infpri.h"
 #include "inforb.h"
@@ -1273,7 +1262,6 @@ C
 C
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "wrkrsp.h"
 #include "infpri.h"
 #include "inforb.h"
@@ -1425,7 +1413,6 @@ C     Triplet case implementet 21 feb. 1995 by Thomas Enevoldsen (tec)
 C
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "wrkrsp.h"
 #include "infpri.h"
 #include "inforb.h"
@@ -1692,7 +1679,6 @@ C
 C
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 C
       DIMENSION ABSADR(NORBT,NORBT), ABTADR(NORBT,NORBT),
@@ -2039,7 +2025,6 @@ C
 #include "implicit.h"
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "infmp2.h"
       DIMENSION IADR1(NP,NH)
 #include "inforb.h"
@@ -2179,7 +2164,6 @@ C
 C
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "infmp2.h"
 #include "infpri.h"
 #include "inforb.h"
@@ -2330,7 +2314,6 @@ C  INFRSP : IPRRSP
 C  WRKRSP : KSYMOP,KZYVAR
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "infpri.h"
 #include "inforb.h"
@@ -2495,7 +2478,6 @@ C INFRSP : IPRRSP
 C WRKRSP : KSYMOP,KZYVAR
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "infpri.h"
 #include "inforb.h"
@@ -2714,7 +2696,6 @@ C
 C
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "infpri.h"
 #include "inforb.h"
 #include "infsop.h"

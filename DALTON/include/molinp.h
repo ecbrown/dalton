@@ -11,12 +11,12 @@
 ! NONTYP_QM number of QM types for QM3 model, value found by Master in abacus/herrdn.F,
 !           used by slaves to only keep the QM centers in their setup (see abacus/herpar.F)
 !
-      INTEGER    KMLINE, len_MLINE
-      PARAMETER (KMLINE = 2500, len_MLINE = 120)
-      CHARACTER*(len_MLINE) MLINE
-      COMMON /MOLINC/ MLINE(KMLINE)
-      INTEGER         NMLINE,NCLINE        ,NMLINE_1,NMLINE_basis,
-     &                NMLINE_4,NONTYP_QM
-      COMMON /MOLINP/ NMLINE,NCLINE(MXCENT),NMLINE_1,NMLINE_basis,
+      INTEGER, PARAMETER :: KMLINE = 2500, len_MLINE = 120
+      CHARACTER*(len_MLINE) MLINE(KMLINE)
+
+      COMMON /MOLINP_C/ MLINE
+      INTEGER         NMLINE, NCLINE(MXCENT),NMLINE_1,NMLINE_basis
+      INTEGER         NMLINE_4,NONTYP_QM
+      COMMON /MOLINP/ NMLINE, NCLINE, NMLINE_1,NMLINE_basis,            &
      &                NMLINE_4,NONTYP_QM
 ! -- End of molinp.h --

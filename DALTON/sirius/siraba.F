@@ -260,7 +260,6 @@ C   INFORB : NORBT,NNASHX,NNORBT,?
 C   INFIND : IROW(:),ISMO(:),ISW(:),ISX(:),IOBTYP(:)
 C   INFDIM : NASHDI
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "infvar.h"
 #include "inforb.h"
@@ -720,7 +719,6 @@ C   INFLIN : IPRLIN
 C   INFPRI : P6FLAG(*),?
 C CBGETDIS : IADH2X
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "infinp.h"
@@ -996,7 +994,6 @@ C  INFIND : IROW(:),ISMO(:),NSM(:),ICH(:),IOBTYP(:)
 C  INFVAR : JWOPSY
 C  dftcom.h : DFT_SINPDNS
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infind.h"
@@ -1179,7 +1176,6 @@ C
 C INFORB : NORBT, NASHT, N2ASHX
 C INFIND : IOBTYP(*), ICH(*)
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infind.h"
@@ -1520,7 +1516,6 @@ C Used from common blocks:
 C  INFORB : NSYM,NASHT,...
 C  INFVAR : JWOPSY,??????
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infvar.h"

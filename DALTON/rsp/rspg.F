@@ -1325,7 +1325,6 @@ C
 C
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "inforb.h"
 #include "infrsp.h"
 #include "infind.h"
@@ -1577,7 +1576,6 @@ C
 #include "inftap.h" /* LUSIFC, FNSIFC, LBSIFC */
 #include "infpri.h" /* LUERR */
 #include "iratdef.h"/* IRAT */
-#include "maxash.h"
 #include "infind.h" /* ISMO */
 #include "pgroup.h" /* REP */
       PARAMETER (D0=0.0D0, DH=0.5D0, D1=1.0D0, D2=2.0D0)
@@ -1837,7 +1835,6 @@ C
      &   WORK,KFREE,LFREE,PANTI)
 #include "implicit.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "infind.h"
 #include "priunit.h"
 #include "aovec.h"

@@ -248,7 +248,6 @@ C     INFIND: ISX, ISMO
 C     INFTRA: NEWTRA, AO2INTFILE_LABEL, FCKTRA_TYPE, USEDRC, THRP
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "dummy.h"
 #include "priunit.h"
 
@@ -1143,7 +1142,6 @@ C inforb.h : NORB(), ...
 C infind.h : ISSMO
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "pgroup.h"
 #include "infinp.h"
@@ -1608,7 +1606,6 @@ C     INFMP2 : NFRMP2(*)
 C     dftcom.h : SRDFT_SPINDNS
 C     dfterg.h : ESRDFTY
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "gnrinf.h"
@@ -1999,7 +1996,6 @@ C   SCBRHF : NFRRHF(*)
 C   INFMP2 : IPHORD, NP, NH, IFRMP2, MP2FRO
 C
 #include "priunit.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infind.h"
@@ -2211,7 +2207,6 @@ C   INFIND : ISMO(*),?
 C   INFMP2 : NP,NH,?
 C   INFPRI : ?
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infind.h"
@@ -2323,7 +2318,6 @@ C Used from common blocks:
 C  INFORB : NSYM, NRHF(NSYM), NVIR(NSYM), NFRMP2(NSYM), ...
 C  INFMP2 : IPHORD, MP2FRO, INDXPH, IFRMP2,NP,NH
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infmp2.h"
@@ -2502,7 +2496,6 @@ C
 C
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "infind.h"
 #include "inforb.h"
 #include "infmp2.h"
@@ -2543,7 +2536,6 @@ C
       DIMENSION IADR2(NCOL,NROW)
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "infind.h"
 #include "inforb.h"
 #include "infmp2.h"

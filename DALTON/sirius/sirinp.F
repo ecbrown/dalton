@@ -202,7 +202,6 @@ C   CBIHRS : RUNSUP
 C   SPINFO : MULTS, MS2
 C
 #include "gnrinf.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "maxaqn.h"
 #include "mxcent.h"
@@ -515,7 +514,7 @@ C         (default 2, choose symmetry of lowest CI root)
       MAXABS = 3
       MAXAPM = 5
 C MAXRL : Max dimension of reduced L matrix
-      MAXRL  = 120
+      MAXRL  = -1 ! to be set later
 C Use average (approximate) orbital Hessian diagonal
       FLAG(12) = .FALSE.
       RESPHP = .FALSE.
@@ -597,8 +596,8 @@ C
 C********** Default values section ORBINP *****
 C
 C     LMOORD   True if mo:s have to be reordered
-C     BOYORB   True if Boys localization to be used
-C     PIPORB   True if Pipek localization to be used
+C     BOYORB   True if Foster-Boys localization to be used
+C     PIPORB   True if Pipek-Mezey localization to be used
 C
       LMOORD = .FALSE.
       BOYORB = .FALSE.
@@ -799,8 +798,8 @@ c     END IF
 C     ... write CI string info for WESTA program
       IF (BOYORB .OR. PIPORB .OR. BOYSEL) THEN
          IF (SUPSYM) THEN
-            WRITE(LUPRI,'(/A)')
-     &      'WARNING: .SUPSYM ignored because incompatible with .LOCALI'
+            WRITE(LUPRI,'(/A)') 'WARNING: .SUPSYM ignored'//
+     &      ' because incompatible with orbital localization'
             SUPSYM = .FALSE.
             NWARN = NWARN + 1
          END IF
@@ -1080,8 +1079,9 @@ C     If MAXMAC, MAXJT, MAXMIC not specified in input:
             MAXMAC = 40
          END IF
       END IF
-      IF (MAXJT  .LT. 0) MAXJT  = 24
-      IF (MAXMIC .LT. 0) MAXMIC = MAXJT*MAXMAC
+      IF (MAXJT  .LT. 0) MAXJT  = 100
+      IF (MAXMIC .LT. 0) MAXMIC = 30*MAXMAC
+      IF (MAXRL  .LT. 0) MAXRL  = LROOTS+NROOTS*MAXJT+10 ! MAXRL : Max dimension of reduced L matrix
 C
 C ********  END OF READ OF INPUT DATA  **********
 C
@@ -1714,7 +1714,6 @@ C
          IF(THRGRD.LT.D0.OR.THRGRD.GT.D1)  CALL ERRINP( 7,INPERR)
       END IF
       IF(NRHFT .LT.0 .OR.NRHFT .GT.MAXOCC) CALL ERRINP( 9,INPERR)
-      IF(NASHT .LT.0 .OR.NASHT .GT.MAXASH) CALL ERRINP(10,INPERR)
 !     IF(DOSCF .AND. AUTOCC .AND. MCTYPE .GT. 0 .AND. NSYM .GT. 1) THEN
 !        INPERR = INPERR + 1
 !        WRITE (LUPRI,'(/A)') 'ERROR: HF occupation must be specified'//
@@ -2630,21 +2629,22 @@ C *** Option 32: .STEX
       GO TO 100
 C *** Option 34: .APSG
   134 CONTINUE
-        DOAPSG = .TRUE.
-        MCTYPE = 11
-        NUMRUN   = NUMRUN + 1
+         DOAPSG = .TRUE.
+         MCTYPE = 11
+         NUMRUN = NUMRUN + 1
       GO TO 100
 C *** Option 35: .VIRTRUNC
   135 CONTINUE
-        READ (LUCMD,*) N_in_RN, THR_VIRTRUNC
-        DO_VIRTRUNC = .TRUE.
+         READ (LUCMD,*) N_in_RN, THR_VIRTRUNC
+         DO_VIRTRUNC = .TRUE.
+      GO TO 100 
 C
   136 READ (LUCMD,*) XMULFAC_READIN   ! .MULOFA
-      SRCMULOFAC = .TRUE. 
+        SRCMULOFAC = .TRUE. 
       GO TO 100 
 C     Multiplication factor for DS in the localspin model 
   137 READ (LUCMD,*) DSFAC            ! .DSFAC
-      DSLOCALFAC = .TRUE.
+        DSLOCALFAC = .TRUE.
       GO TO 100
   138 READ (LUCMD,*) HEAVISIDE_PVALUE ! .PVALUE
       GO TO 100
@@ -2659,7 +2659,7 @@ C     Multiplication factor for DS in the localspin model
   140 CONTINUE ! .ERF
       READ (LUCMD,*) CHIVAL
       GO TO 100
-C *** Option  41 >MP2SRD<  srDFT Moeller-Plesset PT2 calculation
+C *** Option 41 .MP2SRD  :  srDFT Moeller-Plesset PT2 calculation
   141 CONTINUE
         DOMP2    = .TRUE.
         ADDSRI   = .TRUE.
@@ -3366,7 +3366,7 @@ C
 C 1-Oct 1987 Hans Agren
 C
 #include "implicit.h"
-      PARAMETER (NTABLE = 36)
+      PARAMETER (NTABLE = 37)
       CHARACTER WORD*7, WORD1*7, PROMPT*1, TABLE(NTABLE)*7,
      *          REWORD*12
       LOGICAL ALLOPT
@@ -3398,7 +3398,7 @@ C
      *            '.ORB_TR','.MCAVER','.SIMULT','.THRESH','.OLSEN ',
      *            '.TRACI ','.FOCKDI','.NOTRAC','.CI PHP','.NO ACT',
      *            '.DETERM','.NATONL','.FOCKON','.CI PRO','.SUPSYM',
-     &            '.THRSSY'/
+     &            '.THRSSY','.MAXRL '/
 C
 C Internal flags
       IFNSIM = 0
@@ -3413,14 +3413,14 @@ C
          CALL UPCASE(WORD)
  1001    PROMPT = WORD(1:1)
          IF (PROMPT .EQ. '.') THEN
-            DO 1102 II = 1, NTABLE
+            DO II = 1, NTABLE
                IF (TABLE(II) .EQ. WORD) THEN
                   GO TO (101,102,103,104,105,106,107,108,109,110,
      *                   111,112,113,114,115,116,117,118,119,120,
      *                   121,122,123,124,125,126,127,128,129,130,
-     *                   131,132,133,134,135,136), II
+     *                   131,132,133,134,135,136,137), II
                END IF
- 1102       CONTINUE
+            END DO
             IF (WORD .EQ. '.OPTION') THEN
                IF (.NOT.ALLOPT)
      &            CALL PRTAB(NTABLE,TABLE,WORD1//' input keywords',
@@ -3465,30 +3465,31 @@ C *** Option 1 >ABSORP<  Orbital absorption
 C
 C *** Option 2 >ALWAYS<  Absorption all macroiterations
  102  CONTINUE
-        FLAG(54) = .TRUE.
+         FLAG(54) = .TRUE.
       GO TO 100
 C
 C *** Option 3 >ACTROT<  include specified active-active rotations
+C                        (NWOPT .eq. 0 code for include all active-active rotations)
   103 READ (LUCMD,*) NWOPT
       IF (NWOPT .GT. MAXWOP) THEN
-          WRITE(LUPRI,'(A,I8)')
-     *    ' TOO MANY ACTIVE ROTATIONS SPECIFIED, MAX =',MAXWOP
-          CALL QUIT('SIRIUS INPUT: TOO MANY ACTIVE ROTATIONS SPECIFIED')
+         WRITE(LUPRI,'(A,I8)')
+     *    '.ACTROT : TOO MANY ACTIVE ROTATIONS SPECIFIED, MAX =',MAXWOP
+         CALL QUIT('.ACTROT INPUT: TOO MANY ACTIVE ROTATIONS SPECIFIED')
       END IF
-        DO 195 I = 1,NWOPT
-          READ (LUCMD,*) JWOP(1,I),JWOP(2,I)
-  195   CONTINUE
-        FLAG(23)=.TRUE.
+         DO I = 1,NWOPT
+            READ (LUCMD,*) JWOP(1,I),JWOP(2,I)
+         END DO
+         FLAG(23)=.TRUE.
       GO TO 100
 C
 C *** Option 4 >FROZEN< frozen core orbitals
   104 CONTINUE
-      READ (LUCMD,*) (NFRO(I),I=1,NSYM)
+         READ (LUCMD,*) (NFRO(I),I=1,NSYM)
       GO TO 100
 C
 C *** Option 5 >MAXAPM< maximum number absorptions within a macro iteration
   105 CONTINUE
-      READ (LUCMD,*) MAXAPM
+         READ (LUCMD,*) MAXAPM
       GO TO 100
 C
 C *** Option 6 >SYM CH<  Check symmetry of CI vectors and remove
@@ -3568,8 +3569,7 @@ C                         (.NR ALWAYS takes precedence)
       GO TO 100
 C
 C *** Option 17 >.PHPRES< Select configurations for PHP matrix based on
-C                         largest residual rather than lowest diagonal
-C                         elements.
+C                         largest residual rather than lowest diagonal elements.
   117 RESPHP = .TRUE.
       GO TO 100
 C
@@ -3701,23 +3701,27 @@ C *** Option 32 >NATONL< Only natural (no co:s) for TRACI and output
       GO TO 100
 C
 C *** Option 33 >FOCKON< Only FOCK (no no:s ) for TRACI and output
- 133  CONTINUE
+  133 CONTINUE
         IMCCNO   = 1
         FLAG(48) = .TRUE.
       GO TO 100
 C
 C *** Option 34 >CI PRO< set CI program to be used as MCSCF backbone
- 134  CONTINUE
+  134 CONTINUE
         ci_program = '         '
         READ (LUCMD,*) ci_program(1:9)
       GO TO 100
 C
 C *** Option 35 >SUPSYM< activate super symmetry detection and use
- 135  SUPSYM = .TRUE.
+  135 SUPSYM = .TRUE.
       GO TO 100
 C
 C *** Option 36 >THRSSY< threshold for degeneracy when SUPSYM
- 136  READ(LUCMD,*) THRSSY
+  136 READ(LUCMD,*) THRSSY
+      GO TO 100
+C
+C *** Option 37 >MAXRL < Maximum dimension of reduced L matrix
+  137 READ(LUCMD,*) MAXRL
       GO TO 100
 C
  9000 CONTINUE
@@ -5206,7 +5210,6 @@ C
 C Used from common blocks:
 C   INFVAR : NWOPT
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "infinp.h"
@@ -5258,9 +5261,7 @@ C
   900 FORMAT(/A/' NUMBER OF RHF ORBITALS=',I4,A,' 0 TO',I6)
       RETURN
 C
-   10 WRITE(LUPRI,1000) TAB1,NASHT,TAB2,MAXASH
- 1000 FORMAT(/A/' NUMBER OF ACTIVE ORBITALS=',I4,A,' 0 TO',I6)
-      RETURN
+   10 RETURN
 C
    11 WRITE(LUPRI,1100) TAB1,NSSHT,TAB2,MXCORB
  1100 FORMAT(/A/' NUMBER OF SECONDARY ORBITALS=',I4,A,' 0 TO',I6)
@@ -5307,6 +5308,7 @@ C
 #include "implicit.h"
 C
 C Used from common blocks:
+C   gnrinf : NEWSYM,SIR_INPPRC,EMBEDDING,QM3,QMMM,?
 C   INFINP : DOMC,DOCI,DIRFCK,FLAG(21),MCTYPE,THR*,NFIELD,...,?
 C   INFVAR : NCONF,NWOPT,NVAR
 C   INFIND : ISMO(),?
@@ -5314,14 +5316,12 @@ C   INFDIM : MAXPHP
 C   SCBRHF : IOPRHF,NFRRHF(*),MAXFCK
 C   INFMP2 : NFRMP2(*)
 C   DFTCOM : DODFT, DOSRBCK, ...
-C   gnrinf : NEWSYM,SIR_INPPRC,EMBEDDING,QM3,QMMM,?
 C   infpar.h : PARHER
 C   pgroup : GROUP, REP
 C   pcmlog : PCM
 C
 #include "priunit.h"
 #include "mxcent.h"
-#include "maxash.h"
 #include "maxorb.h"
 C
 #include "gnrinf.h"
@@ -5758,6 +5758,11 @@ C     ... get total charge
       IF (.NOT. (DOLUCITA .AND. NUMRUN.EQ.1) ) WRITE(IWUNIT,1002)
      &   TRIM(WFTYPE),NINEL,NACTEL,ICHARG,ISPIN,MS2,
      &   NSYM,GROUP,LSYM,REP(LSYM-1)
+      IF (ABS(ICHARG) .GT. 2) THEN
+         NWARN = NWARN + 1
+         WRITE(LUPRI,'(//A,I0)') '@ WARNING: '//
+     &      'input corresponds to a highly charged molecule: ',ICHARG
+      END IF
  1000 FORMAT(/5X,'Wave function specification'
      &       /5X,'============================')
  1002 FORMAT( '@    Wave function type        --- ',A,' ---',

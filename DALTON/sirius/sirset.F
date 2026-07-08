@@ -38,7 +38,6 @@ C   INFIND : IROW(*)
 C   INFDIM : LBUFMA
 C   INFTAP : LB*
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "infind.h"
 #include "infdim.h"
@@ -136,7 +135,6 @@ C   INFDIM : NWOPMA,MAXPHP,LPHPMX,...
 C   INFOPT : ?
 C   INFLIN : most of it (defined here)
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "infinp.h"
@@ -358,7 +356,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infind.h"
@@ -626,7 +623,6 @@ C   INFIND : ICH(*),?
 C   INFDIM : NWOPMA,?
 C
 #include "priunit.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "infinp.h"
 #include "infvar.h"
@@ -974,7 +970,6 @@ C  INFORB : IORB(*),NISH(*),NAS1(*),NAS2(*),NAS3(*),NAS1T,NAS2T,NAS3T
 C  INFIND : ISSMO
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "infinp.h"
 #include "inforb.h"
 #include "infind.h"

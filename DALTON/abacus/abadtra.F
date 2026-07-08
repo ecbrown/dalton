@@ -67,7 +67,6 @@ C     Called from nuclear Hessian calculation.
 C
 C
 #include "implicit.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "mxcent.h"
       DIMENSION CMO(*),PV(*),FQD(*),H2DAC(*),WORK(KWORK)
@@ -172,7 +171,6 @@ C  INFORB : NASHT,NBAST,N2BASX,N2ASHX,NNASHX
 C  INFIND : NSM(),IROW()
 C  INFTRL : NDAC(),MXNDAO
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
@@ -364,7 +362,6 @@ C   INFORB : NCMOT,NBAST,NASHT,...
 C   INFIND : ISAO(*)
 C   INFTRL : MXNDAO
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "inftap.h"
@@ -730,7 +727,6 @@ C   INFORB : NBAST, NCMOT
 C   INFIND : ISAO(*)
 C   INFTRL : MXNDAO
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
@@ -866,7 +862,6 @@ C   INFIND : IROW(*),ISAO(*)
 C   INFTRL : MXNDAO
 C   ERIBUF : LBUF,NIBUF
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infind.h"
@@ -1154,7 +1149,6 @@ C  INFORB : NASHT,NASH(),IASH()
 C  INFIND : NSM()
 C  INFTRL : NDAC()
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infind.h"

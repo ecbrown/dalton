@@ -80,7 +80,6 @@ C   INFDIM : NORBMA,NBASMA,IVEX4,INTOT, MAXRL
 C   INFTAP : LUIT1,?
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "exeinf.h"
 #include "infinp.h"
@@ -801,7 +800,6 @@ C   INFORB : NSYM,NCMOT,...
 C   INFDIM : NORBMA
 C   INFPRI : P6FLAG()
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "infinp.h"

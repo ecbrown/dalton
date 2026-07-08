@@ -628,11 +628,9 @@ C
 #include "implicit.h"
 C
 C MAXORB is needed in COMMON /INFIND/
-C MAXASH is needed in COMMON /INFIND/
 C MXCENT used from include file mxcent.h
 C LUPRI used from include file priunit.h
 #include "maxorb.h"
-#include "maxash.h"
 #include "mxcent.h"
 #include "priunit.h"
 C
@@ -927,12 +925,10 @@ C
 C
 C
 C IRAT used from include file iratdef.h
-C MAXASH used from include file maxash.h
 C MAXORB, MAXOCC used from include file maxorb.h
 C MXCOOR used from include file mxcent.h
 C LUPRI used from include file priunit.h
 #include "iratdef.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "priunit.h"
@@ -1501,12 +1497,10 @@ C
 C
 C
 C IRAT used from include file iratdef.h
-C MAXASH used from include file maxash.h
 C MAXORB, MAXOCC used from include file maxorb.h
 C MXCOOR used from include file mxcent.h
 C LUPRI used from include file priunit.h
 #include "iratdef.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "priunit.h"
@@ -2119,12 +2113,10 @@ C
 C
 C
 C IRAT used from include file iratdef.h
-C MAXASH used from include file maxash.h
 C MAXORB, MAXOCC used from include file maxorb.h
 C MXCOOR used from include file mxcent.h
 C LUPRI used from include file priunit.h
 #include "iratdef.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "priunit.h"
@@ -2503,12 +2495,10 @@ C
 C
 C
 C IRAT used from include file iratdef.h
-C MAXASH used from include file maxash.h
 C MAXORB, MAXOCC used from include file maxorb.h
 C MXCOOR used from include file mxcent.h
 C LUPRI used from include file priunit.h
 #include "iratdef.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "priunit.h"

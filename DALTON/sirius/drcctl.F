@@ -184,7 +184,6 @@ C   INFORB : NSYM,NORB(*),IORB(*),?
 C   INFIND : ISMO(*),?
 C   INFTRA : IPRTRA, THRP
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
@@ -357,7 +356,6 @@ C
 C Used from common blocks:
 C   INFTRA : IPRTRA,THRP
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"

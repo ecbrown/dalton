@@ -789,7 +789,6 @@ C
 #include "priunit.h"
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "aovec.h"
 C
       DIMENSION INDEXA(MXCORB), WORK(LWORK)

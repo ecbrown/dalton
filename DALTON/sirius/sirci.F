@@ -281,9 +281,9 @@ C
 C
       CALL QENTER('CICTL ')
       TIMTOT = SECOND()
-      WRITE (LUW4,'(//A///)')
+      WRITE (LUW4,'(//A/)')
      *   ' ----- Output from SIRIUS CI module (CICTL) -----'
-      IF (LUPRI .NE. LUW4) WRITE (LUPRI,'(//A///)')
+      IF (LUPRI .NE. LUW4) WRITE (LUPRI,'(//A/)')
      *   ' ----- Output from SIRIUS CI module (CICTL) -----'
       IF (NASHT .LE. 1) THEN
          WRITE(LUPRI,'(//A,I8/)')
@@ -312,6 +312,7 @@ C
          CALL QUIT('SIRCI, number of CI roots exceeds predefined '//
      &             'maximum')
       END IF
+      flush(lupri)
 C
 C
 C     *****************************************************************
@@ -1012,7 +1013,6 @@ C   INFORB : NNASHX,NNBAST,?
 C   INFIND : ISMO,?
 C CBGETDIS : IADH2
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
@@ -1136,7 +1136,6 @@ C   INFTAP : LUH2AC
 C   INFPRI : P6FLAG
 C CBGETDIS : IADH2
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
       LOGICAL OLDDX
@@ -2121,7 +2120,6 @@ C Used from common blocks:
 C   INFVAR : NCONF
 C   INFIND : IROW(*)
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "infinp.h"
 #include "infind.h"
@@ -2289,7 +2287,6 @@ C   INFIND : ?
 C   INFDIM : ?
 C   INFTAP : LUIT1,?
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "infinp.h"

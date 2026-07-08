@@ -89,7 +89,6 @@ C    INFINP : ?
 C    INFORB : NNASHX, NNORBX, NNBASX, etc.
 C    INFTAP : LUSOL, LBSYMB
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "pcmdef.h"
@@ -381,7 +380,6 @@ C    WRKRSP :
 C    INFTAP : LUSOL,  LBSYMB
 C
 #include "pcmdef.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "mxcent.h"
 Ckr     VTEX and QTEX should be brought into this subroutine through

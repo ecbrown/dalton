@@ -284,7 +284,6 @@ C   INFDIM : NBASMA,?
 C   INFTAP : 
 C   PGROUP : REP(),GROUP
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "gnrinf.h"
@@ -752,7 +751,6 @@ C Used from common blocks:
 C   INFORB : NASHT, NNASHX
 C   INFIND : IROW(*),IACTYP(*)
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infind.h"
@@ -820,7 +818,6 @@ C  INFINP: LSYM
 C  INFORB: ICMO(*),...
 C  INFIND: ISSMO()
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "gnrinf.h"
 #include "pgroup.h"

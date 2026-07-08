@@ -135,7 +135,6 @@ C
 #include "implicit.h"
       DIMENSION WORK(LWORK)
 #include "maxorb.h"
-#include "maxash.h"
 #include "aovec.h"
 #include "iratdef.h"
 #include "ccorb.h"

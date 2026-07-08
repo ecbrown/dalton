@@ -34,7 +34,6 @@ C     OBS: CCSD(T) is treated as an addition to CCSD
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "maxaqn.h"

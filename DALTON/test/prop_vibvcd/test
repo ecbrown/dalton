@@ -74,7 +74,7 @@ f.add(from_string = 'Vibrational Frequencies and IR Intensities',
        mask = [4])
 
 # Dipole and rotational strengths
-f.add(from_string = 'Dipole and rotational strengths',
+f.add(from_string = 'Vibrational dipole and rotational strengths',
        num_lines = 24,
        abs_tolerance = 1.0e-2)
 

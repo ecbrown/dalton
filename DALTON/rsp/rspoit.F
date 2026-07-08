@@ -542,7 +542,6 @@ C Used from common blocks
 C   INFORB : NSYM,N2ORBX,N2ORBT,NNORBX,NORBT,...
 C   INFIND : ISMO(*)
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
@@ -991,7 +990,6 @@ C Used from common blocks
 C   INFORB : NSYM,N2ORBX,N2ORBT,NNORBX,NORBT,...
 C   INFIND : ISMO(*)
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
@@ -1372,7 +1370,6 @@ C Used from common blocks:
 C  INFORB : NSYM,NORBT,...
 C  INFIND : ISMO(*)
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
@@ -1479,7 +1476,6 @@ C  Used from common blocks:
 C    INFORB: NORBT, N2ORBT,...
 C    INFIND: ISMO(*)
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infind.h"
@@ -1741,7 +1737,6 @@ C   INFORB : N2ORBX,NORBT,NSYM,...
 C   INFIND : IOBTYP(*),?
 C   INFPRI : IPRSIR
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"

@@ -365,7 +365,6 @@ contains
 #include "maxaqn.h"
 #include "maxorb.h"
 #include "mxcent.h"
-#include "maxash.h"
 #include "iratdef.h"
 #include "priunit.h"
 #include "inforb.h"

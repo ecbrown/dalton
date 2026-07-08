@@ -1057,7 +1057,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "dummy.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "aovec.h"
@@ -1637,7 +1636,6 @@ C     Current models: CCS, CC2 and CCSD
 C
 #include "implicit.h"      
 #include "priunit.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "aovec.h"
