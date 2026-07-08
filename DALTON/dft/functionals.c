@@ -207,7 +207,7 @@ enum FunError
 fun_select_by_name(const char *conf_string)
 {
     integer ok, i;
-    char func_name[20];
+    char func_name[21];
 
     clear_funclist();
     sscanf(conf_string,"%20s", func_name);
