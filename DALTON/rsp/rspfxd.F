@@ -39,7 +39,6 @@ C Used from common blocks:
 C  ?
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "infinp.h"
 #include "inforb.h"
@@ -559,7 +558,6 @@ C Dec 9 1991
 C
 #include "implicit.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infind.h"
@@ -634,7 +632,6 @@ C Dec 9 1991
 C
 #include "implicit.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infind.h"
@@ -745,7 +742,6 @@ C
 C
 #include "dftcom.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "wrkrsp.h"
 #include "infrsp.h"
@@ -937,7 +933,6 @@ C
       PARAMETER ( D0 = 0.0D0, D2 = 2.0D0, DM1 = -1.0D0 )
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "wrkrsp.h"
 #include "infrsp.h"
@@ -1182,7 +1177,6 @@ C
       PARAMETER ( D0 = 0.0D0, D2= 2.0D0, DM1 = -1.0D0 , DMH = -.5D0)
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "wrkrsp.h"
 #include "infrsp.h"
@@ -1400,7 +1394,6 @@ C
       PARAMETER ( D2= 2.0D0, DM1 = -1.0D0 )
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "wrkrsp.h"
 #include "rspprp.h"
@@ -1710,7 +1703,6 @@ C     tions.
 C
 #include "implicit.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "infrsp.h"
 #include "inforb.h"
@@ -1917,7 +1909,6 @@ C     tions.
 C
 #include "implicit.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "infrsp.h"
 #include "inforb.h"
@@ -2213,7 +2204,6 @@ C  /* Deck disac1 */
       SUBROUTINE DISAC1(IC,ID,H2XAC,H2ACAC)
 #include "implicit.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "inforb.h"
 #include "infind.h"
       DIMENSION H2XAC(N2ASHX)
@@ -2229,7 +2219,6 @@ C  /* Deck disac2 */
       SUBROUTINE DISAC2(IC,ID,H2XAC,H2ACAC,ZYMAT,IZYSYM)
 #include "implicit.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infrsp.h"

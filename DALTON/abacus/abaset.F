@@ -406,7 +406,6 @@ C
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "iratdef.h"
 #include "mxcent.h"

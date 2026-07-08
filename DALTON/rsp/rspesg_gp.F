@@ -290,7 +290,6 @@ C
       DIMENSION ZYVEC(KZYWOP,*), ZYMAT(NORBT,NORBT,*)
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "infvar.h"
 #include "inforb.h"
 #include "infind.h"

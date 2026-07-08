@@ -16,8 +16,6 @@
 !
 !
 C
-#ifdef comments
-=======================================================================
 C/* Comdeck comments */
 C CSFDIM --- CISIZE
 C        --- IWEYLF
@@ -35,8 +33,7 @@ C
 C  CSDIAG
 C
 C  CSDTVC
-=======================================================================
-#endif
+C
 C  /* Deck csdtmt */
       SUBROUTINE CSDTMT(IDFTP,ICFTP,DTOC,WORK,IPRINT)
 C
@@ -64,14 +61,10 @@ C
       DO 20 ITP = 1, NTYP
         IOPEN = MINOP+ITP-1
         IF( IPRINT.GT.20 ) THEN
-          WRITE(LUPRI,*)
-          WRITE(LUPRI,'(A)')
+          WRITE(LUPRI,'(/A/A,I3,A/A/)')
+     &    '  *************************************************',
+     &    '    INFORMATION FOR TYPE WITH ',IOPEN,' OPEN ORBITALS',
      &    '  *************************************************'
-          WRITE(LUPRI,'(A,I3,A)')
-     &    '    INFORMATION FOR TYPE WITH ',IOPEN,' OPEN ORBITALS '
-          WRITE(LUPRI,'(A)')
-     &    '  *************************************************'
-          WRITE(LUPRI,*)
         END IF
         IF( ITP .EQ. 1 ) THEN
           IDTBS = 1
@@ -118,14 +111,12 @@ C. matrix expressing csf's in terms of determinants
         END IF
         IF(NDTFTP(ITP)*NCSFTP(ITP).EQ.0) GOTO 30
         IF( IPRINT.GT.20 ) THEN
-          WRITE(LUPRI,*)
-          WRITE(LUPRI,'(A)')
+          WRITE(LUPRI,'(/A)')
      &    '  *************************************************'
           WRITE(LUPRI,'(A,I3,A)')
      &    '    INFORMATION FOR TYPE WITH ',IOPEN,' OPEN ORBITALS '
-          WRITE(LUPRI,'(A)')
+          WRITE(LUPRI,'(A/)')
      &    '  *************************************************'
-          WRITE(LUPRI,*)
         END IF
         IF(IOPEN .EQ. 0 ) THEN
           DTOC(ICDCBS) = 1.0D0
@@ -3272,8 +3263,7 @@ C  /* Deck cisig9 */
      &                  ITYPSA,ITYPSB,NCDTAS,NHDTAS,
      &                  KLCAN,ITPFOB,HCDUM,IDOH2,ECORE,TUVX,WIJKL,
      &                  IPRINT,ISTINA,ISTINB,MXSTAS,
-     &                  ILTSOB,ISTLOB,ISPIN1,ISPIN2,IH8SM,INTFRM,
-     &                  INDEX2,F3)
+     &                  ILTSOB,ISTLOB,ISPIN1,ISPIN2,IH8SM,INTFRM)
 c
 c    PURPOSE: CONSTRUCT SIGMA VECTOR
 c
@@ -3288,12 +3278,12 @@ c before IASM .GT. IBSM
       EXTERNAL BDJEP
 #include "tstjep.h"
 c
+c mxpdim.h: mxptp, mxsmob.h: mxsmob
 #include "mxpdim.h"
-#include "maxash.h"
 #include "mxsmob.h"
 c
       LOGICAL PERMSM  , IH8SM
-      INTEGER TAIJ,TATO,TASYM ,SYMPRO(8,8),DISSYM
+      INTEGER TAIJ,TATO,TASYM ,DISSYM
       INTEGER TBIJ,TBTO,TBSYM
       REAL*8  IJKL
       DIMENSION TAIJ(*),TATO(*)
@@ -3319,21 +3309,25 @@ c
       DIMENSION NCDTAS(*),NHDTAS(*)
       DIMENSION KLCAN(*),ITPFOB(NORB)
       DIMENSION TUVX(*)
-      INTEGER   INDEX2(MXPST,MXPTP),NJBFTP(MXPTP),NJAFTP(MXPTP)
-      DIMENSION F3(MXPST,MXPTP)
-      INTEGER   INDX4(MXPST), INDX5(MXPST),INDX6(MXPST)
+
+      INTEGER   NJBFTP(MXPTP),NJAFTP(MXPTP)
       DIMENSION IFTP(MXPTP),NFTP(MXPTP),IC2OOS(MXPTP,MXPTP)
       DIMENSION WIJKL(*)
 c.added
-CHJ: The MAXASH below is max for NORB.
-      DIMENSION IFTP2(MXPTP),IOST(2*MXPST)
-      DIMENSION LORB(MAXASH),NKLSTA(MAXASH)
+      DIMENSION IFTP2(MXPTP)
       DIMENSION NFTPA(MXPTP,MXSMOB),IFTPA(MXPTP,MXSMOB),
      &          INDX7(MXPTP,MXSMOB)
 c
       DIMENSION ILTSOB(*),ISTLOB(*)
       DIMENSION ISTINA(NAEL,*),ISTINB(NBEL,*)
+C
+      INTEGER, allocatable ::   LORB(:),NKLSTA(:) ! LORB(NORB), NKLSTA(NORB)
+      INTEGER, allocatable ::   INDEX2(:,:) ! INDEX2(MXPST,MXPTP)
+      INTEGER, allocatable ::   INDX4(:),INDX6(:) ! INDX4(MXSTAS), INDX6(MXSTAS) (as INDX1, INDX2 from outside)
+      INTEGER, allocatable ::   IOST(:) ! IOST(MXSTRIN)
+      REAL*8,  allocatable ::   F3(:,:) ! F3(MXPST,MXPTP)
 c
+      INTEGER, SAVE        ::   SYMPRO(8,8)
       DATA  SYMPRO/1,2,3,4,5,6,7,8,
      &             2,1,4,3,6,5,8,7,
      &             3,4,1,2,7,8,5,6,
@@ -3342,15 +3336,36 @@ c
      &             6,5,8,7,2,1,4,3,
      &             7,8,5,6,3,4,1,2,
      &             8,7,6,5,4,3,2,1 /
+
+c
+C --- allocations ---
+c. MXPST: Largest number of strings in a given SO class
+      IMXSOA = MAXVAL( NSSOA(1:NOCTPA,1:MAXSYM) )
+      IMXSOB = MAXVAL( NSSOB(1:NOCTPB,1:MAXSYM) )
+      MXPST  = MAX(IMXSOA,IMXSOB)
+      MXSTRIN = 2*MXPST
+!     write(lupri,*) 'CISIG9: MXSTRIN, MXSTAS, MXPST, NORB',
+!    &                        MXSTRIN, MXSTAS, MXPST, NORB
+
+      allocate( INDX4(MXSTAS), INDX6(MXSTAS) )
+      allocate( INDEX2(MXPST,MXPTP), F3(MXPST,MXPTP) )
+      allocate( LORB(NORB), NKLSTA(NORB) )
+      allocate( IOST(MXSTRIN) )
+
+      IF(NOCTPA.GT.MXPTP.OR.NOCTPB.GT.MXPTP) THEN
+        WRITE(LUPRI,*)
+     &  ' -- MXPTP in CISIG9 insufficient,current value  --',MXPTP
+        WRITE(LUPRI,*)
+     &  ' -- Raise MXPTP in CISIG9 to atleast --' ,MAX(NOCTPA,NOCTPB)
+        CALL QUIT('ERRORS in CISIG9')
+      END IF
+
+! --- 
+
       IF(ISPIN1+ISPIN2.EQ.1) THEN
         CALL SCALVE(HC,-1.0D0,NHCDET)
       END IF
       SIGNLL = (-1.0D0)**(ISPIN1+ISPIN2)
-c
-c.Largest number of strings in a given SO class
-      IMXSOA = MAXVAL( NSSOA(1:NOCTPA,1:MAXSYM) )
-      IMXSOB = MAXVAL( NSSOB(1:NOCTPB,1:MAXSYM) )
-      IMXSO = MAX(IMXSOA,IMXSOB)
 c
       IF(ITSTLP.EQ.1) THEN
          WRITE(LUPRI,*)
@@ -3360,22 +3375,6 @@ c
          WRITE(LUPRI,*)
      &'  CISIG9 : Notice only alpha-beta loops'
       END IF
-      NERR = 0
-      IF(IMXSO.GT.MXPST) THEN
-        WRITE(LUPRI,*)
-     &  ' -- MXPST in CISIG9 insufficient,current value  --',MXPST
-        WRITE(LUPRI,*)
-     &  ' -- Raise MXPST in CISIG9 to atleast -- ',IMXSO
-        NERR = NERR + 1
-      END IF
-      IF(NOCTPA.GT.MXPTP.OR.NOCTPB.GT.MXPTP) THEN
-        WRITE(LUPRI,*)
-     &  ' -- MXPTP in CISIG9 insufficient,current value  --',MXPTP
-        WRITE(LUPRI,*)
-     &  ' -- Raise MXPTP in CISIG9 to atleast --' ,MAX(NOCTPA,NOCTPB)
-        NERR = NERR + 1
-      END IF
-      IF (NERR .GT. 0) CALL QUIT('ERRORS in CISIG9')
 c
       TEST = 1.0D-12
       IF( IDOH2 .NE. 0 ) THEN
@@ -3734,16 +3733,10 @@ c. Obtain all strings of symmetry JSYM that contains orbital K
             IF(IFRST.EQ.1) THEN
 C|            CALL QENTER('OINST',0)
 C             CALL OINSTR(ISTINA(1,IOFFF),NSTASA(JASM),NAEL,K,
-C    &             LSTRIN,IOST,NOCTPA,ITYPSA(IOFFF),IFTP2)
+C    &             LSTRIN,IOST,MXSTRIN,NOCTPA,ITYPSA(IOFFF),IFTP2)
               KTYP = ITPFOB(K)
               CALL OINST3(ISTINA(1,IOFFF),NSSOA(1,JASM),NAEL,
-     &             K,KTYP,LSTRIN,IOST,NOCTPA,IFTP2,1)
-              IF (LSTRIN .GT. 2*MXPST) THEN
-                 WRITE(LUPRI,'(2(/A,I10))')
-     &  ' -- MXPST in CISIG9 insufficient, current value  --',MXPST,
-     &  ' -- Raise (2*MXPST) in CISIG9 to at least        --',LSTRIN
-                 CALL QUIT('CISIG9 after OINST3: MXPST too small')
-              END IF
+     &             K,KTYP,LSTRIN,IOST,MXSTRIN,NOCTPA,IFTP2,1)
               IFRST = 0
 C|            CALL QEXIT('OINST',0)
             END IF
@@ -4053,8 +4046,9 @@ c
         CALL WRTMAT(HC,1,NHCDET,1,NHCDET,0)
       END IF
 c
+      deallocate( INDX4, INDX6, INDEX2, F3, LORB, NKLSTA, IOST )
       RETURN
-      END
+      END ! CISIG9
 C  /* Deck lrfex */
 #if defined (VAR_SECSEC)
       SUBROUTINE LRFEX(IJ,JI,IJSM,L,R,SIGN,NLFTP,NRFTP,ITYPST,
@@ -4541,7 +4535,6 @@ c
       DIMENSION ISELST(*),ISELTP(*)
 c
 #include "mxpdim.h"
-#include "maxash.h"
       COMMON/ADDON/NL1FTP(MXOCTP,2),NL2FTP(MXOCTP,2),NL3FTP(MXOCTP,3),
      &             IJTYP(MAXASH**2),IJTST(9,MXPTP,2)
 c
@@ -4669,8 +4662,8 @@ c
       END
 #endif
 C  /* Deck oinst3 */
-      SUBROUTINE OINST3(STRING,NSSO,NEL,IORB,IORBTP,LSTRIN,ISCAT,
-     &                  NTYPE,NSCPTP,IAB)
+      SUBROUTINE OINST3(STRING,NSSO,NEL,IORB,IORBTP,
+     &                  LSTRIN,ISCAT,MXSTRIN,NTYPE,NSCPTP,IAB)
 c
 c Obtain all strings containing orbital IORB
 c
@@ -4684,6 +4677,7 @@ c NEL    : Number of elecetrons in string
 c IORB   : Orbital required to be occupied
 c IORBTP : Type of orbital IORB ( 1,2,3 )
 c NTYPE  : Number of RAS types
+c MXSTRIN: dimension of ISCAT
 c IAB    : 1 => alpha string, 2 => beta string
 c
 c ========
@@ -4702,10 +4696,9 @@ c
 c.Input
       INTEGER STRING(NEL,*),NSSO(NTYPE)
 c.Output
-      DIMENSION ISCAT(*),NSCPTP(*)
+      DIMENSION ISCAT(MXSTRIN),NSCPTP(*)
 c
 #include "mxpdim.h"
-#include "maxash.h"
       COMMON/ADDON/NL1FTP(MXOCTP,2),NL2FTP(MXOCTP,2),NL3FTP(MXOCTP,3),
      &             IJTYP(MAXASH**2),IJTST(9,MXPTP,2)
 
@@ -4734,7 +4727,7 @@ c
           DO 201 ISTRIN = IBASE, IBASE+NSTRIN-1
             IF(STRING(IOFF,ISTRIN).EQ.IORB) THEN
               LSTRIN = LSTRIN + 1
-              ISCAT(LSTRIN) = ISTRIN
+              IF (LSTRIN .LE. MXSTRIN) ISCAT(LSTRIN) = ISTRIN
               NSCPTP(ITYPE) = NSCPTP(ITYPE)+1
             END IF
   201     CONTINUE
@@ -4743,7 +4736,7 @@ c
             IF(STRING(IOFF,ISTRIN)  .EQ.IORB  .OR.
      &         STRING(IOFF+1,ISTRIN).EQ.IORB) THEN
               LSTRIN = LSTRIN + 1
-              ISCAT(LSTRIN) = ISTRIN
+              IF (LSTRIN .LE. MXSTRIN) ISCAT(LSTRIN) = ISTRIN
               NSCPTP(ITYPE) = NSCPTP(ITYPE)+1
             END IF
   202     CONTINUE
@@ -4752,7 +4745,7 @@ c
             DO 100 IEL = 1, NLFTP
               IF(STRING(IOFF-1+IEL,ISTRIN)  .EQ.IORB) THEN
                 LSTRIN = LSTRIN + 1
-                ISCAT(LSTRIN) = ISTRIN
+                IF (LSTRIN .LE. MXSTRIN) ISCAT(LSTRIN) = ISTRIN
                 NSCPTP(ITYPE) = NSCPTP(ITYPE)+1
               END IF
   100       CONTINUE
@@ -4760,6 +4753,11 @@ c
         END IF
   300 CONTINUE
 c
+      IF (LSTRIN .GT. MXSTRIN) THEN
+         WRITE (LUPRI,*) 'OINST3 error, LSTRIN .gt. MXSTRIN'
+         WRITE (LUPRI,*) 'LSTRIN, MXSTRIN:',LSTRIN,MXSTRIN
+         CALL QUIT('Error in OINST3: MXSTRIN too small')
+      END IF
       NTEST = 0
       IF( NTEST .GE. 1 ) THEN
         WRITE(LUPRI,*) ' STRINGS CONTAINING ORBITAL ' ,IORB
@@ -4780,14 +4778,13 @@ c.Input
 #include "priunit.h"
       DIMENSION ITPFOB(NORB)
 c.Output
-      DIMENSION IJTYP(NORB * NORB )
+      DIMENSION IJTYP(NORB , NORB )
 c
       DO 100 IORB = 1, NORB
         ITYP = ITPFOB(IORB)
         DO 50 JORB = 1, NORB
           JTYP =  ITPFOB(JORB)
-          IJ = (IORB-1)*NORB + JORB
-          IJTYP(IJ) = (ITYP-1)*3 + JTYP
+          IJTYP(JORB,IORB) = (ITYP-1)*3 + JTYP
    50   CONTINUE
   100 CONTINUE
 c
@@ -4955,8 +4952,8 @@ c
 #include "detbas.h"
 #include "strnum.h"
 C
-      DIMENSION XNDXCI(*)
-      DIMENSION ISTRIN(*),NFTP(*)
+      REAL*8   XNDXCI(*)
+      INTEGER  ISTRIN(*),NFTP(*)
 c
       IF(IAB.EQ.1) THEN
         KNSSO  = KNSSOA
@@ -5339,7 +5336,6 @@ C
 C
 #include "priunit.h"
 #include "mxpdim.h"
-#include "maxash.h"
       COMMON/ADDON/NL1FTP(MXOCTP,2),NL2FTP(MXOCTP,2),NL3FTP(MXOCTP,3),
      &             IJTYP(MAXASH**2),IJTST(9,MXPTP,2)
       INTEGER   R,DISSYM(*),SXSTSM(NSMSX,*)
@@ -5592,14 +5588,14 @@ C
         WRITE(LUPRI,*) ' ISTR ICLS ISYM ',ISTR,ICLS,ISYM
         IF(JCLS.NE.0) WRITE(LUPRI,*)
      &  ' REQUIRED CLASS OF EXCITED STRING ', JCLS
-        WRITE(LUPRI,*) ' NUMBER OF EXCITATIONS OF OBTAINED ',NSX
+        WRITE(LUPRI,*) ' NUMBER OF EXCITATIONS OBTAINED ',NSX
         IF(JCLS.EQ.0) THEN
           WRITE(LUPRI,*) ' NUMBER OF EXCITATIONS PER J CLASS '
           CALL IWRTMA(JCLSX,1,NOCTP,1,NOCTP)
         END IF
         WRITE(LUPRI,*) ' EXCITED STRING, EXCITATION AND SIGN '
         DO 1000 ISX = 1, NSX
-          WRITE(LUPRI,'(2X,I5,I5,F8.3)') ITOSX(ISX),IIJSX(ISX),SGSX(ISX)
+          WRITE(LUPRI,'(2X,2I10,F10.3)') ITOSX(ISX),IIJSX(ISX),SGSX(ISX)
  1000   CONTINUE
       END IF
 C
@@ -5611,9 +5607,8 @@ C
 C     PURPOSE: OBTAIN MATRIX GIVING PRODUCT SYMMETRY OF
 C              EXCITATION TIMES STRING
 C
-#include "implicit.h"
-C
-      INTEGER SXSTM(NSMSX,NSMST)
+      INTEGER NSMSX, NSMST, SXSTM(NSMSX,NSMST)
+      INTEGER ISXSM, ISTSM
 C
       DO 100 ISTSM = 1, NSMST
       DO 100 ISXSM = 1, NSMSX
@@ -5633,9 +5628,8 @@ C              WITH A ZERO INDICATING A FORBIDDEN COMBINATION
 C
 #include "implicit.h"
 C
-      DIMENSION ISMOST(*)
+      INTEGER ISMOST(*)
 C
-      CALL ISETVC(ISMOST,0,NSMST)
       DO 200 ISMST = 1, NSMST
         ISMOST(ISMST) = 1+IEOR(ITOTSM-1,ISMST-1)
   200 CONTINUE
@@ -5646,7 +5640,7 @@ C  /* Deck densit */
       SUBROUTINE DENSIT(CL,CR,LUL,LUR,ILSMOS,IRSMOS,
      &                  ILOCOC,IROCOC,
      &                  ISSOA,NSSOA,ISSOB,NSSOB,NOCTPA,NOCTPB,
-     &                  DISSYM,SXSTSM,NSMST,NSMSX,XNDXCI , NORB ,
+     &                  DISSYM,SXSTSM,NSMST,NSMSX,XNDXCI, NORB,MXPST,
      &                  RHO1,RHO2,C2,
      &                  ICREA,IANNI,IDMTYP,PERMSM,
      &                  ITPFOB,ISPIN1,ISPIN2,ILVERV,ILTSOB,ISTLOB,
@@ -5654,46 +5648,45 @@ C  /* Deck densit */
      &                  NSXPTP,KOC,NFTPK,RHO1A,RHO1B,RHO2A,RHO2B)
 #include "implicit.h"
       REAL * 8 INPROD
-      LOGICAL PERMSM
+      LOGICAL  PERMSM
       EXTERNAL BDJEP
 #include "tstjep.h"
 #include "priunit.h"
 c.Input vectors
-      DIMENSION CL(*),CR(*)
+      REAL*8    CL(*),CR(*)
 c.Input string information
-      DIMENSION ISSOA(NOCTPA,*),NSSOA(NOCTPA,*)
-      DIMENSION ISSOB(NOCTPB,*),NSSOB(NOCTPB,*)
-      DIMENSION ILOCOC(NOCTPA,NOCTPB),IROCOC(NOCTPA,NOCTPB)
+      INTEGER   ISSOA(NOCTPA,*),NSSOA(NOCTPA,*)
+      INTEGER   ISSOB(NOCTPB,*),NSSOB(NOCTPB,*)
+      INTEGER   ILOCOC(NOCTPA,NOCTPB),IROCOC(NOCTPA,NOCTPB)
       INTEGER   DISSYM(*),SXSTSM(NSMSX,NSMST)
       INTEGER   ICREA(*),IANNI(*),ITPFOB(*)
       INTEGER   ILSMOS(*),IRSMOS(*)
       INTEGER   ILTSOB(*),ISTLOB(*)
 c
 c. Detailed string information for lower level routines
-      DIMENSION XNDXCI(*)
+      REAL*8    XNDXCI(*)
 c. Output
-      DIMENSION RHO1(*),RHO2(*)
+      REAL*8    RHO1(*),RHO2(*)
 #include "mxpdim.h"
-#include "maxash.h"
 c. Scratch blocks
-      DIMENSION ILOFF(MXPTP,MXPTP),IROFF(MXPTP,MXPTP)
-      DIMENSION ILOFF2(MXPTP,MXPTP),IROFF2(MXPTP,MXPTP)
-      DIMENSION NLDT(MXPTP,MXPTP),NRDT(MXPTP,MXPTP)
-      DIMENSION NLFTP(MXPTP),NRFTP(MXPTP)
-      DIMENSION ILTFRT(MXPTP),IBRFTP(MXPTP)
-      DIMENSION RHOW(*)
+      INTEGER   ILOFF(MXPTP,MXPTP),IROFF(MXPTP,MXPTP)
+      INTEGER   ILOFF2(MXPTP,MXPTP),IROFF2(MXPTP,MXPTP)
+      INTEGER   NLDT(MXPTP,MXPTP),NRDT(MXPTP,MXPTP)
+      INTEGER   NLFTP(MXPTP),NRFTP(MXPTP)
+      INTEGER   ILTFRT(MXPTP),IBRFTP(MXPTP)
+      REAL*8    RHOW(*)
 c. Largest number of strings of a given symmetry
       INTEGER   L(MXPST),R(MXPST)
-      DIMENSION SIGNAR(MXPST),SGNAR2(MXPST)
+      REAL*8    SIGNAR(MXPST),SGNAR2(MXPST)
       INTEGER   IIJSX(MXPST),ITOSX(MXPST)
-      DIMENSION VEC1(MXPST),SCR1(MXPST)
+      REAL*8    VEC1(MXPST),SCR1(MXPST)
       INTEGER   NSXPTP(MXPTP)
       INTEGER   KOC(2*MXPST )
       INTEGER   NFTPK(MXPTP)
 c
-      DIMENSION RHO1A(MAXASH ** 2),RHO1B(MAXASH ** 2)
-      DIMENSION RHO2A(MAXASH ** 2),RHO2B(MAXASH ** 2)
-      DIMENSION C2(*)
+      REAL*8    RHO1A(NORB ** 2),RHO1B(NORB ** 2)
+      REAL*8    RHO2A(NORB ** 2),RHO2B(NORB ** 2)
+      REAL*8    C2(*)
 c
 c
 c This is the long awaited turbo density routine for general RAS
@@ -5714,7 +5707,7 @@ c NOCTPB : Number of types of b-strings
 c DISSYM : Symmetry of single excitations
 c SXSTSM : String symmetry of SX symmetry times ST symmetry
 c NSMST  : Number of symmetries of strings
-c NSMSX : Number of symmetries of single excitations
+c NSMSX  : Number of symmetries of single excitations
 c
 c. Information about CL and CR
 c
@@ -5868,6 +5861,7 @@ c.All excitations out from JJSTR
                        DO 360 IIAST = 1,NSXPTP(IATP)
                          IASTR =  ITOSX( IJEXOF-1+IIAST)
                          SIGNIJ = SGNAR2(IJEXOF-1+IIAST)
+                         nn = IJEXOF-1+IIAST
                          IJ     = IIJSX( IJEXOF-1+IIAST )
                          IILOFF = ILSOFF - 1 + ILOFF2(IATP,IBTP)
      &                          + (IASTR-1)*NIB

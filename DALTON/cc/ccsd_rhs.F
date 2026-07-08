@@ -41,7 +41,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "dummy.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "aovec.h"
@@ -5697,7 +5696,6 @@ C
 #include "priunit.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "iratdef.h"
 C
       LOGICAL FIRST, DIRECT

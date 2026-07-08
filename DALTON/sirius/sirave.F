@@ -96,7 +96,6 @@ C   INFORB : NSSYM,NORBSS(),IORBSS(),NINFSS(*,3), NOCCT,NORBT
 C   INFIND : ISW(*),ISSORD(*)
 C   INFVAR : NWOPT
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "infind.h"
@@ -280,7 +279,6 @@ C Used from common blocks:
 C  INFORB : NSSYM, NORBSS(), IORBSS(); NSYM, NORB(), IORB(), NORBT
 C  INFIND : ISSMO(), ISSORD(); ISMO()
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infind.h"
@@ -330,7 +328,6 @@ C   INFORB : NSYM,NSSYM,NORBT,NORB(),?
 C   INFIND : ISSMO(),ISSORD(),?
 C   INFPRI : IPRAVE,NINFO,?
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "infinp.h"
@@ -558,7 +555,6 @@ C to be sure it is correct.
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "infind.h"
 #include "inforb.h"
@@ -679,7 +675,6 @@ C  INFINP : THRSSY
 C  INFORB : NORBT, NSSYM, NINFSS(MXSSYM,3),MXDGSS
 C  INFIND : ISSMO()
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "infinp.h"
@@ -809,7 +804,6 @@ C  INFORB: NSSYM, NORBT, NORBSS(), IORBSS()
 C  INFIND: ISMO(),ISSORD()
 C  INFPRI: IPRAVE
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
@@ -998,7 +992,6 @@ C   INFINP : THRSSY
 C   INFORB : NCMOT,NORBT,NORBSS(), IORBSS(),...,NINFSS(*,3),...
 C   INFIND : ISSORD()
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "infinp.h"
@@ -1106,7 +1099,6 @@ C     INFORB    : NSYM ,NSSYM, NORBSS(*), IORBSS(*), NINFSS(*,3)
 C     INFIND    : ICH(*), ISSMO(*), ISSORD(*)
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "inforb.h"
 #include "infind.h"
 #include "infpri.h"
@@ -1233,7 +1225,6 @@ C     INFORB    : NSYM ,NSSYM, NORBSS(*), IORBSS(*), NINFSS(*,3)
 C     INFIND    : ICH(*), ISSMO(*), ISSORD(*)
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infind.h"
@@ -1358,7 +1349,6 @@ C     INFORB    : NSYM ,NSSYM, NORBSS(*), IORBSS(*), NINFSS(*,3)
 C     INFIND    : IROW(*), ICH(*), ISSMO(*), ISSORD(*)
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infind.h"
@@ -1490,7 +1480,6 @@ C     INFORB    : NSYM ,NSSYM, NORBSS(*), IORBSS(*), NINFSS(*,3)
 C     INFIND    : ISSMO(*), ISSORD(*)
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infind.h"
@@ -1610,7 +1599,6 @@ C     INFORB    : NSYM ,NSSYM, NORBSS(*), IORBSS(*), NINFSS(*,3)
 C     INFIND    : ISSMO(*), ISSORD(*)
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infind.h"
@@ -1729,7 +1717,6 @@ C     Purpose : write supersymmetry information
 C
 #include "implicit.h"
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infind.h"
@@ -1834,7 +1821,6 @@ C   INFINP : SUPSYM
 C   INFORB : NSSYM,NORBSS(),IORBSS(),NINFSS(*,3)
 C   INFIND : ISW(*),ISSORD(*)
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "infinp.h"
@@ -1912,7 +1898,6 @@ C     Purpose : dump supersymmetry information to output for debugging
 C
 #include "implicit.h"
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infind.h"

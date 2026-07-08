@@ -58,7 +58,6 @@ C  INFPP : EXMOM
 C  INFRSP: IPRRSP,SOPPA,???
 C
 C-- common blocks:
-#include "maxash.h"
 #include "maxorb.h"
 #include "aovec.h"
 #include "priunit.h"
@@ -470,7 +469,6 @@ C   INFIND : ISMO,IOBTYP,ICH,ISMO,IASH,IORB,NISH,NASH,NOCC,NORB
 C   INFHSO :
 C   WRKRSP : KSYMOP
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
@@ -802,7 +800,6 @@ C    and  PV(--)(P,Q,R,S) = <0| e(-,-)(pqrs) |0>
 C
 #include "implicit.h"
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
@@ -1131,7 +1128,6 @@ C
       DIMENSION GP(KZYVAR),XINDX(*),WRK(*)
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "wrkrsp.h"
 #include "infrsp.h"
@@ -1300,7 +1296,6 @@ C Used from common blocks:
 C  INFORB : NASHT,NNASHX,N2ASHX
 C  INFIND : IROW()
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infind.h"
@@ -1613,7 +1608,6 @@ C  /* Deck hsofckmo  */
       LOGICAL   LORB, LCON
 #include "infhso.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "infind.h"
 #include "inforb.h"
 #include "priunit.h"
@@ -1799,7 +1793,6 @@ C
 C  INFDIM : NASHDI
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "infvar.h"
 #include "inforb.h"
 #include "infind.h"

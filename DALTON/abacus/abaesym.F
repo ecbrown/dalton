@@ -16,21 +16,21 @@
 !
 !
 C
-#ifdef UNDEF
-========================================================================
-900216-hjaaj: abalr: exit if ingd true (not reimplemented yet)
- -- abalr: set nload = 1 after resst if no trial vectors found
- (will make anrctl check if already converged without calling abalin)
-========================================================================
-#endif
+!========================================================================
+!900216-hjaaj: abalr: exit if ingd true (not reimplemented yet)
+! -- abalr: set nload = 1 after resst if no trial vectors found
+! (will make anrctl check if already converged without calling abalin)
+!========================================================================
 C  /* Deck abalr */
-      SUBROUTINE ABALR(LMAXVE,INGD,REDH,REDGD,SOLEQ,IBNDX,CMO,UDV,PV,
-     *                 FC,FV,FCAC,H2AC,CREF,GORB,DIAOR,DIACI,INDXCI,
-     *                 GD,WRK,LWRK)
+      SUBROUTINE ABALR(NGD_SIM,LMAXVE,INGD,
+     &                 REDH,REDGD,SOLEQ,IBNDX,CMO,UDV,PV,
+     &                 FC,FV,FCAC,H2AC,CREF,GORB,DIAOR,DIACI,INDXCI,
+     &                 GD,WRK,LWRK)
 C
 C Purpose: solve linear response equations in Abacus.
+C
 C If INGD true, then solve for the gradient vector in GD,
-C else solve for the gradient vectors on LUGDR.
+C else solve for the gradient vectors on file LUGDR.
 C Note: GD is only used if INGD true
 C
 #include "implicit.h"
@@ -39,10 +39,12 @@ C
 #include "mxcent.h"
 #include "iratdef.h"
 C
-      DIMENSION REDH(*),REDGD(*),SOLEQ(*),IBNDX(*)
-      DIMENSION CMO(*),UDV(*),PV(*),FC(*),FV(*),FCAC(*),H2AC(*)
-      DIMENSION CREF(*),GORB(*),DIAOR(*),DIACI(*),INDXCI(*),WRK(*)
-      DIMENSION GD(1)
+      REAL*8    REDH(*),REDGD(*),SOLEQ(*)
+      REAL*8    CMO(*),UDV(*),PV(*),FC(*),FV(*),FCAC(*),H2AC(*)
+      REAL*8    CREF(*),GORB(*),DIAOR(*),DIACI(*), GD(*), WRK(*)
+      INTEGER   IBNDX(*),INDXCI(*)
+      INTEGER   NGD_SIM, LMAXVE, LWRK
+      LOGICAL   INGD
 C
 #include "abainf.h"
 #include "cbires.h"
@@ -60,7 +62,7 @@ C
 C
 C     Local variables
 C
-      LOGICAL INGD, LRSTNR, OPTORB
+      LOGICAL LRSTNR, OPTORB
 C
       CALL QENTER('ABALR')
       IF (INGD) THEN
@@ -76,7 +78,7 @@ C
       END IF
       KDV    = 1
       KKNR   = KDV  + NNASHX
-      KGD    = KKNR + LMAXVE
+      KGD    = KKNR + NGD_SIM
       LGD    = LWRK - KGD
 C
       IF (NASHT .GT. 0) CALL DSITSP(NASHT,UDV,WRK(KDV))
@@ -90,7 +92,7 @@ C
             CALL OUTPAK(WRK(KDV),NASHT,1,LUPRI)
             WRITE(LUPRI,'(/A)')
      *      ' ONE ELECTRON ACTIVE DENSITY MATRIX  UNPACKED'
-            CALL OUTPUT(UDV,1,NASHT,1,NASHT,NASHT,NASHT,1,LUPRI)
+            CALL OUTPUT(UDV,1,NASHT,1,NASHT,NASHT,NASHT,-1,LUPRI)
             WRITE(LUPRI,'(/A)') ' FOCK VALENCE MATRIX'
             CALL OUTPKB(FV,NORB,NSYM,1,LUPRI)
          END IF
@@ -125,10 +127,10 @@ C        ... no start trial vectors found, skip abalin in anrctl
 C            and check if converged.
       END IF
       LNRDT = NGDVEC(LSYMPT,1)
-      DO 100 ISIM = 1, LNRDT, LMAXVE
+      DO 100 ISIM = 1, LNRDT, NGD_SIM
          NLOAD = NLOAD + 1
-         IRDC = ISIM - 1
-         NRDC = MIN(LMAXVE,(LNRDT - IRDC))
+         IRDC  = ISIM - 1
+         NRDC  = MIN(NGD_SIM,(LNRDT - IRDC))
 C
          KWRK1 = KGD  + NRDC*NVARPT
          LWRK1 = LWRK - KWRK1
@@ -150,7 +152,7 @@ C
          NRDC = NRDC - INOT
          IF ( IPRLIN.GT.40 ) THEN
             CALL HEADER('GD vectors in ANRCTL',-1)
-            CALL OUTPUT(WRK(KGD),1,NVARPT,1,NRDC,NVARPT,NRDC,1,LUPRI)
+            CALL OUTPUT(WRK(KGD),1,NVARPT,1,NRDC,NVARPT,NRDC,-1,LUPRI)
          END IF
 C 
 C In cases where many responses need not be solved (e.g. APT's)
@@ -273,7 +275,7 @@ C
  600  CONTINUE
       IF (IPRLIN.GT.100) THEN
          WRITE (LUPRI,*) ' NBX RESIDUAL VECTORS',NBX
-         CALL OUTPUT(GD,1,NVARPT,1,NBX,NVARPT,NBX,1,LUPRI)
+         CALL OUTPUT(GD,1,NVARPT,1,NBX,NVARPT,NBX,-1,LUPRI)
       END IF
       RETURN
 C
@@ -471,7 +473,7 @@ C
             IF (NASHT.GT.0) THEN
                CALL AROUND('One-electron active density '/
      *                    /'matrix unpacked in ABADIA')
-               CALL OUTPUT(UDV,1,NASHT,1,NASHT,NASHT,NASHT,1,LUPRI)
+               CALL OUTPUT(UDV,1,NASHT,1,NASHT,NASHT,NASHT,-1,LUPRI)
                CALL AROUND('Fock valence matrix in ABADIA')
                CALL OUTPKB(FV,NORB,NSYM,1,LUPRI)
             END IF
@@ -546,7 +548,6 @@ C
       DIMENSION FC(*),FV(*),FOCK(*),UDV(NASHDI,NASHDI)
       DIMENSION EODIA(*)
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "mxcent.h"
       PARAMETER (D0 = 0.0D0, D2 =2.0D0)
@@ -566,7 +567,7 @@ C
       IF (IPRLIN .GT. 140) THEN
          IF (NASHT.GT.0) THEN
             CALL AROUND('One-el. act. density matrix unpacked - ABAODG')
-            CALL OUTPUT(UDV,1,NASHT,1,NASHT,NASHT,NASHT,1,LUPRI)
+            CALL OUTPUT(UDV,1,NASHT,1,NASHT,NASHT,NASHT,-1,LUPRI)
             CALL AROUND('Fock valence matrix - ABAODG')
             CALL OUTPKB(FV,NORB,NSYM,1,LUPRI)
          END IF

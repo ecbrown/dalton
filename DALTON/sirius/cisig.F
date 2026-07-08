@@ -160,12 +160,12 @@ C  CSFBAS : Pointers for CSF information
 C  CBREOR : SLREOR
 C
 #include "maxorb.h"
-#include "mxpdim.h"
 #include "priunit.h"
 #include "infinp.h"
 #include "inforb.h"
 #include "infvar.h"
 #include "detbas.h"
+#include "mxpdim.h"
 #include "strnum.h"
 #include "csfbas.h"
 #include "ciinfo.h"
@@ -745,15 +745,14 @@ C   DETBAS : core allocation
 C   STRNUM : NAEL,NBEL,NASTR,NBSTR,?
 C   CIINFO : NDTASM(*),ICOMBI
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "infinp.h"
 #include "inforb.h"
 #include "infind.h"
 #include "infpri.h"
 C
-#include "mxpdim.h"
 #include "detbas.h"
+#include "mxpdim.h"
 #include "strnum.h"
 #include "ciinfo.h"
 C
@@ -1494,8 +1493,6 @@ c
       CALL MEMADD(KR,MXSASM*MXSMOB,KFREE,1)
       CALL MEMADD(KC2,MXVBLK,KFREE,2)
       CALL MEMADD(KWIJKL,N2ASHX,KFREE,2)
-      CALL MEMADD(KINDE2,MXPST*MXPTP,KFREE,1)
-      CALL MEMADD(KF3,MXPST*MXPTP,KFREE,2)
       IF (KFREE .GT. LFREE) CALL ERRWRK('CISIGD',KFREE,LFREE)
 c
 c     Reorder FCAC from Sirius order to Lunar order.
@@ -1521,11 +1518,11 @@ C
      &     XNDXCI(KCDTAS),XNDXCI(KHDTAS),XNDXCI(KKLCAN),XNDXCI(KTPFOB),
      &     HC,IDOH2,ECORE,H2AC,WRK(KWIJKL),IPRSIG,XNDXCI(KIASTR),
      &     XNDXCI(KIBSTR),MXSASM,XNDXCI(KLTSOB),XNDXCI(KSTLOB),
-     &     ISPIN1,ISPIN2,IH8SM,INTFRM,WRK(KINDE2),WRK(KF3))
+     &     ISPIN1,ISPIN2,IH8SM,INTFRM)
       CALL GETTIM(T2,W2)
       IF (IPRSIG .GE. 3) WRITE (LUPRI,'(/A,2I10)')
      &   ' CISIGD : KFREE, LFREE =           ',KFREE,LFREE
-      IF (IPRSIG .GE. 1) WRITE (LUPRI,'(A,2F10.3)')
+      IF (IPRSIG .GE. 2) WRITE (LUPRI,'(A,2F10.3)')
      &   ' CISIGD : CPU and wall time (sec) :',T2-T1,W2-W1
 C
       RETURN

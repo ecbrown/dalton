@@ -897,7 +897,6 @@ C   INFIND: IROW(*)
 C   INFTAP: LUSOL,  LUIT2
 C   INFPRI: IPRSOL
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "infinp.h"
 #include "infvar.h"
@@ -1440,7 +1439,6 @@ C   INFIND: IROW(*)
 C   INFTAP: LUSOL,  LUIT2
 C   INFPRI: IPRSOL
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "infinp.h"
 #include "infvar.h"

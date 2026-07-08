@@ -31,7 +31,7 @@
       COMMON /INFIND/ IROW(LIROW),  ISMO(MXCORB),ISAO(MXCORB),          &
      &                ISW(MXCORB),  ISX(MXCORB),                        &
      &                ICH(MXCORB),  IOBTYP(MXCORB),                     &
-     &                NSM(MAXASH),  IACTYP(MAXASH),                     &
+     &                NSM(MXCORB),  IACTYP(MXCORB),                     &
      &                ISSMO(MXCORB),ISSORD(MXCORB),                     &
      &   INFINDlast !  Very important:
       !  Always keep INFINDlast as the last variable in the common block. 

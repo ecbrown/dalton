@@ -3151,7 +3151,6 @@ C
       PARAMETER ( D1INF = 0.99999D0 ,THREQL = 1.0D-8 ,CKMXPR = 1.0D-12)
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "infrsp.h"
 #include "infind.h"
@@ -4048,7 +4047,6 @@ C
       DIMENSION XINDX(*),WRK(*)
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "infinp.h"
 #include "infind.h"

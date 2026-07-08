@@ -387,7 +387,7 @@ C --- start of executable code
 #else
          CALL QUIT('Parallel FCKTRA only possible if compiled with MPI')
 #endif
-      else ! not PARCAL
+      else ! not PARCAL or FCKTRA_type .ne. 1
 
          call MEMGET2('REAL','UCMO',  KUCMO,NBAST*NORBT,
      &      WORK,KFREE,LFREE)
@@ -452,7 +452,6 @@ C --- start of executable code
 !  infpar.h : MYNUM, MASTER
 !  mtags.h  : MTAG7
 #include "maxorb.h"
-#include "maxash.h"
 #include "infpri.h"
 #include "inftra.h"
 #include "infinp.h"
@@ -473,6 +472,9 @@ C --- start of executable code
       logical NOSSUP_SAVE, ONLY_J_SAVE, ADDSRI_save
       logical ABCD_EQ_BACD
       real*8  HFXFAC_SAVE
+#if FCKTRA_DEBUG > 0
+      real*8  TCPU2a, TCPU2b, TWAL2a, TWAL2b
+#endif
 
       allocate ( ICD_REC(MX_NDMAT) )
       allocate ( IFCTYP(MX_NDMAT) )
@@ -578,7 +580,7 @@ C --- start of executable code
                if (FCKTRA_TIMING) call GETTIM(TCPU1,TWAL1)
 
                if (LUSUPM .ne. -1) then
-#if FCKTRA_DEBUG > 1
+#if FCKTRA_DEBUG > 2
                   write (lupri,*) 'calling RDSUPM, NDMAT',NDMAT
                   flush(lupri)
 #endif
@@ -596,7 +598,7 @@ C --- start of executable code
                if (FCKTRA_TIMING) then
                   call GETTIM(TCPU2,TWAL2)
 #if FCKTRA_DEBUG > 2
-                  write (lupri,*) 'CPU and wall time',
+                  write (lupri,*) 'CPU and wall time RDSUPM or SIRFCK',
      &               TCPU2-TCPU1,TWAL2-TWAL1
                   flush(lupri)
 #endif
@@ -626,6 +628,10 @@ C --- start of executable code
                end if
 #if FCKTRA_DEBUG > 2
                write (lupri,*) 'Back from FCKTRA_AB_TO_MO'; flush(lupri)
+               call GETTIM(TCPU2a,TWAL2a)
+               write (lupri,*) 'CPU and wall time',
+     &               TCPU2a-TCPU2,TWAL2a-TWAL2
+               flush(lupri)
 #endif
                if (MYNUM .ne. 0) then
                   call MPIXSEND(MYNUM,1,'INTEGER',MASTER,MTAG7)
@@ -637,12 +643,15 @@ C --- start of executable code
                   flush(lupri)
 #endif
                else
-#if FCKTRA_DEBUG > 1
-                  write(lupri,*) 'writing to MOTWOINT, ndmat',ndmat
-                  flush(lupri)
-#endif
                   call FCKTRA_WR_LUMINT(LUMINT,NDMAT,FMAT,
      &               L_H2CD,ICD_REC)
+#if FCKTRA_DEBUG > 1
+                  write(lupri,*) 'writing to MOTWOINT, ndmat',ndmat
+                  call GETTIM(TCPU2b,TWAL2b)
+                  write (lupri,*) 'CPU and wall time',
+     &               TCPU2b-TCPU2a,TWAL2b-TWAL2a
+                  flush(lupri)
+#endif
                end if
                if (FCKTRA_TIMING) then
                   call GETTIM(TCPU1,TWAL1)
@@ -907,7 +916,6 @@ C --- start of executable code
 !  mtags.h  : MTAG7
 
 #include "maxorb.h"
-#include "maxash.h"
 #include "gnrinf.h"
 #include "inforb.h"
 #include "infinp.h"
@@ -1038,7 +1046,6 @@ C --- start of executable code
 !  inftap.h : LUSUPM
 !  cbihr2.h : IFTHRS
 #include "maxorb.h"
-#include "maxash.h"
 #include "gnrinf.h"
 #include "infinp.h"
 #include "infind.h"
@@ -1193,7 +1200,6 @@ C --- start of executable code
 !  inftra.h : LBUF
 !  inftap.h : LUINTM, LUMINT
 #include "maxorb.h"
-#include "maxash.h"
 #include "dummy.h"
 #include "iratdef.h"
 #include "inforb.h"
@@ -1369,7 +1375,6 @@ C --- start of executable code
 !  inftra.h : LBUF
 !  inftap.h : LUINTM, LUMINT
 #include "maxorb.h"
-#include "maxash.h"
 #include "dummy.h"
 #include "iratdef.h"
 #include "inforb.h"

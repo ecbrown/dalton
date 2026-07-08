@@ -58,7 +58,6 @@ C*****************************************************************************
 !  iprtyp.h : PAR_SRDFT_INTEGRATION
 
 #include "maxorb.h"
-#include "maxash.h"
 #include "gnrinf.h"
 #include "infinp.h"
 #include "infvar.h"
@@ -201,7 +200,6 @@ C*****************************************************************************
 !  dftcom.h : /DFTCOM/ transferred to slaves
 
 #include "maxorb.h"
-#include "maxash.h"
 #include "gnrinf.h"
 #include "infinp.h"
 #include "infvar.h"

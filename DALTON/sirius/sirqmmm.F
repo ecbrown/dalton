@@ -32,7 +32,6 @@ C  /* Deck qmmmfck */
 #include "thrzer.h"
 #include "iratdef.h"
 #include "codata.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "infinp.h"
 #include "inforb.h"
@@ -84,7 +83,6 @@ C  /* Deck qmmm_fck_ao */
 #include "dummy.h"
 #include "mxcent.h"
 #include "iratdef.h"
-#include "maxash.h"
 #include "maxorb.h"
 
 #include "qmmm.h"
@@ -210,7 +208,6 @@ C  /* Deck qmmm_charge */
 #include "dummy.h"
 #include "mxcent.h"
 #include "iratdef.h"
-#include "maxash.h"
 #include "maxorb.h"
 
 #include "qmmm.h"
@@ -318,7 +315,6 @@ C  /* Deck qmmm_dipole */
 #include "dummy.h"
 #include "mxcent.h"
 #include "iratdef.h"
-#include "maxash.h"
 #include "maxorb.h"
 
 #include "qmmm.h"
@@ -425,7 +421,6 @@ C  /* Deck qmmm_quadpole */
 #include "dummy.h"
 #include "mxcent.h"
 #include "iratdef.h"
-#include "maxash.h"
 #include "maxorb.h"
 
 #include "qmmm.h"
@@ -532,7 +527,6 @@ C
 #include "dummy.h"
 #include "mxcent.h"
 #include "iratdef.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "qmmm.h"
 #include "mmtimes.h"
@@ -848,7 +842,6 @@ C   Construct the classical response matrix using packed storage.
 #include "dummy.h"
 #include "mxcent.h"
 #include "iratdef.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "qmmm.h"
 #include "qm3.h"
@@ -1243,7 +1236,6 @@ C
 #include "qmmm.h"
 #include "qm3.h"
 #include "iratdef.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "inftap.h"
@@ -1313,7 +1305,6 @@ C
 #include "qmmm.h"
 #include "qm3.h"
 #include "iratdef.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "inftap.h"
@@ -1397,7 +1388,6 @@ C
 #include "qmmm.h"
 #include "qm3.h"
 #include "iratdef.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "inftap.h"
@@ -2024,7 +2014,6 @@ C
 #include "dummy.h"
 #include "mxcent.h"
 #include "iratdef.h"
-#include "maxash.h"
 #include "maxorb.h"
 
 #include "qmmm.h"
@@ -2198,7 +2187,6 @@ C JK
 #include "mmtimes.h"
 #include "qm3.h"
 #include "iratdef.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "inftap.h"
@@ -2475,7 +2463,6 @@ C JK
 #include "qmmm.h"
 #include "qm3.h"
 #include "iratdef.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "inftap.h"
@@ -2628,7 +2615,6 @@ C
 #include "qmmm.h"
 #include "qm3.h"
 #include "iratdef.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "inftap.h"
@@ -4156,7 +4142,6 @@ C  /* Deck mm_field_m1 */
 #include "dummy.h"
 #include "mxcent.h"
 #include "iratdef.h"
-#include "maxash.h"
 #include "maxorb.h"
 
 #include "qmmm.h"
@@ -4288,7 +4273,6 @@ C  /* Deck mm_field_s1 */
 #include "dummy.h"
 #include "mxcent.h"
 #include "iratdef.h"
-#include "maxash.h"
 #include "maxorb.h"
 
 #include "qmmm.h"
@@ -4415,7 +4399,6 @@ C  /* Deck mm_field_m2 */
 #include "dummy.h"
 #include "mxcent.h"
 #include "iratdef.h"
-#include "maxash.h"
 #include "maxorb.h"
 
 #include "qmmm.h"
@@ -4526,7 +4509,6 @@ C  /* Deck mm_field_s2 */
 #include "dummy.h"
 #include "mxcent.h"
 #include "iratdef.h"
-#include "maxash.h"
 #include "maxorb.h"
 
 #include "qmmm.h"
@@ -4632,7 +4614,6 @@ C  /* Deck mm_polar_contr_m */
 #include "dummy.h"
 #include "mxcent.h"
 #include "iratdef.h"
-#include "maxash.h"
 #include "maxorb.h"
 
 #include "qmmm.h"
@@ -4776,7 +4757,6 @@ C  /* Deck mm_polar_contr_s */
 #include "dummy.h"
 #include "mxcent.h"
 #include "iratdef.h"
-#include "maxash.h"
 #include "maxorb.h"
 
 #include "qmmm.h"
@@ -5172,7 +5152,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "pi.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "qmmm.h"
@@ -5471,7 +5450,6 @@ C   INFTAP: LUSOL,  LUIT2
 C   INFPRI: IPRSOL
 C
 
-#include "maxash.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "qmmm.h"
@@ -5644,7 +5622,6 @@ C
 #include "dummy.h"
 #include "iratdef.h"
 #include "thrzer.h"
-#include "maxash.h"
 #include "maxorb.h"
 C
 C  Used from common blocks:
@@ -6026,7 +6003,6 @@ C
 #include "priunit.h"
 #include "dummy.h"
 #include "iratdef.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "infinp.h"

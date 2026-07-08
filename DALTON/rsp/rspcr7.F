@@ -27,7 +27,6 @@ C
 #include "infdim.h"
 #include "inforb.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "infvar.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
@@ -70,7 +69,6 @@ C     does the transformation
 C
 #include "implicit.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "infvar.h"
 #include "inforb.h"

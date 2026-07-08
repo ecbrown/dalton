@@ -1130,7 +1130,6 @@ C     ***** Dipole derivatives with respect to normal coordinates *****
 C     *****************************************************************
 C
       IF (INTENS) THEN
-         WRITE (LUPRI,'()')
          CALL HEADER('Dipole Gradient in '//
      &               'Normal Coordinate Basis (D/(A*amu**(1/2)))',1)
          WRITE (LUPRI,'(2(/,1X,A))')
@@ -1143,7 +1142,6 @@ C
             WRITE (LUPRI,'(2X,I2,5X,3F15.6)') IFREQ,
      &           FAC*DINTX(IFREQ), FAC*DINTY(IFREQ), FAC*DINTZ(IFREQ)
  700     CONTINUE
-         WRITE (LUPRI,'()')
       END IF
 C
 C     *******************************************
@@ -1151,7 +1149,6 @@ C     ***** Dipole and rotational strengths *****
 C     *******************************************
 C
       IF (DOVCD) THEN
-         WRITE (LUPRI,'()')
          CALL HEADER('Vibrational dipole and rotational strengths',1)
          WRITE (LUPRI,'(2X,A,/2X,A)')
      &      'Units: 10**(-40) (esu**2)*(cm**2) (dipole strength)',
@@ -1167,7 +1164,6 @@ C
      &           ESUDIP*DINTNS(IFREQ)/(D2*FREQAU(IFREQ)),
      &           ESUROT*ROTSTR(IFREQ)
  740     CONTINUE
-         WRITE (LUPRI,'()')
       END IF
 C
       IF (VROA .OR. RAMAN) THEN
@@ -1449,7 +1445,7 @@ C     For Non-linear molecules, we need a constant, so we do this
 C     before the loop over temperatures
 C
       IF (.NOT.LINEAR) THEN
-	            QRCOR  = ( D2/AIMOM - AIMOM/(BIMOM*CIMOM)
+            QRCOR  = ( D2/AIMOM - AIMOM/(BIMOM*CIMOM)
      &               + D2/BIMOM - BIMOM/(AIMOM*CIMOM)
      &               + D2/CIMOM - CIMOM/(BIMOM*AIMOM) )
       END IF
@@ -2085,7 +2081,6 @@ C
       LAST  = MIN(LAST+KCOL,NROW)
       BEGIN = BEGIN + NCOL
       IF (BEGIN.LE.NROW) GO TO 1050
-      WRITE (LUPRI,'()')
       RETURN
  1000 FORMAT (10X,6(4X,A4,4X),(5X,A4,3X))
  2000 FORMAT (A1,1X,A4,1X,6F12.5)

@@ -252,7 +252,8 @@ C-- CISIGO/CISIGC/SOLGC_TRIPLET
 C--
       KEND   = MAX(K3A,K4) - 1
       IF (MEMLIN) THEN
-         LNEED = KEND
+         ! KEND + memory needed for PTV in sirtr1
+         LNEED = KEND + MCSIM*NNASHX*NNASHX
          RETURN
       END IF
       IF (KEND.GT.LFREE) CALL ERRWRK('LINTRN',KEND,LFREE)
@@ -731,7 +732,6 @@ C   INFIND : IROW(*),ISMO(*)
 C   INFDIM : NASHDI
 C   DFTCOM : SRDFT_SPINDNS
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infind.h"

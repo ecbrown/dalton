@@ -27,7 +27,6 @@ C
 #include "priunit.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "dummy.h"
 #include "ccorb.h"
 #include "ccsdinp.h"
@@ -1410,7 +1409,6 @@ C
 #include "center.h"
 #include "symmet.h"
 #include "ccorb.h"
-#include "maxash.h"
 #include "infind.h"
 C
       LOGICAL INFO
@@ -2201,7 +2199,6 @@ C
 #include "priunit.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "dummy.h"
 #include "ccorb.h"
 #include "ccsdinp.h"

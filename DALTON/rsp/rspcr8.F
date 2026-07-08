@@ -41,7 +41,6 @@ C Used from common blocks:
 C  INFORB : NSYM,NASHT,...
 C  INFIND : IROW(*)
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
@@ -82,7 +81,6 @@ C Used from common blocks:
 C  INFORB : NSYM,NASHT,...
 C  INFIND : IROW(*)
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
@@ -163,7 +161,6 @@ C Used from common blocks:
 C  INFORB : NSYM,NASHT,...
 C  INFIND : IROW(*)
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
@@ -207,7 +204,6 @@ C Used from common blocks:
 C  INFORB : NSYM,NASHT,...
 C  INFIND : IROW(*)
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
@@ -292,7 +288,6 @@ C Used from common blocks:
 C  INFORB : NSYM,NASHT,...
 C  INFIND : IROW(*)
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
@@ -349,7 +344,6 @@ C Used from common blocks:
 C  INFORB : NSYM,NASHT,...
 C  INFIND : IROW(*)
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
@@ -429,7 +423,6 @@ C
       DIMENSION ZYMB(NORBT,NORBT),ZYMC(NORBT,NORBT)
       DIMENSION ZYMBC(NORBT,NORBT)
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
@@ -487,7 +480,6 @@ C
       DIMENSION ZYMBC(NORBT,NORBT),ZYMD(NORBT,NORBT)
       DIMENSION ZYMBCD(NORBT,NORBT)
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
@@ -551,7 +543,6 @@ C
       DIMENSION ZYM(NORBT,NORBT),TMP(NORBT,NORBT)
       DIMENSION CMO(*),DAO(NBAST,NBAST)
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
@@ -634,7 +625,6 @@ C
       DIMENSION ZYM(NORBT,NORBT),TMP(NORBT,NORBT)
       DIMENSION CMO(*),DAO(NBAST,NBAST)
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"

@@ -9,7 +9,7 @@ from runtest_dalton import Filter, TestRun
 test = TestRun(__file__, sys.argv)
 
 f = Filter()
-f.add(re = 'Basis set used is \"cc-pVDZ\" from the basis set library\.')
+f.add(re = 'Basis set used is \"cc-pVDZ\" from the basis set library')
 
 f.add(string = 'Nuclear repulsion energy',
       rel_tolerance = 1.0e-10)
@@ -32,6 +32,8 @@ f.add(from_string = 'Occupancies of natural orbitals',
       abs_tolerance = 1.0e-6)
 
 
-test.run(['energy_fcktra.dal'], ['H2O_cc-pVDZ.mol'], f={'out': f})
+test.run(['energy_fcktra-1.dal'], ['H2O_cc-pVDZ.mol'], f={'out': f})
+test.run(['energy_fcktra-3.dal'], ['H2O_cc-pVDZ.mol'], f={'out': f})
+test.run(['energy_fcktra-4.dal'], ['H2O_cc-pVDZ.mol'], f={'out': f})
 
 sys.exit(test.return_code)

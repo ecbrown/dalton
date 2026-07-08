@@ -88,7 +88,6 @@ C   ITINFO : DINFO(*),IINFO(*)
 C   INFTAP : LUIT3,LUIT5,?
 C   INFPRI : P6FLAG,...
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "infinp.h"
@@ -1707,7 +1706,6 @@ C   INFVAR : NCONF,NWOPT
 C   INFIND : IROW(*)
 C   INFTAP : LUIT3
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "infind.h"
 #include "inftap.h"

@@ -202,7 +202,6 @@ C   CBIHRS : RUNSUP
 C   SPINFO : MULTS, MS2
 C
 #include "gnrinf.h"
-#include "maxash.h"
 #include "maxorb.h"
 #include "maxaqn.h"
 #include "mxcent.h"
@@ -1077,7 +1076,7 @@ C     If MAXMAC, MAXJT, MAXMIC not specified in input:
             MAXMAC = 40
          END IF
       END IF
-      IF (MAXJT  .LT. 0) MAXJT  = 30
+      IF (MAXJT  .LT. 0) MAXJT  = 100
       IF (MAXMIC .LT. 0) MAXMIC = 30*MAXMAC
       IF (MAXRL  .LT. 0) MAXRL  = LROOTS+NROOTS*MAXJT+10 ! MAXRL : Max dimension of reduced L matrix
 C
@@ -1711,7 +1710,6 @@ C
          IF(THRGRD.LT.D0.OR.THRGRD.GT.D1)  CALL ERRINP( 7,INPERR)
       END IF
       IF(NRHFT .LT.0 .OR.NRHFT .GT.MAXOCC) CALL ERRINP( 9,INPERR)
-      IF(NASHT .LT.0 .OR.NASHT .GT.MAXASH) CALL ERRINP(10,INPERR)
 !     IF(DOSCF .AND. AUTOCC .AND. MCTYPE .GT. 0 .AND. NSYM .GT. 1) THEN
 !        INPERR = INPERR + 1
 !        WRITE (LUPRI,'(/A)') 'ERROR: HF occupation must be specified'//
@@ -5204,7 +5202,6 @@ C
 C Used from common blocks:
 C   INFVAR : NWOPT
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "infinp.h"
@@ -5256,9 +5253,7 @@ C
   900 FORMAT(/A/' NUMBER OF RHF ORBITALS=',I4,A,' 0 TO',I6)
       RETURN
 C
-   10 WRITE(LUPRI,1000) TAB1,NASHT,TAB2,MAXASH
- 1000 FORMAT(/A/' NUMBER OF ACTIVE ORBITALS=',I4,A,' 0 TO',I6)
-      RETURN
+   10 RETURN
 C
    11 WRITE(LUPRI,1100) TAB1,NSSHT,TAB2,MXCORB
  1100 FORMAT(/A/' NUMBER OF SECONDARY ORBITALS=',I4,A,' 0 TO',I6)
@@ -5319,7 +5314,6 @@ C   pcmlog : PCM
 C
 #include "priunit.h"
 #include "mxcent.h"
-#include "maxash.h"
 #include "maxorb.h"
 C
 #include "gnrinf.h"

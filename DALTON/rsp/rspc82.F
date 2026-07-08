@@ -136,7 +136,6 @@ C  INFDIM : NASHDI
 C
 #include "dummy.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "wrkrsp.h"
@@ -412,7 +411,6 @@ C
 C  INFDIM : NASHDI
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "infvar.h"
 #include "inforb.h"
@@ -763,7 +761,6 @@ C  INFINP : DOMCSRDFT
 C  INFDIM : NASHDI
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "infinp.h"
 #include "infvar.h"
 #include "inforb.h"
@@ -2534,7 +2531,6 @@ C   INFVAR : NWOPT,JWOPSY,JWOP(2,*)
 C   infrsp.h : RSPCI
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "infdim.h"
 #include "infind.h"
 #include "infvar.h"
@@ -2650,7 +2646,6 @@ C
 ! infrsp.h : RSPCI
 #include "implicit.h"
 #include "maxorb.h"
-#include "maxash.h"
 #include "infdim.h"
 #include "infind.h"
 #include "infvar.h"
@@ -2781,7 +2776,6 @@ C  /INFIND/: IROW(*). ?
 C  /INFPRI/: ??
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "priunit.h"
 #include "inftap.h"
 #include "infrsp.h"
@@ -3676,7 +3670,6 @@ C
       DIMENSION DENA(NORBT,NASHT,*),DENB(NORBT,NASHT,*)
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "inforb.h"
 #include "infind.h"
 #include "infrsp.h"
@@ -3748,7 +3741,6 @@ C
       DIMENSION ZYVEC(KZYWOP,*), ZYMAT(NORBT,NORBT,*)
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "infvar.h"
 #include "inforb.h"
 #include "infind.h"

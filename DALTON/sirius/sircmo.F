@@ -921,7 +921,6 @@ C
 C Used from common blocks:
 C   INFINP : FLAG(32)
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "infinp.h"
 #include "inforb.h"
@@ -1014,7 +1013,6 @@ C  SCBRHF : IOPRHF
 C  INFORB : NRHF(), NNBAST,NNORBT,NBAST,...
 C  INFIND : IROW()
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "scbrhf.h"
@@ -1128,7 +1126,6 @@ C  INFOPT : EPOT,EMY,EMCSCF
 C  SCBRHF : NFRRHF(*)
 C  INFIND : ...,ISSMO(*),?
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "infinp.h"
@@ -1307,7 +1304,6 @@ C   INFIND : IROW(*)
 C   INFPRI : IPRI4
 C   INFIND : SUPSYM
 C
-#include "maxash.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
@@ -1449,7 +1445,6 @@ C   CBIREA : LMULBS
 C   R12INT : MBAS1(:)
 C
 #include "maxorb.h"
-#include "maxash.h"
 #include "pgroup.h"
 #include "infinp.h"
 #include "inforb.h"
