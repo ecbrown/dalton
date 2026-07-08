@@ -398,7 +398,7 @@ C           EVSRY =     -Tr( Vxcsr Dv )
                ECSRY = ECSRY - 0.5D0*EVSRY ! DMAT(,1) is DT = DC + DV for HSROHF
             END IF
          END IF ! (DOERG)
-         IF (IPRFCK .GT. 0) THEN
+         IF (IPRFCK .GT. 1) THEN
             CALL GETTIM(T1,W1)
             WRITE(LUPRI,'(/A,2F10.3)')
      &   ' SIRFCK_srdft: CPU and WALL time used for srDFT terms       ',
