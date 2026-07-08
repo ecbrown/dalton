@@ -1076,7 +1076,7 @@ C     If MAXMAC, MAXJT, MAXMIC not specified in input:
             MAXMAC = 40
          END IF
       END IF
-      IF (MAXJT  .LT. 0) MAXJT  = 30
+      IF (MAXJT  .LT. 0) MAXJT  = 100
       IF (MAXMIC .LT. 0) MAXMIC = 30*MAXMAC
       IF (MAXRL  .LT. 0) MAXRL  = LROOTS+NROOTS*MAXJT+10 ! MAXRL : Max dimension of reduced L matrix
 C

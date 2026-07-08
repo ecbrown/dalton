@@ -1726,13 +1726,13 @@ Some of the options also affect a QC-HF optimization.
 
 \item[\Key{MAX MACRO ITERATIONS}] \ \\
   \kw{READ (LUINP,*) MAXMAC} \\
-  maximum number of macro iterations in MCSCF optimization (default = 25).
+  maximum number of macro iterations in MCSCF optimization (default = 25 for ground state, 40 for excited state calculations).
 \index{iteration number!MCSCF macro, max}
 
 \item[\Key{MAX MICRO ITERATIONS}] \ \\
   \kw{READ (LUINP,*) MAXJT} \\
   maximum number of micro iterations per macro iteration in MCSCF optimization
-  (default = 30).
+  (default = 100).
 
 \item[\Key{MAXABS}] \ \\
   \kw{READ (LUINP,*) MAXABS} \\
