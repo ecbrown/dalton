@@ -1871,8 +1871,8 @@ C
       LUR = -1
 c. Allocate local memory
       KFREEO = KFREE
-      CALL GET_MXPST(MXPST,XNDXCI(KNSSOA),XNDXCI(KNSSOB),
-     &   NOCTPA,NOCTPB,MAXSYM)
+      CALLGET_MXPST(MXPST,XNDXCI(KNSSOA),XNDXCI(KNSSOB),
+     &   NOCTPA,NOCTPB,MAXSYM,NASHT)
 !     write (lupri,*) 'from get_mxpst:',mxpst
       CALL MEMADD(KLLSOS,MAXSYM,KFREE,1)
       CALL MEMADD(KLRSOS,MAXSYM,KFREE,1)
@@ -1882,12 +1882,9 @@ c. Allocate local memory
       CALL MEMADD(KL,MXPST,KFREE,1)
       CALL MEMADD(KR,MXPST,KFREE,1)
       CALL MEMADD(KSIGNA,MXPST,KFREE,2)
-      ! make sure enough space for single excitations from a string (incl. E_ii)
-      ! (for small test cases, as CAS(6,4), this can be bigger than MXPST)
-      MXPST_1 = MXPST + NASHT
-      CALL MEMADD(KSGNAR,MXPST_1,KFREE,2)
-      CALL MEMADD(KIIJSX,MXPST_1,KFREE,1)
-      CALL MEMADD(KITSOX,MXPST_1,KFREE,1)
+      CALL MEMADD(KSGNAR,MXPST,KFREE,2)
+      CALL MEMADD(KIIJSX,MXPST,KFREE,1)
+      CALL MEMADD(KITSOX,MXPST,KFREE,1)
       CALL MEMADD(KVEC1,MXPST,KFREE,2)
       CALL MEMADD(KSCR1,MXPST,KFREE,2)
       CALL MEMADD(KNSXPT,MXPTP,KFREE,1)
@@ -1983,13 +1980,14 @@ C  /* Deck trpad */
 C
 C  MAT(I,J) = MAT(I,J) + FACTOR*MAT(J,I)
 C
-      IMPLICIT REAL*8(A-H,O-Z)
-      REAL*8 MAT(NDIM,NDIM)
+      implicit none
+      REAL*8  FACTOR, MAT(NDIM,NDIM), FAC2
+      INTEGER NDIM, I, J
 C
 C
       DO 100 J = 1, NDIM
         DO 90 I = J, NDIM
-          MAT(I,J) =MAT(I,J) + FACTOR * MAT(J,I)
+          MAT(I,J) = MAT(I,J) + FACTOR * MAT(J,I)
   90    CONTINUE
  100  CONTINUE
 C
@@ -2019,14 +2017,17 @@ C
       RETURN
       END
       SUBROUTINE GET_MXPST(MXPST,NSSOA,NSSOB,
-     &   NOCTPA,NOCTPB,MAXSYM)
+     &   NOCTPA,NOCTPB,MAXSYM,NASHT)
+      ! July 2026, hjaaj
       implicit none
-      INTEGER MXPST, NOCTPA, NOCTPB, MAXSYM
+      INTEGER MXPST, NOCTPA, NOCTPB, MAXSYM, NASHT
       INTEGER NSSOA(NOCTPA,MAXSYM), NSSOB(NOCTPB,MAXSYM)
       INTEGER IMXSOA, IMXSOB
       IMXSOA = MAXVAL( NSSOA(1:NOCTPA,1:MAXSYM) )
       IMXSOB = MAXVAL( NSSOB(1:NOCTPB,1:MAXSYM) )
-      MXPST  = MAX(IMXSOA,IMXSOB)
+      MXPST  = MAX(IMXSOA,IMXSOB) + NASHT
+      ! make sure enough space for single excitations from a string (incl. E_ii)
+      ! (for small test cases, as CAS(6,4), this can be bigger than MXPST)
       RETURN
       END
 ! -- end of sirius/dens.F --
