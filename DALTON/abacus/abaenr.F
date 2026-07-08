@@ -1099,7 +1099,7 @@ C  /* Deck anrrst */
 C
 C 13-Aug-1985 hjaaj
 C
-C Purpose: recover restart information in for ANRCTL module.
+C Purpose: recover restart information for ANRCTL module.
 C
 #include "implicit.h"
 #include "dummy.h"

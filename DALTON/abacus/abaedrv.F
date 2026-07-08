@@ -181,7 +181,7 @@ C
             END IF
             IF (NRDT .GT. 0) THEN
                WRITE (LUPRI,'(/A,(T45,10I3))')
-     *            ' Only solve specified gradient vectors:',
+     *            ' Only solve for specified gradient vectors:',
      *            (NRDCO(I), I = 1,NRDT)
             END IF
             IF (KAPTST .GT. 0) THEN
@@ -310,7 +310,7 @@ C
       NEWRD = .NOT. OLDDX
 C
       IF (NEWRD) NOTRIA = .TRUE.
-      IF (NRDT .EQ. 0) THEN
+      IF (NRDT .EQ. 0) THEN ! not specified in *RESPON input
          NRDT = 0
          IF (MOLHES) THEN
             DO 20 IATOM = 1, NUCIND
@@ -358,10 +358,10 @@ C  /* Deck resmc */
 C
 C     Purpose:
 C
-C      Calculate solutions (RD) to the NRDT set of Newton-
-C      Raphson equations (A-B)*(RD)-(GD) = 0.
+C      Calculate solutions (RD) to the i = 1:NRDT
+C      Newton-Raphson equations (A-B)*(RD(i))-(GD) = 0.
 C
-C      If INGD is TRUE one set of linear equations are solved.
+C      If INGD is TRUE one set of Newton-Raphson equations is solved.
 C      The routine then assumes GD is the first NVAR elements in WRK
 C      and returns RD as the first NVAR elements in WRK.
 C
@@ -380,6 +380,7 @@ C Used from common blocks:
 C   ABAINF : POLAR, DOSYM, ABAHF
 C   INFLIN : NCONRF,?
 C   INFDIM : LACIMX, LBCIMX, LCINDX, NVARMA,...
+C  cbires.h: ?
 C
 #include "abainf.h"
 #include "inflin.h"
@@ -506,9 +507,10 @@ C
       DO 100 ISYM = 1,NSYM
       IF (DOSYM(ISYM) .AND. (NGDVEC(ISYM,1) .GT. 0)) THEN
          CALL ABAVAR(ISYM,.FALSE.,IPRLIN,WRK(KWRK1),LWRK1)
+         NGD_MAX = NGDVEC(ISYM,1)
          IF (IPRLIN .GE. 3) WRITE (LUPRI,'(/A,I5)')
      &      ' Maximum number of response vectors for this symmetry :',
-     &       NGDVEC(ISYM,1)
+     &       NGD_MAX
          IF (D1DIAG) THEN
             WRITE (LUPRI,'(A/)') ' Diagonal Hessian set to unity.'
             DO 200 I = 1, NVARPT
@@ -531,24 +533,30 @@ C  EACH ORBITAL TRIAL VECTOR:        LORB
 C  EACH CONFIGURATION TRIAL VECTOR : LCONF
 C
 C        CALL LINMEM(NCSIM,NOSIM,KNEED)
-         CALL LINMEM(1,0,LC1)
-         CALL LINMEM(2,0,LC2)
-         CALL LINMEM(0,1,LO1)
-         CALL LINMEM(0,2,LO2)
+         CALL LINMEM(1,0,LC1) ! LEACH + LCONF
+         CALL LINMEM(2,0,LC2) ! LEACH + 2*LCONF
+         CALL LINMEM(0,1,LO1) ! LEACH + LORB
+         CALL LINMEM(0,2,LO2) ! LEACH + 2*LORB
          LCONF  = LC2 - LC1
          LORB   = LO2 - LO1
          LEACH  = MAX(LC1-LCONF,LO1-LORB)
-C MAXIMUM FOR EACH TRIAL VECTOR
+         LWRK2  = LWRK1 - LEACH
+C MAXIMUM FOR EACH TRIAL VECTOR (Bvec)
          LMAX   = MAX(LORB,LCONF)
-C GD VECTORS AND MORE FROM ANRCTL
-         LMAX   = LMAX + NVARPT + N2ASHX + LMAXSI
-C
-         LLEFT  = LWRK1 - LEACH - LMAX
-         LMAXVE = MIN((LLEFT/NVARPT)+1,LMAXSI)
-C        ... LMAXVE is the maximum number of GD vectors we can
-C            have in core, with sufficient space for linear
-C            transformation of one trial vector
-         IF ((LMAXVE .LE. 0) .OR. (LWRK1 .LT. LEACH + LMAX)) THEN
+C Memory for each Bvec (LMAX), Svec (NVARPT) AND MORE FROM ANRCTL
+         LMAX   = LMAX + NVARPT + N2ASHX
+C Memory for each GD VECTOR: NVARPT
+C Max memory for GDvecs with the minimum of memory for one trial vector
+         LLEFT  = LWRK2 - LMAX
+C NGD_SIM is the maximum number of GD vectors we can (or want to) have in core,
+C    with sufficient space for linear transformation of at least one trial vector
+         NGD_SIM = MIN((LLEFT/NVARPT),LMAXSI,NGD_MAX)
+C Max number of simultaneous trial vectors with NGD_SIM GDvecs
+         LMAXVE = (LWRK2 - NGD_SIM*NVARPT)/LMAX
+         write(lupri,*) 'RESMC info: ISYM, NGD, NGD_SIM, LMAXVE',
+     &      ISYM,NGD_MAX,NGD_SIM,LMAXVE
+
+         IF (NGD_SIM .LE. 0 .OR. LMAXVE .LE. 0) THEN
             WRITE(LUPRI,'(/A/3(A,I10))')
      *           ' RESMC: TOO LITTLE WORK SPACE',
      *           ' LMAX+LEACH: ',(LMAX+LEACH),
@@ -556,14 +564,16 @@ C            transformation of one trial vector
             CALL QUIT('Work space exceeded in RESMC ')
          END IF
 C
-         CALL ABALR(LMAXVE,INGD,WRK(KREDH),WRK(KREDGD),WRK(KSOLEQ),
-     *              WRK(KIBNDX),WRK(KCMO),WRK(KUDV),WRK(KPV),WRK(KFC),
-     *              WRK(KFV),WRK(KFCAC),WRK(KH2AC),WRK(KCREF),
-     *              WRK(KGORB),WRK(KDIAOR),WRK(KDIACI),
-     *              WRK(KCINDX),WRK(KGD),WRK(KWRK1),LWRK1)
-C        CALL ABALR(LMAXSI,INGD,REDH,REDGD,SOLEQ,IBNDX,CMO,UDV,PV,
-C    *              FC,FV,FCAC,H2AC,CREF,GORB,DIAOR,DIACI,INDXCI,
-C    *              GD,WRK,LWRK)
+         CALL ABALR(NGD_SIM,LMAXVE,INGD,
+     &              WRK(KREDH),WRK(KREDGD),WRK(KSOLEQ),
+     &              WRK(KIBNDX),WRK(KCMO),WRK(KUDV),WRK(KPV),WRK(KFC),
+     &              WRK(KFV),WRK(KFCAC),WRK(KH2AC),WRK(KCREF),
+     &              WRK(KGORB),WRK(KDIAOR),WRK(KDIACI),
+     &              WRK(KCINDX),WRK(KGD),WRK(KWRK1),LWRK1)
+C        CALL ABALR(NGD_SIM,LMAXVE,INGD,
+C    &              REDH,REDGD,SOLEQ,IBNDX,CMO,UDV,PV,
+C    &              FC,FV,FCAC,H2AC,CREF,GORB,DIAOR,DIACI,INDXCI,
+C    &              GD,WRK,LWRK)
 C
       END IF
  100  CONTINUE
