@@ -1,3 +1,4 @@
+#define LINTRN_DEBUG -1
 !
 !  Dalton, a molecular electronic structure program
 !  Copyright (C) The Dalton Authors (see AUTHORS file for details).
@@ -254,6 +255,11 @@ C--
       IF (MEMLIN) THEN
          ! KEND + memory needed for PTV in sirtr1
          LNEED = KEND + MCSIM*NNASHX*NNASHX
+#if LINTRN_DEBUG > 0
+         write(lupri,*) 'memlin, mosim, mcsim,nnashx**2',
+     &    mosim, mcsim, nnashx**2
+         write(lupri,*) ' - kend, lneed',kend,lneed
+#endif
          RETURN
       END IF
       IF (KEND.GT.LFREE) CALL ERRWRK('LINTRN',KEND,LFREE)
@@ -294,7 +300,6 @@ C
 C *** Calculate various transformed Fock matrices and H2XAC
 C
 C
-C
       DO 200 IOSIM = 1,NOSIM
          JUBO = KUBO + (IOSIM-1)*N2ORBX
          CALL UPKWOP(NWOPT,JWOP,BOVECS(1,IOSIM),WRK(JUBO))
@@ -305,12 +310,12 @@ C
      &            BCVECS,CREF,INDXCI,WRK(KDTV),WRK(KFTV),WRK(KFTQ),
      &            WRK(KUBO),DV,PV,FC,FV,
      &            WRK(KFXC),WRK(KFXV),WRK(KFXQ),WRK(KEMYX),WRK(KH2XAC),
-     &            WRK,K3A,L3A,ORBLIN,.FALSE.)
+     &            WRK,K3A,L3A,ORBLIN)
       DFTADD = DFTADX
 C     CALL SIRTR1(NCSIM,NOSIM,CMO,
 C    &            BCVECS,CREF,INDXCI,DTV,FTV,FTQ,
 C    &            UBO,DV,PV,FC,FV,FXC,FXV,FXQ,EMYX,H2XAC,
-C    &            WRK,KFRSAV,LFRSAV,ORBLIN,ADDTR1)
+C    &            WRK,KFRSAV,LFRSAV,ORBLIN)
 C
 C ***
 C
@@ -418,7 +423,6 @@ C
             DO IOSIM = 1,NOSIM
                JFXC   = KFXC   + (IOSIM-1)*N2ORBX
                JFXCAC = KFXCAC + (IOSIM-1)*NNASHX
-               JH2XAC = KH2XAC + (IOSIM-1)*NNASHX*NNASHX
                CALL GETAC1(WRK(JFXC),WRK(KCW))             ! Singlet FXC + srFX(DFT) matrix
                CALL DGETSP(NASHT,WRK(KCW),WRK(JFXCAC))
                IF (P6FLAG(22) .OR. IPRLIN .GE. 22) THEN
@@ -613,11 +617,9 @@ C     first unpack B-orb to antisymmetric matrix UBO  for
 C       one-index transformations:
 C
       IF (NOSIM.GT.0) THEN
-         DO 210 IOSIM = 1,NOSIM
+         DO IOSIM = 1,NOSIM
             JUBO = KUBO + (IOSIM-1)*N2ORBX
             CALL UPKWOP(NWOPT,JWOP,BOVECS(1,IOSIM),WRK(JUBO))
-#define VAR_DEBUG
-#if defined (VAR_DEBUG)
             IF (P6FLAG(19) .OR. IPRLIN .GE. 19) THEN
                WRITE (LUPRI,2110) IOSIM,NOSIM
                CALL OUTPUT(WRK(JUBO),1,NORBT,1,NORBT,NORBT,NORBT,
@@ -625,9 +627,7 @@ C
             END IF
  2110 FORMAT (/,' ORBSIG: Orbital trial vector unpacked to ',
      *        'matrix form (no.',I3,' of',I3,')')
-#undef VAR_DEBUG
-#endif
-  210    CONTINUE
+         END DO
          CALL UPKWOP(NWOPH,JWOP,GORB,WRK(KUGORB))
       END IF
       CALL ORBSIG_2(NCSIM,NOSIM,SCVECS,SOVECS,
@@ -711,8 +711,6 @@ C Scratch:
 C   UDV; dimension: NASHT*NASHT (if SRDFT_SPINDNS: NASHT*NASHT*2)
 C
 #include "implicit.h"
-!hj added priunit.h for debug
-#include "priunit.h"
 #include "infvar.h"
       DIMENSION SCVECS(NVAR,*), SOVECS(*)
       DIMENSION DTV(*), FC(NNORBT,*), FTV(NORBT,NORBT,*),
