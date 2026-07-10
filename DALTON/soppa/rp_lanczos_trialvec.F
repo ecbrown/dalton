@@ -43,7 +43,8 @@ C-----------------
 C    Parameters
 C-----------------
 C          
-      REAL(SOP_DP), PARAMETER :: ZERO = 0.0D+00, ONE = 1.0D+00, EPSI = 1.0D-8
+      REAL(SOP_DP), PARAMETER :: ZERO = 0.0D+00, ONE = 1.0D+00,
+     &   EPSI = 1.0D-8
 C
 C-----------------------------
 C    Formal (dummy) arguments
