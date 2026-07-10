@@ -121,7 +121,7 @@ C
       ENDIF
       LWORK = KWORK
       IF((IPRTRD.GT.2) .AND. (JTER.EQ.1)) WRITE(LUPRI,903) LWORK
-  903 FORMAT(/' (DERTRA) Work array in transformation section',I12)
+  903 FORMAT(/' (DERTRA) Work array size in transformation section',I12)
 C
 C     ***** TYPE OF TRANSFORMATION:                           *****
 C     *****         FIRST INDEX,ALL ORBITALS                  *****
@@ -130,10 +130,9 @@ C          (always first order)
 C
 C
 C     The total number of integral derivatives for this case
-C     is passed in /NODINT/
+C     is passed in /NODINT/ as NOINTS
 C
-      LPQRS = NOINTS
-      IF((IPRTRD.GT.2) .AND. (JTER.EQ.1)) WRITE(LUPRI,902) LPQRS
+      IF((IPRTRD.GT.2) .AND. (JTER.EQ.1)) WRITE(LUPRI,902) NOINTS
   902 FORMAT(' Maximum number of integrals =',I10)
 C
       JATOM = IATOM
@@ -166,26 +165,26 @@ C  WRK(LWRK)
 C
 #include "implicit.h"
 #include "iratdef.h"
+#include "priunit.h"
+      REAL*8   H2DAC(*), FQD(*), CMO(*), PV(NNASHX,NNASHX)
+      REAL*8   WRK(LWRK)
+C
 C Used from common blocks:
 C  INFORB : NASHT,NBAST,N2BASX,N2ASHX,NNASHX
 C  INFIND : NSM(),IROW()
 C  INFTRL : NDAC(),MXNDAO
 C
 #include "maxorb.h"
-#include "priunit.h"
 #include "inforb.h"
 #include "infind.h"
 #include "inftrl.h"
 C
-      DIMENSION H2DAC(*), FQD(*), CMO(*), PV(NNASHX,NNASHX)
-      DIMENSION WRK(LWRK)
-C
       CALL QENTER('TRDNEW')
-      if (iprint .gt. 6) then
-         write (lupri,*) 'OUTPUT from TRDNEW, iprint = ',iprint
+      if (iprint .gt. 2) then
+         write (lupri,*) 'OUTPUT from TRDNEW, iprint =',iprint
          write (lupri,*) 'jcoor,jcorsy ',jcoor,jcorsy
-         write (lupri,*) 'lwrk = ',lwrk
-         CALL FLSHFO(LUPRI)
+         write (lupri,*) 'lwrk =',lwrk
+         CALL FLSHFO(lupri)
       end if
       KFRSAV = 1
       LFRSAV = LWRK
@@ -195,10 +194,9 @@ C
       CALL MEMGET2('INTE','INDAC',KINDAC,N2ASHX,WRK,KFREE,LFREE)
       CALL MEMGET2('INTE','INDRS',KINDRS,64,    WRK,KFREE,LFREE)
 C
-C NECyuji
       CALL IZERO(WRK(KINDRS),64)
       CALL TRDSET(JCORSY,WRK(KINDAO),WRK(KINDAC),WRK(KINDRS),IPRINT)
-      if (iprint .gt. 6) then
+      if (iprint .gt. 2) then
          write (lupri,*) 'finished TRDSET'
          CALL FLSHFO(LUPRI)
       end if
@@ -224,17 +222,17 @@ C
      *                  KXYSYM,1)
             if (iprint .gt. 30) then
                write (lupri,*)
-     *         'PV(u,v) for KX,KY,KXYSYM ',KX,KY,KXYSYM
-               CALL OUTPAK(PV(1,KXY),NASHT,1,LUPRI)
+     *         'PV(u,v) for KX,KY,KXYSYM',KX,KY,KXYSYM
+               CALL OUTPAK(PV(1,KXY),NASHT,-1,LUPRI)
                write (lupri,*)
-     *         'PV(u,v) packed NDAC(KXYSYM) = ',NDAC(KXYSYM)
+     *         'PV(u,v) packed NDAC(KXYSYM)=',NDAC(KXYSYM)
                CALL wrtmat(WRK(KPVFPK),1,NDAC(KXYSYM),1,NDAC(KXYSYM),0)
             end if
             CALL DCOPY(NDAC(KXYSYM),WRK(KPVFPK),1,PV(1,KXY),1)
   260    CONTINUE
   280 CONTINUE
       CALL MEMREL('TRDNEW.PVPAK',WRK,KFRSAV,KPVFPK,KFREE,LFREE)
-      if (iprint .gt. 6) then
+      if (iprint .gt. 2) then
          write (lupri,*) 'finished pack PV'
          CALL FLSHFO(LUPRI)
       end if
@@ -242,7 +240,7 @@ C
       CALL MEMGET2('REAL','FQAQA',KFQAOA,NBAST*NASHT,WRK,KFREE,LFREE)
       CALL MEMGET2('INTE','INDI', KINDDI,N2BASX,WRK,KFREE,LFREE)
 C     need LW1 in TRDDRV:
-      LBINT = 600
+      LBINT = 600 ! buffer length on LU2DER; TODO make it much bigger for performance
 C     record: BUF(LBINT),IBUF(LBINT,NIBUF),LENGTH + IINDX4(4,LBINT)
       LENBUF = LBINT*(IRAT + 2 + 4) + 1 ! NIBUF .le. 2
       LENBUF = LENBUF/IRAT + 1
@@ -274,7 +272,7 @@ C
       if (iprint .gt. 4) then
          write (lupri,*) 'finished TRDFQ'
          write (lupri,*) 'FQD(NORBT,NASHT) matrix:'
-         CALL OUTPUT(FQD,1,NORBT,1,NASHT,NORBT,NASHT,1,LUPRI)
+         CALL OUTPUT(FQD,1,NORBT,1,NASHT,NORBT,NASHT,-1,LUPRI)
          CALL FLSHFO(LUPRI)
       end if
 C
@@ -285,12 +283,12 @@ C
       CALL TRDH2U(JCORSY,H2DAC,WRK(KINDAC),WRK(KFREE))
       if (iprint .gt. 4) then
          write (lupri,*) 'finished TRDH2U'
-         if (iprint .ge. 5) then
+         if (iprint .gt. 5) then
             write (lupri,*) 'H2DAC matrix'
 #if defined (VAR_H2DPACK)
-            call output(h2dac,1,nnashx,1,nnashx,nnashx,nnashx,1,lupri)
+            call output(h2dac,1,nnashx,1,nnashx,nnashx,nnashx,-1,lupri)
 #else
-            call output(h2dac,1,n2ashx,1,n2ashx,n2ashx,n2ashx,1,lupri)
+            call output(h2dac,1,n2ashx,1,n2ashx,n2ashx,n2ashx,-1,lupri)
 #endif
          end if
          if (iprint .ge. 10) then
@@ -329,7 +327,7 @@ C           Unfold PV again
             CALL DSITSP(NASHT,WRK(KPVFPK),PV(1,KXY))
   860    CONTINUE
   880 CONTINUE
-      if (iprint .gt. 4) then
+      if (iprint .gt. 2) then
          write (lupri,*) 'finished PV unpack'
          if (iprint .gt. 10) then
             write (lupri,*) 'PV matrix after unpack:'
@@ -353,9 +351,10 @@ C
 #include "implicit.h"
 #include "iratdef.h"
 #include "priunit.h"
-      DIMENSION H2DAC(*),FQAOAC(NBAST,NASHT),CMO(NCMOT),PVF(*)
-      DIMENSION H2DBUF(MXNDAO,*),INDDIS(NBAST,NBAST),WRK(*)
-      DIMENSION INDAO(NBAST,NBAST), INDAC(NASHT,NASHT), INDRS(8,8)
+      REAL*8    H2DAC(*),FQAOAC(NBAST,NASHT),CMO(NCMOT),PVF(*)
+      REAL*8    H2DBUF(MXNDAO,*), WRK(*)
+      INTEGER   INDDIS(NBAST,NBAST)
+      INTEGER   INDAO(NBAST,NBAST), INDAC(NASHT,NASHT), INDRS(8,8)
 C
 C Used from common blocks:
 C   INFORB : NCMOT,NBAST,NASHT,...
@@ -436,10 +435,10 @@ C
 C        ... finished when ICASE .lt. 0 !
          NPASS = NPASS + 1
          if (iprint .gt. 4) then
-            write (lupri,*) 'TRDDRV: AO2DRINT pass no.  ',NPASS
+            write (lupri,*) 'TRDDRV: AO2DRINT pass no.',NPASS
             write (lupri,*) 'number of distributions: ',NDIS
             IF (IPRINT .GE. 15) THEN
-               WRITE (LUPRI,*) 'INDRS  array:'
+               WRITE (lupri,*) 'INDRS  array:'
                CALL IWRTMA(INDRS,NSYM,NSYM,8,8)
                IF (IPRINT .GE. 20) THEN
                   WRITE (LUPRI,*) 'INDDIS array:'
@@ -564,7 +563,7 @@ C
   800    CONTINUE
          if (iprint .gt. 20) then
             write (lupri,*)
-     &       'TRDDRV: finished transformation in pass no. ',NPASS
+     &       'TRDDRV: finished transformation in pass no.',NPASS
             CALL FLSHFO(LUPRI)
          end if
 C
@@ -688,11 +687,11 @@ C
 C
       IF (IPRINT .GT. 4) THEN
          write (lupri,*) 'output from TRDSET'
-         WRITE (lupri,*) 'NASH(*) ',(NASH(I),I=1,NSYM)
-         WRITE (lupri,*) 'NBAS(*) ',(NBAS(I),I=1,NSYM)
-         write (lupri,*) 'MXNDAC,MXNDAO ',MXNDAC,MXNDAO
-         write (lupri,*) 'NDAC(*) ',(NDAC(I),I=1,NSYM)
-         write (lupri,*) 'NDAO(*) ',(NDAO(I),I=1,NSYM)
+         WRITE (lupri,*) 'NASH(*)',(NASH(I),I=1,NSYM)
+         WRITE (lupri,*) 'NBAS(*)',(NBAS(I),I=1,NSYM)
+         write (lupri,*) 'MXNDAC,MXNDAO',MXNDAC,MXNDAO
+         write (lupri,*) 'NDAC(*)',(NDAC(I),I=1,NSYM)
+         write (lupri,*) 'NDAO(*)',(NDAO(I),I=1,NSYM)
          IF (IPRINT .GT. 10) THEN
             write (lupri,*) 'INDAC matrix'
             CALL IWRTMA(INDAC,NASHT,NASHT,NASHT,NASHT)
@@ -743,8 +742,8 @@ C
                IPQSYM = MULD2H(IRSSYM,JCORSY)
                IF (IPRINT .GT. 25) THEN
                   NDAOPQ = NDAO(IPQSYM)
-                  WRITE (LUPRI,*) 'H2CDAO(pq,rs) for r,s = ',KR,KS
-                  WRITE (LUPRI,*) 'indrs,sym(pq), ndao(pqsym) ',
+                  WRITE (LUPRI,*) 'H2CDAO(pq,rs) for r,s=',KR,KS
+                  WRITE (LUPRI,*) 'indrs,sym(pq), ndao(pqsym)',
      *               INDRS,IPQSYM,NDAOPQ
                   CALL WRTMAT(H2DBUF(1,INDRS),1,NDAOPQ,1,NDAOPQ,0)
                END IF
@@ -754,7 +753,7 @@ C              Note: equivalence(H2CDAO,H2CDAC)
 C              CALL TRDTDS(IABSYM,H2CDAO,H2CDAC,CMO,WRK)
                IF (IPRINT .GT. 25) THEN
                   NDACUV = NDAC(IPQSYM)
-                  WRITE (LUPRI,*) 'H2CDAC(uv,rs) for r,s = ',KR,KS
+                  WRITE (LUPRI,*) 'H2CDAC(uv,rs) for r,s=',KR,KS
                   WRITE (LUPRI,*) 'sym(uv), ndac(uvsym)',IPQSYM,NDACUV
                   CALL WRTMAT(H2DBUF(1,INDRS),1,NDACUV,1,NDACUV,0)
                END IF
@@ -853,8 +852,9 @@ C
 #include "iratdef.h"
 #include "priunit.h"
 #include "mxcent.h"
-      DIMENSION H2DAO(MXNDAO,*), IINDX4(4,600), WRK(*)
-      DIMENSION INDAO(NBAST,NBAST), INDDIS(NBAST,NBAST)
+      INTEGER     IINDX4(4,600)
+      REAL*8      H2DAO(MXNDAO,*), WRK(*)
+      INTEGER     INDAO(NBAST,NBAST), INDDIS(NBAST,NBAST)
 C
 C Used from common blocsk:
 C   INFORB : IBAS(8)
@@ -1050,14 +1050,14 @@ C 'AH2' for Add to H2DAC
 C Add (uv / rs) contribution to (uv / xy) (x .ge. y)
 C
 #include "implicit.h"
-      DIMENSION CMOR(NBASR,NASHR), CMOS(NBASS,NASHS)
-      DIMENSION INDDIS(NBAST,NBAST)
+      REAL*8    CMOR(NBASR,NASHR), CMOS(NBASS,NASHS)
+      INTEGER   INDDIS(NBAST,NBAST)
 #if defined (VAR_H2DPACK)
-      DIMENSION H2UVRS(MXNDAO,*), H2DAC(NNASHX,NNASHX)
+      REAL*8    H2UVRS(MXNDAO,*), H2DAC(NNASHX,NNASHX)
 #else
-      DIMENSION H2UVRS(MXNDAO,*), H2DAC(N2ASHX,NASHT,NASHT)
+      REAL*8    H2UVRS(MXNDAO,*), H2DAC(N2ASHX,NASHT,NASHT)
 #endif
-      DIMENSION H2UVRY(MXNDAC)
+      REAL*8    H2UVRY(MXNDAC)
       PARAMETER ( DP5 = 0.5D0, D0 = 0.0D0 )
 C
 C Used from common blocks:
@@ -1198,11 +1198,13 @@ C  /* Deck trdpv */
       SUBROUTINE TRDPV(KX,KS,KSSYM,CMOS,NBASS,NASHS,
      *                 KUVSYM,PVF,PVXS)
 C
-C Copyright 6-Oct-1992 Hans Joergen Aa. Jensen
+C 6-Oct-1992 Hans Joergen Aa. Jensen
 C
 C PVXS(uv) =  sum(y) PVF(uv,x,y) * CMO(s,y) =  [uv|xs]
 C
 #include "implicit.h"
+      REAL*8    CMOS(NBASS,NASHS), PVF(NNASHX,NNASHX)
+      REAL*8    PVXS(MXNDAC)
 C
 C Used from common blocks:
 C  INFORB : NASHT
@@ -1210,9 +1212,6 @@ C  INFTRL : NDAC(8)
 C
 #include "inforb.h"
 #include "inftrl.h"
-C
-      DIMENSION CMOS(NBASS,NASHS), PVF(NNASHX,NNASHX)
-      DIMENSION PVXS(MXNDAC)
 C
       NDACUV = NDAC(KUVSYM)
       CALL DZERO(PVXS,MXNDAC)
@@ -1250,17 +1249,17 @@ C
          NASHK  = NASH(KSYM)
       IF (NASHK.EQ.0) GO TO 800
          IASYM  = MULD2H(KSYM,JCORSY)
-         NORBA  = NORB(IASYM)
          NBASA  = NBAS(IASYM)
+      IF (NBASA.EQ.0) GO TO 800
+         NORBA  = NORB(IASYM)
          IASHK1 = IASH(KSYM) + 1
          IORBA1 = IORB(IASYM) + 1
          IBASA1 = IBAS(IASYM) + 1
          JCMOA1 = ICMO(IASYM) + 1
-         IF (NORBA*NBASA .NE. 0) 
-     &        CALL DGEMM('T','N',NORBA,NASHK,NBASA,1.D0,
-     &                   CMO(JCMOA1),NBASA,
-     &                   FQAOAC(IBASA1,IASHK1),NBAST,0.D0,
-     &                   FQD(IORBA1,IASHK1),NORBT)
+         CALL DGEMM('T','N',NORBA,NASHK,NBASA,1.D0,
+     &              CMO(JCMOA1),NBASA,
+     &              FQAOAC(IBASA1,IASHK1),NBAST,0.D0,
+     &              FQD(IORBA1,IASHK1),NORBT)
   800 CONTINUE
       RETURN
       END

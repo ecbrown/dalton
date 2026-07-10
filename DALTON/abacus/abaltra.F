@@ -125,7 +125,7 @@ C     record: BUF(LBINT),IBUF(LBINT,NIBUF),LENGTH + IINDX4(4,LBINT)
 C
       MXDIS = (LFREE-LW1-100) / MXNDAO
       MXDIS = MIN(MXDIS,NNBASX)
-      CALL MEMGET('REAL',KH2LBU,MXDIS*MXNDAO,WRK,KFREE,LFREE)
+      CALL MEMGET2('REAL','H2LBU',KH2LBU,MXDIS*MXNDAO,WRK,KFREE,LFREE)
       CALL DZERO(WRK(KFQAOA),NBAST*NASHT)
       CALL TRLDRV(IBXYZ,IBOPSY,H2LAC,WRK(KFQAOA),CMO,PVSQ,
      *            MXDIS,WRK(KH2LBU),
@@ -134,8 +134,10 @@ C
 C
       if (iprint .gt. 4) then
          write (lupri,*) 'finished TRLDRV'
-         write (lupri,*) 'FQLAO(NBAST,NASHT) matrix:'
-         CALL OUTPUT(WRK(KFQAOA),1,NBAST,1,NASHT,NBAST,NASHT,1,LUPRI)
+         if (iprint .gt. 5) then
+            write (lupri,*) 'FQLAO(NBAST,NASHT) matrix:'
+            CALL OUTPUT(WRK(KFQAOA),1,NBAST,1,NASHT,NBAST,NASHT,1,LUPRI)
+         end if
          CALL FLSHFO(LUPRI)
       end if
       CALL MEMREL('LONTRA.TRLDRV',WRK,KFRSAV,KINDDI,KFREE,LFREE)
@@ -147,7 +149,7 @@ C
       if (iprint .gt. 4) then
          write (lupri,*) 'finished TRLFQ'
          write (lupri,*) 'FQL(NORBT,NASHT) matrix:'
-         CALL OUTPUT(FQL,1,NORBT,1,NASHT,NORBT,NASHT,1,LUPRI)
+         CALL OUTPUT(FQL,1,NORBT,1,NASHT,NORBT,NASHT,-1,LUPRI)
          CALL FLSHFO(LUPRI)
       end if
 C
@@ -160,7 +162,7 @@ C
          write (lupri,*) 'finished TRLH2U'
          if (iprint .gt. 5) then
             write (lupri,*) 'H2LAC matrix'
-            call output(h2lac,1,n2ashx,1,n2ashx,n2ashx,n2ashx,1,LUPRI)
+            call output(h2lac,1,n2ashx,1,n2ashx,n2ashx,n2ashx,-1,lupri)
          end if
          CALL FLSHFO(LUPRI)
       end if
@@ -260,12 +262,12 @@ C
       ICASE = -1
       LRL   = 0
       LSL   = 0
-C
+
 C     Begin passes over AO file
-C
+
       NPASS = 0
   100 CONTINUE
-C
+
 C        Read as many /rs) AO distributions as fit in memory.
 C        INDDIS(r,s) is index for these distributions.
 C        H2LBUF(pq,inddis(r,s)) all (pq/ for given /rs)
@@ -296,7 +298,7 @@ C
      &               IBXYZ,WRK(KIINDX4),H2LBUF,
      &               INDAO,INDDIS,WRK(KBUFW1))
          if (iprint .gt. 20) then
-            write (LUPRI,*) 'TRLDRV: finished TRLRAO in pass no.',NPASS
+            write (lupri,*) 'TRLDRV: finished TRLRAO in pass no.',NPASS
             CALL FLSHFO(LUPRI)
          end if
 C
@@ -748,10 +750,10 @@ C 'AH2' for Add to H2LAC
 C Add (uv / rs) contribution to (uv / xy) (x .ge. y)
 C
 #include "implicit.h"
-      DIMENSION CMOR(NBASR,NASHR), CMOS(NBASS,NASHS)
-      DIMENSION INDDIS(NBAST,NBAST)
-      DIMENSION H2UVRS(MXNDAO,*), H2LAC(N2ASHX,NASHT,NASHT)
-      DIMENSION H2UVRY(MXNDAC), H2VUYR(MXNDAC)
+      REAL*8    CMOR(NBASR,NASHR), CMOS(NBASS,NASHS)
+      INTEGER   INDDIS(NBAST,NBAST)
+      REAL*8    H2UVRS(MXNDAO,*), H2LAC(N2ASHX,NASHT,NASHT)
+      REAL*8    H2UVRY(MXNDAC), H2VUYR(MXNDAC)
       PARAMETER ( DP5 = 0.5D0, D0 = 0.0D0 )
 C
 C Used from common blocks:
@@ -899,10 +901,8 @@ C PVXS(uv,1) =  sum(y) PVF(uv,x,y) * CMO(s,y) =  [uv|xs]
 C PVXS(uv,2) = -sum(y) PVF(uv,y,x) * CMO(s,y) = -[uv|sx] = -[vu|xs]
 C
 #include "implicit.h"
-      DIMENSION CMOS(NBASS,NASHS), PVF(N2ASHX,NASHT,NASHT)
-      DIMENSION PVXS(MXNDAC,2)
-C
-      PARAMETER (DM1 = -1.0D0)
+      REAL*8    CMOS(NBASS,NASHS), PVF(N2ASHX,NASHT,NASHT)
+      REAL*8    PVXS(MXNDAC,2)
 C
 C Used from common blocks:
 C  INFORB : NASHT
@@ -910,6 +910,8 @@ C  INFTRL : NDAC(8), IH1AC(8,8)
 C
 #include "inforb.h"
 #include "inftrl.h"
+C
+      PARAMETER (DM1 = -1.0D0)
 C
       NDACUV = NDAC(KUVSYM)
       CALL DZERO(PVXS,2*MXNDAC)
@@ -944,8 +946,9 @@ C
          NASHK  = NASH(KSYM)
       IF (NASHK.EQ.0) GO TO 800
          IASYM  = MULD2H(KSYM,IBOPSY)
-         NORBA  = NORB(IASYM)
          NBASA  = NBAS(IASYM)
+      IF (NBASA.EQ.0) GO TO 800
+         NORBA  = NORB(IASYM)
          IASHK1 = IASH(KSYM) + 1
          IORBA1 = IORB(IASYM) + 1
          IBASA1 = IBAS(IASYM) + 1
