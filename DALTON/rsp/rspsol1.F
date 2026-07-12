@@ -16,13 +16,7 @@
 !
 !
 C
-#ifdef REVLOG
-===========================================================================
-Revision 1.2  2000/05/24 19:09:06  hjj
-inserted Dalton header
-some changes for triplet response with CSF
-===========================================================================
-#endif
+C=============================================================================
 C
       SUBROUTINE E3SOL(VECA, VEC1, VEC2,ETRS,XINDX,ZYM1,ZYM2,
      *              DEN1,UDV,WRK,LFREE,KZYVR,KZYV1,KZYV2,
