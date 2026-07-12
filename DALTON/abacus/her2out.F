@@ -226,7 +226,7 @@ C
       END IF
       IF (SRINTS) THEN
          LUINTA_SR = LUINTA ! to signal if closed or not
-                            ! LUINTA has changed to negatie value if AO2SRINT file has been closed
+                            ! LUINTA has changed to negative value if AO2SRINT file has been closed
          LUINTA  = LUINTA_save
       END IF
       RETURN
@@ -306,9 +306,9 @@ C
 C
          IF (IPRINT .GE. 6) THEN
             IF (ICOUNT .GT. 0) THEN
-               WRITE (LUPRI,*) ICOUNT,' integrals in buffer'
                WRITE (LUPRI,'(2X,A,I3,A,I5,A/)') 'Type',ITYPE,
      &            ' integral buffer #',NBUF+1,' has been written.'
+               WRITE (LUPRI,*) ICOUNT,' integrals in buffer'
                IBIT1 = 2**NBITS - 1
                DO 200 jINT = 1, ICOUNT
                   IF (NIBUF .EQ. 1) THEN
@@ -455,6 +455,9 @@ C
                         NBUFCL = NBUFCL + 1
                         CALL FCKDIR(FMAT,DMAT,NDMAT,BUF,IBUF,ICOUNT,
      &                              IPRINT)
+! hjaaj aug 2025: for activating SOFOCK, compare to:
+!                       SUBROUTINE FCKCON(FMAT,DMAT,I,AOINT,IND,
+!    &        NINT,NIND,NBUF,IX,IY1,FAC)
                         ICOUNT = 0
                      END IF
                   END IF
@@ -610,16 +613,14 @@ C
       SAVE      BUF, IBUF4, ICOUNT, NBUFCL
 
 C
-
-C
       IF (IPRINT .GT. 6) CALL HEADER('Subroutine DR2OUT',-1)
-C
+
       CALL ERIBUF_INI  ! set NIBUF, NBITS, IBIT1, IBIT2
       LBUF = LBUF_alloc
-C
+
       IF (FIRST) CALL DR2WRT(BUF,IBUF4,LBUF,NIBUF,ICOUNT,
      &                       IATOM,ICOOR,IREPE,-1,SRINTS,SPNORB,IPRINT)
-C
+
       ISOFF = 0
       DO 100 ICOOR = 1, 3
       IF (DOXYZ(ICOOR)) THEN
@@ -883,9 +884,9 @@ C     =========================================
 C
       ELSE IF (ITYPE .EQ. 2) THEN
          IF (IREPE.NE.IRPOLD .OR. ICOOR.NE.ICROLD) THEN
-            INTS = (NBUF - NBFOLD)*LBUF + ICOUNT - ICTOLD
-            IF (INTS .GT. 0) NDSINT(ICROLD,IRPOLD) =
-     &                       NDSINT(ICROLD,IRPOLD) + INTS
+            N_INTS = (NBUF - NBFOLD)*LBUF + ICOUNT - ICTOLD
+            IF (N_INTS .GT. 0) NDSINT(ICROLD,IRPOLD) =
+     &                         NDSINT(ICROLD,IRPOLD) + N_INTS
             ICOUNT = ICOUNT + 1
             BUF(ICOUNT)  = TEN14
             IF (NIBUF .EQ. 1) THEN
@@ -912,9 +913,9 @@ C     Empty final buffer and do statistics
 C     ====================================
 C
       ELSE
-         INTS = (NBUF - NBFOLD)*LBUF + ICOUNT - ICTOLD
-         IF (INTS .GT. 0) NDSINT(ICROLD,IRPOLD) =
-     &                    NDSINT(ICROLD,IRPOLD) + INTS
+         N_INTS = (NBUF - NBFOLD)*LBUF + ICOUNT - ICTOLD
+         IF (N_INTS .GT. 0) NDSINT(ICROLD,IRPOLD) =
+     &                      NDSINT(ICROLD,IRPOLD) + N_INTS
          IF (ICOUNT .GT. 0) THEN
             ICOUNT4 = ICOUNT
             WRITE (LU2DER) BUF, IBUF4, ICOUNT4
@@ -1653,7 +1654,8 @@ C
 C        Statistics
 C
 #ifdef DO_NOT_INCLUDE
- hjaaj: INDA is never 0 here; code is copy from UN2WRT. Should be modified and controlled with IPRINT
+ hjaaj: INDA is never 0 here; code is copy from UN2WRT.
+ Should be modified and controlled with IPRINT
          IF (INDA .EQ. 0) THEN
 C           N2WRIT = LBUF*NBUFX(0) + ICOUNT
 C           hjaaj: do all intermediates with integer*8 N2WRIT

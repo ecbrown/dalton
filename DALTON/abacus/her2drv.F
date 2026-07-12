@@ -2535,7 +2535,7 @@ C
 C
       CALL QENTER('SYMLOP')
 C
-      INTS = .FALSE.
+      INTS = .FALSE. ! becomes true when integrals have been calculated
 
 C
       LMCORE = MMCORE
@@ -3124,7 +3124,7 @@ C     ********************************
 C
  400  CONTINUE
       IF (.NOT. (EXPECT.OR.DIRFCK.OR.DDFOCK.OR. DIA2SO .OR. ZFS2EL)
-     &    .AND. (INTS.OR.LAST)) THEN
+     &    .AND. (INTS.OR.LAST)) THEN ! INTS only false if no integrals have been evaluated for this symlop call
 C
 C        A) Undifferentiated integrals
 C        =============================
@@ -3308,7 +3308,7 @@ C
      &            THRESH,JMAX0,ISMXYZ,ONECEN,NPCOA,NPCOB,NPCOC,NPCOD,
      &            NUCSAB,NUCSCD,SIGNT,IODDHR,INDHSQ,INDHER,LMNVLS,
      &            NPNTAB,NPNTCD,NREDAB,NREDCD)
-      INTS = INTS .OR. .NOT.NOINT
+      INTS = INTS .OR. .NOT.NOINT ! Here INTS is set true if integrals have been calculated
 C
 C     ********************************
 C     ***** Process AO integrals *****

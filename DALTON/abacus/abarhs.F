@@ -934,7 +934,8 @@ C                IF (.NOT.DOERIP) THEN
                         END IF
 #if ABARHS_DEBUG > 0
           write(lupri,*) '2 call TWOINT for HFXMU, itype',HFXMU,itype
-          write(lupri,*) '2 srdftrun, lu2der, lu2der_sr, lu2der_save', srdftrun,lu2der
+          write(lupri,*) '2 srdftrun, lu2der, lu2der_sr, lu2der_save',
+     &       srdftrun,lu2der,lu2der_sr,lu2der_save
           write(lupri,*) '2 hfxfac =',hfxfac
 #endif
                         CALL TWOINT(WORK(K2INT),L2INT,DUMMY,WORK(KFMAT),
@@ -1445,6 +1446,7 @@ ckr               IF (IDORCI(ISCOOR,2) .GT. 0) GO TO 300
                WRITE (LUPRI,'(//A,I3,I3,/A/)')
      &          ' Differentiation Direction and symmetry',ICOOR,ISYM,
      &          ' ============================================ '
+               CALL GETTIM(T1,W1)
             END IF
 C
 C           **********************
@@ -1454,7 +1456,7 @@ C
             IF (NASHT .GT. 0) THEN
                CALL DZERO(WORK(KH2D),LH2DAC)
                CALL DZERO(WORK(KQD),NASHT*NORBT)
-               IF (NDSINT(ICOOR,ISYM - 1) .GT. 0) THEN
+               IF (NDSINT(ICOOR,ISYM - 1) .GT. 0) THEN ! any derivative integrals for this coordinate and symmetry?
                   IF (RUNTRA .AND. .NOT.(NOH2 .OR. NOORBI)) THEN
                      IF (IATOM .NE. 0) THEN
                         IF (IPRTRA .GT. 2)
@@ -1484,7 +1486,7 @@ C
 C           ****************************
 C           ***** FDC, FDV, and TD *****
 C           ****************************
-C           (extract elements with perturbation symmetry isym)
+C           (EXFDTD: extract elements with perturbation symmetry isym)
 C
             IF (NOORTH) THEN
                CALL DZERO(WORK(KTDSQ),N2ORBX)
@@ -1731,7 +1733,14 @@ C     K.Ruud, June 10 1996
 C
                END IF
             END IF
-         END IF
+            IF (IPRMAX .GT. 0) THEN
+               CALL GETTIM(T2,W2)
+               T_GD = T2 - T1
+               W_GD = W2 - W1
+               CALL TIMTXT(' Total CPU  time used :',T_GD,LUPRI)
+               CALL TIMTXT(' Total wall time used :',W_GD,LUPRI)
+            END IF
+         END IF ! (DERIV(ICOOR)) THEN
          IF (IATOM .EQ. 0) THEN
 ckr            IDORCI(ISCOOR,2) = 1
          ELSE
