@@ -57,6 +57,7 @@ C Purpose: Calculate Abacus GD vectors for right hand side (RHS)
 C of response equations.
 C
 C Input:
+C   NGD      number of GD vectors to be calculated
 C   LH2DAC   dimension of H2DAC
 C   LONDON   true if London orbitals
 C   etc.
@@ -68,7 +69,7 @@ C   FDQ    = FDQ(input)   + FSQ
 C   H2DAC  = H2DAC(input) + H2SAC
 C   GRDICT = inactiv contribution to gradient = inactive energy
 C   GRDACT = active contribution to gradient from CI part of GD
-C   GD     = right hand side for ABACUS response calculation
+C   GD     = NGD right hand side for ABACUS response calculation
 C
 C
 C Symmetry and number of variational parameters are defined through
@@ -84,7 +85,7 @@ C
       DIMENSION XNDXCI(*),    WRK(*)
       LOGICAL   LONDON
 C
-      PARAMETER ( DM1 = -1.0D0, D0 = 0.0D0, DP5 = 0.5D0, D1 = 1.0D0,
+      PARAMETER ( DM1 = -1.0D0, DP5 = 0.5D0, D1 = 1.0D0,
      *            D2 = 2.0D0)
 C
 C  Local:
@@ -117,6 +118,11 @@ C     Unpack DV into UDV ( SP to SI format)
 C
 C (1) Add TD one-index transformation to derivative matrices
 C     to obtain the total derivatives.
+C     (TD is the transformation from the orbital connection,
+C      the symmetric or natural connection, therefore
+C      ADDTR1 true in ABATR1 call , because it should be added
+C      to the explicit derivatives. That is, after ABATRs
+C      FDC is FDC + FSC, H2DAC is H2DAC + H2SAC etc.)
 C
       KFRTR1 = KFREE
       LFRTR1 = LFREE
@@ -223,7 +229,7 @@ C
          CALL TR1EMY(NGD,FDC,GRDICT)
       ELSE
          DO IGD = 1,NGD
-            GRDICT(IGD) = D0
+            GRDICT(IGD) = 0.0D0
          END DO
       END IF
       DO 400 IGD = 1,NGD
@@ -233,7 +239,7 @@ C
 ckr            GRDACT(IGD) = DP5*CREFGD - GRDICT(IGD)
             GRDACT(IGD) = DP5*CREFGD
          ELSE
-            GRDACT(IGD) = D0
+            GRDACT(IGD) = 0.0D0
          END IF
   400 CONTINUE
 C
@@ -455,8 +461,8 @@ C
 !    &                  WRK(KWRK1),LWRK1)
 !        END IF
 C
-C        CALL TR1L2M(NDERIV,TR1MAT,PV,H2XAC,FXQ, NODRC,LONDON,
-C    &               WRK,LFRSAV)
+C        CALL TR1L2M(NDERIV,TR1MAT,PV,LPV,H2XAC,FXQ,
+C    &               NODRC,LONDON,WRK,LFRSAV)
       END IF
 C
 C
