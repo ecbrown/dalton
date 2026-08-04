@@ -411,7 +411,6 @@ c     ij shielding tensor element
 
       subroutine create_QRinput(operators,spin_rank)
       character*10 :: namefile
-      logical            :: file_exists, file_open
       character(100) :: line
       INTEGER :: fileID
       CHARACTER*8, intent(in) :: operators(3)
@@ -442,7 +441,7 @@ c     ij shielding tensor element
       write(fileID,'(a)')operators(3)//' '//spin_rank(3)
       write(fileID,'(a)') '**END OF DALTON INPUT'
 
-      if (.not. file_open) CALL GPCLOSE(fileID,'KEEP')
+      CALL GPCLOSE(fileID,'KEEP')
 
       RETURN
       END
