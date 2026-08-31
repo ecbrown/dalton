@@ -16,12 +16,6 @@
 !
 !
 C
-#ifdef REVLOG
-===========================================================================
-Revision 1.2  2000/05/24 19:09:55  hjj
-inserted Dalton header, some CREF changes for CSF w. trilet response
-===========================================================================
-#endif
 C
       SUBROUTINE E4SOL(VECA,VEC1,VEC2,VEC3,ETRS,XINDX,ZYM1,ZYM2,ZYM3,
      *              DEN1,UDV,WRK,LWRK,KZYVR,KZYV1,KZYV2,KZYV3,
