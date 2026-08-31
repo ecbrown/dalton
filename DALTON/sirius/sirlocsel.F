@@ -15,12 +15,15 @@
 !  code, you can obtain one at https://www.gnu.org/licenses/old-licenses/lgpl-2.1.en.html.
 !
 !
-C     FILE: DALTON/sirius/sirlocsel.F
-C#######################################################################
+!     FILE: DALTON/sirius/sirlocsel.F
+!     Added by Olav Vahtras, 2011
+!     Purpose: Boys localization of selected occupied orbitals.
+!     Can be used for localizing core orbitals for X-ray core-hole calculations.
+!#######################################################################
       SUBROUTINE LOCCTL(CMO,WORK,LWORK)
 #include "implicit.h"
-      REAL*8 CMO(*)
-      REAL*8 WORK(LWORK)
+      INTEGER LOWRK
+      REAL*8  CMO(*), WORK(LWORK)
 !
 !  Localize orbitals 
 !
@@ -29,12 +32,10 @@ C#######################################################################
 #include "inforb.h"
 !
       CALL QENTER('LOCCTL')
-      CALL TITLER('Orbital localization','*',105)
+      CALL TITLER('Selected Boys orbital localization','*',105)
       KFREE = 1
       LFREE = LWORK
 C
-      IF (BOYSEL) THEN
-         CALL HEADER('Boys orbital localization ',LUPRI)
          DO I=1,NSYM
             IF (NBOYS(I).GT.0) THEN
                CALL MEMGET('REAL',KCMO,NBOYS(I)*NBAS(I),
@@ -77,7 +78,6 @@ C
                CALL MEMREL('LOCCTL',WORK,KCMO,KCMO,KFREE,LFREE)
             END IF
          END DO
-      END IF
 C
 C Save localized orbitals
 C
@@ -597,8 +597,3 @@ C
       CALL MEMREL('BOYSTEST',WORK,1,1,KW,LW)
       END
 #endif
-C#######################################################################
-      BLOCK DATA INFLOC
-#include "infloc.h"
-      DATA BOYSEL /.FALSE./
-      END

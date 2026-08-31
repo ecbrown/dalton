@@ -195,7 +195,6 @@ C   INFTRA : THRP,USEDRC,IPRTRA,FCKTRA_TYPE
 C   SCBRHF : IOPRHF, NFRRHF(8), MXHFMA, MXHFMI, RHFCAN, MAXCK, MXDIIS, THRRHF
 C   INFMP2 : NFRMP2(*), SRMP2_SELFCONSISTENT
 C   INFPOP : IPOPTYP; depends on mxcent.h
-C   INFLOC : BOYSEL
 C   PCMLOG : PCM
 C   HUCKEL : DOHUCKEL
 C   CBIHRS : RUNSUP
@@ -219,7 +218,6 @@ C
 #include "scbrhf.h"
 #include "infmp2.h"
 #include "infpop.h"
-#include "infloc.h"
 #include "pcmlog.h"
 #include "huckel.h"
 #include "cbihrs.h"
@@ -595,10 +593,12 @@ C
 C     LMOORD   True if mo:s have to be reordered
 C     BOYORB   True if Foster-Boys localization to be used
 C     PIPORB   True if Pipek-Mezey localization to be used
+C     BOYSEL   True if selected Forster-Boys localization to be used
 C
       LMOORD = .FALSE.
       BOYORB = .FALSE.
       PIPORB = .FALSE.
+      BOYSEL = .FALSE.
 C
 C     THRSSY   the threshold for identifying supersymmetries and
 C              their degeneracy based on matrix elements of the
@@ -3946,15 +3946,16 @@ C Used from common:
 C
 C INFINP : FLAG,IMOORD,CMAXMO
 C INFORB : NBAS
+C infloc.h : NBOYS, BOYSORB
 C HUCKEL : DOHUCKEL
 C
 #include "maxorb.h"
 #include "dummy.h"
 #include "infinp.h"
 #include "inforb.h"
+#include "infloc.h"
 #include "huckel.h"
 #include "r12int.h"
-#include "infloc.h"
 C
       DATA TABLE /'XXXXXXX','.5D7F9G','.DELETE','.MOSTAR','.FREEZE',
      *            '.GRAM-S','.SYMMET','.PUNCHI','.PUNCHO','.REORDE',
@@ -4233,6 +4234,11 @@ C
          CALL IZERO(BOYSORB,MXBOYS*8)
          READ(LUCMD,*)(NBOYS(I),I=1,NSYM)
          DO I=1,NSYM
+            IF (NBOYS(I) .gt. MXBOYS) THEN
+                write(lupri,*)
+     &          'Input error for .LOCALI(SELECT), max allowed',MXBOYS
+               INPERR = INPERR + 1
+            END IF
             IF (NBOYS(I).GT.0) THEN
                READ(LUCMD,*)(BOYSORB(J,I),J=1,NBOYS(I))
             END IF
@@ -4242,7 +4248,7 @@ C
          CALL QUIT('Pipek-Mezey localization not yet implemented')
       ELSE
          WRITE(LUPRI,'(3A/A)') '"',REWORD(1:7),'" is incorrect input'//
-     *         ' after ".LOCALI"',' Select " BOYLOC" or " PIPLOC"'
+     &    ' after ".LOCALI"',' Select " BOYLOC", " PIPLOC", or "SELECT"'
          INPERR = INPERR + 1
       END IF
       GO TO 100
