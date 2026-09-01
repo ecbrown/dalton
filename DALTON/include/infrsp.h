@@ -21,7 +21,7 @@
      &                IREFSY, IPRRSP, MAXIT,  MAXITO,                    & ! integer variables
      &                NFREQ,  NCFREQ, NCREF,  ISTOCK, MAXOCK,            &
      &                MAXRM,  LPVMAT, NACTT,  NACT(8),IACT(8),JACT(8),   &
-     &                IORATM, NATM, ATMIND(100),                         &
+     &                IORATM, NATM,   ATMIND(100),                       &
      &                OPTORB, INPTES, ANTTES, AVDIA,  TDHF,   RSPCI,     & ! logical variables
      &                NOITRA, ORBSPC, ABOCHK, TRPLET, OLSEN,  PHPRES,    &
      &                E3TEST, TRPFLG, A2TEST, X2TEST, DIROIT, RSPSUP,    &
