@@ -1704,10 +1704,8 @@ C
       ENDIF
 
 C
-      WRITE (LUPRI,*) 
-      WRITE (LUPRI,*) 'Solution of CC response equations completed.'
-      WRITE (LUPRI,*) 
-      CALL FLSHFO(LUPRI)
+      WRITE(LUPRI,'(/A/)')'Solution of CC response equations completed.'
+      FLUSH(LUPRI)
 C
       CALL QEXIT('CC_SOLRSP')
       RETURN

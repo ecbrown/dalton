@@ -265,11 +265,11 @@ C
      &      wrk(kcmo),wrk(kdv),wrk(kfree),lwrk)
          if (nisht>0 .and. nasht>0) then
             call daxpy(n2basx,1.0d0,wrk(kdvao),1,wrk(kdcao),1)
-            call numint_driver(wrk(kdcao),wrk(kfree),lfree,.false.)
+            call numint_driver_mbis(wrk(kdcao),wrk(kfree),lfree,.false.)
          else if (nisht>0) then
-            call numint_driver(wrk(kdcao),wrk(kfree),lfree,.false.)
+            call numint_driver_mbis(wrk(kdcao),wrk(kfree),lfree,.false.)
          else if (nasht>0) then
-            call numint_driver(wrk(kdvao),wrk(kfree),lfree,.false.)
+            call numint_driver_mbis(wrk(kdvao),wrk(kfree),lfree,.false.)
          end if
          call memrel('outside numint',wrk,1,1,kfree,lfree)
       end if
@@ -2440,13 +2440,13 @@ C     .VIRTUAL
  48            CONTINUE 
                ATMMOM = .TRUE.
                IF (NSYM.NE.1)
-     &            CALL QUIT('SYMMETRY NOT SUPORTED')
+     &            CALL QUIT('.ATMMOM error: SYMMETRY NOT SUPORTED')
                ! Read in order of multipole integrals
                READ (LUCMD,*) IORATM 
                IF (IORATM .GT. 1) 
-     &            CALL QUIT('IORATM > 1 NOT IMPLEMENTED')
+     &            CALL QUIT('.ATMMOM: IORATM > 1 NOT IMPLEMENTED')
                IF (IORATM .LT. -1) 
-     &            CALL QUIT('IORATM < -1 NOT IMPLEMENTED')
+     &            CALL QUIT('.ATMMOM: IORATM < -1 NOT IMPLEMENTED')
                GO TO 100 
 
    49          CONTINUE ! SELATM - only calc. ATMMOM for specific atoms.
@@ -2483,8 +2483,20 @@ C
      *      ' input ignored because no operators requested.'
          END IF
       END IF
-      IF (NLRTOT .GT. 0) THEN
+      IF (NLRTOT .GT. 0 .OR. ATMMOM) THEN
          CALL HEADER('Linear Response calculation',0)
+         IF (ATMMOM) THEN
+            WRITE(LUPRI,'(A/A)')
+     &     'Atom-atom polarizabilites from atomic moment operators',
+     &     'based on MBIS (Minimum Basis Iterative Stockholder)'//
+     &     ' population analysis'
+            IF (ATMSEL) WRITE(LUPRI,'(A,100I3)')
+     &         ' - Only for selected atoms:', ATMIND(1:NATM)
+            IF(IORATM.EQ.0)  WRITE(LUPRI,'(A)') ' - monopole only'
+            IF(IORATM.EQ.1)  WRITE(LUPRI,'(A)') ' - monopole and dipole'
+            IF(IORATM.EQ.-1) WRITE(LUPRI,'(A)') ' - dipole only'
+            WRITE(LUPRI,'()')
+         END IF
          IF (FLAG(16) .AND. .NOT.INERSI) THEN
             WRITE(LUPRI,'(A,L1,/)')
      *      ' Equilibrium solvent model requested            : SOLVNT ='
@@ -2901,14 +2913,14 @@ C     .C10LMO
    42          CONTINUE
                   ATMMOMC6 = .TRUE.
                   IF (NSYM.NE.1)
-     &               CALL QUIT('SYMMETRY NOT SUPORTED')
+     &               CALL QUIT('.ATMMOM: SYMMETRY NOT SUPORTED')
    
                   ! Read in order of multipole integrals
                   READ (LUCMD,*) IORATM 
                   IF (IORATM .GT. 1) 
-     &               CALL QUIT('IORATM > 1 NOT IMPLEMENTED')
+     &               CALL QUIT('.ATMMOM: IORATM > 1 NOT IMPLEMENTED')
                   IF (IORATM .LT. -1) 
-     &               CALL QUIT('IORATM < -1 NOT IMPLEMENTED')
+     &               CALL QUIT('.ATMMOM: IORATM < -1 NOT IMPLEMENTED')
 
                GO TO 100
    43          CONTINUE
@@ -2944,8 +2956,19 @@ C
          IF (NC6TOT .EQ. 0 .AND. .NOT. ATMMOMC6) WRITE (LUPRI,'(/A)')
      *      '@ *RSPC6 input ignored because no operators requested.'
       END IF
-      IF (NC6TOT .GT. 0) THEN
+      IF (NC6TOT .GT. 0 .OR. ATMMOMC6) THEN
          CALL HEADER('CHANGES OF DEFAULTS IN C6INP:',0)
+         IF (ATMMOMC6) THEN
+            WRITE(LUPRI,'(A)')
+     &      'Calculate Cauchy moments and atom-atom polarizabilities '//
+     &      'at the default/specified grid points.'
+            IF (ATMSEL) WRITE(LUPRI,'(A,100I3)')
+     &         ' - Only for selected atoms:', ATMIND(1:NATM)
+            IF(IORATM.EQ.0)  WRITE(LUPRI,'(A)') ' - monopole only'
+            IF(IORATM.EQ.1)  WRITE(LUPRI,'(A)') ' - monopole and dipole'
+            IF(IORATM.EQ.-1) WRITE(LUPRI,'(A)') ' - dipole only'
+            WRITE(LUPRI,'()')
+         END IF
          IF (MAXITC.NE.60) WRITE(LUPRI,'(/A,I6)')
      *      ' MAXIMUM NUMBER OF ITERATIONS. MAXITC =',MAXITC
          IF (THCC6.NE.1.0D-3) WRITE(LUPRI,'(/A,1P,D13.6)')

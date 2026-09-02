@@ -810,7 +810,7 @@ C
             NL    = L - IORBL
             ITYPK = IOBTYP(K)
             ITYPL = IOBTYP(L)
-            IF ( ITYPK.EQ.JTINAC )THEN
+            IF ( ITYPK.EQ.JTINAC ) THEN ! K inactive, L active or secondaryN
                DO 2000 ISIM = 1 ,NSIM
                   IF (ONEIND) THEN
                      EVECS(KZCONF+IG,ISIM) = EVECS(KZCONF+IG,ISIM)
@@ -832,7 +832,7 @@ C
      *               EVECS(KYCONF+IG,ISIM) = EVECS(KYCONF+IG,ISIM)
      *                       - D2 * FVX(K,L,ISIM)
                   END IF
-                  IF ( ITYPL.EQ.JTACT ) THEN
+                  IF ( ITYPL.EQ.JTACT ) THEN ! K inactive, L active
                      NWL = ISW(L) - NISHT
                      IF (ONEIND) THEN
                         EVECS(KZCONF+IG,ISIM) = EVECS(KZCONF+IG,ISIM)
@@ -871,10 +871,10 @@ C
                      IF (.NOT. (TDA .OR. CISRPA))
      *               EVECS(KYCONF+IG,ISIM) = EVECS(KYCONF+IG,ISIM)
      *                     + QBX(K,NWL,ISIM)
-                  END IF
- 2000          CONTINUE
+                  END IF ! L active
+ 2000          CONTINUE ! ISIM = 1, NSIM
             ELSE   ! ITYPK is JTACT
-              IF (ITYPL.EQ.JTACT) THEN
+              IF (ITYPL.EQ.JTACT) THEN  ! K active, L active
                   NWL = ISW(L) - NISHT
                   NWK = ISW(K) - NISHT
                   DO 2020 ISIM=1,NSIM
@@ -943,7 +943,7 @@ C
      *               EVECS(KYCONF+IG,ISIM) = EVECS(KYCONF+IG,ISIM)
      *                  + QBX(K,NWL,ISIM) - QAX(L,NWK,ISIM)
  2020             CONTINUE
-               ELSE
+               ELSE ! K active, L secondary
                   NWK = ISW(K) - NISHT
                   DO 2030 ISIM=1,NSIM
                      IF (ONEIND) THEN
@@ -957,7 +957,7 @@ C
      *                        +FCX(L,IORBK+NISHK+IX,ISIM)*
      *                         UDV(NWK,IASHK+IX,1)
                         END DO
-                     ELSE
+                     ELSE ! transition density matrix
                         TEMP1 = D0
                         TEMP2 = D0
                         NX  = NISHL
@@ -982,9 +982,9 @@ C
                      IF (.NOT. (TDA .OR. CISRPA))
      *               EVECS(KYCONF+IG,ISIM) =
      *                  EVECS(KYCONF+IG,ISIM) - QAX(L,NWK,ISIM)
- 2030             CONTINUE
-               ENDIF
-            ENDIF
+ 2030             CONTINUE ! ISIM = 1, NSIM
+               ENDIF  ! if (L active) ... else (L secondary) ...
+            ENDIF ! if (K inactive) ... else (K active) ...
  1300    CONTINUE
 C
 C CHANGE SIGN ON ORBITAL PART OF LINEAR TRANSFORMATION E[2]*N
@@ -1839,7 +1839,7 @@ C
       DO 100 I=1,IPOS
          JMIN = I
          AMIN = ALFAR(I)
-         DO, J=I+1,IPOS
+         DO J=I+1,IPOS
             IF(ALFAR(J).LT.AMIN) THEN
                AMIN = ALFAR(J)
                JMIN = J
@@ -1854,7 +1854,7 @@ C
       DO 110 I=IPOS+1,IPOS+INEG
          JMIN = I
          AMIN = ALFAR(I)
-         DO, J=I+1,IPOS+INEG
+         DO J=I+1,IPOS+INEG
             IF(ALFAR(J).GT.AMIN) THEN
                AMIN = ALFAR(J)
                JMIN = J
@@ -3076,13 +3076,13 @@ C
                WRITE (LUPRI,'(/A,I5/A/)')
      *              ' *** ERROR IN RSPRED.DSPSLI, INFO =',INFO,
      &              ' *** Dump of information about DSPSLI call:'
-               WRITE(LUPRI,*)' AFREQ,KZYRED,IGD',AFREQ,KZYRED,IGD
+               WRITE(LUPRI,*)' AFREQ,KZYRED,IGP',AFREQ,KZYRED,IGP
                WRITE(LUPRI,'(/A)') ' REDUCED E(2) MATRIX:'
                CALL OUTPAK(REDE,KZYRED,-1,LUPRI)
                WRITE(LUPRI,'(/A)') ' REDUCED S(2) MATRIX:'
                CALL OUTPAK(REDS,KZYRED,-1,LUPRI)
-               WRITE(LUPRI,*)'REDUCED GRADIENT VECTORS, KZYRED =',KZYRED
-               CALL OUTPUT(EIVEC(1,IGD),1,KZYRED,1,1,KZYRED,1,1,LUPRI)
+               WRITE(LUPRI,*)'REDUCED GRADIENT VECTORS'
+               CALL OUTPUT(EIVEC(1,IGP),1,KZYRED,1,1,KZYRED,1,1,LUPRI)
                CALL QUIT('*** ERROR IN RSPRED.DSPSLI')
             END IF
 C

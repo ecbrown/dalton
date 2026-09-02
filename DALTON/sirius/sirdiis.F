@@ -347,7 +347,6 @@ C
 #include "qm3.h"
 #include "incore.h"
 #include "qmmm.h"
-#include "infloc.h"
 #include "mmtimes.h"
 #include "infpar.h"
 C
