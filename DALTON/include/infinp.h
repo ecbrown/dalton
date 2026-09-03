@@ -40,7 +40,7 @@
       LOGICAL         FLAG,        DOSCF,DOMP2,DOCINO,DOCI,DOMC,DORSP,  &
      &                FCVORB,LNOROT,LMOORD,DIRFCK,CORHOL,CORRLX,RESPHP, &
      &                JOLSEN,       INERSI,INERSF,DODFT,DONEVPT,HSROHF, &
-     &                BOYORB,PIPORB,DOFCI,DOCISD,DOLUCITA,DOMEP,        &
+     &                BOYORB,PIPORB,BOYSEL,DOFCI,DOCISD,DOLUCITA,DOMEP, &
      &                DO_CUBE, DOAPSG, DO_VIRTRUNC
 !     variables for srDFT /hjaaj
       LOGICAL         DOCISRDFT,DOHFSRDFT,DOMCSRDFT,ADDSRI,SRHYBR
@@ -48,7 +48,7 @@
       COMMON /LOGINP/ FLAG(NFLAG), DOSCF,DOMP2,DOCINO,DOCI,DOMC,DORSP,  &
      &                FCVORB,LNOROT,LMOORD,DIRFCK,CORHOL,CORRLX,RESPHP, &
      &                JOLSEN,       INERSI,INERSF,DODFT,DONEVPT,HSROHF, &
-     &                BOYORB,PIPORB,DOFCI,DOCISD,DOLUCITA,DOMEP,        &
+     &                BOYORB,PIPORB,BOYSEL,DOFCI,DOCISD,DOLUCITA,DOMEP, &
      &                DO_CUBE, DOAPSG, DO_VIRTRUNC,                     &
      &                DOCISRDFT,DOHFSRDFT,DOMCSRDFT,ADDSRI,SRHYBR,      &
      &                SKIP_SRDFT

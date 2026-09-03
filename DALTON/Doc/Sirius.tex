@@ -2051,12 +2051,12 @@ reordering and punching of orbitals.
   \item[{\tt BOYLOC\ }] Use the Boys localization scheme~\cite{Boyloc}.
   %\item[{\tt PIPLOC\ }] Use the Pipek-Mezey localization scheme~\cite{}.
   % aug 04: PIPLOC is not implemented yet.
-  \item[{\tt SELECT\ }] Select a subset of the orbitals to be localized. The first
-  line following this option contains the number orbitals to localize per symmetry,
+  \item[{\tt SELECT\ }] Select a subset of the orbitals to be localized with Boys localization scheme.
+  The first line following this option contains the number orbitals to localize per symmetry,
   and the following lines contain which orbitals to localize within each symmetry,
   one line per symmetry with orbitals to localize.
   This option is typically used for localizing degenerate 
-  core orbitals, leaving all other orbitals intact.
+  core orbitals for X-ray calculations, leaving all other orbitals intact.
   \begin{verbatim}
          READ(LUCMD,*)(NBOYS(I),I=1,NSYM)
          DO I=1,NSYM

@@ -1,3 +1,4 @@
+#define HERSYM_DEBUG -1
 !
 !  Dalton, a molecular electronic structure program
 !  Copyright (C) The Dalton Authors (see AUTHORS file for details).
@@ -57,7 +58,7 @@ C     Set control variables in "mxsymm.h"
       ZERTOL = 1.0D-12
       MAXAXS = 100
       MAXMIR = 25
-      IPRSYM = IPRSYM_INPUT
+      IPRSYM = MAX(IPRSYM_INPUT, HERSYM_DEBUG)
 
       IF( MYNUM .eq. MASTER )THEN
         CALL HEADER('SYMADD: Addition of symmetry requested',-1)
@@ -184,7 +185,7 @@ C        CALL SRTATM(MXCENT, ATMARR, .TRUE.)
          IF (.NOT. NOMOVE) THEN
 C           Place molecular center of mass at the origin and
 C           with principal axes of inertia along coordinate axes
-            CALL CENTER_MOLECULE(ATMARR)
+            CALL CENTER_MOLECULE(ATMARR, NOMOVE)
          END IF
 CRF      We have to sort the atoms AFTER we center the molecule
 C        Else errors occur when non-standard isotopes are used
@@ -733,7 +734,7 @@ C :::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
          RETURN
       END
 C ---
-      SUBROUTINE CENTER_MOLECULE(ATMARR)
+      SUBROUTINE CENTER_MOLECULE(ATMARR, NOMOVE)
 C :::::::::::::::::::::::::::::::::::::::::::
 C ::                                       ::
 C ::       Centres molecule in space       ::
@@ -747,8 +748,12 @@ C    - do it twice to minimize round-off errors
 C
 #include "implicit.h"
 #include "priunit.h"
-      DIMENSION ATMARR(6,0:*), SUM(3)
-      DIMENSION CINRTP(6),VPCMOM(3,3), TMP(3), ITMP(3)
+! mxsymm.h : tollrn
+#include "mxsymm.h"
+      REAL*8    ATMARR(6,0:*), SUM(3)
+      LOGICAL   NOMOVE
+      REAL*8    CINRTP(6),VPCMOM(3,3), TMP(3)
+      INTEGER   ITMP(3)
 
       N_ATOMS = NINT(ATMARR(1,0))
 
@@ -793,6 +798,7 @@ C        SUM(1:3) now contains center-of-mass coordinates
 Cdbg     write(lupri,*) 'Total mass ',TOTMAS
 Cdbg     write(lupri,*) 'Center of mass',SUM(1:3)
 
+! Move to center-of-mass and calculate moments of intertia
          CINRTP(1:6) = 0.0D0
          DO I=1,N_ATOMS
             IZ = NINT(ATMARR(4,I))
@@ -801,6 +807,9 @@ Cdbg     write(lupri,*) 'Center of mass',SUM(1:3)
             XI = ATMARR(1,I) - SUM(1)
             YI = ATMARR(2,I) - SUM(2)
             ZI = ATMARR(3,I) - SUM(3)
+            ATMARR(1,I) = XI
+            ATMARR(2,I) = YI
+            ATMARR(3,I) = ZI
             CINRTP(1) = CINRTP(1) + AMASS*(YI*YI + ZI*ZI)
             CINRTP(2) = CINRTP(2) - AMASS* XI*YI
             CINRTP(3) = CINRTP(3) + AMASS*(XI*XI + ZI*ZI)
@@ -808,6 +817,7 @@ Cdbg     write(lupri,*) 'Center of mass',SUM(1:3)
             CINRTP(5) = CINRTP(5) - AMASS* YI*ZI
             CINRTP(6) = CINRTP(6) + AMASS*(XI*XI + YI*YI)
          END DO
+
 Cdbg     write(lupri,*) 'mass inertia matrix'
 Cdbg     call outpak(cinrtp,3,1,lupri)
          CALL DUNIT(VPCMOM,3)
@@ -816,10 +826,26 @@ Cdbg     call outpak(cinrtp,3,1,lupri)
          CINRTP(2) = CINRTP(3)
          CINRTP(3) = CINRTP(6)
 
+         TMP(1:3) = CINRTP(1:3) ! order moments of inertia
+         CALL ORDER(DUMMY,TMP,3,0)
+Cdbg     write(lupri,'(/A,3F20.10)') 'Moments of Inertia',TMP(1:3)
+Cdbg     write(lupri,*) ABS(TMP(3) - TMP(1))/TMP(3), TOLLRN
+         IF (ABS(TMP(3) - TMP(1))/TMP(3) .LE. TOLLRN) THEN ! all 3 equal
+         ! O(h) point group or another with 3-double degeneracy;
+         ! do not rotate because we may destroy symmetry because of
+         ! numerical noise
+            CALL DUNIT(VPCMOM,3)
+            NOMOVE = .TRUE. ! Otherwise TURN_MOLECULE will rotate the molecule
+            write(lupri,'(/A,3F20.10)') '@  Moments of Inertia',TMP(1:3)
+            WRITE(LUPRI,'(/A/A/A)')
+     &'@  The molecule has been centered at center of mass',
+     &'@  but is NOT rotated because the molecule is a spherical top',
+     &'@  and the prinicipal axes are therefore not unique!'
+            GO TO 100
+         END IF
+
 C        Check if molecule is mostly oblate or mostly prolate
 
-         TMP(1:3) = CINRTP(1:3)
-         CALL ORDER(DUMMY,TMP,3,0)
          IF (TMP(1)/TMP(2) .LT. 0.8D0*TMP(2)/TMP(3)) THEN ! prolate type
 C        ... definitely more prolate than oblate, maybe (close to) linear,
 C            sort after decreasing value to get molecular axis along z-axis
@@ -868,9 +894,9 @@ C               thus molecule should be rotated with VPCMOM(inverse)
 C               which is same as VPC(transposed)
 C
          DO I=1,N_ATOMS
-            XI = ATMARR(1,I) - SUM(1)
-            YI = ATMARR(2,I) - SUM(2)
-            ZI = ATMARR(3,I) - SUM(3)
+            XI = ATMARR(1,I)
+            YI = ATMARR(2,I)
+            ZI = ATMARR(3,I)
             ATMARR(1,I) = XI*VPCMOM(1,1)+YI*VPCMOM(2,1)+ZI*VPCMOM(3,1)
             ATMARR(2,I) = XI*VPCMOM(1,2)+YI*VPCMOM(2,2)+ZI*VPCMOM(3,2)
             ATMARR(3,I) = XI*VPCMOM(1,3)+YI*VPCMOM(2,3)+ZI*VPCMOM(3,3)
@@ -884,7 +910,9 @@ Cdbg     CALL OUTPUT(ATMARR(1,0),1,6,1,N_ATOMS+1,6,N_ATOMS+1,1,LUPRI)
  100  WRITE(LUPRI,'(/A/A)')
      &'@  The molecule has been centered at center of mass and rotated',
      &'@  so the principal axes of inertia are along coordinate axes.'
-Cdbg     CALL PRN_ATMARR('CENTER_MOLECULE: coord.s now', N_ATOMS, ATMARR)
+      IF (IPRSYM .GE. 3) THEN
+         CALL PRN_ATMARR('CENTER_MOLECULE: coord.s now', N_ATOMS,ATMARR)
+      END IF
       RETURN
       END
 C  /* Deck rotmol */

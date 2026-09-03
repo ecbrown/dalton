@@ -566,8 +566,6 @@ C
 #include "infopt.h"
 #include "inflin.h"
 C
-#include "sirbkd.h"
-C
 C (0) Initialize
 C
       CALL QENTER('ABALIN')

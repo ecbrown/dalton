@@ -642,6 +642,7 @@ set(DALTON_FIXED_FORTRAN_SOURCES
     DALTON/sirius/r12aux.F
     DALTON/sirius/siraba.F
     DALTON/sirius/sirave.F
+    DALTON/sirius/sirbkd.F
     DALTON/sirius/sircan.F
     DALTON/sirius/sircav.F
     DALTON/sirius/sirci.F

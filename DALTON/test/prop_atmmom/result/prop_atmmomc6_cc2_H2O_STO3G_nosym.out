@@ -4,7 +4,7 @@
      *************** Dalton - An Electronic Structure Program ***************
      ************************************************************************
 
-    This is output from DALTON release Dalton2025.0-dev (2025)
+    This is output from DALTON release Dalton2026.0-dev (2026)
          ( Web site: http://daltonprogram.org )
 
    ----------------------------------------------------------------------------
@@ -53,7 +53,7 @@
     and
      
        Dalton, a molecular electronic structure program,
-       Release Dalton2025.0-dev (2025), see http://daltonprogram.org
+       Release Dalton2026.0-dev (2026), see https://daltonprogram.org
    ----------------------------------------------------------------------------
 
     Authors in alphabetical order (Major contribution(s) in parenthesis):
@@ -117,6 +117,7 @@
   Nanna H. List,               Univ. of Southern Denmark, Denmark     (Polarizable embedding)
   Ola B. Lutnaes,              University of Oslo,        Norway      (DFT Hessian)
   Juan I. Melo,                University of Buenos Aires,Argentina   (LRESC, Relativistic Effects on NMR Shieldings)
+  Jonas Mikkelsen,             Aarhus University,         Denmark     (MBIS pop.ana. and ATMMOM)
   Kurt V. Mikkelsen,           University of Copenhagen,  Denmark     (MC-SCRF, QM/MM, and MP3)
   Rolf H. Myhre,               NTNU,                      Norway      (Subsystems and CC3)
   Christian Neiss,             Univ. Erlangen-Nuernberg,  Germany     (CCSD(R12))
@@ -157,37 +158,45 @@
   Hans Agren,                  KTH Stockholm,             Sweden      (SIRIUS module, RESPONS, MC-SCRF solvation)
  --------------------------------------------------------------------------------
 
-     Date and time (Linux)  : Thu May 14 22:29:01 2026
-     Host name              : Jonas-Desktop                           
+     Date and time (Linux)  : Mon Aug 31 11:08:27 2026
+     Host name              : adm-110765.pc.sdu.dk                    
 
  * Work memory size             :    64000000 =  488.28 megabytes.
 
  * Directories for basis set searches:
-   1) /home/jmikk/progs/dalton-oslo/DALTON/test/prop_atmmom
-   2) /home/jmikk/progs/dalton-oslo/build/basis
+   1) /home/hjj/progs/gitDalton_hjaaj-apsg/build_master_intelmpi32/test/prop_atmmom
+   2) /home/hjj/progs/gitDalton_hjaaj-apsg/build_master_intelmpi32/basis
 
 
 Compilation information
 -----------------------
 
- Who compiled             | jmikk
- Host                     | Jonas-Desktop
- System                   | Linux-5.15.167.4-microsoft-standard-WSL2
+ Who compiled             | hjj
+ Host                     | adm-110765.pc.sdu.dk
+ System                   | Linux-7.0.0-22-generic
  CMake generator          | Unix Makefiles
  Processor                | x86_64
  64-bit integers          | OFF
- MPI                      | OFF
- Fortran compiler         | /usr/bin/gfortran
- Fortran compiler version | GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.
-                          | 0
- C compiler               | /usr/bin/gcc
- C compiler version       | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
- C++ compiler             | /usr/bin/g++
- C++ compiler version     | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+ MPI                      | ON
+ Fortran compiler         | /opt/intel/oneapi/mpi/2021.18/bin/mpiifx
+ Fortran compiler version | ifx (IFX) 2026.1.1 20260724
+ C compiler               | /opt/intel/oneapi/mpi/2021.18/bin/mpiicx
+ C compiler version       | unknown
+ C++ compiler             | /opt/intel/oneapi/mpi/2021.18/bin/mpiicpx
+ C++ compiler version     | unknown
+ BLAS                     | /opt/intel/oneapi/mkl/2026.1/lib/intel64/libmkl_in
+                          | tel_lp64.so;/opt/intel/oneapi/mkl/2026.1/lib/intel
+                          | 64/libmkl_sequential.so;/opt/intel/oneapi/mkl/2026
+                          | .1/lib/intel64/libmkl_core.so;/usr/lib/x86_64-linu
+                          | x-gnu/libpthread.a;/usr/lib/x86_64-linux-gnu/libm.
+                          | so
+ LAPACK                   | /opt/intel/oneapi/mkl/2026.1/lib/intel64/libmkl_la
+                          | pack95_lp64.a;/opt/intel/oneapi/mkl/2026.1/lib/int
+                          | el64/libmkl_intel_lp64.so
  Static linking           | OFF
- Last Git revision        | b78f531760d6555be379dd3a16fed1ac3d453b81
- Git branch               | crk-oslo
- Configuration time       | 2026-05-14 22:27:52.971980
+ Last Git revision        | fe0a1c6c85bb2211922108e7d9428339faa76ab7
+ Git branch               | hj-update-master
+ Configuration time       | 2026-08-31 10:59:47.456302
 
  * Sequential calculation.
 
@@ -264,7 +273,7 @@ H2  0.000000 -0.759623 -0.474135
   Number of symmetry independent centers:    1
   Number of basis sets to read;    2
   Basis set file used for this atomic type with Z =   8 :
-     "/home/jmikk/progs/dalton-oslo/build/basis/STO-3G"
+     "/home/hjj/progs/gitDalton_hjaaj-apsg/build_master_intelmpi32/basis/STO-3G"
 
   Atomic type no.    2
   --------------------
@@ -272,7 +281,7 @@ H2  0.000000 -0.759623 -0.474135
   Number of symmetry independent centers:    2
   Number of basis sets to read;    2
   Basis set file used for this atomic type with Z =   1 :
-     "/home/jmikk/progs/dalton-oslo/build/basis/STO-3G"
+     "/home/hjj/progs/gitDalton_hjaaj-apsg/build_master_intelmpi32/basis/STO-3G"
 
 
                          SYMGRP: Point group information
@@ -453,7 +462,6 @@ Calculation of 2-electron integrals are postponed until they are needed.
                    | Starting in Wave Function Section (SIRIUS) |
                    `--------------------------------------------'
 
- ntot           4           2           2
 
  *** Output from Huckel module :
 
@@ -474,8 +482,8 @@ Calculation of 2-electron integrals are postponed until they are needed.
  **********************************************************************
 
  
-     Date and time (Linux)  : Thu May 14 22:29:01 2026
-     Host name              : Jonas-Desktop                           
+     Date and time (Linux)  : Mon Aug 31 11:08:27 2026
+     Host name              : adm-110765.pc.sdu.dk                    
 
  Title lines from ".mol" input file:
      Water (H2O)
@@ -640,7 +648,7 @@ Calculating AOSUPINT
 --------------------------------------------------------------------------------
 
 
- CPU and wall time for SCF :       0.003       0.004
+ CPU and wall time for SCF :       0.007       0.008
 
 
                        .-----------------------------------.
@@ -659,10 +667,10 @@ Calculating AOSUPINT
 @    Final gradient norm:           0.000000172624
 
  
-     Date and time (Linux)  : Thu May 14 22:29:01 2026
-     Host name              : Jonas-Desktop                           
+     Date and time (Linux)  : Mon Aug 31 11:08:27 2026
+     Host name              : adm-110765.pc.sdu.dk                    
 
-File label for MO orbitals:  14May26   FOCKDIIS
+File label for MO orbitals:  31Aug26   FOCKDIIS
 
  (Only coefficients > 0.0100 are printed.)
 
@@ -672,8 +680,8 @@ File label for MO orbitals:  14May26   FOCKDIIS
     Orbital         1        2        3        4        5        6        7
    1 O   :1s    -0.9941   0.2330   0.0000   0.1031   0.0000   0.1313  -0.0000
    2 O   :1s    -0.0264  -0.8357  -0.0000  -0.5361  -0.0000  -0.8728   0.0000
-   3 O   :2px   -0.0000  -0.0000   0.0000  -0.0000   1.0000  -0.0000  -0.0000
-   4 O   :2py    0.0000   0.0000  -0.6069   0.0000   0.0000  -0.0000  -0.9857
+   3 O   :2px   -0.0000   0.0000   0.0000  -0.0000   1.0000  -0.0000  -0.0000
+   4 O   :2py    0.0000  -0.0000  -0.6069   0.0000   0.0000  -0.0000  -0.9857
    5 O   :2pz    0.0043   0.1279  -0.0000  -0.7740  -0.0000   0.7443  -0.0000
    6 H1  :1s     0.0059  -0.1582  -0.4457   0.2808   0.0000   0.7921   0.8333
    7 H2  :1s     0.0059  -0.1582   0.4457   0.2808   0.0000   0.7921  -0.8333
@@ -682,8 +690,8 @@ File label for MO orbitals:  14May26   FOCKDIIS
   Total wall time used in SIRIUS :   0.01 seconds
 
  
-     Date and time (Linux)  : Thu May 14 22:29:01 2026
-     Host name              : Jonas-Desktop                           
+     Date and time (Linux)  : Mon Aug 31 11:08:27 2026
+     Host name              : adm-110765.pc.sdu.dk                    
 
 
                      .---------------------------------------.
@@ -727,23 +735,23 @@ File label for MO orbitals:  14May26   FOCKDIIS
           Number of t2 amplitudes                 :        55
           Total number of amplitudes in ccsd      :        65
 
- Iter.  1: Coupled cluster MP2   energy :     -74.9999460048699262
- Time for start-up - cpu wall:   3.6000000000001309E-005   0.0000000000000000     
- Iter.  1: Coupled cluster CC2   energy :     -74.9999375481218920
- Time for iteration - cpu wall :   5.0799999999999457E-004   1.0000467300415039E-003
- Iter.  2: Coupled cluster CC2   energy :     -75.0000620774614504
- Time for iteration - cpu wall :   1.9500000000000073E-004   1.0000467300415039E-003
- Iter.  3: Coupled cluster CC2   energy :     -75.0000720545069441
- Time for iteration - cpu wall :   1.6400000000000442E-004   0.0000000000000000     
- Iter.  4: Coupled cluster CC2   energy :     -75.0000724950743205
- Time for iteration - cpu wall :   1.6199999999999548E-004   0.0000000000000000     
- Iter.  5: Coupled cluster CC2   energy :     -75.0000725055090953
- Time for iteration - cpu wall :   1.6000000000000042E-004   0.0000000000000000     
- Iter.  6: Coupled cluster CC2   energy :     -75.0000725004409503
- Time for iteration - cpu wall :   1.6000000000000042E-004   0.0000000000000000     
+ Iter.  1: Coupled cluster MP2   energy :     -74.9999460048698836
+ Time for start-up - cpu wall:  7.900000000000268E-005  0.000000000000000E+000
+ Iter.  1: Coupled cluster CC2   energy :     -74.9999375481218493
+ Time for iteration - cpu wall :  1.175999999999996E-003  1.000046730041504E-003
+ Iter.  2: Coupled cluster CC2   energy :     -75.0000620774614077
+ Time for iteration - cpu wall :  1.091999999999996E-003  9.999275207519531E-004
+ Iter.  3: Coupled cluster CC2   energy :     -75.0000720545069015
+ Time for iteration - cpu wall :  1.098000000000002E-003  1.000046730041504E-003
+ Iter.  4: Coupled cluster CC2   energy :     -75.0000724950742779
+ Time for iteration - cpu wall :  1.071000000000003E-003  1.000046730041504E-003
+ Iter.  5: Coupled cluster CC2   energy :     -75.0000725055090527
+ Time for iteration - cpu wall :  1.063999999999996E-003  9.999275207519531E-004
+ Iter.  6: Coupled cluster CC2   energy :     -75.0000725004409077
+ Time for iteration - cpu wall :  1.058999999999997E-003  9.999275207519531E-004
 
  CC2   energy converged to within   0.10D-07 is          -75.000072500441
- Final 2-norm of the CC vector function:  9.87738317D-07
+ Final 2-norm of the CC vector function:  9.87738316D-07
 
 
 
@@ -834,7 +842,7 @@ File label for MO orbitals:  14May26   FOCKDIIS
 
 Total grid points:             54904
 Total elec. from num int:   10.00000
-  
+
  Alpha initial val. (1/sigma)
     1    2     16.0000      2.0000
     2    1      2.0000
@@ -843,15 +851,15 @@ Total elec. from num int:   10.00000
     1    2      2.0000      6.0000
     2    1      1.0000
     3    1      1.0000
-  
-  Iteration            1
+
+ MBIS iteration    1
   Qshell
     1    1     2.00000000     1.91405660    -0.08594340
     1    2     6.00000000     6.50213922     0.50213922
     2    1     1.00000000     0.79190221    -0.20809779
     3    1     1.00000000     0.79190221    -0.20809779
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000253611537     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002536115     
   Qatom
     1     0.00000000    -0.41619583    -0.41619583
     2     0.00000000     0.20809779     0.20809779
@@ -863,55 +871,55 @@ Total elec. from num int:   10.00000
     2    1     2.00000000     2.96608966     0.96608966
     3    1     2.00000000     2.96608966     0.96608966
   
-  
-  Iteration            2
+
+ MBIS iteration    2
   Qshell
     1    1     1.91405660     1.74844697    -0.16560964
     1    2     6.50213922     6.82318189     0.32104266
     2    1     0.79190221     0.71418571    -0.07771650
     3    1     0.79190221     0.71418571    -0.07771650
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000270702373     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002707024     
   Qatom
     1    -0.41619583    -0.57162885    -0.15543303
     2     0.20809779     0.28581429     0.07771650
     3     0.20809779     0.28581429     0.07771650
- RMS-dQ , Qele, Qtot, Qxs     0.19036579    10.00000027    -0.00000027    -0.00000000
+ RMS-dQ , Qele, Qtot, Qxs     0.19036579    10.00000027    -0.00000027     0.00000000
   Zshell
     1    1    16.11845091    17.27616608     1.15771517
     1    2     2.41303270     2.52922279     0.11619009
     2    1     2.96608966     3.11731168     0.15122203
     3    1     2.96608966     3.11731168     0.15122203
   
-  
-  Iteration            3
+
+ MBIS iteration    3
   Qshell
     1    1     1.74844697     1.63462362    -0.11382335
     1    2     6.82318189     7.00245546     0.17927358
     2    1     0.71418571     0.68146059    -0.03272511
     3    1     0.71418571     0.68146059    -0.03272511
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000272904749     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002729047     
   Qatom
     1    -0.57162885    -0.63707908    -0.06545023
     2     0.28581429     0.31853941     0.03272511
     3     0.28581429     0.31853941     0.03272511
- RMS-dQ , Qele, Qtot, Qxs     0.08015983    10.00000027    -0.00000027     0.00000000
+ RMS-dQ , Qele, Qtot, Qxs     0.08015983    10.00000027    -0.00000027    -0.00000000
   Zshell
     1    1    17.27616608    18.07101798     0.79485190
     1    2     2.52922279     2.58009479     0.05087200
     2    1     3.11731168     3.06248991    -0.05482177
     3    1     3.11731168     3.06248991    -0.05482177
   
-  
-  Iteration            4
+
+ MBIS iteration    4
   Qshell
     1    1     1.63462362     1.56873679    -0.06588683
     1    2     7.00245546     7.08246153     0.08000606
     2    1     0.68146059     0.67440098    -0.00705962
     3    1     0.68146059     0.67440098    -0.00705962
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000271891281     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002718913     
   Qatom
     1    -0.63707908    -0.65119832    -0.01411923
     2     0.31853941     0.32559902     0.00705962
@@ -923,15 +931,15 @@ Total elec. from num int:   10.00000
     2    1     3.06248991     2.96499813    -0.09749178
     3    1     3.06248991     2.96499813    -0.09749178
   
-  
-  Iteration            5
+
+ MBIS iteration    5
   Qshell
     1    1     1.56873679     1.53142768    -0.03730911
     1    2     7.08246153     7.10660819     0.02414666
     2    1     0.67440098     0.68098220     0.00658122
     3    1     0.67440098     0.68098220     0.00658122
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000270631789     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002706317     
   Qatom
     1    -0.65119832    -0.63803587     0.01316245
     2     0.32559902     0.31901780    -0.00658122
@@ -943,15 +951,15 @@ Total elec. from num int:   10.00000
     2    1     2.96499813     2.87809963    -0.08689850
     3    1     2.96499813     2.87809963    -0.08689850
   
-  
-  Iteration            6
+
+ MBIS iteration    6
   Qshell
     1    1     1.53142768     1.51004768    -0.02138000
     1    2     7.10660819     7.10487278    -0.00173540
     2    1     0.68098220     0.69253990     0.01155770
     3    1     0.68098220     0.69253990     0.01155770
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000266254812     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002662548     
   Qatom
     1    -0.63803587    -0.61492046     0.02311541
     2     0.31901780     0.30746010    -0.01155770
@@ -963,35 +971,35 @@ Total elec. from num int:   10.00000
     2    1     2.87809963     2.81859328    -0.05950635
     3    1     2.87809963     2.81859328    -0.05950635
   
-  
-  Iteration            7
+
+ MBIS iteration    7
   Qshell
     1    1     1.51004768     1.49770004    -0.01234763
     1    2     7.10487278     7.09458008    -0.01029271
     2    1     0.69253990     0.70386007     0.01132017
     3    1     0.69253990     0.70386007     0.01132017
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000263635760     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002636357     
   Qatom
     1    -0.61492046    -0.59228012     0.02264034
     2     0.30746010     0.29613993    -0.01132017
     3     0.30746010     0.29613993    -0.01132017
- RMS-dQ , Qele, Qtot, Qxs     0.02772864    10.00000026    -0.00000026    -0.00000000
+ RMS-dQ , Qele, Qtot, Qxs     0.02772864    10.00000026    -0.00000026     0.00000000
   Zshell
     1    1    18.76247742    18.82172080     0.05924339
     1    2     2.66589924     2.67828290     0.01238366
     2    1     2.81859328     2.78525678    -0.03333650
     3    1     2.81859328     2.78525678    -0.03333650
   
-  
-  Iteration            8
+
+ MBIS iteration    8
   Qshell
     1    1     1.49770004     1.49070028    -0.00699976
     1    2     7.09458008     7.08400524    -0.01057483
     2    1     0.70386007     0.71264737     0.00878730
     3    1     0.70386007     0.71264737     0.00878730
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000260761661     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002607617     
   Qatom
     1    -0.59228012    -0.57470553     0.01757459
     2     0.29613993     0.28735263    -0.00878730
@@ -1003,35 +1011,35 @@ Total elec. from num int:   10.00000
     2    1     2.78525678     2.77036160    -0.01489519
     3    1     2.78525678     2.77036160    -0.01489519
   
-  
-  Iteration            9
+
+ MBIS iteration    9
   Qshell
     1    1     1.49070028     1.48693527    -0.00376502
     1    2     7.08400524     7.07607900    -0.00792624
     2    1     0.71264737     0.71849300     0.00584563
     3    1     0.71264737     0.71849300     0.00584563
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000262232314     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002622323     
   Qatom
     1    -0.57470553    -0.56301427     0.01169126
     2     0.28735263     0.28150700    -0.00584563
     3     0.28735263     0.28150700    -0.00584563
- RMS-dQ , Qele, Qtot, Qxs     0.01431881    10.00000026    -0.00000026     0.00000000
+ RMS-dQ , Qele, Qtot, Qxs     0.01431881    10.00000026    -0.00000026    -0.00000000
   Zshell
     1    1    18.85769518    18.87868110     0.02098592
     1    2     2.68508843     2.68829821     0.00320977
     2    1     2.77036160     2.76609714    -0.00426446
     3    1     2.77036160     2.76609714    -0.00426446
   
-  
-  Iteration           10
+
+ MBIS iteration   10
   Qshell
     1    1     1.48693527     1.48508945    -0.00184582
     1    2     7.07607900     7.07112233    -0.00495668
     2    1     0.71849300     0.72189424     0.00340125
     3    1     0.71849300     0.72189424     0.00340125
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000262883182     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002628832     
   Qatom
     1    -0.56301427    -0.55621178     0.00680250
     2     0.28150700     0.27810576    -0.00340125
@@ -1043,15 +1051,15 @@ Total elec. from num int:   10.00000
     2    1     2.76609714     2.76684574     0.00074860
     3    1     2.76609714     2.76684574     0.00074860
   
-  
-  Iteration           11
+
+ MBIS iteration   11
   Qshell
     1    1     1.48508945     1.48432043    -0.00076901
     1    2     7.07112233     7.06847875    -0.00264357
     2    1     0.72189424     0.72360054     0.00170629
     3    1     0.72189424     0.72360054     0.00170629
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000262883377     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002628834     
   Qatom
     1    -0.55621178    -0.55279919     0.00341259
     2     0.27810576     0.27639946    -0.00170629
@@ -1063,15 +1071,15 @@ Total elec. from num int:   10.00000
     2    1     2.76684574     2.76928834     0.00244260
     3    1     2.76684574     2.76928834     0.00244260
   
-  
-  Iteration           12
+
+ MBIS iteration   12
   Qshell
     1    1     1.48432043     1.48410327    -0.00021716
     1    2     7.06847875     7.06732648    -0.00115227
     2    1     0.72360054     0.72428525     0.00068472
     3    1     0.72360054     0.72428525     0.00068472
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000262428498     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002624285     
   Qatom
     1    -0.55279919    -0.55142975     0.00136944
     2     0.27639946     0.27571475    -0.00068472
@@ -1083,15 +1091,15 @@ Total elec. from num int:   10.00000
     2    1     2.76928834     2.77178704     0.00249870
     3    1     2.76928834     2.77178704     0.00249870
   
-  
-  Iteration           13
+
+ MBIS iteration   13
   Qshell
     1    1     1.48410327     1.48413068     0.00002741
     1    2     7.06732648     7.06699780    -0.00032868
     2    1     0.72428525     0.72443589     0.00015063
     3    1     0.72428525     0.72443589     0.00015063
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000263392064     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002633920     
   Qatom
     1    -0.55142975    -0.55112849     0.00030127
     2     0.27571475     0.27556411    -0.00015063
@@ -1103,15 +1111,15 @@ Total elec. from num int:   10.00000
     2    1     2.77178704     2.77372167     0.00193463
     3    1     2.77178704     2.77372167     0.00193463
   
-  
-  Iteration           14
+
+ MBIS iteration   14
   Qshell
     1    1     1.48413068     1.48423839     0.00010770
     1    2     7.06699780     7.06704869     0.00005089
     2    1     0.72443589     0.72435659    -0.00007930
     3    1     0.72443589     0.72435659    -0.00007930
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000263392000     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002633920     
   Qatom
     1    -0.55112849    -0.55128708    -0.00015859
     2     0.27556411     0.27564341     0.00007930
@@ -1123,15 +1131,15 @@ Total elec. from num int:   10.00000
     2    1     2.77372167     2.77499553     0.00127386
     3    1     2.77372167     2.77499553     0.00127386
   
-  
-  Iteration           15
+
+ MBIS iteration   15
   Qshell
     1    1     1.48423839     1.48434943     0.00011105
     1    2     7.06704869     7.06722574     0.00017704
     2    1     0.72435659     0.72421255    -0.00014404
     3    1     0.72435659     0.72421255    -0.00014404
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000263391975     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002633920     
   Qatom
     1    -0.55128708    -0.55157517    -0.00028809
     2     0.27564341     0.27578745     0.00014404
@@ -1143,15 +1151,15 @@ Total elec. from num int:   10.00000
     2    1     2.77499553     2.77572806     0.00073252
     3    1     2.77499553     2.77572806     0.00073252
   
-  
-  Iteration           16
+
+ MBIS iteration   16
   Qshell
     1    1     1.48434943     1.48443553     0.00008610
     1    2     7.06722574     7.06740640     0.00018066
     2    1     0.72421255     0.72407917    -0.00013338
     3    1     0.72421255     0.72407917    -0.00013338
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000263392078     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002633921     
   Qatom
     1    -0.55157517    -0.55184193    -0.00026676
     2     0.27578745     0.27592083     0.00013338
@@ -1163,35 +1171,35 @@ Total elec. from num int:   10.00000
     2    1     2.77572806     2.77609028     0.00036222
     3    1     2.77572806     2.77609028     0.00036222
   
-  
-  Iteration           17
+
+ MBIS iteration   17
   Qshell
     1    1     1.48443553     1.48449235     0.00005682
     1    2     7.06740640     7.06754527     0.00013887
     2    1     0.72407917     0.72398132    -0.00009784
     3    1     0.72407917     0.72398132    -0.00009784
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000263392062     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002633921     
   Qatom
     1    -0.55184193    -0.55203762    -0.00019569
     2     0.27592083     0.27601868     0.00009784
     3     0.27592083     0.27601868     0.00009784
- RMS-dQ , Qele, Qtot, Qxs     0.00023967    10.00000026    -0.00000026    -0.00000000
+ RMS-dQ , Qele, Qtot, Qxs     0.00023967    10.00000026    -0.00000026     0.00000000
   Zshell
     1    1    18.89436993    18.89396778    -0.00040215
     1    2     2.68851255     2.68845073    -0.00006182
     2    1     2.77609028     2.77623202     0.00014174
     3    1     2.77609028     2.77623202     0.00014174
   
-  
-  Iteration           18
+
+ MBIS iteration   18
   Qshell
     1    1     1.48449235     1.48452520     0.00003285
     1    2     7.06754527     7.06763584     0.00009057
     2    1     0.72398132     0.72391961    -0.00006171
     3    1     0.72398132     0.72391961    -0.00006171
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000263392073     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002633921     
   Qatom
     1    -0.55203762    -0.55216104    -0.00012342
     2     0.27601868     0.27608039     0.00006171
@@ -1203,15 +1211,15 @@ Total elec. from num int:   10.00000
     2    1     2.77623202     2.77626003     0.00002801
     3    1     2.77623202     2.77626003     0.00002801
   
-  
-  Iteration           19
+
+ MBIS iteration   19
   Qshell
     1    1     1.48452520     1.48454163     0.00001643
     1    2     7.06763584     7.06768728     0.00005144
     2    1     0.72391961     0.72388568    -0.00003394
     3    1     0.72391961     0.72388568    -0.00003394
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000263392034     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002633920     
   Qatom
     1    -0.55216104    -0.55222891    -0.00006787
     2     0.27608039     0.27611432     0.00003394
@@ -1223,15 +1231,15 @@ Total elec. from num int:   10.00000
     2    1     2.77626003     2.77624009    -0.00001994
     3    1     2.77626003     2.77624009    -0.00001994
   
-  
-  Iteration           20
+
+ MBIS iteration   20
   Qshell
     1    1     1.48454163     1.48454824     0.00000661
     1    2     7.06768728     7.06771227     0.00002499
     2    1     0.72388568     0.72386988    -0.00001580
     3    1     0.72388568     0.72386988    -0.00001580
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000263391948     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002633919     
   Qatom
     1    -0.55222891    -0.55226050    -0.00003159
     2     0.27611432     0.27613012     0.00001580
@@ -1243,15 +1251,15 @@ Total elec. from num int:   10.00000
     2    1     2.77624009     2.77620750    -0.00003259
     3    1     2.77624009     2.77620750    -0.00003259
   
-  
-  Iteration           21
+
+ MBIS iteration   21
   Qshell
     1    1     1.48454824     1.48454973     0.00000150
     1    2     7.06771227     7.06772170     0.00000943
     2    1     0.72386988     0.72386442    -0.00000546
     3    1     0.72386988     0.72386442    -0.00000546
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000263392050     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002633920     
   Qatom
     1    -0.55226050    -0.55227143    -0.00001093
     2     0.27613012     0.27613558     0.00000546
@@ -1263,15 +1271,15 @@ Total elec. from num int:   10.00000
     2    1     2.77620750     2.77617808    -0.00002943
     3    1     2.77620750     2.77617808    -0.00002943
   
-  
-  Iteration           22
+
+ MBIS iteration   22
   Qshell
     1    1     1.48454973     1.48454903    -0.00000070
     1    2     7.06772170     7.06772324     0.00000154
     2    1     0.72386442     0.72386400    -0.00000042
     3    1     0.72386442     0.72386400    -0.00000042
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000263392012     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002633920     
   Qatom
     1    -0.55227143    -0.55227227    -0.00000084
     2     0.27613558     0.27613600     0.00000042
@@ -1283,15 +1291,15 @@ Total elec. from num int:   10.00000
     2    1     2.77617808     2.77615680    -0.00002127
     3    1     2.77617808     2.77615680    -0.00002127
   
-  
-  Iteration           23
+
+ MBIS iteration   23
   Qshell
     1    1     1.48454903     1.48454770    -0.00000133
     1    2     7.06772324     7.06772156    -0.00000168
     2    1     0.72386400     0.72386550     0.00000151
     3    1     0.72386400     0.72386550     0.00000151
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000263391968     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002633920     
   Qatom
     1    -0.55227227    -0.55226926     0.00000302
     2     0.27613600     0.27613450    -0.00000151
@@ -1303,35 +1311,35 @@ Total elec. from num int:   10.00000
     2    1     2.77615680     2.77614355    -0.00001325
     3    1     2.77615680     2.77614355    -0.00001325
   
-  
-  Iteration           24
+
+ MBIS iteration   24
   Qshell
     1    1     1.48454770     1.48454646    -0.00000124
     1    2     7.06772156     7.06771911    -0.00000245
     2    1     0.72386550     0.72386735     0.00000185
     3    1     0.72386550     0.72386735     0.00000185
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000263392117     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002633921     
   Qatom
     1    -0.55226926    -0.55226556     0.00000369
     2     0.27613450     0.27613265    -0.00000185
     3     0.27613450     0.27613265    -0.00000185
- RMS-dQ , Qele, Qtot, Qxs     0.00000452    10.00000026    -0.00000026    -0.00000000
+ RMS-dQ , Qele, Qtot, Qxs     0.00000452    10.00000026    -0.00000026     0.00000000
   Zshell
     1    1    18.89354496    18.89355334     0.00000838
     1    2     2.68842610     2.68842811     0.00000201
     2    1     2.77614355     2.77613636    -0.00000719
     3    1     2.77614355     2.77613636    -0.00000719
   
-  
-  Iteration           25
+
+ MBIS iteration   25
   Qshell
     1    1     1.48454646     1.48454554    -0.00000091
     1    2     7.06771911     7.06771696    -0.00000215
     2    1     0.72386735     0.72386888     0.00000153
     3    1     0.72386735     0.72386888     0.00000153
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000263391952     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002633919     
   Qatom
     1    -0.55226556    -0.55226250     0.00000306
     2     0.27613265     0.27613112    -0.00000153
@@ -1343,15 +1351,15 @@ Total elec. from num int:   10.00000
     2    1     2.77613636     2.77613307    -0.00000328
     3    1     2.77613636     2.77613307    -0.00000328
   
-  
-  Iteration           26
+
+ MBIS iteration   26
   Qshell
     1    1     1.48454554     1.48454497    -0.00000058
     1    2     7.06771696     7.06771544    -0.00000152
     2    1     0.72386888     0.72386993     0.00000105
     3    1     0.72386888     0.72386993     0.00000105
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000263391973     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002633919     
   Qatom
     1    -0.55226250    -0.55226040     0.00000210
     2     0.27613112     0.27613007    -0.00000105
@@ -1363,15 +1371,15 @@ Total elec. from num int:   10.00000
     2    1     2.77613307     2.77613199    -0.00000108
     3    1     2.77613307     2.77613199    -0.00000108
   
-  
-  Iteration           27
+
+ MBIS iteration   27
   Qshell
     1    1     1.48454497     1.48454465    -0.00000032
     1    2     7.06771544     7.06771450    -0.00000094
     2    1     0.72386993     0.72387056     0.00000063
     3    1     0.72386993     0.72387056     0.00000063
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000263392044     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002633920     
   Qatom
     1    -0.55226040    -0.55225915     0.00000125
     2     0.27613007     0.27612944    -0.00000063
@@ -1383,15 +1391,15 @@ Total elec. from num int:   10.00000
     2    1     2.77613199     2.77613196    -0.00000003
     3    1     2.77613199     2.77613196    -0.00000003
   
-  
-  Iteration           28
+
+ MBIS iteration   28
   Qshell
     1    1     1.48454465     1.48454450    -0.00000015
     1    2     7.06771450     7.06771400    -0.00000050
     2    1     0.72387056     0.72387088     0.00000032
     3    1     0.72387056     0.72387088     0.00000032
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000263392108     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002633921     
   Qatom
     1    -0.55225915    -0.55225850     0.00000065
     2     0.27612944     0.27612912    -0.00000032
@@ -1403,15 +1411,15 @@ Total elec. from num int:   10.00000
     2    1     2.77613196     2.77613232     0.00000036
     3    1     2.77613196     2.77613232     0.00000036
   
-  
-  Iteration           29
+
+ MBIS iteration   29
   Qshell
     1    1     1.48454450     1.48454445    -0.00000005
     1    2     7.06771400     7.06771378    -0.00000022
     2    1     0.72387088     0.72387102     0.00000014
     3    1     0.72387088     0.72387102     0.00000014
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000263392028     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002633920     
   Qatom
     1    -0.55225850    -0.55225823     0.00000027
     2     0.27612912     0.27612898    -0.00000014
@@ -1423,15 +1431,15 @@ Total elec. from num int:   10.00000
     2    1     2.77613232     2.77613274     0.00000042
     3    1     2.77613232     2.77613274     0.00000042
   
-  
-  Iteration           30
+
+ MBIS iteration   30
   Qshell
     1    1     1.48454445     1.48454445    -0.00000000
     1    2     7.06771378     7.06771371    -0.00000007
     2    1     0.72387102     0.72387105     0.00000004
     3    1     0.72387102     0.72387105     0.00000004
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000263391991     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002633920     
   Qatom
     1    -0.55225823    -0.55225816     0.00000007
     2     0.27612898     0.27612895    -0.00000004
@@ -1443,15 +1451,15 @@ Total elec. from num int:   10.00000
     2    1     2.77613274     2.77613307     0.00000034
     3    1     2.77613274     2.77613307     0.00000034
   
-  
-  Iteration           31
+
+ MBIS iteration   31
   Qshell
     1    1     1.48454445     1.48454446     0.00000001
     1    2     7.06771371     7.06771371     0.00000000
     2    1     0.72387105     0.72387104    -0.00000001
     3    1     0.72387105     0.72387104    -0.00000001
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000263391950     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002633919     
   Qatom
     1    -0.55225816    -0.55225818    -0.00000002
     2     0.27612895     0.27612896     0.00000001
@@ -1463,15 +1471,15 @@ Total elec. from num int:   10.00000
     2    1     2.77613307     2.77613330     0.00000023
     3    1     2.77613307     2.77613330     0.00000023
   
-  
-  Iteration           32
+
+ MBIS iteration   32
   Qshell
     1    1     1.48454446     1.48454448     0.00000002
     1    2     7.06771371     7.06771374     0.00000003
     2    1     0.72387104     0.72387102    -0.00000002
     3    1     0.72387104     0.72387102    -0.00000002
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000263391998     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002633920     
   Qatom
     1    -0.55225818    -0.55225822    -0.00000005
     2     0.27612896     0.27612898     0.00000002
@@ -1483,35 +1491,35 @@ Total elec. from num int:   10.00000
     2    1     2.77613330     2.77613344     0.00000013
     3    1     2.77613330     2.77613344     0.00000013
   
-  
-  Iteration           33
+
+ MBIS iteration   33
   Qshell
     1    1     1.48454448     1.48454449     0.00000001
     1    2     7.06771374     7.06771377     0.00000003
     2    1     0.72387102     0.72387100    -0.00000002
     3    1     0.72387102     0.72387100    -0.00000002
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000263392081     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002633920     
   Qatom
     1    -0.55225822    -0.55225827    -0.00000005
     2     0.27612898     0.27612900     0.00000002
     3     0.27612898     0.27612900     0.00000002
- RMS-dQ , Qele, Qtot, Qxs     0.00000006    10.00000026    -0.00000026     0.00000000
+ RMS-dQ , Qele, Qtot, Qxs     0.00000006    10.00000026    -0.00000026    -0.00000000
   Zshell
     1    1    18.89356785    18.89356775    -0.00000010
     1    2     2.68842995     2.68842993    -0.00000002
     2    1     2.77613344     2.77613350     0.00000007
     3    1     2.77613344     2.77613350     0.00000007
   
-  
-  Iteration           34
+
+ MBIS iteration   34
   Qshell
     1    1     1.48454449     1.48454450     0.00000001
     1    2     7.06771377     7.06771380     0.00000002
     2    1     0.72387100     0.72387098    -0.00000002
     3    1     0.72387100     0.72387098    -0.00000002
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000263392073     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002633920     
   Qatom
     1    -0.55225827    -0.55225830    -0.00000003
     2     0.27612900     0.27612902     0.00000002
@@ -1523,15 +1531,15 @@ Total elec. from num int:   10.00000
     2    1     2.77613350     2.77613353     0.00000003
     3    1     2.77613350     2.77613353     0.00000003
   
-  
-  Iteration           35
+
+ MBIS iteration   35
   Qshell
     1    1     1.48454450     1.48454451     0.00000001
     1    2     7.06771380     7.06771381     0.00000002
     2    1     0.72387098     0.72387097    -0.00000001
     3    1     0.72387098     0.72387097    -0.00000001
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000263391987     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002633920     
   Qatom
     1    -0.55225830    -0.55225832    -0.00000002
     2     0.27612902     0.27612903     0.00000001
@@ -1543,15 +1551,15 @@ Total elec. from num int:   10.00000
     2    1     2.77613353     2.77613354     0.00000001
     3    1     2.77613353     2.77613354     0.00000001
   
-  
-  Iteration           36
+
+ MBIS iteration   36
   Qshell
     1    1     1.48454451     1.48454451     0.00000000
     1    2     7.06771381     7.06771382     0.00000001
     2    1     0.72387097     0.72387096    -0.00000001
     3    1     0.72387097     0.72387096    -0.00000001
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000263392083     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002633921     
   Qatom
     1    -0.55225832    -0.55225833    -0.00000001
     2     0.27612903     0.27612904     0.00000001
@@ -1563,55 +1571,55 @@ Total elec. from num int:   10.00000
     2    1     2.77613354     2.77613354    -0.00000000
     3    1     2.77613354     2.77613354    -0.00000000
   
-  
-  Iteration           37
+
+ MBIS iteration   37
   Qshell
     1    1     1.48454451     1.48454451     0.00000000
     1    2     7.06771382     7.06771383     0.00000000
     2    1     0.72387096     0.72387096    -0.00000000
     3    1     0.72387096     0.72387096    -0.00000000
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000263392050     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002633920     
   Qatom
     1    -0.55225833    -0.55225834    -0.00000001
     2     0.27612904     0.27612904     0.00000000
     3     0.27612904     0.27612904     0.00000000
- RMS-dQ , Qele, Qtot, Qxs     0.00000001    10.00000026    -0.00000026     0.00000000
+ RMS-dQ , Qele, Qtot, Qxs     0.00000001    10.00000026    -0.00000026    -0.00000000
   Zshell
     1    1    18.89356762    18.89356761    -0.00000001
     1    2     2.68842992     2.68842992    -0.00000000
     2    1     2.77613354     2.77613353    -0.00000001
     3    1     2.77613354     2.77613353    -0.00000001
   
-  
-  Iteration           38
+
+ MBIS iteration   38
   Qshell
     1    1     1.48454451     1.48454451     0.00000000
     1    2     7.06771383     7.06771383     0.00000000
     2    1     0.72387096     0.72387096    -0.00000000
     3    1     0.72387096     0.72387096    -0.00000000
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000263392124     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002633921     
   Qatom
     1    -0.55225834    -0.55225834    -0.00000000
     2     0.27612904     0.27612904     0.00000000
     3     0.27612904     0.27612904     0.00000000
- RMS-dQ , Qele, Qtot, Qxs     0.00000000    10.00000026    -0.00000026     0.00000000
+ RMS-dQ , Qele, Qtot, Qxs     0.00000000    10.00000026    -0.00000026    -0.00000000
   Zshell
     1    1    18.89356761    18.89356760    -0.00000000
     1    2     2.68842992     2.68842992     0.00000000
     2    1     2.77613353     2.77613353    -0.00000001
     3    1     2.77613353     2.77613353    -0.00000001
   
-  
-  Iteration           39
+
+ MBIS iteration   39
   Qshell
     1    1     1.48454451     1.48454451    -0.00000000
     1    2     7.06771383     7.06771383     0.00000000
     2    1     0.72387096     0.72387096    -0.00000000
     3    1     0.72387096     0.72387096    -0.00000000
-  Electrons from integration:   10.000000313997969     
-  Electrons from MBIS       :   10.000000263392147     
+  Electrons from integration:   10.0000003139981     
+  Electrons from MBIS       :   10.0000002633921     
   Qatom
     1    -0.55225834    -0.55225834    -0.00000000
     2     0.27612904     0.27612904     0.00000000
@@ -1624,8 +1632,8 @@ Total elec. from num int:   10.00000
     1    -0.55225834
     2     0.27612904
     3     0.27612904
-  CPU  time used in MBIS       is   0.31 seconds
-  WALL time used in MBIS       is   0.32 seconds
+  CPU  time used in MBIS       is   0.38 seconds
+  WALL time used in MBIS       is   0.38 seconds
      
 
    *******************************************************************
@@ -1764,7 +1772,7 @@ Total elec. from num int:   10.00000
 
 
 
- Solution of CC response equations completed.
+Solution of CC response equations completed.
 
 
  *******************************************************************
@@ -1788,11 +1796,11 @@ Total elec. from num int:   10.00000
 
 
 
- Time used for    8 F matrix transformations:        0.00 seconds.
+ Time used for    8 F matrix transformations:        0.02 seconds.
 
- Time used for    2 O1/X1 vector calculation:        0.00 seconds.
+ Time used for    2 O1/X1 vector calculation:        0.01 seconds.
 
- Total time for  12 linear response function:        0.00 seconds.
+ Total time for  12 linear response function:        0.02 seconds.
 
 
              +--------------------------------------------------------+
@@ -1803,19 +1811,19 @@ Total elec. from num int:   10.00000
   A operator                  B operator                     property 
 ------------------------------------------------------------------------
 
- AM010800 (unrel.) -0.0000   AM010800 (unrel.)  0.0000     0.52664359    
+ AM010800 (unrel.)  0.0000   AM010800 (unrel.)  0.0000     0.52664359    
                    -0.1000                      0.1000     0.53237977    
                    -0.3000                      0.3000     0.58645745    
 
- AM010800 (unrel.) -0.0000   AM030100 (unrel.)  0.0000    -0.26332180    
+ AM010800 (unrel.)  0.0000   AM030100 (unrel.)  0.0000    -0.26332180    
                    -0.1000                      0.1000    -0.26618990    
                    -0.3000                      0.3000    -0.29322873    
 
- AM030100 (unrel.) -0.0000   AM010800 (unrel.)  0.0000    -0.26332180    
+ AM030100 (unrel.)  0.0000   AM010800 (unrel.)  0.0000    -0.26332180    
                    -0.1000                      0.1000    -0.26618990    
                    -0.3000                      0.3000    -0.29322873    
 
- AM030100 (unrel.) -0.0000   AM030100 (unrel.)  0.0000     0.34084850    
+ AM030100 (unrel.)  0.0000   AM030100 (unrel.)  0.0000     0.34084850    
                    -0.1000                      0.1000     0.34528147    
                    -0.3000                      0.3000     0.38649063    
 ------------------------------------------------------------------------
@@ -1851,20 +1859,20 @@ Total elec. from num int:   10.00000
  *******************************************************************************
 
 
- CPU and wall time for CC :       0.363       0.420
+ CPU and wall time for CC :       0.532       0.706
 
  
-     Date and time (Linux)  : Thu May 14 22:29:01 2026
-     Host name              : Jonas-Desktop                           
+     Date and time (Linux)  : Mon Aug 31 11:08:28 2026
+     Host name              : adm-110765.pc.sdu.dk                    
 
 
                       .-------------------------------------.
                       | End of Coupled Cluster Section (CC) |
                       `-------------------------------------'
 
-  Total CPU  time used in DALTON:   0.38 seconds
-  Total wall time used in DALTON:   0.44 seconds
+  Total CPU  time used in DALTON:   0.55 seconds
+  Total wall time used in DALTON:   0.72 seconds
 
  
-     Date and time (Linux)  : Thu May 14 22:29:01 2026
-     Host name              : Jonas-Desktop                           
+     Date and time (Linux)  : Mon Aug 31 11:08:28 2026
+     Host name              : adm-110765.pc.sdu.dk                    

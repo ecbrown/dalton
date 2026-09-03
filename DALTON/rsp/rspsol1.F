@@ -16,7 +16,6 @@
 !
 !
 C
-C=============================================================================
 C
       SUBROUTINE E3SOL(VECA, VEC1, VEC2,ETRS,XINDX,ZYM1,ZYM2,
      *              DEN1,UDV,WRK,LFREE,KZYVR,KZYV1,KZYV2,

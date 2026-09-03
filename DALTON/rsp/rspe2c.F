@@ -775,13 +775,13 @@ C
       IF (IPRRSP.GT.90) THEN
          DO 3000 ISIM = 1,NSIM
             WRITE(LUPRI,*) ISIM,
-     &           '. ONE-INDEX TRANSFORMED FOCK CORE MATRIX',
+     &           '. ONE-INDEX TRANSFORMED FOCK CORE MATRIX'//
      *           ' BEFORE DIRECT [FC,ZYMAT] CONTRIBUTION'
             CALL OUTPUT(FCONE(1,1,ISIM),1,NORBT,1,NORBT,NORBT,NORBT,
      *                  -1,LUPRI)
             IF (NASHT.GT.0) THEN
                WRITE(LUPRI,*) ISIM,
-     *           '. ONE-INDEX TRANSFORMED FOCK VALENCE MATRIX',
+     *           '. ONE-INDEX TRANSFORMED FOCK VALENCE MATRIX'//
      *           ' BEFORE DIRECT [FC,ZYMAT] CONTRIBUTION'
                CALL OUTPUT(FVONE(1,1,ISIM),1,NORBT,1,NORBT,NORBT,NORBT
      *                     ,-1,LUPRI)
@@ -1595,9 +1595,16 @@ C
          WRITE (LUPRI,'(/A)') '@ Spin symmetry of operators: singlet'
       END IF
       WRITE (LUPRI,'(/A/A)')
-     &   ' Note that minus the linear response function:'//
-     &   ' - << A; B >>(omega) is printed.',
-     &   ' The results are of quadratic accuracy using Sellers formula.'
+     &  '@ Note that minus the linear response function:'//
+     &  ' - << A; B >>(omega) is printed.',
+     &  '@ The results are of quadratic accuracy using Sellers formula.'
+C
+      IF (ATMMOM) THEN
+         WRITE(LUPRI,'(/A/A)')
+     &   '@ Atom-atom polarizabilities based on MBIS calculated',
+     &   '@  labels : AM + atom number + atom charge + property'//
+     &   ' (00 charge; 0x, 0y, 0z dipole components).'
+      END IF
 C
       DO 100 IOP = 1,NOP
          IF (SOPRSY) THEN
@@ -2463,7 +2470,7 @@ C
 C---------------------------------------------------------
 C  /* Deck rspctl */
       SUBROUTINE RSPCTL(CMO,UDV,PV,FC,FV,FCAC,H2AC,
-     *                  LINEQ,LAB1,LAB2,GD,REDGD,REDE,REDS,
+     *                  LINEQ,LAB1,LAB2,GP,REDGP,REDE,REDS,
      *                  IBTYP,EIVAL,RESID,EIVEC,XINDX,WRK,LWRK)
 C
 C Written 6-Nov-1984 by Poul Joergensen
@@ -2479,7 +2486,7 @@ C
 C  LINEQ.EQ.TRUE  DIRECT THE SOLUTION THE GENERALIZED RSP
 C                  LINEAR EQUATIONS
 C
-C                  ( E(2)-W(I)S(2))X(I) - GD = 0
+C                  ( E(2)-W(I)S(2))X(I) - GP = 0
 C
 C THE PAIRED STRUCTURE OF THE EIGENVECTORS
 C (Z(I),Y(I)) AND (Y(I),Z(I)) IS USED
@@ -2503,7 +2510,7 @@ C
 C
       PARAMETER ( MAXVEC = 120, DM1 = -1.0D0 )
       DIMENSION CMO(*),UDV(NASHDI,*),PV(*),FC(*),FV(*)
-      DIMENSION FCAC(*), H2AC(*), GD(*),REDGD(*)
+      DIMENSION FCAC(*), H2AC(*), GP(*),REDGP(*)
       DIMENSION REDE(*),REDS(*),IBTYP(*),EIVAL(*),RESID(*),EIVEC(*)
       DIMENSION XINDX(*),WRK(*)
 C
@@ -2667,10 +2674,10 @@ C
 C CONSTRUCT E2 AND S2 EXPLICITLY USING UNIT TRIAL VECTORS
 C
       IF (ABCHK ) THEN
-         CALL RSPES2(GD,REDGD,REDE,REDS,EIVAL,EIVEC,
+         CALL RSPES2(GP,REDGP,REDE,REDS,EIVAL,EIVEC,
      *               CMO,UDV,PV,FC,FV,FCAC,H2AC,
      *               XINDX,WRK,LWRK)
-C        CALL RSPES2(GD,REDGD,REDE,REDS,EIVAL,EIVEC,
+C        CALL RSPES2(GP,REDGP,REDE,REDS,EIVAL,EIVEC,
 C    *               CMO,UDV,PV,FC,FV,FCAC,H2AC,
 C    *               XINDX,WRK,LWRK)
          WRITE(LUPRI,'(/A)')' .ABCHK E2 AND S2 CONSTRUCTED : STOP'
@@ -2685,12 +2692,12 @@ C     SET UP INITIAL TRIAL VECTORS
 C
       IF (IPRRSP.GT.15) THEN
          WRITE(LUPRI,*)' LINEQ,RESTPP,ORBSPC',LINEQ,RESTPP,ORBSPC
-         IF (LINEQ) WRITE(LUPRI,*) ' FREQ =',(EIVAL(I),I=1,MAXSIM)
+         IF (LINEQ) WRITE(LUPRI,*) ' FREQ =',(EIVAL(I),I=1,NFREQ)
       END IF
 C
       IF (LINEQ) THEN
-         CALL LRST(BINMEM,MAXSIM,IBTYP,EIVAL,EIVEC,GD,
-     *             REDGD,REDS,REDE,UDV,FCAC,H2AC,XINDX,
+         CALL LRST(BINMEM,MAXSIM,IBTYP,EIVAL,EIVEC,GP,
+     *             REDGP,REDS,REDE,UDV,FCAC,H2AC,XINDX,
      *             LAB1,LAB2,WRK,LWRK)
          IF ((KZRED.GT.0) .AND. (KEXSTV.LE.0)) THEN
             ICTL = 2
@@ -2704,15 +2711,15 @@ C
          END IF
          IF (ORBSPC) THEN
             DO 313 II = 1,KZWOPT
-               GD(II) = GD(KZCONF+II)
+               GP(II) = GP(KZCONF+II)
  313        CONTINUE
-C           CALL DCOPY(KZWOPT,GD(1+KZCONF),1,GD,1)
+C           CALL DCOPY(KZWOPT,GP(1+KZCONF),1,GP,1)
             DO 314 II = 1,KZWOPT
-               GD(KZWOPT+II) = GD(KZVAR+KZCONF+II)
+               GP(KZWOPT+II) = GP(KZVAR+KZCONF+II)
  314        CONTINUE
-C           CALL DCOPY(KZWOPT,GD(1+KZVAR+KZCONF),1,
-C    *                 GD(1+KZWOPT),1)
-            CALL OROPTI(EIVAL,IBTYP,GD,CMO,UDV,PV,FC,FV,FCAC,XINDX,
+C           CALL DCOPY(KZWOPT,GP(1+KZVAR+KZCONF),1,
+C    *                 GP(1+KZWOPT),1)
+            CALL OROPTI(EIVAL,IBTYP,GP,CMO,UDV,PV,FC,FV,FCAC,XINDX,
      *                  WRK,LWRK)
             WRITE(LUPRI,'(/A)')
      * ' STOP: CHECK OF ORBITAL BLOCK OF E(2) AND S(2) FINISHED'
@@ -2920,10 +2927,10 @@ C
 C
 C           CALL RSPRED(1,..) INCREASE DIMENSION OF REDUCED RSP EQUATION
 C
-            CALL RSPRED(1,LINEQ,NSIM,IBTYP,GD,REDGD,REDE,REDS,
+            CALL RSPRED(1,LINEQ,NSIM,IBTYP,GP,REDGP,REDE,REDS,
      *                  EIVAL,EIVEC,WRK(KBCVEC),WRK(KBOVEC),
      *                  UDV,WRK(KEVECS),XINDX,WRK(KWRK2),LWRK2)
-C           CALL RSPRED (ICTL,LINEQ,N,IBTYP,GD,REDGD,REDE,REDS,
+C           CALL RSPRED (ICTL,LINEQ,N,IBTYP,GP,REDGP,REDE,REDS,
 C    *                 EIVAL,EIVEC,BCVEC,BOVEC,UDV,EVECS,
 C    *                 XINDX,WRK,LWRK)
             GO TO 200
@@ -2935,7 +2942,7 @@ C
 C        CALL RSPRED(,3,..) INCREASE DIMENSION OF REDUCED RSP EQUATION
 C        AND SOLVE FOR EIGENVALUES AND EIGENVECTORS
 C
-         CALL RSPRED(ICTL,LINEQ,NSIM,IBTYP,GD,REDGD,REDE,REDS,
+         CALL RSPRED(ICTL,LINEQ,NSIM,IBTYP,GP,REDGP,REDE,REDS,
      *               EIVAL,EIVEC,WRK(KBCVEC),WRK(KBOVEC),
      *               UDV,WRK(KEVECS),XINDX,WRK(KWRK2),LWRK2)
 C
@@ -2967,9 +2974,9 @@ C
 C        880226, PJ+HJAAJ: big problems with optorb for
 C        RSPPP if no previous orbital trial vectors.
          LMAXIT = (ITMIC .GE. MAXIT)
-         CALL RSPNEX(LINEQ,LMAXIT,NSIM3,IBTYP,EIVAL,RESID,EIVEC,GD,
+         CALL RSPNEX(LINEQ,LMAXIT,NSIM3,IBTYP,EIVAL,RESID,EIVEC,GP,
      *               CMO,UDV,PV,FC,FV,FCAC,H2AC,XINDX,WRK,LWRK)
-C        CALL RSPNEX(LINEQ,LMAXIT,NSIM,IBTYP,EIVAL,RESID,EIVEC,GD,
+C        CALL RSPNEX(LINEQ,LMAXIT,NSIM,IBTYP,EIVAL,RESID,EIVEC,GP,
 C    *               CMO,UDV,PVX,FC,FV,FCAC,H2AC,XINDX,WRK,LWRK)
          OPTORB = OPTSAV
          IF (KCONV.EQ.-2) THEN
@@ -3026,7 +3033,7 @@ C
 C  /* Deck rspdia */
 C     Temporary try out for CRLRV3
       SUBROUTINE RSPCT2(CMO,UDV,PV,FC,FV,FCAC,H2AC,
-     *                  LINEQ,LAB1,LAB2,GD,REDGD,REDE,REDS,
+     *                  LINEQ,LAB1,LAB2,GP,REDGP,REDE,REDS,
      *                  IBTYP,EIVAL,RESID,EIVEC,XINDX,WRK,LWRK)
 C
 C Written 6-Nov-1984 by Poul Joergensen
@@ -3042,7 +3049,7 @@ C
 C  LINEQ.EQ.TRUE  DIRECT THE SOLUTION THE GENERALIZED RSP
 C                  LINEAR EQUATIONS
 C
-C                  ( E(2)-W(I)S(2))X(I) - GD = 0
+C                  ( E(2)-W(I)S(2))X(I) - GP = 0
 C
 C THE PAIRED STRUCTURE OF THE EIGENVECTORS
 C (Z(I),Y(I)) AND (Y(I),Z(I)) IS USED
@@ -3066,7 +3073,7 @@ C
 C
       PARAMETER ( MAXVEC = 12, DM1 = -1.0D0 )
       DIMENSION CMO(*),UDV(NASHDI,*),PV(*),FC(*),FV(*)
-      DIMENSION FCAC(*), H2AC(*), GD(*),REDGD(*)
+      DIMENSION FCAC(*), H2AC(*), GP(*),REDGP(*)
       DIMENSION REDE(*),REDS(*),IBTYP(*),EIVAL(*),RESID(*),EIVEC(*)
       DIMENSION XINDX(*),WRK(*)
 C
@@ -3219,10 +3226,10 @@ C
 C CONSTRUCT E2 AND S2 EXPLICITLY USING UNIT TRIAL VECTORS
 C
       IF (ABCHK ) THEN
-         CALL RSPES2(GD,REDGD,REDE,REDS,EIVAL,EIVEC,
+         CALL RSPES2(GP,REDGP,REDE,REDS,EIVAL,EIVEC,
      *               CMO,UDV,PV,FC,FV,FCAC,H2AC,
      *               XINDX,WRK,LWRK)
-C        CALL RSPES2(GD,REDGD,REDE,REDS,EIVAL,EIVEC,
+C        CALL RSPES2(GP,REDGP,REDE,REDS,EIVAL,EIVEC,
 C    *               CMO,UDV,PV,FC,FV,FCAC,H2AC,
 C    *               XINDX,WRK,LWRK)
          WRITE(LUPRI,'(/A)')' .ABCHK E2 AND S2 CONSTUCTED : STOP'
@@ -3241,8 +3248,8 @@ C
       END IF
 C
       IF (LINEQ) THEN
-         CALL LRST(BINMEM,MAXSIM,IBTYP,EIVAL,EIVEC,GD,
-     *             REDGD,REDS,REDE,UDV,FCAC,H2AC,XINDX,
+         CALL LRST(BINMEM,MAXSIM,IBTYP,EIVAL,EIVEC,GP,
+     *             REDGP,REDS,REDE,UDV,FCAC,H2AC,XINDX,
      *             LAB1,LAB2,WRK,LWRK)
          IF ((KZRED.GT.0) .AND. (KEXSTV.LE.0)) THEN
             ICTL = 2
@@ -3256,15 +3263,15 @@ C
          END IF
          IF (ORBSPC) THEN
             DO 313 II = 1,KZWOPT
-               GD(II) = GD(KZCONF+II)
+               GP(II) = GP(KZCONF+II)
  313        CONTINUE
-C           CALL DCOPY(KZWOPT,GD(1+KZCONF),1,GD,1)
+C           CALL DCOPY(KZWOPT,GP(1+KZCONF),1,GP,1)
             DO 314 II = 1,KZWOPT
-               GD(KZWOPT+II) = GD(KZVAR+KZCONF+II)
+               GP(KZWOPT+II) = GP(KZVAR+KZCONF+II)
  314        CONTINUE
-C           CALL DCOPY(KZWOPT,GD(1+KZVAR+KZCONF),1,
-C    *                 GD(1+KZWOPT),1)
-            CALL OROPTI(EIVAL,IBTYP,GD,CMO,UDV,PV,FC,FV,FCAC,XINDX,
+C           CALL DCOPY(KZWOPT,GP(1+KZVAR+KZCONF),1,
+C    *                 GP(1+KZWOPT),1)
+            CALL OROPTI(EIVAL,IBTYP,GP,CMO,UDV,PV,FC,FV,FCAC,XINDX,
      *                  WRK,LWRK)
             WRITE(LUPRI,'(/A)')
      * ' STOP: CHECK OF ORBITAL BLOCK OF E(2) AND S(2) FINISHED'
@@ -3458,10 +3465,10 @@ C
 C
 C           CALL RSPRED(1,..) INCREASE DIMENSION OF REDUCED RSP EQUATION
 C
-            CALL RSPRED(1,LINEQ,NSIM,IBTYP,GD,REDGD,REDE,REDS,
+            CALL RSPRED(1,LINEQ,NSIM,IBTYP,GP,REDGP,REDE,REDS,
      *                  EIVAL,EIVEC,WRK(KBCVEC),WRK(KBOVEC),
      *                  UDV,WRK(KEVECS),XINDX,WRK(KWRK2),LWRK2)
-C           CALL RSPRED (ICTL,LINEQ,N,IBTYP,GD,REDGD,REDE,REDS,
+C           CALL RSPRED (ICTL,LINEQ,N,IBTYP,GP,REDGP,REDE,REDS,
 C    *                 EIVAL,EIVEC,BCVEC,BOVEC,UDV,EVECS,
 C    *                 XINDX,WRK,LWRK)
             GO TO 200
@@ -3473,7 +3480,7 @@ C
 C        CALL RSPRED(,3,..) INCREASE DIMENSION OF REDUCED RSP EQUATION
 C        AND SOLVE FOR EIGENVALUES AND EIGENVECTORS
 C
-         CALL RSPRED(ICTL,LINEQ,NSIM,IBTYP,GD,REDGD,REDE,REDS,
+         CALL RSPRED(ICTL,LINEQ,NSIM,IBTYP,GP,REDGP,REDE,REDS,
      *               EIVAL,EIVEC,WRK(KBCVEC),WRK(KBOVEC),
      *               UDV,WRK(KEVECS),XINDX,WRK(KWRK2),LWRK2)
 C
@@ -3505,9 +3512,9 @@ C
 C        880226, PJ+HJAAJ: big problems with optorb for
 C        RSPPP if no previous orbital trial vectors.
          LMAXIT = (ITMIC .GE. MAXIT)
-         CALL RSPNEX(LINEQ,LMAXIT,NSIM3,IBTYP,EIVAL,RESID,EIVEC,GD,
+         CALL RSPNEX(LINEQ,LMAXIT,NSIM3,IBTYP,EIVAL,RESID,EIVEC,GP,
      *               CMO,UDV,PV,FC,FV,FCAC,H2AC,XINDX,WRK,LWRK)
-C        CALL RSPNEX(LINEQ,LMAXIT,NSIM,IBTYP,EIVAL,RESID,EIVEC,GD,
+C        CALL RSPNEX(LINEQ,LMAXIT,NSIM,IBTYP,EIVAL,RESID,EIVEC,GP,
 C    *               CMO,UDV,PVX,FC,FV,FCAC,H2AC,XINDX,WRK,LWRK)
          OPTORB = OPTSAV
          IF (KCONV.EQ.-2) THEN
@@ -3874,7 +3881,7 @@ C
      &            WRK(KIBTYP),WRK(KEIVAL),WRK(KRESID),WRK(KEIVEC),
      &            XINDX,WRK(KWRK1),LWRK1)
 C     CALL RSPCTL(CMO,UDV,PV,FC,FV,FCAC,H2AC,
-C    &            LINEQ,LAB1,LAB2,GD,REDGD,REDE,REDS,
+C    &            LINEQ,LAB1,LAB2,GP,REDGP,REDE,REDS,
 C    &            IBTYP,EIVAL,EIVEC,XINDX,WRK,LWRK)
 C
 C   Save the excitation energies for excited state gradient
@@ -4673,8 +4680,8 @@ C
       KEIVAL = KIBTYP + MAXRM
       KRESID = KEIVAL + MAXRM
       KEIVEC = KRESID + MAXRM
-      KREDGD = KEIVEC + MAXRM*MAXRM
-      KGP    = KREDGD + MAXRM*NFREQ
+      KREDGP = KEIVEC + MAXRM*MAXRM
+      KGP    = KREDGP + MAXRM*NFREQ
       KWRK1  = KGP    + KZYVAR
       LWRK1  = LWRK   - KWRK1
 C
@@ -4730,11 +4737,11 @@ C
      &  ' RSPLR -- frequencies    :',(FREQ(I),I=1,NFREQ)
          CALL GETGPV(LBLLR(KSYMOP,IOP),FC,FV,CMO,UDV,PV,XINDX,ANTSYM,
      &               WRK(KGP),LWRK1)
-         DNORM_GD = DNRM2(KZYVAR,WRK(KGP),1)
+         DNORM_GP = DNRM2(KZYVAR,WRK(KGP),1)
          IF (IPRRSP .GT. 30) THEN
             CALL HEADER('Gradient vector in RSPLR for operator '//
      &                  LBLLR(KSYMOP,IOP)//':',-1)
-            WRITE (LUPRI,'(/A,1P,D12.4)') ' Norm : ', DNORM_GD
+            WRITE (LUPRI,'(/A,1P,D12.4)') ' Norm : ', DNORM_GP
             CALL OUTPUT(WRK(KGP),1,KZVAR,1,2,KZVAR,2,1,LUPRI)
          END IF
          JFREQ  = 0
@@ -4764,10 +4771,10 @@ C              ! Remove duplicates, they will cause linear dependency
             GOTO 600
          END IF
 C
-         IF (DNORM_GD .LT. THRNRM) THEN
+         IF (DNORM_GP .LT. THRNRM) THEN
             WRITE (LUPRI,*) ' --- RSPCTL skipped because norm of'
             WRITE (LUPRI,*) '     property vector '//LBLLR(KSYMOP,IOP)//
-     &                      ' is only',DNORM_GD
+     &                      ' is only',DNORM_GP
             CALL DZERO(WRK(KBVECS),KZYVAR)
             DO 450 IFREQ = 1,JFREQ
                CALL WRTRSP(LURSP,KZYVAR,WRK(KBVECS),LBLLR(KSYMOP,IOP),
@@ -4786,11 +4793,11 @@ C
 C
          CALL RSPCTL(CMO,UDV,PV,FC,FV,FCAC,H2AC,
      *               .TRUE.,LBLLR(KSYMOP,IOP),BLANK,WRK(KGP),
-     *               WRK(KREDGD),WRK(KREDE),WRK(KREDS),
+     *               WRK(KREDGP),WRK(KREDE),WRK(KREDS),
      *               WRK(KIBTYP),WRK(KEIVAL),WRK(KRESID),WRK(KEIVEC),
      *               XINDX,WRK(KWRK1),LWRK1)
 C        CALL RSPCTL(CMO,UDV,PV,FC,FV,FCAC,H2AC,
-C    *               LINEQ,LAB1,LAB2,GD,REDGD,REDE,REDS,
+C    *               LINEQ,LAB1,LAB2,GP,REDGP,REDE,REDS,
 C    *               IBTYP,EIVAL,EIVEC,XINDX,WRK,LWRK)
 C
          DO 700 IFREQ = 1,JFREQ,MXFREQ
@@ -4827,7 +4834,7 @@ C                 CALL RSPPRC(WRK(KBVECS+(IVEC-1)*KZYVAR),KZCONF,KZVAR,LUPRI)
             CALL RSPRES(WRK(KIBTYP),WRK(KEIVAL),WRK(KEIVEC),
      *                  WRK(KGP),WRK(KWRK1),
      *                  XINDX,LWRK1,UDV,NBX,IBOFF)
-C           CALL RSPRES(IBTYP,EIVAL,EIVEC,GD,RD,
+C           CALL RSPRES(IBTYP,EIVAL,EIVEC,GP,RD,
 C    *                  XINDX,LWRK,UDV,NBX,IBOFF)
             DO 760 IVEC = 1,NBX
                IBV    = (IVEC-1)*KZYVAR + KWRK1
@@ -5030,10 +5037,10 @@ C     Calculate S[2] * v
       RETURN
       END
 C  /* Deck rspres */
-      SUBROUTINE RSPRES(IBTYP,EIVAL,EIVEC,GD,RD,
+      SUBROUTINE RSPRES(IBTYP,EIVAL,EIVEC,GP,RD,
      *                  XINDX,LWRK,UDV,NBX,IBOFF)
 C
-C PURPOSE: CONSTRUCT RESIDUAL RD(I) = (E(2)-W(I)*S(2))*X(I) - GD
+C PURPOSE: CONSTRUCT RESIDUAL RD(I) = (E(2)-W(I)*S(2))*X(I) - GP
 C
 C On input, vector X(I) is placed in RD(I+1), I = 1,NBX.
 C On output, vector RD(I) is placed in RD(I), I = 1,NBX.
@@ -5042,7 +5049,7 @@ C
 #include "implicit.h"
 #include "dummy.h"
       DIMENSION IBTYP(*),EIVAL(*),EIVEC(KZYRED,*)
-      DIMENSION GD(*),UDV(*),RD(*),XINDX(*)
+      DIMENSION GP(*),UDV(*),RD(*),XINDX(*)
       PARAMETER (  D0 = 0.0D0 , DM1=-1.0D0)
 C
 C Used from common blocks:
@@ -5156,11 +5163,11 @@ C
  700     CONTINUE
  600  CONTINUE
 C
-C      ADD -GD
+C      ADD -GP
 C
       DO 1050 JR=1,NBX
          JRDOFF = (JR-1)*KZYVAR + 1
-         CALL DAXPY(KZYVAR,DM1,GD(1),1,RD(JRDOFF),1)
+         CALL DAXPY(KZYVAR,DM1,GP(1),1,RD(JRDOFF),1)
  1050 CONTINUE
       IF (IPRRSP.GT.110) THEN
          WRITE (LUPRI,*) ' KEXSIM RESIDUAL VECTORS',KEXSIM
@@ -5240,7 +5247,7 @@ C
       RETURN
       END
 C  /* Deck rspes2 */
-      SUBROUTINE RSPES2(GD,REDGD,REDE,REDS,EIVAL,EIVEC,
+      SUBROUTINE RSPES2(GP,REDGP,REDE,REDS,EIVAL,EIVEC,
      *                  CMO,UDV,PV,FC,FV,FCAC,H2AC,XINDX,
      *                  WRK,LWRK)
 C
@@ -5257,7 +5264,7 @@ C
 #include "infpri.h"
 C
       PARAMETER ( D0 = 0.0D0 , D1 = 1.0D0 , DTOL = 1.0D-8 )
-      DIMENSION GD(*),REDGD(*),REDE(*),REDS(*),EIVAL(*),EIVEC(*)
+      DIMENSION GP(*),REDGP(*),REDE(*),REDS(*),EIVAL(*),EIVEC(*)
       DIMENSION CMO(*),UDV(*),PV(*),FC(*),FV(*),FCAC(*),H2AC(*)
       DIMENSION XINDX(*),WRK(*)
 C
@@ -5583,10 +5590,10 @@ C     CALL RSPRED(,2,..) SOLVE FOR EIGENVALUES AND EIGENVECTORS
 C
       ICTL = 2
       NSIM = 0
-      CALL RSPRED(ICTL,.FALSE.,NSIM,IBTYP,GD,REDGD,REDE,REDS,
+      CALL RSPRED(ICTL,.FALSE.,NSIM,IBTYP,GP,REDGP,REDE,REDS,
      *            EIVAL,EIVEC,WRK(KWRK1),WRK(KWRK1),
      *            UDV,WRK(KWRK1),XINDX,WRK(KWRK1),LWRK1)
-C     CALL RSPRED (ICTL,LINEQ,N,IBTYP,GD,REDGD,REDE,REDS,
+C     CALL RSPRED (ICTL,LINEQ,N,IBTYP,GP,REDGP,REDE,REDS,
 C    *            EIVAL,EIVEC,BCVEC,BOVEC,UDV,EVECS,XINDX,
 C    *            WRK,LWRK)
 C
@@ -5605,7 +5612,7 @@ C
             END IF
  600     CONTINUE
       END DO
-      CALL RSPRED(ICTL,.FALSE.,NSIM,IBTYP,GD,REDGD,REDE,REDS,
+      CALL RSPRED(ICTL,.FALSE.,NSIM,IBTYP,GP,REDGP,REDE,REDS,
      *            EIVAL,EIVEC,WRK(KWRK1),WRK(KWRK1),
      *            UDV,WRK(KWRK1),XINDX,WRK(KWRK1),LWRK1)
 C
@@ -5625,7 +5632,7 @@ C
             END IF
  800     CONTINUE
  700  CONTINUE
-      CALL RSPRED(ICTL,.FALSE.,NSIM,IBTYP,GD,REDGD,REDE,REDS,
+      CALL RSPRED(ICTL,.FALSE.,NSIM,IBTYP,GP,REDGP,REDE,REDS,
      *            EIVAL,EIVEC,WRK(KWRK1),WRK(KWRK1),
      *            UDV,WRK(KWRK1),XINDX,WRK(KWRK1),LWRK1)
 
@@ -6000,7 +6007,7 @@ C
       KZYSAV= KZYRED
       KZRED = KZDIM
       KZYRED= KZYDIM
-      CALL RSPRED(ICTL,.FALSE.,NSIM,IBTYP,GD,REDGD,WRK(KE2),WRK(KS2),
+      CALL RSPRED(ICTL,.FALSE.,NSIM,IBTYP,GP,REDGP,WRK(KE2),WRK(KS2),
      *            WRK(KEIVAL),WRK(KEIVEC),WRK(KWRK1),WRK(KWRK1),
      *            UDV,WRK(KWRK1),XINDX,WRK(KWRK1),LWRK1)
       KZRED = KZSAV
@@ -6027,7 +6034,7 @@ C
       KZYSAV= KZYRED
       KZRED = KZDIM
       KZYRED= KZYDIM
-      CALL RSPRED(ICTL,.FALSE.,NSIM,IBTYP,GD,REDGD,WRK(KE2),WRK(KS2),
+      CALL RSPRED(ICTL,.FALSE.,NSIM,IBTYP,GP,REDGP,WRK(KE2),WRK(KS2),
      *            WRK(KEIVAL),WRK(KEIVEC),WRK(KWRK1),WRK(KWRK1),
      *            UDV,WRK(KWRK1),XINDX,WRK(KWRK1),LWRK1)
       KZRED = KZSAV
@@ -6360,7 +6367,7 @@ C
       KZRED = KZDIM
       KZYRED= KZYDIM
       IBTYP = -1000
-      CALL RSPRED(ICTL,.FALSE.,NSIM,IBTYP,GD,REDGD,WRK(KE2),WRK(KS2),
+      CALL RSPRED(ICTL,.FALSE.,NSIM,IBTYP,GP,REDGP,WRK(KE2),WRK(KS2),
      *            WRK(KEIVAL),WRK(KEIVEC),WRK(KWRK1),WRK(KWRK1),
      *            UDV,WRK(KWRK1),XINDX,WRK(KWRK1),LWRK1)
       KZRED = KZSAV
@@ -6388,7 +6395,7 @@ C
       KZRED = KZDIM
       KZYRED= KZYDIM
       IBTYP = -1000
-      CALL RSPRED(ICTL,.FALSE.,NSIM,IBTYP,GD,REDGD,WRK(KE2),WRK(KS2),
+      CALL RSPRED(ICTL,.FALSE.,NSIM,IBTYP,GP,REDGP,WRK(KE2),WRK(KS2),
      *            WRK(KEIVAL),WRK(KEIVEC),WRK(KWRK1),WRK(KWRK1),
      *            UDV,WRK(KWRK1),XINDX,WRK(KWRK1),LWRK1)
       KZRED = KZSAV

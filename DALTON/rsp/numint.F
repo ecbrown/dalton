@@ -18,7 +18,7 @@
 !  Principal author: Jonas Mikkelsen, Aarhus University, Denmark. 2024-2026.
 !  See J. E. S. Mikkelsen, S. Reine, T. B. Pedersen, F. Jensen, ChemRxiv (2026) https://doi.org/10.26434/chemrxiv.15002905/v1
 !
-      subroutine numint_driver(ao_density,work,lwork,cc_flag)
+      subroutine numint_driver_MBIS(ao_density,work,lwork,cc_flag)
 !*****************************************************************************
 !     Driver routine for numerical integration of atomic moments
 !     
@@ -70,12 +70,19 @@
       external evaluate_blocked_grid
       external dft_isgga
 
+! timers and memory pointers
+      call qenter('numint_driver_MBIS')
+
 ! option for old or new grid - currently only adjustable through this hardcoded variable
 ! old grid is less precise and less adjustable but can run mpi
-      old_grid = .false.
-
-! timers and memory pointers
-      call qenter('numint_driver')
+      if (NODTOT .gt. 0) THEN
+         write(lupri,'(/A)')
+     &   'ATMMOM INFO for MBIS: using "old dft grid" for parallel runs'
+         old_grid = .true. ! hjaaj 30.Aug.2026: old_grid false does not work for nodtot > 0,
+                           ! because dftint will call mpi without starting nodes up
+      else
+         old_grid = .false.
+      end if
 
       kfrsav = 1
       kfree  = kfrsav
@@ -97,9 +104,9 @@
          ! set up dft orbital common block and grid
          call setupsos(0,.false.,idum1,idum2)
          if (.not. srDFTGRID_done) then
-            call quit('old_grid ERROR: make_dftgrid not available')
+!           call quit('old_grid ERROR: make_dftgrid not available')
             ! make_dftgrid has been replaced by another routine on master
-!           call make_dftgrid(work,lwork,ntot_dftgrid,iprlr,.false.)
+            call make_srdftgrid(work,lwork,ntot_dftgrid,iprlr,.false.)
             srDFTGRID_done = .true.
          end if
 
@@ -114,12 +121,11 @@
 
          call memget('REAL',kgso,nbast,work,kfree,lfree)
          call memget('REAL',kgso_prod,nnbasx,work,kfree,lfree)
-         call memget('INT4',kcnt,nbast,work,kfree,lfree) 
          call memget('REAL',kdga,nbast,work,kfree,lfree) 
 
          ! evaluate orbitals and density in grid points 
          call evaluate_grid(work(kx),work(ky),work(kz),work(kw),
-     &      work(kgso),work(kgso_prod),work(kcnt),work(kdga),ao_density,
+     &      work(kgso),work(kgso_prod),work(kdga),ao_density,
      &      nbuf,work,lwork,cc_flag,ntot_screened)
 
          call memrel('numint',work,kfrsav,kfrsav,kfree,lfree)
@@ -238,7 +244,7 @@
       call gpclose(luddump,'KEEP')
       call gpclose(luwdump,'KEEP')
 
-      call qexit('numint_driver')
+      call qexit('numint_driver_MBIS')
 
       return
       end
@@ -346,7 +352,7 @@
       end
 
       subroutine evaluate_grid(corx,cory,corz,int_weight,
-     &   gso,gso_prod,ncnt,dmatgao,ao_density,nbuf,
+     &   gso,gso_prod,dmatgao,ao_density,nbuf,
      &   work,lwork,cc_flag,ntot_screened)
 !*****************************************************************************
 !     Evaluate orbitals and density on the old (non-blocked) DFT grid
@@ -385,7 +391,7 @@
       parameter (d0 = 0.0d0)
 ! ingoing
       real*8    corx(nbuf),cory(nbuf),corz(nbuf),int_weight(nbuf),
-     &          gso(nbast),ncnt(nbast),dmatgao(nbast),
+     &          gso(nbast),dmatgao(nbast),
      &          ao_density(nbast,nbast),work(lwork), gso_prod(nnbasx)
       integer   nbuf
       logical   cc_flag
@@ -433,9 +439,9 @@
             thrint = dfthri/weight 
 
 ! evaluate orbitals in the grid point
-            call getsos(gso,ncnt,cor,work,lwork,
+            call getsos(gso,cor,work,lwork,
      &                  nbast,.false.,.false.,thrint,iprlr)
-!           call getsos(gso,ncnt,cor,work,lwork,
+!           call getsos(gso,cor,work,lwork,
 !    &                  nbast,do_london,dogga,thrint,iprlr)
 
 ! get density in point
@@ -468,9 +474,8 @@
       error  = nelctrn - elctrx
 
 ! print section for num int
-      write (lupri,'(1(/2X,A,F14.6))')
-     &' Nr. of electrons from numerical integration          :',nelctrn
-      write (lupri,'(2(/2X,A,F14.6))')
+      write (lupri,'(3(/2X,A,F14.8))')
+     &' Nr. of electrons from numerical integration          :',nelctrn,
      &' Number of electrons from orbial occupations          :',elctrx,
      &' Error in the number of electrons                     :',error
       if (abs(error) .gt. dftels) then
@@ -478,7 +483,7 @@
      &' Error larger than DFTELS (set input)                 :',dftels,
      &   ' Calculation aborted.'
          call quit
-     &    ('Wrong number of electrons in numint_driver.')
+     &    ('Wrong number of electrons in numint_driver_MBIS.')
       end if
 
       return
@@ -599,9 +604,8 @@
 
 ! tot grid points = ipt-1 due to the way the initial reading was constructed
       ipt=ipt-1
-      write(lupri,'(a, i10)') 'Total grid points:        ', ipt
-      write(lupri,'(a, f10.5)') 'Total elec. from num int: ', suma
-      write(lupri,*)' '
+      write(lupri,'(a, i10)')    'Total grid points:        ', ipt
+      write(lupri,'(a, f10.5/)') 'Total elec. from num int: ', suma
 30    format(2i5,5f12.4)
       
 ! guess initial parameters for pro-atomic density 
@@ -617,8 +621,7 @@
 
 ! iterate until MBIS charges are converged
       do kiter=1,kmax
-         write(lupri,*)' '
-         write(lupri,*)' Iteration ',kiter
+         write(lupri,'(/A,I5)') ' MBIS iteration',kiter
 
 ! in the first part of the itteration we calculate the population of the pro-atomic densities
          do n=1,nat

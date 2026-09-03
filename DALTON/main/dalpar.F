@@ -559,6 +559,7 @@ C
          WRITE(LUPRI,'(/A,2I5)')
      &      'Parallel types IPRTYP and ITYPE are',IPRTYP,ITYPE,
      &      'Print level on nodes is',IPRNOD
+         CALL QDUMP(LUPRI)
       END IF
 C
 C     Tell nodes whether this is an ERI or HERMIT run. Send IPRNOD
