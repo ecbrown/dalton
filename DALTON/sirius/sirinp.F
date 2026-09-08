@@ -895,8 +895,8 @@ C
       END IF
       IF (DONEVPT) THEN
          IF (.NOT.DOMC .AND. .NOT.DOCI) THEN
-            WRITE (LUPRI,'(/A)') 'INPUT ERROR: .NEVPT2 requires,'//
-     &      ' also .CI or .MCSCF.'
+            WRITE (LUPRI,'(/A)') 'INPUT ERROR: .NEVPT2 requires'//
+     &      ' also .CI or .MCSCF'
             INPERR = INPERR + 1
          ELSE IF (MCTYPE .NE. 1) THEN
             WRITE (LUPRI,'(/A)') 'INPUT ERROR: NEVPT2 requested,'//
@@ -2115,16 +2115,16 @@ C
        GO TO 910
 C2000  CONTINUE
 C      GO TO 1200
- 2100  CALL UPDINP(WORD,INPERR,ALLOPT)
+ 2100  CALL UPDINP(WORD,INPERR,ALLOPT)  ! *UPDATE
        GO TO 910
- 2200  CALL SOLINP(WORD,INPERR,ALLOPT)
+ 2200  CALL SOLINP(WORD,INPERR,ALLOPT)  ! *SOLVENT
        GO TO 910
- 2300  CALL PRIINP(WORD,INPERR,ALLOPT)
+ 2300  CALL PRIINP(WORD,INPERR,ALLOPT)  ! *PRINT
        GO TO 910
 C *AUXILIARY (and misspelled *AUXILLIARY for backwards compatibility)
  2400  CALL AUXINP(WORD,INPERR,ALLOPT)
        GO TO 910
- 2500  CALL SCFINP(WORD,INPERR,ALLOPT)
+ 2500  CALL SCFINP(WORD,INPERR,ALLOPT)  ! *SCF INPUT
        GO TO 910
  2600  CALL MP2INP(WORD,INPERR,ALLOPT)
        GO TO 910
@@ -2460,7 +2460,7 @@ C *** Option 13 >WESTA <  Write information to WESTA on unit LUSYMB
       GO TO 100
 C
 C *** Option 14 >INTERF<  Write interface information to LUSIFC
-  114 CONTINUE
+  114 CONTINUE ! obsolete, new default is FLAG(25) true.
         FLAG(25) = .TRUE.
       GO TO 100
 C

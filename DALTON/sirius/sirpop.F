@@ -217,9 +217,9 @@ C
       IF (DIPOLM) THEN
          write(lupri,'(/A)')
      &     'INFO: dipole moment not implemented in this version'
-c        KDIPM  = KFREE
-c        KWRK3D = KDIPM  + NNBAST*3
-c        CALL POP_DIPMOM (NNBAST,WRK(KCMO),OCCUP,WRK(KDIPM))
+         KDIPM  = KFREE
+         KWRK3D = KDIPM  + N2BASX*3
+!        CALL POP_DIPMOM (WRK(KCMO),OCCUP,WRK(KDIPM),WRK(KWRK3D))
       END IF
 C
 C     *****     Quadrupole moments  *****
@@ -227,9 +227,9 @@ C
       IF (QUADRM) THEN
          write(lupri,'(/A)')
      &     'INFO: quadrupole moment not implemented in this version'
-c        KQUMAT = KFREE
-c        KWRK3Q = KQUMAT + NNBAST*6
-c        CALL QUADRP (NNBAST,WRK(KCMO),OCCUP,WRK(KQUMAT))
+         KQUMAT = KFREE
+         KWRK3Q = KQUMAT + N2BASX*6
+!        CALL POP_QUADRP(WRK(KCMO),OCCUP,WRK(KQUMAT),WRK(KWRK3D))
       END IF
 C
  9999 CONTINUE
@@ -968,14 +968,14 @@ C
       RETURN
       END
 C  /* Deck pop_dipmom */
-      SUBROUTINE POP_DIPMOM (MATDIM,CMO,OCCUP,DIPMAT)
+      SUBROUTINE POP_DIPMOM (CMO,OCCUP,DIPMAT,WRK)
 C
 C PURPOSE:
 C     Compute the electronic and total dipole moments
 C
 #include "implicit.h"
 C
-      DIMENSION CMO(NCMOT),DIPMAT(MATDIM,3),OCCUP(NORBT)
+      REAL*8  CMO(NCMOT), OCCUP(NORBT), DIPMAT(NBAST,NBAST,3), WRK(*)
 C
 C   INFORB ? NBAST,
 C
@@ -987,66 +987,57 @@ C
 #include "inforb.h"
 #include "infpri.h"
 C
-      LOGICAL FOUND
+      LOGICAL ANTSYM
 C
       WRITE (LUPRI,1001)
  1001 FORMAT (//,22X,'Dipole moment analysis')
 C
 C     *****     READ IN THE DIPOLE MOMENT INTEGRALS
 C
-      FOUND = .FALSE.
-      CALL RDONEL('DIPOLMOM',FOUND,DIPMAT,MATDIM)
-      IF ( .NOT. FOUND) THEN
-         NINFO = NINFO + 1
-         WRITE (LUPRI,'(//A/A/)')
-     *     ' *** INFO: Label "DIPOLMOM" not found on AOONEINT,',
-     *     '     basic information for POP_DIPMOM is missing.'
-         RETURN
-      END IF
+      CALL RDPROP('XDIPLEN',WRK,ANTSYM)
+      CALL DSPTGE(NBAST,WRK,DIPMAT(1,1,1))
+      CALL RDPROP('YDIPLEN',WRK,ANTSYM)
+      CALL DSPTGE(NBAST,WRK,DIPMAT(1,1,2))
+      CALL RDPROP('ZDIPLEN',WRK,ANTSYM)
+      CALL DSPTGE(NBAST,WRK,DIPMAT(1,1,3))
 C
 C     *****     Compute the electronic contribution to dipole moment
 C
       WRITE (LUPRI,1002)
  1002 FORMAT(//25X,'Orbital dipole moments'//28X,'Vector component'
-     *       //10X,'Orbital',12X,'X',11X,'Y',11X,'Z',5X,'Occ.number'/)
-      IP = 0
-      IPSTRT = 0
-      MATBLK = 0
+     & //8X,'Orbital',4X,'Sym.',6X,'X',11X,'Y',11X,'Z',5X,'Occ.number'/)
 C
       DO 50 ISYM = 1,NSYM
          NBASI = NBAS(ISYM)
          NOCCI = NOCC(ISYM)
          IORBI = IORB(ISYM)
+         IBASI = IBAS(ISYM)
 C
          DO 40 ICC = 1,NOCCI
-            IP = IP + 1
-            IST = MATBLK
+            JCMO  = ICMO(ISYM) + (ICC-1)*NBASI
             OCCUP_I = OCCUP(IORBI+ICC)
             DX = 0.0D0
             DY = 0.0D0
             DZ = 0.0D0
 C
             DO 30 J=1,NBASI
-               JORB = IPSTRT + J
+               FAC = CMO(JCMO+J)*OCCUP_I
 C
                DO 20 K = 1,(J-1)
-                  DENS = 2.0D0*CMO(JORB)*CMO(IPSTRT+K)*OCCUP_I
-                  DX = DX + DENS*DIPMAT(IST+K,1)
-                  DY = DY + DENS*DIPMAT(IST+K,2)
-                  DZ = DZ + DENS*DIPMAT(IST+K,3)
+                  DENS = 2.0D0*FAC*CMO(JCMO+K)
+                  DX = DX + DENS*DIPMAT(IBASI+K,IBASI+J,1)
+                  DY = DY + DENS*DIPMAT(IBASI+K,IBASI+J,2)
+                  DZ = DZ + DENS*DIPMAT(IBASI+K,IBASI+J,3)
    20          CONTINUE
 C
-C              Case j = k, divide by two
+C              Case k = j, divide by two
 C              because no (j,k) permutation exist
 C
-               DENS = CMO(JORB)*CMO(JORB)*OCCUP_I
-               DX = DX + DENS*DIPMAT(IST+J,1)
-               DY = DY + DENS*DIPMAT(IST+J,2)
-               DZ = DZ + DENS*DIPMAT(IST+J,3)
-               IST= IST + J
+               DENS = FAC*CMO(JCMO+J)
+               DX = DX + DENS*DIPMAT(IBASI+J,IBASI+J,1)
+               DY = DY + DENS*DIPMAT(IBASI+J,IBASI+J,2)
+               DZ = DZ + DENS*DIPMAT(IBASI+J,IBASI+J,3)
    30       CONTINUE
-C
-            IPSTRT = IPSTRT + NBASI
 C
             IF (IFXYZ(1).EQ.1)   DX = 0.0D0
             IF (IFXYZ(2).EQ.1)   DY = 0.0D0
@@ -1055,13 +1046,13 @@ C
             DIPOL(2) = DIPOL(2) - DY
             DIPOL(3) = DIPOL(3) - DZ
             IF (IPRMUL .GE. 3) THEN
-               WRITE (LUPRI,1003) IP,DX,DY,DZ,OCCUP_I
+               IP = IOCCI + ICC
+               WRITE (LUPRI,1003) IP,ISYM,DX,DY,DZ,OCCUP_I
  1003          FORMAT(10X,I4,7X,4F12.6)
             END IF
 C
-   40    CONTINUE
+   40    CONTINUE ! ICC = 1, NOCCI
 C
-         MATBLK = MATBLK + NBASI*(NBASI + 1)/2
    50 CONTINUE
 C
 C     To obtain exactly zero results in cases where symmetry
@@ -1090,8 +1081,8 @@ C
 C
       RETURN
       END
-C  /* Deck quadrp */
-      SUBROUTINE QUADRP (MATDIM,CMO,OCCUP,QUMAT)
+C  /* Deck pop_quadrp */
+      SUBROUTINE POP_QUADRP (CMO,OCCUP,QUMAT,WRK)
 C
 C  Purpose: Compute the quadrupole moments
 C
@@ -1102,7 +1093,7 @@ C    relative to origo).  Print <r2>.
 C
 #include "implicit.h"
 C
-      DIMENSION CMO(NCMOT),QUMAT(MATDIM,6),OCCUP(NORBT)
+      DIMENSION CMO(NCMOT),QUMAT(NBAST,NBAST,6),OCCUP(NORBT),WRK(*)
 C
 C   INFIND : ISX()
 C   INFORB ? NBAST,
@@ -1117,22 +1108,25 @@ C
 C
       DIMENSION QUPOL(6),A(6),EIVR(9),ELQPOL(6),QOPOL(6)
 C
-      LOGICAL FOUND
+      LOGICAL ANTSYM
 C
       WRITE (LUPRI,1001)
- 1001 FORMAT (///,21X,' QUADRUPOLE MOMENT ANALYSIS')
+ 1001 FORMAT (//,21X,' QUADRUPOLE MOMENT ANALYSIS')
 C
 C     *****     Read in the quadrupole moment integrals
 C
-      FOUND = .FALSE.
-      CALL RDONEL('QUADRP  ',FOUND,QUMAT,MATDIM)
-      IF ( .NOT. FOUND) THEN
-         NINFO = NINFO + 1
-         WRITE (LUPRI,'(//A/A/)')
-     *     ' *** INFO: Label "QUADRP" not found on AOONEINT,',
-     *     '     basic information for QUADRP  is missing.'
-         RETURN
-      END IF
+      CALL RDPROP('XXSECMOM',WRK,ANTSYM)
+      CALL DSPTGE(NBAST,WRK,QUMAT(1,1,1))
+      CALL RDPROP('YYSECMOM',WRK,ANTSYM)
+      CALL DSPTGE(NBAST,WRK,QUMAT(1,1,2))
+      CALL RDPROP('ZZSECMOM',WRK,ANTSYM)
+      CALL DSPTGE(NBAST,WRK,QUMAT(1,1,3))
+      CALL RDPROP('XYSECMOM',WRK,ANTSYM)
+      CALL DSPTGE(NBAST,WRK,QUMAT(1,1,4))
+      CALL RDPROP('XZSECMOM',WRK,ANTSYM)
+      CALL DSPTGE(NBAST,WRK,QUMAT(1,1,5))
+      CALL RDPROP('YZSECMOM',WRK,ANTSYM)
+      CALL DSPTGE(NBAST,WRK,QUMAT(1,1,6))
 C
 C     *****     Compute the electronic contribution to quadrupole moment
 C
@@ -1149,30 +1143,27 @@ C
      *       //' Orbital',5X,'XX',7X,'YY',7X,'ZZ',7X,'XY',7X,'XZ',
      *         7X,'YZ',7X,'RR',/)
 C
-      IP = 0
-      IPSTRT = 0
-      MATBLK = 0
       ELQPOL(1:6) = 0.0D0
 C
       DO 90 ISYM = 1,NSYM
          NBASI = NBAS(ISYM)
-         NOCCI = NISH(ISYM) + NASH(ISYM)
+         NOCCI = NOCC(ISYM)
          IORBI = IORB(ISYM)
+         IBASI = IBAS(ISYM)
 C
          DO 80 ICC = 1,NOCCI
-            IP = IP + 1
+            JCMO  = ICMO(ISYM) + (ICC-1)*NBASI
             OCCUP_I = OCCUP(IORBI+ICC)
             QUPOL(1:6) = 0.0D0
-            IST = MATBLK
 C
             DO 60 J=1,NBASI
-               JORB = IPSTRT + J
+               JORB = JCMO + J
 C
                DO 40 K = 1,(J-1)
-                  DENS = 2.0D0*CMO(JORB)*CMO(IPSTRT+K)
+                  DENS = 2.0D0*CMO(JORB)*CMO(JCMO+K)
                   DO 40 ICOMP = 1,6
                      QUPOL(ICOMP) = QUPOL(ICOMP)
-     1                            + DENS*QUMAT(IST+K,ICOMP)
+     1                            + DENS*QUMAT(IBASI+K,IBASI+J,ICOMP)
    40          CONTINUE
 C
 C              CASE J = K, DIVIDE BY TWO BECAUSE
@@ -1181,39 +1172,34 @@ C
                DENS = CMO(JORB)*CMO(JORB)
                DO 50 ICOMP = 1,6
                   QUPOL(ICOMP) = QUPOL(ICOMP)
-     1                         + DENS*QUMAT(IST+J,ICOMP)
+     1                         + DENS*QUMAT(IBASI+J,IBASI+J,ICOMP)
    50          CONTINUE
-               IST= IST + J
    60       CONTINUE
 C
-            IPSTRT = IPSTRT + NBASI
 C           R2 = < r**2 > for this orbital
             R2 = QUPOL(1) + QUPOL(2) + QUPOL(3)
 C
+            IF (ABS(QUPOL(4)).LT.1.D-12)   QUPOL(4) = 0.0D0
+            IF (ABS(QUPOL(5)).LT.1.D-12)   QUPOL(5) = 0.0D0
+            IF (ABS(QUPOL(6)).LT.1.D-12)   QUPOL(6) = 0.0D0
             DO 70 ICOMP = 1,6
                QUPOL(ICOMP)  = QUPOL(ICOMP)*OCCUP_I
                ELQPOL(ICOMP) = ELQPOL(ICOMP) - QUPOL(ICOMP)
    70       CONTINUE
             RR = QUPOL(1) + QUPOL(2) + QUPOL(3)
-            IF (JFXYZ(1).EQ.1)   QUPOL(4) = 0.0D0
-            IF (JFXYZ(2).EQ.1)   QUPOL(5) = 0.0D0
-            IF (JFXYZ(3).EQ.1)   QUPOL(6) = 0.0D0
             IF (IPRMUL .GE. 2) THEN
+               IP = IORBI + ICC
                WRITE (LUPRI,1003) IP,(QUPOL(ICOMP),ICOMP=1,6),RR,R2
  1003          FORMAT(I5,3X,7F9.4,F7.2)
             END IF
 C
-   80    CONTINUE
+   80    CONTINUE ! ICC = 1, NOCCI
 C
-         MATBLK = MATBLK + NBASI*(NBASI + 1)/2
    90 CONTINUE
 C
 C     *****     Print out the total electronic quadrupole moments
 C
       SUM = ELQPOL(1) + ELQPOL(2) + ELQPOL(3)
-      IF (JFXYZ(1).EQ.1) ELQPOL(4) = 0.0D0
-      IF (JFXYZ(2).EQ.1) ELQPOL(5) = 0.0D0
-      IF (JFXYZ(3).EQ.1) ELQPOL(6) = 0.0D0
       WRITE(LUPRI,1004) ELQPOL,SUM
  1004 FORMAT(/' Summed ',7F9.4)
 C
@@ -1229,6 +1215,9 @@ C
       SUM = QPOL(1) + QPOL(2) + QPOL(3)
       WRITE (LUPRI,1006) QPOL,SUM
  1006 FORMAT(/'  Total ',7F9.4)
+
+#ifdef INCLUDE_QOPOL
+! QQFAC not defined in this version of Dalton
 C
 C     *****     Quadrupole moments relative to mass center
 C
@@ -1242,13 +1231,13 @@ C
       WRITE(LUPRI,1007) QOPOL,SUMR
  1007 FORMAT(//16X,'Quadrupole moments relative to mass center',
      *       //8X,7F9.4)
+#endif
 C
 C     *****     Diagonalize quadrupole moment tensor
 C
       ITURN=0
       WRITE(LUPRI,1008)
- 1008 FORMAT(//6X,
-     *   'Diagonalization of quadrupole tensor relative ORIGO')
+ 1008 FORMAT(//6X,'Diagonalization of quadrupole tensor relative ORIGO')
       A(1)=0.5D0*(3.0D0*QPOL(1)-SUM)
       A(3)=0.5D0*(3.0D0*QPOL(2)-SUM)
       A(6)=0.5D0*(3.0D0*QPOL(3)-SUM)
@@ -1269,21 +1258,23 @@ C
          WRITE(LUPRI,142)A(I),(EIVR(J),J=IST,IEND)
   142    FORMAT(/,20X,F10.6,10X,3F10.6)
   141 CONTINUE
+#ifdef INCLUDE_QOPOL
       IF (ITURN.NE.1) THEN
          ITURN = 1
 C
          WRITE(LUPRI,1009)
  1009    FORMAT(//'   Diagonalization of quadrupole tensor relative',
      *          ' to mass center')
-         A(1)=0.5D0*(3.0D0*QOPOL(1)-SUM)
-         A(3)=0.5D0*(3.0D0*QOPOL(2)-SUM)
-         A(6)=0.5D0*(3.0D0*QOPOL(3)-SUM)
+         A(1)=0.5D0*(3.0D0*QOPOL(1)-SUMR)
+         A(3)=0.5D0*(3.0D0*QOPOL(2)-SUMR)
+         A(6)=0.5D0*(3.0D0*QOPOL(3)-SUMR)
          A(2)=QOPOL(4)*1.5D0
          A(4)=QOPOL(5)*1.5D0
          A(5)=QOPOL(6)*1.5D0
          GO TO 145
 C     ^-----------
       END IF
+#endif
 C
       RETURN
       END
