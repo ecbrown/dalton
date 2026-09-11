@@ -790,9 +790,9 @@ C
             NBASI = NBAS(ISYM)
             NOCCI = NOCC(ISYM)
             CALL DSPTGE(NBASI,WORK(KAOTR+ITROFF),WORK(KAOSQ+ISQOFF))
-   !
-   ! Form Smo = c(gs)T Sao c(ch)
-   !
+!
+! Form Smo = c(gs)T Sao c(ch)
+!
             CALL STXOUTFUL(WORK(KAOSQ+ISQOFF),NBASI,NBASI,'AO overlap')
             CALL DGEMM('N','N',NBASI,NOCCI,NBASI,1.D0,
      &                 WORK(KAOSQ+ISQOFF),NBASI,

@@ -323,7 +323,7 @@ C         if reading input from a terminal
   930    CONTINUE
       END IF
 C
-C ***** Read NSYM, NBAS(1:NSYM), POTNUC and CGTO data from LUONEL
+C ***** Read NSYM, NBAS(1:NSYM), POTNUC and CGTO data from LUONEL (AOONEINT)
 C
       ONELOK = .FALSE.
       CALL RDONEL('OPEN    ',ONELOK,CMO,LCMO)
@@ -334,7 +334,7 @@ C
          WRITE (LUPRI,'(/2A/A)')
      *      ' SIRRDI WARNING: could not open LUONEL file ',FNONEL,
      *      ' NBAS(*) set to zero.'
-         CALL IZERO(NBAS,8)
+         NBAS(1:8) = 0
          NSYM   = 8
          POTNUC = D0
       END IF
@@ -5180,8 +5180,6 @@ C
          CALL PRTAB(NTABLE,TABLE,WORD1//' input keywords',LUPRI)
          CALL QUIT('Illegal keyword for "*AUXILIARY INPUT"')
 C
-C *** Option 1 >ONESUP<  use same units for SUPM. and ONEL. integrals
-C              (obsolete, removed March 2000 /Kenneth Ruud)
   101 GO TO 100
 C
 C *** Option 2 >NOSUPMAT<  Do not use SUPMAT

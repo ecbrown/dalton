@@ -84,8 +84,6 @@ c        may consider replacing NOORBT with MAXIQM wich has more information
 cCNTINP: info on angular momentum moved to BASINP
 c940207-hjaaj
 cREAD_MOL: 'ANG' was not initialized; errors in 'ANG' message format
-c931220-hjaaj
-cWRONEL: corrected calc. of INAMN and IGTO for LUONEL
 c931022-hjaaj
 cREAD_MOL: If ID3 then reset to blank (for abawalk)
 cBASINP: changed format for nuclear charge from F4.1 to F4.0
@@ -738,7 +736,6 @@ C
       CHARACTER*200 TTITLE(2)
       CHARACTER*2 SYMTXT
       CHARACTER*15 SYMGROUP
-      DIMENSION IFXYZ(3)
 #include "cbihr1.h"
       LOGICAL ANG, ADDSYM
 #include "molinp.h"
@@ -947,7 +944,7 @@ C     ***************************************
 C     ***** Process symmetry input data *****
 C     ***************************************
 C
-      CALL SYMINP(NSYMOP,KASYM,IFXYZ, SYMGROUP)
+      CALL SYMINP(NSYMOP,KASYM,SYMGROUP)
 C
 C     ***************************************************
 C     ***** Process orbital and geometry input data *****
@@ -1039,8 +1036,7 @@ C     ***** Output on LUONEL *****************
 C     ****************************************
 C
 
-      IF (HERMIT) CALL WRONEL(TTITLE,NONTYP,NONT,IQM,IFXYZ,KATOM,JCO,
-     &                        KANG)
+      IF (HERMIT) CALL WRONEL(TTITLE,NONTYP,NONT,IQM,KATOM,JCO,KANG)
 C
       CALL QEXIT('READ_MOL')
       RETURN
@@ -5821,7 +5817,7 @@ C
       RETURN
       END
 C  /* Deck wronel */
-      SUBROUTINE WRONEL(TTITLE,NONTYP,NONT,IQM,IFXYZ,KATOM,JCO2,KANG)
+      SUBROUTINE WRONEL(TTITLE,NONTYP,NONT,IQM,KATOM,JCO2,KANG)
 C
 C     Write interface records
 C
@@ -5834,13 +5830,8 @@ C
 C
       CHARACTER*(*) TTITLE(2)
 
-      CHARACTER*8 CDATE, CTIME
-      CHARACTER*8 TABLE1(4), TABLE2(4), TABLE3(4),
-     &            TABLE4(4), TABLE5(4), TABLE6(4)
-      DIMENSION QPOL(6), QQ(3), IFXYZ(3), JFXYZ(3)
-      DIMENSION CHRN(MXCENT), COOO(MXCENT,3),
-     &          INAMN(MXCORB), IGTO(MXCORB)
-      DIMENSION NONT(KATOM), IQM(KATOM), JCO2(KANG,KATOM,2)
+      INTEGER   NONT(KATOM), IQM(KATOM), JCO2(KANG,KATOM,2)
+C nuclei.h : CHARGE, CORD, CHRN, COOO, ...
 #include "ccom.h"
 #include "shells.h"
 #include "symmet.h"
@@ -5849,74 +5840,75 @@ C
 #include "inftap.h"
 #include "nuclei.h"
 #include "sphtrm.h"
-      DATA TABLE1 /'********','        ','        ','ISORDK  '/,
-     &     TABLE2 /'********','        ','        ','SCFINP  '/,
-     &     TABLE3 /'********','        ','        ','SYMINPUT'/,
-     &     TABLE4 /'********','        ','        ','TESTDATA'/,
-     &     TABLE5 /'********','        ','        ','SPHERICA'/,
-     &     TABLE6 /'********','        ','        ','INTEGRAL'/
-      DATA QPOL/6*DUMMY/, QQ/3*DUMMY/, JFXYZ/3*IDUMMY/
+C
+      CHARACTER*4 NAMN_bf(NBASIS), GTOTYP_bf(NBASIS) ! automatic arrays
+      CHARACTER*8 CDATE, CTIME
 
-C
       CALL GETDAT(CDATE,CTIME)
-      TABLE1(2) = CDATE
-      TABLE2(2) = CDATE
-      TABLE3(2) = CDATE
-      TABLE4(2) = CDATE
-      TABLE5(2) = CDATE
-      TABLE6(2) = CDATE
-      TABLE1(3) = CTIME
-      TABLE2(3) = CTIME
-      TABLE3(3) = CTIME
-      TABLE4(3) = CTIME
-      TABLE5(3) = CTIME
-      TABLE6(3) = CTIME
 C
+C     calculate charge and coordinates of all NUCDEP atoms
+C     (saved in nuclei.h and with label ISORDK below)
       ICENT = 0
       DO 100 N = 1, NUCIND
       DO 100 IREP = 0,MAXREP
          IF (IAND(ISTBNU(N),IREP) .EQ. 0) THEN
             ICENT = ICENT + 1
             CHRN(ICENT)   = CHARGE(N)
-            COOO(ICENT,1) = PT(IAND(ISYMAX(1,1),IREP))*CORD(1,N)
-            COOO(ICENT,2) = PT(IAND(ISYMAX(2,1),IREP))*CORD(2,N)
-            COOO(ICENT,3) = PT(IAND(ISYMAX(3,1),IREP))*CORD(3,N)
+            COOO(1,ICENT) = PT(IAND(ISYMAX(1,1),IREP))*CORD(1,N)
+            COOO(2,ICENT) = PT(IAND(ISYMAX(2,1),IREP))*CORD(2,N)
+            COOO(3,ICENT) = PT(IAND(ISYMAX(3,1),IREP))*CORD(3,N)
       END IF
   100 CONTINUE
-C
+      IF (ICENT .ne. NATOMS) THEN
+         WRITE(LUPRI,*) 'Internal ERROR in WRONEL: ICENT .ne. NATOMS',
+     &      ICENT, NUCDEP
+         CALL QUIT('Internal ERROR in WRONEL: ICENT .ne. NUCDEP')
+      END IF
+
       I = 0
       DO ISYMOP = 0, MAXREP
          NBI = NAOS(ISYMOP+1)
          DO L = 1,NBI
             I = I + 1
-            READ(  NAMN(IPCEN(I)),'(A4)',IOSTAT=IOS) INAMN(I)
-            READ(GTOTYP(IPTYP(I)),'(A4)',IOSTAT=IOS) IGTO(I)
+            NAMN_bf(I)   = NAMN(IPCEN(I))
+            GTOTYP_bf(I) = GTOTYP(IPTYP(I))
          END DO
       END DO
+      IF (I .NE. NBASIS) THEN
+         CALL QUIT('Internal ERROR in WRONEL: I .ne. NBASIS')
+      END IF
+C
 C
       IF (LUONEL .LE. 0)
      &   CALL GPOPEN(LUONEL,'AOONEINT',' ',' ',' ',IDUMMY,.FALSE.)
 C
-C     0 - unlabeled first record
+C     first record MLCLINFO
 C     ==========================
 C
       REWIND LUONEL
+      WRITE (LUONEL) '********',CDATE,CTIME,'MLCLINFO'
       WRITE (LUONEL) TTITLE
-      WRITE (LUONEL) MAXREP+1,(NAOS(I),I=1,MAXREP+1), POTNUC,
-     &              (0.D0,I=1,2) ! so record is minimum 32 bytes
-#ifndef PRG_DIRAC
+      WRITE (LUONEL) MAXREP+1,NAOS(1:8), POTNUC
 C
-C     1 - ISORDK
+C     ISORDK
 C     ==========
 C
-      WRITE (LUONEL) TABLE1
-      WRITE (LUONEL) DUMMY, DUMMY, DUMMY, DUMMY
-      WRITE (LUONEL) CHRN, NUCDEP, COOO
+      WRITE (LUONEL) '********',CDATE,CTIME,'ISORDK  '
+      WRITE (LUONEL) NUCDEP, CHRN(1:NUCDEP), COOO(1:3,1:NUCDEP)
 C
-C     2 - SCFINP
+C     SYMINPUT
+C     ============
+C
+      WRITE (LUONEL) '********',CDATE,CTIME,'SYMINPUT'
+      WRITE (LUONEL) NBASIS,NAMN_bf(1:NBASIS),GTOTYP_bf(1:NBASIS),
+     &               POTNUC,DUMMY,DUMMY,DUMMY
+
+#ifdef INCLUDE_old_MOLECULE_PROGRAM_input
+C
+C     SCFINP
 C     ==========
 C
-      WRITE (LUONEL) TABLE2
+      WRITE (LUONEL) '********',CDATE,CTIME,'SCFINP  '
       WRITE (LUONEL) TTITLE
       WRITE (LUONEL) MAXREP+1, (NAOS(I), I = 1,MAXREP+1),
      &               POTNUC,
@@ -5924,26 +5916,17 @@ C
      &               NBASIS, ( JTRAN(I),             I = 1,NBASIS),
      &                       ((ITRAN(I,J), J = 1,8), I = 1,NBASIS),
      &                       ((CTRAN(I,J), J = 1,8), I = 1,NBASIS),
-     &               NBASIS, ( INAMN(I),             I = 1,NBASIS),
+     &               NBASIS, ( NAMN_bf(I),           I = 1,NBASIS),
      &                       ( IPTYP(I),             I = 1,NBASIS),
      &               DIPNUC,
-     &               NUCDEP, ((COOO(I,J),J=1,3),I=1,NUCDEP),
-     &               IFXYZ, DUMMY, QPOL, QQ, JFXYZ
-#endif
+     &               NUCDEP, ((COOO(I,J),J=1,3),I=1,NUCDEP)
 C
-C     3 - SYMINPUT
-C     ============
-C
-      WRITE (LUONEL) TABLE3
-      WRITE (LUONEL) NBASIS,(INAMN(I),I=1,NBASIS),(IGTO(I),I=1,NBASIS),
-     &               POTNUC,DUMMY,DUMMY,DUMMY
-C
-C     4 - TESTDATA
+C     TESTDATA
 C     ============
 C
 C     Information for testing magnetic integrals
 C
-      WRITE (LUONEL) TABLE4
+      WRITE (LUONEL) '********',CDATE,CTIME,'TESTDATA'
       WRITE (LUONEL) NONTYP, (NONT(I), I = 1, NONTYP),
      &               (IQM(I), (JCO2(J,I,1),J=1,IQM(I)), I = 1, NONTYP),
      &               (IDUMMY,I=1,5)
@@ -5955,13 +5938,14 @@ C     Information for testing spherical transformation
 C
       IDOCRT = 1
       IF (.NOT.DOCART) IDOCRT = 0
-      WRITE (LUONEL) TABLE5
+      WRITE (LUONEL) '********',CDATE,CTIME,'SPHERICA'
       WRITE (LUONEL) KMAX, IDOCRT, (NHKT(I),I = 1,KMAX), (IDUMMY,I=1,5)
       WRITE (LUONEL) MAXREP, (ISTBAO(I),I=1,KMAX), (IDUMMY,I=1,6)
       WRITE (LUONEL) MXQN, MXAQN, ((ISYMAO(I,J),I=1,MXQN),J=1,MXAQN)
       WRITE (LUONEL) (CSP(I),I=1,NCSP),(ISPADR(I),I=1,MXQN)
+#endif
 C
-      WRITE (LUONEL) TABLE6
+      WRITE (LUONEL) '********',CDATE,CTIME,'INTEGRAL' ! one-electron integrals after this label
       CALL GPCLOSE(LUONEL,'KEEP')
       RETURN
       END

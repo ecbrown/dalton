@@ -2013,13 +2013,10 @@ C
       ELSE
             WRITE (LUPRI,'(17X,A,15X,A,10X,A/)') 
      *             'au','Debye','C m (/(10**-30)'
-C        WRITE (LUPRI,'(25X,A/)') 'au             Debye            SI'
          DO 100 I = 1, 3
             IF (ISYMAX(I,1) .EQ. 0) THEN
                WRITE (LUPRI,'(6X,A,3(F16.8,3X))') CHRXYZ(-I),
      *                DIPOLE(I), DEBYE*DIPOLE(I), DIPSI*DIPOLE(I)
-C              WRITE (LUPRI,'(10X,A,3F16.8)') CHRXYZ(-I),
-C    *              DIPOLE(I), DEBYE*DIPOLE(I), DIPSI*DIPOLE(I)
             END IF
   100    CONTINUE
 c        WRITE (LUPRI,'(/18X,A,F9.5,A)') ' 1 a.u. = ',DEBYE,' Debye '

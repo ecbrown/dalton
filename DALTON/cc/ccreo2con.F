@@ -122,11 +122,11 @@ C
 *     read overlap matrix from file:
 *---------------------------------------------------------------------*
 
-      IF (LWRK1.LT.NBAST) THEN
+      IF (LWRK1.LT.NNBASX) THEN
          CALL QUIT('Insufficient work space in CCREO2CON.')
       END IF 
 
-      CALL RDONEL('OVERLAP ',.TRUE.,WORK(KEND1),NBAST) 
+      CALL RDONEL('OVERLAP ',.TRUE.,WORK(KEND1),NNBASX) 
       CALL CCSD_SYMSQ(WORK(KEND1),ISYM0,WORK(KOVERLP))
 
 *---------------------------------------------------------------------*

@@ -23,7 +23,7 @@ C
 C
 C&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 C  /* Deck syminp */
-      SUBROUTINE SYMINP(NSYMOP,KASYM,IFXYZ,CLASS)
+      SUBROUTINE SYMINP(NSYMOP,KASYM,CLASS)
 C*****************************************************************************
 C
 C     This subroutine sets up point group symmetry and looks at
@@ -46,7 +46,7 @@ C
 #include "chrxyz.h"
       CHARACTER*1 KASYM(3,3)
       CHARACTER*(*) CLASS
-      DIMENSION IFXYZ(3),IS(0:7),IGEN(3)
+      DIMENSION IS(0:7),IGEN(3)
       DATA IS/0,1,1,2,1,2,2,3/
 
 C
@@ -66,7 +66,6 @@ C
       PT(6) =  1.0D0
       PT(7) = -1.0D0
       DO 5 I = 1,3
-         IFXYZ(I)    = 0
          ISYMAX(I,1) = 0
          IGEN(I)     = 0
     5 CONTINUE
@@ -102,17 +101,17 @@ C
       end do
 #endif
 C
-C     Determine IFXYZ
-C     ===============
-C     Do we really need it ????
+C     Determine IFXYZ(3)
+C     ==================
+C     Do we really need it ???? No, not used
 C
-      IND = 0
-      DO 140 I = 1,NSYMOP
-        IND = IOR(IND,IGEN(I))
-  140 CONTINUE
-      DO 141 I = 1,3
-        IFXYZ(I) = IAND(ISHFT(IND,-(I-1)),1)
-  141 CONTINUE
+!     IND = 0
+!     DO 140 I = 1,NSYMOP
+!       IND = IOR(IND,IGEN(I))
+! 140 CONTINUE
+!     DO 141 I = 1,3
+!       IFXYZ(I) = IAND(ISHFT(IND,-(I-1)),1)
+! 141 CONTINUE
 C
 C     Determine:
 C     ISYMAX(I,2) - behaviour of principal rotations under basic operations

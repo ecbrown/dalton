@@ -2784,7 +2784,7 @@ C
       IF (.NOT. FNDLAB('TESTDATA',LUONEL)) THEN
          WRITE (LUPRI,'(/A/)')
      &        ' Label TESTDATA not found on file AOONEINT'
-         CALL QUIT('Error in magnetic properties test')
+         CALL QUIT('Error in magnetic properties test') ! if you want this test, activate writing TESTDATA in herrdn.F
       END IF
       READ (LUONEL) NONTYP, (NONTVC(I), I = 1, NONTYP),
      &              (IQM(I), (JCO(I,J), J = 1, IQM(I)), I = 1, NONTYP)

@@ -2175,7 +2175,7 @@ C
 C
 C     Read geometry, orbital spec., etc. (MOLECULE format)
 C
-C     Logical argument indicates whether information on LUONEL should be
+C     Logical argument HERMIT indicates whether information on AOONEINT should be
 C     written or not.
 C
 C     Initialize and define wave function variables in SIRIUS common

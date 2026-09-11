@@ -214,22 +214,18 @@ C
 C
 C     *****     Dipole moments
 C
-      IF (DIPOLM) THEN
-         write(lupri,'(/A)')
-     &     'INFO: dipole moment not implemented in this version'
+      IF (DIPOLM .OR. QUADRM) THEN
          KDIPM  = KFREE
          KWRK3D = KDIPM  + N2BASX*3
-!        CALL POP_DIPMOM (WRK(KCMO),OCCUP,WRK(KDIPM),WRK(KWRK3D))
+         CALL POP_DIPMOM (DIPOL,WRK(KCMO),OCCUP,WRK(KDIPM),WRK(KWRK3D))
       END IF
 C
 C     *****     Quadrupole moments  *****
 C
       IF (QUADRM) THEN
-         write(lupri,'(/A)')
-     &     'INFO: quadrupole moment not implemented in this version'
          KQUMAT = KFREE
          KWRK3Q = KQUMAT + N2BASX*6
-!        CALL POP_QUADRP(WRK(KCMO),OCCUP,WRK(KQUMAT),WRK(KWRK3D))
+         CALL POP_QUADRP(DIPOL,WRK(KCMO),OCCUP,WRK(KQUMAT),WRK(KWRK3D))
       END IF
 C
  9999 CONTINUE
@@ -919,23 +915,24 @@ C     ... only print max -iprmul populations in each iteration
 
       else
 
-         CALL HEADER('Total atomic gross populations',10)
+         CALL HEADER('Total atomic gross populations',5)
          WRITE (LUPRI,2015) POPANA_TYPE,
      &      (NAMDEP(NUC),POPNUC(NUC),NUC=1,NATOMS)
          WRITE (LUPRI,'(/A,F10.4)')
-     &   '@ Sum = total charge:',POPTOT
+     &   '     Sum = total charge:',POPTOT
 
        IF (IPRMUL .GE. 2) THEN
        ! note: DIPMOM cannot be expected to be accurate, it will only
        ! be accurate if the local dipole moments on each atom are zero.
        ! /hjaaj Mar 2017
-         WRITE (LUPRI,'(/A)') ' Total molecular dipole '//
-     &   ' moment calculated from gross populations'
-         WRITE (LUPRI,'(17X,A,15X,A,10X,A/3X,3F19.6)')
+         WRITE (LUPRI,'(/A)') 
+     &   ' Molecular dipole moment calculated from gross populations'
+         WRITE (LUPRI,'(17X,A,15X,A,10X,A,4(/A,3F19.6))')
      &             'au','Debye','C m (/(10**-30)',
-     &             DIPMOM, DEBYE*DIPMOM, DIPSI*DIPMOM
-         WRITE (LUPRI,'(/A)') ' x,y,z components:'
-         CALL DP0PRI(DIPTOT)
+     &             ' x ',DIPTOT(1),DEBYE*DIPTOT(1),DIPSI*DIPTOT(1),
+     &             ' y ',DIPTOT(2),DEBYE*DIPTOT(2),DIPSI*DIPTOT(2),
+     &             ' z ',DIPTOT(3),DEBYE*DIPTOT(3),DIPSI*DIPTOT(3),
+     &             'Tot',DIPMOM, DEBYE*DIPMOM, DIPSI*DIPMOM
       END IF
 
       end if
@@ -968,44 +965,48 @@ C
       RETURN
       END
 C  /* Deck pop_dipmom */
-      SUBROUTINE POP_DIPMOM (CMO,OCCUP,DIPMAT,WRK)
+      SUBROUTINE POP_DIPMOM (DIPOL,CMO,OCCUP,DIPMAT,WRK)
 C
 C PURPOSE:
 C     Compute the electronic and total dipole moments
 C
 #include "implicit.h"
-C
-      REAL*8  CMO(NCMOT), OCCUP(NORBT), DIPMAT(NBAST,NBAST,3), WRK(*)
-C
-C   INFORB ? NBAST,
-C
-#include "maxorb.h"
-#include "mxcent.h"
 #include "priunit.h"
-#include "infpop.h"
-#include "infind.h"
+C
+      REAL*8  DIPOL(3) ! out
+      REAL*8  CMO(NCMOT), OCCUP(NORBT) ! in
+      REAL*8  DIPMAT(NBAST,NBAST,3), WRK(*) ! scratch
+C
+C inforb.h : NBAST,...
+C infpri.h : IPRMUL
+C nuclei.h : CHRN, COOO
+C
 #include "inforb.h"
 #include "infpri.h"
+#include "mxcent.h"
+#include "nuclei.h"
 C
+      REAL*8  DIPNUC(3)
       LOGICAL ANTSYM
 C
-      WRITE (LUPRI,1001)
- 1001 FORMAT (//,22X,'Dipole moment analysis')
+      CALL HEADER('Dipole moment analysis',5)
 C
 C     *****     READ IN THE DIPOLE MOMENT INTEGRALS
 C
-      CALL RDPROP('XDIPLEN',WRK,ANTSYM)
+      CALL RDPROP('XDIPLEN ',WRK,ANTSYM)
       CALL DSPTGE(NBAST,WRK,DIPMAT(1,1,1))
-      CALL RDPROP('YDIPLEN',WRK,ANTSYM)
+      CALL RDPROP('YDIPLEN ',WRK,ANTSYM)
       CALL DSPTGE(NBAST,WRK,DIPMAT(1,1,2))
-      CALL RDPROP('ZDIPLEN',WRK,ANTSYM)
+      CALL RDPROP('ZDIPLEN ',WRK,ANTSYM)
       CALL DSPTGE(NBAST,WRK,DIPMAT(1,1,3))
 C
 C     *****     Compute the electronic contribution to dipole moment
 C
-      WRITE (LUPRI,1002)
- 1002 FORMAT(//25X,'Orbital dipole moments'//28X,'Vector component'
-     & //8X,'Orbital',4X,'Sym.',6X,'X',11X,'Y',11X,'Z',5X,'Occ.number'/)
+      IF (IPRMUL .GE. 0) WRITE (LUPRI,1002)
+ 1002 FORMAT(6X,'Orbital',4X,'Sym.',6X,'X',11X,'Y',11X,'Z',
+     &   5X,'Occ.number')
+
+      DIPOL(1:3) = 0.0D0
 C
       DO 50 ISYM = 1,NSYM
          NBASI = NBAS(ISYM)
@@ -1039,16 +1040,16 @@ C
                DZ = DZ + DENS*DIPMAT(IBASI+J,IBASI+J,3)
    30       CONTINUE
 C
-            IF (IFXYZ(1).EQ.1)   DX = 0.0D0
-            IF (IFXYZ(2).EQ.1)   DY = 0.0D0
-            IF (IFXYZ(3).EQ.1)   DZ = 0.0D0
+            IF (ABS(DX) .LT. 1.d-12)   DX = 0.0D0
+            IF (ABS(DY) .LT. 1.d-12)   DY = 0.0D0
+            IF (ABS(DZ) .LT. 1.d-12)   DZ = 0.0D0
             DIPOL(1) = DIPOL(1) - DX
             DIPOL(2) = DIPOL(2) - DY
             DIPOL(3) = DIPOL(3) - DZ
-            IF (IPRMUL .GE. 3) THEN
-               IP = IOCCI + ICC
+            IF (IPRMUL .GE. 0) THEN
+               IP = IORBI + ICC
                WRITE (LUPRI,1003) IP,ISYM,DX,DY,DZ,OCCUP_I
- 1003          FORMAT(10X,I4,7X,4F12.6)
+ 1003          FORMAT(3X,2I8,4F12.6)
             END IF
 C
    40    CONTINUE ! ICC = 1, NOCCI
@@ -1059,15 +1060,28 @@ C     To obtain exactly zero results in cases where symmetry
 C     dictates that the dipole moment must vanish, explicitly
 C     set the components to zero
 C
-      IF (IFXYZ(1).EQ.1)   DIPOL(1) = 0.0D0
-      IF (IFXYZ(2).EQ.1)   DIPOL(2) = 0.0D0
-      IF (IFXYZ(3).EQ.1)   DIPOL(3) = 0.0D0
+      IF (ABS(DIPOL(1)) .LT. 1.d-12)   DIPOL(1) = 0.0D0
+      IF (ABS(DIPOL(2)) .LT. 1.d-12)   DIPOL(2) = 0.0D0
+      IF (ABS(DIPOL(3)) .LT. 1.d-12)   DIPOL(3) = 0.0D0
+
+      ! calculate DIPNUC(1:3) nuclear contribution to dipole moment
+      DIPNUC(1:3) = 0.0D0
+      DO I = 1, NUCDEP
+         DIPNUC(1) = DIPNUC(1) + COOO(1,I)*CHRN(I)
+         DIPNUC(2) = DIPNUC(2) + COOO(2,I)*CHRN(I)
+         DIPNUC(3) = DIPNUC(3) + COOO(3,I)*CHRN(I)
+      END DO
 C
 C     *****     Print out the total dipole moments
 C
-C
-      WRITE(LUPRI,1005) (DIPOL(I),I=1,3)
- 1005 FORMAT(/11X,'TOTAL',5X,3F12.6)
+      IF (IPRMUL .GE. 0) THEN
+      WRITE(LUPRI,'()')
+      WRITE(LUPRI,1005) 'Electronic',(DIPOL(I),I=1,3)
+      WRITE(LUPRI,1005) 'Nuclear   ',(DIPNUC(I),I=1,3)
+      END IF
+      DIPOL(1:3) = DIPOL(1:3) + DIPNUC(1:3) ! add nuclear dipole moment
+      WRITE(LUPRI,1005) 'Total     ',(DIPOL(I),I=1,3)
+ 1005 FORMAT(9X,A,3F12.6)
 C
 C     MAGNITUDE
 C
@@ -1075,14 +1089,13 @@ C
       DIPITO = SQRT(DIPITO)
       DIPITD = DIPITO * 2.5415D0
       WRITE (LUPRI,1006) DIPITO,DIPITD
- 1006 FORMAT (/6X,'TOTAL DIPOLE MOMENT (A.U.) = ',F10.6,
-     *       //6X,'TOTAL DIPOLE MOMENT (D)    = ',F10.6)
-C
+ 1006 FORMAT (/15X,'Total dipole moment (a.u.)  = ',F10.6,
+     *        /15X,'Total dipole moment (Debye) = ',F10.6)
 C
       RETURN
       END
 C  /* Deck pop_quadrp */
-      SUBROUTINE POP_QUADRP (CMO,OCCUP,QUMAT,WRK)
+      SUBROUTINE POP_QUADRP (DIPOL,CMO,OCCUP,QUMAT,WRK)
 C
 C  Purpose: Compute the quadrupole moments
 C
@@ -1092,26 +1105,28 @@ C    relative to mass center (off-diagonal elements were from tensor
 C    relative to origo).  Print <r2>.
 C
 #include "implicit.h"
-C
-      DIMENSION CMO(NCMOT),QUMAT(NBAST,NBAST,6),OCCUP(NORBT),WRK(*)
-C
-C   INFIND : ISX()
-C   INFORB ? NBAST,
-C
-#include "mxcent.h"
-#include "maxorb.h"
 #include "priunit.h"
-#include "infind.h"
+C
+      REAL*8    DIPOL(3),CMO(NCMOT),OCCUP(NORBT) ! in
+      REAL*8    QUMAT(NBAST,NBAST,6),WRK(*) ! scratch
+C
+C inforb.h : NCMOT,NORBT,NBAST,...
+C infpri.h : IPRMUL
+C nuclei.h : CHRN, COOO
+C
 #include "inforb.h"
-#include "infpop.h"
 #include "infpri.h"
+#include "mxcent.h"
+#include "nuclei.h"
+#include "orgcom.h"
 C
-      DIMENSION QUPOL(6),A(6),EIVR(9),ELQPOL(6),QOPOL(6)
+      REAL*8    QUPOL(6),ELQPOL(6)
+      REAL*8    A(6),EIVR(3,3),QOPOL(6),QQFAC(3)
+      REAL*8    QPOL_nuc(6),QPOL_tot(6)
 C
-      LOGICAL ANTSYM
+      LOGICAL ANTSYM, also_CMXYZ
 C
-      WRITE (LUPRI,1001)
- 1001 FORMAT (//,21X,' QUADRUPOLE MOMENT ANALYSIS')
+      CALL HEADER('Quadrupole moment analysis',5)
 C
 C     *****     Read in the quadrupole moment integrals
 C
@@ -1130,18 +1145,23 @@ C
 C
 C     *****     Compute the electronic contribution to quadrupole moment
 C
-      IF (IPRMUL .GE. 3) THEN
-         WRITE(LUPRI,1002)
+      QQFAC(1:3) = CMXYZ(1:3) - DIPORG(1:3)
+      QQsum = DASUM(3,QQFAC,1)
+      also_CMXYZ = QQsum .gt. 1.d-6 ! only calculate for CMXYZ if DIPORG is not center-of-mass
+      IF (also_CMXYZ) THEN
+         WRITE(LUPRI,'(A,3F10.5)') ' Origin of second order moments:',
+     &   DIPORG(1:3)
       ELSE
-         WRITE(LUPRI,2002)
+         WRITE(LUPRI,'(A)')
+     &   ' Second order moments are relative to center-of-mass'
       END IF
- 1002 FORMAT(//23X,'Occupation weighted orbital quadrupole moments',
-     *        /23X,'(except <r2> which shows spatial extent of orbital)'
-     *       //' Orbital',5X,'XX',7X,'YY',7X,'ZZ',7X,'XY',7X,'XZ',
-     *         7X,'YZ',7X,'RR     <r2>',/)
- 2002 FORMAT(//23X,'Occupation weighted orbital quadrupole moments',
-     *       //' Orbital',5X,'XX',7X,'YY',7X,'ZZ',7X,'XY',7X,'XZ',
-     *         7X,'YZ',7X,'RR',/)
+!     IF (IPRMUL .GE. 1) THEN
+         WRITE(LUPRI,1002)
+!     END IF
+ 1002 FORMAT(/' Occupation weighted orbital second order moments',
+     *       /' (except <r2> which shows spatial extent of orbital)'
+     *      //' Orbital',5X,'XX',7X,'YY',7X,'ZZ',7X,'XY',7X,'XZ',
+     *         7X,'YZ',7X,'RR         <r2>',/)
 C
       ELQPOL(1:6) = 0.0D0
 C
@@ -1160,19 +1180,19 @@ C
                JORB = JCMO + J
 C
                DO 40 K = 1,(J-1)
-                  DENS = 2.0D0*CMO(JORB)*CMO(JCMO+K)
+                  FAC = 2.0D0*CMO(JORB)*CMO(JCMO+K)
                   DO 40 ICOMP = 1,6
                      QUPOL(ICOMP) = QUPOL(ICOMP)
-     1                            + DENS*QUMAT(IBASI+K,IBASI+J,ICOMP)
+     1                            + FAC*QUMAT(IBASI+K,IBASI+J,ICOMP)
    40          CONTINUE
 C
 C              CASE J = K, DIVIDE BY TWO BECAUSE
 C              NO (J,K) PERMUTATION EXIST
 C
-               DENS = CMO(JORB)*CMO(JORB)
+               FAC = CMO(JORB)*CMO(JORB)
                DO 50 ICOMP = 1,6
                   QUPOL(ICOMP) = QUPOL(ICOMP)
-     1                         + DENS*QUMAT(IBASI+J,IBASI+J,ICOMP)
+     1                         + FAC*QUMAT(IBASI+J,IBASI+J,ICOMP)
    50          CONTINUE
    60       CONTINUE
 C
@@ -1187,84 +1207,98 @@ C
                ELQPOL(ICOMP) = ELQPOL(ICOMP) - QUPOL(ICOMP)
    70       CONTINUE
             RR = QUPOL(1) + QUPOL(2) + QUPOL(3)
-            IF (IPRMUL .GE. 2) THEN
+!           IF (IPRMUL .GE. 1) THEN
                IP = IORBI + ICC
                WRITE (LUPRI,1003) IP,(QUPOL(ICOMP),ICOMP=1,6),RR,R2
- 1003          FORMAT(I5,3X,7F9.4,F7.2)
-            END IF
+ 1003          FORMAT(I5,3X,7F9.4,F11.4)
+!           END IF
 C
    80    CONTINUE ! ICC = 1, NOCCI
 C
    90 CONTINUE
+
+! calculate QPOL_nuc(1:6), the nuclear contribution to dipole moment
+
+      QPOL_nuc(1:6) = 0.0D0
+      DO I = 1, NUCDEP
+         QPOL_nuc(1) = QPOL_nuc(1) + CHRN(I)*COOO(1,I)*COOO(1,I)
+         QPOL_nuc(2) = QPOL_nuc(2) + CHRN(I)*COOO(2,I)*COOO(2,I)
+         QPOL_nuc(3) = QPOL_nuc(3) + CHRN(I)*COOO(3,I)*COOO(3,I)
+         QPOL_nuc(4) = QPOL_nuc(4) + CHRN(I)*COOO(1,I)*COOO(2,I)
+         QPOL_nuc(5) = QPOL_nuc(5) + CHRN(I)*COOO(1,I)*COOO(3,I)
+         QPOL_nuc(6) = QPOL_nuc(6) + CHRN(I)*COOO(2,I)*COOO(3,I)
+      END DO
 C
 C     *****     Print out the total electronic quadrupole moments
-C
-      SUM = ELQPOL(1) + ELQPOL(2) + ELQPOL(3)
-      WRITE(LUPRI,1004) ELQPOL,SUM
- 1004 FORMAT(/' Summed ',7F9.4)
-C
 C     *****     Print out the nuclear quadrupole moment
-C
-      WRITE (LUPRI,1005) QPOL
- 1005 FORMAT(/' Nuclear',6F9.4)
-C
 C     *****     Print out the total quadrupole moment
 C
-      DO 100 I=1,6
-100      QPOL(I) = QPOL(I) + ELQPOL(I)
-      SUM = QPOL(1) + QPOL(2) + QPOL(3)
-      WRITE (LUPRI,1006) QPOL,SUM
- 1006 FORMAT(/'  Total ',7F9.4)
-
-#ifdef INCLUDE_QOPOL
-! QQFAC not defined in this version of Dalton
+ 1004 FORMAT(A,6F9.4,'    trace =',F9.4)
+      SUM_e = ELQPOL(1) + ELQPOL(2) + ELQPOL(3)
+      SUM_n = QPOL_nuc(1) + QPOL_nuc(2) + QPOL_nuc(3)
+      QPOL_tot(1:6) = QPOL_nuc(1:6) + ELQPOL(1:6)
+      SUM_tot = QPOL_tot(1) + QPOL_tot(2) + QPOL_tot(3)
+      WRITE(LUPRI,1004) ' Summed ',ELQPOL,SUM_e
+      WRITE(LUPRI,1004) ' Nuclear',QPOL_nuc,SUM_n
+      WRITE(LUPRI,1004) ' Total  ',QPOL_tot,SUM_tot
+C
 C
 C     *****     Quadrupole moments relative to mass center
 C
-      QOPOL(1)=QPOL(1)-2*QQFAC(1)*DIPOL(1)
-      QOPOL(2)=QPOL(2)-2*QQFAC(2)*DIPOL(2)
-      QOPOL(3)=QPOL(3)-2*QQFAC(3)*DIPOL(3)
-      QOPOL(4)=QPOL(4)-  QQFAC(1)*DIPOL(2)-QQFAC(2)*DIPOL(1)
-      QOPOL(5)=QPOL(5)-  QQFAC(1)*DIPOL(3)-QQFAC(3)*DIPOL(1)
-      QOPOL(6)=QPOL(6)-  QQFAC(2)*DIPOL(3)-QQFAC(3)*DIPOL(2)
-      SUMR    =QOPOL(1) + QOPOL(2) + QOPOL(3)
-      WRITE(LUPRI,1007) QOPOL,SUMR
- 1007 FORMAT(//16X,'Quadrupole moments relative to mass center',
-     *       //8X,7F9.4)
-#endif
+      if (also_CMXYZ) then 
+         QOPOL(1)=QPOL_tot(1)-2*QQFAC(1)*DIPOL(1)
+         QOPOL(2)=QPOL_tot(2)-2*QQFAC(2)*DIPOL(2)
+         QOPOL(3)=QPOL_tot(3)-2*QQFAC(3)*DIPOL(3)
+         QOPOL(4)=QPOL_tot(4)-  QQFAC(1)*DIPOL(2)-QQFAC(2)*DIPOL(1)
+         QOPOL(5)=QPOL_tot(5)-  QQFAC(1)*DIPOL(3)-QQFAC(3)*DIPOL(1)
+         QOPOL(6)=QPOL_tot(6)-  QQFAC(2)*DIPOL(3)-QQFAC(3)*DIPOL(2)
+         SUMR    =QOPOL(1) + QOPOL(2) + QOPOL(3)
+         WRITE(LUPRI,1007) QOPOL,SUMR
+ 1007    FORMAT(/10X,'Quadrupole moments relative to mass center',
+     *          //8X,7F9.4)
+      end if ! also_CMXYZ
 C
 C     *****     Diagonalize quadrupole moment tensor
 C
-      ITURN=0
-      WRITE(LUPRI,1008)
- 1008 FORMAT(//6X,'Diagonalization of quadrupole tensor relative ORIGO')
-      A(1)=0.5D0*(3.0D0*QPOL(1)-SUM)
-      A(3)=0.5D0*(3.0D0*QPOL(2)-SUM)
-      A(6)=0.5D0*(3.0D0*QPOL(3)-SUM)
-      A(2)=QPOL(4)*1.5D0
-      A(4)=QPOL(5)*1.5D0
-      A(5)=QPOL(6)*1.5D0
+      IF (also_CMXYZ) THEN
+         ITURN = 1 ! first DIPORG, then CMXYZ
+      ELSE
+         ITURN = 2 ! already CMXYZ
+      END IF
+      A(1)=0.5D0*(3.0D0*QPOL_tot(1)-SUM_tot)
+      A(3)=0.5D0*(3.0D0*QPOL_tot(2)-SUM_tot)
+      A(6)=0.5D0*(3.0D0*QPOL_tot(3)-SUM_tot)
+      A(2)=QPOL_tot(4)*1.5D0
+      A(4)=QPOL_tot(5)*1.5D0
+      A(5)=QPOL_tot(6)*1.5D0
 C
-  145 CALL DUNIT(EIVR,3)
+  145 IF (ITURN .EQ. 1) THEN
+         WRITE(LUPRI,1008) DIPORG(1:3)
+      ELSE
+         WRITE(LUPRI,1009)
+      END IF
+ 1008 FORMAT(/6X,'Diagonalization of quadrupole tensor, origin',3F9.6)
+ 1009 FORMAT(/6X,'Diagonalization of quadrupole tensor relative',
+     &          ' to mass center')
+      WRITE(LUPRI,'(6X,A)') 'The quadrupole tensor:'
+      call outpak(a,3,1,lupri)
+      CALL DUNIT(EIVR,3)
       CALL JACO_THR(A,EIVR,3,3,3,0.0D0)
       A(2)=A(3)
       A(3)=A(6)
       WRITE(LUPRI,140)
-  140 FORMAT(//,18X,'Eigenvalues',16X,'Eigenvectors')
+  140 FORMAT(/15X,'Eigenvalues',16X,'Eigenvectors')
       IEND=0
       DO 141 I=1,3
          IST =IEND+1
          IEND=IEND+3
-         WRITE(LUPRI,142)A(I),(EIVR(J),J=IST,IEND)
-  142    FORMAT(/,20X,F10.6,10X,3F10.6)
+         WRITE(LUPRI,142)A(I),EIVR(1:3,I)
+  142    FORMAT(5X,F20.6,10X,3F10.6)
   141 CONTINUE
-#ifdef INCLUDE_QOPOL
-      IF (ITURN.NE.1) THEN
-         ITURN = 1
+
+      IF (ITURN.EQ.1) THEN
+         ITURN = 2
 C
-         WRITE(LUPRI,1009)
- 1009    FORMAT(//'   Diagonalization of quadrupole tensor relative',
-     *          ' to mass center')
          A(1)=0.5D0*(3.0D0*QOPOL(1)-SUMR)
          A(3)=0.5D0*(3.0D0*QOPOL(2)-SUMR)
          A(6)=0.5D0*(3.0D0*QOPOL(3)-SUMR)
@@ -1274,7 +1308,6 @@ C
          GO TO 145
 C     ^-----------
       END IF
-#endif
 C
       RETURN
       END

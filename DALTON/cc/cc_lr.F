@@ -314,7 +314,7 @@ C-------------------------------------------------------------------
      &                      IADRF,N2BST(ISYM0))
                 CALL WCLOSE2(LUFCK,FILFCKEFF,'KEEP')
 
-                CALL RDONEL('OVERLAP ',.TRUE.,WORK(KEND1),NBAST)
+                CALL RDONEL('OVERLAP ',.TRUE.,WORK(KEND1),NNBASX)
                 CALL CCSD_SYMSQ(WORK(KEND1),ISYM0,WORK(KOVERLP))
 
                 CALL CC_EFFCKMO(WORK(KFOCK0),ISYM0,WORK(KCMO),
