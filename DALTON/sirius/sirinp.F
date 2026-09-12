@@ -564,7 +564,7 @@ C     KCHARG is input in .mol file for total molecular charge
       END IF
       DIRFCK = DIRCAL
 C
-C********** Default value sections SCFINP and AUXINP *****
+C********** Default value sections SCFINP *****
 C           (default: use AOSUPMAT if available,
 C                     LUSUPM=-1 means do not use AOSUPMAT)
 C
@@ -1922,7 +1922,6 @@ C  *RESPONSE CALCULATION
 C  *UPDATE
 C  *SOLVENT CALCULATION
 C  *PRINT LEVELS
-C  *AUXILIARY INPUT
 C  *LUCITA CALCULATION     ! large-scale CI
 C  *APSG INPUT
 C  *STEX INPUT
@@ -2047,9 +2046,9 @@ C
 C
       DATA TABMOD/'*END OF','*CONFIG','*OPTIMI','*CI INP','*ORBITA',   !  1: 5
      *            '*CI VEC','*STEP C','*POPULA','*TRANSF','*SCF IN',   !  6:10
-     *            '*UPDATE','*SOLVEN','*PRINT ','*AUXILI','*HF INP',   ! 11:15
+     *            '*UPDATE','*SOLVEN','*PRINT ','xxxxxxx','*HF INP',   ! 11:15
      *            '*MP2 IN','*HAMILT','*CC INP','*DFT IN','*NEVPT2',   ! 16:20
-     *            '*AUXILL','*LUCITA','*STEX I','*CUBE  ','*CHOACT',   ! 21:25
+     *            'xxxxxxx','*LUCITA','*STEX I','*CUBE  ','*CHOACT',   ! 21:25
      *            '*APSG I','*ENSEMB'/
 C
 C
@@ -2071,7 +2070,7 @@ C
             IF (TABMOD(I) .EQ. WORD) THEN
                GO TO (8000,1200,1300,1400,1500,1600,1700,1800,1900,
      *                2500,2100,2200,2300,2400,2500,2600,2700,2800,
-     *                2900,3000,2400,3200,3300,3400,3500,3600,3700), I
+     *                2900,3000,3100,3200,3300,3400,3500,3600,3700), I
             END IF
  920     CONTINUE
          IF (WORD(1:2) .EQ. '**') GO TO 8000
@@ -2121,8 +2120,7 @@ C      GO TO 1200
        GO TO 910
  2300  CALL PRIINP(WORD,INPERR,ALLOPT)  ! *PRINT
        GO TO 910
-C *AUXILIARY (and misspelled *AUXILLIARY for backwards compatibility)
- 2400  CALL AUXINP(WORD,INPERR,ALLOPT)
+ 2400  CONTINUE
        GO TO 910
  2500  CALL SCFINP(WORD,INPERR,ALLOPT)  ! *SCF INPUT
        GO TO 910
@@ -2141,10 +2139,11 @@ C *AUXILIARY (and misspelled *AUXILLIARY for backwards compatibility)
        GO TO 910
  3000  CALL NEVPT2INP(WORD,INPERR,ALLOPT)
        GO TO 910
-!      *LUCITA
+ 3100  CONTINUE
+       GO TO 910
+ 3200  lucita_input_provided = .true.    ! *LUCITA
 !      this is to keep backwards compatibility - lucita input is now
 !      processed via the new input reader module.
- 3200  lucita_input_provided = .true.    ! *LUCITA
        call move_to_next_star(word,lucmd)
        GO TO 910
  3300  CALL STXINP(WORD,INPERR,ALLOPT)   ! *STEX
@@ -5118,72 +5117,6 @@ C *** Option 16 >IPRFCK< Printout level for super sym. section
 C
 C *** Option 17 >POPPRInt< print popana each iter for first LIM_POPPRI atoms
   117 READ(LUCMD,*) LIM_POPPRI
-      GO TO 100
-C
-      END
-C  /* Deck auxinp */
-      SUBROUTINE AUXINP(WORD,INPERR,ALLOPT)
-C
-C 1-Oct 1987 Hans Agren
-C
-#include "implicit.h"
-C
-C -- local variables and constants
-C
-      PARAMETER (NTABLE = 2)
-      CHARACTER WORD*7, WORD1*7, PROMPT*1, TABLE(NTABLE)*7
-      LOGICAL ALLOPT
-C
-C Used from common:
-C
-C INFINP :
-C INFTAP : LUSUPM
-C
-#include "maxorb.h"
-#include "priunit.h"
-#include "infinp.h"
-#include "inftap.h"
-C
-      DATA TABLE /'XXXXXXX','.NOSUPM'/
-C
-C     ***** PROCESS INPUT FOR AUXINP *****
-C
-      WORD1 = WORD
-      IF (ALLOPT) CALL PRTAB(NTABLE,TABLE,WORD1//' input keywords',
-     &                       LUPRI)
-  100    READ (LUCMD, '(A7)') WORD
-         CALL UPCASE(WORD)
-         PROMPT = WORD(1:1)
-         IF (PROMPT .EQ. '.') THEN
-            DO 1102 II = 1, NTABLE
-               IF (TABLE(II) .EQ. WORD) THEN
-                  GO TO (101,102), II
-               END IF
- 1102       CONTINUE
-            IF (WORD .EQ. '.OPTION') THEN
-               IF (.NOT.ALLOPT)
-     &            CALL PRTAB(NTABLE,TABLE,WORD1//' input keywords',
-     &                       LUPRI)
-               GO TO 100
-            END IF
-            WRITE (LUPRI,'(/4A/)') ' Keyword ',WORD,
-     *         ' not recognized for ',WORD1
-         ELSE IF (PROMPT .EQ. '#' .OR. PROMPT .EQ. '!') THEN
-            GO TO 100
-         ELSE IF (PROMPT .EQ. '*') THEN
-            RETURN
-         ELSE
-            WRITE (LUPRI,'(/3A/2A/)')
-     *         ' Keyword ',WORD,' does not begin with',
-     *         ' one of the four characters ".*!#" for ',WORD1
-         END IF
-         CALL PRTAB(NTABLE,TABLE,WORD1//' input keywords',LUPRI)
-         CALL QUIT('Illegal keyword for "*AUXILIARY INPUT"')
-C
-  101 GO TO 100
-C
-C *** Option 2 >NOSUPMAT<  Do not use SUPMAT
-  102 LUSUPM = -1
       GO TO 100
 C
       END

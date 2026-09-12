@@ -581,12 +581,12 @@ C
          DO 75 IA = 1,NBAST
             POPAB_FAC = CMOCGT(IA,IP)*OCCUP_I
             NUCA = IAOINFO(IA,2)
-         IF (NUCA .GT. NATOMS) GO TO 75 ! skip auxilliary basis centers
+         IF (NUCA .GT. NATOMS) GO TO 75 ! skip auxiliary basis centers
          IF (ABS(POPAB_FAC) .LT. 1.0D-14) GO TO 75
             DO 70 IB = 1,NBAST
 C
                NUCB = IAOINFO(IB,2)
-            IF (NUCB .GT. NATOMS) GO TO 70 ! skip auxilliary basis centers
+            IF (NUCB .GT. NATOMS) GO TO 70 ! skip auxiliary basis centers
 C
 C              hjaaj Mar 2006: The factor in her1int:POPOVLINT corresponds
 C                              to using SS(IB,IA) here.
