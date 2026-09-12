@@ -32,10 +32,9 @@ C
       CHARACTER*(*)  INP_POPKEY
       REAL*8         DV_in(*), WRK(*)
 C
-C   INFINP : FLAG(*)
+C   INFINP : IPOPTYP, FLAG(*)
 C   INFIND : ISX()
-C   INFORB ? NBAST,
-C   INFPOP ? a lot
+C   INFORB : NBAST,...
 C   INFTAP : LUIT1
 C
 #include "maxorb.h"
@@ -44,7 +43,6 @@ C
 #include "infinp.h"
 #include "infind.h"
 #include "inforb.h"
-#include "infpop.h"
 #include "inftap.h"
 #include "infpri.h"
 ! nuclei: NATOMS
@@ -53,7 +51,8 @@ C
 C
       LOGICAL DIPOLM, QUADRM, MULLKM, FOUND
       LOGICAL FNDLAB
-      CHARACTER*(6) POPKEY
+      CHARACTER*6  POPKEY
+      CHARACTER*12 POPANA_TYPE
       REAL*8 :: DV(NNASHX), AOCC(NASHT), OCCUP(NORBT) ! automatic arrays
 
 #ifdef SIRPOP_DEBUG
@@ -66,6 +65,7 @@ C
 C 
       POPKEY = INP_POPKEY
       IPRMUL_SAVE  = IPRMUL
+C IPOPTYP in infinp.h: select type of population analysis
       IPOPTYP_SAVE = IPOPTYP
       IF (IPOPTYP .LE. 0) IPOPTYP = 1
       IF (POPKEY(1:4) .EQ. 'DIIS') THEN
@@ -79,8 +79,6 @@ C
          QUADRM = .false.
          MULLKM = .true.
       ELSE IF (POPKEY(1:5) .EQ. 'FINAL') THEN
-!        WRITE (LUPRI,'(//A/)')
-!    &   ' --- SIRIUS Population Analysis. ---'
          CALL TITLER('--- SIRIUS Population Analysis ---',' ',200)
          DIPOLM = .NOT.FLAG(71)
          QUADRM = .NOT.FLAG(72)
@@ -193,7 +191,7 @@ C
 C
 C     *****     Transform from symmetry orbital basis to cgto basis
 C
-      CALL POPTRA (WRK(KCMO),WRK(KOVLP),WRK(KCMOCG),WRK(KSS))
+      CALL POPTRA(POPANA_TYPE,WRK(KCMO),WRK(KOVLP),WRK(KCMOCG),WRK(KSS))
       IF (IPRMUL .GT. 20) THEN
          WRITE (LUPRI,'(/A)') 'SIRPOP: occuppied MOs in AO basis:'
          CALL OUTPUT(WRK(KCMOCG),1,NBAST,1,NOCCT,NBAST,NOCCT,-1,LUPRI)
@@ -207,12 +205,12 @@ C
 C     *****     Perform Mulliken-type population analysis
 C
       IF (MULLKM) THEN
-         CALL MULLIKEN (OCCUP, WRK(KPOPNAB),WRK(KPOPABI),
+         CALL MULLIKEN (POPANA_TYPE,OCCUP,WRK(KPOPNAB),WRK(KPOPABI),
      *                  WRK(KPOPCG),WRK(KPOPC),WRK(KCMOCG),WRK(KSS),
      *                  WRK(KPOPNET))
       END IF
 C
-C     *****     Dipole moments
+C     *****     Dipole moment analysis
 C
       IF (DIPOLM .OR. QUADRM) THEN
          KDIPM  = KFREE
@@ -220,7 +218,7 @@ C
          CALL POP_DIPMOM (DIPOL,WRK(KCMO),OCCUP,WRK(KDIPM),WRK(KWRK3D))
       END IF
 C
-C     *****     Quadrupole moments  *****
+C     *****     Quadrupole moment analysis
 C
       IF (QUADRM) THEN
          KQUMAT = KFREE
@@ -253,7 +251,6 @@ C
 #include "maxorb.h"
 #include "mxcent.h"
 #include "priunit.h"
-#include "infpop.h"
 #include "infinp.h"
 #include "inforb.h"
 #include "infopt.h"
@@ -342,7 +339,7 @@ C
       RETURN
       END
 C  /* Deck poptra */
-      SUBROUTINE POPTRA (CMO,S,CMOCGT,SS)
+      SUBROUTINE POPTRA (POPANA_TYPE,CMO,S,CMOCGT,SS)
 C
 C Purpose: transform the mo coefficients and overlap matrix
 C          from symmetry orbital basis to cgto basis.
@@ -350,18 +347,20 @@ C          Called from SIRPOP
 C
 #include "implicit.h"
 C
-      DIMENSION CMO(NCMOT)         , S(NBAST,NBAST)
-      DIMENSION CMOCGT(NBAST,NOCCT), SS(NBAST,NBAST)
+      CHARACTER*12 POPANA_TYPE
+      REAL*8    CMO(NCMOT)         , S(NBAST,NBAST)
+      REAL*8    CMOCGT(NBAST,NOCCT), SS(NBAST,NBAST)
 C
-C   INFORB ? NBAST,NNBAST,
+C   infinp.h : IPOPTYP
+C   inforb.h : NBAST,NNBAST,...
+C   aosotr.h : CTRAN, ITRAN, JTRAN
 C
 #include "priunit.h"
 #include "mxcent.h"
-#include "inforb.h"
-#include "infpop.h"
-#include "infpri.h"
-! aosotr: CTRAN, ITRAN, JTRAN
 #include "maxorb.h"
+#include "infinp.h"
+#include "inforb.h"
+#include "infpri.h"
 #include "aosotr.h"
 C
       LOGICAL FOUND
@@ -370,22 +369,10 @@ C     Read AO integrals for population analysis
 C
       FOUND = .FALSE.
       IF (IPOPTYP .EQ. 1) THEN
-C     *****   Read in overlap integrals from AOONEINT (unit LUONEL)
-         CALL RDONEL('OVERLAP ',FOUND,S,NNBAST)
-         CALL PKSYM1(SS,S,NBAS,NSYM,-1)
-         CALL DSPTGE(NBAST,SS,S)
-         IF ( .NOT. FOUND) THEN
-            WRITE (LUPRI,'(//A/A/)')
-     *     ' *** Label "OVERLAP" not found on AOONEINT,',
-     *     '     basic information for POPTRA is missing.'
-            RETURN
-         END IF
-         POPANA_TYPE = '   MULPOP   '
-      ELSE IF (IPOPTYP .EQ. 2) THEN
 C     *****   Read in overlap integrals from AOPROPER (unit LUPROP)
          CALL RDPROP('OVERLAP ',SS,FOUND)
          CALL DSPTGE(NBAST,SS,S)
-         POPANA_TYPE = '   MULPOP x '
+         POPANA_TYPE = '   MULPOP   '
       ELSE IF (IPOPTYP .EQ. 3) THEN
          CALL RDPROP('HJPOPOVL',S,FOUND)
          POPANA_TYPE = '   HJPOP    '
@@ -490,7 +477,7 @@ C
       RETURN
       END
 C  /* Deck mullik */
-      SUBROUTINE MULLIKEN (OCCUP,
+      SUBROUTINE MULLIKEN (POPANA_TYPE,OCCUP,
      &                     POPNAB,POPABI,POPCGT,POPC,CMOCGT,SS,POPNET)
 C
 C  Purpose:
@@ -511,14 +498,14 @@ C
 #include "nuclei.h"
 #include "symmet.h"
 
-      DIMENSION OCCUP(NORBT),
+      CHARACTER*12 POPANA_TYPE
+      REAL*8    OCCUP(NORBT),
      &          POPNAB(NATOMS,NATOMS),POPABI(NATOMS,NATOMS),
      &          POPCGT(NBAST),POPC(NBAST,NOCCT),CMOCGT(NBAST,NOCCT),
      &          SS(NBAST,NBAST),POPNET(NBAST,NBAST)
 C
 C Used from common blocks:
 C   codata.h : DEBYE, DIPSI
-C   INFPOP ? MAXTYP, ...
 C   INFIND : ISX(:), ISMO(:)
 C   INFORB ? NBAST,
 C   INFTAP : LUTEMP
@@ -526,7 +513,6 @@ C   CCOM   : GTOTYP(:)
 C   SHELLS : NCENT(:)
 C
 #include "codata.h"
-#include "infpop.h"
 #include "infind.h"
 #include "inforb.h"
 #include "inftap.h"
@@ -534,7 +520,12 @@ C
 #include "ccom.h"
 #include "shells.h"
 C
-      REAL*8      POPTSM(MXCENT,2), DIPTOT(3)
+      INTEGER, PARAMETER :: MAXTYP = 50
+      ! spherical: s-1, sp-4, spd-9, spdf-16, spdfg-25, spdfgh-36, spdfghi-48
+      ! cartesian: s-1, sp-4, spd-10, spdf-20, spdfg-35
+      REAL*8      POPTSM(MXCENT,2), POPNUC(MXCENT)
+      REAL*8      POPTYP(MAXTYP,MXCENT),POPTY(MAXTYP,MXCENT)
+      REAL*8      DIPTOT(3)
       CHARACTER*1 SPDCAR
 
       IF (IPRMUL.GE.10) THEN

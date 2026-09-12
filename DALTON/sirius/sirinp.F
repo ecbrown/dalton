@@ -194,7 +194,6 @@ C   INFDIM : MAXPHP,?
 C   INFTRA : THRP,USEDRC,IPRTRA,FCKTRA_TYPE
 C   SCBRHF : IOPRHF, NFRRHF(8), MXHFMA, MXHFMI, RHFCAN, MAXCK, MXDIIS, THRRHF
 C   INFMP2 : NFRMP2(*), SRMP2_SELFCONSISTENT
-C   INFPOP : IPOPTYP; depends on mxcent.h
 C   PCMLOG : PCM
 C   HUCKEL : DOHUCKEL
 C   CBIHRS : RUNSUP
@@ -217,7 +216,6 @@ C
 #include "inftra.h"
 #include "scbrhf.h"
 #include "infmp2.h"
-#include "infpop.h"
 #include "pcmlog.h"
 #include "huckel.h"
 #include "cbihrs.h"
@@ -4498,7 +4496,6 @@ C
 #include "mxcent.h"
 #include "infinp.h"
 #include "infpri.h"
-#include "infpop.h"
 C
       DATA TABLE /'.ALL   ','.DIPMOM','.GROSSA','.GROSSM','.MULLIK',
      *            '.NETALL','.NETMO ','.QUADRP','.VIRIAL','.PRINT ',
@@ -4594,7 +4591,6 @@ C
 C *** Option 10 >PRINT <  Print level
   110 READ(LUCMD,*) IPRXXX
       IPRMUL = MAX(IPRMUL,IPRXXX)
-      if (iprxxx .eq. 7) IPOPTYP = 2
       GO TO 100
 C
 C *** Option 11 >HJPOP <  HJAaJ population analysis
