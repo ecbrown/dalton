@@ -16,72 +16,70 @@
 !
 !
 C
-#ifdef UNDEF
-===========================================================================
-/* Comdeck qpack_log */
- 1-Mar-1989 (c) Copyright Hans Joergen Aa. Jensen
- Package for trace back, and maybe later call trees and timing
- statistics.
- 24-Aug-1998 hjaaj: string operations take too much time, have modified QENTER
-  (see "Chj1"), have disabled LQTREE counting because not used in this version
-  (see "Chj2")
+!===========================================================================
+! 1-Mar-1989 (c) Copyright Hans Joergen Aa. Jensen
+! Package for trace back, and maybe later call trees and timing
+! statistics.
+! 24-Aug-1998 hjaaj: string operations take too much time, have modified QENTER
+!  (see "Chj1"), have disabled LQTREE counting because not used in this version
+!  (see "Chj2")
+!
+! Modules:
+! QDUMP(LUPRI)
+! QENTER(IDENT)
+! QEXIT(IDENT)
+! QINIT
+! QTRACE(LUPRI)
+!
+! Common blocks:
+! QSTACK
+! QSTACC (for character variables)
+!
+! Ideas for new modules:
+! QTREE(LUPRI)
+! QSTAT(LUPRI)
+! QDUMP(LUPRI) call QTRACE and dump QTREE
+!
+! This could maybe be implemented with:
+! REAL QTIME
+! COMMON /QSTACK/ QTIME(3,MXTREE),
+!                 LTIME(MXQLVL), LVLQTR(MXTREE),
+!                 LEVELQ,        LQTREE
+! COMMON /QSTACC/ QNAMES(MXQLVL),QTREE(MXTREE)
+! in QENTER:
+!   LEVELQ = LEVELQ + 1
+!   LQTREE = LQTREE + 1
+!   IF (LQTREE .LE. MXTREE) THEN
+!      LVLQTR(LQTREE) = LEVELQ
+!      QTREE (LQTREE) = IDENT
+!      QTIME (1,LQTREE) = system time
+!      QTIME (2,LQTREE) = cpu time
+!      QTIME (3,LQTREE) = wall time
+!   END IF
+!   LTIME(LEVELQ)  = LQTREE
+! in QEXIT:
+!   JTREE  = LVLQTR(LEVELQ)
+!   IF (JTREE .LE. MXTREE)
+!  *   QTIME(i,JTREE) = i_time - QTIME(i,JTREE)
+!   LEVELQ = LEVELQ - 1
+! in QINIT:
+!   LEVELQ = 0
+!   LQTREE = 0
+! with this information, child time can be subtracted from module time:
+!      TIMCHL = 0.0D0
+!      DO 100 I = JTREE+1,MIN(LQTREE,MXTREE)
+!         IF (LVLQTR(I) .LE. LVLQTR(JTREE)) GO TO 200
+!         TIMCHL = TIMCHL + QTIME(I)
+!  100 CONTINUE
+!  200 CONTINUE
+!      WRITE (LUPRI,'()')
+!     *   QTREE(JTREE),LVLQTR(JTREE),
+!     *   QTIME(JTREE),TIMCHL,QTIME(JTREE)-TIMCHL
+! a summary can also be made, with accumulated values for each called
+! module.
+!===========================================================================
 
- Modules:
- QDUMP(LUPRI)
- QENTER(IDENT)
- QEXIT(IDENT)
- QINIT
- QTRACE(LUPRI)
-
- Common blocks:
- QSTACK
- QSTACC (for character variables)
-
- Ideas for new modules:
- QTREE(LUPRI)
- QSTAT(LUPRI)
- QDUMP(LUPRI) call QTRACE and dump QTREE
-
- This could maybe be implemented with:
- REAL QTIME
- COMMON /QSTACK/ QTIME(3,MXTREE),
-                 LTIME(MXQLVL), LVLQTR(MXTREE),
-                 LEVELQ,        LQTREE
- COMMON /QSTACC/ QNAMES(MXQLVL),QTREE(MXTREE)
- in QENTER:
-   LEVELQ = LEVELQ + 1
-   LQTREE = LQTREE + 1
-   IF (LQTREE .LE. MXTREE) THEN
-      LVLQTR(LQTREE) = LEVELQ
-      QTREE (LQTREE) = IDENT
-      QTIME (1,LQTREE) = system time
-      QTIME (2,LQTREE) = cpu time
-      QTIME (3,LQTREE) = wall time
-   END IF
-   LTIME(LEVELQ)  = LQTREE
- in QEXIT:
-   JTREE  = LVLQTR(LEVELQ)
-   IF (JTREE .LE. MXTREE)
-  *   QTIME(i,JTREE) = i_time - QTIME(i,JTREE)
-   LEVELQ = LEVELQ - 1
- in QINIT:
-   LEVELQ = 0
-   LQTREE = 0
- with this information, child time can be subtracted from module time:
-      TIMCHL = 0.0D0
-      DO 100 I = JTREE+1,MIN(LQTREE,MXTREE)
-         IF (LVLQTR(I) .LE. LVLQTR(JTREE)) GO TO 200
-         TIMCHL = TIMCHL + QTIME(I)
-  100 CONTINUE
-  200 CONTINUE
-      WRITE (LUPRI,'()')
-     *   QTREE(JTREE),LVLQTR(JTREE),
-     *   QTIME(JTREE),TIMCHL,QTIME(JTREE)-TIMCHL
- a summary can also be made, with accumulated values for each called
- module.
-===========================================================================
-#endif
-C  /* Deck qpackage */
+!  /* Deck qpackage */
       SUBROUTINE QENTER(IDENT)
 C
 C  1-Mar-1989 Hans Joergen Aa. Jensen
