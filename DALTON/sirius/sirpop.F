@@ -117,18 +117,6 @@ C
       CALL MEMGET('REAL',KCMOCG,NBAST*NOCCT,WRK,KFREE,LFREE)
       CALL MEMGET('REAL',KSS   ,N2BASX,WRK,KFREE,LFREE)
 C
-C     ***---MULLIKEN---***
-C
-C     *)  POP***   matrices for accumulation of contributions
-C                  to various forms of population analysis
-C
-      CALL MEMGET('REAL',KPOPNAB,NATOMS*NATOMS,WRK,KFREE,LFREE)
-      CALL MEMGET('REAL',KPOPABI,NATOMS*NATOMS,WRK,KFREE,LFREE)
-      CALL MEMGET('REAL',KPOPCG ,NBAST ,WRK,KFREE,LFREE)
-      CALL MEMGET('REAL',KPOPC  ,NBAST*NOCCT,WRK,KFREE,LFREE)
-!     reuse allocation for "OVLP" for VIRIAL and MULLIKEN to "POPNET" in MULLIKEN
-      KPOPNET = KOVLP
-C
 C     ***** Get the MO coefficients and NO occupation numbers
 C
       REWIND LUIT1
@@ -172,17 +160,18 @@ C
          CALL TRA_MO_TO_NO(DV,WRK(KFREE),WRK(KCMO),AOCC) ! NO or diagonalizing FDAC
 C        CALL TRA_MO_TO_NO(DV,UNO,CMO,AOCC)
 
-         write(lupri,'(/A)') 'POPANA: Occupation of active orbitals:'
-         write(lupri,'(10F10.6)') AOCC(1:NASHT)
-
          DO I = 1, NASHT
             IX = ISX(NISHT+I)
             OCCUP(IX) = AOCC(I)
          END DO
       END IF
+
       IF (IPRMUL .GT. 10) THEN
-         write(lupri,'(/A)') 'POPANA: Occupation of all orbitals:'
+         write(lupri,'(A)') 'POPANA: Occupation of all orbitals:'
          write(lupri,'(10F10.6)') OCCUP(1:NORBT)
+      ELSE IF (IPRMUL .GE. 0) THEN
+         write(lupri,'(A)') 'POPANA: Occupation of active orbitals:'
+         write(lupri,'(10F10.6)') AOCC(1:NASHT)
       END IF
 C
 C     *****     Perform energy analysis
@@ -205,9 +194,18 @@ C
 C     *****     Perform Mulliken-type population analysis
 C
       IF (MULLKM) THEN
-         CALL MULLIKEN (POPANA_TYPE,OCCUP,WRK(KPOPNAB),WRK(KPOPABI),
-     *                  WRK(KPOPCG),WRK(KPOPC),WRK(KCMOCG),WRK(KSS),
-     *                  WRK(KPOPNET))
+C
+C     *)  POP***   matrices for accumulation of contributions
+C                  to various forms of population analysis
+C
+         CALL MEMGET('REAL',KPOPNAB,NATOMS*NATOMS,WRK,KFREE,LFREE)
+         CALL MEMGET('REAL',KPOPABI,NATOMS*NATOMS,WRK,KFREE,LFREE)
+         CALL MEMGET('REAL',KPOPC  ,NBAST*NOCCT,WRK,KFREE,LFREE)
+!        reuse allocation for "OVLP" for VIRIAL and MULLIKEN to "POPNET" in MULLIKEN
+         KPOPNET = KOVLP
+         CALL MULLIKEN (POPANA_TYPE,OCCUP,WRK(KCMOCG),
+     *                  WRK(KPOPNAB),WRK(KPOPABI),WRK(KPOPC),
+     *                  WRK(KSS),WRK(KPOPNET))
       END IF
 C
 C     *****     Dipole moment analysis
@@ -284,6 +282,11 @@ C     MATBLK indicates where the current symmetry block in T matrix
 C            starts.
 C     IST    tells where the appropriate line in the T matrix starts.
 C
+      IF (IPRMUL .GE. 2) THEN
+         WRITE(LUPRI,'(/A)')
+     &   'Kinetic energy expectation value of each occupied MO'//
+     &   ' and multiplied with occupation number'
+      END IF
       TK = 0.0D0
       IP = 0
       MATBLK = 0
@@ -298,21 +301,24 @@ C
             IP  = IP + 1
             OCCUP_I = OCCUP(IORBI+ICC)
             IST = MATBLK
+            TK_ICC = 0.0D0
 C
             DO 30 J = 1,NBASI
                JORB = IPSTRT + J
-C
-               FAC = 2.0D0*CMO(JORB)*OCCUP_I
-               DO 20 K = 1,J-1
-                  TK = TK + FAC*CMO(IPSTRT+K)*T(IST+K)
-   20          CONTINUE
-C
+               FAC  = 2.0D0*CMO(JORB)
+               DO K = 1,J-1
+                  TK_ICC = TK_ICC + FAC*CMO(IPSTRT+K)*T(IST+K)
+               END DO
 C              Take care of the case j = k
-C
-               TK = TK + CMO(JORB)*CMO(JORB)*OCCUP_I*T(IST+J)
+               TK_ICC = TK_ICC + CMO(JORB)*CMO(JORB)*T(IST+J)
                IST = IST + J
    30       CONTINUE
 C
+            IF (IPRMUL .GE. 2) THEN
+               WRITE(LUPRI,'(A,I4,2F15.10)')
+     &         'Kinetic energy MO',ip,TK_ICC,TK_ICC*OCCUP_I
+            END IF
+            TK = TK + TK_ICC * OCCUP_I
             IPSTRT = IPSTRT + NBASI
    40    CONTINUE
 C
@@ -477,8 +483,8 @@ C
       RETURN
       END
 C  /* Deck mullik */
-      SUBROUTINE MULLIKEN (POPANA_TYPE,OCCUP,
-     &                     POPNAB,POPABI,POPCGT,POPC,CMOCGT,SS,POPNET)
+      SUBROUTINE MULLIKEN (POPANA_TYPE,OCCUP,CMOCGT,
+     &                     POPNAB,POPABI,POPC,SS,POPNET)
 C
 C  Purpose:
 C         Given the mo coefficients and overlap integrals in cgto basis,
@@ -499,9 +505,9 @@ C
 #include "symmet.h"
 
       CHARACTER*12 POPANA_TYPE
-      REAL*8    OCCUP(NORBT),
-     &          POPNAB(NATOMS,NATOMS),POPABI(NATOMS,NATOMS),
-     &          POPCGT(NBAST),POPC(NBAST,NOCCT),CMOCGT(NBAST,NOCCT),
+      REAL*8    OCCUP(NORBT),CMOCGT(NBAST,NOCCT)
+      REAL*8    POPNAB(NATOMS,NATOMS),POPABI(NATOMS,NATOMS),
+     &          POPC(NBAST,NOCCT),
      &          SS(NBAST,NBAST),POPNET(NBAST,NBAST)
 C
 C Used from common blocks:
@@ -519,14 +525,15 @@ C
 #include "infpri.h"
 #include "ccom.h"
 #include "shells.h"
-C
-      INTEGER, PARAMETER :: MAXTYP = 50
+
+      ! Number of GTO types:
       ! spherical: s-1, sp-4, spd-9, spdf-16, spdfg-25, spdfgh-36, spdfghi-48
       ! cartesian: s-1, sp-4, spd-10, spdf-20, spdfg-35
-      REAL*8      POPTSM(MXCENT,2), POPNUC(MXCENT)
-      REAL*8      POPTYP(MAXTYP,MXCENT),POPTY(MAXTYP,MXCENT)
+      REAL*8, allocatable :: POPTSM(:,:), POPNUC(:)   ! POPTSM(natoms,2), POPNUC(natoms)
+      REAL*8, allocatable :: POPTYP(:,:), POPTY(:,:)  ! POPTYP(maxtypes,natoms),POPTY(maxtypes,natoms)
+      REAL*8, allocatable :: POPCGT(:)                ! POPCGT(nbast)
       REAL*8      DIPTOT(3)
-      CHARACTER*1 SPDCAR
+      CHARACTER*1 SPDCAR ! external function
 
       IF (IPRMUL.GE.10) THEN
          WRITE(LUPRI,'(//A/)')
@@ -535,14 +542,6 @@ C
             WRITE(LUPRI,'(I10," : ",3I10)') IA,IAOINFO(IA,1:3)
          END DO
       END IF
-C
-C   Initialize the matrices where populations will be accumulated
-C
-      N2_POPNAB = NATOMS*NATOMS
-      CALL DZERO(POPNAB,N2_POPNAB)
-      CALL DZERO(POPNET,N2BASX)
-      CALL DZERO(POPCGT,NBAST)
-      CALL DZERO(POPC,  NBAST*NOCCT )
 C
 C     *****     Prepare the raw material
 C
@@ -558,22 +557,31 @@ C                for each mo in core
 C         POPNET will contain net and overlap populations between
 C                cgto basis functions, summed over all MO's
 C
+C
+C   Initialize the matrices where populations will be accumulated
+C
+      N2ATOMS = NATOMS*NATOMS
+      CALL DZERO(POPNAB,N2ATOMS)
+      CALL DZERO(POPC,  NBAST*NOCCT )
+      CALL DZERO(POPNET,N2BASX)
+
       IF (IPRMUL .GE. 5) THEN
          LUTEMP = -99
          CALL GPOPEN(LUTEMP,' ','UNKNOWN',' ','UNFORMATTED',IDUMMY,
      &               .FALSE.)
          REWIND LUTEMP
       END IF
+
       DO 80 IP = 1,NOCCT
          IPX = ISX(IP)
          OCCUP_I = OCCUP(IPX)
-         CALL DZERO(POPABI,N2_POPNAB)
+         CALL DZERO(POPABI,N2ATOMS)
 C
          DO 75 IA = 1,NBAST
             POPAB_FAC = CMOCGT(IA,IP)*OCCUP_I
             NUCA = IAOINFO(IA,2)
          IF (NUCA .GT. NATOMS) GO TO 75 ! skip auxiliary basis centers
-         IF (ABS(POPAB_FAC) .LT. 1.0D-14) GO TO 75
+         IF (ABS(POPAB_FAC) .LT. 1.0D-10) GO TO 75
             DO 70 IB = 1,NBAST
 C
                NUCB = IAOINFO(IB,2)
@@ -598,7 +606,7 @@ C
 #ifdef SIRPOP_DEBUG
          write (lupri,*) 'popabi for orbital ',IP
          call output (popabi, 1,NATOMS,1,NATOMS,NATOMS,NATOMS,-1,lupri)
-         write (lupri,*) 'popabn after orbital ',IP
+         write (lupri,*) 'popnab after orbital ',IP
          call output (popnab, 1,NATOMS,1,NATOMS,NATOMS,NATOMS,-1,lupri)
 #endif
          IF (IPRMUL .GE. 5) WRITE (LUTEMP) POPABI
@@ -614,13 +622,21 @@ C                  summed over all mo's
 C           POPNUC will contain the gross populations on each atom,
 C                  summed over all mo's
 C
-      CALL DZERO(POPTYP, NATOMS*MAXTYP)
-C
       MAX_ITYP = 0
+      DO IA = 1,NBAST
+         ITYP = IAOINFO(IA,3)
+         MAX_ITYP = MAX(MAX_ITYP, ITYP)
+      END DO
+
+      allocate( POPTYP(MAX_ITYP,NATOMS), POPTY(MAX_ITYP,NATOMS),
+     &          POPCGT(NBAST), POPNUC(NATOMS) )
+
+      CALL DZERO(POPTYP, NATOMS*MAX_ITYP)
+      CALL DZERO(POPCGT, NBAST)
+C
       DO IA = 1,NBAST
          NUC  = IAOINFO(IA,2)
          ITYP = IAOINFO(IA,3)
-         MAX_ITYP = MAX(MAX_ITYP, ITYP)
          DO IP = 1,NOCCT
             POPTYP(ITYP,NUC) = POPTYP(ITYP,NUC) + POPC(IA,IP)
             POPCGT(IA)       = POPCGT(IA)       + POPC(IA,IP)
@@ -630,13 +646,12 @@ C
       DO NUCA = 1,NATOMS
          POPA_TOT= 0.0D0
          DO NUCB = 1,NATOMS
-            POPA_TOT= POPA_TOT+ POPNAB(NUCA,NUCB)
+            POPA_TOT = POPA_TOT + POPNAB(NUCA,NUCB)
          END DO
          POPNUC(NUCA) = POPA_TOT
       END DO
 C
 C     *****     Now just write everything out in neat order
-C
 C
 C     Populations between centers
 C
@@ -740,7 +755,7 @@ C
             IF (ABS(POPCGT(IA)) .LT. 1.0D-5) THEN
                N_ZERO = N_ZERO + 1
                WRITE(LUPRI,'(I5,2X,A,2X,2A)')
-     &         IA, NAMDEP(NUC), GTOTYP(ITYP),' Less than 1.0e-6'
+     &         IA, NAMDEP(NUC), GTOTYP(ITYP),' Less than 1.0e-5'
             ELSE
                WRITE(LUPRI,'(I5,2X,A,2X,A,F10.4)')
      &         IA, NAMDEP(NUC), GTOTYP(ITYP),POPCGT(IA)
@@ -768,7 +783,7 @@ C
             IP_SYM = ISMO( IPX )
             WRITE (LUPRI,1002) IP,OCCUP(IPX),IP_SYM
 C
-            CALL DZERO(POPTY, MAXTYP*NATOMS)
+            CALL DZERO(POPTY, MAX_ITYP*NATOMS)
 C
             NTYP = 0
             DO IA = 1,NBAST
@@ -800,6 +815,9 @@ C
  1012 FORMAT (1X,A6,10F10.4)
 C
       if (iprmul .gt. 0) then
+
+      allocate( POPTSM(natoms,2) )
+
       WRITE (LUPRI,1013) POPANA_TYPE
  1013 FORMAT(/6X,'Total gross population of AO basis',
      &           ' functions, summed over all MOs',
@@ -832,15 +850,16 @@ C        thus: when char 1 changes so does l quantum number and
 C        using GTOTYP to decide works both for cartesian and spherical
 
          WRITE (LUPRI,1010) SPDCAR(LQ),(POPTSM(NUC,2), NUC=IST,IEND)
-         WRITE (LUPRI,1099)
+         WRITE (LUPRI,'()')
          POPTSM(IST:IEND,1) = POPTSM(IST:IEND,1) + POPTSM(IST:IEND,2)
          POPTSM(IST:IEND,2) = 0.0D0
          LQ = LQ + 1
   210 CONTINUE
       WRITE (LUPRI,1010) 'All',(POPTSM(NUC,1), NUC=IST,IEND)
- 1099 FORMAT (1X)
       IF (IEND.LT.NATOMS)   GO TO 9
-      end if
+      deallocate( poptsm )
+
+      end if ! iprmul .gt. 0
 C
 C     POPULATION at EACH center
 C
@@ -952,6 +971,7 @@ C
          IF (IEND.LT.NBAST)   GO TO 12
       END IF
 C
+      deallocate( POPTYP, POPTY, POPCGT, POPNUC )
 C
       RETURN
       END
