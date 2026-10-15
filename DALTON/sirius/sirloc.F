@@ -40,7 +40,7 @@ C
       WRITE(LUPRI,*) 'Number of frozen orbitals    :',NCO
       WRITE(LUPRI,*) 'Number of localized orbitals :',NOC-NCO
       WRITE(LUPRI,*) 'Number of molecular orbitals :',NB1
-      WRITE(LUPRI,*) 'Number of auxilliary orbitals:',NB2
+      WRITE(LUPRI,*) 'Number of auxiliary orbitals :',NB2
       WRITE(LUPRI,*) 'Number of basis functions    :',NBA
 C
 C Parameters are set for valence orbitals only

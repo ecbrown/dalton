@@ -240,9 +240,9 @@ C     Fock matrices, we read here the overlap matrix:
 C------------------------------------------------------------------
 C
       IF (I1DXORD.EQ.1) THEN
-         IF (LWRK1.LT.NBAST) 
+         IF (LWRK1.LT.NNBASX) 
      &        CALL QUIT('Insufficient work space in CC_GRAD2.')
-         CALL RDONEL('OVERLAP ',.TRUE.,WORK(KEND1),NBAST)
+         CALL RDONEL('OVERLAP ',.TRUE.,WORK(KEND1),NNBASX)
          CALL CCSD_SYMSQ(WORK(KEND1),ISYM0,WORK(KOVERLP))
       END IF 
 C

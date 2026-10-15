@@ -181,8 +181,6 @@ collect options not fitting in any of the other groups:
 
 Section~\ref{ref-priinp} \Sec{PRINT LEVELS}
 
-Section~\ref{ref-auxinp} \Sec{AUXILIARY INPUT}
-
 \noindent
 Finally we note that there is an input module controlling the
 calculation of coupled cluster wave functions. This is treated in a
@@ -480,27 +478,6 @@ The relatively small change in the initial guess orbitals compared to full MP2 h
 %symmetry may be specified if {\sir} is modified to interface to an
 %integral program which doesn't write this information to the integral
 %file.
-
-\pagebreak[3]
-\subsection{\label{ref-auxinp}\Sec{AUXILIARY INPUT}}
-
-{\bf Purpose:}
-
-Input which does not naturally fit into any of the other
-categories.
-
-\begin{description}
-\item[\Key{NOSUPMAT}]
-  Do not use P-SUPERMATRIX integrals, but calculate Fock matrices
-  from AO integrals (slower, but requires less disk space). The
-  default is to use the supermatrix file if it exists. See option
-  \Key{NOSUP} in Chapter~\ref{sec:herminp}.
-
-%\item[\Key{ONESUP}]
-%  Use same unit for P-SUPERMATRIX\index{supermatrix} and ONE-ELECTRON
-%  integrals \index{one-electron integral}
-%  (LUSUPM=LUONEL, default is different units).
-\end{description}
 
 \pagebreak[3]
 \subsection{\label{ref-cicinp}\Sec{CI INPUT}}

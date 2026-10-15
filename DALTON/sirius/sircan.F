@@ -1084,6 +1084,7 @@ C        ... redo JWOP in case ISSMO should have changed in ORDRSS /hjaaj aug 04
       real*8 :: DV(NNASHX), CMO(NCMOT), AOCC(NASHT)
       real*8 :: UNO(NASHT,NASHT)
 
+#include "priunit.h"
 #include "inforb.h"
       integer :: I, J, NASHI, NBASI, JCMOA
       real*8  :: VAL, DAMAX
@@ -1110,6 +1111,10 @@ C
       VAL = DAMAX(N2ASHX,TMP,1) ! max abs value in TMP(NASHT,NASHT)
       IF (VAL .LE. 1.d-14) RETURN
 C
+      WRITE(LUPRI,'(/A/A)')
+     &   'Active orbitals have been transformed to natural orbitals',
+     &   'Occupation numbers of the active natural orbitals:'
+      WRITE(LUPRI,'(5X,5F10.6,5X,5F10.6)') AOCC(1:NASHT)
 C
       DO I = 1,NSYM
          NASHI  = NASH(I)

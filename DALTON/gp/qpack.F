@@ -15,9 +15,9 @@
 !  code, you can obtain one at https://www.gnu.org/licenses/old-licenses/lgpl-2.1.en.html.
 !
 !
+C
 !===========================================================================
-!/* Comdeck qpack_log */
-! 1-Mar-1989 (c) Copyright Hans Joergen Aa. Jensen
+!  1-Mar-1989 (c) Copyright Hans Joergen Aa. Jensen
 ! Package for trace back, and maybe later call trees and timing statistics.
 ! 24-Aug-1998 hjaaj: string operations take too much time, have modified QENTER
 !  (see "Chj1"), have disabled LQTREE counting because not used in this version
@@ -77,7 +77,8 @@
 ! a summary can also be made, with accumulated values for each called
 ! module.
 !===========================================================================
-C  /* Deck qpackage */
+
+!  /* Deck qpackage */
       SUBROUTINE QENTER(IDENT)
 C
 C  1-Mar-1989 Hans Joergen Aa. Jensen

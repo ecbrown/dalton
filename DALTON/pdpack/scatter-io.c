@@ -251,7 +251,7 @@ FSYM(daskip)(integer *lu, integer *wrdlen, integer *pos)
 }
 
 /* =================================================================== *
- *                  LOCAL AUXILLIARY ROUTINES                          *
+ *                   LOCAL AUXILIARY ROUTINES                          *
  * =================================================================== */
 static int
 da_get_first_free_entry()

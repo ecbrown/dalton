@@ -436,7 +436,7 @@ C
          NEWPRP = .TRUE.
       END IF
 C
-C     Third parameter .TRUE. in call indicates that LUONEL will be written.
+C     Third parameter .TRUE. in call indicates that LUONEL (AOONEINT) will be written.
 C
       CALL READIN(WORK(1),LMWORK,RNHERM)
       CALL BNDCHK(WORK(0), LMWORK+2, WRKDLM, 'READIN')

@@ -136,9 +136,9 @@ C
       ! if we are going to calculate one-index transformed effective
       ! Fock matrices, we read here the overlap matrix: 
       IF (I1DXORD.EQ.1) THEN
-         IF (LWRK0.LT.NBAST) 
+         IF (LWRK0.LT.NNBASX) 
      *      CALL QUIT('Insufficient memory in CCEFFFOCK1.')
-         CALL RDONEL('OVERLAP ',.TRUE.,WORK(KEND0),NBAST)
+         CALL RDONEL('OVERLAP ',.TRUE.,WORK(KEND0),NNBASX)
          CALL CCSD_SYMSQ(WORK(KEND0),ISYM0,WORK(KOVERLP))
       END IF             
 

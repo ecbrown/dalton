@@ -4,7 +4,7 @@
      *************** Dalton - An Electronic Structure Program ***************
      ************************************************************************
 
-    This is output from DALTON release Dalton2025.0-dev (2025)
+    This is output from DALTON release Dalton2026.0-dev (2026)
          ( Web site: http://daltonprogram.org )
 
    ----------------------------------------------------------------------------
@@ -53,14 +53,14 @@
     and
      
        Dalton, a molecular electronic structure program,
-       Release Dalton2025.0-dev (2025), see http://daltonprogram.org
+       Release Dalton2026.0-dev (2026), see https://daltonprogram.org
    ----------------------------------------------------------------------------
 
     Authors in alphabetical order (Major contribution(s) in parenthesis):
 
   Kestutis Aidas,              Vilnius University,        Lithuania   (QM/MM)
   Celestino Angeli,            University of Ferrara,     Italy       (NEVPT2)
-  Juan J. Aucar,               Northeast National UniversiArgentina   (LRESC, Relativistic Effects on EFG)
+  Juan J. Aucar,               Northeast National UniversiArgentina   (LRESC, Relativistic Effects on NMR Shieldings and EFG)
   Keld L. Bak,                 UNI-C,                     Denmark     (AOSOPPA, non-adiabatic coupling, magnetic properties)
   Vebjoern Bakken,             University of Oslo,        Norway      (DALTON; geometry optimizer, symmetry detection)
   Radovan Bast,                UiT The Arctic U. of NorwayNorway      (DALTON installation and execution frameworks)
@@ -117,6 +117,7 @@
   Nanna H. List,               Univ. of Southern Denmark, Denmark     (Polarizable embedding)
   Ola B. Lutnaes,              University of Oslo,        Norway      (DFT Hessian)
   Juan I. Melo,                University of Buenos Aires,Argentina   (LRESC, Relativistic Effects on NMR Shieldings)
+  Jonas Mikkelsen,             Aarhus University,         Denmark     (MBIS pop.ana. and ATMMOM)
   Kurt V. Mikkelsen,           University of Copenhagen,  Denmark     (MC-SCRF, QM/MM, and MP3)
   Rolf H. Myhre,               NTNU,                      Norway      (Subsystems and CC3)
   Christian Neiss,             Univ. Erlangen-Nuernberg,  Germany     (CCSD(R12))
@@ -157,14 +158,14 @@
   Hans Agren,                  KTH Stockholm,             Sweden      (SIRIUS module, RESPONS, MC-SCRF solvation)
  --------------------------------------------------------------------------------
 
-     Date and time (Linux)  : Thu Oct 23 09:58:53 2025
+     Date and time (Linux)  : Wed Oct 14 20:38:57 2026
      Host name              : adm-110765.pc.sdu.dk                    
 
- * Work memory size             :   524288000 =  3.906 gigabytes.
+ * Work memory size             :    64000000 =  488.28 megabytes.
 
  * Directories for basis set searches:
-   1) /home/hjj/progs/gitDalton_hjaaj-apsg/build_WIP-master_intelmpi64/test_energy_nosymm
-   2) /home/hjj/progs/gitDalton_hjaaj-apsg/build_WIP-master_intelmpi64/basis
+   1) /home/hjj/progs/gitDalton_hjaaj-apsg/build_master_intelmpi32/test/energy_nosymm
+   2) /home/hjj/progs/gitDalton_hjaaj-apsg/build_master_intelmpi32/basis
 
 
 Compilation information
@@ -172,29 +173,30 @@ Compilation information
 
  Who compiled             | hjj
  Host                     | adm-110765.pc.sdu.dk
- System                   | Linux-6.14.0-27-generic
+ System                   | Linux-7.0.0-22-generic
  CMake generator          | Unix Makefiles
  Processor                | x86_64
- 64-bit integers          | ON
+ 64-bit integers          | OFF
  MPI                      | ON
- Fortran compiler         | /opt/intel/oneapi/2025.2/bin/mpiifx
- Fortran compiler version | ifx (IFX) 2025.2.0 20250605
- C compiler               | /opt/intel/oneapi/2025.2/bin/mpiicx
+ Fortran compiler         | /opt/intel/oneapi/mpi/2021.18/bin/mpiifx
+ Fortran compiler version | ifx (IFX) 2026.1.1 20260724
+ C compiler               | /opt/intel/oneapi/mpi/2021.18/bin/mpiicx
  C compiler version       | unknown
- C++ compiler             | /opt/intel/oneapi/2025.2/bin/mpiicpx
+ C++ compiler             | /opt/intel/oneapi/mpi/2021.18/bin/mpiicpx
  C++ compiler version     | unknown
- BLAS                     | /opt/intel/oneapi/2025.2/lib/intel64/libmkl_intel_
-                          | ilp64.so;/opt/intel/oneapi/2025.2/lib/intel64/libm
-                          | kl_sequential.so;/opt/intel/oneapi/2025.2/lib/inte
-                          | l64/libmkl_core.so;/usr/lib/x86_64-linux-gnu/libpt
-                          | hread.a;/usr/lib/x86_64-linux-gnu/libm.so
- LAPACK                   | /opt/intel/oneapi/2025.2/lib/intel64/libmkl_lapack
-                          | 95_ilp64.a;/opt/intel/oneapi/2025.2/lib/intel64/li
-                          | bmkl_intel_ilp64.so
+ BLAS                     | /opt/intel/oneapi/mkl/2026.1/lib/intel64/libmkl_in
+                          | tel_lp64.so;/opt/intel/oneapi/mkl/2026.1/lib/intel
+                          | 64/libmkl_sequential.so;/opt/intel/oneapi/mkl/2026
+                          | .1/lib/intel64/libmkl_core.so;/usr/lib/x86_64-linu
+                          | x-gnu/libpthread.a;/usr/lib/x86_64-linux-gnu/libm.
+                          | so
+ LAPACK                   | /opt/intel/oneapi/mkl/2026.1/lib/intel64/libmkl_la
+                          | pack95_lp64.a;/opt/intel/oneapi/mkl/2026.1/lib/int
+                          | el64/libmkl_intel_lp64.so
  Static linking           | OFF
- Last Git revision        | 936d9be8551ee48f878d7fc84c6d64c06214fc45
+ Last Git revision        | da0dcad8dd5b139f64eebbcfcb937f366da7274a
  Git branch               | hj-update-master
- Configuration time       | 2025-10-23 09:58:40.927430
+ Configuration time       | 2026-10-14 20:37:30.621445
 
  * Sequential calculation.
 
@@ -222,7 +224,12 @@ Compilation information
  8
 .CAS SPACE
  8
-**END OF INPUT
+*POPULATION
+.HJPOP
+.ALL
+.PRINT
+ 7
+**END OF DALTON INPUT
 
 
    Content of the .mol file
@@ -271,7 +278,7 @@ H2   -1.45235 0.899623 0.0
   Number of basis sets to read;    2
   The basis set is "cc-pVDZ" from the basis set library.
   Basis set file used for this atomic type with Z =   8 :
-     "/home/hjj/progs/gitDalton_hjaaj-apsg/build_WIP-master_intelmpi64/basis/cc-pVDZ"
+     "/home/hjj/progs/gitDalton_hjaaj-apsg/build_master_intelmpi32/basis/cc-pVDZ"
 
   Atomic type no.    2
   --------------------
@@ -280,7 +287,7 @@ H2   -1.45235 0.899623 0.0
   Number of basis sets to read;    2
   The basis set is "cc-pVDZ" from the basis set library.
   Basis set file used for this atomic type with Z =   1 :
-     "/home/hjj/progs/gitDalton_hjaaj-apsg/build_WIP-master_intelmpi64/basis/cc-pVDZ"
+     "/home/hjj/progs/gitDalton_hjaaj-apsg/build_master_intelmpi32/basis/cc-pVDZ"
 
 
                          SYMGRP: Point group information
@@ -321,13 +328,23 @@ H2   -1.45235 0.899623 0.0
   Threshold for neglecting AO integrals:  1.00D-12
 
 
-  Cartesian Coordinates (a.u.)
+  Cartesian Coordinates (bohr)
   ----------------------------
 
   Total number of coordinates:    9
   O       :     1  x   0.0000000000    2  y  -0.2249058930    3  z   0.0000000000
   H1      :     4  x   1.4523500000    5  y   0.8996230000    6  z   0.0000000000
   H2      :     7  x  -1.4523500000    8  y   0.8996230000    9  z   0.0000000000
+
+
+  Cartesian Coordinates (xyz format; angstrom)
+  --------------------------------------------
+
+    3
+
+  O        0.0000000000           -0.1190150732            0.0000000000
+  H        0.7685505221            0.4760599899            0.0000000000
+  H       -0.7685505221            0.4760599899            0.0000000000
 
 
    Interatomic separations (in Angstrom):
@@ -462,7 +479,7 @@ Calculation of 2-electron integrals are postponed until they are needed.
  **********************************************************************
 
  
-     Date and time (Linux)  : Thu Oct 23 09:58:53 2025
+     Date and time (Linux)  : Wed Oct 14 20:38:57 2026
      Host name              : adm-110765.pc.sdu.dk                    
 
  Title lines from ".mol" input file:
@@ -517,7 +534,7 @@ Calculation of 2-electron integrals are postponed until they are needed.
 @    Total number of variables             1907
 
      Maximum number of macro iterations      25
-     Maximum number of micro iterations     600
+     Maximum number of micro iterations     750
      Threshold for MCSCF gradient      1.00D-05
      Number of initial trial vectors          1
      Number of initial CI iterations         -1
@@ -525,7 +542,7 @@ Calculation of 2-electron integrals are postponed until they are needed.
 
 @    This calculation converges to the lowest state for the specified symmetry and spin species.
 
-     Maximum number of NEO/NR iterations  24
+     Maximum number of NEO/NR iterations 100
 
 
  ***********************************************
@@ -558,45 +575,45 @@ Calculating AOSUPINT
 
 @  1    -75.8558054129        1.60794D+00   -7.59D+01    1
       Virial theorem: -V/T =      2.000312
-@    MULPOP   O      -0.55; H1      0.28; H2      0.28; 
+@    HJPOP    O      -0.66; H1      0.33; H2      0.33; 
    1  Level shift: doubly occupied orbital energies shifted by -2.00D-01
  -----------------------------------------------------------------------------
 @  2    -76.0162823004        3.35261D-01   -1.60D-01    2
       Virial theorem: -V/T =      2.002679
-@    MULPOP   O      -0.29; H1      0.14; H2      0.14; 
+@    HJPOP    O      -0.33; H1      0.16; H2      0.16; 
    2  Level shift: doubly occupied orbital energies shifted by -5.00D-02
  -----------------------------------------------------------------------------
 @  3    -76.0249084783        8.40705D-02   -8.63D-03    3
       Virial theorem: -V/T =      2.000850
-@    MULPOP   O      -0.31; H1      0.15; H2      0.15; 
+@    HJPOP    O      -0.33; H1      0.17; H2      0.17; 
    3  Level shift: doubly occupied orbital energies shifted by -2.50D-02
  -----------------------------------------------------------------------------
 @  4    -76.0256321145        2.43098D-02   -7.24D-04    4
       Virial theorem: -V/T =      2.001565
-@    MULPOP   O      -0.31; H1      0.16; H2      0.16; 
+@    HJPOP    O      -0.33; H1      0.17; H2      0.17; 
    4  Level shift: doubly occupied orbital energies shifted by -1.25D-02
  -----------------------------------------------------------------------------
 @  5    -76.0256738794        7.74577D-03   -4.18D-05    5
       Virial theorem: -V/T =      2.001092
-@    MULPOP   O      -0.32; H1      0.16; H2      0.16; 
+@    HJPOP    O      -0.34; H1      0.17; H2      0.17; 
  -----------------------------------------------------------------------------
 @  6    -76.0256809048        1.73885D-03   -7.03D-06    6
       Virial theorem: -V/T =      2.001199
-@    MULPOP   O      -0.32; H1      0.16; H2      0.16; 
+@    HJPOP    O      -0.34; H1      0.17; H2      0.17; 
  -----------------------------------------------------------------------------
 @  7    -76.0256814764        2.16269D-04   -5.72D-07    7
       Virial theorem: -V/T =      2.001217
-@    MULPOP   O      -0.32; H1      0.16; H2      0.16; 
+@    HJPOP    O      -0.34; H1      0.17; H2      0.17; 
  -----------------------------------------------------------------------------
 @  8    -76.0256814838        3.45059D-05   -7.35D-09    8
       Virial theorem: -V/T =      2.001217
-@    MULPOP   O      -0.32; H1      0.16; H2      0.16; 
+@    HJPOP    O      -0.34; H1      0.17; H2      0.17; 
  -----------------------------------------------------------------------------
-@  9    -76.0256814839        5.80223D-06   -1.54D-10    8
+@  9    -76.0256814839        5.80223D-06   -1.55D-10    8
       Virial theorem: -V/T =      2.001217
-@    MULPOP   O      -0.32; H1      0.16; H2      0.16; 
+@    HJPOP    O      -0.34; H1      0.17; H2      0.17; 
  -----------------------------------------------------------------------------
-@ 10    -76.0256814839        4.60189D-07   -4.01D-12    8
+@ 10    -76.0256814839        4.60189D-07   -3.95D-12    8
 
 @ *** DIIS converged in  10 iterations !
 @     Converged SCF energy, gradient:    -76.025681483944    4.60D-07
@@ -627,7 +644,7 @@ Calculating AOSUPINT
 --------------------------------------------------------------------------------
 
 
- CPU and wall time for SCF :       0.021       0.021
+ CPU and wall time for SCF :       0.018       0.017
 
 
  ----- Output from SIRIUS MP2 module -----
@@ -659,7 +676,7 @@ Calculating AOSUPINT
     gap     :     0.67516549
 
 
- 2-el. integral transformation level 5: Total CPU and WALL times (sec)       0.007       0.006
+ 2-el. integral transformation level 5: Total CPU and WALL times (sec)       0.006       0.005
 
  MP2 move   0.101828 electrons to unoccupied HF orbitals
 
@@ -677,9 +694,9 @@ Calculating AOSUPINT
          0.00089853     0.00061968     0.00053531     0.00047702     0.00045840
          0.00041081     0.00039136     0.00004517     0.00004229
 
- Time used for MP2 natural orbitals :       0.008 CPU seconds,       0.009 wall seconds.
+ Time used for MP2 natural orbitals :       0.007 CPU seconds,       0.007 wall seconds.
 
- CPU and wall time for MP2 :       0.008       0.009
+ CPU and wall time for MP2 :       0.007       0.007
 
 
         SIRIUS MCSCF optimization (SIROPT)
@@ -690,9 +707,7 @@ Calculating AOSUPINT
  ----- Output from SIRIUS CI module (CICTL) -----
 
 
-
-
- 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.004       0.003
+ 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.003       0.003
 
  (CIST1) 8 lowest diagonal elements:
 
@@ -721,38 +736,29 @@ Lowest 1 elements are used as separate start CI vectors.
 
 
 @ Final CI energies and residuals in symmetry 1 (irrep A  )
-@    1      -76.145342070999718       9.66D-03
+@    1      -76.145342070999760       9.66D-03
 
-   --- OUTPUT FROM SIRCNO     Keyword = FD+NO 
-
-
- Occupations of CAS natural orbitals:
-
- Symmetry  1 ( irrep A   in C1  )
-
-   1.989711533   1.981091572   1.975836804   1.974119570   0.026010528
-   0.024511765   0.017665676   0.011052553
+Active orbitals have been transformed to natural orbitals
+Occupation numbers of the active natural orbitals:
+       1.989712  1.981092  1.975837  1.974120  0.026011       0.024512  0.017666  0.011053
 
 
  --- MACRO ITERATION  1 ---
  --------------------------
 
- 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.006       0.006
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.005       0.005
 
- Total MCSCF energy       :           -76.145342070999689  (MACRO    1)
+ Total MCSCF energy       :           -76.145342070999718  (MACRO    1)
 
  - Nuclear repulsion      :             9.055004525637894
- - Inactive energy        :           -61.283764014207129
- - Active energy          :           -23.916582582430451
+ - Inactive energy        :           -61.283764014207158
+ - Active energy          :           -23.916582582430458
 
  Norm of total gradient   :             0.049658034816
  -    of CI gradient      :             0.019326503483
  -    of orbital gradient :             0.045742832060
-
-POPANA: Occupation of active orbitals:
-  1.989712  1.981092  1.975837  1.974120  0.026011  0.024512  0.017666  0.011053
       Virial theorem: -V/T =      2.001154
-@    MULPOP   O      -0.30; H1      0.15; H2      0.15; 
+@    HJPOP    O      -0.32; H1      0.16; H2      0.16; 
 
  Residual norm when dim(red L) =   8
  NEO root     CSF        orbital          total
@@ -760,36 +766,27 @@ POPANA: Occupation of active orbitals:
 
  (NEONEX) NEO vector is converged.
 
-   --- OUTPUT FROM SIRCNO     Keyword = FD+NO 
-
-
- Occupations of CAS natural orbitals:
-
- Symmetry  1 ( irrep A   in C1  )
-
-   1.988212319   1.981189508   1.975727104   1.973685568   0.026083592
-   0.025066134   0.018028361   0.012007415
+Active orbitals have been transformed to natural orbitals
+Occupation numbers of the active natural orbitals:
+       1.988212  1.981190  1.975727  1.973686  0.026084       0.025066  0.018028  0.012007
 
 
  --- MACRO ITERATION  2 ---
  --------------------------
 
- 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.006       0.006
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.005       0.006
 
- Total MCSCF energy       :           -76.147480267157178  (MACRO    2)
+ Total MCSCF energy       :           -76.147480267157121  (MACRO    2)
 
  - Nuclear repulsion      :             9.055004525637894
- - Inactive energy        :           -61.282369710481085
- - Active energy          :           -23.920115082313984
+ - Inactive energy        :           -61.282369710481071
+ - Active energy          :           -23.920115082313941
 
  Norm of total gradient   :             0.035432494807
  -    of CI gradient      :             0.034419509812
  -    of orbital gradient :             0.008411838833
-
-POPANA: Occupation of active orbitals:
-  1.988212  1.981190  1.975727  1.973686  0.026084  0.025066  0.018028  0.012007
       Virial theorem: -V/T =      2.000910
-@    MULPOP   O      -0.30; H1      0.15; H2      0.15; 
+@    HJPOP    O      -0.32; H1      0.16; H2      0.16; 
 
  Residual norm when dim(red L) =   9
  NEO root     CSF        orbital          total
@@ -797,15 +794,9 @@ POPANA: Occupation of active orbitals:
 
  (NEONEX) NEO vector is converged.
 
-   --- OUTPUT FROM SIRCNO     Keyword = FD+NO 
-
-
- Occupations of CAS natural orbitals:
-
- Symmetry  1 ( irrep A   in C1  )
-
-   1.989071777   1.981383205   1.976437726   1.974629950   0.025207089
-   0.024212806   0.017798522   0.011258925
+Active orbitals have been transformed to natural orbitals
+Occupation numbers of the active natural orbitals:
+       1.989072  1.981383  1.976438  1.974630  0.025207       0.024213  0.017799  0.011259
 
 
  --- MACRO ITERATION  3 ---
@@ -813,20 +804,17 @@ POPANA: Occupation of active orbitals:
 
  2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.006       0.006
 
- Total MCSCF energy       :           -76.147613881362787  (MACRO    3)
+ Total MCSCF energy       :           -76.147613881362773  (MACRO    3)
 
  - Nuclear repulsion      :             9.055004525637894
- - Inactive energy        :           -61.283200194461756
- - Active energy          :           -23.919418212538925
+ - Inactive energy        :           -61.283200194461770
+ - Active energy          :           -23.919418212538908
 
  Norm of total gradient   :             0.001067267267
  -    of CI gradient      :             0.001001993327
  -    of orbital gradient :             0.000367517063
-
-POPANA: Occupation of active orbitals:
-  1.989072  1.981383  1.976438  1.974630  0.025207  0.024213  0.017799  0.011259
       Virial theorem: -V/T =      2.000981
-@    MULPOP   O      -0.30; H1      0.15; H2      0.15; 
+@    HJPOP    O      -0.32; H1      0.16; H2      0.16; 
 
  Residual norm when dim(red L) =  12
  NEO root     CSF        orbital          total
@@ -834,15 +822,9 @@ POPANA: Occupation of active orbitals:
 
  (NEONEX) NEO vector is converged.
 
-   --- OUTPUT FROM SIRCNO     Keyword = FD+NO 
-
-
- Occupations of CAS natural orbitals:
-
- Symmetry  1 ( irrep A   in C1  )
-
-   1.989080663   1.981380815   1.976436822   1.974627808   0.025214738
-   0.024209329   0.017798599   0.011251226
+Active orbitals have been transformed to natural orbitals
+Occupation numbers of the active natural orbitals:
+       1.989081  1.981381  1.976437  1.974628  0.025215       0.024209  0.017799  0.011251
 
 
  --- MACRO ITERATION  4 ---
@@ -850,26 +832,23 @@ POPANA: Occupation of active orbitals:
 
  2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.006       0.006
 
- Total MCSCF energy       :           -76.147614159015376  (MACRO    4)
+ Total MCSCF energy       :           -76.147614159015362  (MACRO    4)
 
  - Nuclear repulsion      :             9.055004525637894
- - Inactive energy        :           -61.283287725180912
- - Active energy          :           -23.919330959472354
+ - Inactive energy        :           -61.283287725180884
+ - Active energy          :           -23.919330959472383
 
  Norm of total gradient   :             0.000008598640
  -    of CI gradient      :             0.000006899510
  -    of orbital gradient :             0.000005131606
-
-POPANA: Occupation of active orbitals:
-  1.989081  1.981381  1.976437  1.974628  0.025215  0.024209  0.017799  0.011251
       Virial theorem: -V/T =      2.000973
-@    MULPOP   O      -0.30; H1      0.15; H2      0.15; 
+@    HJPOP    O      -0.32; H1      0.16; H2      0.16; 
 
  *** Optimization control: MCSCF converged ***
      Number of macro iterations used            4
      Number of micro iterations used           23
-     Total number of CPU seconds used         0.15
-     Total WALL time used (seconds)           0.15
+     Total number of CPU seconds used         0.16
+     Total WALL time used (seconds)           0.16
 
 --------------------------------------------------------------------------------
 
@@ -887,46 +866,46 @@ POPANA: Occupation of active orbitals:
    ------------  ------------  ------------  ------------  ------------
        1.000000      0.945324      0.964886      0.951502      0.946932
    ============  ============  ============  ============  ============
-       0.999998     -0.000601     -0.000000      0.001941     -0.000000
-       0.001447      0.851874     -0.000000     -0.458261      0.000000
-       0.000000     -0.000000      0.000000      0.000000      0.972901
-      -0.001399      0.468293     -0.000000      0.860907     -0.000000
-       0.000000      0.000000      0.982138      0.000000     -0.000000
-      -0.000000     -0.000000      0.017032     -0.000000     -0.000000
-      -0.000020      0.010803     -0.000000      0.014689     -0.000000
-       0.000000     -0.000000     -0.000000      0.000000     -0.019916
-       0.000016      0.014769     -0.000000     -0.010874     -0.000000
+       0.999998      0.000601     -0.000000     -0.001941      0.000000
+       0.001447     -0.851874      0.000000      0.458261      0.000000
+       0.000000      0.000000     -0.000000      0.000000     -0.972901
+      -0.001399     -0.468293     -0.000000     -0.860907     -0.000000
+      -0.000000      0.000000     -0.982138      0.000000      0.000000
+       0.000000     -0.000000     -0.017032     -0.000000      0.000000
+      -0.000020     -0.010803      0.000000     -0.014689     -0.000000
+       0.000000      0.000000      0.000000     -0.000000      0.019916
+       0.000016     -0.014769     -0.000000      0.010874      0.000000
    ============  ============  ============  ============  ============
 
    ============  ============  ============  ============
-       2.737157      2.303973      2.285867      2.321095
-      74.481835     62.694287     62.201618     63.160208
+       2.737157      2.303973      2.321095      2.285867
+      74.481835     62.694287     63.160208     62.201618
    ------------  ------------  ------------  ------------
-       0.061825      0.041838      0.052657      0.035035
+       0.061825      0.041838      0.035035      0.052657
    ============  ============  ============  ============
-      -0.000176     -0.000081     -0.000000      0.000000
-       0.235071      0.059887      0.000000     -0.000000
-      -0.000000      0.000000      0.210130      0.000000
-       0.023289     -0.164968      0.000000      0.000000
-      -0.000000     -0.000000      0.000000     -0.150725
-       0.000000      0.000000      0.000000      0.110983
-      -0.036540      0.102162     -0.000000     -0.000000
-       0.000000      0.000000      0.092210      0.000000
-      -0.068479     -0.024491      0.000000      0.000000
+      -0.000176     -0.000081      0.000000     -0.000000
+       0.235071      0.059887     -0.000000      0.000000
+      -0.000000     -0.000000     -0.000000      0.210130
+       0.023289     -0.164968      0.000000     -0.000000
+      -0.000000      0.000000      0.150725     -0.000000
+      -0.000000     -0.000000     -0.110983      0.000000
+      -0.036540      0.102162     -0.000000      0.000000
+       0.000000     -0.000000     -0.000000      0.092210
+      -0.068479     -0.024491      0.000000     -0.000000
    ============  ============  ============  ============
 
 @ Summary of MCSCF EKT ionization potentials [eV] and pole strengths:
 
 @ Symmetry 1 (A  ) :   559.191      34.862      18.808      14.276      11.925
-@                       74.482      62.694      62.202      63.160
+@                       74.482      62.694      63.160      62.202
 @ Pole strengths   :     1.000       0.945       0.965       0.952       0.947
-@                        0.062       0.042       0.053       0.035
+@                        0.062       0.042       0.035       0.053
 
   === End of MCSCF EKT output ===
 --------------------------------------------------------------------------------
 
 
- CPU and wall time for MCSCF :       0.153       0.153
+ CPU and wall time for MCSCF :       0.158       0.158
 
 
                      .----------------------------------------.
@@ -935,7 +914,7 @@ POPANA: Occupation of active orbitals:
 
 
  
-     Date and time (Linux)  : Thu Oct 23 09:58:53 2025
+     Date and time (Linux)  : Wed Oct 14 20:38:57 2026
      Host name              : adm-110765.pc.sdu.dk                    
 
 
@@ -960,7 +939,7 @@ POPANA: Occupation of active orbitals:
 
     1     6     4     3      0.04      0.01      0.03      0.02      0.00
     2     7     5     3      0.04      0.01      0.03      0.03      0.00
-    3    10     7     4      0.05      0.01      0.04      0.04      0.00
+    3    10     7     4      0.06      0.01      0.05      0.04      0.00
     4     0     0     0      0.01      0.01      0.00      0.00
 
 
@@ -975,9 +954,9 @@ POPANA: Occupation of active orbitals:
  ITER         DEPRED              DEACT               RATIO
 
     1      0.000000000000      0.000000000000      0.000000000000
-    2     -0.002496750073     -0.002138196157      0.856391747118
-    3     -0.000131333807     -0.000133614206      1.017363381787
-    4     -0.000000277425     -0.000000277653      1.000820968166
+    2     -0.002496750073     -0.002138196157      0.856391747084
+    3     -0.000131333807     -0.000133614206      1.017363382112
+    4     -0.000000277425     -0.000000277653      1.000820968163
 
 
  ITER    BETA           GAMMA             STPLNG              RTRUST
@@ -1016,7 +995,7 @@ POPANA: Occupation of active orbitals:
 @    Final gradient norm:           0.000008598640
 
  
-     Date and time (Linux)  : Thu Oct 23 09:58:53 2025
+     Date and time (Linux)  : Wed Oct 14 20:38:57 2026
      Host name              : adm-110765.pc.sdu.dk                    
 
  Occupancies of natural orbitals
@@ -1034,7 +1013,52 @@ POPANA: Occupation of active orbitals:
   Eq. 2) sum(i) [(2 - n_i) n_i]**2 =  0.0130
  (Reference: M. Head-Gordon, Chemical Physics Letters 372 (2003) 508-511)
 
-File label for MO orbitals:  23Oct25   (CNOORB)
+
+      MO gross populations of atomic GTO shells
+      Type:   HJPOP    
+
+MO number         1         2         3         4         5         6         7         8         9        10
+Occupation   2.000000  1.989081  1.981381  1.976437  1.974628  0.025215  0.024209  0.017799  0.011251  0.000000
+==========   ========  ========  ========  ========  ========  ========  ========  ========  ========  ========
+O      1s    1.000016  0.844238  0.000000 -0.014172  0.000000  0.000000  0.034690  0.000000  0.593823  0.000000
+O      2px   0.000000  0.000000  0.000000  0.000000  0.589718  0.495822  0.000000  0.000000  0.000000 -0.333711
+O      2py   0.000007  0.071894  0.000000  0.693544  0.000000  0.000000  0.457850  0.000000  0.297542  0.000000
+O      2pz   0.000000  0.000000  0.973681  0.000000  0.000000  0.000000  0.000000  0.920706  0.000000  0.000000
+O      3d2-  0.000000  0.000000  0.000000  0.000000  0.005293 -0.008896  0.000000  0.000000  0.000000  0.012644
+O      3d1-  0.000000  0.000000  0.000586  0.000000  0.000000  0.000000  0.000000  0.002060  0.000000  0.000000
+O      3d0   0.000000 -0.000076  0.000000  0.001306  0.000000  0.000000 -0.001684  0.000000 -0.000015  0.000000
+O      3d2+ -0.000000  0.000138  0.000000 -0.000074  0.000000  0.000000 -0.000222  0.000000  0.002484  0.000000
+H1     1s    0.000002  0.028934  0.000000  0.147693  0.196972  0.266416  0.256871  0.000000  0.037242  0.695628
+H1     2px  -0.000008  0.005544  0.000000  0.011915 -0.000565 -0.006641 -0.006509  0.000000 -0.000160 -0.025955
+H1     2py  -0.000006  0.007426  0.000000  0.000091  0.006088 -0.003239  0.004321  0.000000  0.016001 -0.009139
+H1     2pz   0.000000  0.000000  0.012866  0.000000  0.000000  0.000000  0.000000  0.038617  0.000000  0.000000
+H2     1s    0.000002  0.028934  0.000000  0.147693  0.196972  0.266416  0.256871  0.000000  0.037242  0.695628
+H2     2px  -0.000008  0.005544  0.000000  0.011915 -0.000565 -0.006641 -0.006509  0.000000 -0.000160 -0.025955
+H2     2py  -0.000006  0.007426  0.000000  0.000091  0.006088 -0.003239  0.004321  0.000000  0.016001 -0.009139
+H2     2pz   0.000000  0.000000  0.012866  0.000000  0.000000  0.000000  0.000000  0.038617  0.000000  0.000000
+
+MO number        11        12        13        14
+Occupation   0.000000  0.000000  0.000000  0.000000
+==========   ========  ========  ========  ========
+O      1s   -0.642120  0.000000  0.371733  0.000000
+O      2px   0.000000  1.086426  0.000000  0.000000
+O      2py  -0.056336  0.000000  0.030368  0.000000
+O      3d2-  0.000000  0.016488  0.000000  0.000000
+O      3d0   0.006725  0.000000  0.005126  0.000000
+O      3d1+  0.000000  0.000000  0.000000  0.073445
+O      3d2+  0.001981  0.000000  0.049496  0.000000
+H1     1s    0.871814 -0.043195 -0.026873  0.000000
+H1     2px  -0.013110  0.005880  0.192455  0.000000
+H1     2py  -0.013828 -0.014142  0.106056  0.000000
+H1     2pz   0.000000  0.000000  0.000000  0.463278
+H2     1s    0.871814 -0.043195 -0.026873  0.000000
+H2     2px  -0.013110  0.005880  0.192455  0.000000
+H2     2py  -0.013828 -0.014142  0.106056  0.000000
+H2     2pz   0.000000  0.000000  0.000000  0.463278
+
+      End of orbital population output
+
+File label for MO orbitals:  14Oct26   (CNOORB)
 
  (Only coefficients > 0.0100 are printed.)
 
@@ -1042,23 +1066,23 @@ File label for MO orbitals:  23Oct25   (CNOORB)
  ------------------------------------------------
 
     Orbital         1        2        3        4        5        6        7
-   1 O   :1s    -1.0004   0.0070  -0.0000  -0.0003  -0.0000   0.0000   0.0954
-   2 O   :1s    -0.0013  -0.9097   0.0000  -0.1278  -0.0000   0.0000   0.7366
-   3 O   :1s     0.0020   0.0270  -0.0000   0.2215   0.0000  -0.0000  -0.1477
-   4 O   :2px    0.0000  -0.0000  -0.0000   0.0000  -0.7254   1.3704  -0.0000
-   5 O   :2py   -0.0039   0.2408   0.0000  -0.7686  -0.0000  -0.0000   1.2797
+   1 O   :1s    -1.0004   0.0070  -0.0000  -0.0003   0.0000  -0.0000   0.0954
+   2 O   :1s    -0.0013  -0.9097  -0.0000  -0.1278   0.0000  -0.0000   0.7366
+   3 O   :1s     0.0020   0.0270   0.0000   0.2215  -0.0000  -0.0000  -0.1477
+   4 O   :2px   -0.0000  -0.0000  -0.0000  -0.0000  -0.7254   1.3704   0.0000
+   5 O   :2py   -0.0039   0.2408   0.0000  -0.7686   0.0000  -0.0000   1.2797
    6 O   :2pz    0.0000   0.0000  -0.9133  -0.0000   0.0000  -0.0000   0.0000
-   7 O   :2px   -0.0000  -0.0000   0.0000  -0.0000   0.1205  -0.7418   0.0000
-   8 O   :2py    0.0016   0.0640  -0.0000   0.0326   0.0000  -0.0000  -0.8871
-   9 O   :2pz    0.0000   0.0000  -0.0798   0.0000  -0.0000  -0.0000   0.0000
-  10 O   :3d2-   0.0000   0.0000  -0.0000   0.0000  -0.0267   0.0399  -0.0000
+   7 O   :2px    0.0000   0.0000   0.0000   0.0000   0.1205  -0.7418  -0.0000
+   8 O   :2py    0.0016   0.0640  -0.0000   0.0326  -0.0000   0.0000  -0.8871
+   9 O   :2pz    0.0000  -0.0000  -0.0798   0.0000  -0.0000   0.0000  -0.0000
+  10 O   :3d2-  -0.0000   0.0000  -0.0000   0.0000  -0.0267   0.0399  -0.0000
   11 O   :3d1-   0.0000   0.0000  -0.0179  -0.0000   0.0000  -0.0000   0.0000
-  12 O   :3d0    0.0001  -0.0029  -0.0000   0.0133  -0.0000  -0.0000  -0.0128
-  14 O   :3d2+  -0.0000  -0.0061  -0.0000   0.0111   0.0000   0.0000   0.0167
+  12 O   :3d0    0.0001  -0.0029  -0.0000   0.0133   0.0000  -0.0000  -0.0128
+  14 O   :3d2+  -0.0000  -0.0061   0.0000   0.0111  -0.0000   0.0000   0.0167
   15 H1  :1s    -0.0002  -0.1400  -0.0000  -0.4566  -0.5563  -0.8579  -0.8035
   16 H1  :1s    -0.0004   0.0775   0.0000   0.1832   0.1814   0.2594   0.3045
-  17 H1  :2px   -0.0005   0.0190  -0.0000   0.0405   0.0203   0.0265   0.0528
-  18 H1  :2py   -0.0005   0.0216  -0.0000  -0.0008   0.0293   0.0250  -0.0147
+  17 H1  :2px   -0.0005   0.0190   0.0000   0.0405   0.0203   0.0265   0.0528
+  18 H1  :2py   -0.0005   0.0216   0.0000  -0.0008   0.0293   0.0250  -0.0147
   19 H1  :2pz    0.0000   0.0000  -0.0318  -0.0000   0.0000  -0.0000   0.0000
   20 H2  :1s    -0.0002  -0.1400   0.0000  -0.4566   0.5563   0.8579  -0.8035
   21 H2  :1s    -0.0004   0.0775  -0.0000   0.1832  -0.1814  -0.2594   0.3045
@@ -1067,55 +1091,55 @@ File label for MO orbitals:  23Oct25   (CNOORB)
   24 H2  :2pz    0.0000   0.0000  -0.0318  -0.0000   0.0000  -0.0000   0.0000
 
     Orbital         8        9       10       11       12       13       14
-   1 O   :1s    -0.0000   0.5206   0.0000  -0.2039   0.0000  -0.3553   0.0000
-   2 O   :1s    -0.0000   2.6204   0.0000  -0.7914  -0.0000  -1.4292   0.0000
-   3 O   :1s     0.0000  -2.6096  -0.0000   1.7142   0.0000   2.3482  -0.0000
-   4 O   :2px   -0.0000   0.0000   0.2200   0.0000  -0.6057  -0.0000   0.0000
-   5 O   :2py    0.0000  -0.5909   0.0000  -0.0965  -0.0000  -0.1792   0.0000
-   6 O   :2pz   -1.4088   0.0000   0.0000  -0.0000   0.0000   0.0000  -0.0000
-   7 O   :2px    0.0000  -0.0000  -0.7014  -0.0000   2.0424   0.0000  -0.0000
-   8 O   :2py    0.0000   0.8988  -0.0000   0.2739   0.0000   0.4585  -0.0000
-   9 O   :2pz    1.6069  -0.0000  -0.0000   0.0000  -0.0000  -0.0000   0.0000
-  10 O   :3d2-  -0.0000  -0.0000  -0.0856  -0.0000  -0.0316   0.0000   0.0000
-  11 O   :3d1-   0.0304   0.0000   0.0000  -0.0000  -0.0000  -0.0000  -0.0000
-  12 O   :3d0   -0.0000  -0.0003   0.0000  -0.0610   0.0000   0.0268   0.0000
-  13 O   :3d1+  -0.0000  -0.0000   0.0000   0.0000  -0.0000  -0.0000  -0.1340
-  14 O   :3d2+  -0.0000  -0.0302  -0.0000   0.0258   0.0000  -0.0917  -0.0000
-  15 H1  :1s    -0.0000  -0.2690  -0.8580   0.8063  -1.3583  -0.8509   0.0000
-  16 H1  :1s     0.0000   0.1620   2.0953  -1.4286   0.1391   0.1877  -0.0000
-  17 H1  :2px   -0.0000   0.0032  -0.0963   0.1546   0.1717  -0.2644  -0.0000
-  18 H1  :2py    0.0000   0.0536  -0.1156   0.0694   0.0267   0.4383  -0.0000
-  19 H1  :2pz    0.0800   0.0000  -0.0000  -0.0000  -0.0000  -0.0000  -0.6841
-  20 H2  :1s     0.0000  -0.2690   0.8580   0.8063   1.3583  -0.8509  -0.0000
-  21 H2  :1s    -0.0000   0.1620  -2.0953  -1.4286  -0.1391   0.1877   0.0000
-  22 H2  :2px   -0.0000  -0.0032  -0.0963  -0.1546   0.1717   0.2644  -0.0000
-  23 H2  :2py    0.0000   0.0536   0.1156   0.0694  -0.0267   0.4383   0.0000
-  24 H2  :2pz    0.0800  -0.0000  -0.0000  -0.0000  -0.0000  -0.0000   0.6841
+   1 O   :1s    -0.0000   0.5206  -0.0000  -0.2039  -0.0000  -0.3553  -0.0000
+   2 O   :1s    -0.0000   2.6204  -0.0000  -0.7914   0.0000  -1.4292   0.0000
+   3 O   :1s     0.0000  -2.6096   0.0000   1.7142   0.0000   2.3482   0.0000
+   4 O   :2px   -0.0000   0.0000   0.2200  -0.0000  -0.6057  -0.0000  -0.0000
+   5 O   :2py    0.0000  -0.5909  -0.0000  -0.0965   0.0000  -0.1792   0.0000
+   6 O   :2pz   -1.4088  -0.0000   0.0000   0.0000   0.0000   0.0000   0.0000
+   7 O   :2px    0.0000  -0.0000  -0.7014   0.0000   2.0424   0.0000   0.0000
+   8 O   :2py    0.0000   0.8988   0.0000   0.2739   0.0000   0.4585  -0.0000
+   9 O   :2pz    1.6069   0.0000  -0.0000  -0.0000  -0.0000  -0.0000   0.0000
+  10 O   :3d2-  -0.0000  -0.0000  -0.0856   0.0000  -0.0316   0.0000   0.0000
+  11 O   :3d1-   0.0304   0.0000   0.0000   0.0000  -0.0000   0.0000  -0.0000
+  12 O   :3d0   -0.0000  -0.0003  -0.0000  -0.0610   0.0000   0.0268   0.0000
+  13 O   :3d1+   0.0000  -0.0000  -0.0000   0.0000   0.0000  -0.0000  -0.1340
+  14 O   :3d2+  -0.0000  -0.0302   0.0000   0.0258  -0.0000  -0.0917  -0.0000
+  15 H1  :1s    -0.0000  -0.2690  -0.8580   0.8063  -1.3583  -0.8509  -0.0000
+  16 H1  :1s     0.0000   0.1620   2.0953  -1.4286   0.1391   0.1877   0.0000
+  17 H1  :2px    0.0000   0.0032  -0.0963   0.1546   0.1717  -0.2644  -0.0000
+  18 H1  :2py    0.0000   0.0536  -0.1156   0.0694   0.0267   0.4383   0.0000
+  19 H1  :2pz    0.0800  -0.0000   0.0000   0.0000  -0.0000   0.0000  -0.6841
+  20 H2  :1s     0.0000  -0.2690   0.8580   0.8063   1.3583  -0.8509   0.0000
+  21 H2  :1s    -0.0000   0.1620  -2.0953  -1.4286  -0.1391   0.1877  -0.0000
+  22 H2  :2px   -0.0000  -0.0032  -0.0963  -0.1546   0.1717   0.2644   0.0000
+  23 H2  :2py    0.0000   0.0536   0.1156   0.0694  -0.0267   0.4383  -0.0000
+  24 H2  :2pz    0.0800  -0.0000   0.0000   0.0000  -0.0000  -0.0000   0.6841
 
     Orbital        15       16       17       18       19
-   1 O   :1s    -0.4348  -0.0000   0.0000   0.0720  -0.0000
+   1 O   :1s    -0.4348  -0.0000  -0.0000   0.0720  -0.0000
    2 O   :1s    -1.6758  -0.0000   0.0000   0.4811  -0.0000
-   3 O   :1s     3.0567   0.0000  -0.0000   1.1694  -0.0000
+   3 O   :1s     3.0567   0.0000   0.0000   1.1694  -0.0000
    4 O   :2px   -0.0000   0.0000   0.0506   0.0000   0.8924
    5 O   :2py   -0.3178  -0.0000   0.0000   0.7296  -0.0000
    6 O   :2pz   -0.0000   0.1295  -0.0000   0.0000  -0.0000
-   7 O   :2px   -0.0000  -0.0000  -0.9513  -0.0000  -0.0771
-   8 O   :2py    1.6587   0.0000  -0.0000   0.0758  -0.0000
-   9 O   :2pz    0.0000  -0.7858   0.0000   0.0000   0.0000
-  10 O   :3d2-   0.0000  -0.0000   0.0259  -0.0000  -0.0831
-  11 O   :3d1-  -0.0000   0.1627  -0.0000   0.0000  -0.0000
-  12 O   :3d0    0.1391   0.0000  -0.0000   0.1819  -0.0000
-  14 O   :3d2+   0.0901   0.0000  -0.0000  -0.0378   0.0000
+   7 O   :2px    0.0000  -0.0000  -0.9513  -0.0000  -0.0771
+   8 O   :2py    1.6587   0.0000   0.0000   0.0758  -0.0000
+   9 O   :2pz    0.0000  -0.7858   0.0000  -0.0000   0.0000
+  10 O   :3d2-   0.0000   0.0000   0.0259  -0.0000  -0.0831
+  11 O   :3d1-   0.0000   0.1627  -0.0000   0.0000  -0.0000
+  12 O   :3d0    0.1391  -0.0000   0.0000   0.1819  -0.0000
+  14 O   :3d2+   0.0901   0.0000   0.0000  -0.0378   0.0000
   15 H1  :1s    -1.7221  -0.0000   0.6549  -0.8622  -0.3845
   16 H1  :1s     0.6758   0.0000  -0.2201   0.1739  -0.2122
   17 H1  :2px    0.3881   0.0000   0.4420   0.8192   0.7756
-  18 H1  :2py   -0.3130  -0.0000  -0.7055   0.5923   0.5772
-  19 H1  :2pz   -0.0000   0.7588  -0.0000  -0.0000  -0.0000
+  18 H1  :2py   -0.3130   0.0000  -0.7055   0.5923   0.5772
+  19 H1  :2pz    0.0000   0.7588  -0.0000   0.0000  -0.0000
   20 H2  :1s    -1.7221  -0.0000  -0.6549  -0.8622   0.3845
   21 H2  :1s     0.6758   0.0000   0.2201   0.1739   0.2122
   22 H2  :2px   -0.3881  -0.0000   0.4420  -0.8192   0.7756
-  23 H2  :2py   -0.3130  -0.0000   0.7055   0.5923  -0.5772
-  24 H2  :2pz   -0.0000   0.7588  -0.0000  -0.0000  -0.0000
+  23 H2  :2py   -0.3130   0.0000   0.7055   0.5923  -0.5772
+  24 H2  :2pz   -0.0000   0.7588  -0.0000   0.0000  -0.0000
 
  Printout of CI-coefficients abs greater than 0.05000 for root  1
  *** NOTE: this root is the reference state ***
@@ -1166,11 +1190,376 @@ File label for MO orbitals:  23Oct25   (CNOORB)
   10- 8 to 10- 7         1    0.46525706E-15      1.0000000000
  Number of coefficients less than 10^-11 times norm is 1272
 
+
+                       .------------------------------------.
+                       | --- SIRIUS Population Analysis --- |
+                       `------------------------------------'
+
+POPANA: Occupation of active orbitals:
+  1.989081  1.981381  1.976437  1.974628  0.025215  0.024209  0.017799  0.011251
+
+Kinetic energy expectation value of each occupied MO and multiplied with occupation number
+Kinetic energy MO   1  29.2185509434  58.4371018868
+Kinetic energy MO   2   2.8716471048   5.7119377281
+Kinetic energy MO   3   2.2582613540   4.4744757219
+Kinetic energy MO   4   1.8651310495   3.6863136840
+Kinetic energy MO   5   1.7511721873   3.4579132969
+Kinetic energy MO   6   3.9303183594   0.0991019469
+Kinetic energy MO   7   3.9986182441   0.0968038654
+Kinetic energy MO   8   3.7068618315   0.0659769479
+Kinetic energy MO   9   3.9049865776   0.0439358864
+
+                       Energy analysis
+        ----------------------------------------------------------
+           Total energy                    -76.1476141590
+           Kinetic energy                   76.0735609643
+           Potential energy               -152.2211751233
+           Nuclear repulsion energy          9.0550045256
+           -V/T                              2.000973
+        ----------------------------------------------------------
+
+
+      Total net, overlap, and gross populations, summed over all MOs
+      Type:   HJPOP    
+
+           O         H1        H2        Gross 
+
+ O         7.6053    0.3591    0.3591    8.3236
+ H1        0.3394    0.5345   -0.0357    0.8382
+ H2        0.3394   -0.0357    0.5345    0.8382
+
+
+      Net, overlap, and gross populations,  contributions from individual MOs
+      Type:   HJPOP    
+
+      Molecular orbital number   1, occupation 2.00000, symmetry  1
+
+           O         H1        H2        Gross 
+
+ O         2.0003   -0.0001   -0.0001    2.0000
+
+      Molecular orbital number   2, occupation 1.98908, symmetry  1
+
+           O         H1        H2        Gross 
+
+ O         1.7294    0.0465    0.0465    1.8224
+ H1        0.0678    0.0136    0.0019    0.0833
+ H2        0.0678    0.0019    0.0136    0.0833
+
+      Molecular orbital number   3, occupation 1.98138, symmetry  1
+
+           O         H1        H2        Gross 
+
+ O         1.8983    0.0160    0.0160    1.9304
+ H1        0.0234    0.0020    0.0001    0.0255
+ H2        0.0234    0.0001    0.0020    0.0255
+
+      Molecular orbital number   4, occupation 1.97644, symmetry  1
+
+           O         H1        H2        Gross 
+
+ O         1.1153    0.1149    0.1149    1.3452
+ H1        0.0911    0.1828    0.0417    0.3156
+ H2        0.0911    0.0417    0.1828    0.3156
+
+      Molecular orbital number   5, occupation 1.97463, symmetry  1
+
+           O         H1        H2        Gross 
+
+ O         0.7914    0.1918    0.1918    1.1749
+ H1        0.1601    0.3184   -0.0786    0.3999
+ H2        0.1601   -0.0786    0.3184    0.3999
+
+      Molecular orbital number   6, occupation 0.02521, symmetry  1
+
+           O         H1        H2        Gross 
+
+ O         0.0200   -0.0039   -0.0039    0.0123
+ H1       -0.0011    0.0101   -0.0026    0.0065
+ H2       -0.0011   -0.0026    0.0101    0.0065
+
+      Molecular orbital number   7, occupation 0.02421, symmetry  1
+
+           O         H1        H2        Gross 
+
+ O         0.0233   -0.0057   -0.0057    0.0119
+ H1       -0.0027    0.0072    0.0017    0.0062
+ H2       -0.0027    0.0017    0.0072    0.0062
+
+      Molecular orbital number   8, occupation 0.01780, symmetry  1
+
+           O         H1        H2        Gross 
+
+ O         0.0165   -0.0000   -0.0000    0.0164
+ H1        0.0006    0.0001    0.0000    0.0007
+ H2        0.0006    0.0000    0.0001    0.0007
+
+      Molecular orbital number   9, occupation 0.01125, symmetry  1
+
+           O         H1        H2        Gross 
+
+ O         0.0109   -0.0004   -0.0004    0.0101
+ H1        0.0003    0.0003    0.0000    0.0006
+ H2        0.0003    0.0000    0.0003    0.0006
+
+
+      Total gross populations of AO basis functions, summed over all MOs
+      Type:   HJPOP    
+    1  O       1s      2.0004
+    2  O       1s      1.7858
+    3  O       1s     -0.1274
+    4  O       2px     1.3584
+    5  O       2py     1.5420
+    6  O       2pz     1.8003
+    7  O       2px    -0.1814
+    8  O       2py    -0.0138
+    9  O       2pz     0.1453
+   10  O       3d2-    0.0102
+   11  O       3d1-    0.0012
+   12  O       3d0     0.0024
+   13  O       3d1+ Less than 1.0e-5
+   14  O       3d2+    0.0001
+   15  H1      1s      1.0002
+   16  H1      1s     -0.2485
+   17  H1      2px     0.0331
+   18  H1      2py     0.0272
+   19  H1      2pz     0.0262
+   20  H2      1s      1.0002
+   21  H2      1s     -0.2485
+   22  H2      2px     0.0331
+   23  H2      2py     0.0272
+   24  H2      2pz     0.0262
+
+ Sum = total electronic charge  :   10.0000
+ No. of AOs with gross population < 1.0e-5:    1 out of   24
+
+
+      Partial gross population of AO basis functions for each MO
+      distributed over AO types for each center
+      Type:   HJPOP    
+
+      Molecular orbital number   1, occupation 2.00000, symmetry  1
+
+           O         H1        H2    
+
+   1s      2.0000    0.0000    0.0000
+
+      Molecular orbital number   2, occupation 1.98908, symmetry  1
+
+           O         H1        H2    
+
+   1s      1.6793    0.0576    0.0576
+   2px     0.0000    0.0110    0.0110
+   2py     0.1430    0.0148    0.0148
+   3d0    -0.0002    0.0000    0.0000
+   3d2+    0.0003    0.0000    0.0000
+
+      Molecular orbital number   3, occupation 1.98138, symmetry  1
+
+           O         H1        H2    
+
+   2pz     1.9292    0.0255    0.0255
+   3d1-    0.0012    0.0000    0.0000
+
+      Molecular orbital number   4, occupation 1.97644, symmetry  1
+
+           O         H1        H2    
+
+   1s     -0.0280    0.2919    0.2919
+   2px     0.0000    0.0235    0.0235
+   2py     1.3707    0.0002    0.0002
+   3d0     0.0026    0.0000    0.0000
+   3d2+   -0.0001    0.0000    0.0000
+
+      Molecular orbital number   5, occupation 1.97463, symmetry  1
+
+           O         H1        H2    
+
+   1s      0.0000    0.3889    0.3889
+   2px     1.1645   -0.0011   -0.0011
+   2py     0.0000    0.0120    0.0120
+   3d2-    0.0105    0.0000    0.0000
+
+      Molecular orbital number   6, occupation 0.02521, symmetry  1
+
+           O         H1        H2    
+
+   1s      0.0000    0.0067    0.0067
+   2px     0.0125   -0.0002   -0.0002
+   3d2-   -0.0002    0.0000    0.0000
+
+      Molecular orbital number   7, occupation 0.02421, symmetry  1
+
+           O         H1        H2    
+
+   1s      0.0008    0.0062    0.0062
+   2px     0.0000   -0.0002   -0.0002
+   2py     0.0111    0.0001    0.0001
+
+      Molecular orbital number   8, occupation 0.01780, symmetry  1
+
+           O         H1        H2    
+
+   2pz     0.0164    0.0007    0.0007
+
+      Molecular orbital number   9, occupation 0.01125, symmetry  1
+
+           O         H1        H2    
+
+   1s      0.0067    0.0004    0.0004
+   2py     0.0033    0.0002    0.0002
+
+      Total gross population of AO basis functions, summed over all MOs
+      distributed over AO types for each center
+      Type:   HJPOP    
+
+           O         H1        H2    
+
+      s    3.6588    0.7518    0.7518
+
+   2px     1.1770    0.0331    0.0331
+   2py     1.5282    0.0272    0.0272
+   2pz     1.9456    0.0262    0.0262
+      p    4.6508    0.0865    0.0865
+
+   3d2-    0.0102    0.0000    0.0000
+   3d1-    0.0012    0.0000    0.0000
+   3d0     0.0024    0.0000    0.0000
+   3d2+    0.0001    0.0000    0.0000
+      d    0.0140    0.0000    0.0000
+
+    All    8.3236    0.8382    0.8382
+
+      Partial gross population of the centers from each MO
+      Type:   HJPOP    
+
+      Molecular orbital number   1, occupation 2.00000, symmetry  1
+ O         2.00 ; H1       -0.00 ; H2       -0.00 ;
+
+      Molecular orbital number   2, occupation 1.98908, symmetry  1
+ O         1.82 ; H1        0.08 ; H2        0.08 ;
+
+      Molecular orbital number   3, occupation 1.98138, symmetry  1
+ O         1.93 ; H1        0.03 ; H2        0.03 ;
+
+      Molecular orbital number   4, occupation 1.97644, symmetry  1
+ O         1.35 ; H1        0.32 ; H2        0.32 ;
+
+      Molecular orbital number   5, occupation 1.97463, symmetry  1
+ O         1.17 ; H1        0.40 ; H2        0.40 ;
+
+      Molecular orbital number   6, occupation 0.02521, symmetry  1
+ O         0.01 ; H1        0.01 ; H2        0.01 ;
+
+      Molecular orbital number   7, occupation 0.02421, symmetry  1
+ O         0.01 ; H1        0.01 ; H2        0.01 ;
+
+      Molecular orbital number   8, occupation 0.01780, symmetry  1
+ O         0.02 ; H1        0.00 ; H2        0.00 ;
+
+      Molecular orbital number   9, occupation 0.01125, symmetry  1
+ O         0.01 ; H1        0.00 ; H2        0.00 ;
+
+
+      Total atomic gross populations
+      ------------------------------
+
+@    HJPOP    O      -0.32; H1      0.16; H2      0.16; 
+
+     Sum = total charge:   -0.0000
+
+ Molecular dipole moment calculated from gross populations
+                 au               Debye          C m (/(10**-30)
+ x            0.000000           0.000000           0.000000
+ y            0.363848           0.924809           3.084831
+ z            0.000000           0.000000           0.000000
+Tot           0.363848           0.924809           3.084831
+
+
+      Dipole moment analysis
+      ----------------------
+
+      Orbital    Sym.      X           Y           Z     Occ.number
+          1       1    0.000000   -0.448984    0.000000    2.000000
+          2       1    0.000000   -1.064775    0.000000    1.989081
+          3       1    0.000000   -0.355339    0.000000    1.981381
+          4       1    0.000000    0.648943    0.000000    1.976437
+          5       1    0.000000    0.415302    0.000000    1.974628
+          6       1    0.000000    0.008456    0.000000    0.025215
+          7       1    0.000000    0.015445    0.000000    0.024209
+          8       1    0.000000   -0.002446    0.000000    0.017799
+          9       1    0.000000   -0.011078    0.000000    0.011251
+
+         Electronic    0.000000    0.794475    0.000000
+         Nuclear       0.000000   -0.000001    0.000000
+         Total         0.000000    0.794473    0.000000
+
+               Total dipole moment (a.u.)  =   0.794473
+               Total dipole moment (Debye) =   2.019154
+
+
+      Quadrupole moment analysis
+      --------------------------
+
+ Origin of second order moments:   0.00000   0.00000   0.00000 bohr
+
+ Occupation weighted orbital second order moments
+ (except <r2> which shows spatial extent of orbital)
+
+ Orbital     XX       YY       ZZ       XY       XZ       YZ       RR         <r2>
+
+    1      0.0354   0.1362   0.0354   0.0000   0.0000   0.0000   0.2070     0.1035
+    2      1.1675   1.5573   1.0052   0.0000   0.0000   0.0000   3.7300     1.8752
+    3      0.9049   0.9366   2.4987   0.0000   0.0000   0.0000   4.3402     2.1905
+    4      1.6009   2.4964   0.8314   0.0000   0.0000   0.0000   4.9287     2.4937
+    5      3.5137   1.2431   0.8472   0.0000   0.0000   0.0000   5.6040     2.8380
+    6      0.0508   0.0218   0.0103   0.0000   0.0000   0.0000   0.0828     3.2853
+    7      0.0339   0.0336   0.0111  -0.0000   0.0000   0.0000   0.0786     3.2465
+    8      0.0153   0.0145   0.0384   0.0000   0.0000   0.0000   0.0682     3.8318
+    9      0.0130   0.0210   0.0102   0.0000   0.0000   0.0000   0.0441     3.9231
+ Summed   -7.3353  -6.4605  -5.2879   0.0000   0.0000   0.0000    trace = -19.0836
+ Nuclear   4.2186   2.0233   0.0000   0.0000   0.0000   0.0000    trace =   6.2419
+ Total    -3.1166  -4.4372  -5.2879   0.0000   0.0000   0.0000    trace = -12.8417
+
+          Quadrupole moments relative to mass center  0.000000 -0.099054  0.000000
+
+          -3.1166  -4.2798  -5.2879   0.0000   0.0000   0.0000; Trace -12.6843
+
+      Diagonalization of quadrupole tensor, origin  0.000000  0.000000  0.000000
+      The quadrupole tensor:
+
+               Column   1     Column   2     Column   3
+       1       1.74589384
+       2       0.00000000    -0.23493430
+       3       0.00000000     0.00000000    -1.51095954
+    ==== End of matrix output ====
+
+               Eigenvalues                Eigenvectors
+                 1.745894            1.000000  0.000000  0.000000
+                -0.234934           -0.000000  1.000000  0.000000
+                -1.510960            0.000000  0.000000  1.000000
+
+      Diagonalization of quadrupole tensor relative to mass center 0.000000-0.099054 0.000000
+      The quadrupole tensor:
+
+               Column   1     Column   2     Column   3
+       1       1.66719776
+       2       0.00000000    -0.07754214
+       3       0.00000000     0.00000000    -1.58965562
+    ==== End of matrix output ====
+
+               Eigenvalues                Eigenvectors
+                 1.667198            1.000000  0.000000  0.000000
+                -0.077542           -0.000000  1.000000  0.000000
+                -1.589656            0.000000  0.000000  1.000000
+
+      End of quadrupole moment analysis
+
   Total CPU  time used in SIRIUS :   0.19 seconds
   Total wall time used in SIRIUS :   0.19 seconds
 
  
-     Date and time (Linux)  : Thu Oct 23 09:58:53 2025
+     Date and time (Linux)  : Wed Oct 14 20:38:57 2026
      Host name              : adm-110765.pc.sdu.dk                    
 
 
@@ -1178,9 +1567,9 @@ File label for MO orbitals:  23Oct25   (CNOORB)
                      | End of Wave Function Section (SIRIUS) |
                      `---------------------------------------'
 
-  Total CPU  time used in DALTON:   0.21 seconds
-  Total wall time used in DALTON:   0.22 seconds
+  Total CPU  time used in DALTON:   0.20 seconds
+  Total wall time used in DALTON:   0.21 seconds
 
  
-     Date and time (Linux)  : Thu Oct 23 09:58:53 2025
+     Date and time (Linux)  : Wed Oct 14 20:38:57 2026
      Host name              : adm-110765.pc.sdu.dk                    

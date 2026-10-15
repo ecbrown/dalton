@@ -3,7 +3,7 @@
 !
 !     MULBSI has been added for multiple basis sets (WK/UniKA/31-10-2002).
 
-      REAL*8  CHARGE, CORD, GNUEXP
+      REAL*8  CHARGE, CORD, GNUEXP,  CHRN, COOO
 
       INTEGER         NUCNUM, NUCDEG, ISTBNU, NCTOT,                    &
      &        NUCIND, NUCDEP, NTRACO, ITRACO, NATOMS, NFLOAT, NGHOST,   &
@@ -13,6 +13,7 @@
      &        NUCLEIlast, NUCLEClast
       LOGICAL GAUNUC, NOORBT
       COMMON /NUCLEI/ CHARGE(MXCENT), CORD(3,MXCENT), GNUEXP(MXCENT),   &
+     &                CHRN(MXCENT),   COOO(3,MXCENT),                   &
      &                                NUCNUM(MXCENT,8), NUCDEG(MXCENT), &
      &                ISTBNU(MXCENT), NDEGNM(MXCENT), NUCIND, NUCDEP,   &
      &                NTRACO, ITRACO(3), NATOMS, NFLOAT, NGHOST,        &

@@ -108,10 +108,10 @@ C
 *---------------------------------------------------------------------*
       ELSE IF (LABELH.EQ.'HAM0    ') THEN
 
-         IF (LWORK .LT. NBAST) THEN
+         IF (LWORK .LT. NNBASX) THEN
             CALL QUIT('Insufficient work space in CC_GET_RMAT.')
          END IF
-         CALL RDONEL('OVERLAP ',.TRUE.,WORK,NBAST)
+         CALL RDONEL('OVERLAP ',.TRUE.,WORK,NNBASX)
          CALL CCSD_SYMSQ(WORK,ISYM0,RMAT) 
 
 *---------------------------------------------------------------------*

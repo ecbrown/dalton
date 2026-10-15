@@ -887,7 +887,7 @@ template <int L> void RIntegralX(TripleX64<L> & Rtuv, double k, double Rd, const
     double ** gamma = IncompleteGamma.gamma_table;
     double *  gamma2 = IncompleteGammas[L].gamma_table_vals;
 
-    //compute the auxilliary integrals
+    //compute the auxiliary integrals
     {
         double kw2 = k / (1+k*Rd*Rd);
         cacheline64 kw2R2 = R2*kw2;

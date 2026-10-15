@@ -3,7 +3,7 @@
 #    -----------
 #    Molecule:         H2O
 #    Wave Functions:   RHF, SOS-MP2, and MCSCF (CAS) / cc-pVDZ
-#    Test Purpose:     Check energy calculation with symmetry and .NUCMOD option
+#    Test Purpose:     Check MCSCF energy calculation and popana with symmetry and .NUCMOD, .SOSMP2 options
 
 import os
 import sys
@@ -14,9 +14,9 @@ from runtest_dalton import Filter, TestRun
 test = TestRun(__file__, sys.argv)
 
 f = Filter()
-f.add(re = 'Basis set used is \"cc-pVDZ\" from the basis set library\.')
+f.add(re = r'Basis set used is \"cc-pVDZ\" from the basis set library\.')
 
-f.add(string = 'Nuclear repulsion energy',
+f.add(string = '@  Nuclear repulsion energy',
       rel_tolerance = 1.0e-10)
 
 f.add(from_string = 'Wave function specification',
@@ -37,6 +37,26 @@ f.add(string = 'Final MCSCF energy:',
 
 f.add(from_string = 'Occupancies of natural orbitals',
       to_string = 'Head-Gordon',
+      abs_tolerance = 1.0e-5)
+
+f.add(from_string = 'MO gross populations of atomic GTO shells',
+      to_string = 'End of orbital population output',
+      abs_tolerance = 1.0e-5)
+
+f.add(from_string = 'SIRIUS Population Analysis',
+      to_string = 'Net, overlap, and gross populations',
+      abs_tolerance = 1.0e-5)
+
+f.add(from_string = 'Total gross populations of AO basis',
+      to_string = 'Sum = total electronic charge',
+      abs_tolerance = 1.0e-5)
+
+f.add(from_string = 'Dipole moment analysis',
+      to_string = 'Total dipole moment (Debye)',
+      abs_tolerance = 1.0e-5)
+
+f.add(from_string = 'Quadrupole moment analysis',
+      to_string = 'End of quadrupole',
       abs_tolerance = 1.0e-5)
 
 

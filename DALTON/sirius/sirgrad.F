@@ -657,7 +657,7 @@ C
 C ***** add one-electron contribution to FCAO
 C
 C     One-electron contribution is not added for the construction of
-C     the exchange operator in the auxilliary basis (WK/UniKA/04-11-2002).
+C     the exchange operator in the auxiliary basis (WK/UniKA/04-11-2002).
       IF (.NOT. (R12TRA .OR. R12ECO))
      &     CALL DAXPY(N2BASX,D1,WRK(KH1AO),1,FCAO,1)
 C
@@ -680,7 +680,7 @@ C
         END IF
       END IF
  1000 FORMAT(/' FCAO = Fock matrix, inactive part (AO-basis)')
- 1001 FORMAT(/' FCAO = Fock matrix, inactive part (auxilliary basis)')
+ 1001 FORMAT(/' FCAO = Fock matrix, inactive part (auxiliary basis)')
  1100 FORMAT(/' FVAO = Fock matrix, active part (AO-basis)')
  1101 FORMAT(/' FSAO = Fock matrix, spin-density part (AO-basis)')
 C

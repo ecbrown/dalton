@@ -283,9 +283,9 @@ C     Fock matrices, we read here the overlap matrix:
 C------------------------------------------------------------------
 C
       IF (I1DXORD.EQ.1 .AND. (.NOT.LONLYEXP)) THEN
-         IF (LWRK0.LT.NBAST) 
+         IF (LWRK0.LT.NNBASX) 
      &     CALL QUIT('Insufficient work space in CCEFFFOCK.')
-         CALL RDONEL('OVERLAP ',.TRUE.,WORK(KEND1),NBAST)
+         CALL RDONEL('OVERLAP ',.TRUE.,WORK(KEND1),NNBASX)
          CALL CCSD_SYMSQ(WORK(KEND1),ISYM0,WORK(KOVERLP))
       END IF 
 

@@ -3,7 +3,7 @@
 #    -------------
 #    Molecule:         H2O
 #    Wave Functions:   SCF, MP2, and MCSCF (CAS) / cc-pVDZ (Atombasis)
-#    Test Purpose:     Check MCSCF energy calculation without symmetry
+#    Test Purpose:     Check MCSCF energy and popana calculation without symmetry
 
 import os
 import sys
@@ -15,7 +15,7 @@ test = TestRun(__file__, sys.argv)
 
 f = Filter()
 
-f.add(string = 'Nuclear repulsion energy',
+f.add(string = '@  Nuclear repulsion energy',
       rel_tolerance = 1.0e-10)
 
 f.add(from_string = 'Wave function specification',
@@ -31,6 +31,27 @@ f.add(string = 'Final MCSCF energy:',
 f.add(from_string = 'Occupancies of natural orbitals',
       to_string = 'Head-Gordon',
       abs_tolerance = 1.0e-5)
+
+f.add(from_string = 'MO gross populations of atomic GTO shells',
+      to_string = 'End of orbital population output',
+      abs_tolerance = 1.0e-5)
+
+f.add(from_string = 'SIRIUS Population Analysis',
+      to_string = 'Net, overlap, and gross populations',
+      abs_tolerance = 1.0e-5)
+
+f.add(from_string = 'Total gross populations of AO basis',
+      to_string = 'Sum = total electronic charge',
+      abs_tolerance = 1.0e-5)
+
+f.add(from_string = 'Dipole moment analysis',
+      to_string = 'Total dipole moment (Debye)',
+      abs_tolerance = 1.0e-5)
+
+f.add(from_string = 'Quadrupole moment analysis',
+      to_string = 'End of quadrupole',
+      abs_tolerance = 1.0e-5)
+
 
 test.run(['energy_nosymm.dal'], ['H2O_cc-pVDZ.mol'], f={'out': f})
 

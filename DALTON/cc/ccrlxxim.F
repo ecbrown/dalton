@@ -142,7 +142,7 @@ C
       END IF
       
       ! read zero-order overlap matrix from file and square up
-      CALL RDONEL('OVERLAP ',.TRUE.,WORK(KEND1),NBAST)
+      CALL RDONEL('OVERLAP ',.TRUE.,WORK(KEND1),NNBASX)
       CALL CCSD_SYMSQ(WORK(KEND1),ISYM0,WORK(KOVERLP))
 
 

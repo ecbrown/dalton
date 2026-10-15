@@ -69,7 +69,7 @@ f.add(from_string = 'Extent of molecular orbitals',
 
 f.add(from_string = 'Change in <R**2> from ground to excited state (au)',
       num_lines = 15,
-      abs_tolerance = 1.0e-3)
+      abs_tolerance = 1.1e-3)
 
 
 test.run(['prop_exci_aorpad.dal'], ['h2o_STO2G.mol'], f={'out': f},

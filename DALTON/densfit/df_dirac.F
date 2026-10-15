@@ -937,7 +937,7 @@ C  /* Deck df_index_shift */
      &                          NIND,MODE)
 C*****************************************************************************
 C    
-C     Shifts the index for the auxilliary fit function such that the first fit
+C     Shifts the index for the auxiliary fit function such that the first fit
 C     functions get index 1 and the last nbasisaux
 C
 C     MODE 1 : To be used in the Fock matrix construction where the labels are
@@ -977,7 +977,7 @@ C           Nonrelativistic or large component functions
 C           Huckel or small component functions
             IND_SHIFT(J) = NLARGE
          ELSEIF (ICLASSES(J).EQ.3) THEN
-C           Auxilliary functions for density fitting
+C           Auxiliary functions for density fitting
             IND_SHIFT(J) = NLARGE + NSMALL
          ELSEIF (ICLASSES(J).EQ.0) THEN
 C           The null function comes after the normal aux. functions

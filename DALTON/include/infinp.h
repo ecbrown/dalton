@@ -26,7 +26,7 @@
      &                MAXMAC,MAXMIC,MAXJT,MAXCIT,MAXUIT,MAXAPM,MAXABS,  &
      &                ITRLVL,ITRFIN,JCHSYM,JCHORB,                      &
      &                NROOCI,ISTACI, MXCIMA,        IMCCNO, N_in_RN,    &
-     &                SPINDENS_lvl, MIN_MOL_CHARGE
+     &                SPINDENS_lvl, MIN_MOL_CHARGE, IPOPTYP
       COMMON /INTINP/ NFIELD, ISPIN,NMCAVER,ISTATE,LSYM,NACTEL, MCTYPE, &
      &                LSOLMX,NLMSOL,NELMN1,NELMX1,NELMN3,NELMX3,        &
      &                LROOTS,NROOTS,IROOT(MAXRTS),                      &
@@ -35,7 +35,7 @@
      &                MAXMAC,MAXMIC,MAXJT,MAXCIT,MAXUIT,MAXAPM,MAXABS,  &
      &                ITRLVL,ITRFIN,JCHSYM,JCHORB,                      &
      &                NROOCI,ISTACI, MXCIMA,        IMCCNO, N_in_RN,    &
-     &                SPINDENS_lvl, MIN_MOL_CHARGE
+     &                SPINDENS_lvl, MIN_MOL_CHARGE, IPOPTYP
 !
       LOGICAL         FLAG,        DOSCF,DOMP2,DOCINO,DOCI,DOMC,DORSP,  &
      &                FCVORB,LNOROT,LMOORD,DIRFCK,CORHOL,CORRLX,RESPHP, &

@@ -46,7 +46,7 @@ f.add(from_string = 'Variable settings for Cubic Response calculation',
       rel_tolerance = 1.0e-5)
 
 # Cubic response
-f.add(re = 'gamma\([XYZ];[XYZ],[XYZ],[XYZ]\)',
+f.add(re = r'gamma\([XYZ];[XYZ],[XYZ],[XYZ]\)',
       rel_tolerance = 1.0e-4)
 
 test.run(['rsp_3rdharm.dal'], ['LiH_4-31G.mol'], f={'out': f},
