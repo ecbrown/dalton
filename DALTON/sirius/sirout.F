@@ -539,9 +539,9 @@ C
 
       IF (MOLDEN) THEN
          KREL2 = KFREE
-         CALL MEMGET('REAL', KAOSO, N2BASX,      WRK, KFREE, LFREE)
-         CALL MEMGET('REAL', KUCMO, NORBT*NBAST, WRK, KFREE, LFREE)
-         CALL MEMGET('REAL', KOVEC, NBAST,       WRK, KFREE, LFREE)
+         CALL MEMGET2('REAL','AOSO',KAOSO, N2BASX,     WRK, KFREE,LFREE)
+         CALL MEMGET2('REAL','UCMO',KUCMO, NORBT*NBAST,WRK, KFREE,LFREE)
+         CALL MEMGET2('REAL','OVEC',KOVEC, NBAST,      WRK, KFREE,LFREE)
          CALL MOLDEN_MOS(1,WRK(KCMO), WRK(KOCCNO), WRK(KAOSO),
      &                   WRK(KUCMO), WRK(KOVEC))
 !        CALL  MOLDEN_MOS(ITASK,CMO,OCCUP,ORBTRA,UCMO,ORBVEC)
@@ -551,6 +551,15 @@ C
 C
 C ***  Print final MCSCF orbitals ***
 C
+      KA_occ = KFREE
+      do i = 1, nasht
+         j = isx(nisht+i) -1
+         WRK(KA_occ-1+i) = WRK(KOCCNO + j)
+      end do
+      MO_first = 1
+      MO_last  = MIN(NORBT,NOCCT+5)
+      CALL ORBPOP(WRK(KCMO),WRK(KA_occ),MO_first,MO_last)
+
       IF (IPRI4 .GE. 5) P4FLAG(5) = .TRUE.
       IF (P4FLAG(5)) THEN
          WRITE(LUPRI,'(/A,2X,A,2X,A)') 'File label for MO orbitals:',
@@ -576,8 +585,8 @@ c--renzo modif
             WRITE (LUPRI,1077) LCINDX-LFREE
             GO TO 110
          END IF
-         CALL MEMGET('REAL',KCINDX,LCINDX,WRK,KFREE,LFREE)
-         CALL MEMGET('WORK',KWRK2,LWRK2,WRK,KFREE,LFREE)
+         CALL MEMGET2('REAL','ICINDX',KCINDX,LCINDX,WRK,KFREE,LFREE)
+         CALL MEMGET2('WORK','WORK',KWRK2,LWRK2,WRK,KFREE,LFREE)
 C
          REWIND LUIT1
          CALL MOLLB2(TABLE(4),RTNLBL,LUIT1,LUPRI)

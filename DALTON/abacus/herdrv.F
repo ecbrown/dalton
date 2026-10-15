@@ -2087,7 +2087,7 @@ C
 C&&&& SOFOCK - construction of Fock matrices in SO-basis
                   SOFOCK = .TRUE.
                GO TO 100
-    6          CONTINUE
+    6          CONTINUE ! .TIME
                   TKTIME = .TRUE.
                GO TO 100
     7          CONTINUE

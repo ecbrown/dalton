@@ -4572,12 +4572,12 @@ C *** Option 5 >MULLIK<  Mulliken population analysis
 C
 C *** Option 6 >NETALL<  All net population analysis
   106 FLAG(73) = .FALSE.
-      IPRMUL = MAX(IPRMUL,5)
+      IPRMUL = MAX(IPRMUL,8)
       GO TO 100
 C
 C *** Option 7 >NETMO <  Net MO population analysis
   107 FLAG(73) = .FALSE.
-      IPRMUL = MAX(IPRMUL,3)
+      IPRMUL = MAX(IPRMUL,5)
       GO TO 100
 C
 C *** Option 8 >QUADRP<  Quadrupole moments

@@ -1,3 +1,4 @@
+#define SIRPOP_DEBUG -1
 !  Dalton, a molecular electronic structure program
 !  Copyright (C) The Dalton Authors (see AUTHORS file for details).
 !
@@ -55,14 +56,14 @@ C
       CHARACTER*12 POPANA_TYPE
       REAL*8 :: DV(NNASHX), AOCC(NASHT), OCCUP(NORBT) ! automatic arrays
 
-#ifdef SIRPOP_DEBUG
+#if SIRPOP_DEBUG > 1
       logical first_call
       data first_call/.true./
 #endif
 C
 C
       CALL QENTER('SIRPOP')
-C 
+C
       POPKEY = INP_POPKEY
       IPRMUL_SAVE  = IPRMUL
 C IPOPTYP in infinp.h: select type of population analysis
@@ -87,7 +88,7 @@ C IPOPTYP in infinp.h: select type of population analysis
          CALL QUIT('Unrecognized POPKEY : '//POPKEY)
       END IF
 
-#ifdef SIRPOP_DEBUG
+#if SIRPOP_DEBUG > 1
       if (first_call) then
          write (lupri,'(//A)')
      &   '  *** TEST DEBUG OUTPUT SIRPOP FIRST CALL ***'
@@ -113,9 +114,9 @@ C
       LFREE = LFREE_INPUT
       CALL MEMGET('REAL',KCMO  ,NCMOT ,WRK,KFREE,LFREE)
 C
-      CALL MEMGET('REAL',KOVLP ,N2BASX,WRK,KFREE,LFREE)
-      CALL MEMGET('REAL',KCMOCG,NBAST*NOCCT,WRK,KFREE,LFREE)
-      CALL MEMGET('REAL',KSS   ,N2BASX,WRK,KFREE,LFREE)
+      CALL MEMGET2('REAL','OVLP',  KOVLP  ,N2BASX,WRK,KFREE,LFREE)
+      CALL MEMGET2('REAL','CMOCGT',KCMOCGT,NBAST*NOCCT,WRK,KFREE,LFREE)
+      CALL MEMGET2('REAL','SS',    KSS    ,N2BASX,WRK,KFREE,LFREE)
 C
 C     ***** Get the MO coefficients and NO occupation numbers
 C
@@ -180,10 +181,10 @@ C
 C
 C     *****     Transform from symmetry orbital basis to cgto basis
 C
-      CALL POPTRA(POPANA_TYPE,WRK(KCMO),WRK(KOVLP),WRK(KCMOCG),WRK(KSS))
+      CALL POPTRA(POPANA_TYPE,WRK(KCMO),1,NOCCT,WRK(KCMOCGT),WRK(KSS))
       IF (IPRMUL .GT. 20) THEN
          WRITE (LUPRI,'(/A)') 'SIRPOP: occuppied MOs in AO basis:'
-         CALL OUTPUT(WRK(KCMOCG),1,NBAST,1,NOCCT,NBAST,NOCCT,-1,LUPRI)
+         CALL OUTPUT(WRK(KCMOCGT),1,NBAST,1,NOCCT,NBAST,NOCCT,-1,LUPRI)
          WRITE (LUPRI,'(/A)') 'SIRPOP: Overlap matrix in SO basis:'
          CALL OUTPUT(WRK(KOVLP),1,NBAST,1,NBAST,NBAST,NBAST,-1,LUPRI)
          WRITE (LUPRI,'(/A)') 'SIRPOP: Overlap matrix in AO basis:'
@@ -203,14 +204,14 @@ C
          CALL MEMGET('REAL',KPOPC  ,NBAST*NOCCT,WRK,KFREE,LFREE)
 !        reuse allocation for "OVLP" for VIRIAL and MULLIKEN to "POPNET" in MULLIKEN
          KPOPNET = KOVLP
-         CALL MULLIKEN (POPANA_TYPE,OCCUP,WRK(KCMOCG),
+         CALL MULLIKEN (POPANA_TYPE,OCCUP,WRK(KCMOCGT),
      *                  WRK(KPOPNAB),WRK(KPOPABI),WRK(KPOPC),
      *                  WRK(KSS),WRK(KPOPNET))
       END IF
 C
 C     *****     Dipole moment analysis
 C
-      IF (DIPOLM .OR. QUADRM) THEN
+      IF (DIPOLM .OR. -QUADRM) THEN
          KDIPM  = KFREE
          KWRK3D = KDIPM  + N2BASX*3
          CALL POP_DIPMOM (DIPOL,WRK(KCMO),OCCUP,WRK(KDIPM),WRK(KWRK3D))
@@ -221,7 +222,7 @@ C
       IF (QUADRM) THEN
          KQUMAT = KFREE
          KWRK3Q = KQUMAT + N2BASX*6
-         CALL POP_QUADRP(DIPOL,WRK(KCMO),OCCUP,WRK(KQUMAT),WRK(KWRK3D))
+         CALL POP_QUADRP(DIPOL,WRK(KCMO),OCCUP,WRK(KQUMAT),WRK(KWRK3Q))
       END IF
 C
  9999 CONTINUE
@@ -238,7 +239,6 @@ C Purpose:
 C      Form the kinetic energy and print an energy analysis
 C
 #include "implicit.h"
-#include "dummy.h"
 C
       DIMENSION CMO(NCMOT),OCCUP(NORBT),T(NNBAST)
 C
@@ -345,54 +345,72 @@ C
       RETURN
       END
 C  /* Deck poptra */
-      SUBROUTINE POPTRA (POPANA_TYPE,CMO,S,CMOCGT,SS)
+      SUBROUTINE POPTRA (POPANA_TYPE,CMO,MO_FIRST,MO_LAST,CMOCGT,SS)
 C
 C Purpose: transform the mo coefficients and overlap matrix
 C          from symmetry orbital basis to cgto basis.
-C          Called from SIRPOP
+C          Called from SIRPOP and ORBPOP
+C Output:
+C   CMOCGT : mo coefficients in cgto basis, order inactive,active,secondary
+C   SS     : overlap matrix in cgto basis
 C
 #include "implicit.h"
 C
       CHARACTER*12 POPANA_TYPE
-      REAL*8    CMO(NCMOT)         , S(NBAST,NBAST)
-      REAL*8    CMOCGT(NBAST,NOCCT), SS(NBAST,NBAST)
-C
-C   infinp.h : IPOPTYP
-C   inforb.h : NBAST,NNBAST,...
-C   aosotr.h : CTRAN, ITRAN, JTRAN
-C
+      REAL*8    CMO(NCMOT)
+      INTEGER   MO_FIRST,MO_LAST
+      REAL*8    CMOCGT(NBAST,*), SS(NBAST,NBAST)
+
+!   infinp.h : IPOPTYP
+!   infind.h : ISX(:), ISMO(:)
+!   inforb.h : NBAST,NNBAST,...
+!   infpri.h : IPRMUL
+!   aosotr.h : CTRAN, ITRAN, JTRAN
+
 #include "priunit.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "infinp.h"
+#include "infind.h"
 #include "inforb.h"
 #include "infpri.h"
 #include "aosotr.h"
+
+      REAL*8, allocatable :: S(:,:) !S(NBAST,NBAST) overlap in sym.orb. b asis
+      LOGICAL ANTSYM
+
+!     Check if input is valid
+      IF (MO_FIRST .LT. 1 .OR. MO_LAST .GT. NORBT .OR.
+     &    MO_FIRST .GT. MO_LAST) THEN
+         WRITE(LUPRI,*) 'Error POPTRA: MO range ', MO_FIRST,MO_LAST,
+     &    ' is outside valid interval',1,NORBT
+         CALL QUIT('Error POPTRA: MO range outside valid interval')
+      END IF
 C
-      LOGICAL FOUND
+C     Read (modified) AO integrals for population analysis
 C
-C     Read AO integrals for population analysis
-C
-      FOUND = .FALSE.
-      IF (IPOPTYP .EQ. 1) THEN
+      allocate( S(nbast,nbast) )
+      JPOPTYP = ABS(IPOPTYP)
+      JPOPTYP = MOD(JPOPTYP,10)
+      IF (JPOPTYP .LE. 1) THEN
 C     *****   Read in overlap integrals from AOPROPER (unit LUPROP)
-         CALL RDPROP('OVERLAP ',SS,FOUND)
+         CALL RDPROP('OVERLAP ',SS,ANTSYM) ! trangular, symmetric
          CALL DSPTGE(NBAST,SS,S)
          POPANA_TYPE = '   MULPOP   '
-      ELSE IF (IPOPTYP .EQ. 3) THEN
-         CALL RDPROP('HJPOPOVL',S,FOUND)
+      ELSE IF (JPOPTYP .EQ. 3) THEN
+C     *****   Read in modified overlap integrals from AOPROPER (unit LUPROP)
+         CALL RDPROP('HJPOPOVL',S,ANTSYM) ! square
          POPANA_TYPE = '   HJPOP    '
       ELSE
+         write(lupri,*) 'POPTRA: unknown IPOPTYP',IPOPTYP
          call quit('POPTRA: unknown IPOPTYP')
       END IF
 C
-
       if (iprmul .ge. 25) then
          write (lupri,*) 'Population overlap matrix type ',
      &      popana_type, ipoptyp
          call output(S,1,nbast,1,nbast,nbast,nbast,-1,lupri)
       end if
-C
 C
 C     *****     TRANSFORM THE MO COEFFICIENTS
 C
@@ -407,35 +425,28 @@ C     where p indicates the mo and k the symmetry orbital. a indexes
 C     the cgto's. For each k, all values of a as found in ITRAN are
 C     examined.
 C
-      CALL DZERO(CMOCGT,NOCCT*NBAST)
+      N_MOS = MO_LAST - MO_FIRST + 1
+      CALL DZERO(CMOCGT,N_MOS*NBAST)
 
-      DO 60 ISYM = 1,NSYM
-         NBASI = NBAS(ISYM)
-         NOCCI = NOCC(ISYM)
+      DO IP = 1, N_MOS
+         IPW  = MO_FIRST -1 + IP  ! MO number sorted inact-act-sec
+         IPX  = ISX( IPW )        ! MO number sorted after symmetry
+         ISYM = ISMO( IPX )
+         ICC   = IPX - IORB(ISYM) ! number in symmetry
 
-         ICMOI = ICMO(ISYM)
          IBASI = IBAS(ISYM)
-         NISHI = NISH(ISYM)
-         DO 50 ICC = 1,NOCCI
-            ! find JCC corresponding to standard order: first all inactive, then the active
-            IF (ICC .LE. NISHI) THEN
-               JCC = IISH(ISYM) + ICC
-            ELSE
-               JCC = NISHT + IASH(ISYM) + ICC - NISHI
-            END IF
-
-            DO 40 K = 1,NBASI
-               KK = IBASI + K
-               J  = JTRAN(KK)
-               DO 30 JJ = 1,J
-                  IA = ITRAN(KK,JJ)
-                  CMOCGT(IA,JCC) =
-     &               CMO(ICMOI+K)*CTRAN(KK,JJ)
-   30          CONTINUE
-   40       CONTINUE
-            ICMOI = ICMOI + NBASI
-   50    CONTINUE
-   60 CONTINUE
+         NBASI = NBAS(ISYM)
+         ICMOI = ICMO(ISYM) + (ICC-1)*NBASI
+         DO K = 1,NBASI
+            KK = IBASI + K
+            J  = JTRAN(KK)
+            DO JJ = 1,J
+               IA = ITRAN(KK,JJ)
+               CMOCGT(IA,IP) =
+     &            CMO(ICMOI+K)*CTRAN(KK,JJ)
+            END DO
+         END DO
+      END DO
 C
 C     *****     Transform the integrals
 C
@@ -480,9 +491,10 @@ C
          KLSTRT = KLSTRT + NBASI
   120 CONTINUE
 C
+      deallocate( S )
       RETURN
       END
-C  /* Deck mullik */
+C  /* Deck mulliken */
       SUBROUTINE MULLIKEN (POPANA_TYPE,OCCUP,CMOCGT,
      &                     POPNAB,POPABI,POPC,SS,POPNET)
 C
@@ -492,17 +504,10 @@ C         to compute and print out a population analysis.
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "dummy.h"
 #include "mxcent.h"
 #include "maxaqn.h"
 #include "maxorb.h"
 C
-! aosotr: AOINFO(:,3)
-! nuclei: NAMDEP(:), NATOMS, CHARGE(:), NUCDEG(:)
-! symmet: FMULT(), ISYMAX()
-#include "aosotr.h"
-#include "nuclei.h"
-#include "symmet.h"
 
       CHARACTER*12 POPANA_TYPE
       REAL*8    OCCUP(NORBT),CMOCGT(NBAST,NOCCT)
@@ -511,20 +516,22 @@ C
      &          SS(NBAST,NBAST),POPNET(NBAST,NBAST)
 C
 C Used from common blocks:
-C   codata.h : DEBYE, DIPSI
-C   INFIND : ISX(:), ISMO(:)
-C   INFORB ? NBAST,
-C   INFTAP : LUTEMP
-C   CCOM   : GTOTYP(:)
-C   SHELLS : NCENT(:)
-C
+! codata.h : DEBYE, DIPSI
+! infind.h : ISX(:), ISMO(:)
+! inforb.h : NBAST,...
+! aosotr.h : AOINFO(:,3)
+! nuclei.h : NAMDEP(:), NATOMS, CHARGE(:), NUCDEG(:)
+! symmet.h : FMULT(), ISYMAX()
+! ccom.h   : GTOTYP(:)
+!
 #include "codata.h"
 #include "infind.h"
 #include "inforb.h"
-#include "inftap.h"
 #include "infpri.h"
+#include "aosotr.h"
+#include "nuclei.h"
+#include "symmet.h"
 #include "ccom.h"
-#include "shells.h"
 
       ! Number of GTO types:
       ! spherical: s-1, sp-4, spd-9, spdf-16, spdfg-25, spdfgh-36, spdfghi-48
@@ -603,7 +610,7 @@ C
    70       CONTINUE ! DO 70 IB = 1,NBAST
    75    CONTINUE ! DO 75 IA = 1,NBAST
 C
-#ifdef SIRPOP_DEBUG
+#if SIRPOP_DEBUG > 2
          write (lupri,*) 'popabi for orbital ',IP
          call output (popabi, 1,NATOMS,1,NATOMS,NATOMS,NATOMS,-1,lupri)
          write (lupri,*) 'popnab after orbital ',IP
@@ -688,7 +695,7 @@ C
 C
       IF ( IPRMUL .GE. 5 ) THEN
          WRITE (LUPRI,1001) POPANA_TYPE
- 1001    FORMAT(//6X,'Net, overlap, and gross populations, ' 
+ 1001    FORMAT(//6X,'Net, overlap, and gross populations, '
      &              ,' contributions from individual MOs'
      &           /6X,'Type:',A)
          REWIND LUTEMP
@@ -919,9 +926,6 @@ C     ... only print max -iprmul populations in each iteration
          mnuc = min(NATOMS,-iprmul)
          WRITE (LUPRI,2015) POPANA_TYPE,
      &      (NAMDEP(NUC),POPNUC(NUC),NUC=1,mnuc)
-         IF (mnuc .lt. NATOMS) WRITE (LUPRI,'(3A,F12.4,A,3F12.4)')
-     &      '@ ',POPANA_TYPE,' dipole moment & components:',
-     &      DIPMOM, ';  ',DIPTOT(1:3)
 
       else
 
@@ -935,7 +939,7 @@ C     ... only print max -iprmul populations in each iteration
        ! note: DIPMOM cannot be expected to be accurate, it will only
        ! be accurate if the local dipole moments on each atom are zero.
        ! /hjaaj Mar 2017
-         WRITE (LUPRI,'(/A)') 
+         WRITE (LUPRI,'(/A)')
      &   ' Molecular dipole moment calculated from gross populations'
          WRITE (LUPRI,'(17X,A,15X,A,10X,A,4(/A,3F19.6))')
      &             'au','Debye','C m (/(10**-30)',
@@ -1086,9 +1090,9 @@ C
 C     *****     Print out the total dipole moments
 C
       IF (IPRMUL .GE. 0) THEN
-      WRITE(LUPRI,'()')
-      WRITE(LUPRI,1005) 'Electronic',(DIPOL(I),I=1,3)
-      WRITE(LUPRI,1005) 'Nuclear   ',(DIPNUC(I),I=1,3)
+         WRITE(LUPRI,'()')
+         WRITE(LUPRI,1005) 'Electronic',(DIPOL(I),I=1,3)
+         WRITE(LUPRI,1005) 'Nuclear   ',(DIPNUC(I),I=1,3)
       END IF
       DIPOL(1:3) = DIPOL(1:3) + DIPNUC(1:3) ! add nuclear dipole moment
       WRITE(LUPRI,1005) 'Total     ',(DIPOL(I),I=1,3)
@@ -1157,14 +1161,21 @@ C
 C     *****     Compute the electronic contribution to quadrupole moment
 C
       QQFAC(1:3) = CMXYZ(1:3) - DIPORG(1:3)
+#if SIRPOP_DEBUG > 0
+      write(lupri,*) 'DIPORG',DIPORG(1:3)
+      write(lupri,*) 'CMXYZ ',CMXYZ(1:3)
+      write(lupri,*) 'QQFAC ',QQFAC(1:3)
+      write(lupri,*) 'DIPOL ',DIPOL(1:3)
+#endif
       QQsum = DASUM(3,QQFAC,1)
       also_CMXYZ = QQsum .gt. 1.d-6 ! only calculate for CMXYZ if DIPORG is not center-of-mass
       IF (also_CMXYZ) THEN
-         WRITE(LUPRI,'(A,3F10.5)') ' Origin of second order moments:',
-     &   DIPORG(1:3)
+         WRITE(LUPRI,'(A,3F10.5,A)') ' Origin of second order moments:',
+     &   DIPORG(1:3), ' bohr'
       ELSE
-         WRITE(LUPRI,'(A)')
-     &   ' Second order moments are relative to center-of-mass'
+         WRITE(LUPRI,'(A,3F10.5,A)')
+     &   ' Second order moments are relative to center-of-mass:',
+     &   CMXYZ(1:3), ' bohr'
       END IF
 !     IF (IPRMUL .GE. 1) THEN
          WRITE(LUPRI,1002)
@@ -1228,7 +1239,7 @@ C
 C
    90 CONTINUE
 
-! calculate QPOL_nuc(1:6), the nuclear contribution to dipole moment
+! calculate QPOL_nuc(1:6), the nuclear contribution to qaudrupole moment
 
       QPOL_nuc(1:6) = 0.0D0
       DO I = 1, NUCDEP
@@ -1241,8 +1252,8 @@ C
       END DO
 C
 C     *****     Print out the total electronic quadrupole moments
-C     *****     Print out the nuclear quadrupole moment
-C     *****     Print out the total quadrupole moment
+C     *****     Print out the nuclear quadrupole moments
+C     *****     Print out the total quadrupole moments
 C
  1004 FORMAT(A,6F9.4,'    trace =',F9.4)
       SUM_e = ELQPOL(1) + ELQPOL(2) + ELQPOL(3)
@@ -1256,7 +1267,7 @@ C
 C
 C     *****     Quadrupole moments relative to mass center
 C
-      if (also_CMXYZ) then 
+      if (also_CMXYZ) then
          QOPOL(1)=QPOL_tot(1)-2*QQFAC(1)*DIPOL(1)
          QOPOL(2)=QPOL_tot(2)-2*QQFAC(2)*DIPOL(2)
          QOPOL(3)=QPOL_tot(3)-2*QQFAC(3)*DIPOL(3)
@@ -1264,9 +1275,9 @@ C
          QOPOL(5)=QPOL_tot(5)-  QQFAC(1)*DIPOL(3)-QQFAC(3)*DIPOL(1)
          QOPOL(6)=QPOL_tot(6)-  QQFAC(2)*DIPOL(3)-QQFAC(3)*DIPOL(2)
          SUMR    =QOPOL(1) + QOPOL(2) + QOPOL(3)
-         WRITE(LUPRI,1007) QOPOL,SUMR
- 1007    FORMAT(/10X,'Quadrupole moments relative to mass center',
-     *          //8X,7F9.4)
+         WRITE(LUPRI,1007) CMXYZ(1:3),QOPOL,SUMR
+ 1007 FORMAT(/10X,'Quadrupole moments relative to mass center',3F10.6,
+     *       //8X,6F9.4,'; Trace',F9.4)
       end if ! also_CMXYZ
 C
 C     *****     Diagonalize quadrupole moment tensor
@@ -1286,11 +1297,11 @@ C
   145 IF (ITURN .EQ. 1) THEN
          WRITE(LUPRI,1008) DIPORG(1:3)
       ELSE
-         WRITE(LUPRI,1009)
+         WRITE(LUPRI,1009) CMXYZ(1:3)
       END IF
- 1008 FORMAT(/6X,'Diagonalization of quadrupole tensor, origin',3F9.6)
+ 1008 FORMAT(/6X,'Diagonalization of quadrupole tensor, origin',3F10.6)
  1009 FORMAT(/6X,'Diagonalization of quadrupole tensor relative',
-     &          ' to mass center')
+     &          ' to mass center',3F9.6)
       WRITE(LUPRI,'(6X,A)') 'The quadrupole tensor:'
       call outpak(a,3,1,lupri)
       CALL DUNIT(EIVR,3)
@@ -1320,6 +1331,215 @@ C
 C     ^-----------
       END IF
 C
+      WRITE(LUPRI,'(/6X,A)') 'End of quadrupole moment analysis'
       RETURN
       END
+
+      SUBROUTINE ORBPOP(CMO,A_OCC,MO_first,MO_last)
+!
+!  Hans Jørgen Aa. Jensen, Sep. 2026. Based on subroutine mulliken.
+!
+!  Purpose:
+!     Print occupation of each cgto shell for requested MOs
+!
+#include "implicit.h"
+#include "priunit.h"
+
+      INTEGER   :: MO_first,   MO_last
+      REAL*8    :: CMO(NCMOT), A_OCC(NASHT)
+
+! Used from common blocks:
+!   infinp.h : IPOPTYP
+!   infind.h : ISX(:), ISMO(:)
+!   inforb.h : NBAST,..
+!   aosotr.h : AOINFO(:,3)
+!   nuclei.h : NAMDEP(:), NATOMS
+!   ccom.h   : GTOTYP(:)
+#include "mxcent.h"
+#include "maxaqn.h"
+#include "maxorb.h"
+#include "infinp.h"
+#include "infind.h"
+#include "inforb.h"
+#include "infpri.h"
+#include "aosotr.h"
+#include "nuclei.h"
+#include "ccom.h"
+!
+
+      INTEGER, parameter  :: NMO_perline = 10 ! number of MOs printed per line
+      INTEGER             :: IPX(NMO_perline), IPX_sym(NMO_perline)
+      REAL*8              :: OCCUP(NMO_perline)
+      INTEGER             :: N_MOS, NAO_types
+
+      CHARACTER*12 POPANA_TYPE ! MULPOP or HJPOP, set in POPTRA
+      ! Number of GTO types:
+      ! spherical: s-1, sp-4, spd-9, spdf-16, spdfg-25, spdfgh-36, spdfghi-48
+      ! cartesian: s-1, sp-4, spd-10, spdf-20, spdfg-35
+      REAL*8, allocatable :: SS(:,:), POP_mos(:,:)     ! SS(NBAST,NBAST), POP_mos(NBAST,N_MOS)
+      REAL*8, allocatable :: CMO_cgto(:,:)             ! CMO_cgto(NBAST,N_MOS)
+      REAL*8, allocatable :: POPTYP_mo(:,:)            ! POPTYP_mo(NAO_types,NMO_perline)
+
+      REAL*8, allocatable :: POPABI(:,:,:)             ! POPABI(NATOMS,NATOMS,N_MOS)
+
+      INTEGER, allocatable      :: IAO_type(:)
+      CHARACTER*11, allocatable :: NAMTYP_AO(:)
+
+      CHARACTER*1 SPDCAR ! external function
+
+#if SIRPOP_DEBUG > 2
+         WRITE(LUPRI,'(//A/)')
+     &      ' ORBPOP: IAOINFO(1:NBAST,1:3) (shell, center, type)'
+         DO IA = 1,NBAST
+            WRITE(LUPRI,'(I10," : ",3I10)') IA,IAOINFO(IA,1:3)
+         END DO
+#endif
+
+!     Step 1: get (modified) overlap SS and CMO_cgto, mo coefficients in cgto basis,
+!             check if range MO_first:MO_last is valid
+
+      N_MOS = MO_last - MO_first + 1
+      allocate( CMO_cgto(NBAST,N_MOS), SS(NBAST,NBAST) )
+      CALL POPTRA(POPANA_TYPE,CMO,MO_first,MO_last,CMO_cgto,SS)
+
+#if SIRPOP_DEBUG > 5
+      write(lupri,*) POPANA_type,' modified overlap matrix'
+      call output(SS,1,nbast,1,nbast,nbast,nbast,-1,lupri)
+#endif
+
+!     Step 2: generate list of (nuc,gtotyp) types, assign each AO to one of them
+
+      allocate( IAO_type(NBAST), NAMTYP_AO(NBAST) )
+      MAX_ITYP = 0
+      DO IA = 1,NBAST
+         ITYP = IAOINFO(IA,3)
+         MAX_ITYP = MAX(MAX_ITYP, ITYP)
+      END DO
+
+      IAO_type(1:NBAST) = -1 ! if not changed below, -1 means an auxiliary basis function
+      NAO_types = 0
+      DO NUC = 1, NATOMS
+         DO ITYP = 1, MAX_ITYP
+            N = 0
+            DO IA = 1, NBAST
+               IF (IAOINFO(IA,2) .NE. NUC) CYCLE
+               IF (IAOINFO(IA,3) .NE. ITYP) CYCLE
+               IF (N .EQ. 0) THEN ! new (nuc,gtotyp) type
+                  NAO_types = NAO_types + 1
+                  NAMTYP_AO(NAO_types) = NAMDEP(NUC)//' '//GTOTYP(ITYP)
+               END IF
+               N = N + 1
+               IAO_type(IA) = NAO_types
+            END DO
+         END DO
+      END DO
+
+!     Step 3: Prepare the raw material
+!         POP_mos will contain the gross population of each AO, resolved for each
+!                 mo separately. One line of length nbast is reserved for each mo in core
+
+      allocate( POP_mos(NBAST,N_MOS) )
+      CALL DZERO(POP_mos,NBAST*N_MOS )
+
+!     POPABI  will contain the net and overlap populations between nuclei A and B, for each MO separately
+      N2ATOMS = NATOMS*NATOMS
+      allocate( POPABI(NATOMS,NATOMS,N_MOS) )
+      CALL DZERO(POPABI,N_MOS*N2ATOMS)
+
+      DO IP = 1, N_MOS
+
+         DO 75 IA = 1,NBAST
+            POPAB_FAC = CMO_cgto(IA,IP)
+         IF (ABS(POPAB_FAC) .LT. 1.0D-10) GO TO 75
+            NUCA = IAOINFO(IA,2)
+         IF (NUCA .GT. NATOMS) GO TO 75 ! skip auxiliary basis centers
+            DO 70 IB = 1,NBAST
+               NUCB = IAOINFO(IB,2)
+            IF (NUCB .GT. NATOMS) GO TO 70 ! skip auxiliary basis centers
+
+               POPAB = POPAB_FAC * CMO_cgto(IB,IP) * SS(IB,IA)
+
+!              Distribute
+
+               POP_mos(IA,IP) = POP_mos(IA,IP) + POPAB
+               POPABI(NUCA,NUCB,IP) = POPABI(NUCA,NUCB,IP) + POPAB
+   70       CONTINUE ! DO 70 IB = 1,NBAST
+   75    CONTINUE ! DO 75 IA = 1,NBAST
+
+      END DO ! DO IP = 1, N_MOS
+
+#if SIRPOP_DEBUG > 2
+      write(lupri,*) 'POP_mos(cgto,mo):'
+      call output(pop_mos,1,nbast,1,n_mos,nbast,n_mos,-1,lupri)
+#endif
+#if SIRPOP_DEBUG > 10
+      do ip = 1, N_MOS
+         write (lupri,*) 'popabi for orbital ',IP
+         call output(popabi(1,1,IP),
+     &      1,NATOMS,1,NATOMS,NATOMS,NATOMS,-1,lupri)
+      end do
+#endif
+
+C
+C     GROSS POPULATIONS OF ORBITAL TYPES for each MO
+C
+      IF (IPOPTYP .GT. 10) THEN
+         ! prepared for selection of net populations in popinp
+         ! However, I am not sure that is useful for this? /hjaaj sep 26
+         WRITE (LUPRI,1008) 'net',POPANA_TYPE
+      ELSE
+         WRITE (LUPRI,1008) 'gross',POPANA_TYPE
+      END IF
+ 1008 FORMAT(//6X,'MO ',A,' populations of atomic GTO shells',
+     &        /6X,'Type:',A)
+      L_POPTYP_mo = NAO_types*NMO_perline
+      allocate( POPTYP_mo(NAO_types,NMO_perline) )
+      DO IP = MO_first,MO_last,NMO_perline ! group of MOs to print
+         CALL DZERO(POPTYP_mo, L_POPTYP_mo)
+         IP_END = MIN(MO_last,IP-1+NMO_perline)
+         NMO_print = IP_end + 1 - IP
+         DO JP = IP, IP_END
+            JPX = JP + 1 - IP
+            JPY = JP + 1 - MO_first
+            IPX(JPX) = ISX(JP)
+            IPX_SYM(JPX) = ISMO( ISX(JP) )
+            IF (JP .LE. NISHT) THEN
+               OCCUP(JPX) = 2.0D0
+            ELSE IF (JP .LE. NOCCT) THEN
+               OCCUP(JPX) = A_OCC(JP-NISHT)
+            ELSE
+               OCCUP(JPX) = 0.0D0
+            END IF
+C
+            DO IA = 1,NBAST
+               ITYP = IAO_type(IA)
+               POPTYP_mo(ITYP,JPX) = POPTYP_mo(ITYP,JPX)
+     &                             + POP_mos(IA,JPY)
+            END DO
+         END DO ! JP
+
+         WRITE(LUPRI,'(/A,I8,9I10)') 'MO number  ',IPX(1:NMO_print)
+         IF (NSYM .GT. 1)
+     &   WRITE(LUPRI,'( A,I8,9I10)') 'Symmetry   ',IPX_sym(1:NMO_print)
+         WRITE(LUPRI,'( A,10F10.6)') 'Occupation ',OCCUP(1:NMO_print)
+         WRITE(LUPRI,'( A,10A10  )') '========== ',
+     &      ('  ========',I=1,NMO_print)
+
+         DO IA = 1,NAO_types
+            POPTYP_max = MAXVAL(POPTYP_mo(IA,1:NMO_print))
+            POPTYP_min = MINVAL(POPTYP_mo(IA,1:NMO_print))
+            IF (POPTYP_max .GT. 1.d-6 .OR. POPTYP_min .lt. -1.d-6) THEN
+               WRITE(LUPRI,'(A,10F10.6)')
+     &            NAMTYP_AO(IA),POPTYP_mo(IA,1:NMO_print)
+            END IF
+         END DO
+
+      END DO ! IP
+      WRITE(LUPRI,'(/6X,A)') 'End of orbital population output'
+
+      deallocate(SS, CMO_cgto, IAO_type, NAMTYP_AO, POP_mos, POPTYP_mo)
+      deallocate(POPABI)
+C
+      RETURN
+      END ! subroutine ORBPOP
 C -- end of sirpop.F --
