@@ -5859,7 +5859,7 @@ C     (saved in nuclei.h and with label ISORDK below)
             COOO(3,ICENT) = PT(IAND(ISYMAX(3,1),IREP))*CORD(3,N)
       END IF
   100 CONTINUE
-      IF (ICENT .ne. NATOMS) THEN
+      IF (ICENT .ne. NUCDEP) THEN
          WRITE(LUPRI,*) 'Internal ERROR in WRONEL: ICENT .ne. NATOMS',
      &      ICENT, NUCDEP
          CALL QUIT('Internal ERROR in WRONEL: ICENT .ne. NUCDEP')
