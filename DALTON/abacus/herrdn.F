@@ -1499,8 +1499,6 @@ C                ... avoid floating orbitals
 C                ... avoid point charges (maybe set with INTGRL so BASNAM undefined)
                  IF (BASNAM(1:2) .EQ. 'MM') BASNAM = 'pointcharge'
 C                ... avoid MM atoms
-                 IF (BASNAM(1:2) .EQ. 'MM') BASNAM = 'pointcharge'
-C                ... avoid MM atoms
 
                  IF (BASNAM(1:11) .NE. 'pointcharge') BASNAM = 'HUCKEL'
 C                ... tell BASLIB that this is for Huckel
@@ -2611,6 +2609,7 @@ C
             NCHARG = MAX(0,IZATOM(ICENT))
 C           hjaaj: do not add the code for point charges (-1234567890)
 C           or the code for multiple basis (-NQ) to the total charge !!
+C           or ghost centers
             NCHTOT = NCHTOT + NUCDEG(ICENT)*NCHARG
 
             QM3CHT = QM3CHT + NUCDEG(ICENT)*CHTTYP
@@ -3864,8 +3863,10 @@ C
          NUCDEG(N) = NDEG
          IF (MULBSI(N) .GT. 1) THEN
             ! auxiliary basis set center, do nothing here
+         ELSE IF (IZATOM(N) .EQ. -20000) THEN ! MM polarizability center (QM3)
          ELSE IF (NAMN(N) .EQ. 'cav' .OR. IZATOM(N) .EQ. -999) THEN
             ! spherical cavity center or Rydberg/continuum center, do nothing here
+         ELSE IF (IZATOM(N) .EQ. -1234567890) THEN ! point charge (incl. MM in QM3)
          ELSE IF (IZATOM(N) .LT. 0) THEN ! ghost center
             NGHOST = NGHOST + 1
          ELSE IF (IZATOM(N) .EQ. 0 .AND. N .LE. NUCIND) THEN
@@ -3876,8 +3877,7 @@ C
             !    point charges have izatom(n) = -1234567890
             NFLOAT = NFLOAT + NDEG
          ELSE IF (NFLOAT .GT. 0) THEN
-            IF (IPREAD .LT. 5)
-     &      WRITE (LUPRI,1000) NAMN(N),(CORD(I,N),I=1,3),CHARGE(N),
+            WRITE (LUPRI,1000) NAMN(N),(CORD(I,N),I=1,3),CHARGE(N),
      &                        IFAKBN(ISTBNU(N)), NDEG - 1
             CALL QUIT('.mol input error:'//
      &      'All nuclei MUST come before floating orbital centers')
@@ -5859,10 +5859,15 @@ C     (saved in nuclei.h and with label ISORDK below)
             COOO(3,ICENT) = PT(IAND(ISYMAX(3,1),IREP))*CORD(3,N)
       END IF
   100 CONTINUE
-      IF (ICENT .ne. NUCDEP) THEN
-         WRITE(LUPRI,*) 'Internal ERROR in WRONEL: ICENT .ne. NATOMS',
-     &      ICENT, NUCDEP
-         CALL QUIT('Internal ERROR in WRONEL: ICENT .ne. NUCDEP')
+      IF (ICENT .ne. NATOMS+NFLOAT+NGHOST) THEN
+         WRITE(LUPRI,'(/A,5(/A,I10))')
+     &      'Internal ERROR in WRONEL: ICENT .ne. NATOMS+NFLOAT+NGHOST',
+     &      'ICENT ',ICENT,
+     &      'NATOMS',NATOMS,
+     &      'NFLOAT',NFLOAT,
+     &      'NGHOST',NGHOST,
+     &      ' sum  ',NATOMS+NFLOAT+NGHOST
+         CALL QUIT('Internal ERROR in WRONEL: ICENT not valid')
       END IF
 
       I = 0
