@@ -16,18 +16,18 @@ test = TestRun(__file__, sys.argv)
 
 f = Filter()
 
-f.add(re = 'Default 1st order method will be used\: * BFGS update',
+f.add(re = r'Default 1st order method will be used\: * BFGS update',
       rel_tolerance = 1.0e-2)
 f.add(re = 'Optimization will be performed in redundant internal coordinates',
       rel_tolerance = 1.0e-2)
 f.add(re = 'Model Hessian will be used as initial Hessian',
       rel_tolerance = 1.0e-2)
-f.add(re = 'Trust region method will be used to control step \(default\)',
+f.add(re = r'Trust region method will be used to control step \(default\)',
       rel_tolerance = 1.0e-2)
 f.add(re = '1st Order Geometry Optimization',
       rel_tolerance = 1.0e-2)
 
-f.add(from_re = 'Basis set used is \"STO\-3G\" from the basis set library\.',
+f.add(from_re = r'Basis set used is \"STO\-3G\" from the basis set library\.',
       num_lines = 15,
       rel_tolerance = 1.0e-2)
 
@@ -43,15 +43,15 @@ f.add(string = 'Number of orbitals in each symmetry',
 f.add(string = 'MP2 frozen orbitals per symmetry',
       rel_tolerance = 1.0e-2)
 
-f.add(re = '\= MP2 second order energy',
+f.add(re = r'\= MP2 second order energy',
       rel_tolerance = 1.0e-9)
 
 
 f.add(re = 'Derivatives calculated to order * 1',
       rel_tolerance = 1.0e-2)
-f.add(re = 'Analytical derivatives from energies to * 0 order\.',
+f.add(re = r'Analytical derivatives from energies to * 0 order\.',
       rel_tolerance = 1.0e-2)
-f.add(re = '1\. numerical derivatives from * (0| )\. order analytical derivatives',
+f.add(re = r'1\. numerical derivatives from * 0\. order analytical derivatives',
       rel_tolerance = 1.0e-2)
 
 f.add(from_string = 'Gradient in Dalton symmetry coordinates',

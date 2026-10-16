@@ -1162,11 +1162,11 @@ C              loc(apk) .le. loc(asp) (or no overlap)
       RETURN
       END
 C  /* Deck rdonel */
-      SUBROUTINE RDONEL(KEY,FOUND,A,NA)
+      SUBROUTINE RDONEL(KEY,FOUND,A_ONEL,NA)
 C
 C 31-Jul-1987 hjaaj
 C
-C     Purpose : Read LUONEL
+C     Purpose : Read LUONEL (AOONEINT file)
 C
 C     Note: if FOUND true, it must not be updated.
 C
@@ -1174,7 +1174,7 @@ C
 #include "implicit.h"
 #include "priunit.h"
 C     Global array
-      DIMENSION A(NA,*)
+      DIMENSION A_onel(NA)
       CHARACTER KEY*(*)
       LOGICAL   FOUND, RDBUF
 C
@@ -1189,10 +1189,9 @@ C
 #include "r12int.h"
 C     Local arrays
       PARAMETER ( LBUF = 600 )
-      DIMENSION BUF(LBUF), DBUF(LBUF,3), QBUF(LBUF,6), IBUF(LBUF)
-      EQUIVALENCE (BUF,DBUF,QBUF)
+      DIMENSION BUF(LBUF), IBUF(LBUF)
       LOGICAL   OPEND, FEXIST, ERRSTP
-      INTEGER, allocatable :: IJ(:), ITMPMO(:)
+      INTEGER, allocatable :: IJ(:)
 C
       CALL QENTER('RDONEL')
       ERRSTP = FOUND
@@ -1230,21 +1229,17 @@ C        ... file is opened automatically first time RDONEL is called.
          CALL GPCLOSE(LUONEL,'KEEP')
       ELSE IF(KEY.EQ.'MLCLINFO') THEN
          REWIND LUONEL
+         CALL MOLLAB('MLCLINFO',LUONEL,LUPRI)
          READ (LUONEL) TITMOL
-         READ (LUONEL) NSYM,(NBAS(ISYM),ISYM=1,NSYM),POTNUC
+         READ (LUONEL) NSYM,NBAS(1:8),POTNUC
          NBAST  = 0
          NNBAST = 0
          DO 110 I = 1,NSYM
             NBAST  = NBAST  + NBAS(I)
             NNBAST = NNBAST + NBAS(I)*(NBAS(I)+1)/2
   110    CONTINUE
-         DO 120 I = NSYM+1,8
-            NBAS(I) = 0
-  120    CONTINUE
-         allocate( ITMPMO(NBAST*2) )
          CALL MOLLAB('SYMINPUT',LUONEL,LUPRI)
-         READ (LUONEL) NBT,(ITMPMO(I),I=1,2*NBT)
-C        READ (LUONEL) NBT,(ICENT(I),I=1,NBT),(ITYPE(I),I=1,NBT)
+         READ (LUONEL) NBT,CENT(1:NBT), TYPE(1:NBT)
          IF (NBT .NE. NBAST) THEN
             WRITE (LUPRI,'(//A,2(/A,I5))')
      *      ' --- RDONEL ERROR',
@@ -1252,12 +1247,6 @@ C        READ (LUONEL) NBT,(ICENT(I),I=1,NBT),(ITYPE(I),I=1,NBT)
      *      '     NBAST from "SYMINPUT"   on AOONEINT :',NBT
             CALL QUIT('RDONEL ERROR, two different NBAST on AOONEINT')
          END IF
-         REWIND LUONEL
-         DO I = 1,NBAST
-            WRITE(CENT(I),'(A4)') ITMPMO(I)
-            WRITE(TYPE(I),'(A4)') ITMPMO(NBAST+I)
-         END DO
-         deallocate( ITMPMO )
       ELSE IF(KEY.EQ.'OVERLAP ') THEN
 C        Read overlap, in symmetry blocked triangular form
          REWIND LUONEL
@@ -1272,74 +1261,6 @@ C        Read one electron part, in symmetry blocked triangular form
          REWIND LUONEL
          CALL MOLLAB('KINETINT',LUONEL,LUPRI)
          RDBUF = .TRUE.
-      ELSE IF(KEY.EQ.'DIPOLMOM') THEN
-         REWIND LUONEL
-         CALL MOLLAB('DIPOLMOM',LUONEL,LUPRI)
-         IF (LBONEL .NE. LBUF) THEN
-            WRITE(LUPRI,'(/A,2(/A,I8))')
-     *         ' ERROR RDONEL, LBONEL .ne. local LBUF for DIPOLMOM',
-     *         ' LBONEL =',LBONEL,' LBUF   =',LBUF
-            CALL QUIT('RDONEL ERROR, LBONEL .ne. LBUF for key DIPOLMOM')
-         END IF
-         IF (NOAUXB) THEN
-            CALL SET_INOAUX(IJ)
-         END IF
-  501    READ (LUONEL) DBUF,IBUF,NUT
-         IF (NUT.EQ.0)   GO TO 501
-         IF (NUT.LT.0)   GO TO 502
-         IF (NOAUXB) THEN
-            DO I=1,NUT
-               IR12 = IJ( IBUF(I) )
-               IF (IR12 .GT. 0) THEN
-                  A(IR12,1) = DBUF(I,1)
-                  A(IR12,2) = DBUF(I,2)
-                  A(IR12,3) = DBUF(I,3)
-               END IF
-            END DO 
-         ELSE
-            DO I=1,NUT
-               J = IBUF(I)
-               A(J,1) = DBUF(I,1)
-               A(J,2) = DBUF(I,2)
-               A(J,3) = DBUF(I,3)
-            END DO 
-         END IF
-         GO TO 501
-  502    CONTINUE
-      ELSE IF(KEY.EQ.'QUADRP  ') THEN
-         REWIND LUONEL
-         CALL MOLLAB('QUADRP  ',LUONEL,LUPRI)
-         IF (LBONEL .NE. LBUF) THEN
-            WRITE(LUPRI,'(/A,2(/A,I8))')
-     *         ' ERROR RDONEL, LBONEL .ne. local LBUF for QUADRP  ',
-     *         ' LBONEL =',LBONEL,' LBUF   =',LBUF
-            CALL QUIT('RDONEL ERROR, LBONEL .ne. LBUF for key QUADRP')
-         END IF
-         IF (NOAUXB) THEN
-            CALL SET_INOAUX(IJ)
-         END IF
-  601    READ (LUONEL) QBUF,IBUF,NUT
-         IF (NUT.EQ.0)   GO TO 601
-         IF (NUT.LT.0)   GO TO 602
-         IF (NOAUXB) THEN
-            DO I=1,NUT
-               IR12 = IJ( IBUF(I) )
-               IF (IR12 .GT. 0) THEN
-                  DO ICOMP = 1,6
-                     A(IR12,ICOMP) = QBUF(I,ICOMP)
-                  END DO
-               END IF
-            END DO
-         ELSE
-            DO I=1,NUT
-               J = IBUF(I)
-               DO ICOMP = 1,6
-                  A(J,ICOMP) = QBUF(I,ICOMP)
-               END DO
-            END DO
-         END IF
-         GO TO 601
-  602    CONTINUE
       ELSE IF(KEY.EQ.'ISORDK  ') THEN
          WRITE(LUPRI,'(2A)') KEY, ' IS NOT IMPLEMENTED YET IN RDONEL'
          IF (ERRSTP) THEN
@@ -1372,16 +1293,20 @@ C        Read one electron part, in symmetry blocked triangular form
          IF (NOAUXB) THEN
             CALL SET_INOAUX(IJ)
          END IF
-         CALL DZERO(A,NNBAST)
+         IF (NA.LT.NNBAST) THEN
+            WRITE(LUPRI,*) 'Internal error RDONEL, NA<NNBAST',NA,NNBAST
+            CALL QUIT('Internal error RDONEL, NA<NNBAST')
+         END IF
+         CALL DZERO(A_ONEL,NNBAST)
  2100    READ (LUONEL) (BUF(I),I=1,LBONEL),(IBUF(I),I=1,LBONEL),LENGTH
          IF (NOAUXB) THEN
             DO I = 1, LENGTH
                IR12 = IJ( IBUF(I) )
-               IF (IR12 .GT. 0) A( IR12 , 1 ) = BUF(I)
+               IF (IR12 .GT. 0) A_onel( IR12 ) = BUF(I)
             END DO
          ELSE
             DO I = 1, LENGTH
-               A( IBUF(I) , 1 ) = BUF(I)
+               A_onel( IBUF(I) ) = BUF(I)
             END DO
          END IF
          IF (LENGTH .GE. 0) GO TO 2100

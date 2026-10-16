@@ -5,9 +5,9 @@
 !     TOTMAS, TNUCMAS : total mass, total nuclear mass
 !     CMXYZ : center of mass
 !     ORIGIN: center of origin of most operators
-!     DIPORG: center of origin of dippole operators
+!     DIPORG: center of origin of dipole and higher moment  operators
 !     GAGORG: center of origin of gauge for magnetic operators
-!     CAVORG: center of origin of cavity in continuum models
+!     CAVORG: center of origin of cavity in spherical continuum models
 !     FMMORI: use local origins for moment integrals (used for FMM)
 !
       REAL*8  TOTMAS, TNUCMAS

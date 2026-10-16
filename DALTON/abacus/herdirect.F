@@ -415,7 +415,7 @@ C
   100    CONTINUE
          IF (NERR .GT. 0) THEN
             WRITE (LUPRI,'(/A/A/)')
-     &      ' SETHER fatal error: NBAS(:) from LUONEL',
+     &      ' SETHER fatal error: NBAS(:) from AOONEINT',
      &      '   is different from NAOS(:) from READIN.'
             WRITE (LUPRI,'(A,8I5)') ' NBAS(:) =',(NBAS(I),I=1,NSYM)
             WRITE (LUPRI,'(A,8I5)') ' NAOS(:) =',(NAOS(I),I=1,NSYM)

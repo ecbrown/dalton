@@ -2087,7 +2087,7 @@ C
 C&&&& SOFOCK - construction of Fock matrices in SO-basis
                   SOFOCK = .TRUE.
                GO TO 100
-    6          CONTINUE
+    6          CONTINUE ! .TIME
                   TKTIME = .TRUE.
                GO TO 100
     7          CONTINUE
@@ -2610,6 +2610,16 @@ C
                CALL FLSHFO(LUPRI)
 !           END IF
 C
+C           ***** Second moments integrals *****
+C
+!           IF (SECMOM) THEN ! used in POP_QUADRP in sirpop.F
+               CALL TIMER('START ',TIMSTR,TIMEND)
+               CALL PR1INT('SECMOM ',WORK,LWORK,IDUMMY,
+     &                     IDUMMY,TRIANG,PROPRI,IPRONE)
+               CALL TIMER('SECMOM',TIMSTR,TIMEND)
+               CALL FLSHFO(LUPRI)
+!           END IF
+C
 C           ***** Kinetic energy integrals *****
 C
 !           IF (KINENE) THEN
@@ -2666,16 +2676,6 @@ C
                CALL PR1INT('THETA  ',WORK,LWORK,IDUMMY,
      &                     IDUMMY,TRIANG,PROPRI,IPRONE)
                CALL TIMER('THETA ',TIMSTR,TIMEND)
-               CALL FLSHFO(LUPRI)
-            END IF
-C
-C           ***** Second moments integrals *****
-C
-            IF (SECMOM) THEN
-               CALL TIMER('START ',TIMSTR,TIMEND)
-               CALL PR1INT('SECMOM ',WORK,LWORK,IDUMMY,
-     &                     IDUMMY,TRIANG,PROPRI,IPRONE)
-               CALL TIMER('SECMOM',TIMSTR,TIMEND)
                CALL FLSHFO(LUPRI)
             END IF
 C

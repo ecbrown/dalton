@@ -31,7 +31,7 @@
 *                  the Coulomb contribution to Fock matrix, J_{ab}
 *
 *     a,b         - usual basis set
-*     alpha,beta  - auxilliary basis for density fitting
+*     alpha,beta  - auxiliary basis for density fitting
 *
 * 
 *     Filip Pawlowski, Oslo, 13.Oct 2004
@@ -141,7 +141,7 @@ C  /* Deck denfit_noddy_int2 */
 *     The integrals are needed to solve linear equations for 
 *     the density-fitting coefficeints
 *
-*     alpha,beta  - auxilliary basis functions for density fitting
+*     alpha,beta  - auxiliary basis functions for density fitting
 *
 * 
 *     Filip Pawlowski, Oslo, 13.Oct 2004
@@ -387,7 +387,7 @@ C  /* Deck denfit_noddy_int3 */
 *     part of the Fock operator
 *
 *     a,b    - standard basis functions 
-*     alpha  - auxilliary basis functions for density fitting
+*     alpha  - auxiliary basis functions for density fitting
 *
 * 
 *     Filip Pawlowski, Oslo, 14.Oct 2004
@@ -450,7 +450,7 @@ C
          WRITE(LUPRI,*) 
          WRITE(LUPRI,*) TITLER//'Number of primitives in standard '
      &                        //'basis:',NPBAS
-         WRITE(LUPRI,*) TITLER//'Number of primitives in auxillary '
+         WRITE(LUPRI,*) TITLER//'Number of primitives in auxilary '
      &                        //'basis:',NPBASAUX
          WRITE(LUPRI,*) TITLER//'Highest angular momentum :',JTOP
          WRITE(LUPRI,*) TITLER//'Number of (ab|alpha) integrals '
@@ -700,7 +700,7 @@ C
          WRITE(LUPRI,*) 
          WRITE(LUPRI,*) TITLER//'Number of primitives in standard '
      &                        //'basis:',NPBAS
-*        WRITE(LUPRI,*) TITLER//'Number of primitives in auxillary '
+*        WRITE(LUPRI,*) TITLER//'Number of primitives in auxilary '
 *    &                        //'basis:',NPBASAUX
          WRITE(LUPRI,*) TITLER//'Highest angular momentum :',JTOP
          WRITE(LUPRI,*) TITLER//'Number of (ab|cd) integrals '
@@ -1136,7 +1136,7 @@ C  /* Deck denfit_coeffs_noddy */
 *
 *     where 
 *       rho^{tilde} - the fitted density 
-*       alpha             - auxilliary basis functions
+*       alpha             - auxiliary basis functions
 *
 *     The coefficeints are calculated by solving the set of linear eqs:
 *
@@ -1200,7 +1200,7 @@ C
          WRITE(LUPRI,*)
          WRITE(LUPRI,*) TITLER//'Number of primitives in standard '
      &                        //'basis:',N
-         WRITE(LUPRI,*) TITLER//'Number of primitives in auxillary '
+         WRITE(LUPRI,*) TITLER//'Number of primitives in auxilary '
      &                        //'basis:',NAUX
          WRITE(LUPRI,*)
       END IF
@@ -1817,7 +1817,7 @@ C
          WRITE(LUPRI,*) 
          WRITE(LUPRI,*) TITLER//'Number of primitives in standard '
      &                        //'basis:',NPBAS
-*        WRITE(LUPRI,*) TITLER//'Number of primitives in auxillary '
+*        WRITE(LUPRI,*) TITLER//'Number of primitives in auxilary '
 *    &                        //'basis:',NPBASAUX
          WRITE(LUPRI,*) TITLER//'Highest angular momentum :',JTOP
          WRITE(LUPRI,*) TITLER//'Number of (ab|cd) integrals '

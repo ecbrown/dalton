@@ -1871,7 +1871,7 @@ C
       LUR = -1
 c. Allocate local memory
       KFREEO = KFREE
-      CALLGET_MXPST(MXPST,XNDXCI(KNSSOA),XNDXCI(KNSSOB),
+      CALL GET_MXPST(MXPST,XNDXCI(KNSSOA),XNDXCI(KNSSOB),
      &   NOCTPA,NOCTPB,MAXSYM,NASHT)
 !     write (lupri,*) 'from get_mxpst:',mxpst
       CALL MEMADD(KLLSOS,MAXSYM,KFREE,1)

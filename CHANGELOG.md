@@ -3,6 +3,7 @@
 ## [2026.0-dev] (unreleased)
 
 ### New features added
+- MO population analysis for final MOs over basis function types, more informative than MO coefficients for big basis sets and many atoms. (H. J. Aa. Jensen)
 - Population analysis for all MCSCF and CI wave functions. (H. J. Aa. Jensen)
 - CI with PElib (polarizable embedding or polarizable density embedding. (H. J. Aa. Jensen)
 - EKT, ionization potentials using the extended Koopmans' theorem for MCSCF and MC-srDFT. Is always activated for these types of wave functions. (Martin J. R. Jensen and H. J. Aa. Jensen)
