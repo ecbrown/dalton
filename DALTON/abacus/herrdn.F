@@ -5859,14 +5859,14 @@ C     (saved in nuclei.h and with label ISORDK below)
             COOO(3,ICENT) = PT(IAND(ISYMAX(3,1),IREP))*CORD(3,N)
       END IF
   100 CONTINUE
-      IF (ICENT .ne. NATOMS+NFLOAT+NGHOST) THEN
+      IF (ICENT .ne. NATOMS+NFLOAT) THEN
          WRITE(LUPRI,'(/A,5(/A,I10))')
-     &      'Internal ERROR in WRONEL: ICENT .ne. NATOMS+NFLOAT+NGHOST',
+     &      'Internal ERROR in WRONEL: ICENT .ne. NATOMS+NFLOAT',
      &      'ICENT ',ICENT,
+     &      ' sum  ',NATOMS+NFLOAT,
      &      'NATOMS',NATOMS,
      &      'NFLOAT',NFLOAT,
-     &      'NGHOST',NGHOST,
-     &      ' sum  ',NATOMS+NFLOAT+NGHOST
+     &      'NGHOST',NGHOST
          CALL QUIT('Internal ERROR in WRONEL: ICENT not valid')
       END IF
 
