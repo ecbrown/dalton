@@ -211,7 +211,7 @@ C
 C
 C     *****     Dipole moment analysis
 C
-      IF (DIPOLM .OR. -QUADRM) THEN
+      IF (DIPOLM .OR. QUADRM) THEN
          KDIPM  = KFREE
          KWRK3D = KDIPM  + N2BASX*3
          CALL POP_DIPMOM (DIPOL,WRK(KCMO),OCCUP,WRK(KDIPM),WRK(KWRK3D))

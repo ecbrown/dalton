@@ -1658,6 +1658,10 @@ C
       NCTOT = NCTOT + KTEMP
       NONTYP = NONTYP + 1
       NONT(NONTYP) = KTEMP
+      IF (KTEMP .GT. 0) THEN
+         WRITE(LUPRI,'(/A,I0,A)') 'QM3: added ',KTEMP,
+     &   ' MM subsystem center-of-mass pseudo-atoms "a "'
+      END IF
 C
       IF (KG .GT. 0) THEN
         CALL GPCLOSE(LUOSCR,'KEEP')
