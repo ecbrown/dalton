@@ -1212,15 +1212,19 @@ C          Done, Aug. 2004 /hjaaj
             OCCRHF = 2 * NRHF(ISYM) + NASH(ISYM)
             WRITE (LUPRI,1840) ISYM,REP(ISYM-1),
      &         OCCSUM,OCCRHF,OCCSUM-OCCRHF
-#if !defined (VAR_MP2SUPSYM)
-            WRITE (LUPRI,1850) (OCCUP(IORBI+I),I=1,NORBI)
-#else
+#if defined (VAR_MP2SUPSYM)
             IF (.NOT.SUPSYM) THEN
-               WRITE (LUPRI,1850) (OCCUP(IORBI+I),I=1,NORBI)
+#endif
+               do I = 1, norbi,10
+                  I_end = min(norbi,i+9)
+                  WRITE (LUPRI,1850) I,OCCUP(IORBI+I:IORBI+I_end)
+               end do
+#if defined (VAR_MP2SUPSYM)
             ELSE
                WRITE (LUPRI,1851)
      &            (OCCUP(IORBI+I),ISSMO(IORBI+I),I=1,NORBI)
             END IF
+ 1851 FORMAT(' (supersymmetry in parenthesis)'//,(5(F12.8,' (',I2,')')))
 #endif
          END IF
   200 CONTINUE
@@ -1231,11 +1235,8 @@ C     ... remake ISSORD() as ISSMO() may have changed in ORD2SS
 C
  1840 FORMAT(/' Natural orbital occupation numbers, symmetry',I2,
      &        ' (irrep ',A,')'
-     &       /' Sum =',F15.8,'; RHF =',F15.8,'; Difference =',F15.8)
- 1850 FORMAT(/,(4X,5F15.8))
-#if defined (VAR_MP2SUPSYM)
- 1851 FORMAT(' (supersymmetry in parenthesis)'//,(5(F12.8,' (',I2,')')))
-#endif
+     &       /' Sum =',F15.8,'; RHF =',F15.8,'; Difference =',F15.8/)
+ 1850 FORMAT(I5,':',5F12.8,' /',5F12.8)
 C
       OCCMAX = MAXVAL(OCCUP(1:NORBT))
       OCCMIN = MINVAL(OCCUP(1:NORBT))
