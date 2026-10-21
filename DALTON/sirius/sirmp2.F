@@ -110,6 +110,12 @@ C *** Option 3 >NO OV <  Do not add occ-virt mp2 part to density matrix
       GO TO 100
 C
 C *** Option 4 >TDASOP<  Diagonal 2. order 2p-2h correction in SOPPA
+! See this commit for more information about how to continue this unfinished work
+!commit 56d23929540ca22e8bb8bb1672a84086986913e7
+!Author: Hans Jørgen Aa. Jensen <hjj@ifk.sdu.dk>
+!Date:   Wed Jul 1 13:00:39 2009 +0000
+!   hjaaj: adding unfinished work from Dec. 07 (will not interfere with current
+!   functionality). Preparing for SCSMP2, SOSMP2 and TDASOPPA.
   104 MP2_TDA = .TRUE.
       GO TO 100
 C *** Option 5 >SC_SRMP2<  self-consistent short-range contributions included
@@ -231,7 +237,7 @@ C
       REAL*8    WRK(LFRSAV)
 C
       REAL*8    ESRDFTCMD(3)
-      LOGICAL   FCKFRO, MP2FRZ, USEDRC_save
+      LOGICAL   FCKFRO, MP2FRZ, USEDRC_save, FLAG25_save
       CHARACTER AO2INTFILE_LABEL_SAVE*8
       CHARACTER SR_FUNCS*80                 ! for RSDHf calculation
       INTEGER   FCKTRA_TYPE_save
@@ -267,6 +273,8 @@ C
 ! dfterg.h Manu: needed for RSDHf
 #include "dfterg.h"
 C
+      LOGICAL, EXTERNAL :: FNDKEY
+
       CALL QENTER('MP2CTL')
       CALL GETTIM(CPUMP2,WALMP2)
       IF (IPRMP2 .GE. 0) WRITE (LUPRI,'(//A//A/A)')
@@ -274,11 +282,18 @@ C
      *,' Reference: H.J.Aa.Jensen, P.Jørgensen, H.Ågren, and J.Olsen,'
      *,'            J. Chem. Phys. 88, 3834 (1988); 89, 5354 (1988)'
 C
+      FLAG25_SAVE = FLAG(25)
+      IF (SAVE_MP2WF1) THEN
+         FLAG(25) = .TRUE. ! DO calculate first order wave function coeffients if requested in input
+      ELSE
+         FLAG(25) = .FALSE.
+      END IF
       IF (SRMP2_SRINTS .AND. .NOT.DO_RSDHF) THEN
          FLAG(25) = .FALSE. ! do NOT calculate first order wave function coefficients for SOPPA if we quit after MP2
       END IF
-      IF (SAVE_MP2WF1) THEN
-         FLAG(25) = .TRUE. ! DO calculate first order wave function coeffients if requested in input
+
+      IF (.NOT. FLAG(25) ) THEN ! test if we need to save MP2 info on SIRIFC for SOPPA or HIRPA
+         IF ( FNDKEY('.SOPPA') .OR. FNDKEY('.HIRPA') ) FLAG(25) = .TRUE.
       END IF
 C
       KFRSAV= 1
@@ -324,7 +339,7 @@ C     Disable "MP2FRO" if result not to be printed
      &         IFRMP2(IORB(ISYM)+1:IORB(ISYM)+NORB(ISYM))
          END DO
       END IF
-      CALL FLSHFO(LUPRI)
+      flush(LUPRI)
       CHIVAL_SAVE = CHIVAL
 C
 C     if SRMP2_SRINTS
@@ -1116,8 +1131,8 @@ C
  1860 FORMAT (/' Time used for MP2 natural orbitals :',F12.3,
      *        ' CPU seconds,',F12.3,' wall seconds.')
       CALL MEMREL('MP2CTL',WRK,KFRSAV,KFRSAV,KFREE,LFREE)
-      CALL FLSHFO(LUSTAT)
-      CALL FLSHFO(LUPRI)
+      flush(lupri); flush(lustat)
+      FLAG(25) = FLAG25_SAVE
       CALL QEXIT('MP2CTL')
       RETURN
       END
