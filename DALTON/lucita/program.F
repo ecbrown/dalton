@@ -5518,7 +5518,7 @@ C
       CALL MPI_ISEND(LUCI_MYPROC,1,my_MPI_INTEGER,my_LUCI_MASTER,20,
      &              MPI_COMM_WORLD,IREQ,IERR)
     1    CONTINUE
-         CALL SLEEP(1)
+         call fortran_usleep(1000) ! 1000 ms = 1 s
          CALL MPI_IPROBE(my_LUCI_MASTER,30,MPI_COMM_WORLD,
      &                   LUEND,my_STATUS,IERR)
          IF (.NOT.LUEND) GOTO 1

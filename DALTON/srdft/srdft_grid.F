@@ -20,10 +20,10 @@
 C*****************************************************************************
       SUBROUTINE MAKE_srDFTGRID(WORK,LWORK,NTOTAL,IPRINT,TEST)
 C*****************************************************************************
-C                                                                      
-C     Interface routine for grid points                                
-C     T. Helgaker                                                      
-C                                                                      
+C
+C     Interface routine for grid points
+C     T. Helgaker
+C
 C*****************************************************************************
 
 #include "implicit.h"
@@ -40,8 +40,9 @@ C*****************************************************************************
 
       PARAMETER (D0=0.0D0)
       LOGICAL TEST
-      INTEGER NAT, NUM, ZAN
-      COMMON /INFOA/ NAT,NUM,ZAN(MXCENT),C(3,MXCENT)
+
+      INTEGER*4 NAT, ZAN
+      COMMON /INFOA/ C(3,MXCENT),NAT,ZAN(MXCENT)
 
 #include "dftwrk.h"
 
@@ -60,14 +61,11 @@ C     INFOA
 C     =====
 CTROND: Modified to handle symmetry dependent atoms as well
       NAT = 0
-      NUM = NBASIS
       DO ICENT = 1, NUCIND
          MULCNT = ISTBNU(ICENT)
-         IF(NAMN(ICENT)(1:2).NE.'Gh' .AND.
-     &      NAMN(ICENT)(1:2).NE.'IP' .AND.
+         IF(NAMN(ICENT)(1:2).NE.'IP' .AND.
      &      .NOT. NOORBT(ICENT)) THEN
-         IF(IZATOM(ICENT).GT.0) THEN ! omit ghost centers
-           DO ISYMOP = 0, MAXOPR         
+           DO ISYMOP = 0, MAXOPR
            IF (IAND(ISYMOP,MULCNT) .EQ. 0) THEN
              NAT = NAT + 1
              ZAN(NAT) = IZATOM(ICENT)
@@ -76,7 +74,6 @@ CTROND: Modified to handle symmetry dependent atoms as well
              C(3,NAT) = PT(IAND(ISYMAX(3,1),ISYMOP))*CORD(3,ICENT)
            ENDIF
            ENDDO
-         ENDIF
          ENDIF
       ENDDO
 C
@@ -89,17 +86,16 @@ C
       LEBMIN = ANGMIN
 
 C
-C     *******************************************
-C     ***** Prepare arguments for CONSTRUCT *****
-C     *******************************************
+C     ************************************************
+C     ***** Prepare arguments for grid_CONSTRUCT *****
+C     ************************************************
 C
 CTROND      IBIG  = 100000
       IBIG  = 1000000
       IVECL = 100
       NNAT  = NAT*(NAT-1)/2
-      N2AT = NAT*NAT 
+      N2AT = NAT*NAT
 
-      CALL MEMGET('REAL',KSP   ,4*NUM    ,WORK,KFREE,LFREE)
       CALL MEMGET('REAL',KX8   ,IBIG     ,WORK,KFREE,LFREE)
       CALL MEMGET('REAL',KY8   ,IBIG     ,WORK,KFREE,LFREE)
       CALL MEMGET('REAL',KZ8   ,IBIG     ,WORK,KFREE,LFREE)
@@ -125,12 +121,13 @@ C
       open(newunit=LUQUAD,file='DALTON.QUAD',
      &     status='UNKNOWN',access='SEQUENTIAL',form='UNFORMATTED')
       REWIND LUQUAD
-C     
+C
 C
 C     Calculate abscissas and weights
 C     ===============================
 C
-      CALL CONSTRUC(WORK(KSP),WORK(KX8),WORK(KY8),WORK(KZ8),WORK(KW8),
+      CALL grid_CONSTRUCT(
+     &              WORK(KX8),WORK(KY8),WORK(KZ8),WORK(KW8),
      &              WORK(KPSMU),WORK(KRJ),WORK(KACCUM),
      &              WORK(KXMUJN),WORK(KXMUJ2),
      &              WORK(KRIJ),WORK(KAIJ),IVECL,IBIG,
@@ -152,18 +149,18 @@ C
 
 
 C*****************************************************************************
-      SUBROUTINE CONSTRUC(WRKSP,X8,Y8,Z8,WT8,PSMU,RJ,ACCUM,XMUIJN,
+      SUBROUTINE grid_CONSTRUCT(X8,Y8,Z8,WT8,PSMU,RJ,ACCUM,XMUIJN,
      &                    XMUIJ2,RIJ,AIJ,IVECL,IBIG,RBC,RVEC,
      &                    NUCORB,AA,LUQUAD,NTOTAL,IPRINT)
 C*****************************************************************************
-C                                                                      
-C      Creates a quadrature grid and writes it to disk                 
-C      Original version by C.W.Murray. Rewritten by                    
-C      A.M.Lee and D.J.Tozer.                                          
-C                                                                      
-C      Adapted for Dalton by T. Helgaker                               
-C      Adapted for DIRAC by T.Saue                                     
-C                                                                      
+C
+C      Creates a quadrature grid and writes it to disk
+C      Original version by C.W.Murray. Rewritten by
+C      A.M.Lee and D.J.Tozer.
+C
+C      Adapted for Dalton by T. Helgaker
+C      Adapted for DIRAC by T.Saue
+C
 C*****************************************************************************
 
 #include "implicit.h"
@@ -179,8 +176,8 @@ C*****************************************************************************
 #include "dftwrk.h"
 #include "mxcent.h"
 
-      INTEGER NAT, NUM, ZAN
-      COMMON /INFOA/ NAT,NUM,ZAN(MXCENT),C(3,MXCENT)
+      INTEGER*4 NAT, ZAN
+      COMMON /INFOA/ C(3,MXCENT),NAT,ZAN(MXCENT)
 
 #include "dummy.h"
 #include "maxaqn.h"
@@ -189,8 +186,7 @@ C*****************************************************************************
 #include "symmet.h"
 #include "ccom.h"
 
-      DIMENSION WRKSP(4*NUM),
-     &          ACCUM(IVECL),XMUIJN(IVECL),XMUIJ2(IVECL),
+      DIMENSION ACCUM(IVECL),XMUIJN(IVECL),XMUIJ2(IVECL),
      &          PSMU(IVECL,NAT),RJ(IVECL,NAT)
       DIMENSION NUCORB(NHTYP,2,NUCIND),AA(2,NHTYP,2,NUCIND)
 C
@@ -198,8 +194,8 @@ C     CARE: Some equivalencing through argument list!
 C
       DIMENSION RIJ(NAT*(NAT-1)/2),AIJ(NAT*(NAT-1)/2)
 C
-C     Bragg contains Bragg-Slater radii for atoms. 
-C     Following Becke, the hydrogen radius is 0.35. 
+C     Bragg contains Bragg-Slater radii for atoms.
+C     Following Becke, the hydrogen radius is 0.35.
 C     For the noble gases, the values have been guessed.
 C
       DIMENSION RBC(NAT,NAT)
@@ -210,20 +206,20 @@ C
       DIMENSION XPASC(20)
 
 C Trond Saue:
-C     The below data gives atomic radii in Angstroms and stems from table I of 
+C     The below data gives atomic radii in Angstroms and stems from table I of
 C     J.C.Slater: "Atomic Radii in Crystals"
 C     J.Chem.Phys. 41(1964) 3199-3204
 C     Values for elements marked with an asterisk has been
 C     guessed/interpolated
 C
       DATA BRAGG/ 0.75D0,
-C       H      He*   
+C       H      He*
      &  0.35D0,0.35D0,
 C       Li     Be     B      C      N      O      F      Ne*
      &  1.45D0,1.05D0,0.85D0,0.70D0,0.65D0,0.60D0,0.50D0,0.45D0,
 C       Na     Mg     Al     Si     P      S      Cl     Ar*
      &  1.80D0,1.50D0,1.25D0,1.10D0,1.00D0,1.00D0,1.00D0,1.00D0,
-C       K      Ca     Sc     Ti     V      Cr     Mn     Fe     Co 
+C       K      Ca     Sc     Ti     V      Cr     Mn     Fe     Co
      &  2.20D0,1.80D0,1.60D0,1.40D0,1.35D0,1.40D0,1.40D0,1.40D0,1.35D0,
 C       Ni     Cu     Zn     Ga     Ge     As     Se     Br     Kr*
      &  1.35D0,1.35D0,1.35D0,1.30D0,1.25D0,1.15D0,1.15D0,1.15D0,1.10D0,
@@ -231,7 +227,7 @@ C       Rb     Sr     Y      Zr     Nb     Mo     Tc     Ru     Rh
      &  2.35D0,2.00D0,1.80D0,1.55D0,1.45D0,1.45D0,1.35D0,1.30D0,1.35D0,
 C       Pd     Ag     Cd     In     Sn     Sb     Te     I      Xe*
      &  1.40D0,1.60D0,1.55D0,1.55D0,1.45D0,1.45D0,1.40D0,1.40D0,1.40D0,
-C       Cs     Ba     La    
+C       Cs     Ba     La
      &  2.60D0,2.15D0,1.95D0,
 C       Ce     Pr     Nd     Pm     Sm     Eu     Gd
      &  1.85D0,1.85D0,1.85D0,1.85D0,1.85D0,1.85D0,1.80D0,
@@ -241,15 +237,15 @@ C       Hf     Ta     W      Re     Os     Ir     Pt     Au     Hg
      &  1.55D0,1.45D0,1.35D0,1.30D0,1.30D0,1.35D0,1.35D0,1.35D0,1.50D0,
 C       Tl     Pb*    Bi     Po     At*    Rn*
      &  1.90D0,1.75D0,1.60D0,1.90D0,1.50D0,1.50D0,
-C       Fr*    Ra     Ac     
+C       Fr*    Ra     Ac
      &  2.15D0,2.15D0,1.95D0,
 CTROND rad(U): 1.75 --> 1.37D0
-C       Th     Pa     U      Np     Pu     Am     Cm*     
+C       Th     Pa     U      Np     Pu     Am     Cm*
      &  1.80D0,1.80D0,1.37D0,1.75D0,1.75D0,1.75D0,1.75D0,
-CTROND       Th     Pa     U      Np     Pu     Am     Cm*     
+CTROND       Th     Pa     U      Np     Pu     Am     Cm*
 CTROND     &  1.80D0,1.80D0,1.75D0,1.75D0,1.75D0,1.75D0,1.75D0,
 C       Bk*    Cf*    Es*    Fm*    Md*    No*    Lw*
-     &  1.75D0,1.75D0,1.75D0,1.75D0,1.75D0,1.75D0,1.75D0/ 
+     &  1.75D0,1.75D0,1.75D0,1.75D0,1.75D0,1.75D0,1.75D0/
 
 C
 C     USE INPUTTED INFORMATION IN COMMON BLOCK DFTWRK TO DEFINE THE TYPE
@@ -299,8 +295,8 @@ C
 C
 C     Loop over atoms
 C     ===============
-C 
-      MXOPR = 0 
+C
+      MXOPR = 0
       NTOTAL = 0
       NALL = 0
       BOHR   = 0.529177249D0
@@ -310,17 +306,16 @@ CTROND: define scaling factor for Bragg: set to one !!!!
       DO 15 IATOM = 1, NUCIND
          IF(NOORBT(IATOM)) GOTO 15
          ! Skip if no orbitals.
-         IF(NAMN(IATOM)(1:2).EQ.'Gh') GOTO 15
          IF(NAMN(IATOM)(1:2).EQ.'IP') GOTO 15
-         ! Skip if atom name starts with either Gh or IP.
+         ! Skip if atom name starts with either IP.
          ! Note: IP is intended for ultra-diffuse orbitals, e.g. 1.d-6, for
          ! ionization potential calculations, for which grid generation will fail.
          ! Anyway, the necessary grid points for points with significant
          ! density will be available from the other grid points.
          ! /hjaaj-2016
          IF(IZATOM(IATOM) .LE. 0) GOTO 15
-      DO 10 ISYMOP = 0, MXOPR         
-      IF (IAND(ISYMOP,ISTBNU(IATOM)).EQ.0) THEN 
+      DO 10 ISYMOP = 0, MXOPR
+      IF (IAND(ISYMOP,ISTBNU(IATOM)).EQ.0) THEN
          NDEG  = MULT(ISTBNU(IATOM))
          WRITE(LUPRI,'(A,A4)') '** Atom ',NAMN(IATOM)
          MULA  = ISTBNU(IATOM)
@@ -331,10 +326,10 @@ CTROND: define scaling factor for Bragg: set to one !!!!
          NTHIS = 0
          NTHAT = 0
 C
-C     Radial quadrature 
+C     Radial quadrature
 C     =================
-C     
-C     As proposed by 
+C
+C     As proposed by
 C     Roland Lindh, Per-Aake Malmqvist and Laura Gagliardi
 C
 
@@ -372,7 +367,7 @@ C...     Outer point
            IF(NUCORB(LL,2,IATOM).GT.0) AL=MIN(AL,AA(2,LL,2,IATOM))
            IF(AL.LT.DUMMY) THEN
              AL = AL+AL
-             RHTMP = GRID_OUTERR(AL,L,RADERR)           
+             RHTMP = GRID_OUTERR(AL,L,RADERR)
              RH=MAX(RH,RHTMP)
              IF(IPRINT.GE.3) THEN
                WRITE(LUPRI,'(3X,A1,A,F6.3)')
@@ -391,7 +386,7 @@ C...     Outer point
            RADNDE(IR) = (RADNDE(IR-1)+GRDC)*EPH-GRDC
            RADWT(IR) = (RADNDE(IR)+GRDC)*RADNDE(IR)*RADNDE(IR)*H
          ENDDO
-C 
+C
 C        loop over radial points
 C        =======================
 C
@@ -401,7 +396,7 @@ C
             RWT   = RADWT(IR)
             RNODE = RADNDE(IR)
 COLAV            IF (RNODE.GT.RNDMAX) GOTO 20
-C 
+C
 C           angular abscissas and weights for this radial point
 C           ===================================================
 C
@@ -412,10 +407,10 @@ C
             END IF
             IF (NR*NANG.GT.IBIG) THEN
                WRITE(LUPRI,*) 'Have:',IBIG,' need:',NR*NANG,NANG
-               CALL QUIT('Storage error in CONSTRUCT')
+               CALL QUIT('Storage error in grid_CONSTRUCT')
             END IF
             IF(IPRINT.GE.3) THEN
-              WRITE(LUPRI,'(A,I5,F16.8,I5,I5,5X,L1)') 
+              WRITE(LUPRI,'(A,I5,F16.8,I5,I5,5X,L1)')
      &          '* Grid:',IR,RNODE,NANG,NSCHEME,SWITCH
             ENDIF
 C
@@ -463,7 +458,7 @@ CVT         NTOTAL = NTOTAL + IPT
          END IF
          IF(NDEG.GT.0) THEN
 C          Scale weights with multiplicity of center
-           FAC = NDEG 
+           FAC = NDEG
            CALL DSCAL(NTHIS,FAC,WT8,1)
          ENDIF
          NTHAT = NTHIS
@@ -484,7 +479,7 @@ C
       NLAST = -1
       CALL WRTQUA_srdft(X8,Y8,Z8,WT8,LUQUAD,NLAST)
 
-      WRITE (LUPRI,'(/,2X,A,I10,A,F5.1,A/)') 
+      WRITE (LUPRI,'(/,2X,A,I10,A,F5.1,A/)')
      &     ' Number of grid points in quadrature:',NTOTAL,
      &     ' (',FLOAT(100*NTOTAL)/FLOAT(NALL),'%)'
 C
@@ -503,7 +498,7 @@ C
 C     T. Helgaker
 C
 C*****************************************************************************
-#include "implicit.h" 
+#include "implicit.h"
       DIMENSION X(NPOINT),Y(NPOINT),Z(NPOINT),WT(NPOINT)
       WRITE(LUQUAD) NPOINT
       IF (NPOINT .GT. 0) WRITE(LUQUAD) X,Y,Z,WT
@@ -518,7 +513,7 @@ C
 C     T. Helgaker
 C
 C*****************************************************************************
-#include "implicit.h" 
+#include "implicit.h"
 #include "priunit.h"
       DIMENSION X(NPOINT),Y(NPOINT),Z(NPOINT),WT(NPOINT)
       READ(LUQUAD) X,Y,Z,WT
@@ -592,7 +587,7 @@ C
 C     T. Helgaker
 C
 C*****************************************************************************
-#include "implicit.h" 
+#include "implicit.h"
       DIMENSION X(*),Y(*),Z(*),WT(*)
       REWIND LUQUAD
   100 CONTINUE
@@ -612,7 +607,7 @@ C
 C     T. Helgaker
 C
 C*****************************************************************************
-#include "implicit.h" 
+#include "implicit.h"
 #include "priunit.h"
       DIMENSION X(NPOINT),Y(NPOINT),Z(NPOINT),WT(NPOINT)
       READ(LUQUAD) X,Y,Z,WT
@@ -629,7 +624,7 @@ C*****************************************************************************
       integer, intent(in) :: NSCHEME
       integer :: NTOT
       NTOT = 5810
-      
+
       IF (NSCHEME.LE.131) NTOT=5810
       IF (NSCHEME.LE.125) NTOT=5294
       IF (NSCHEME.LE.119) NTOT=4802
@@ -669,7 +664,7 @@ C*****************************************************************************
 C*****************************************************************************
       integer pure FUNCTION NLEBSET(NTOT)
 C*****************************************************************************
-      integer, intent(in) :: NTOT 
+      integer, intent(in) :: NTOT
       integer :: NSCHEME
       IF (NTOT.GE.5810) THEN
          NSCHEME = 131
@@ -725,12 +720,12 @@ C*****************************************************************************
          NSCHEME=13
       ELSEIF (NTOT.GE.49) THEN
          NSCHEME=11
-      ELSE   
+      ELSE
          NSCHEME=9
       ENDIF
 
       NLEBSET=NSCHEME
- 
+
       RETURN
       END
 
@@ -739,8 +734,8 @@ C*****************************************************************************
       SUBROUTINE SLEB(X,Y,Z,WT,NSCHEME,NCOUNT,NATOM,
      &RNODE,RBRAGG)
 C*****************************************************************************
-#include "implicit.h" 
-#include "priunit.h" 
+#include "implicit.h"
+#include "priunit.h"
 #include "dftcom.h"
 #include "pi.h"
 
@@ -752,7 +747,7 @@ C     Lebedev schemes programmed by Cristoph van Wüllen
 C     and used by kind permission.
 C
 C     For principal references, see file Lebedev-Laikov.F
-C 
+C
       NTOT=NLEB(NSCHEME)
 
 C     Chose the Lebedev grid to use as a function of the radius (rnode)
@@ -764,7 +759,7 @@ C     closer to the nuclei scale the number of angular points as
          NSCHEME=NLEBSET(NTOT)
          NTOT=NLEB(NSCHEME)
 C
-C     If the pruned value of NSCHEME is less than LEBMIN, we set 
+C     If the pruned value of NSCHEME is less than LEBMIN, we set
 C     NSCHEME = LEBMIN, map NSCHEME to NTOT and then we map NTOT
 C     back to a Lebedev scheme that exists on the list.
 C
@@ -772,7 +767,7 @@ C
             NSCHEME = LEBMIN
             NTOT = NLEB(NSCHEME)
             NSCHEME = NLEBSET(NTOT)
-         END IF 
+         END IF
       ENDIF
 
       DO K=1,NTOT
@@ -809,7 +804,7 @@ C
       ELSEIF(NSCHEME.LE.65.AND.NSCHEME.GT.59) THEN
          CALL LD1454(X,Y,Z,WT,NCOUNT)
       ELSEIF(NSCHEME.LE.59.AND.NSCHEME.GT.53) THEN
-         CALL LD1202(X,Y,Z,WT,NCOUNT) 
+         CALL LD1202(X,Y,Z,WT,NCOUNT)
       ELSEIF(NSCHEME.LE.53.AND.NSCHEME.GT.47) THEN
          CALL LD0974(X,Y,Z,WT,NCOUNT)
       ELSEIF(NSCHEME.LE.47.AND.NSCHEME.GT.41) THEN
@@ -852,7 +847,7 @@ C
          WRITE(LUPRI,*)'Want',NTOT,', but get',ncount
          CALL QUIT('Error 1 in subroutine_SLEB, get Aaron.')
       ENDIF
-       
+
 C     Check values of nodes, and weights; calculate absolute errors.
 C     WTERROR returns a value of 0 if any of the weights is zero.
 C     EABS is the sum of all absolute deviations of point from
@@ -899,7 +894,7 @@ C     the surface of the unit sphere. It is then divided by NCOUNT.
       ENDIF
       EABS=EABS/NCOUNT
       IF (EABS.LT.1D-15) EABS=1.0D-15
-      
+
       NSCHEME=NOLD
 
       RETURN
@@ -910,25 +905,26 @@ C*****************************************************************************
       SUBROUTINE BWGHT(RJ,PSMU,RIJ,AIJ,APASC,XPASC,X,Y,Z,WT,
      &                 ACCUM,XMUIJN,XMUIJ2,IVECL,IPT,NTRANS,NATOM)
 C*****************************************************************************
-C                                                                      
-C      Written by C. W. Murray                                         
-C      BWGHT calculates the weights associated with                    
-C      the Becke partitioning amongst the atoms.                       
-C                                                                      
+C
+C      Written by C. W. Murray
+C      BWGHT calculates the weights associated with
+C      the Becke partitioning amongst the atoms.
+C
 C*****************************************************************************
 #include "implicit.h"
 #include "mxcent.h"
 
-      PARAMETER (MAXBFN=1000)
+      Integer, PARAMETER :: MAXBFN=1000
+
+      INTEGER*4 NAT, ZAN
+      COMMON /INFOA/ C(3,MXCENT),NAT,ZAN(MXCENT)
+
       DIMENSION RJ(IVECL,NAT),
      &          PSMU(IVECL,NAT),
      &          RIJ(NAT*(NAT-1)/2),
      &          AIJ(NAT*(NAT-1)/2),
      &          X(IVECL),Y(IVECL),Z(IVECL),WT(IVECL),
      &          XMUIJN(IVECL),XMUIJ2(IVECL),ACCUM(IVECL),XPASC(20)
-
-      INTEGER NAT, NUM, ZAN
-      COMMON /INFOA/ NAT,NUM,ZAN(MXCENT),C(3,MXCENT)
 C
 C     WORK OUT THE WEIGHT FUNCTION BY BECKE PARTITIONING
 C
@@ -984,11 +980,11 @@ C
 
 
 C*****************************************************************************
-      SUBROUTINE CMPRSQ(X,Y,Z,WT,NPOINT,KPOINT)                  
+      SUBROUTINE CMPRSQ(X,Y,Z,WT,NPOINT,KPOINT)
 C*****************************************************************************
-C                                                                      
-C     T. Helgaker                                                      
-C                                                                      
+C
+C     T. Helgaker
+C
 C*****************************************************************************
 #include "implicit.h"
 
@@ -998,11 +994,11 @@ C*****************************************************************************
       DO I = 1, NPOINT
          NDEG = MLTPNT(X(I),Y(I),Z(I))
          IF (NDEG.GT.0) THEN
-            J = J + 1 
+            J = J + 1
             X(J) = X(I)
             Y(J) = Y(I)
             Z(J) = Z(I)
-            WT(J) = NDEG*WT(I) 
+            WT(J) = NDEG*WT(I)
          END IF
       END DO
       KPOINT = J
@@ -1029,17 +1025,17 @@ C*****************************************************************************
 #include "symmet.h"
       LBTAX(I,J) = IAND(2**(I-1),ISYMAX(J,1)) .GT. 0
 C
-      IF (MAXREP.EQ.0) NSYMOP = 0 
-      IF (MAXREP.EQ.1) NSYMOP = 1 
-      IF (MAXREP.EQ.3) NSYMOP = 2 
-      IF (MAXREP.EQ.7) NSYMOP = 3 
+      IF (MAXREP.EQ.0) NSYMOP = 0
+      IF (MAXREP.EQ.1) NSYMOP = 1
+      IF (MAXREP.EQ.3) NSYMOP = 2
+      IF (MAXREP.EQ.7) NSYMOP = 3
       ISTAB = 0
       DO I = 1, NSYMOP
          IF(LBTAX(I,1) .AND. ABS(PX).GT.A0) GOTO 100
          IF(LBTAX(I,2) .AND. ABS(PY).GT.A0) GOTO 100
          IF(LBTAX(I,3) .AND. ABS(PZ).GT.A0) GOTO 100
             ISTAB = ISTAB + 2**(I-1)
- 100     CONTINUE 
+ 100     CONTINUE
       END DO
       MLTPNT = MULT(ISTAB)
       DO I = 1, NSYMOP
