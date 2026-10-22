@@ -99,9 +99,9 @@ log=$1
 treshhold=1.0D-8
 
 if [ `uname` = Linux ]; then
-   GREP="egrep -a"
+   GREP="grep -E -a"
 else
-   GREP="egrep"
+   GREP="grep -E"
 fi
 
 if $GREP -q "not implemented for parallel calculations" $log; then

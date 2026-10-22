@@ -172,7 +172,7 @@ H   3    3
 EOMOL
 cat << 'EOCHK' > rsp_g_rohf_ecc.check
 log=$1
-GREP=egrep
+GREP=grep -E
 
 # ?
 CRIT1=`$GREP "\@G * _\|_ * \|\|" $log | wc -l`
