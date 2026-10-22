@@ -1370,6 +1370,7 @@ C
       INTEGER, parameter  :: NMO_perline = 10 ! number of MOs printed per line
       INTEGER             :: IPX(NMO_perline), IPX_sym(NMO_perline)
       REAL*8              :: OCCUP(NMO_perline)
+      REAL*8, parameter   :: POPTYP_threshold = 0.5d-3
       INTEGER             :: N_MOS, NAO_types
 
       CHARACTER*12 POPANA_TYPE ! MULPOP or HJPOP, set in POPTRA
@@ -1486,11 +1487,11 @@ C
       IF (IPOPTYP .GT. 10) THEN
          ! prepared for selection of net populations in popinp
          ! However, I am not sure that is useful for this? /hjaaj sep 26
-         WRITE (LUPRI,1008) 'net',POPANA_TYPE
+         WRITE (LUPRI,1008) 'net',POPTYP_threshold,POPANA_TYPE
       ELSE
-         WRITE (LUPRI,1008) 'gross',POPANA_TYPE
+         WRITE (LUPRI,1008) 'gross',POPTYP_threshold,POPANA_TYPE
       END IF
- 1008 FORMAT(//6X,'MO ',A,' populations of atomic GTO shells',
+ 1008 FORMAT(//6X,'MO ',A,' populations of atomic GTO shells >',1P,D8.2,
      &        /6X,'Type:',A)
       L_POPTYP_mo = NAO_types*NMO_perline
       allocate( POPTYP_mo(NAO_types,NMO_perline) )
@@ -1528,7 +1529,8 @@ C
          DO IA = 1,NAO_types
             POPTYP_max = MAXVAL(POPTYP_mo(IA,1:NMO_print))
             POPTYP_min = MINVAL(POPTYP_mo(IA,1:NMO_print))
-            IF (POPTYP_max .GT. 1.d-6 .OR. POPTYP_min .lt. -1.d-6) THEN
+            IF (POPTYP_max .GT. POPTYP_threshold .OR.
+     &          POPTYP_min .lt. POPTYP_threshold) THEN
                WRITE(LUPRI,'(A,10F10.6)')
      &            NAMTYP_AO(IA),POPTYP_mo(IA,1:NMO_print)
             END IF
