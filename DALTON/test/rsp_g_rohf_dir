@@ -55,7 +55,7 @@ H2     -0.7584339548    0.6854360769    1.7695110698
 EOMOL
 cat << 'EOCHK' > rsp_g_rohf_dir.check
 log=$1
-GREP=grep -E
+GREP='grep -E'
 
 # ?
 CRIT1=`$GREP "Final HF energy\: * \-39\.0720838332[01]" $log | wc -l`
