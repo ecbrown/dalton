@@ -38,6 +38,9 @@
 #include "integrator.h"
 #include "functionals.h"
 #include "general.h"
+#ifdef ENABLE_LIBXC
+#include "xc-backend.h"
+#endif
 
 #include "inforb.h"
 #include "priunit.h" 
@@ -116,10 +119,12 @@ static const real HALFR = 0.5, SIXTHR = 1.0/6.0;
 struct CubeFastData_ {
     /* pointers to external data (data is not owned) */
     const real *kappaB, *kappaC, *kappaD;
+    int spins[3];
     integer           symB,    symC,    symD;
 
     /* dft contribution matrix */
     real* dftcontr;
+    real* dftcontr_beta;
 
     /* Omega and its commutators (density dependent part) */
     CommData omega; /* omega = phi_p*phi_q */
@@ -191,6 +196,7 @@ struct CubeFastData_ {
     real *vecB;
     real *vecAx[3];
     real *vecBx[3];
+    real *meta_vectors; /* Laplacian MO vector and its commutator vectors */
 
 #ifdef TEST
     real *tmp_f;
@@ -242,6 +248,7 @@ cubefast_data_new(  const real *kB,
 
    /* perhaps this should be allocated by DALTOM GETMEM */ 
     res->dftcontr = alloc_mat_MO(1);
+    res->dftcontr_beta = alloc_mat_MO(1);
 
 #ifdef TEST
     res->tmp_f = alloc_mat_MO(1);
@@ -250,7 +257,7 @@ cubefast_data_new(  const real *kB,
 
     /* set matrix vector multiplicaton scheme */
 //    if (inforb_.nsym==1 || inforb_.norbt<31) {
-    if (inforb_.nsym==1) {
+    if (inforb_.nsym==1 || inforb_.nasht>0) {
      res->matn_times_vec = &matn_times_vec_full;
      res->matt_times_vec = &matt_times_vec_full;
      res->add_commutators = &add_commutators_full;
@@ -270,6 +277,7 @@ cubefast_data_new(  const real *kB,
     buf  = dal_malloc(vec_size*56);
     
     res->vecA = buf;
+    if (dft_needs_laplacian()) res->meta_vectors=dal_malloc(14*vec_size);
 
     offset += 7;
     res->vecB = &buf[offset*inforb_.norbt];
@@ -342,6 +350,8 @@ cubefast_data_free(CubeFastData* tmp)
     free(tmp->dftcontr);
     
     free(tmp->vecA);
+    free(tmp->meta_vectors);
+    free(tmp->dftcontr_beta);
 
 #ifdef TEST
     free(tmp->tmp_f);
@@ -368,16 +378,18 @@ matt_times_vec_full(real PM, integer sym, const real* mat, const real* vec, real
 static void
 matn_times_vec_symm(real PM, integer ops,const real* mat, const real* vec, real a, real* res)
 {
+    /* The virtual tail follows the occupied alpha orbitals. NVIR follows
+     * the closed-shell NRHF partition and includes active orbitals in ROHF. */
     integer isym;
                                                                                                               
     for(isym=0; isym<inforb_.nsym; isym++) {
         integer iorbs = inforb_.iorb[isym];
         integer noccs = inforb_.nocc[isym];
-        integer nvirs = inforb_.nvir[isym];
+        integer nvirs = inforb_.norb[isym]-noccs;
         integer i     = inforb_.muld2h[ops][isym]-1;
         integer iorbi = inforb_.iorb[i];
         integer nocci = inforb_.nocc[i];
-        integer nviri = inforb_.nvir[i];
+        integer nviri = inforb_.norb[i]-nocci;
         integer begll = (iorbi+nocci)+iorbs        *inforb_.norbt;
         integer begur = iorbi        +(iorbs+noccs)*inforb_.norbt;
         if(nviri>0) {
@@ -398,16 +410,17 @@ matn_times_vec_symm(real PM, integer ops,const real* mat, const real* vec, real 
 static void
 matt_times_vec_symm(real PM, integer ops,const real* mat, const real* vec, real a, real* res)
 {
+    /* Use the same alpha occupied/virtual partition as the forward product. */
     integer isym;
                                                                                                               
     for(isym=0; isym<inforb_.nsym; isym++) {
         integer iorbs = inforb_.iorb[isym];
         integer noccs = inforb_.nocc[isym];
-        integer nvirs = inforb_.nvir[isym];
+        integer nvirs = inforb_.norb[isym]-noccs;
         integer i     = inforb_.muld2h[ops][isym]-1;
         integer iorbi = inforb_.iorb[i];
         integer nocci = inforb_.nocc[i];
-        integer nviri = inforb_.nvir[i];
+        integer nviri = inforb_.norb[i]-nocci;
         integer begll = (iorbi+nocci)+iorbs        *inforb_.norbt;
         integer begur = iorbi        +(iorbs+noccs)*inforb_.norbt;
         if(noccs>0) {
@@ -425,7 +438,7 @@ matt_times_vec_symm(real PM, integer ops,const real* mat, const real* vec, real 
     }
 }
 
-static real inactive_trace_AB(CommData *d)
+static real spin_trace_AB(CommData *d, int spin)
 /* This function returns inactive trace of commutator d */
 {
    real **mata = d->A;
@@ -439,14 +452,17 @@ static real inactive_trace_AB(CommData *d)
    real result = 0.0;
 
    for (isym=0; isym<inforb_.nsym; isym++) {
-      if (inforb_.nocc[isym] > 0) {
+      integer occupied=spin ? inforb_.nish[isym] : inforb_.nocc[isym];
+      if (occupied > 0) {
         iorb = inforb_.iorb[isym];
         for (vec=0; vec<vec_num; vec++) result +=
-          coef[vec]*ddot_(&inforb_.nocc[isym], &mata[vec][iorb], &ONEI, &matb[vec][iorb], &ONEI);
+          coef[vec]*ddot_(&occupied, &mata[vec][iorb], &ONEI, &matb[vec][iorb], &ONEI);
       }
    }
    return d->fac*result;
 }
+
+static real inactive_trace_AB(CommData *d) { return spin_trace_AB(d,0); }
 
 static void
 eval_omega_vectors(CubeFastData *t,
@@ -976,6 +992,13 @@ add_dft_contribution(DftGrid* grid, CubeFastData* d)
     
 
     /* for closed shell ngradab = ngrada = ngradb */
+#ifdef ENABLE_LIBXC
+    if(selected_func==&LibxcFunctional)
+        if (grid->xc_restricted[4])
+            dalton_libxc_restricted_cubic_apply(grid->xc_restricted[4],grid->curr_weight,&drvs);
+        else dalton_libxc_restricted_fourth_apply(grid->xc_result[4],grid->curr_weight,&drvs);
+    else
+#endif
     dftpot3ab_(&drvs, &grid->curr_weight, &grid->dp,
                &grid->dogga);
 
@@ -1178,6 +1201,86 @@ add_dft_contribution(DftGrid* grid, CubeFastData* d)
 } /* end of add_dft_contribution */
 
 
+#ifdef ENABLE_LIBXC
+/* Bilinear MO operators share the existing symmetrized orbital commutators.
+ * Their occupied traces give all ingredient variations, and subset product
+ * rules couple those traces to the Cartesian potential variations. */
+static void meta_callback(DftGrid *grid,CubeFastData *d)
+{
+    enum { OPS=12 };
+    static const int left[OPS]={0,0,1,0,2,0,3,1,2,3,0,4};
+    static const int right[OPS]={0,1,0,2,0,3,0,1,2,3,4,0};
+    static const int coordinate[OPS]={0,1,1,2,2,3,3,4,4,4,5,5};
+    real *mo[5]={grid->mov,NULL,NULL,NULL,grid->molapl};
+    real *va[5]={d->vecA,d->vecAx[0],d->vecAx[1],d->vecAx[2],d->meta_vectors};
+    real *vb[5]={d->vecB,d->vecBx[0],d->vecBx[1],d->vecBx[2],
+        d->meta_vectors ? d->meta_vectors+7*inforb_.norbt : NULL};
+    real *mapa[OPS][27],*mapb[OPS][27];
+    CommData ops[OPS][8],*list[OPS*7];
+    CommData *templates[8]={&d->omega,&d->omB,&d->omC,&d->omBC,&d->omD,&d->omBD,&d->omCD,&d->omBCD};
+    static const int offsets[8]={0,1,3,7,5,15,11,19};
+    double u[8][2][6]={{{0}}},v[8][2][6];
+    DaltonXCMGGAIngredients density={0}; DaltonXCMGGAHigher r;
+    int i,q,m,k,s,nops=grid->needlap ? OPS : grid->needtau ? OPS-2 : grid->dogga ? 7 : 1,nlist=0;
+    int opened=inforb_.nasht>0;
+    double sign[8];
+    for(m=0;m<8;++m) {
+        sign[m]=1;
+        for(i=0;i<3;++i)if((m & (1<<i)) && d->spins[i])sign[m]=-sign[m];
+    }
+    if(grid->dogga || grid->needtau)for(i=1;i<4;++i)
+        mo[i]=grid->mog+(i-1)*inforb_.norbt;
+    for(i=0;i<(grid->needlap ? 5 : grid->dogga || grid->needtau ? 4 : 1);++i)
+        eval_omega_vectors(d,d->kappaB,d->kappaC,d->kappaD,mo[i],mo[i],va[i],vb[i]);
+    for(q=0;q<nops;++q) {
+        int a=left[q],b=right[q];
+        for(m=0;m<8;++m) {
+            ops[q][m]=*templates[m];
+            ops[q][m].A=mapa[q]+offsets[m];ops[q][m].B=mapb[q]+offsets[m];
+        }
+        ops[q][0].A[0]=mo[a];ops[q][0].B[0]=mo[b];
+        assign_omega_vectors(mo[a],mo[b],va[a],vb[b],
+            &ops[q][1],&ops[q][2],&ops[q][4],&ops[q][3],&ops[q][6],&ops[q][5],&ops[q][7]);
+        for(m=0;m<8;++m) {
+            for(s=0;s<2;++s) {
+                double trace=spin_trace_AB(&ops[q][m],s)*(s ? sign[m] : 1);
+                u[m][s][coordinate[q]]+=(q>=7 && q<=9 ? .5 : 1)*trace;
+                if(q>=7 && q<=9 && grid->needlap)u[m][s][5]+=2*trace;
+            }
+        }
+    }
+    for(s=0;s<2;++s) {
+        density.rho[s]=s ? grid->dp.rhob : grid->dp.rhoa;density.tau[s]=grid->needtau ? grid->tau[s] : 0;density.lapl[s]=grid->needlap ? grid->lapl[s] : 0;
+        u[0][s][0]=density.rho[s];u[0][s][4]=density.tau[s];u[0][s][5]=density.lapl[s];
+        for(k=1;k<4;++k)u[0][s][k]=grid->dogga || grid->needtau ? (s ? grid->gradb : grid->grada)[k-1] : 0;
+    }
+    if(grid->dogga || grid->needtau)for(k=0;k<3;++k) {
+        density.sigma[0]+=grid->grada[k]*grid->grada[k];
+        density.sigma[1]+=grid->grada[k]*grid->gradb[k];
+        density.sigma[2]+=grid->gradb[k]*grid->gradb[k];
+    }
+    r=*grid->xc_higher;
+    dalton_libxc_mgga_potential_jet(&r,3,u,v);
+    /* Fock triple commutator is supplied elsewhere, as in the native driver. */
+    for(s=0;s<(opened ? 2 : 1);++s) {
+        nlist=0;
+        for(m=1;m<8;++m)for(q=0;q<nops;++q) {
+            int c=coordinate[q];
+            /* Output projection times the complementary rotation sign is
+             * sign[m], the rank of the differentiated potential subset. */
+            double pref=opened ? (s ? sign[m] : 1)*v[m][s][c] :
+                .5*(v[m][0][c]+sign[m]*v[m][1][c]);
+            if(q>=7 && q<=9)pref=.5*pref+(grid->needlap ?
+                (opened ? 2*(s ? sign[m] : 1)*v[m][s][5] :
+                 v[m][0][5]+sign[m]*v[m][1][5]) : 0);
+            ops[q][7^m].pref=grid->curr_weight*pref;
+            list[nlist++]=&ops[q][7^m];
+        }
+        d->add_commutators(list,nlist-1,s ? d->dftcontr_beta : d->dftcontr);
+    }
+}
+#endif
+
 /* MAIN: */
 
 void
@@ -1218,31 +1321,35 @@ fast_callback(DftGrid* grid, CubeFastData* data)
 void
 dft_cr_resp_slave(real* work, integer* lwork, integer* iprint)
 {
+    real* fo    = calloc(inforb_.n2orbx, sizeof(real));
     real* fi    = calloc(inforb_.n2orbx, sizeof(real));              /* OUT */
     real *cmo = dal_malloc(inforb_.norbt*inforb_.nbast*sizeof(real)); /*IN */
     real *kappaB= dal_malloc(inforb_.n2orbx*sizeof(real));            /*IN */
     real *kappaC= dal_malloc(inforb_.n2orbx*sizeof(real));            /*IN */
     real *kappaD= dal_malloc(inforb_.n2orbx*sizeof(real));            /*IN */
-    integer  symB, symC, symD;                                        /*IN */
-    FSYM(dftcrcf)(fi,     cmo,
-             kappaB, &symB,
-             kappaC, &symC,
-             kappaD, &symD,
+    integer symB, symC, symD, spinB, spinC, spinD;                  /*IN */
+    FSYM(dftcrcf)(fi, fo, cmo,
+             kappaB, &symB, &spinB,
+             kappaC, &symC, &spinC,
+             kappaD, &symD, &spinD,
              work,   lwork, iprint);
     free(kappaB);
     free(kappaC);
     free(kappaD);
     free(cmo);
-    free(fi);
+    free(fi); free(fo);
 }
 
 
 static void
 dft_cr_resp_sync_slaves(real* cmo, real* kappaB, real* kappaC, real *kappaD,
-                        integer* symB, integer* symC, integer* symD)
+                        integer* symB, integer* spinB, integer* symC, integer* spinC, integer* symD, integer* spinD)
 {
     static const SyncData sync_data[] = {
         { inforb_.nocc,   8, fortran_MPI_INT },
+        { inforb_.nish,   8, fortran_MPI_INT },
+        { &inforb_.nisht, 1, fortran_MPI_INT },
+        { &inforb_.nasht, 1, fortran_MPI_INT },
         { inforb_.nvir,   8, fortran_MPI_INT },
         { &inforb_.nocct, 1, fortran_MPI_INT },
         { &inforb_.nvirt, 1, fortran_MPI_INT },
@@ -1254,15 +1361,20 @@ dft_cr_resp_sync_slaves(real* cmo, real* kappaB, real* kappaC, real *kappaD,
         { kappaC,  inforb_.n2orbx,             MPI_DOUBLE },
         { kappaD,  inforb_.n2orbx,             MPI_DOUBLE },
         { symB,    1,                          fortran_MPI_INT    },
+        { spinB,   1,                          fortran_MPI_INT    },
         { symC,    1,                          fortran_MPI_INT    },
+        { spinC,   1,                          fortran_MPI_INT    },
         { symD,    1,                          fortran_MPI_INT    },
+        { spinD,   1,                          fortran_MPI_INT    },
     };
 #else /* C99_COMPILER */
     /* this is more error-prone but some compilers (HP/UX)... */
     static SyncData data2[] =
     { {NULL, 0, MPI_DOUBLE}, {NULL, 0, MPI_DOUBLE}, {NULL, 0, MPI_DOUBLE},
       {NULL, 0, MPI_DOUBLE},
-      {NULL, 0, fortran_MPI_INT   }, {NULL, 0, fortran_MPI_INT   }, {NULL, 0, fortran_MPI_INT   }};
+      {NULL, 0, fortran_MPI_INT   }, {NULL, 0, fortran_MPI_INT   }, {NULL, 0, fortran_MPI_INT   },
+      {NULL, 0, fortran_MPI_INT}, {NULL, 0, fortran_MPI_INT},
+      {NULL, 0, fortran_MPI_INT}};
     data2[0].data = cmo;     data2[0].count = inforb_.norbt*inforb_.nbast;
     data2[1].data = kappaB;  data2[1].count = inforb_.n2orbx;
     data2[2].data = kappaC;  data2[2].count = inforb_.n2orbx;
@@ -1270,6 +1382,9 @@ dft_cr_resp_sync_slaves(real* cmo, real* kappaB, real* kappaC, real *kappaD,
     data2[4].data = symB;    data2[4].count = 1;
     data2[5].data = symC;    data2[5].count = 1;
     data2[6].data = symD;    data2[6].count = 1;
+    data2[7].data = spinB; data2[7].count = 1;
+    data2[8].data = spinC; data2[8].count = 1;
+    data2[9].data = spinD; data2[9].count = 1;
 #endif /* C99_COMPILER */
     mpi_sync_data(sync_data, ELEMENTS(sync_data));
     mpi_sync_data(data2,     ELEMENTS(data2));
@@ -1288,7 +1403,7 @@ dft_cr_resp_collect_info(real* fi, real*work, integer lwork)
 }
 
 #else /* VAR_MPI */
-#define dft_cr_resp_sync_slaves(cmo,kappaB,kappaC,kappaD,symB,symC,symD)
+#define dft_cr_resp_sync_slaves(cmo,kappaB,kappaC,kappaD,symB,spinB,symC,spinC,symD,spinD)
 #define dft_cr_resp_collect_info(fi,work,lwork)
 #endif /* VAR_MPI */
 
@@ -1296,29 +1411,33 @@ dft_cr_resp_collect_info(real* fi, real*work, integer lwork)
    contribution to cubic response.
 */
 void
-FSYM(dftcrcf)(real* fi, real* cmo,
-	      real* kappaB, integer* symB,
-	      real* kappaC, integer* symC,
-	      real* kappaD, integer* symD, 
+FSYM(dftcrcf)(real* fi, real* fo, real* cmo,
+	      real* kappaB, integer* symB, integer* spinB,
+	      real* kappaC, integer* symC, integer* spinC,
+	      real* kappaD, integer* symD, integer* spinD,
 	      real* work,   integer* lwork, integer* iprint)
 {
     static integer msg_printed = 0;
     integer norbt2 = inforb_.norbt*inforb_.norbt;
     void gettim_(real *a, real *b);
     real sec, tmpsec, dummy;
-    DftCallbackData cbdata[1];
+    DftCallbackData cbdata[1] = {{0}};
     CubeFastData* data;
     void dump_mat(char *name, real* mat, integer dimm, integer dimn);
 
     /* WARNING: NO work MAY BE done before syncing slaves! */
     dft_wake_slaves((DFTPropEvalMaster)dftcrcf_);       /* NO-OP in serial */
     dft_cr_resp_sync_slaves(cmo,kappaB,kappaC,kappaD,
-                                symB,  symC,  symD );
+                                symB,spinB,symC,spinC,symD,spinD);
+#ifdef ENABLE_LIBXC
+    if (selected_func == &LibxcFunctional) dalton_libxc_require_response_order(4);
+#endif
 
     gettim_(&sec,&dummy);
 
     data = cubefast_data_new(kappaB, kappaC, kappaD,
                               *symB,  *symC,  *symD );
+    data->spins[0]=*spinB;data->spins[1]=*spinC;data->spins[2]=*spinD;
     
 
     if(!msg_printed) {
@@ -1328,13 +1447,28 @@ FSYM(dftcrcf)(real* fi, real* cmo,
     }
     
     cbdata[0].callback = (DftCallback)fast_callback;
+#ifdef ENABLE_LIBXC
+    /* Retain the established equal-spin LDA/GGA fast contraction. */
+    if (selected_func == &LibxcFunctional && (dft_needs_meta() || inforb_.nasht>0 || *spinB || *spinC || *spinD))
+        cbdata[0].callback=(DftCallback)meta_callback;
+#endif
+    cbdata[0].xc_orders = 16;
+    cbdata[0].xc_singlet_orders = inforb_.nasht==0 && !(*spinB || *spinC || *spinD) ? 16 : 0;
     cbdata[0].cb_data = data;
 
     dft_integrate(cmo, work, lwork, iprint, cbdata, ELEMENTS(cbdata));
 
     dft_cr_resp_collect_info(data->dftcontr,work,*lwork); /* NO-OP in serial */
     daxpy_(&norbt2, &ONER, data->dftcontr, &ONEI, fi, &ONEI);
+#ifdef ENABLE_LIBXC
+    if(inforb_.nasht>0 && selected_func == &LibxcFunctional) {
+        dft_cr_resp_collect_info(data->dftcontr_beta,work,*lwork);
+        daxpy_(&norbt2, &HALFR, data->dftcontr_beta, &ONEI, fo, &ONEI);
+        real minus_half=-.5;
+        daxpy_(&norbt2, &minus_half, data->dftcontr, &ONEI, fo, &ONEI);
+    }
 
+#endif
     cubefast_data_free(data);
  
     gettim_(&tmpsec,&dummy);

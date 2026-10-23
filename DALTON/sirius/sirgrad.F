@@ -445,6 +445,7 @@ C ***** Construct folded inactive and active parts of the one-electron
 C       density matrix in AO-basis (DCAO and DVAO). DV is the active
 C       part of the one-electron density matrix in MO-basis.
 C
+      IF (NISHT.EQ.0) CALL DZERO(WRK(KDCAO),N2BASX)
       CALL FCKDEN((NISHT.GT.0),.NOT.NOFV,
      *            WRK(KDCAO),WRK(KDVAO),CMO,DV,WRK(KFREE),LFREE)
 C     CALL FCKDEN(GETDC,GETDV,DCAO,DVAO,CMO,DV,WRK,LWRK)
@@ -602,11 +603,16 @@ C         (ESRDFTY is in common block and is calculated inside FCK2AO)
       IF (DOCISRDFT) HFXFAC=HFXFAC_save ! set HFXFAC to its initial value
 !!
       IF(DODFT) THEN
-         IF(NASHT.NE.0)
-     &   CALL QUIT('Wave function gradient not implemented for RO-DFT')
+         IF (NASHT.GT.0) THEN
+            IF (.NOT.HSROHF)
+     &         CALL QUIT('QC-DFT requires HSROHF orbitals')
+            CALL DFT_QC_KS(DCAO,DVAO,FCAO,FVAO,EDFTY,
+     &                     WRK(KFREE),LFREE,IPRFCK)
+         ELSE
          EXCTRO = HALF*DDOT(N2BASX,DCAO,1,FCAO,1)
          CALL DFTKSMb(DCAO,FCAO,EDFTY,WRK(KFREE),LFREE,IPRFCK)
          EDFTY = EDFTY + EXCTRO - HALF*DDOT(N2BASX,DCAO,1,FCAO,1)
+         END IF
          IF (P6FLAG(11)) WRITE (LUPRI,'(A,F25.12)')
      &   ' Kohn-Sham DFT effective xc energy :',EDFTY
       ELSE
@@ -627,7 +633,7 @@ C
 C
 C ***** INACTIVE ENERGY : EMCMY; ESRDFTY is added in FCKMAT
 C
-      IF (NISHT .GT. 0) THEN
+      IF (NISHT.GT.0 .OR. (DODFT.AND.HSROHF)) THEN
          EMCMY1 = DDOT(N2BASX,DCAO,1,WRK(KH1AO),1)
          IF (P6FLAG(11)) WRITE (LUPRI,'(A,F25.12)')
      &   ' Inactive one-electron energy :',EMCMY1
@@ -689,6 +695,53 @@ C
       CALL QEXIT('FCKMAO')
       RETURN
       END
+C  /* Deck dft_qc_ks */
+      SUBROUTINE DFT_QC_KS(DTOT,DMOPEN,FC,FV,EXCEFF,
+     &                     WRK,LWRK,IPRINT)
+C
+C High-spin QC uses DTOT=Da+Db and DMOPEN=-(Da-Db). Before GRAD
+C subtracts FV from FC, the XC matrices must be (Va+Vb)/2 and
+C (Vb-Va)/2. The energy assembled from those matrices contains
+C half the spin-potential trace; replace that trace by Exc.
+C With no beta electrons only the alpha Fock is needed.
+#include "implicit.h"
+#include "inforb.h"
+      DIMENSION DTOT(*),DMOPEN(*),FC(*),FV(*),WRK(LWRK)
+      PARAMETER (D1=1.0D0,HALF=0.5D0)
+      KDA = 1
+      KDB = KDA + N2BASX
+      KVA = KDB + N2BASX
+      KVB = KVA + N2BASX
+      KWORK = KVB + N2BASX
+      LWORK = LWRK - KWORK + 1
+      IF (LWORK.LE.0) CALL ERRWRK('DFT_QC_KS',KWORK,LWRK)
+      DO I=1,N2BASX
+         WRK(KDA+I-1) = HALF*(DTOT(I)-DMOPEN(I))
+         WRK(KDB+I-1) = HALF*(DTOT(I)+DMOPEN(I))
+      END DO
+      CALL DZERO(WRK(KVA),2*N2BASX)
+      IF (NISHT.EQ.0) THEN
+         CALL DFT_KOHN_SHAMAB(WRK(KDA),WRK(KVA),EXCEFF,
+     &                       WRK(KWORK),LWORK,IPRINT)
+      ELSE
+         CALL DFT_KOHN_SHAMAB_B(WRK(KDA),WRK(KVA),EXCEFF,
+     &                         WRK(KWORK),LWORK,IPRINT)
+      END IF
+      EXCEFF = EXCEFF-HALF*(DDOT(N2BASX,WRK(KDA),1,WRK(KVA),1)
+     &                    +DDOT(N2BASX,WRK(KDB),1,WRK(KVB),1))
+      IF (NISHT.EQ.0) THEN
+C        Convert the classical average-spin Fock to the alpha Fock too.
+         CALL DAXPY(N2BASX,-D1,FV,1,FC,1)
+         CALL DZERO(FV,N2BASX)
+         CALL DAXPY(N2BASX,D1,WRK(KVA),1,FC,1)
+      ELSE
+         CALL DAXPY(N2BASX,HALF,WRK(KVA),1,FC,1)
+         CALL DAXPY(N2BASX,HALF,WRK(KVB),1,FC,1)
+         CALL DAXPY(N2BASX,-HALF,WRK(KVA),1,FV,1)
+         CALL DAXPY(N2BASX,HALF,WRK(KVB),1,FV,1)
+      END IF
+      RETURN
+      END
 C  /* Deck fck2ao */
       SUBROUTINE FCK2AO(ONLYFC,FCAO,DCAO,WRK,KFREE,LFREE)
 C
@@ -740,7 +793,8 @@ C
 #if SIRGRAD_DEBUG > 0
       write(lupri,*) 'from FCK2AO: HFXFAC =', HFXFAC
 #endif
-      IF (HFXFAC .eq. 0.0D0) THEN
+      IF (HFXFAC.EQ.0.0D0 .AND.
+     &    (HFXMU.EQ.0.0D0 .OR. HFXATT.EQ.0.0D0)) THEN
 C        ... only Coulomb term
          IFCTYP(1) = 11
          IFCTYP(2) = 11

@@ -63,6 +63,13 @@ C
 C---------------------------------------------------------------------
 C
       IF (SKIPAB) RETURN
+C     Reject unsupported meta-GGA operations before nuclear/magnetic
+C     right-hand sides enter legacy callbacks with incomplete ingredients.
+      IF (DFTRUN) THEN
+         IF (MOLHES) CALL DFT_REQUIRE_HESSIAN()
+         IF (SHIELD.OR.MAGSUS.OR.MOLGFA.OR.SPINRO)
+     &      CALL DFT_REQUIRE_MAGNETIC()
+      END IF
       CALL QENTER('ABACTL')
       CALL TSTAMP(' ',LUPRI)
       CALL GETTIM(TIMABA,WALABA)
@@ -757,10 +764,11 @@ C
 #include "maxaqn.h"
 #include "maxorb.h"
 #include "priunit.h"
-      PARAMETER (NDIR = 30, NTABLE = 65, D0 = 0.D0)
+      PARAMETER (NDIR = 30, NTABLE = 66, D0 = 0.D0)
       LOGICAL   POPULA, NOHESS, FCKEXP
       LOGICAL   DIPORG_SET,  GAGORG_SET, CAVORG_SET
-      LOGICAL   GRDINP, NO_ABACUS_INPUT
+      LOGICAL   GRDINP, NO_ABACUS_INPUT, DFT_NEED_META
+      EXTERNAL DFT_NEED_META
       LOGICAL   PAR_SOPPA_INPUT_ERRORS
       CHARACTER WORD*7, PROMPT*1, TABDIR(NDIR)*7, TABLE(NTABLE)*7,
      *          REWORD*12, RWORD*6, RSTLBL(10)*6, WORD1*7, WRDSRC*7,
@@ -853,8 +861,8 @@ C                     58         59         60
      &             '.VIB_G ', '.LOCALI', '.RELSHI',
 C                     61         62        63
      &             '.TDA SI', '.TDA TR', '.RPA(D)', 
-C                     64         65
-     &             '.RPA   ', '.LR-EFG'/
+C                     64         65         66
+     &             '.RPA   ', '.LR-EFG', '.MAGSUS'/
 C
       DATA RSTLBL /'ORTREL', 'DIPCTL', 'RESPON', 'RELAX ',
      &             'DIPREL', 'TROINV', 'CCRHS ', 'CCTRES',
@@ -1068,7 +1076,7 @@ C
      &                131,132,133,134,135,136,137,138,139,140,
      &                141,142,143,144,145,146,147,148,149,150,
      &                151,152,153,154,155,156,157,158,159,160,
-     &                161,162,163,164,165), I
+     &                161,162,163,164,165,166), I
             END IF
    99    CONTINUE
             IF (WORD .EQ. '.OPTION') THEN
@@ -1370,6 +1378,10 @@ C
 C
  165     CONTINUE
          RNLRSCEFG = .TRUE.
+         GOTO 100
+C
+ 166     CONTINUE ! .MAGSUS: magnetizability without rotational g-factor
+         MAGSUS = .TRUE.
          GOTO 100
 
 C
@@ -2319,7 +2331,15 @@ C           ... i.e. user hasn't changed DIPORG with .DIPORG
          CORD(3,NUCIND) = CAVORG(3)
       END IF
       IF (SPINRO) CALL NUCSPR(WORK(KGEOM),CMXYZ,IPRDEF)
-      IF (MOLGFA) CALL NUCMGF(WORK(KGEOM),GAGORG,LUPRI,IPRDEF)
+      IF (MOLGFA) THEN
+C        The new tau-dependent rotational response is about the physical
+C        COM, independently of the magnetic gauge origin chosen by GAUGEO.
+         IF (DFTRUN.AND.DFT_NEED_META()) THEN
+            CALL NUCMGF(WORK(KGEOM),CMXYZ,LUPRI,IPRDEF)
+         ELSE
+            CALL NUCMGF(WORK(KGEOM),GAGORG,LUPRI,IPRDEF)
+         END IF
+      END IF
       IF (SECNDM) CALL NUCSCM(WORK(KGEOM),DIPORG,LUPRI,IPRDEF)
       IF (QUADRU) CALL NUCQDR(WORK(KGEOM),DIPORG,LUPRI,IPRDEF)
       IF (NQCC)   CALL NUCNQC(WORK(KGEOM),LUPRI,IPRDEF)

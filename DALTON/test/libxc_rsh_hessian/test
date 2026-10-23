@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+# Copyright (C) The Dalton Authors. SPDX-License-Identifier: LGPL-2.1-or-later
+"""Libxc rsh hessian regression inputs; see ../README.libxc.md for coverage."""
+import os
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+from runtest_dalton import Filter, TestRun
+
+test = TestRun(__file__, sys.argv)
+
+# cam
+f = Filter()
+f.add(string='Final DFT energy', abs_tolerance=1.0e-8)
+f.add(string='Exact exchange: HFXFAC=', abs_tolerance=1.0e-10)
+f.add(from_string='Molecular gradient (au)', num_lines=5, abs_tolerance=1.0e-6)
+f.add(from_string='Molecular Hessian (au)', num_lines=13, abs_tolerance=1.0e-5)
+test.run(['cam.dal'], ['cam.mol'], f={'out': f})
+
+# hse
+f = Filter()
+f.add(string='Final DFT energy', abs_tolerance=1.0e-8)
+f.add(string='Exact exchange: HFXFAC=', abs_tolerance=1.0e-10)
+f.add(from_string='Molecular gradient (au)', num_lines=5, abs_tolerance=1.0e-6)
+f.add(from_string='Molecular Hessian (au)', num_lines=13, abs_tolerance=1.0e-5)
+test.run(['hse.dal'], ['hse.mol'], f={'out': f})
+
+# lc-lda
+f = Filter()
+f.add(string='Final DFT energy', abs_tolerance=1.0e-8)
+f.add(string='Exact exchange: HFXFAC=', abs_tolerance=1.0e-10)
+f.add(from_string='Molecular gradient (au)', num_lines=5, abs_tolerance=1.0e-6)
+f.add(from_string='Molecular Hessian (au)', num_lines=13, abs_tolerance=1.0e-5)
+test.run(['lc_lda.dal'], ['lc_lda.mol'], f={'out': f})
+
+sys.exit(test.return_code)

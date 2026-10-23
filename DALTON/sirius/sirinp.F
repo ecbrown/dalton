@@ -2213,12 +2213,16 @@ C
 #include "implicit.h"
       PARAMETER (NTABLE = 43)
       CHARACTER WORD*7, WORD1*7, PROMPT*1, TABLE(NTABLE)*7,
-     &          REWORD*20, TITLIN*80, SR_FUNCS*80
+     &          REWORD*20, TITLIN*1024, SR_FUNCS*80
       LOGICAL ALLOPT
       PARAMETER (NPDIM = 50)
       INTEGER NPATH(NPDIM)
       character(80) :: functional_line
       logical functional_line_read, SRFUN_set
+      logical kspt2_weight_read
+      logical hfx_weight_read, FUN_IS_LIBXC
+      integer DFT_NEED_META
+      real*8 kspt2_weight
 C
 C Used from common:
 C  INFINP : FLAG(*), IORTO, DO*
@@ -2255,6 +2259,8 @@ C
      *            '.MP2SRD','.MINCHA','.MP2SPE'/                      ! 41:43
 C
       functional_line_read = .false.
+      kspt2_weight_read = .false.
+      hfx_weight_read = .false.
 C
       SR_FUNCS = ' ERROR: .SRFUN was not specified in input.'
       SRFUN_set = .FALSE.
@@ -2501,6 +2507,13 @@ C        ... no P-supermatrix for DFT
             GO TO 1101
          END IF
 
+         IF (LEN_TRIM(TITLIN) .GT. 80) THEN
+            WRITE(LUPRI,'(A)')
+     &      'Input ERROR: .DFT functional line exceeds 80 characters'
+            INPERR = INPERR + 1
+            GO TO 100
+         END IF
+
          ! we save the functional line
          ! we will parse it later
          ! at this moment we do not know the integrator yet
@@ -2530,6 +2543,8 @@ C *** Option 21: .KSPT2
         NUMRUN   = NUMRUN + 1
         FLAG(3)  = .FALSE. ! do NOT call sircan for HF canonical orbitals
         READ (LUCMD,*) WDFTMP
+        kspt2_weight = WDFTMP
+        kspt2_weight_read = .true.
       GO TO 100
 C *** Option 22: .GASCI
   122 CONTINUE
@@ -2642,6 +2657,7 @@ C     Multiplication factor for DS in the localspin model
       IF (HFXSET) WRITE(LUPRI,*)
      &   'Default HFXFAC = ',HFXFAC,' is reset by .HFXFAC input.'
       READ (LUCMD,*) HFXFAC
+      hfx_weight_read = .TRUE.
       IF (HFXSET) WRITE(LUPRI,*)
      &   'New     HFXFAC = ',HFXFAC
       HFXSET = .TRUE.
@@ -2706,6 +2722,30 @@ C
       ! here we parse the functional
       if (functional_line_read) then
          call dftsetfunc(functional_line, inperr)
+C        Meta-GGA ingredients need the ultrafine grid by default.
+C        Subsequent *DFT INPUT keywords can override either parameter.
+         IF (DFT_NEED_META().NE.0) THEN
+            RADINT = 2.0D-15
+            ANGINT = 64
+         END IF
+         IF (hfx_weight_read .AND. FUN_IS_LIBXC()) THEN
+            WRITE(LUPRI,'(A)')
+     &      'Input ERROR: .HFXFAC cannot override a LIBXC functional;'
+            WRITE(LUPRI,'(A)')
+     &      'use weighted LIBXC components for consistent exchange.'
+            INPERR = INPERR + 1
+         END IF
+         IF (kspt2_weight_read) THEN
+#ifdef ENABLE_LIBXC
+            IF (FUN_IS_LIBXC()) THEN
+               CALL DFTLIBXCMP2(kspt2_weight)
+            ELSE
+               WDFTMP = kspt2_weight
+            END IF
+#else
+            WDFTMP = kspt2_weight
+#endif
+         END IF
          IF (WDFTMP.NE.0.0D0 .AND. .NOT.DOMP2) THEN ! double-hybrid DFT requested
             DOMP2    = .TRUE.
             NUMRUN   = NUMRUN + 1
@@ -5723,8 +5763,10 @@ C
      &       3I4)
 C
 C     DFT run (standard Kohn-Sham -- not short range)
+C     DFTREPORT writes to LUPRI through FORT_WRT, independently of
+C     IWUNIT. Auxiliary output passes must not repeat the main report.
 C
-      IF (DODFT) THEN
+      IF (DODFT .AND. IWUNIT.EQ.LUPRI) THEN
          CALL DFTREPORT
       END IF
 

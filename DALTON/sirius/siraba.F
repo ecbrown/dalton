@@ -1230,7 +1230,8 @@ C
 #include "iratdef.h"
       PARAMETER (D2 = 2.0D0, DM1 = -1.0D0)
 C
-      LOGICAL   LONDON, DFTADD_save
+      LOGICAL   LONDON, DFTADD_save, DFT_NEED_META
+      EXTERNAL DFT_NEED_META
       DIMENSION TMAT(N2ORBX,NTMAT),CMO(*),UDV(*)
       DIMENSION FXC(NORBT,NORBT,NTMAT), FXV(NORBT,NORBT,NTMAT)
       DIMENSION WRK(LWRK)
@@ -1312,6 +1313,16 @@ C     Scale anti-symmetric density to "get things right..."
      &            DIRFCK,WRK(KFREE),LFREE)
       IPRFCK = IPRFCK_save
       DFTADD = DFTADD_save
+#ifdef ENABLE_LIBXC
+C     After SIRFCK's sign conversion, DXCAO is the physical imaginary
+C     overlap-density connection (including occupied--occupied elements).
+C     Add its full current potential. TR1LFD's half is undone by the
+C     antisymmetrization in TR1LH1, so no extra factor two belongs here.
+      IF (LONDON.AND.DFTADD.AND.DFT_NEED_META()) THEN
+         CALL DFT_MAG_CURRENT_AO(NTMAT,CMO,WRK(KDXCAO),
+     &        WRK(KFXCAO),-DM1,WRK(KFREE),LFREE,IPRLIN)
+      END IF
+#endif
 
          IF (IPRLIN.GE.21) THEN
             IF (NISHT.GT.0) THEN

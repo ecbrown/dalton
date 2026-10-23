@@ -15,8 +15,60 @@
 !  code, you can obtain one at https://www.gnu.org/licenses/old-licenses/lgpl-2.1.en.html.
 !
 !
+C     Keep the legacy callback ABI independent of meta-GGA SCF callbacks.
       SUBROUTINE DFTINT(DMAT,NDMAT,NGEODRV,DOLND,WORK,LWORK,CB,
      &                  CBDATA,ELECTRONS)
+#include "implicit.h"
+      DIMENSION DMAT(*),WORK(*),CBDATA(*)
+      LOGICAL DOLND
+      EXTERNAL CB
+      CALL DFT_REQUIRE_LEGACY()
+      CALL DFTINT_DRIVER(DMAT,NDMAT,NGEODRV,DOLND,WORK,LWORK,
+     &                  CB,CBDATA,ELECTRONS,.FALSE.,.FALSE.)
+      END
+
+C     Dedicated magnetic ABI: London phases are built from AO centers by
+C     the callback, rather than using the legacy GAB1/GAB2 intermediates.
+      SUBROUTINE DFTINTMGMAG(DMAT,WORK,LWORK,CB,CBDATA,ELECTRONS)
+#include "implicit.h"
+      DIMENSION DMAT(*),WORK(*),CBDATA(*)
+      EXTERNAL CB
+      CALL DFT_REQUIRE_MAGNETIC()
+      CALL DFTINT_DRIVER(DMAT,1,0,.FALSE.,WORK,LWORK,
+     &                  CB,CBDATA,ELECTRONS,.TRUE.,.FALSE.)
+      END
+
+      SUBROUTINE DFTINTTAU(DMAT,NDMAT,WORK,LWORK,CB,
+     &                     CBDATA,ELECTRONS)
+#include "implicit.h"
+      DIMENSION DMAT(*),WORK(*),CBDATA(*)
+      EXTERNAL CB
+      CALL DFTINT_DRIVER(DMAT,NDMAT,0,.FALSE.,WORK,LWORK,
+     &                  CB,CBDATA,ELECTRONS,.TRUE.,.FALSE.)
+      END
+
+C     Nuclear derivatives use the separate ingredient callback, with
+C     AO Hessians for tau and third spatial derivatives for Laplacians.
+      SUBROUTINE DFTINTMGGRAD(DMAT,NDMAT,WORK,LWORK,CB,ELECTRONS)
+#include "implicit.h"
+      DIMENSION DMAT(*),WORK(*)
+      EXTERNAL CB
+      CALL DFTINT_DRIVER(DMAT,NDMAT,1,.FALSE.,WORK,LWORK,
+     &                  CB,DMAT,ELECTRONS,.TRUE.,.FALSE.)
+      END
+
+C     Hessian callbacks carry their own moving-grid and weight terms.
+      SUBROUTINE DFTINTMGHES(DMAT,NGEODRV,WORK,LWORK,CB,
+     &                      CBDATA,ELECTRONS)
+#include "implicit.h"
+      DIMENSION DMAT(*),WORK(*),CBDATA(*)
+      EXTERNAL CB
+      CALL DFTINT_DRIVER(DMAT,1,NGEODRV,.FALSE.,WORK,LWORK,
+     &                  CB,CBDATA,ELECTRONS,.TRUE.,.TRUE.)
+      END
+
+      SUBROUTINE DFTINT_DRIVER(DMAT,NDMAT,NGEODRV,DOLND,
+     &                  WORK,LWORK,CB,CBDATA,ELECTRONS,DOTAU,DOMGH)
 #include "implicit.h"
 C
 C Used
@@ -31,7 +83,7 @@ C
 #include "maxorb.h"
       DIMENSION DMAT(NBAST,NBAST,NDMAT), WORK(LWORK), CBDATA(*)
       EXTERNAL CB
-      LOGICAL DOLND
+      LOGICAL DOLND, DOTAU, DOMGH, DFT_NEED_LAPLACIAN
 C
       CALL QENTER('DFTINT')
 C
@@ -39,9 +91,26 @@ C
       KFREE  = KFRSAV
       LFREE  = LWORK
       LGAO   = MXBLLEN*NBAST*22
+      IF (DOTAU) LGAO = MXBLLEN*NBAST*4
+      IF (DOTAU.AND.(DFT_NEED_LAPLACIAN().OR.NGEODRV.GT.0))
+     &    LGAO = MXBLLEN*NBAST*10
+      IF (DOTAU.AND.DFT_NEED_LAPLACIAN().AND.NGEODRV.GT.0)
+     &    LGAO = MXBLLEN*NBAST*20
+      IF (DOTAU.AND.NGEODRV.GT.1) LGAO=MXBLLEN*NBAST*20
+      IF (DOTAU.AND.DFT_NEED_LAPLACIAN().AND.NGEODRV.GT.1)
+     &    LGAO=MXBLLEN*NBAST*35
       LDMGAO = MXBLLEN*NBAST
       CALL MEMGET2('REAL','   GAO',KGAO  ,LGAO  ,WORK,KFREE,LFREE)
       CALL MEMGET2('REAL',' DMGAO',KDMGAO,LDMGAO,WORK,KFREE,LFREE)
+      LTAUF = 1
+      IF (DOTAU) LTAUF = NDMAT*NBAST*NBAST
+      CALL MEMGET2('REAL','  TAUF',KTAUF,LTAUF,WORK,KFREE,LFREE)
+      IF (DOTAU) THEN
+         DO ISPIN=1,NDMAT
+            CALL DFTTAU_FACTOR(DMAT(1,1,ISPIN),
+     &                         WORK(KTAUF+(ISPIN-1)*NBAST*NBAST))
+         END DO
+      END IF
 CAMT  Allocations for DFT-AC terms
       LDAOx  = MXBLLEN*NBAST
       LDAOy  = MXBLLEN*NBAST
@@ -50,6 +119,13 @@ CAMT  Allocations for DFT-AC terms
       LDST   = NATOMS
       LVFA   = MXBLLEN
       LXCPOT = MXBLLEN
+C     Tau-only SCF needs AO values/first derivatives, no density Hessian.
+      IF (DOTAU) THEN
+         LDAOx = 1
+         LDAOy = 1
+         LDAOz = 1
+         LHESA = 1
+      END IF
       CALL MEMGET2('REAL','  DAOx',KDAOx ,LDAOx ,WORK,KFREE,LFREE)
       CALL MEMGET2('REAL','  DAOy',KDAOy ,LDAOy ,WORK,KFREE,LFREE)
       CALL MEMGET2('REAL','  DAOz',KDAOz ,LDAOz ,WORK,KFREE,LFREE)
@@ -62,13 +138,14 @@ C
       CALL DFTINT_1(DMAT,NDMAT,NGEODRV,DOLND,CB,CBDATA,ELECTRONS,
      &            WORK(KGAO),WORK(KDMGAO),WORK(KDAOx),
      &            WORK(KDAOy),WORK(KDAOz),WORK(KHESA),WORK(KDST),
-     &            WORK(KVFA),WORK(KXCPOT),WORK,KFREE,LFREE,IPRDFT)
+     &            WORK(KVFA),WORK(KXCPOT),WORK,KFREE,LFREE,
+     &            IPRDFT,DOTAU,WORK(KTAUF),DOMGH)
 C
       CALL QEXIT('DFTINT')
       END
       SUBROUTINE DFTINT_1(DMAT,NDMAT,NGEODRV,DOLND,CB,CBDATA,ELECTRONS,
      &                    GAO,DMAGAO,DAOx,DAOy,DAOz,HESA,DST,VFA,XCPOT,
-     &                    WORK,KFREE,LFREE,IPRINT)
+     &                    WORK,KFREE,LFREE,IPRINT,DOTAU,TAUFAC,DOMGH)
 
 C
 C     P. Salek and T. Helgaker, October 2003
@@ -94,7 +171,7 @@ C
       DIMENSION DMAT(NBAST,NBAST,NDMAT), WORK(*), CBDATA(*)
       EXTERNAL CB
       LOGICAL DOLND
-      DIMENSION DMAGAO(MXBLLEN,NBAST),GAO(MXBLLEN,NBAST,22)
+      DIMENSION DMAGAO(MXBLLEN,NBAST),GAO(MXBLLEN,NBAST,*)
 c     for Hessians
       DIMENSION DAOx(MXBLLEN,NBAST),DAOy(MXBLLEN,NBAST)
       DIMENSION DAOz(MXBLLEN,NBAST)
@@ -107,19 +184,28 @@ C
       DIMENSION NSHLBLCK(2,KMAX), NBLCNT(8), NBLOCKS(2,NBAST,8)
       DIMENSION RHOA(MXBLLEN), GRADA(3,MXBLLEN)
       DIMENSION RHOB(MXBLLEN), GRADB(3,MXBLLEN)
+      REAL*8 LAPLA,LAPLB
+      DIMENSION LAPLA(MXBLLEN),TAUA(MXBLLEN),LAPLB(MXBLLEN),
+     &          TAUB(MXBLLEN),TAUFAC(NBAST,NBAST,NDMAT)
 C
-      LOGICAL DOGGA, DFT_ISGGA
+      LOGICAL DOGGA, DFT_ISGGA, DOTAU, DOMGH,
+     &        DFT_NEED_LAPLACIAN
       EXTERNAL DFT_ISGGA
       DIMENSION IORIDX(KMAX,2,8)
 
       ELECTRONS = 0.D0
-      DOGGA = DFT_ISGGA() ! C code
+      DOGGA = DFT_ISGGA().OR.DOTAU ! Invariant callbacks need gradients
+      IF (DOTAU.AND.((NGEODRV.GT.1.AND..NOT.DOMGH)
+     &    .OR.DOLND.OR.LDFTVXC
+     &    .OR.DFTASC)) CALL DFT_REQUIRE_LEGACY()
       IGEODRV = NGEODRV
       IF (DOGGA) IGEODRV = IGEODRV + 1
 CAMT Require higher derivatives for explicit potential construction
       IF (LDFTVXC) THEN
         IF (IGEODRV.LT.2) IGEODRV = 2
       ENDIF
+      IF (DOTAU.AND.DFT_NEED_LAPLACIAN())
+     &    IGEODRV = MAX(IGEODRV,2+NGEODRV)
       CALL SETUPSOS(IGEODRV,DOLND,IDUM1,IDUM2)
       CALL OPNQUA(NBAST,DMAT,WORK(KFREE),LFREE,IPRINT) ! C code
       NPOINTS = 0
@@ -138,7 +224,10 @@ CAMT Require higher derivatives for explicit potential construction
      &                    WORK(KFREE),LFREE,NBAST,DOLND,DOGGA,DFTHRI,0)
             CALL SHLTOORB(NSHELL,NSHLBLCK,NBLCNT,NBLOCKS,IORIDX)
             IF(DOGGA.OR.DFTASC) THEN
-              IF (LDFTVXC.AND.(.NOT.DOVB)) THEN
+C             Only the legacy explicit-potential callback takes HESA and
+C             its AO work arrays. Invariant callbacks use density gradients
+C             directly and allocate none of that extra Hessian scratch.
+              IF (LDFTVXC.AND.(.NOT.DOVB).AND..NOT.DOTAU) THEN
                CALL GETRHO_BLOCKED_HES(DMAT,GAO,NBLCNT,NBLOCKS,
      &              NSHELL,DMAGAO,DAOx,DAOy,DAOz,NCURLEN,
      &              RHOA,GRADA,HESA)
@@ -161,6 +250,23 @@ CAMT Require higher derivatives for explicit potential construction
             END IF
 
 
+            IF (DOTAU) THEN
+               CALL DZERO(LAPLA,NCURLEN)
+               IF (DFT_NEED_LAPLACIAN())
+     &            CALL GETEXP_BLOCKED_LAPL(1,DMAT,GAO,NBLCNT,
+     &                 NBLOCKS,NSHELL,DMAGAO,NCURLEN,LAPLA)
+               CALL GETTAU_BLOCKED_FACTORED(TAUFAC(1,1,1),GAO,NBLCNT,
+     &                            NBLOCKS,NSHELL,DMAGAO,NCURLEN,TAUA)
+               IF (NDMAT.EQ.2) THEN
+                  CALL DZERO(LAPLB,NCURLEN)
+                  IF (DFT_NEED_LAPLACIAN())
+     &               CALL GETEXP_BLOCKED_LAPL(1,DMAT(1,1,2),GAO,
+     &                  NBLCNT,NBLOCKS,NSHELL,DMAGAO,NCURLEN,LAPLB)
+                  CALL GETTAU_BLOCKED_FACTORED(TAUFAC(1,1,2),GAO,
+     &                 NBLCNT,NBLOCKS,NSHELL,DMAGAO,NCURLEN,TAUB)
+               END IF
+            END IF
+
             IF (NDMAT .EQ. 2) THEN
               DO I = 1, NCURLEN
                  ELECTRONS = ELECTRONS + WEIGHT(IPT+I-1)
@@ -172,7 +278,24 @@ CAMT Require higher derivatives for explicit potential construction
               END DO
             ENDIF
 
-            IF ((LDFTVXC.AND.DOGGA).AND.(.NOT.DOVB)) THEN
+            IF (DOTAU) THEN
+              IF (NDMAT.EQ.2) THEN
+                 IF (NGEODRV.NE.1) CALL QUIT(
+     &              'Spin tau callback requires nuclear gradients')
+                 CALL CB(NCURLEN,NBLCNT,NBLOCKS,NSHELL,GAO,
+     &              RHOA,RHOB,GRADA,GRADB,TAUA,TAUB,LAPLA,LAPLB,
+     &              COOR(1,IPT),WEIGHT(IPT),CBDATA)
+              ELSE IF (DOMGH) THEN
+                 CALL CB(NCURLEN,NBLCNT,NBLOCKS,NSHELL,GAO,RHOA,
+     &              GRADA,TAUA,LAPLA,COOR(1,IPT),WEIGHT(IPT),
+     &              CBDATA,IPT)
+              ELSE
+                 CALL CB(NCURLEN,NBLCNT,NBLOCKS,NSHELL,GAO,RHOA,
+     &              GRADA,TAUA,LAPLA,COOR(1,IPT),WEIGHT(IPT),CBDATA)
+              END IF
+              IF (NGEODRV.EQ.1.AND..NOT.DOMGH)
+     &            CALL DFTMGGRIDTERM(IPT,NCURLEN)
+            ELSE IF ((LDFTVXC.AND.DOGGA).AND.(.NOT.DOVB)) THEN
               IF (NDMAT .EQ. 2) THEN
                  CALL QUIT('DFTAC / VXC NYI FOR NDMAT.GT.1')
               ELSE

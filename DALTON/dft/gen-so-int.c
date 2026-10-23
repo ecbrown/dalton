@@ -92,7 +92,7 @@ so_ints_lda_cb(DftGrid* grid, real* excmat)
     real *RESTRICT aY = &grid->atv[inforb_.nbast*2];
     real *RESTRICT aZ = &grid->atv[inforb_.nbast*3];
 
-    dftpot0_(&drvs, &grid->curr_weight, &grid->dp);
+    dft_grid_pot0(grid,&drvs);
 
     for(j=0; j<nbast; j++) {
         real *RESTRICT iX = excmat + j*nbast;
@@ -115,7 +115,7 @@ void
 FSYM(dftsoi)(real* cmo, real* work, integer *lwork, integer* iprfck)
 {
     integer nbast2, m, i, j;
-    DftCallbackData cbdata[1];
+    DftCallbackData cbdata[1] = {{0}};
     DftDensity dens = { dft_dens_restricted, NULL, NULL };
     struct tms starttm, endtm; clock_t utm;
     real electrons, *so_ints;
@@ -125,6 +125,7 @@ FSYM(dftsoi)(real* cmo, real* work, integer *lwork, integer* iprfck)
     dens.dmata = malloc(nbast2*sizeof(real));
     so_ints    = calloc(nbast2*3, sizeof(real));
     cbdata[0].callback = (DftCallback)so_ints_lda_cb;
+    cbdata[0].xc_orders = 2;
     cbdata[0].cb_data  = so_ints;
 
     fort_print("Computing DFT_SO integrals....");

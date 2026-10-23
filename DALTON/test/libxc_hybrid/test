@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+# Copyright (C) The Dalton Authors. SPDX-License-Identifier: LGPL-2.1-or-later
+"""Libxc hybrid regression inputs; see ../README.libxc.md for coverage."""
+import os
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+from runtest_dalton import Filter, TestRun
+
+test = TestRun(__file__, sys.argv)
+
+# pbe0-libxc-linear
+f = Filter()
+f.add(string='Final DFT energy', abs_tolerance=1.0e-8)
+f.add(string='Exact exchange: HFXFAC=', abs_tolerance=1.0e-10)
+f.add(re=r'@.*DIPLEN.*DIPLEN', abs_tolerance=1.0e-6)
+test.run(['pbe0_libxc_linear.dal'], ['pbe0_libxc_linear.mol'], f={'out': f})
+
+# cam-libxc-linear
+f = Filter()
+f.add(string='Final DFT energy', abs_tolerance=1.0e-8)
+f.add(string='Exact exchange: HFXFAC=', abs_tolerance=1.0e-10)
+f.add(re=r'@.*DIPLEN.*DIPLEN', abs_tolerance=1.0e-6)
+test.run(['cam_libxc_linear.dal'], ['cam_libxc_linear.mol'], f={'out': f})
+
+# hjs-independent-linear
+f = Filter()
+f.add(string='Final DFT energy', abs_tolerance=1.0e-8)
+f.add(string='Exact exchange: HFXFAC=', abs_tolerance=1.0e-10)
+f.add(re=r'@.*DIPLEN.*DIPLEN', abs_tolerance=1.0e-6)
+test.run(['hjs_independent_linear.dal'], ['hjs_independent_linear.mol'], f={'out': f})
+
+# hse06-reference
+f = Filter()
+f.add(string='Final DFT energy', abs_tolerance=1.0e-8)
+f.add(string='Exact exchange: HFXFAC=', abs_tolerance=1.0e-10)
+f.add(from_string='Molecular gradient (au)', num_lines=5, abs_tolerance=1.0e-6)
+test.run(['hse06_reference.dal'], ['hse06_reference.mol'], f={'out': f})
+
+sys.exit(test.return_code)

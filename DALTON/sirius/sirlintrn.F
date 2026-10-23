@@ -323,6 +323,17 @@ C
 C
 C --- calculate orbital part of sigma vector(s)
 C
+C     Add spin-resolved XC kernels before occupation-dependent ORBSIG
+C     contractions. The response driver returns dVa and (dVb-dVa)/2,
+C     the same FC/FV convention as the high-spin transition Focks.
+      IF (DODFT .AND. NASHT.GT.0 .AND. NOSIM.GT.0) THEN
+         CALL DFT_REQUIRE_QC()
+         KSYMOX = KSYMOP
+         KSYMOP = JWOPSY
+         CALL DFT_LIN_RESPAB_B(NOSIM,WRK(KFXC),WRK(KFXV),
+     &        CMO,WRK(KUBO),.FALSE.,KSYMOP,WRK(K3A),L3A,IPRDFT)
+         KSYMOP = KSYMOX
+      END IF
       CALL ORBSIG(NCSIM,NOSIM,WRK(KSCVEC),WRK(KSOVEC),
      &            WRK(KDTV),FC,WRK(KFTV),WRK(KFTQ),
      &            BOVECS,DV,WRK(KFXC),WRK(KFXV),WRK(KFXQ),
@@ -470,10 +481,9 @@ C *** end of electronic contribution to LINTRN
 C
   900 CONTINUE
       CALL GETTIM(T4,W4)
-      IF (DODFT) THEN
+      IF (DODFT .AND. NASHT.EQ.0) THEN
          DFTADX = DFTADD
          DFTADD = .TRUE. ! first order Vxc
-         IF(NASHT.NE.0) CALL QUIT('QC-SCF not implemented for RO-DFT')
          DO IOSIM = 1,NOSIM
            CALL DZERO(WRK(KFXC),N2ORBX)
            CALL UPKWOP(NWOPT,JWOP,BOVECS(1,IOSIM),WRK(KUBO))

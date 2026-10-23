@@ -61,6 +61,8 @@ C
 C
       PARAMETER ( BLANK='        ', D0=0.0D0 )
 C
+      ICRKEY=0
+      IF (CRCAL) ICRKEY=16
       CALL QENTER('CRLRV1')
       IF (NLRCR(KSYMOP) .LE. 0) GO TO 9999
 C
@@ -77,6 +79,7 @@ C
 C
       DO 220 IOP = 1,NLRCR(KSYMOP)
          IOPVEC = ILRCR(KSYMOP) + IOP
+         IF (TRPLET.NEQV.(ISPCR(IOPVEC).EQ.1)) GO TO 220
          IF (IPRLR .GT. 20) THEN
             WRITE (LUPRI,*) IOP, IOPVEC, CRLBL(IOPVEC),CRFREQ(IOPVEC)
          END IF
@@ -89,7 +92,8 @@ C
          NFRQ = 1
          DO 210 JOP = IOP+1,NLRCR(KSYMOP)
             JOPVEC = ILRCR(KSYMOP) + JOP
-            IF (CRLBL(JOPVEC) .EQ. LRLAB(ILRLAB)) NFRQ = NFRQ + 1
+            IF (ISPCR(JOPVEC).EQ.ISPCR(IOPVEC).AND.
+     &          CRLBL(JOPVEC) .EQ. LRLAB(ILRLAB)) NFRQ = NFRQ + 1
   210    CONTINUE
          IF (IPRLR .GT. 20) WRITE (LUPRI,*) 'New label, NFREQ =',NFRQ
          MXFRQ = MAX(MXFRQ,NFRQ)
@@ -135,13 +139,16 @@ C
      &               WRK(KGD),LWRK1)
          GDNORM = DNRM2(KZYVAR,WRK(KGD),1)
          NFREQ  = 0
-         CALL DZERO(WRK(KEIVAL),NLRCR(KSYMOP))
+         CALL DZERO(WRK(KEIVAL),MXFRQ)
+         ISPC=0
+         IF (TRPLET) ISPC=1
          DO 410 IOP = 1,NLRCR(KSYMOP)
             IOPVEC = ILRCR(KSYMOP) + IOP
+            IF (ISPCR(IOPVEC).NE.ISPC) GO TO 410
             AFRQ = ABS(CRFREQ(IOPVEC))
             IF (CRLBL(IOPVEC) .EQ. LRLAB(ILRLAB)) THEN
                CALL REARSP(LURSP,KLEN,WRK(KBVECS),CRLBL(IOPVEC),
-     &                     BLANK,AFRQ,D0,KSYMOP,0,THCLR,
+     &                     BLANK,AFRQ,D0,KSYMOP+ICRKEY+8*ISPC,0,THCLR,
      &                     FOUND,CONV,ATNSYM)
                IF (FOUND .AND. CONV) THEN
                   WRITE(LUPRI,'(/A,/A12,A10,/A42)')
@@ -175,7 +182,9 @@ C
             CALL DZERO(WRK(KBVECS),KZYVAR)
             DO 450 IFREQ = 1,NFREQ
                CALL WRTRSP(LURSP,KZYVAR,WRK(KBVECS),LRLAB(ILRLAB),BLANK,
-     *                     WRK(KEIVAL-1+IFREQ),D0,KSYMOP,0,D0,ANTSYM)
+     *                     WRK(KEIVAL-1+IFREQ),D0,KSYMOP+ICRKEY+8*ISPC,
+     &            0,D0,
+     &   ANTSYM)
   450       CONTINUE
             GO TO 680
          END IF
@@ -208,7 +217,8 @@ C
                   CALL OUTPUT(WRK(JBVECS),1,KZVAR,1,2,KZVAR,2,1,LUPRI)
                END IF
                CALL WRTRSP(LURSP,KZYVAR,WRK(JBVECS),LRLAB(ILRLAB),BLANK,
-     *                     WRK(KEIVAL-1+JFREQ),D0,KSYMOP,0,
+     *                     WRK(KEIVAL-1+JFREQ),D0,KSYMOP+ICRKEY+8*ISPC,
+     &            0,
      *                     WRK(KRESID - 1 + JFREQ),ANTSYM)
                JBVECS = JBVECS + KZYVAR
   560       CONTINUE
@@ -282,7 +292,7 @@ C
 #include "implicit.h"
 #include "iratdef.h"
 C
-      LOGICAL FOUND, CONV
+      LOGICAL FOUND, CONV, TRPSAV
       CHARACTER*8 BLANK
       PARAMETER   (BLANK='        ')
       PARAMETER (DM1 = -1.0D0, D0 = 0.0D0)
@@ -318,7 +328,10 @@ C
 #include "inflr.h"
 C
 C
+      ICRKEY=0
+      IF (CRCAL) ICRKEY=16
       CALL QENTER('XYVEC')
+      TRPSAV=TRPLET
       DO 200 IOP = 1,NLRLB2
          XOPLBL = CRLB2(IOP,1)
          YOPLBL = CRLB2(IOP,2)
@@ -327,10 +340,11 @@ C
          ISYMX  = ISMCR2(IOP,1)
          ISYMY  = ISMCR2(IOP,2)
          ISYMXY = ISMCR2(IOP,3)
-         IXYFNU = INCR2(XOPLBL,YOPLBL,FREQX,FREQY,ISYMX,ISYMY)
-         ISPINX = 0
-         ISPINY = 0
-         ISPNXY = 0
+         IXYFNU = IOP
+         ISPINX = ISPCR2(IOP,1)
+         ISPINY = ISPCR2(IOP,2)
+         ISPNXY = ISPCR2(IOP,3)
+         TRPLET = ISPNXY.EQ.1
 C
          KVECX  = MZYVAR(ISYMX)
          KVECY  = MZYVAR(ISYMY)
@@ -356,7 +370,8 @@ C
          IF (LFREE.LT.0) CALL ERRWRK('XYVEC Y2X',KFREE,LWRK)
 C
          CALL REARSP(LURSP,KLEN,WRK(KX),XOPLBL,YOPLBL,FREQX,FREQY,
-     &               ISYMX,ISYMY,THCLR,FOUND,CONV,ANTSYM)
+     &               ISYMX+ICRKEY+8*ISPINX,ISYMY+ICRKEY+8*ISPINY,
+     &               THCLR,FOUND,CONV,ANTSYM)
          IF (FOUND .AND. CONV) THEN
             WRITE(LUPRI,'(/A,/2A12,2F12.6)')
      *           ' Skip XYVEC since converged solution vector'//
@@ -367,7 +382,7 @@ C
 C     Read in Nx and Ny
 C
          CALL REARSP(LURSP,KVECX,WRK(KX),XOPLBL,BLANK,FREQX,D0,
-     &               ISYMX,0,THCLR,FOUND,CONV,ANTSYM)
+     &               ISYMX+ICRKEY+8*ISPINX,0,THCLR,FOUND,CONV,ANTSYM)
          IF (.NOT. (FOUND .AND. CONV)) THEN
             IF (.NOT. FOUND) THEN
                WRITE (LUPRI,'(/3A,F8.5,A,I3,/A)') ' XYVEC: Response '//
@@ -387,7 +402,7 @@ C
          END IF
 C
          CALL REARSP(LURSP,KVECY,WRK(KY),YOPLBL,BLANK,FREQY,D0,
-     &               ISYMY,0,THCLR,FOUND,CONV,ANTSYM)
+     &               ISYMY+ICRKEY+8*ISPINY,0,THCLR,FOUND,CONV,ANTSYM)
          IF (.NOT. (FOUND .AND. CONV)) THEN
             IF (.NOT. FOUND) THEN
                WRITE (LUPRI,'(/3A,F8.5,A,I3,/A)') ' XYVEC: Response '//
@@ -408,7 +423,8 @@ C
 C
 C     Calculate T[3] Nx Ny
 C
-         CALL T3DRV(1,ISYMXY,ISYMX,ISYMY,WRK(KX),WRK(KY),.FALSE.,
+         CALL CRT3DRV(ISPNXY,ISPINX,ISPINY,
+     &               ISYMXY,ISYMX,ISYMY,WRK(KX),WRK(KY),.FALSE.,
      *               WRK(1),-FREQX,-FREQY,XINDX,UDV,PV,MJWOP,
      *               WRK(KX3BC),LWRK-KX3BC,CMO,FC,FV)
 C
@@ -467,6 +483,27 @@ C
          END IF
 200   CONTINUE
 C
+      TRPLET=TRPSAV
       CALL QEXIT('XYVEC')
       RETURN
+      END
+
+      SUBROUTINE CRT3DRV(IA,IB,IC,ISYMA,ISYMB,ISYMC,
+     &                  VECB,VECC,ATEST,VECA,WB,WC,XINDX,UDV,PV,
+     &                  MJWOP,WRK,LWRK,CMO,FC,FV)
+#include "implicit.h"
+#include "infspi.h"
+      DIMENSION VECB(*),VECC(*),VECA(*),XINDX(*),UDV(*),PV(*)
+      DIMENSION MJWOP(*),WRK(*),CMO(*),FC(*),FV(*)
+      LOGICAL ATEST
+      INTEGER SAV(3)
+      SAV=(/ISPINA,ISPINB,ISPINC/)
+      ISPINA=IA
+      ISPINB=IB
+      ISPINC=IC
+      CALL T3DRV(1,ISYMA,ISYMB,ISYMC,VECB,VECC,ATEST,VECA,
+     &           WB,WC,XINDX,UDV,PV,MJWOP,WRK,LWRK,CMO,FC,FV)
+      ISPINA=SAV(1)
+      ISPINB=SAV(2)
+      ISPINC=SAV(3)
       END
