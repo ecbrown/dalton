@@ -23,9 +23,11 @@
 #include "priunit.h"
 #include "mxcent.h"
 #include "dftd.h"
-      PARAMETER ( NTABLE = 27 )
+      PARAMETER ( NTABLE = 29 )
 #include "dftacb.h"
       CHARACTER PROMPT*1, WORD*7, TABLE(NTABLE)*7, WORD1*7, LINE*80
+      CHARACTER*1024 XCLINES(64)
+      INTEGER XCKINDS(64),NXCOPT
       LOGICAL ALLOPT
       ! Checks if the parameters for DFT-D are defined
       EXTERNAL DFT_D2_CHECK, DFT_D3_CHECK, DFT_D3BJ_CHECK
@@ -35,8 +37,9 @@
      &            '.COARSE','.NORMAL','.FINE  ','.ULTRAF','.GRID1 ',
      &            '.GRID2 ','.GRID3 ','.GRID4 ','.GRID5 ','.DFTD2 ',
      &            '.D2PAR ','.DFTD3 ','.DFD3BJ','.3BODY ','.D3PAR ',
-     &            '.DFTVXC','.DFDTST'/
+     &            '.DFTVXC','.DFDTST','.XCPARM','.XCTHR '/
 C
+      NXCOPT = 0
       WORD1 = WORD
       IF (ALLOPT) CALL PRTAB(NTABLE,TABLE,WORD1//' input keywords',
      &                       LUPRI)
@@ -52,7 +55,7 @@ C
                DO 200 I = 1, NTABLE
                   IF (TABLE(I) .EQ. WORD) THEN
                      GO TO (1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,
-     &                      17,18,19,20,21,22,23,24,25,26,27), I
+     &                      17,18,19,20,21,22,23,24,25,26,27,28,29), I
                   END IF
  200           CONTINUE
                WRITE (LUPRI,'(/4A/)') ' Keyword "',WORD,
@@ -198,7 +201,29 @@ CAMT >.DFDTST< Test keyword for DFTD models
       DFTD_TEST = .TRUE.
       GO TO 100
 
+C     Collect Libxc options, then commit them together before dispersion
+C     identity checks. This permits consistent multi-component range changes.
+ 28   CONTINUE
+      ICKIND = 1
+      GO TO 280
+ 29   CONTINUE
+      ICKIND = 2
+ 280  CONTINUE
+      IF (NXCOPT.EQ.64)
+     &   CALL QUIT('At most 64 Libxc settings per *DFT INPUT block')
+      NXCOPT = NXCOPT + 1
+      XCKINDS(NXCOPT) = ICKIND
+      READ(LUCMD,'(A)') XCLINES(NXCOPT)
+      GO TO 100
+
  300  CONTINUE
+      IF (NXCOPT.GT.0) THEN
+#ifdef ENABLE_LIBXC
+         CALL DFTLIBXCOPTIONS(NXCOPT,XCKINDS,XCLINES)
+#else
+         CALL QUIT('.XCPARM/.XCTHR require ENABLE_LIBXC')
+#endif
+      END IF
       IF (THR_REDFAC .GT. 0.0D0) THEN
 C arnfinn: ichang is not defined or used...
 C         ICHANG = ICHANG + 1
@@ -225,7 +250,11 @@ C        check this here and quit if not defined
 C        empirical disperision DFT-D3 correction only defined for a
 C        number of functionals 
 C        check this here and quit if not defined  
-         ICHK=DFT_D3_CHECK()
+         IF (DO_BJDAMP) THEN
+            ICHK=DFT_D3BJ_CHECK()
+         ELSE
+            ICHK=DFT_D3_CHECK()
+         END IF
          IF (ICHK.NE.1)
      &       CALL QUIT('ERROR: DFT-D3 Func. Dep. Paras. Unknown')
       END IF
@@ -355,5 +384,4 @@ C Initialize
       IF (LGRAC .AND. PARCAL) CALL PARQUIT("GRAC")
       RETURN
       END
-
 

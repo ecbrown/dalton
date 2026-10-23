@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+# Copyright (C) The Dalton Authors. SPDX-License-Identifier: LGPL-2.1-or-later
+"""Libxc scf regression inputs; see ../README.libxc.md for coverage."""
+import os
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+from runtest_dalton import Filter, TestRun
+
+test = TestRun(__file__, sys.argv)
+
+# lda_sym_libxc
+f = Filter()
+f.add(string='Final DFT energy', abs_tolerance=1.0e-8)
+f.add(string='Exact exchange: HFXFAC=', abs_tolerance=1.0e-10)
+test.run(['lda_sym_libxc.dal'], ['lda_sym_libxc.mol'], f={'out': f})
+
+# lda_cart_libxc
+f = Filter()
+f.add(string='Final DFT energy', abs_tolerance=1.0e-8)
+f.add(string='Exact exchange: HFXFAC=', abs_tolerance=1.0e-10)
+test.run(['lda_cart_libxc.dal'], ['lda_cart_libxc.mol'], f={'out': f})
+
+# pbe_sym_libxc
+f = Filter()
+f.add(string='Final DFT energy', abs_tolerance=1.0e-8)
+f.add(string='Exact exchange: HFXFAC=', abs_tolerance=1.0e-10)
+test.run(['pbe_sym_libxc.dal'], ['pbe_sym_libxc.mol'], f={'out': f})
+
+# pbe_open_libxc
+f = Filter()
+f.add(string='Final DFT energy', abs_tolerance=1.0e-8)
+f.add(string='Exact exchange: HFXFAC=', abs_tolerance=1.0e-10)
+test.run(['pbe_open_libxc.dal'], ['pbe_open_libxc.mol'], f={'out': f})
+
+sys.exit(test.return_code)

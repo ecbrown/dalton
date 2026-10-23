@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+# Copyright (C) The Dalton Authors. SPDX-License-Identifier: LGPL-2.1-or-later
+"""Libxc qr regression inputs; see ../README.libxc.md for coverage."""
+import os
+import sys
+from pathlib import Path
+
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+from runtest_dalton import Filter, TestRun
+from libxc_test import require_derivatives
+
+test = TestRun(__file__, sys.argv)
+
+# Libxc may be built without third/fourth derivatives. Probe the selected
+# functional through Dalton before requesting this optional response order.
+f = Filter()
+f.add(string='Final DFT energy', abs_tolerance=1.0e-8)
+test.run(['capabilities.dal'], ['lda_qr_libxc.mol'], f={'out': f})
+if test.return_code:
+    sys.exit(test.return_code)
+output = Path('capabilities_lda_qr_libxc.out').read_text()
+require_derivatives(output, 3)
+
+# lda_qr_libxc
+f = Filter()
+f.add(string='Final DFT energy', abs_tolerance=1.0e-8)
+f.add(string='Exact exchange: HFXFAC=', abs_tolerance=1.0e-10)
+f.add(re=r'@.*DIPLEN.*DIPLEN', abs_tolerance=1.0e-6)
+f.add(re=r'beta\([XYZ];', abs_tolerance=1.0e-5)
+test.run(['lda_qr_libxc.dal'], ['lda_qr_libxc.mol'], f={'out': f})
+
+# lda-triplet
+f = Filter()
+f.add(string='Final DFT energy', abs_tolerance=1.0e-8)
+f.add(string='Exact exchange: HFXFAC=', abs_tolerance=1.0e-10)
+f.add(re=r'@.*DIPLEN.*DIPLEN', abs_tolerance=1.0e-6)
+f.add(re=r'beta\([XYZ];', abs_tolerance=1.0e-5)
+test.run(['lda_triplet.dal'], ['lda_triplet.mol'], f={'out': f})
+
+# lda-triplet-dynamic
+f = Filter()
+f.add(string='Final DFT energy', abs_tolerance=1.0e-8)
+f.add(string='Exact exchange: HFXFAC=', abs_tolerance=1.0e-10)
+f.add(re=r'@.*DIPLEN.*DIPLEN', abs_tolerance=1.0e-6)
+f.add(re=r'beta\([XYZ];', abs_tolerance=1.0e-5)
+test.run(['lda_triplet_dynamic.dal'], ['lda_triplet_dynamic.mol'], f={'out': f})
+
+sys.exit(test.return_code)

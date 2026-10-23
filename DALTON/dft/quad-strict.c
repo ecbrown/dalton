@@ -56,6 +56,10 @@
 
 #include "integrator.h"
 #include "functionals.h"
+#include <string.h>
+#ifdef ENABLE_LIBXC
+#include "xc-backend.h"
+#endif
 
 #include "inforb.h"
 
@@ -258,6 +262,50 @@ add_dft_contribution(DftGrid* grid, QuadStrictData* d)
     ThirdDrv drvs; /* the functional derivatives */
     integer sY = d->ispinY, sZ = d->ispinZ;
 
+#ifdef ENABLE_LIBXC
+    if (selected_func == &LibxcFunctional && grid->dogga) {
+        DaltonXCQuadratic xc;
+        real y[4] = {d->yy, d->trY[0], d->trY[1], d->trY[2]};
+        real z[4] = {d->zz, d->trZ[0], d->trZ[1], d->trZ[2]};
+        real yz[4] = {d->yzzy, d->trYZZY[0], d->trYZZY[1], d->trYZZY[2]};
+        if (grid->xc_restricted[3])
+            dalton_libxc_restricted_quadratic_apply(grid->xc_restricted[3],grid->curr_weight,
+                d->grada,y,z,yz,&xc);
+        else dalton_libxc_quadratic_apply(grid->xc_result[3], grid->curr_weight, d->grada,
+                               y, z, yz, sY, sZ, &xc);
+        if (d->addfock) {
+            pref = 0.5*xc.fock[0];
+            daxpy_(&norbt2, &pref, d->omYZ, &ONEI, dftcontr, &ONEI);
+            daxpy_(&norbt2, &pref, d->omZY, &ONEI, dftcontr, &ONEI);
+        }
+        daxpy_(&norbt2, &xc.y[0], d->omZ, &ONEI, dftcontr, &ONEI);
+        daxpy_(&norbt2, &xc.z[0], d->omY, &ONEI, dftcontr, &ONEI);
+        daxpy_(&norbt2, &xc.yz[0], d->omega, &ONEI, dftcontr, &ONEI);
+        for (x = 0; x < 3; ++x) {
+            if (d->addfock) {
+                pref = 0.5*xc.fock[x+1];
+                daxpy_(&norbt2, &pref, &d->grYZZY[x*norbt2], &ONEI, dftcontr, &ONEI);
+            }
+            daxpy_(&norbt2, &xc.y[x+1], &d->grZ[x*norbt2], &ONEI, dftcontr, &ONEI);
+            daxpy_(&norbt2, &xc.z[x+1], &d->grY[x*norbt2], &ONEI, dftcontr, &ONEI);
+            daxpy_(&norbt2, &xc.yz[x+1], &d->grho[x*norbt2], &ONEI, dftcontr, &ONEI);
+        }
+        return;
+    }
+#endif
+#ifdef ENABLE_LIBXC
+    if(selected_func==&LibxcFunctional && grid->xc_restricted[3]) {
+        memset(&drvs,0,sizeof(drvs));
+        drvs.fR=grid->curr_weight*grid->xc_restricted[3]->first[0];
+        drvs.fRR[0]=2*grid->curr_weight*grid->xc_restricted[3]->second[0];
+        drvs.fRRR[0]=4*grid->curr_weight*grid->xc_restricted[3]->third[0];
+    } else if(selected_func==&LibxcFunctional) {
+        FunThirdFuncDrv d;drv3_clear(&d);
+        dalton_libxc_legacy_accumulate(&d,grid->curr_weight,&grid->dp,
+                                      grid->xc_result[3],3);
+        dftpot2_apply(&drvs,&d,&grid->dp,grid->dogga);
+    } else
+#endif
     dftpot2_(&drvs, grid->curr_weight, &grid->dp,
 	     grid->dogga, d->ispinY != d->ispinZ);
 
@@ -384,13 +432,19 @@ dftqrcs_(real* fi, real* cmo, real* kappaY, integer* symY, integer* ispinY,
          real* work, integer* lwork, integer* iprint)
 {
     integer norbt2 = inforb_.norbt*inforb_.norbt;
-    DftCallbackData cbdata[1];
+    DftCallbackData cbdata[1] = {{0}};
     QuadStrictData* data;
 
     if(0) dump_input_matrices(fi, kappaY, kappaZ, cmo);
+#ifdef ENABLE_LIBXC
+    if (selected_func == &LibxcFunctional)
+        dalton_libxc_require_quadratic_spin(*ispinY, *ispinZ);
+#endif
     data = quadstrict_data_new(kappaY, kappaZ, *ispinY, *ispinZ, *addfock);
     
     cbdata[0].callback = (DftCallback)strict_callback;
+    cbdata[0].xc_orders = 8;
+    cbdata[0].xc_singlet_orders = !*ispinY && !*ispinZ && inforb_.nasht==0 ? 8 : 0;
     cbdata[0].cb_data = data;
 
     dft_integrate(cmo, work, lwork, iprint, cbdata, ELEMENTS(cbdata));

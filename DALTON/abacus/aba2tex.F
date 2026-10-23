@@ -479,9 +479,9 @@ C
 C
             KNSTAT = KLAST
             KLAST  = KNSTAT + (NODTOT + 1)/IRAT
-            IF (KLAST .GT. LWRK)
-     &         CALL STOPIT('TWOEXP','PARDRV',KLAST,LWRK)
-            LWRK = LWRK - KLAST
+            IF (KLAST .GT. LWORK)
+     &         CALL STOPIT('TWOEXP','PARDRV',KLAST,LWORK)
+            LWRK = LWORK - KLAST + 1
 C
             IATOM = 0
             IPRTYP = HER_WORK
@@ -498,19 +498,23 @@ cfrj-end
      &                  DUMMY)
             HFXMU = HFXM0
             IF (HFXMU.NE.D0) THEN
-!           IF (SRDFTRUN .OR. HFXMU.NE.D0) THEN <-- TODO to implement PARHER here
-
                KFCTMP = KLAST
-               KLAST  = KFCTMP + NFMAT*N2BASX
-               IF (KLAST .GT. LWRK)
-     &              CALL STOPIT('TWOEXP','PARDRV',KLAST,LWRK)
-               LWRK = LWRK - NFMAT*N2BASX
+               KHESTMP = KFCTMP + NFMAT*N2BASX
+               KLAST = KHESTMP
+               IF (MOLHES) KLAST = KHESTMP + MXCOOR*MXCOOR
+               IF (KLAST .GT. LWORK)
+     &              CALL STOPIT('TWOEXP','PARDRV',KLAST,LWORK)
+               LWRK = LWORK - KLAST + 1
 
                HFXFC0 = HFXFAC
                HFXFAC = HFXATT
-               IATOM = 1
                IF (NFMAT .GT. 0) CALL DCOPY(NFMAT*N2BASX,WORK(KFMAT),1,
      &                                      WORK(KFCTMP),1)
+C              PARDRV replaces its result arrays on each invocation.
+C              Preserve the full-range Hessian across the erf pass, as
+C              already done for the gradient and derivative Fock matrices.
+               IF (MOLHES) CALL DCOPY(MXCOOR*MXCOOR,WORK(KHESEE),1,
+     &                               WORK(KHESTMP),1)
 cfrj-st
                CALL DZERO(ALPGRD,MXPRIM)
                CALL DCOPY(MXCOOR,GRADEE,1,GRADEE_copy,1)
@@ -526,6 +530,8 @@ cfrj-st camb3lyp looses the 1e-contribution during the second call to pardrv, re
                CALL DAXPY(MXPRIM,1.0D0,ALPGR1,1,ALPGRD,1)
                CALL DAXPY(MXCOOR,1.0D0,GRADEE_copy,1,GRADEE,1)
 cfrj-end
+               IF (MOLHES) CALL DAXPY(MXCOOR*MXCOOR,1D0,
+     &                              WORK(KHESTMP),1,WORK(KHESEE),1)
                IF (NFMAT .GT. 0) CALL DAXPY(NFMAT*N2BASX,1D0,
      &                                     WORK(KFCTMP),1,WORK(KFMAT),1)
                HFXFAC = HFXFC0

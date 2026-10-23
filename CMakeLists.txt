@@ -47,10 +47,16 @@ option(ENABLE_AUTO_LAPACK    "Enable CMake to autodetect LAPACK"                
 option(ENABLE_LARGE_TEST     "Enable Large-scale (long) test cases"             OFF)
 option(ENABLE_BENCHMARK      "Enable benchmark test cases"                      OFF)
 option(ENABLE_PYTHON         "Enable Python driver script"                      OFF)
+option(ENABLE_LIBXC          "Enable libxc 7.x C backend"                       OFF)
+option(ENABLE_BUNDLED_LIBXC  "Build libxc from the bundled submodule"           ON)
+set(LIBXC_MAX_DERIVATIVE_ORDER 2 CACHE STRING "Maximum derivative order for bundled libxc (2, 3, or 4)")
+set_property(CACHE LIBXC_MAX_DERIVATIVE_ORDER PROPERTY STRINGS 2 3 4)
 
 set(EXTERNAL_LIBS)
 
 include(ConfigVersion)
+include(ConfigExternal)
+include(ConfigLibxc)
 include(SourcesDALTON)
 include(ConfigArchitecture)
 
@@ -63,7 +69,6 @@ else()
 endif()
 
 include(ConfigCompilerFlags)
-include(ConfigExternal)
 
 # math detection
 set(BLAS_LANG "Fortran")

@@ -50,6 +50,9 @@ C
 #include "inftap.h"
 #include "infpar.h"
 C
+      LOGICAL FUN_IS_LIBXC
+      EXTERNAL FUN_IS_LIBXC
+C
       CALL QENTER('QRCALC')
       IF (SOPPA) THEN
          WRITE (LUPRI,'(//A)')
@@ -58,7 +61,8 @@ C
      &   'QRCALC ERROR: quadratic response not implemented for SOPPA')
       END IF
       IF (DODFT.AND.(NASHT.GT.0).AND.(NODTOT.GT.0)) THEN
-         CALL PARQUIT('open-shell DFT quadratic response')
+         IF (.NOT.FUN_IS_LIBXC())
+     &      CALL PARQUIT('open-shell DFT quadratic response')
       END IF 
 C
 C DETERMINE SOLUTION VECTORS FOR EIGENVALUE AND LINEAR EQUATIONS

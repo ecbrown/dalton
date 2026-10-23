@@ -63,6 +63,8 @@ static const real WEIGHT_THRESHOLD = 1e-20;
 enum { GRID_TYPE_STANDARD, GRID_TYPE_CARTESIAN };
     
 static integer gridType = GRID_TYPE_STANDARD;
+/* Nuclear derivatives also need owners for LDA/GGA invariant callbacks. */
+static int gradient_metadata_required = 0;
 
 void*
 dal_malloc_(size_t sz, const char *place, unsigned line)
@@ -998,25 +1000,34 @@ comp_weight(const void *a, const void *b)
 #endif
 static void
 write_final_coords_and_weights(integer cnt, integer nblocks, integer (*shlblocks)[2],
-			       real *coorw, FILE *f)
+			       real *coorw, const integer *owners, FILE *f)
 {
-    integer i;
+    integer i, offset;
+    int metadata = owners && (dft_needs_meta() || gradient_metadata_required);
     if(cnt <= 0) return;
-    integer cnt_ll = cnt;
-    if(fwrite(&cnt_ll, sizeof(cnt_ll), 1, f)!=1) {
-        fprintf(stderr, "GRIDGEN: 'too short write' error.\n");
-        dalton_quit("GRIDGEN: 'too short write' error.\n");
+    /* A dense radial grid can put more points in one spatial box than
+     * either integrator can read. Keep each record within the smaller
+     * Fortran reader's NBUFLEN (99000), retaining the box screening. */
+    for(offset=0; offset<cnt; offset+=99000) {
+        integer cnt_ll = cnt-offset<99000 ? cnt-offset : 99000;
+        integer record_size = metadata ? -cnt_ll : cnt_ll;
+        if(fwrite(&record_size, sizeof(record_size), 1, f)!=1) {
+            fprintf(stderr, "GRIDGEN: 'too short write' error.\n");
+            dalton_quit("GRIDGEN: 'too short write' error.\n");
+        }
+        /* qsort(coorw, cnt, 4*sizeof(real), comp_weight); */
+        if(fwrite(&nblocks,  sizeof(nblocks), 1, f) != 1) abort();
+        if(fwrite(shlblocks, sizeof(integer), nblocks*2, f) != nblocks*2)
+            dalton_quit("write error in %s(), point 1", __FUNCTION__);
+        for(i=offset; i<offset+cnt_ll; i++)
+            if(fwrite(coorw+i*4, sizeof(real), 3, f) != 3)
+               dalton_quit("write error in %s(), coords", __FUNCTION__);
+        for(i=offset; i<offset+cnt_ll; i++)
+            if(fwrite(coorw+i*4+3, sizeof(real), 1, f) != 1)
+               dalton_quit("write error in %s(), weights", __FUNCTION__);
+        if (metadata && fwrite(owners+offset,sizeof(integer),cnt_ll,f) != cnt_ll)
+            dalton_quit("write error in grid owners");
     }
-    /* qsort(coorw, cnt, 4*sizeof(real), comp_weight); */
-    if(fwrite(&nblocks,  sizeof(nblocks), 1, f) != 1) abort();
-    if(fwrite(shlblocks, sizeof(integer), nblocks*2, f) != nblocks*2)
-        dalton_quit("write error in %s(), point 1", __FUNCTION__);
-    for(i=0; i<cnt; i++)
-        if(fwrite(coorw+i*4, sizeof(real), 3, f) != 3)
-           dalton_quit("write error in %s(), coords", __FUNCTION__);
-    for(i=0; i<cnt; i++)
-        if(fwrite(coorw+i*4+3, sizeof(real), 1, f) != 1)
-           dalton_quit("write error in %s(), weights", __FUNCTION__);
 }
 
 static void
@@ -1031,7 +1042,7 @@ boxify_save_batch_local(GridGenMolGrid *mg, FILE *f, integer cnt,
                                                  (real(*)[4])coorw);
     }
     if(cnt == 0) return;
-    write_final_coords_and_weights(cnt, nblocks, shlblocks, coorw, f);
+    write_final_coords_and_weights(cnt, nblocks, shlblocks, coorw, selected_partitioning->postprocess ? NULL : atom_nums, f);
 }
 
 #ifdef VAR_MPI
@@ -1041,7 +1052,7 @@ static integer last;
 static int mynum, nodes;
 static void
 grid_par_init(real *radint, integer *angmin, integer *angint, integer *DFTGRID_DONE) {
-    integer arr[4];
+    integer arr[5];
     /* Executed by master and all slaves */
     MPI_Comm_rank(MPI_COMM_WORLD, &mynum);
     MPI_Comm_size(MPI_COMM_WORLD, &nodes);
@@ -1053,6 +1064,7 @@ grid_par_init(real *radint, integer *angmin, integer *angint, integer *DFTGRID_D
     else if(selected_partitioning == &partitioning_ssf) arr[2] = 2;
     else /* if(selected_partitioning == &partitioning_block)*/ arr[2] = 3;
     arr[3] = *DFTGRID_DONE;
+    arr[4] = radial_quad == &quad_gc2 ? GRID_RAD_GC2 : GRID_RAD_LMG;
     MPI_Bcast(radint, 1,             MPI_DOUBLE,      0, MPI_COMM_WORLD);
     MPI_Bcast(arr,    ELEMENTS(arr), fortran_MPI_INT, 0, MPI_COMM_WORLD);
     *angmin = arr[0];
@@ -1067,6 +1079,7 @@ grid_par_init(real *radint, integer *angmin, integer *angint, integer *DFTGRID_D
     default: selected_partitioning = &partitioning_block; break;
     }
     *DFTGRID_DONE = arr[3];
+    radial_quad = arr[4] == GRID_RAD_GC2 ? &quad_gc2 : &quad_lmg;
 }
 
 static char*
@@ -1134,7 +1147,7 @@ boxify_save(GridGenMolGrid *mg, const char *fname, integer point_cnt,
     integer nblocks;
     integer (*shlblocks)[2] = malloc(2*FSYM2(ishell_cnt)()*sizeof(integer));
     integer bpc = KEY_BITS/3; /* bits per coordinate */
-    GridPointKey mask = ~((-1)<<bpc);
+    GridPointKey mask = (((GridPointKey)1)<<bpc)-1;
     integer points_saved = 0;
     real *dt = NULL;
     integer dt_sz = 0, *atom_nums = NULL;
@@ -1482,7 +1495,7 @@ mgrid_boxify(GridGenMolGrid *mg, const char* fname,
     integer *atom_idx;
     integer new_point_cnt;
 
-    atom_idx = selected_partitioning->postprocess ?
+    atom_idx = (selected_partitioning->postprocess || (dft_needs_meta() || gradient_metadata_required)) ?
         dal_new(point_cnt, integer) : NULL;
 
     boxify_load_grid(fname, point_cnt, work, worksz,
@@ -1769,7 +1782,7 @@ grid_par_slave(const char *fname, real threshold)
             arr[0] = selected_partitioning->postprocess
                 (mg, center, arr[0], atom_nums,  (real(*)[4])dt);
         arr_integer = arr [1];
-        write_final_coords_and_weights(arr[0], arr_integer, shlblocks, dt, f);
+        write_final_coords_and_weights(arr[0], arr_integer, shlblocks, dt, selected_partitioning->postprocess ? NULL : atom_nums, f);
         point_cnt += arr[0];
     } while(1);
     fclose(f);
@@ -1786,7 +1799,14 @@ grid_par_slave(const char *fname, real threshold)
 /* private definition */
 struct DftGridReader_ {
     FILE *f;
+    real *tau_radii;
+    integer *owners, owner_count, atom_count;
+    real (*coordinates)[3];
+    GridGenAtom *atoms;
+    integer (*maps)[3];
+    real (*signs)[3];
 };
+extern void FSYM(dftgrid_atom_map)(const integer *,const integer *,integer *,real *);
 void FSYM2(get_grid_paras)(integer *DFTGRID_DONE, real *radint, integer *angmin, integer *angint);
 void FSYM2(set_grid_done)(void);
 
@@ -1797,6 +1817,23 @@ grid_open(integer nbast, real *dmat, real *work, integer *lwork, integer verbose
     integer DFTGRID_DONE, angmin, angint;
     real radint;
     char *fname;
+    /* Reconstruct derivative-aware blocks even when a saved grid was
+     * generated with a different functional. Quadrature is unchanged. */
+    res->coordinates = NULL;
+    res->owners = NULL; res->owner_count = 0;
+    res->atom_count = 0;
+    res->atoms = (dft_needs_meta() || gradient_metadata_required) ? grid_gen_atom_new(&res->atom_count) : NULL;
+    res->maps = malloc(res->atom_count*3*sizeof(integer));
+    res->signs = malloc(res->atom_count*3*sizeof(real));
+    if (res->atom_count && (!res->maps || !res->signs))
+        dalton_quit("No memory for atomic grid coordinate maps");
+    for (integer a=0, ordinal=0; a<res->atom_count; ++a) {
+        integer center=res->atoms[a].icent+1;
+        ordinal = a && res->atoms[a].icent==res->atoms[a-1].icent ? ordinal+1 : 1;
+        FSYM(dftgrid_atom_map)(&center,&ordinal,res->maps[a],res->signs[a]);
+    }
+    res->tau_radii = (dft_needs_meta() || gradient_metadata_required) ? dal_new(FSYM2(ishell_cnt)(),real) : NULL;
+    if (res->tau_radii) FSYM(gtexts)(res->tau_radii);
 
     switch(gridType) {
     case GRID_TYPE_STANDARD:
@@ -1895,6 +1932,8 @@ grid_getchunk_blocked(DftGridReader* rawgrid, integer maxlen,
 
     if(fread(&sz, sizeof(integer), 1, f) <1)
         return -1; /* end of file */
+    int metadata = sz<0;
+    if (metadata) sz=-sz;
     if(sz>maxlen) {
 #ifdef VAR_INT64
         fprintf(stderr,
@@ -1944,6 +1983,31 @@ grid_getchunk_blocked(DftGridReader* rawgrid, integer maxlen,
 
     if(fread(coor,   sizeof(real), 3*sz, f) < sz) { puts("XYZ");return -1;}
     if(fread(weight, sizeof(real), sz, f) < sz) { puts("W");return -1;}
+    rawgrid->owner_count = metadata ? sz : 0;
+    if (metadata) {
+        rawgrid->owners = realloc(rawgrid->owners,sz*sizeof(integer));
+        if (!rawgrid->owners) dalton_quit("No memory for grid owners");
+        rawgrid->coordinates = realloc(rawgrid->coordinates,3*sz*sizeof(real));
+        if (!rawgrid->coordinates) dalton_quit("No memory for grid coordinates");
+        memcpy(rawgrid->coordinates,coor,3*sz*sizeof(real));
+        if (fread(rawgrid->owners,sizeof(integer),sz,f)!=sz)
+            dalton_quit("Invalid grid owner record");
+    }
+    if (sz > 0 && rawgrid->tau_radii && nblocks && shlblocks) {
+        integer p, axis;
+        real lo[3],hi[3],center[3],size = 0;
+        for (axis = 0; axis < 3; ++axis) lo[axis] = hi[axis] = coor[0][axis];
+        for (p = 1; p < sz; ++p)
+            for (axis = 0; axis < 3; ++axis) {
+                if (coor[p][axis] < lo[axis]) lo[axis] = coor[p][axis];
+                if (coor[p][axis] > hi[axis]) hi[axis] = coor[p][axis];
+            }
+        for (axis = 0; axis < 3; ++axis) {
+            center[axis] = .5*(lo[axis]+hi[axis]);
+            if (hi[axis]-lo[axis] > size) size = hi[axis]-lo[axis];
+        }
+        FSYM(getblocks)(center,&size,rawgrid->tau_radii,nblocks,shlblocks);
+    }
     return sz;
 }
 
@@ -1952,6 +2016,9 @@ void
 grid_close(DftGridReader *rawgrid)
 {
     fclose(rawgrid->f);
+    free(rawgrid->tau_radii);
+    free(rawgrid->owners); free(rawgrid->coordinates); free(rawgrid->atoms);
+    free(rawgrid->maps); free(rawgrid->signs);
     free(rawgrid);
 }
 
@@ -1979,6 +2046,220 @@ FSYM(reaqua)(integer *nshell, integer (*shell_blocks)[2],
 {
     *nlen = grid_getchunk_blocked(grid, *buf_sz, nshell, shell_blocks,
                                   coor, weight);
+}
+
+
+/* Analytic derivative of the normalized Becke partition at a fixed point.
+ * The product recurrence handles zero pair factors without dividing by them.
+ * Atom displacements are independent Cartesian coordinates; point derivatives
+ * follow by translational invariance. Radius corrections depend only on Z. */
+int grid_becke_derivative(integer n,const GridGenAtom *atoms,integer owner,
+                          const real x[3],int corrected,real *partition,real *derivative)
+{
+    if(n<1 || owner<0 || owner>=n) return 0;
+    size_t dim=3*(size_t)n;
+    real *products=dal_new(n,real),*dp=calloc(n*dim,sizeof(real));
+    real *r=dal_new(n,real),(*u)[3]=malloc(n*3*sizeof(real));
+    if(!dp || !u) dalton_quit("No memory for Becke derivatives");
+    for(integer a=0;a<n;++a) {
+        real y[3]={x[0]-atoms[a].x,x[1]-atoms[a].y,x[2]-atoms[a].z};
+        r[a]=sqrt(y[0]*y[0]+y[1]*y[1]+y[2]*y[2]); products[a]=1;
+        for(int k=0;k<3;++k) u[a][k]=r[a] ? y[k]/r[a] : 0;
+    }
+    for(integer a=1;a<n;++a) for(integer b=0;b<a;++b) {
+        real ab[3]={atoms[a].x-atoms[b].x,atoms[a].y-atoms[b].y,atoms[a].z-atoms[b].z};
+        real distance=sqrt(ab[0]*ab[0]+ab[1]*ab[1]+ab[2]*ab[2]);
+        if(distance==0) dalton_quit("Coincident atomic grids in Becke derivative");
+        real mu=(r[a]-r[b])/distance, g=0, dg=0;
+        if(corrected) {
+            real ratio=bragg_radii[atoms[a].Z]/bragg_radii[atoms[b].Z];
+            real temp=(ratio-1)/(ratio+1), correction=temp/(temp*temp-1);
+            if(correction<-.5)correction=-.5;
+            if(correction>.5)correction=.5;
+            real t=mu+correction*(1-mu*mu), dt=1-2*correction*mu;
+            if(t<-1) {t=-1;dt=0;} if(t>1) {t=1;dt=0;}
+            for(int h=0;h<HARDNESS2;++h) {dt*=1.5*(1-t*t);t=.5*t*(3-t*t);}
+            g=t; dg=dt;
+        } else {
+            real fac[HARDNESS1],coeff[HARDNESS1],sum=0,power=mu;
+            int sign=-1;fac[0]=1;
+            for(int h=1;h<HARDNESS1;++h)fac[h]=fac[h-1]*h;
+            for(int h=HARDNESS1-1;h>=0;--h) {
+                sign=-sign;
+                coeff[h]=sign*fac[HARDNESS1-1]/((2*h+1)*fac[h]*fac[HARDNESS1-1-h]);
+            }
+            coeff[0]=1;
+            for(int h=0;h<HARDNESS1;++h)sum+=coeff[h];
+            for(int h=0;h<HARDNESS1;++h) {g+=coeff[h]*power;dg+=(2*h+1)*coeff[h]*(h?pow(mu,2*h):1);power*=mu*mu;}
+            g/=sum; dg/=sum;
+        }
+        real pa=.5*(1-g),pb=.5*(1+g);
+        for(size_t j=0;j<dim;++j) {dp[a*dim+j]*=pa;dp[b*dim+j]*=pb;}
+        for(int k=0;k<3;++k) {
+            real da=-u[a][k]/distance-mu*ab[k]/(distance*distance);
+            real db= u[b][k]/distance+mu*ab[k]/(distance*distance);
+            dp[a*dim+3*a+k]-=.5*products[a]*dg*da;
+            dp[a*dim+3*b+k]-=.5*products[a]*dg*db;
+            dp[b*dim+3*a+k]+=.5*products[b]*dg*da;
+            dp[b*dim+3*b+k]+=.5*products[b]*dg*db;
+        }
+        products[a]*=pa; products[b]*=pb;
+    }
+    real sum=0;for(integer a=0;a<n;++a)sum+=products[a];
+    if(sum<=0) dalton_quit("Invalid Becke normalization in gradient");
+    *partition=products[owner]/sum;
+    for(size_t j=0;j<dim;++j) {
+        real ds=0;for(integer a=0;a<n;++a)ds+=dp[a*dim+j];
+        derivative[j]=(dp[owner*dim+j]-*partition*ds)/sum;
+    }
+    free(products);free(dp);free(r);free(u);return 1;
+}
+
+void FSYM(dftgrid_require_gradient)(void)
+{
+    if (gridType!=GRID_TYPE_STANDARD ||
+        (selected_partitioning!=&partitioning_becke_orig && selected_partitioning!=&partitioning_becke_corr))
+        dalton_quit("LIBXC invariant nuclear gradients require BECKEORIG or BECKE partitioning.");
+    gradient_metadata_required = 1;
+}
+
+/* Two independent directional derivatives, including their mixed derivative.
+ * Operations use the analytic product/chain rules without dividing by pair
+ * factors. This remains valid when a Becke pair factor is exactly zero. */
+typedef struct { real v,a,b,ab; } GridJet;
+static GridJet gj_add(GridJet x,GridJet y)
+{ GridJet r={x.v+y.v,x.a+y.a,x.b+y.b,x.ab+y.ab};return r; }
+static GridJet gj_scale(GridJet x,real f)
+{ GridJet r={f*x.v,f*x.a,f*x.b,f*x.ab};return r; }
+static GridJet gj_mul(GridJet x,GridJet y)
+{ GridJet r={x.v*y.v,x.a*y.v+x.v*y.a,x.b*y.v+x.v*y.b,
+    x.ab*y.v+x.a*y.b+x.b*y.a+x.v*y.ab};return r; }
+static GridJet gj_chain(GridJet x,real value,real first,real second)
+{ GridJet r={value,first*x.a,first*x.b,first*x.ab+second*x.a*x.b};return r; }
+static GridJet gj_inverse(GridJet x)
+{ return gj_chain(x,1/x.v,-1/(x.v*x.v),2/(x.v*x.v*x.v)); }
+static GridJet gj_distance(const real v[3],integer atom,integer other,integer ca,integer cb)
+{
+    GridJet sum={0};
+    for(int k=0;k<3;++k) {
+        GridJet x={v[k],0,0,0};
+        x.a=(ca==3*atom+k)-(ca==3*other+k);
+        x.b=(cb==3*atom+k)-(cb==3*other+k);
+        sum=gj_add(sum,gj_mul(x,x));
+    }
+    if(sum.v==0) dalton_quit("Coincident point/atom in Becke Hessian");
+    real r=sqrt(sum.v);
+    return gj_chain(sum,r,.5/r,-.25/(r*r*r));
+}
+int grid_becke_hessian(integer n,const GridGenAtom *atoms,integer owner,
+    const real x[3],int corrected,real *partition,real *first,real *second)
+{
+    if(n<1 || owner<0 || owner>=n)return 0;
+    integer dim=3*n;
+    GridJet *r=dal_new(n,GridJet),*products=dal_new(n,GridJet);
+    for(integer ca=0;ca<dim;++ca)for(integer cb=ca;cb<dim;++cb) {
+        for(integer a=0;a<n;++a) {
+            real y[3]={x[0]-atoms[a].x,x[1]-atoms[a].y,x[2]-atoms[a].z};
+            r[a]=gj_distance(y,owner,a,ca,cb);
+            products[a]=(GridJet){1,0,0,0};
+        }
+        for(integer a=1;a<n;++a)for(integer b=0;b<a;++b) {
+            real ab[3]={atoms[a].x-atoms[b].x,atoms[a].y-atoms[b].y,atoms[a].z-atoms[b].z};
+            GridJet dist=gj_distance(ab,a,b,ca,cb);
+            GridJet mu=gj_mul(gj_add(r[a],gj_scale(r[b],-1)),gj_inverse(dist)),g={0};
+            if(corrected) {
+                real ratio=bragg_radii[atoms[a].Z]/bragg_radii[atoms[b].Z];
+                real t=(ratio-1)/(ratio+1),correction=t/(t*t-1);
+                correction=fmax(-.5,fmin(.5,correction));
+                g=gj_add(mu,gj_scale(gj_add((GridJet){1,0,0,0},gj_scale(gj_mul(mu,mu),-1)),correction));
+                if(g.v<-1)g=(GridJet){-1,0,0,0};
+                if(g.v>1)g=(GridJet){1,0,0,0};
+                for(int h=0;h<HARDNESS2;++h)g=gj_chain(g,.5*g.v*(3-g.v*g.v),1.5*(1-g.v*g.v),-3*g.v);
+            } else {
+                real factorial[HARDNESS1],coefficient[HARDNESS1],sum=0;
+                int sign=-1;factorial[0]=1;
+                for(int h=1;h<HARDNESS1;++h)factorial[h]=factorial[h-1]*h;
+                for(int h=HARDNESS1-1;h>=0;--h) {
+                    sign=-sign;
+                    coefficient[h]=sign*factorial[HARDNESS1-1]/((2*h+1)*factorial[h]*factorial[HARDNESS1-1-h]);
+                }
+                coefficient[0]=1;
+                GridJet power=mu,square=gj_mul(mu,mu);
+                for(int h=0;h<HARDNESS1;++h) {sum+=coefficient[h];g=gj_add(g,gj_scale(power,coefficient[h]));power=gj_mul(power,square);}
+                g=gj_scale(g,1/sum);
+            }
+            products[a]=gj_mul(products[a],gj_scale(gj_add((GridJet){1,0,0,0},gj_scale(g,-1)),.5));
+            products[b]=gj_mul(products[b],gj_scale(gj_add((GridJet){1,0,0,0},g),.5));
+        }
+        GridJet sum={0};for(integer a=0;a<n;++a)sum=gj_add(sum,products[a]);
+        if(sum.v<=0)dalton_quit("Invalid Becke normalization in Hessian");
+        GridJet p=gj_mul(products[owner],gj_inverse(sum));
+        *partition=p.v;first[ca]=p.a;first[cb]=p.b;
+        second[ca*dim+cb]=second[cb*dim+ca]=p.ab;
+    }
+    free(r);free(products);return 1;
+}
+
+/* NoSymmetry Hessian driver: atom centers and coordinate maps are one-to-one.
+ * Return derivatives of the complete radial/angular/partition weight while
+ * the grid point moves with its owner. The fixed radial/angular factor has
+ * no nuclear derivatives. */
+void grid_hessian_point(integer point,integer atoms,real weight,integer *owner,
+    real *first,real *second)
+{
+    if(!grid || point<0 || point>=grid->owner_count || atoms!=grid->atom_count)
+        dalton_quit("LIBXC meta-GGA Hessian requires NoSymmetry and atomic grid owners.");
+    integer dim=3*atoms,own=grid->owners[point];
+    real part=0;
+    int valid=second ? grid_becke_hessian(atoms,grid->atoms,own,grid->coordinates[point],
+        selected_partitioning==&partitioning_becke_corr,&part,first,second) :
+        grid_becke_derivative(atoms,grid->atoms,own,grid->coordinates[point],
+        selected_partitioning==&partitioning_becke_corr,&part,first);
+    if(!valid)
+        dalton_quit("Invalid Hessian grid owner");
+    if(!second)for(int k=0;k<3;++k) {
+        real sum=0;for(integer a=0;a<atoms;++a)sum+=first[3*a+k];
+        first[3*own+k]-=sum;
+    }
+    *owner=grid->atoms[own].icent;
+    for(integer a=0;a<atoms;++a)for(int k=0;k<3;++k)
+        if(grid->maps[a][k]!=3*a+k+1 || grid->signs[a][k]!=1)
+            dalton_quit("LIBXC meta-GGA Hessian requires direct NoSymmetry coordinate maps.");
+    real factor=part ? weight/part : 0;
+    for(integer a=0;a<dim;++a)first[a]*=factor;
+    if(second)for(size_t a=0;a<(size_t)dim*dim;++a)second[a]*=factor;
+}
+
+void FSYM(dftgrid_gradient)(const integer *start,const integer *n,
+                            const real *energy,const real *spatial,
+                            const real *weight,real *gradient)
+{
+    if (!grid || *start<1 || *n<0 || *start-1+*n>grid->owner_count)
+        dalton_quit("LIBXC nuclear gradient requires a newly generated grid with atomic owners.");
+    if (gridType!=GRID_TYPE_STANDARD ||
+        (selected_partitioning!=&partitioning_becke_orig && selected_partitioning!=&partitioning_becke_corr))
+        dalton_quit("LIBXC invariant nuclear gradients require BECKEORIG or BECKE partitioning.");
+    real *dp=dal_new(3*grid->atom_count,real);
+    for(integer i=0;i<*n;++i) {
+        integer p=*start-1+i, owner=grid->owners[p];
+        real part;
+        if (!grid_becke_derivative(grid->atom_count,grid->atoms,owner,grid->coordinates[p],
+                                   selected_partitioning==&partitioning_becke_corr,&part,dp))
+            dalton_quit("Invalid atomic owner in nuclear gradient grid");
+        for(int k=0;k<3;++k) {
+            real point_derivative=0;
+            for(integer a=0;a<grid->atom_count;++a) {
+                real dw=part ? weight[i]*dp[3*a+k]/part : 0;
+                integer map=grid->maps[a][k];
+                if(map>0)gradient[map-1]+=grid->signs[a][k]*energy[i]*dw;
+                point_derivative-=dw;
+            }
+            integer map=grid->maps[owner][k];
+            if(map>0)gradient[map-1]+=grid->signs[owner][k]*
+                (energy[i]*point_derivative+spatial[3*i+k]);
+        }
+    }
+    free(dp);
 }
 
 /* ------------------------------------------------------------------- */
@@ -2222,4 +2503,3 @@ char *StringDuplicate(const char *s1)
     return strdup(s1);
 #endif
 }
-

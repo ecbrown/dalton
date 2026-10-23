@@ -815,6 +815,7 @@ C
       LFREE = LWRK
       CALL MEMGET('REAL',KSBT,NNBAST,WRK,KFREE,LFREE)
       CALL MEMGET('REAL',KSFT,NNBASX,WRK,KFREE,LFREE)
+      FOUND = .FALSE.
       CALL RDONEL(KEY,FOUND,WRK(KSBT),NNBAST)
       IF (.NOT.FOUND) CALL QUIT('RDONEL ERROR')
       CALL PKSYM1(WRK(KSFT),WRK(KSBT),NBAS,NSYM,-1)
@@ -848,4 +849,215 @@ C
 #include "priunit.h"
       IF (TEXT .NE. ' ') CALL HEADER(TEXT,INDENT)
       CALL OUTPUT(A,1,N,1,N,N,N,1,LUPRI)
+      END
+
+      SUBROUTINE POLFCK(FMAT,DMAT,NFMAT,ISYMDM,IFCTYP,WRK,LWRK)
+C     Complete alpha-only J-K from Dalton's J-K/2 and -K/2 builders.
+#include "implicit.h"
+#include "maxorb.h"
+#include "inforb.h"
+#include "infinp.h"
+      DIMENSION FMAT(N2BASX,*),DMAT(N2BASX,*),WRK(*)
+      DIMENSION ISYMDM(*),IFCTYP(*)
+      INTEGER, ALLOCATABLE :: IXTYPE(:)
+      KFREE=1
+      LFREE=LWRK
+      CALL MEMGET('REAL',KEX,NFMAT*N2BASX,WRK,KFREE,LFREE)
+      ALLOCATE(IXTYPE(NFMAT))
+      DO I=1,NFMAT
+         IXTYPE(I)=0
+         IF (IFCTYP(I).NE.0) IXTYPE(I)=10*(IFCTYP(I)/10)+2
+      END DO
+      CALL DZERO(WRK(KEX),NFMAT*N2BASX)
+      CALL SIRFCK(FMAT,DMAT,NFMAT,ISYMDM,IFCTYP,
+     &            DIRFCK,WRK(KFREE),LFREE)
+      CALL SIRFCK(WRK(KEX),DMAT,NFMAT,ISYMDM,IXTYPE,
+     &            DIRFCK,WRK(KFREE),LFREE)
+      CALL DAXPY(NFMAT*N2BASX,1.D0,WRK(KEX),1,FMAT,1)
+      DEALLOCATE(IXTYPE)
+      CALL MEMREL('POLFCK',WRK,1,1,KFREE,LFREE)
+      END
+
+      SUBROUTINE POL4FOCK(FRES,CMO,K1,K2,K3,S1,S2,S3,FC,
+     &                    WRK,LWRK)
+C     Unit alpha occupations and all mixed density/potential rotations.
+C     Subset masks enumerate the three perturbations; each nested rotation
+C     is the average over its permutations, as in the closed-shell driver.
+#include "implicit.h"
+#include "maxorb.h"
+#include "inforb.h"
+      DIMENSION FRES(NORBT,NORBT),CMO(*),FC(*),WRK(*)
+      REAL*8 K1(NORBT,NORBT),K2(NORBT,NORBT),K3(NORBT,NORBT)
+      INTEGER S1,S2,S3,ISYMDM(7),IFCTYP(7),SYM(0:7),SP(3)
+      REAL*8, ALLOCATABLE :: K(:,:,:),D(:,:,:),F(:,:,:),T(:,:,:)
+      REAL*8, ALLOCATABLE :: DA(:,:,:),FA(:,:,:),CX(:,:)
+      INTEGER ALLOCERR,M,I,ISYM
+      ALLOCATE(K(NORBT,NORBT,3),D(NORBT,NORBT,0:7),
+     & F(NORBT,NORBT,0:7),T(NORBT,NORBT,0:7),
+     & DA(NBAST,NBAST,7),FA(NBAST,NBAST,7),CX(NBAST,NORBT),
+     & STAT=ALLOCERR)
+      IF (ALLOCERR.NE.0) CALL QUIT('POL4FOCK allocation failed')
+      K(:,:,1)=K1
+      K(:,:,2)=K2
+      K(:,:,3)=K3
+      SP(1)=S1
+      SP(2)=S2
+      SP(3)=S3
+      D=0.D0
+      DO ISYM=1,NSYM
+         DO I=IORB(ISYM)+1,IORB(ISYM)+NOCC(ISYM)
+            D(I,I,0)=1.D0
+         END DO
+      END DO
+      CALL POLROT(NORBT,K,7,D(:,:,0),-1.D0,T)
+      D=T
+      DA=0.D0
+      FA=0.D0
+      F=0.D0
+      SYM(0)=1
+      DO M=1,7
+         SYM(M)=1
+         DO I=1,3
+            IF (BTEST(M,I-1)) SYM(M)=MULD2H(SYM(M),SP(I))
+         END DO
+         ISYMDM(M)=SYM(M)
+         IFCTYP(M)=3
+C        This density transformation uses C directly, without inverse overlap.
+         CALL MOTOAO1(D(:,:,M),DA(:,:,M),CX,CMO,SYM(M))
+      END DO
+      CALL POLFCK(FA,DA,7,ISYMDM,IFCTYP,WRK,LWRK)
+      DO M=1,7
+         CALL FAOMO(SYM(M),FA(:,:,M),F(:,:,M),CMO,WRK,LWRK)
+      END DO
+      IF (LWRK.LT.N2ORBX) CALL ERRWRK('POL4FOCK',N2ORBX,LWRK)
+      CALL PKSYM1(WRK,FC,NORB,NSYM,-1)
+      CALL DSPTSI(NORBT,WRK,F(:,:,0))
+      FRES=0.D0
+      DO M=0,7
+         CALL POLROT(NORBT,K,IEOR(7,M),F(:,:,M),1.D0,T)
+         FRES=FRES+T(:,:,IEOR(7,M))
+      END DO
+      DEALLOCATE(K,D,F,T,DA,FA,CX)
+      END
+
+      SUBROUTINE SPIN4FOCK(FI,FO,CMO,K1,K2,K3,S1,S2,S3,P1,P2,P3,FC,FV,
+     &                     WRK,LWRK)
+C     Independent occupied alpha/beta densities and complete Fock rotations.
+C     SIRFCK builds J-K/2 from the total density and -K/2 from its difference.
+C     FI=Fa and FO=(Fb-Fa)/2 are the high-spin ORBEX convention.
+#include "implicit.h"
+#include "maxorb.h"
+#include "inforb.h"
+#include "infinp.h"
+      REAL*8 FI(NORBT,NORBT),FO(NORBT,NORBT),CMO(*),FC(*),FV(*)
+      REAL*8 K1(NORBT,NORBT),K2(NORBT,NORBT),K3(NORBT,NORBT)
+      REAL*8 WRK(*)
+      INTEGER S1,S2,S3,P1,P2,P3,SP(3),SYM(0:7),ISYMDM(14),IFCTYP(14)
+      REAL*8, ALLOCATABLE :: K(:,:,:),D(:,:,:,:),F(:,:,:,:)
+      REAL*8, ALLOCATABLE :: T(:,:,:),KB(:,:,:),DA(:,:,:),FA(:,:,:),
+     &   CX(:,:)
+      INTEGER M,I,S,ISYM,NO,ALLOCERR
+      ALLOCATE(K(NORBT,NORBT,3),D(NORBT,NORBT,0:7,2),
+     & F(NORBT,NORBT,0:7,2),T(NORBT,NORBT,0:7),
+     & KB(NORBT,NORBT,3),
+     & DA(NBAST,NBAST,14),FA(NBAST,NBAST,14),CX(NBAST,NORBT),
+     & STAT=ALLOCERR)
+      IF (ALLOCERR.NE.0) CALL QUIT('SPIN4FOCK allocation failed')
+      K(:,:,1)=K1
+      K(:,:,2)=K2
+      K(:,:,3)=K3
+      SP=(/S1,S2,S3/)
+      KB(:,:,1)=(-1.D0)**P1*K1
+      KB(:,:,2)=(-1.D0)**P2*K2
+      KB(:,:,3)=(-1.D0)**P3*K3
+      D=0.D0
+      DO S=1,2
+         DO ISYM=1,NSYM
+            NO=NOCC(ISYM)
+            IF (S.EQ.2) NO=NISH(ISYM)
+            DO I=IORB(ISYM)+1,IORB(ISYM)+NO
+               D(I,I,0,S)=1.D0
+            END DO
+         END DO
+         IF (S.EQ.1) THEN
+            CALL POLROT(NORBT,K,7,D(:,:,0,S),-1.D0,T)
+         ELSE
+            CALL POLROT(NORBT,KB,7,D(:,:,0,S),-1.D0,T)
+         END IF
+         D(:,:,:,S)=T
+      END DO
+      DA=0.D0
+      FA=0.D0
+      F=0.D0
+      SYM(0)=1
+      DO M=1,7
+         SYM(M)=1
+         DO I=1,3
+            IF (BTEST(M,I-1)) SYM(M)=MULD2H(SYM(M),SP(I))
+         END DO
+         ISYMDM(M)=SYM(M)
+         ISYMDM(M+7)=SYM(M)
+         IFCTYP(M)=3
+         IFCTYP(M+7)=2
+         CALL MOTOAO1(D(:,:,M,1)+D(:,:,M,2),DA(:,:,M),CX,
+     &                CMO,SYM(M))
+         CALL MOTOAO1(D(:,:,M,1)-D(:,:,M,2),DA(:,:,M+7),CX,
+     &                CMO,SYM(M))
+      END DO
+      CALL SIRFCK(FA,DA,14,ISYMDM,IFCTYP,DIRFCK,WRK,LWRK)
+      DO M=1,7
+         CALL FAOMO(SYM(M),FA(:,:,M)+FA(:,:,M+7),F(:,:,M,1),
+     &              CMO,WRK,LWRK)
+         CALL FAOMO(SYM(M),FA(:,:,M)-FA(:,:,M+7),F(:,:,M,2),
+     &              CMO,WRK,LWRK)
+      END DO
+      IF (LWRK.LT.N2ORBX) CALL ERRWRK('SPIN4FOCK',N2ORBX,LWRK)
+      CALL PKSYM1(WRK,FC,NORB,NSYM,-1)
+      CALL DSPTSI(NORBT,WRK,F(:,:,0,1))
+      F(:,:,0,2)=F(:,:,0,1)
+      IF (NASHT.GT.0) THEN
+         CALL PKSYM1(WRK,FV,NORB,NSYM,-1)
+         CALL DSPTSI(NORBT,WRK,F(:,:,0,2))
+         F(:,:,0,2)=F(:,:,0,1)+2.D0*F(:,:,0,2)
+      END IF
+      FI=0.D0
+      FO=0.D0
+      DO M=0,7
+         CALL POLROT(NORBT,K,IEOR(7,M),F(:,:,M,1),1.D0,T)
+         FI=FI+T(:,:,IEOR(7,M))
+         CALL POLROT(NORBT,KB,IEOR(7,M),F(:,:,M,2),1.D0,T)
+         FO=FO+T(:,:,IEOR(7,M))
+      END DO
+C     Include the output generator's beta sign before ORBEX projection.
+      FO=(-1.D0)**MOD(P1+P2+P3,2)*FO
+      IF (NASHT.EQ.0) THEN
+         FI=.5D0*(FI+FO)
+         FO=0.D0
+      ELSE
+         FO=.5D0*(FO-FI)
+      END IF
+      DEALLOCATE(K,KB,D,F,T,DA,FA,CX)
+      END
+
+      SUBROUTINE POLROT(N,K,MASK,A,SIGN,T)
+C     Complete symmetrized nested commutators. SIGN=-1 gives density
+C     backtransformations [D,K]; SIGN=+1 gives potential rotations [K,F].
+#include "implicit.h"
+      INTEGER N,MASK,M,I,PREV,COUNT
+      REAL*8 K(N,N,3),A(N,N),SIGN,T(N,N,0:7),FAC
+      T=0.D0
+      T(:,:,0)=A
+      DO M=1,7
+         IF (IAND(M,MASK).NE.M) CYCLE
+         COUNT=POPCNT(M)
+         FAC=SIGN/DBLE(COUNT)
+         DO I=1,3
+            IF (.NOT.BTEST(M,I-1)) CYCLE
+            PREV=IBCLR(M,I-1)
+            CALL DGEMM('N','N',N,N,N,FAC,K(:,:,I),N,
+     &                 T(:,:,PREV),N,1.D0,T(:,:,M),N)
+            CALL DGEMM('N','N',N,N,N,-FAC,T(:,:,PREV),N,
+     &                 K(:,:,I),N,1.D0,T(:,:,M),N)
+         END DO
+      END DO
       END

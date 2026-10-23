@@ -115,6 +115,18 @@ def parse_input():
             help='use cray wrappers for BLAS/LAPACK and MPI which disables math detection and builtin math implementation [default: %(default)s]')
 
     group = parser.add_argument_group('advanced options')
+    group.add_argument('--libxc',
+            nargs='?',
+            type=int,
+            choices=(2, 3, 4),
+            const=2,
+            default=None,
+            metavar='ORDER',
+            help='enable libxc with derivatives through ORDER (2, 3, or 4); omitted ORDER defaults to 2 [default: disabled]')
+    group.add_argument('--external-libxc',
+            action='store_true',
+            default=False,
+            help='enable libxc using an installed 7.x library instead of building the submodule; its derivative support is determined by that installation')
     group.add_argument('--check',
             action='store_true',
             default=False,
@@ -214,6 +226,9 @@ def gen_cmake_command(args):
     command += ' -DENABLE_SGI_MPT=%s'        % translate_cmake(args.sgi_mpt)
     command += ' -DENABLE_64BIT_INTEGERS=%s' % translate_cmake(args.int64)
     command += ' -DENABLE_STATIC_LINKING=%s' % translate_cmake(args.static)
+    command += ' -DENABLE_LIBXC=%s'          % translate_cmake(args.libxc is not None or args.external_libxc)
+    command += ' -DENABLE_BUNDLED_LIBXC=%s'  % translate_cmake(not args.external_libxc)
+    command += ' -DLIBXC_MAX_DERIVATIVE_ORDER=%s' % (args.libxc or 2)
 
     if args.blas == 'builtin':
         command += ' -DENABLE_BUILTIN_BLAS=ON'

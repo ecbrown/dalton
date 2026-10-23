@@ -36,6 +36,19 @@ endif()
 
 add_dependencies(dalton generate_binary_info)
 
+if(ENABLE_MPI AND TARGET MPI::MPI_C AND TARGET MPI::MPI_Fortran)
+    # FindMPI's modern imported targets carry both C and Fortran MPI linkage.
+    # This is needed for lifecycle tests and library consumers as well.
+    target_link_libraries(dalton MPI::MPI_C MPI::MPI_Fortran)
+endif()
+
+if(ENABLE_LIBXC)
+    # Plain-signature linkage is transitive, including for ChemShell, and
+    # compatible with the existing target_link_libraries call in LibsPElib.
+    target_link_libraries(dalton ${DALTON_LIBXC_TARGET})
+    target_compile_definitions(dalton PRIVATE ENABLE_LIBXC)
+endif()
+
 if(ENABLE_GEN1INT)
     add_subdirectory(DALTON/gen1int ${CMAKE_BINARY_DIR}/gen1int)
     add_dependencies(dalton gen1int_interface)

@@ -1389,9 +1389,8 @@ C         Special case of alpha density only (old code)
      &                            ZYMB(1,1,NKD-NASIM+IOSIM),.FALSE.,
      &                            ISYMB,WRK(KFREE),LFREE,IPRDFT)
             END DO
-          ENDIF 
 C         Proceed normal way otherwise 
-          IF ((NASHT.GT.0) .AND. (NISHT.GT.0)) THEN 
+          ELSE IF (NASHT.GT.0) THEN
             call dft_lin_respab_b(NASIM,WRK(KFMMO(NKD-NASIM+1)),
      &                            WRK(KFVMO(NKD-NASIM+1)),CMO,
      &                            ZYMB(1,1,NKD-NASIM+1),.FALSE.,

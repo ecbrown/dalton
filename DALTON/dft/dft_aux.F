@@ -350,6 +350,13 @@ c
       HFXATT = BETA
       END
 c
+      SUBROUTINE dftgetcam(W,BETA)
+#include "implicit.h"
+#include "dftcom.h"
+      W = HFXMU
+      BETA = HFXATT
+      END
+c
       SUBROUTINE DFT_GET_THRESHOLDS(TDFTI,TDFT0)
 #include "implicit.h"
 #include "dftcom.h"

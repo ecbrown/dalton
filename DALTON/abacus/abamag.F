@@ -484,18 +484,22 @@ C
 #include "priunit.h"
       PARAMETER (D0 = 0.0D0, D1 = 1.0D0)
       INTEGER TMAT
-      LOGICAL NODC, NODV, EXP1VL
+      LOGICAL NODC, NODV, EXP1VL, COMROT, DFT_NEED_META
+      EXTERNAL DFT_NEED_META
       CHARACTER WORD*7, LABINT(3*MXCOOR)*8
+      DIMENSION GAGSAV(3)
       DIMENSION SPNDSO(*),
      &          DENMAT(NNBASX), INTREP(*), INTADR(*),
      &          FOCMAT(NNBASX), EXPVAL(NCOMP), FMOVL(6),WORK(LWORK)
 #include "gnrinf.h"
 #include "abainf.h"
+#include "dftcom.h"
 #include "efield.h"
 #include "cbisol.h"
 #include "magone.h"
 #include "infinp.h"
 #include "onecom.h"
+#include "orgcom.h"
 #include "nuclei.h"
 #include "symmet.h"
 #include "qmmm.h"
@@ -531,9 +535,18 @@ C
       ELSE
          NPATOM = 0
          IF (WORD .EQ. 'DSUSCGM') THEN
+C           Rotational g subtracts conventional diamagnetism at the COM.
+C           GAUGEO only changes the magnetic gauge for the tau-dependent
+C           route. GET1IN evaluates these expectation integrals directly.
+            COMROT=DFTRUN.AND.MOLGFA.AND.DFT_NEED_META()
+            IF (COMROT) THEN
+               CALL DCOPY(3,GAGORG,1,GAGSAV,1)
+               CALL DCOPY(3,CMXYZ,1,GAGORG,1)
+            END IF
             CALL GET1IN(DUMMY,'DSUSCGO',KCOMP,WORK(1),LWORK,LABINT,
      &           INTREP,INTADR,MPQUAD,.FALSE.,NPATOM,.TRUE.,EXPVAL,
      &           EXP1VL,DENMAT,IPRINT)
+            IF (COMROT) CALL DCOPY(3,GAGSAV,1,GAGORG,1)
          ELSE
             CALL GET1IN(DUMMY,WORD,KCOMP,WORK(1),LWORK,LABINT,INTREP,
      &                  INTADR,MPQUAD,.FALSE.,NPATOM,.TRUE.,EXPVAL,
@@ -3704,7 +3717,13 @@ C
      &     CALL TITLER('ABACUS - MOLECULAR ROTATIONAL g-TENSOR','*',124)
       CALL DZERO(TOTMGF,9)
 C
-C     Add terms to diamagnetic molecular g factor
+C     Rotational London phases use B-2*Omega (Omega=I^-1 J).
+C     For an XC functional with no explicit B/Omega dependence, including
+C     spin-local Dobson tau, the complete magnetic response supplies the
+C     rotational response. Subtract the conventional COM diamagnetic term
+C     (already included in GFACDI), then apply the existing factor four.
+C     SUSDFT must include the complete current-dependent static Hessian.
+C     Masses in the inertia are amu, so PMASS below is also in amu.
 C
       IF (.NOT. NOLOND) THEN
          DO 10 I = 1, 3

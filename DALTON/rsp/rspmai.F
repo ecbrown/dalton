@@ -824,6 +824,7 @@ C
 #include "mxcent.h"
 #include "esrhfc.h"
 #include "abslrs.h"
+#include "infspi.h"
 ! JMHO: pcmlog.h included to check if CUBIC and PCM -> quit
 #include "pcmlog.h"
 C
@@ -899,6 +900,9 @@ C     end of this input module
       GO TO 200
 
  4    call quadra_input(word)
+      if (dodft) call fun_require_order(3)
+      if (dodft) call fun_require_quadratic_spins(
+     &     ISPINA,ISPINB,ISPINC)
 #ifndef DISABLE_XC_RESPONSE_SANITY_CHECK
       if (dodft) then
          if (.not. fun_is_ready_for_qr()) then
@@ -915,6 +919,9 @@ C     end of this input module
       go to 200
 
  5    call cubic_input(word)
+      if (dodft) call fun_require_order(4)
+      if (dodft) call fun_require_cubic_spin(
+     &     ISPINA,ISPINB,ISPINC,ISPIND)
 
       IF (CRCAL.OR.TOMOM.OR.TPAMP) THEN
 ! JMHO: quit if CUBIC and PCM (until bug is found)
@@ -1906,6 +1913,7 @@ C
          IF (EXMOM) THEN
          CALL HEADER(' Quadratic Response double residue calculation',0)
          ELSE
+            IF (DODFT) CALL FUN_REQUIRE_EXCITATION(NISHT,NASHT)
             CALL HEADER(' Linear Response single residue calculation',0)
          END IF
 

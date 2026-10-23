@@ -576,7 +576,10 @@ C
 #include "dftcom.h"
 C
 C
+      LOGICAL NEEDFC
       CALL QENTER('TR1FCK')
+C     HSROHF uses the total density here even with no inactive orbitals.
+      NEEDFC = NISHT.GT.0 .OR. ADDSRI .OR. (DODFT.AND.HSROHF)
 C
 C
       KFRSAV = 1
@@ -585,7 +588,7 @@ C
       MCSIM  = MAX(0,NCSIM) ! NCSIM may be .lt. 0 to signal only SOVECS wanted
       MOSIM  = MAX(0,NOSIM)
       NDMAT  = 0
-      IF (NISHT .GT. 0 .OR. ADDSRI) NDMAT = NDMAT + MOSIM
+      IF (NEEDFC) NDMAT = NDMAT + MOSIM
 C     ... for FXCAO
       IF (NASHT .GT. 0)   NDMAT = NDMAT + MOSIM
 C     ... for FXVAO
@@ -625,7 +628,7 @@ C            and SRHYBR extra valence Fock type matrix
 C   Note: DXCAO, DXVAO, (DXSAO,) (DTCAO,) DTVAO (,DTSAO) must be contiguous.
 C   Note: FXCAO, FXVAO, (FXSAO,) (FTCAO,) FTVAO (,FTSAO) must be contiguous.
       KDXCAO = KDFAO
-      IF (NISHT .GT. 0 .OR. ADDSRI) THEN
+      IF (NEEDFC) THEN
          KDXVAO = KDXCAO + MOSIM*N2BASX
          IF (NISHT.EQ.0) CALL DZERO(WRK(KDXCAO),MOSIM*N2BASX)
 C        ... because DXCAO not calculated in TR1DEN when NISHT.eq.0
@@ -660,7 +663,7 @@ C            but we need it for SRDFT to handle the DFT part
          KDAO   = KDTVAO
          KFXCAO = KDAO + LDAO_DFT
       END IF
-      IF (NISHT .GT. 0 .OR. ADDSRI) THEN
+      IF (NEEDFC) THEN
          KFXVAO = KFXCAO + MOSIM*N2BASX
       ELSE
          KFXVAO = KFXCAO
@@ -832,7 +835,9 @@ C
 #endif
 
 C
+      LOGICAL NEEDFC
       CALL QENTER('TR1FCY')
+      NEEDFC = NISHT.GT.0 .OR. ADDSRI .OR. (DODFT.AND.HSROHF)
       KFRSAV = KFREE
       IF (SRDFT_SPINDNS .AND. (NOSIM .GT. 1 .OR. NCSIM .GT. 1)) THEN
       ! hjaaj 17-Oct-2016: TR1DEN is called for each IOSIM below
@@ -853,11 +858,12 @@ C
         CALL TR1DEN (CMO,UBO(1,IOSIM),DV,DXCAO(1,IOSIM),DXVAO(1,IOSIM),
      &               WRK(KFREE),LFREE)
         IF (HSROHF) THEN
-           CALL DAXPY(N2BASX,1.0D0,DXVAO(1,NOSIM),1,DXCAO(1,NOSIM),1)
-           CALL DSCAL(N2BASX,-1.0D0,DXVAO(1,NOSIM),1)
+           CALL DAXPY(N2BASX,1.0D0,DXVAO(1,IOSIM),1,
+     &                DXCAO(1,IOSIM),1)
+           CALL DSCAL(N2BASX,-1.0D0,DXVAO(1,IOSIM),1)
         END IF
         IF (P6FLAG(24) .OR. IPRLIN .GE. 24) THEN
-          IF (NISHT.GT.0 .OR. ADDSRI) THEN
+          IF (NEEDFC) THEN
             WRITE (LUPRI,2010) IOSIM,NOSIM
             CALL OUTPUT(DXCAO(1,IOSIM),1,NBAST,1,NBAST,NBAST,NBAST,
      &         -1,LUPRI)
@@ -935,7 +941,10 @@ C
 C       for Cholesky: type 13 or 11 will call CHO_FCKDS1 in SIRFCK, and CHO_FCKDS1
 C       does only work for DCAO, not for DXCAO, DXVAO, etc. when exchange /discovered 120321 hjaaj
 C
-      IF (HFXFAC .NE. 0.0D0) THEN
+C     Include exchange for pure long-range hybrids as well: HERFCK reuses
+C     IFCTYP for both the full-range and the attenuated exchange pass.
+      IF (HFXFAC .NE. 0.0D0 .OR.
+     &    (HFXMU.NE.0.0D0 .AND. HFXATT.NE.0.0D0)) THEN
          IFCTYP_TR1 = 13 ! Coulomb and exchange
          IF (CHOINT) IFCTYP_TR1 = 3
       ELSE
@@ -949,7 +958,7 @@ C
       NDMAT = 0
       IF (MOSIM .GT. 0) THEN
 C     ... for FXCAO :
-         IF (NISHT .GT. 0 .OR. ADDSRI) THEN
+         IF (NEEDFC) THEN
             IFCTYP(NDMAT+1:NDMAT+MOSIM) = IFCTYP_TR1
             NDMAT = NDMAT + MOSIM
          END IF
@@ -1085,7 +1094,7 @@ C
           END IF
   210   CONTINUE
         DO 215 IOSIM = 1,NOSIM
-          IF (NISHT.GT.0 .OR. ADDSRI) THEN
+          IF (NEEDFC) THEN
             WRITE (LUPRI,3010) IOSIM,NOSIM
             CALL OUTPUT(FXCAO(1,IOSIM),1,NBAST,1,NBAST,
      &                  NBAST,NBAST,-1,LUPRI)
@@ -1170,7 +1179,7 @@ C
             NORBI  = NORB(ISYM)
             NORBJ  = NORB(JSYM)
         IF (NORBI.EQ.0 .OR. NORBJ.EQ.0) GO TO 300
-            IF (NISHT .GT. 0 .OR. ADDSRI) THEN
+            IF (NEEDFC) THEN
                CALL AUTPV(ISYM,JSYM,CMO(ICMO(ISYM)+1),CMO(ICMO(JSYM)+1),
      &                    FXCAO(1,IOSIM),NBAS,NBAST,
      &                    FXC(1,IOSIM),NORB,NORBT,

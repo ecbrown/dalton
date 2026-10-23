@@ -28,8 +28,8 @@ C
 #include "mxcent.h"
 #include "dftacb.h"
       DIMENSION DMAT(NBAST,NBAST),FKSM(NBAST,NBAST),WORK(LWORK)
-      EXTERNAL DFTKSMGGA,DFTKSMLDA, DFTKSMHES
-      LOGICAL DOGGA, DFT_ISGGA
+      EXTERNAL DFTKSMGGA,DFTKSMLDA, DFTKSMHES, DFTKSMTAU
+      LOGICAL DOGGA, DFT_ISGGA, DFT_NEED_META
       EXTERNAL DFT_ISGGA
       COMMON /DKSMPRIV/ ENERGY_DFTKSM
 C
@@ -38,7 +38,11 @@ C
       IF (NODTOT.gt.0) CALL KICK_KSM_SLAVES_ALIVE(NBAST,DMAT,IPRFCK)
       DOGGA = DFT_ISGGA()
       ENERGY_DFTKSM = 0.D0
-      IF(DOGGA) THEN
+      IF (DFT_NEED_META()) THEN
+         IF (LDFTVXC.OR.DFTASC) CALL DFT_REQUIRE_LEGACY()
+         CALL DFTINTTAU(DMAT,1,WORK,LWORK,
+     &                  DFTKSMTAU,FKSM,ELE)
+      ELSE IF(DOGGA) THEN
 CAMT If explicit v_xc use DFTKSMHES
         IF (LDFTVXC) THEN
          CALL DFTINT(DMAT,1,1,.FALSE.,WORK,LWORK,
@@ -95,16 +99,41 @@ C
      &     FKSM(*), DST(NATOMS), VFA(NBLEN), XCPOT(NBLEN)
       EXTERNAL DFTENE
       COMMON /DKSMPRIV/ ENERGY_DFTKSM
+#ifdef ENABLE_LIBXC
+      LOGICAL FUN_IS_LIBXC
+      EXTERNAL FUN_IS_LIBXC
+#endif
 C
+      DIMENSION BGRAD(NBLEN),BVX(2,NBLEN),BENERGY(NBLEN)
       DIMENSION VXC(NBLEN),VX(5)
+#ifdef ENABLE_LIBXC
+      DIMENSION VXBL(2,NBLEN)
+#endif
       PARAMETER (DUMMY = 0.D0)
 c     CALL QENTER('DFTKSMLDA')
 c     .. called often - thus QENTER is too much overhead
 C
 C     Exchange-correlation contribution to Kohn-Sham matrix
 C
+#ifdef ENABLE_LIBXC
+      IF (FUN_IS_LIBXC().AND..NOT.DFTASC) THEN
+         CALL DFTLIBXCKSM(NBLEN,RHOA,GRADA,WGHT,
+     &                   ENERGY_DFTKSM,VXBL)
+         DO IPNT = 1,NBLEN
+            VXC(IPNT) = 2D0*VXBL(1,IPNT)
+         END DO
+         CALL DISTLDAB(NBLEN,NBLCNT,NBLOCKS,LDAIB,1,NBLEN,
+     &                 VXC,GAO,FKSM)
+         RETURN
+      ENDIF
+#endif
       DO IPNT = 1, NBLEN
-         CALL DFTPTF0(RHOA(IPNT),DUMMY,WGHT(IPNT),VX)
+         BGRAD(IPNT) = 0D0
+      END DO
+      CALL DFTENE_BLOCK(NBLEN,RHOA,BGRAD,BENERGY)
+      CALL DFTPTF0_BLOCK(NBLEN,RHOA,BGRAD,WGHT,BVX)
+      DO IPNT = 1, NBLEN
+         CALL DCOPY(2,BVX(1,IPNT),1,VX,1)
 
          IF (DFTASC) THEN
            IF (LGRAC) GRDAC = 0.5d0*DSQRT(GRADA(1,IPNT)*GRADA(1,IPNT)
@@ -132,7 +161,7 @@ C
          ENDIF
 
          ENERGY_DFTKSM = ENERGY_DFTKSM
-     &        + DFTENE(RHOA(IPNT),DUMMY)*WGHT(IPNT)
+     &        + BENERGY(IPNT)*WGHT(IPNT)
          VXC(IPNT) = 2D0*VX(1)
       END DO
       CALL DISTLDAB(NBLEN,NBLCNT,NBLOCKS,LDAIB,1,NBLEN,
@@ -157,18 +186,39 @@ C
      &     FKSM(*), DST(NATOMS), VFA(NBLEN), XCPOT(NBLEN)
       EXTERNAL DFTENE
 C
+      DIMENSION BGRAD(NBLEN),BVX(2,NBLEN),BENERGY(NBLEN)
       DIMENSION VXC(2,NBLEN),VX(5)
       COMMON /DKSMPRIV/ ENERGY_DFTKSM
+#ifdef ENABLE_LIBXC
+      LOGICAL FUN_IS_LIBXC
+      EXTERNAL FUN_IS_LIBXC
+#endif
 c     CALL QENTER('DFTKSMGGA')
 c     .. called often - thus QENTER is too much overhead
 C
 C     Exchange-correlation contribution to Kohn-Sham matrix
 C
+#ifdef ENABLE_LIBXC
+      IF (FUN_IS_LIBXC()) THEN
+         CALL DFTLIBXCKSM(NBLEN,RHOA,GRADA,WGHT,
+     &                   ENERGY_DFTKSM,VXC)
+         CALL DISTGGAB(NBLEN,NBLCNT,NBLOCKS,LDAIB,1,NBLEN,
+     &                 VXC,GAO,GRADA,FKSM)
+         RETURN
+      ENDIF
+#endif
+      DO IPNT = 1, NBLEN
+         BGRAD(IPNT) = 0D0
+         BGRAD(IPNT) = SQRT(GRADA(1,IPNT)**2
+     &                 +GRADA(2,IPNT)**2+GRADA(3,IPNT)**2)
+      END DO
+      CALL DFTENE_BLOCK(NBLEN,RHOA,BGRAD,BENERGY)
+      CALL DFTPTF0_BLOCK(NBLEN,RHOA,BGRAD,WGHT,BVX)
       DO IPNT = 1, NBLEN
          GRD = SQRT(GRADA(1,IPNT)**2+GRADA(2,IPNT)**2+GRADA(3,IPNT)**2)
-         CALL DFTPTF0(RHOA(IPNT),GRD,WGHT(IPNT),VX)
+         CALL DCOPY(2,BVX(1,IPNT),1,VX,1)
          ENERGY_DFTKSM = ENERGY_DFTKSM
-     &        + DFTENE(RHOA(IPNT),GRD)*WGHT(IPNT)
+     &        + BENERGY(IPNT)*WGHT(IPNT)
          VXC(1,IPNT) = VX(1)
          IF(GRD.GT.1D-40) THEN
             VXC(2,IPNT) = 2.0d0*VX(2)/GRD
@@ -201,6 +251,7 @@ C
       COMMON /DKSMPRIV/ ENERGY_DFTKSM
 #include "dftinf.h"
 c
+      DIMENSION BGRAD(NBLEN),BVX(2,NBLEN),BENERGY(NBLEN)
       DIMENSION VXC(NBLEN),VX(5)
 C
 C     Exchange-correlation contribution to Kohn-Sham matrix
@@ -208,11 +259,17 @@ C
       KENERG = 1
       KKOHN  = 2
       DO IPNT = 1, NBLEN
+         BGRAD(IPNT) = 0D0
+         BGRAD(IPNT) = SQRT(GRADA(1,IPNT)**2
+     &                 +GRADA(2,IPNT)**2+GRADA(3,IPNT)**2)
+      END DO
+      CALL DFTENE_BLOCK(NBLEN,RHOA,BGRAD,BENERGY)
+      CALL DFTPTFH_BLOCK(NBLEN,RHOA,GRADA,HESA,WGHT,BVX)
+      DO IPNT = 1, NBLEN
 
          GRD = DSQRT(GRADA(1,IPNT)**2+GRADA(2,IPNT)**2+GRADA(3,IPNT)**2)
          IF (RHOA(IPNT).GT.1.0d-13) THEN
-           call dftptfh(RHOA(IPNT),GRADA(1,IPNT),HESA(1,IPNT),
-     &                  WGHT(IPNT),VX)
+           CALL DCOPY(2,BVX(1,IPNT),1,VX,1)
          ELSE
            VX(1)=0.0d0
            VX(2)=0.0d0
@@ -246,7 +303,7 @@ C
          ENDIF
 
          ENERGY_DFTKSM = ENERGY_DFTKSM
-     &        + DFTENE(RHOA(IPNT),GRD)*WGHT(IPNT)
+     &        + BENERGY(IPNT)*WGHT(IPNT)
 C
          VXC(IPNT) = VX(1)
          XCPOT(IPNT) = VX(1) / WGHT(IPNT)
@@ -584,4 +641,187 @@ c
      &                0,MPI_COMM_WORLD,IERR)
 
 #endif
+      END
+
+C     Tau/Laplacian generalized Kohn-Sham operator, separate from legacy
+C     callbacks. Supplied rho, tau and Laplacian are total densities.
+      SUBROUTINE DFTKSMTAU(NBLEN,NBLCNT,NBLOCKS,LDAIB,GAO,
+     &                    RHO,GRAD,TAU,LAPL,COORD,WGHT,FKSM)
+#include "implicit.h"
+#include "inforb.h"
+      DIMENSION GAO(NBLEN,NBAST,*),NBLCNT(8)
+      DIMENSION NBLOCKS(2,LDAIB,8),RHO(NBLEN),GRAD(3,NBLEN)
+      REAL*8 LAPL
+      DIMENSION TAU(NBLEN),LAPL(NBLEN),COORD(3,NBLEN),WGHT(NBLEN)
+      DIMENSION FKSM(NBAST,NBAST),POT(4,NBLEN),VXC(2,NBLEN)
+      LOGICAL DFT_NEED_LAPLACIAN
+      COMMON /DKSMPRIV/ ENERGY_DFTKSM
+#ifdef ENABLE_LIBXC
+      CALL DFTLIBXCMGGAKSM(NBLEN,RHO,GRAD,TAU,LAPL,WGHT,
+     &                   ENERGY_DFTKSM,POT)
+      DO K = 1,NBLEN
+         VXC(1,K) = POT(1,K)
+         VXC(2,K) = POT(2,K)
+      END DO
+      CALL DISTGGAB(NBLEN,NBLCNT,NBLOCKS,LDAIB,1,NBLEN,
+     &              VXC,GAO,GRAD,FKSM)
+      CALL DISTTAUB(NBLEN,NBLCNT,NBLOCKS,LDAIB,1,NBLEN,
+     &              POT(3,1),4,GAO,FKSM)
+      IF (DFT_NEED_LAPLACIAN()) CALL DISTLAPLKERNEL(1,NBLEN,
+     &    NBLCNT,NBLOCKS,LDAIB,1,NBLEN,POT(4,1),4,GAO,FKSM)
+#else
+      CALL QUIT('Tau SCF requires ENABLE_LIBXC')
+#endif
+      END
+
+C     Complete symmetric vtau/2 * grad(AO_i).grad(AO_j) contribution.
+C     COEF may be strided so the invariant SCF result needs no repacking.
+      SUBROUTINE DISTTAUB(NBLEN,NBLCNT,NBLOCKS,LDAIB,
+     &                   IBLSTART,IBLEND,COEF,STRIDE,GAOS,EXCMAT)
+#include "implicit.h"
+#include "inforb.h"
+      INTEGER STRIDE
+      DIMENSION NBLCNT(NSYM),NBLOCKS(2,LDAIB,NSYM)
+      DIMENSION GAOS(NBLEN,NBAST,4),COEF(STRIDE,*)
+      DIMENSION EXCMAT(NBAST,NBAST),TMP(NBLEN,NBAST)
+      NK = IBLEND-IBLSTART+1
+      DO IAX = 2,4
+         DO ISYM = 1,NSYM
+            DO JBL = 1,NBLCNT(ISYM)
+               DO J = NBLOCKS(1,JBL,ISYM),NBLOCKS(2,JBL,ISYM)
+                  DO K = IBLSTART,IBLEND
+                     TMP(K,J) = COEF(1,K)*GAOS(K,J,IAX)
+                  END DO
+               END DO
+            END DO
+            DO JBL = 1,NBLCNT(ISYM)
+               JSTART = NBLOCKS(1,JBL,ISYM)
+               JLEN = NBLOCKS(2,JBL,ISYM)-JSTART+1
+               DO IBL = 1,NBLCNT(ISYM)
+                  ISTART = NBLOCKS(1,IBL,ISYM)
+                  ILEN = NBLOCKS(2,IBL,ISYM)-ISTART+1
+                  CALL DGEMM('T','N',ILEN,JLEN,NK,1.0D0,
+     &                 GAOS(IBLSTART,ISTART,IAX),NBLEN,
+     &                 TMP(IBLSTART,JSTART),NBLEN,1.0D0,
+     &                 EXCMAT(ISTART,JSTART),NBAST)
+               END DO
+            END DO
+         END DO
+      END DO
+      END
+
+C     Distribute a Cartesian tau kernel for arbitrary operator symmetry.
+C     COEF contains density, three gradient components and vtau/2. The
+C     gradient contribution is doubled here and symmetrized by the driver.
+      SUBROUTINE DISTTAUKERNEL(IDSYM,NBLEN,NBLCNT,NBLOCKS,
+     &                        LDAIB,IBLSTART,IBLEND,COEF,GAOS,EXCMAT)
+#include "implicit.h"
+#include "inforb.h"
+      DIMENSION NBLCNT(NSYM),NBLOCKS(2,LDAIB,NSYM)
+      DIMENSION GAOS(NBLEN,NBAST,4),COEF(5,NBLEN)
+      DIMENSION EXCMAT(NBAST,NBAST),TMP(NBLEN,NBAST)
+      NK = IBLEND-IBLSTART+1
+      DO ISYM = 1,NSYM
+         JSYM = MULD2H(ISYM,IDSYM)
+         DO IBL = 1,NBLCNT(ISYM)
+            ISTART = NBLOCKS(1,IBL,ISYM)
+            ILEN = NBLOCKS(2,IBL,ISYM)-ISTART+1
+            DO I = ISTART,ISTART+ILEN-1
+               DO K = IBLSTART,IBLEND
+                  TMP(K,I) = COEF(1,K)*GAOS(K,I,1)
+                  DO IAX = 2,4
+                     TMP(K,I) = TMP(K,I)
+     &                    +2D0*COEF(IAX,K)*GAOS(K,I,IAX)
+                  END DO
+               END DO
+            END DO
+            DO JBL = 1,NBLCNT(JSYM)
+               JSTART = NBLOCKS(1,JBL,JSYM)
+               JLEN = NBLOCKS(2,JBL,JSYM)-JSTART+1
+               CALL DGEMM('T','N',ILEN,JLEN,NK,1D0,
+     &              TMP(IBLSTART,ISTART),NBLEN,
+     &              GAOS(IBLSTART,JSTART,1),NBLEN,1D0,
+     &              EXCMAT(ISTART,JSTART),NBAST)
+            END DO
+            DO IAX = 2,4
+               DO I = ISTART,ISTART+ILEN-1
+                  DO K = IBLSTART,IBLEND
+                     TMP(K,I) = COEF(5,K)*GAOS(K,I,IAX)
+                  END DO
+               END DO
+               DO JBL = 1,NBLCNT(JSYM)
+                  JSTART = NBLOCKS(1,JBL,JSYM)
+                  JLEN = NBLOCKS(2,JBL,JSYM)-JSTART+1
+                  CALL DGEMM('T','N',ILEN,JLEN,NK,1D0,
+     &                 TMP(IBLSTART,ISTART),NBLEN,
+     &                 GAOS(IBLSTART,JSTART,IAX),NBLEN,1D0,
+     &                 EXCMAT(ISTART,JSTART),NBAST)
+               END DO
+            END DO
+         END DO
+      END DO
+      END
+
+C     Preserve the tested tau distribution and add the complete Laplacian
+C     operator. Both contributions are symmetrized by the calling driver.
+      SUBROUTINE DISTMGGAKERNEL(IDSYM,NBLEN,NBLCNT,NBLOCKS,
+     &                        LDAIB,IBLSTART,IBLEND,COEF,GAOS,EXCMAT)
+#include "implicit.h"
+#include "inforb.h"
+      DIMENSION NBLCNT(NSYM),NBLOCKS(2,LDAIB,NSYM)
+      DIMENSION GAOS(NBLEN,NBAST,*),COEF(6,NBLEN)
+      DIMENSION EXCMAT(NBAST,NBAST),TAUCOEF(5,NBLEN)
+      LOGICAL DFT_NEED_LAPLACIAN
+      DO K = IBLSTART,IBLEND
+         DO I = 1,5
+            TAUCOEF(I,K) = COEF(I,K)
+         END DO
+      END DO
+      CALL DISTTAUKERNEL(IDSYM,NBLEN,NBLCNT,NBLOCKS,LDAIB,
+     &                  IBLSTART,IBLEND,TAUCOEF,GAOS,EXCMAT)
+      IF (DFT_NEED_LAPLACIAN()) CALL DISTLAPLKERNEL(IDSYM,
+     &    NBLEN,NBLCNT,NBLOCKS,LDAIB,IBLSTART,IBLEND,
+     &    COEF(6,1),6,GAOS,EXCMAT)
+      END
+
+C     Laplacian AO-product matrix: chi_i lapl(chi_j) + lapl(chi_i)
+C     chi_j + 2 grad(chi_i).grad(chi_j). The driver averages the
+C     nonsymmetric matrix, hence twice the first AO-Laplacian product.
+      SUBROUTINE DISTLAPLKERNEL(IDSYM,NBLEN,NBLCNT,NBLOCKS,
+     &                       LDAIB,IBLSTART,IBLEND,COEF,STRIDE,
+     &                       GAOS,EXCMAT)
+#include "implicit.h"
+#include "inforb.h"
+      INTEGER STRIDE
+      DIMENSION NBLCNT(NSYM),NBLOCKS(2,LDAIB,NSYM)
+      DIMENSION GAOS(NBLEN,NBAST,10),COEF(STRIDE,*)
+      DIMENSION EXCMAT(NBAST,NBAST),TMP(NBLEN,NBAST)
+      NK = IBLEND-IBLSTART+1
+      DO IAX = 1,4
+         DO ISYM = 1,NSYM
+            JSYM = MULD2H(ISYM,IDSYM)
+            DO IBL = 1,NBLCNT(ISYM)
+               ISTART = NBLOCKS(1,IBL,ISYM)
+               ILEN = NBLOCKS(2,IBL,ISYM)-ISTART+1
+               DO I = ISTART,ISTART+ILEN-1
+                  DO K = IBLSTART,IBLEND
+                     IF (IAX.EQ.1) THEN
+                        TMP(K,I) = 2D0*COEF(1,K)*(GAOS(K,I,5)
+     &                             +GAOS(K,I,8)+GAOS(K,I,10))
+                     ELSE
+                        TMP(K,I) = 2D0*COEF(1,K)*GAOS(K,I,IAX)
+                     END IF
+                  END DO
+               END DO
+               DO JBL = 1,NBLCNT(JSYM)
+                  JSTART = NBLOCKS(1,JBL,JSYM)
+                  JLEN = NBLOCKS(2,JBL,JSYM)-JSTART+1
+                  CALL DGEMM('T','N',ILEN,JLEN,NK,1D0,
+     &                 TMP(IBLSTART,ISTART),NBLEN,
+     &                 GAOS(IBLSTART,JSTART,IAX),NBLEN,1D0,
+     &                 EXCMAT(ISTART,JSTART),NBAST)
+               END DO
+            END DO
+         END DO
+      END DO
       END

@@ -39,9 +39,17 @@ C
 #include "dftcom.h"
 #include "dftmolhes.h"
 C
-      LOGICAL  DFT_ISGGA           ! , DOKAPPA
-      EXTERNAL DFT_ISGGA, DFTSTATHES
+      LOGICAL FUN_IS_LIBXC
+      EXTERNAL FUN_IS_LIBXC
+      LOGICAL  DFT_ISGGA                       ! , DOKAPPA
+      EXTERNAL DFT_ISGGA, DFTSTATHES,DFTMGHSTATIC
 C
+      IF (NISHT.EQ.0 .AND. NASHT.GT.0 .AND. FUN_IS_LIBXC()) THEN
+         CALL QUIT('LIBXC fully polarized molecular Hessians '
+     &      //'are not yet validated')
+      END IF
+C
+      CALL DFT_REQUIRE_HESSIAN()
       CALL QENTER('DFTMOLHES')
       DOGGA = DFT_ISGGA()
       IF (IPRINT .GE. 5) CALL TITLER('Output from DFTMOLHES','*',103)
@@ -75,10 +83,19 @@ C    &                   WORK(KTKAP),WORK(KLAST),LWRK,IPRINT)
 C     END IF
 C
       CALL DZERO(WORK(KDFTHS),MXCOOR*MXCOOR)
+      IF (FUN_IS_LIBXC()) THEN
+         CALL DFTGRID_REQUIRE_GRADIENT()
+         DFTGRID_DONE=.FALSE.
+      END IF
       CALL KICK_SLAVES_HESSTAT(NBAST,WORK(KDMAT),WORK(KV1MAT),NUCDEP,
      &                         IPRINT)
-      CALL DFTINT(WORK(KDMAT),1,2,.FALSE.,WORK(KLAST),LWRK,
-     &            DFTSTATHES,WORK(KDMAT),ELE)
+      IF (FUN_IS_LIBXC()) THEN
+         CALL DFTINTMGHES(WORK(KDMAT),2,WORK(KLAST),LWRK,
+     &                    DFTMGHSTATIC,WORK(KDMAT),ELE)
+      ELSE
+         CALL DFTINT(WORK(KDMAT),1,2,.FALSE.,WORK(KLAST),LWRK,
+     &               DFTSTATHES,WORK(KDMAT),ELE)
+      END IF
       CALL DFT_HESSTAT_COLLECT(WORK(KDFTHS),WORK(KLAST),LWRK)
       CALL DFTHSSYM(WORK(KDFTHS),MXCOOR)
       CALL ADDHES(WORK(KDFTHS))
@@ -101,6 +118,92 @@ C
       RETURN
       END
 C
+C     All libxc families use the complete invariant nuclear contractions,
+C     including moving points and partition weights. The legacy native
+C     Hessian callbacks retain their original dispatch.
+C     The analytic Hessian machinery is closed-shell NoSymmetry.
+      SUBROUTINE DFT_MGHESSIAN_SCOPE()
+#include "implicit.h"
+#include "inforb.h"
+      IF (NSYM.NE.1) CALL QUIT(
+     &   'LIBXC molecular Hessians require NoSymmetry')
+      IF (NASHT.GT.0) CALL QUIT(
+     &   'LIBXC open-shell molecular Hessians are not implemented')
+      CALL DFTGRID_REQUIRE_GRADIENT()
+      END
+
+      SUBROUTINE DFTMGHSTATIC(N,NBC,NBS,LDAIB,AO,RHO,GRAD,
+     &                      TAU,LAPL,COORD,W,DAT,ISTART)
+#include "implicit.h"
+#include "mxcent.h"
+#include "maxorb.h"
+#include "inforb.h"
+#include "nuclei.h"
+#include "shells.h"
+      REAL*8 LAPL
+      DIMENSION NBC(8),NBS(2,LDAIB,8),AO(N,NBAST,*)
+      DIMENSION RHO(N),GRAD(3,N),TAU(N),LAPL(N),COORD(3,N),W(N)
+      DIMENSION DAT(*),CENTERS(NBAST),ACTIVE(NBAST)
+      INTEGER CENTERS,ACTIVE
+      CALL IZERO(ACTIVE,NBAST)
+      DO IBL=1,NBC(1)
+         DO I=NBS(1,IBL,1),NBS(2,IBL,1)
+            ACTIVE(I)=1
+         END DO
+      END DO
+      IA=0
+      DO ISH=1,KMAX
+         DO I=1,KHKT(ISH)
+            IA=IA+1
+            CENTERS(IA)=NCENT(ISH)
+         END DO
+      END DO
+      KV1=1+NBAST*NBAST
+      KH=KV1+3*NBAST*NBAST*NUCDEP
+#ifdef ENABLE_LIBXC
+      CALL DFTLIBXCMGGAHES(N,NBAST,NUCDEP,CENTERS,ACTIVE,ISTART,0,
+     &   MXCOOR,AO,RHO,GRAD,TAU,LAPL,W,DAT,DAT(KV1),DAT(KH),
+     &   DAT(KH),DAT(KH))
+#endif
+      END
+
+      SUBROUTINE DFTMGHRHS(N,NBC,NBS,LDAIB,AO,RHO,GRAD,
+     &                   TAU,LAPL,COORD,W,DAT,ISTART)
+#include "implicit.h"
+#include "mxcent.h"
+#include "maxorb.h"
+#include "inforb.h"
+#include "nuclei.h"
+#include "shells.h"
+#include "dftmolhes.h"
+      REAL*8 LAPL
+      DIMENSION NBC(8),NBS(2,LDAIB,8),AO(N,NBAST,*)
+      DIMENSION RHO(N),GRAD(3,N),TAU(N),LAPL(N),COORD(3,N),W(N)
+      DIMENSION DAT(*),CENTERS(NBAST),ACTIVE(NBAST)
+      INTEGER CENTERS,ACTIVE
+      CALL IZERO(ACTIVE,NBAST)
+      DO IBL=1,NBC(1)
+         DO I=NBS(1,IBL,1),NBS(2,IBL,1)
+            ACTIVE(I)=1
+         END DO
+      END DO
+      IA=0
+      DO ISH=1,KMAX
+         DO I=1,KHKT(ISH)
+            IA=IA+1
+            CENTERS(IA)=NCENT(ISH)
+         END DO
+      END DO
+      KV1=1+NBAST*NBAST
+      KFCD=KV1+3*NBAST*NBAST
+      KFD=KFCD+3*NBAST*NBAST
+#ifdef ENABLE_LIBXC
+      CALL DFTLIBXCMGGAHES(N,NBAST,NUCDEP,CENTERS,ACTIVE,ISTART,IATOM,
+     &   MXCOOR,AO,RHO,GRAD,TAU,LAPL,W,DAT,DAT(KV1),DAT(KFCD),
+     &   DAT(KFCD),DAT(KFD))
+#endif
+      END
+
 C /* Deck getv1mat */
       SUBROUTINE GETV1MAT(IATOM,CMO,DMAT,V1MAT,WORK,LWRK,IPRINT)
 C
@@ -550,8 +653,8 @@ C
 #include "dftmolhes.h"
 C
       EXTERNAL DFTKSD
-      LOGICAL DFT_ISGGA
-      EXTERNAL DFT_ISGGA
+      LOGICAL DFT_ISGGA,FUN_IS_LIBXC
+      EXTERNAL DFT_ISGGA,DFTMGHRHS
 C
       DOGGA = DFT_ISGGA()
 C
@@ -574,9 +677,19 @@ C
 C
       CALL DZERO(WORK(KFCD),  3*N2BASX)
       CALL DZERO(WORK(KDFTFD),3*N2BASX)
+      IF (FUN_IS_LIBXC()) THEN
+         CALL DFT_REQUIRE_HESSIAN()
+         CALL DFTGRID_REQUIRE_GRADIENT()
+         DFTGRID_DONE=.FALSE.
+      END IF
       CALL KICK_SLAVES_HED(IATOM,NBAST,WORK(KDMAT),WORK(KV1MAT),IPRINT)
-      CALL DFTINT(WORK(KDMAT),1,1,.FALSE.,WORK(KLAST),LWRK,
-     &            DFTKSD,WORK(KDMAT),ELE)
+      IF (FUN_IS_LIBXC()) THEN
+         CALL DFTINTMGHES(WORK(KDMAT),1,WORK(KLAST),LWRK,
+     &                    DFTMGHRHS,WORK(KDMAT),ELE)
+      ELSE
+         CALL DFTINT(WORK(KDMAT),1,1,.FALSE.,WORK(KLAST),LWRK,
+     &               DFTKSD,WORK(KDMAT),ELE)
+      END IF
       CALL DFT_HED_COLLECT(WORK(KFCD),WORK(KDFTFD),N2BASX,
      &                     WORK(KLAST),LWRK)
       CALL DFTFDSYM(WORK(KFCD),WORK(KDFTFD),NBAST)
@@ -1184,8 +1297,21 @@ C
 #include "symmet.h"
 #include "shells.h"
 #include "dftmolhes.h"
+      DIMENSION BDENS(5,NBLEN), BVX(9,NBLEN)
       CALL DZERO(DENS,5)
       CALL DZERO(VX,9)
+      CALL DZERO(BDENS,5*NBLEN)
+      DO I = 1, NBLEN
+         BDENS(1,I) = DP5*RHOA(I)
+         BDENS(2,I) = DP5*RHOA(I)
+         IF (DOGGA) THEN
+            GRDNRM = SQRT(GRADAT(I,1)**2+GRADAT(I,2)**2+GRADAT(I,3)**2)
+            BDENS(3,I) = DP5*GRDNRM
+            BDENS(4,I) = DP5*GRDNRM
+            BDENS(5,I) = BDENS(3,I)*BDENS(4,I)
+         END IF
+      END DO
+      CALL DFTPOT1_BLOCK(NBLEN,BDENS,WGHT,.FALSE.,BVX)
       IF (DOGGA) THEN
          DO I = 1, NBLEN
             GRDNRM =  SQRT(GRADAT(I,1)**2+GRADAT(I,2)**2+GRADAT(I,3)**2)
@@ -1195,7 +1321,7 @@ C
             DENS(3) = DP5*GRDNRM
             DENS(4) = DP5*GRDNRM
             DENS(5) = DENS(3)*DENS(4)
-            CALL DFTPOT1(VX,WGHT(I),DENS,.FALSE.)
+            CALL DCOPY(9,BVX(1,I),1,VX,1)
             GDNRMI   = D1/GRDNRM
             VXCR(I)  = VX(1)
             VXCZ(I)  = VX(2)*GDNRMI + VX(9)
@@ -1208,7 +1334,7 @@ C
          DO I = 1, NBLEN
             DENS(1) = DP5*RHOA(I)
             DENS(2) = DP5*RHOA(I)
-            CALL DFTPOT1(VX,WGHT(I),DENS,.FALSE.)
+            CALL DCOPY(9,BVX(1,I),1,VX,1)
             VXCR(I)  = VX(1)
             VXCRR(I) = VX(3)
          END DO
@@ -1323,8 +1449,8 @@ C
 C
       DIMENSION WORK(LWORK)
 #include "dftcom.h"
-      LOGICAL  DFT_ISGGA
-      EXTERNAL DFT_ISGGA, DFTSTATHES
+      LOGICAL  DFT_ISGGA,FUN_IS_LIBXC
+      EXTERNAL DFT_ISGGA, DFTSTATHES,DFTMGHSTATIC
 C
       KCMO   = 1
       KDMAT  = KCMO   + NCMOT
@@ -1344,8 +1470,13 @@ C
          ISTART = ISTART + 3*N2BASX
       END DO
       CALL DZERO(WORK(KDFTHS),MXCOOR*MXCOOR)
-      CALL DFTINT(WORK(KDMAT),1,2,.FALSE.,WORK(KLAST),LWRK,
-     &            DFTSTATHES,WORK(KDMAT),ELE)
+      IF (FUN_IS_LIBXC()) THEN
+         CALL DFTINTMGHES(WORK(KDMAT),2,WORK(KLAST),LWRK,
+     &                    DFTMGHSTATIC,WORK(KDMAT),ELE)
+      ELSE
+         CALL DFTINT(WORK(KDMAT),1,2,.FALSE.,WORK(KLAST),LWRK,
+     &               DFTSTATHES,WORK(KDMAT),ELE)
+      END IF
       CALL DFT_HESSTAT_COLLECT(WORK(KDFTHS),WORK(KLAST),LWRK)
       RETURN
       END
@@ -1378,8 +1509,8 @@ C
 C defined parallel calculation types
 #include "iprtyp.h"
 C
-      LOGICAL DFT_ISGGA
-      EXTERNAL DFT_ISGGA
+      LOGICAL DFT_ISGGA,FUN_IS_LIBXC
+      EXTERNAL DFT_ISGGA,DFTMGHRHS
 C
       IF (MYNUM .EQ. MASTER) THEN
          IPRTYP = DFTHED_WORK
@@ -1419,8 +1550,8 @@ C
 #include "dftmolhes.h"
 C
       EXTERNAL DFTKSD
-      LOGICAL DFT_ISGGA
-      EXTERNAL DFT_ISGGA
+      LOGICAL DFT_ISGGA,FUN_IS_LIBXC
+      EXTERNAL DFT_ISGGA,DFTMGHRHS
 C
       KDMAT  = 1
       KV1MAT = KDMAT  +   N2BASX
@@ -1441,8 +1572,13 @@ C
 C
       CALL DZERO(WORK(KFCD),  3*N2BASX)
       CALL DZERO(WORK(KDFTFD),3*N2BASX)
-      CALL DFTINT(WORK(KDMAT),1,1,.FALSE.,WORK(KLAST),LWRK,
-     &            DFTKSD,WORK(KDMAT),ELE)
+      IF (FUN_IS_LIBXC()) THEN
+         CALL DFTINTMGHES(WORK(KDMAT),1,WORK(KLAST),LWRK,
+     &                    DFTMGHRHS,WORK(KDMAT),ELE)
+      ELSE
+         CALL DFTINT(WORK(KDMAT),1,1,.FALSE.,WORK(KLAST),LWRK,
+     &               DFTKSD,WORK(KDMAT),ELE)
+      END IF
       CALL DFT_HED_COLLECT(WORK(KFCD),WORK(KDFTFD),N2BASX,
      &                     WORK(KLAST),LWRK)
       RETURN

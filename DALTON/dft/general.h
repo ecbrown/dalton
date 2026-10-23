@@ -38,6 +38,15 @@
 
 
 
+/* Selected functional ingredients, also available without libxc. */
+integer dft_needs_gradient(void);
+integer dft_needs_tau(void);
+integer dft_magnetic_response(void);
+void FSYM(dft_magnetic_context)(const integer *);
+/* Route all meta-GGAs, including Laplacian-only variants, through full drivers. */
+integer dft_needs_meta(void);
+integer dft_needs_laplacian(void);
+
 /* Density evaluators */
 typedef struct DftDensity_  DftDensity;
 typedef struct DftGrid_     DftGrid;
@@ -129,6 +138,13 @@ void dftpot3ab_(FourthDrv *ds, const real *factor, const FunDensProp* dp,
                 const integer *isgga);
 
 
+/* Pure projections and explicit, synchronous block evaluation. */
+void dftpot0_apply(FirstDrv *, const FunFirstFuncDrv *, const FunDensProp *);
+void dftpot1_apply(SecondDrv *, const FunSecondFuncDrv *, const integer *);
+void dftpot2_apply(ThirdDrv *, const FunThirdFuncDrv *, const FunDensProp *, integer);
+void dft_functional_batch(size_t, const FunDensProp *, int, const real *,
+                          void *, size_t, real *);
+
 void dft_dens_restricted  (DftDensity* dens, FunDensProp* dp, DftGrid* grid,
                            real* tmp_vec);
 void dft_dens_unrestricted(DftDensity* dens, FunDensProp* dp, DftGrid* grid,
@@ -157,14 +173,18 @@ void dft_mol_grad_(real* dmat, real* work, integer* lwork, integer* iprint);
 void dftqrcf_(real* fi, real* cmo, real* kappaY, integer* symY, integer* spinY,
               real* kappaZ, integer* symZ, integer* spinZ, integer* addfock,
               real* work, integer* lwork, integer* iprint);
+void FSYM2(dft_qr_ab)(real* fi, real* fo, real* cmo,
+                      real* kappaY, integer* symY, integer* spinY,
+                      real* kappaZ, integer* symZ, integer* spinZ,
+                      integer* addfock, real* work, integer* lwork, integer* iprint);
 void FSYM2(dft_qr_respons)(real* fi, real* cmo,
                            real* kappaY, integer* symY, integer* spinY,
 			   real* kappaZ, integer* symZ, integer* spinZ,
                            integer* addfock, real* work, integer* lwork, integer* iprint);
-void FSYM(dftcrcf)(real* fi, real* cmo,
-		   real* kappaB, integer* symB,
-		   real* kappaC, integer* symC,
-		   real* kappaD, integer* symD,
+void FSYM(dftcrcf)(real* fi, real* fo, real* cmo,
+		   real* kappaB, integer* symB, integer* spinB,
+		   real* kappaC, integer* symC, integer* spinC,
+		   real* kappaD, integer* symD, integer* spinD,
 		   real* work,   integer* lwork, integer* iprint);
 void FSYM(numdso) (real* spndso, integer *nucind,
                    real* work,   integer* lwork, integer* iprint);
@@ -195,6 +215,7 @@ void dft_lin_respab_slave   (real* work, integer* lwork, integer* iprint);
 void dft_mol_grad_slave     (real* work, integer* lwork, integer* iprint);
 void dft_qr_resp_slave      (real* work, integer* lwork, integer* iprint);
 void dft_cr_resp_slave      (real* work, integer* lwork, integer* iprint);
+void dft_qr_open_slave      (real* work, integer* lwork, integer* iprint);
 void dft_qrbl_slave         (real* work, integer* lwork, integer* iprint);
 void numdso_slave           (real* work, integer* lwork, integer* iprint);
 void dft_kohn_shamab_b_slave(real* work, integer* lwork, integer* iprint);
@@ -266,6 +287,11 @@ void FSYM2(dft_get_ao_dens_matab)(real* cmo, real* dmata, real* dmatb,
                                   real* work, integer* lwork);
 void FSYM(lrao2mo)(const real* cmo, const integer *ksymop, 
                    const real*res, real* fmat, real* work, integer*lw);
+
+#ifdef ENABLE_LIBXC
+void FSYM(dft_mag_current_ao)(integer *,real *,real *,real *,real *,real *,integer *,integer *);
+void dft_mag_current_ao_slave(real *,integer *,integer *);
+#endif
 
 /* useful  constants for fortran interfacing */
 extern const integer ZEROI, ONEI, THREEI, FOURI;

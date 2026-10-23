@@ -31,6 +31,8 @@
 #define _DEFAULT_SOURCE 1
 
 #include <general.h>
+#include <ctype.h>
+#include <limits.h>
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -39,6 +41,10 @@
 #define __CVERSION__
 
 #include "functionals.h"
+#ifdef ENABLE_LIBXC
+#include "xc-backend.h"
+#include "inforb.h"
+#endif
 
 Functional* available_functionals[] = {
     /* generic functionals */
@@ -179,8 +185,7 @@ Functional* available_functionals[] = {
     NULL
 };
 
-integer
-clear_funclist();
+int clear_funclist(void);
 
 static integer my_printf(const char *fmt, ...)
 {
@@ -208,9 +213,30 @@ fun_select_by_name(const char *conf_string)
 {
     integer ok, i;
     char func_name[20];
+    real zero = 0.0;
 
+    if (!conf_string || sscanf(conf_string,"%19s", func_name) != 1)
+        return FUN_UNKNOWN;
+    /* Dispatch before native name truncation, preserving the full component line. */
+    if (strcasecmp(func_name, "LIBXC") == 0) {
+#ifdef ENABLE_LIBXC
+        const char *line = conf_string;
+        while (isspace((unsigned char)*line)) ++line;
+        if (strlen(line) > 80) return FUN_CONF_ERROR;
+        return dalton_libxc_select(line + 5) ? FUN_OK : FUN_CONF_ERROR;
+#else
+        fun_printf("LIBXC requested, but Dalton was built without libxc. "
+                   "Reconfigure with -DENABLE_LIBXC=ON (setup --libxc).");
+        return FUN_CONF_ERROR;
+#endif
+    }
     clear_funclist();
-    sscanf(conf_string,"%20s", func_name);
+    fun_set_hf_weight(zero);
+    fun_set_mp2_weight(zero);
+    fun_set_cam_param(1, &zero, &zero);
+#ifdef ENABLE_LIBXC
+    dalton_libxc_reset();
+#endif
     for(i=0; available_functionals[i]; i++)
         if(strcasecmp(available_functionals[i]->name, func_name)==0) {
             selected_func = available_functionals[i];
@@ -338,12 +364,36 @@ fun_is_ready_for_cr_(void)
 { return (selected_func->highest_tested_resp_order > 2); }
 
 
+#ifdef ENABLE_LIBXC
+static integer libxc_dispersion_check(int model)
+{
+    const char *models[] = {"D2", "D3(0)", "D3(BJ)"};
+    const char *name = dalton_libxc_dispersion(model, NULL);
+    if (name) fun_printf("LIBXC: DFT-%s parameters assigned for %s.", models[model], name);
+    else fun_printf("LIBXC: no DFT-%s parameterization for this functional; "
+                    "supply explicit .%s parameters.", models[model],
+                    model==0 ? "D2PAR" : "D3PAR");
+    return name != NULL;
+}
+
+static real libxc_dispersion_parameter(int model, int parameter)
+{
+    double values[5];
+    if (!dalton_libxc_dispersion(model, values))
+        dalton_quit("LIBXC: dispersion parameters unavailable; supply explicit .D2PAR/.D3PAR parameters.");
+    return values[parameter];
+}
+#endif
+
 /* DFT-D2 Functional Dependent Parameter Setup */
 
 /* check if for the functional used the DFT-D2 corr. is defined */
 integer
 dft_d2_check_(void)
 {
+#ifdef ENABLE_LIBXC
+    if (selected_func == &LibxcFunctional) return libxc_dispersion_check(0);
+#endif
     integer res = 0;
     /*fun_printf("\n     Check Disp: This is a DFT calculation of type: %s",
  *                selected_func->name);*/
@@ -372,6 +422,9 @@ dft_d2_check_(void)
 real
 dft_d2_s6_(void)
 {
+#ifdef ENABLE_LIBXC
+    if (selected_func == &LibxcFunctional) return libxc_dispersion_parameter(0, 0);
+#endif
     real res = 0.0;
 
     if (strcasecmp(selected_func->name, "BP86")==0) res = 1.05;
@@ -400,6 +453,9 @@ dft_d2_s6_(void)
 real
 dft_d2_alp_(void)
 {
+#ifdef ENABLE_LIBXC
+    if (selected_func == &LibxcFunctional) return libxc_dispersion_parameter(0, 1);
+#endif
     real res = 0.0;
 
     if (strcasecmp(selected_func->name, "BP86")==0) res = 20.0;
@@ -427,6 +483,9 @@ dft_d2_alp_(void)
 real
 dft_d2_rs6_(void)
 {
+#ifdef ENABLE_LIBXC
+    if (selected_func == &LibxcFunctional) return libxc_dispersion_parameter(0, 2);
+#endif
     real res = 0.0;
 
     if (strcasecmp(selected_func->name, "BP86")==0) res = 1.10;
@@ -455,6 +514,9 @@ dft_d2_rs6_(void)
 integer
 dft_d3_check_(void)
 {
+#ifdef ENABLE_LIBXC
+    if (selected_func == &LibxcFunctional) return libxc_dispersion_check(1);
+#endif
     integer res = 0;
     /*fun_printf("\n     Check Disp: This is a DFT calculation of type: %s",
  *                selected_func->name);*/
@@ -517,6 +579,9 @@ dft_d3_check_(void)
 real
 dft_d3_s6_(void)
 {
+#ifdef ENABLE_LIBXC
+    if (selected_func == &LibxcFunctional) return libxc_dispersion_parameter(1, 0);
+#endif
     real res = 0.0;
 
     if (strcasecmp(selected_func->name, "Slater")==0)    res = 1.0;
@@ -578,6 +643,9 @@ dft_d3_s6_(void)
 real
 dft_d3_alp_(void)
 {
+#ifdef ENABLE_LIBXC
+    if (selected_func == &LibxcFunctional) return libxc_dispersion_parameter(1, 1);
+#endif
     real res = 0.0;
 
     if (strcasecmp(selected_func->name, "Slater")==0)    res = 14.0;
@@ -639,6 +707,9 @@ dft_d3_alp_(void)
 real
 dft_d3_rs18_(void)
 {
+#ifdef ENABLE_LIBXC
+    if (selected_func == &LibxcFunctional) return libxc_dispersion_parameter(1, 3);
+#endif
     real res = 0.0;
 
     if (strcasecmp(selected_func->name, "Slater")==0)    res = 0.687;
@@ -700,6 +771,9 @@ dft_d3_rs18_(void)
 real
 dft_d3_rs6_(void)
 {
+#ifdef ENABLE_LIBXC
+    if (selected_func == &LibxcFunctional) return libxc_dispersion_parameter(1, 2);
+#endif
     real res = 0.0;
 
     if (strcasecmp(selected_func->name, "Slater")==0)    res = 0.999;
@@ -761,6 +835,9 @@ dft_d3_rs6_(void)
 real
 dft_d3_s18_(void)
 {
+#ifdef ENABLE_LIBXC
+    if (selected_func == &LibxcFunctional) return libxc_dispersion_parameter(1, 4);
+#endif
     real res = 0.0;
 
     if (strcasecmp(selected_func->name, "Slater")==0)    res = -1.957;
@@ -825,6 +902,9 @@ dft_d3_s18_(void)
 integer
 dft_d3bj_check_(void)
 {
+#ifdef ENABLE_LIBXC
+    if (selected_func == &LibxcFunctional) return libxc_dispersion_check(2);
+#endif
     integer res = 0;
     /*fun_printf("\n     Check Disp: This is a DFT calculation of type: %s",
  *                selected_func->name);*/
@@ -879,6 +959,9 @@ dft_d3bj_check_(void)
 real
 dft_d3bj_s6_(void)
 {
+#ifdef ENABLE_LIBXC
+    if (selected_func == &LibxcFunctional) return libxc_dispersion_parameter(2, 0);
+#endif
     real res = 0.0;
 
     if (strcasecmp(selected_func->name, "BP86")==0)        res = 1.0;
@@ -932,6 +1015,9 @@ dft_d3bj_s6_(void)
 real
 dft_d3bj_alp_(void)
 {
+#ifdef ENABLE_LIBXC
+    if (selected_func == &LibxcFunctional) return libxc_dispersion_parameter(2, 1);
+#endif
     real res = 0.0;
 
     if (strcasecmp(selected_func->name, "BP86")==0)        res = 14.0;
@@ -985,6 +1071,9 @@ dft_d3bj_alp_(void)
 real
 dft_d3bj_rs18_(void)
 {
+#ifdef ENABLE_LIBXC
+    if (selected_func == &LibxcFunctional) return libxc_dispersion_parameter(2, 3);
+#endif
     real res = 0.0;
 
     if (strcasecmp(selected_func->name, "BP86")==0)        res = 4.8516;
@@ -1038,6 +1127,9 @@ dft_d3bj_rs18_(void)
 real
 dft_d3bj_rs6_(void)
 {
+#ifdef ENABLE_LIBXC
+    if (selected_func == &LibxcFunctional) return libxc_dispersion_parameter(2, 2);
+#endif
     real res = 0.0;
 
     if (strcasecmp(selected_func->name, "BP86")==0)        res = 0.3946;
@@ -1091,6 +1183,9 @@ dft_d3bj_rs6_(void)
 real
 dft_d3bj_s18_(void)
 {
+#ifdef ENABLE_LIBXC
+    if (selected_func == &LibxcFunctional) return libxc_dispersion_parameter(2, 4);
+#endif
     real res = 0.0;
 
     if (strcasecmp(selected_func->name, "BP86")==0)        res = 3.2822;
@@ -1141,3 +1236,147 @@ dft_d3bj_s18_(void)
 }
 /* DFT-D3-BJ Functional Dependent Parameter End */
 
+/* Mandatory libxc capability check, also when native sanity checks are off. */
+void FSYM(fun_require_order)(const integer *order)
+{
+#ifdef ENABLE_LIBXC
+    if (selected_func == &LibxcFunctional) {
+        if (*order < 0 || *order > INT_MAX) dalton_libxc_require_response_order(-1);
+        else dalton_libxc_require_response_order((int)*order);
+    }
+#endif
+}
+
+void FSYM(fun_require_excitation)(const integer *occupied, const integer *open_shell)
+{
+#ifdef ENABLE_LIBXC
+    if (selected_func == &LibxcFunctional && dft_needs_meta())
+        dalton_libxc_require_excitation(*occupied==1 ? 1 : 2,*open_shell!=0);
+#endif
+}
+
+void FSYM(fun_require_quadratic_spins)(const integer *a, const integer *b,
+                                      const integer *c)
+{
+#ifdef ENABLE_LIBXC
+    if (selected_func == &LibxcFunctional) {
+        if ((*a != 0 && *a != 1) || (*b != 0 && *b != 1) || (*c != 0 && *c != 1))
+            dalton_quit("LIBXC quadratic response requires spin ranks zero or one.");
+        /* The Cartesian collinear contraction projects the output spin
+         * as B XOR C. Odd spin products use a different Dalton coupling
+         * (including MULSP(1,1)=1), which is not implemented by this path. */
+        if (*a ^ *b ^ *c)
+            dalton_quit("LIBXC quadratic response with an odd number of triplet operators is not implemented.");
+    }
+#endif
+}
+
+void FSYM(fun_require_cubic_spin)(const integer *a, const integer *b,
+                                 const integer *c, const integer *d)
+{
+#ifdef ENABLE_LIBXC
+    if (selected_func == &LibxcFunctional) {
+        if ((*a != 0 && *a != 1) || (*b != 0 && *b != 1) ||
+            (*c != 0 && *c != 1) || (*d != 0 && *d != 1))
+            dalton_quit("LIBXC cubic response requires spin ranks zero or one.");
+        if (*a ^ *b ^ *c ^ *d)
+            dalton_quit("LIBXC cubic response with an odd number of triplet operators is not implemented.");
+    }
+#endif
+}
+
+integer dft_needs_gradient(void)
+{
+#ifdef ENABLE_LIBXC
+    if (selected_func == &LibxcFunctional) return dalton_libxc_needs_gradient();
+#endif
+    return selected_func->is_gga();
+}
+integer dft_needs_tau(void)
+{
+#ifdef ENABLE_LIBXC
+    if (selected_func == &LibxcFunctional) return dalton_libxc_needs_tau();
+#endif
+    return 0;
+}
+integer dft_needs_laplacian(void)
+{
+#ifdef ENABLE_LIBXC
+    if (selected_func == &LibxcFunctional) return dalton_libxc_needs_laplacian();
+#endif
+    return 0;
+}
+integer dft_needs_meta(void)
+{
+#ifdef ENABLE_LIBXC
+    if (selected_func == &LibxcFunctional) return dalton_libxc_needs_meta();
+#endif
+    return 0;
+}
+integer FSYM(dft_need_meta)(void) { return dft_needs_meta(); }
+integer FSYM(dft_need_gradient)(void) { return dft_needs_gradient(); }
+integer FSYM(dft_need_tau)(void) { return dft_needs_tau(); }
+integer FSYM(dft_need_laplacian)(void) { return dft_needs_laplacian(); }
+/* Guard legacy property drivers before they can call an SCF callback with
+ * missing ingredients. Remains a no-op for native and LDA/GGA functionals. */
+void FSYM(dft_require_legacy)(void)
+{
+    if (dft_needs_meta())
+        dalton_quit("LIBXC meta-GGA legacy property callbacks omit required tau/Laplacian variations; explicit multiplicative potentials are not implemented.");
+}
+
+/* QC-SCF uses the same second-order kernels as linear response:
+ * legacy LDA/GGA or full invariant meta-GGA, according to the ingredients. */
+void FSYM(dft_require_qc)(void)
+{
+#ifdef ENABLE_LIBXC
+    if (selected_func == &LibxcFunctional) {
+        dalton_libxc_require_response_order(2);
+        return;
+    }
+#endif
+    dalton_quit("QC-SCF not implemented/tested for DFT");
+}
+
+integer FSYM(fun_is_libxc)(void)
+{
+#ifdef ENABLE_LIBXC
+    return selected_func == &LibxcFunctional;
+#else
+    return 0;
+#endif
+}
+
+void FSYM(dft_require_hessian)(void)
+{
+    if (FSYM(fun_is_libxc)()) {
+        extern void FSYM(dft_mghessian_scope)(void);
+        FSYM(dft_mghessian_scope)();
+#ifdef ENABLE_LIBXC
+        dalton_libxc_require_response_order(2);
+#endif
+    }
+}
+void FSYM(dft_require_magnetic)(void)
+{
+    if (dft_needs_meta()) {
+        extern void FSYM(dft_magnetic_scope)(void);
+        if (dft_needs_laplacian())
+            dalton_quit("LIBXC Laplacian-dependent London contractions are not implemented.");
+        FSYM(dft_magnetic_scope)();
+#ifdef ENABLE_LIBXC
+        DaltonXCExchange exchange;
+        /* Hermit's London RHS, Hessian and response Focks already perform
+         * both full-range and erf exchange passes, including zero full HF. */
+        if(dalton_libxc_exchange(&exchange)!=DALTON_XC_OK)
+            dalton_quit("LIBXC magnetic response: unsupported exact-exchange kernel.");
+        dalton_libxc_require_response_order(1);
+#endif
+    }
+}
+
+/* Separate from electric response, including its imaginary sector. */
+static integer magnetic_response = 0;
+void FSYM(dft_magnetic_context)(const integer *enabled)
+{ magnetic_response = *enabled; }
+integer dft_magnetic_response(void) { return magnetic_response; }
