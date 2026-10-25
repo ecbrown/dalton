@@ -73,28 +73,6 @@ if(CMAKE_Fortran_COMPILER_ID MATCHES Intel)
 endif()
 
 if(CMAKE_Fortran_COMPILER_ID MATCHES NVHPC)
-# Patrick: mcmodel=medium is not available on PGI Free for MacOS X
-    if(NOT ${CMAKE_SYSTEM_NAME} STREQUAL "Darwin")
-        if(${CMAKE_SYSTEM_PROCESSOR} MATCHES "x86_64")
-            set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -mcmodel=medium")
-        endif()
-        if(${CMAKE_SYSTEM_PROCESSOR} MATCHES "aarch64")
-            set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -mcmodel=large")
-        endif()
-    endif()
-# Simen: added to include c++ libraries needed for the final linking
-    set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -pgc++libs")
-    set(CMAKE_Fortran_FLAGS_DEBUG   "-g -O0 -Mframe -traceback")
-    set(CMAKE_Fortran_FLAGS_RELEASE "-O3 -Mipa=fast")
-    set(CMAKE_Fortran_FLAGS_PROFILE "${CMAKE_Fortran_FLAGS_RELEASE} -g -pg")
-    if(ENABLE_64BIT_INTEGERS)
-        set(CMAKE_Fortran_FLAGS
-            "${CMAKE_Fortran_FLAGS} -i8 -i8storage"
-            )
-    endif()
-endif()
-
-if(CMAKE_Fortran_COMPILER_ID MATCHES NVHPC)
     if(NOT ${CMAKE_SYSTEM_NAME} STREQUAL "Darwin")
         if(${CMAKE_SYSTEM_PROCESSOR} MATCHES "x86_64")
             set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -mcmodel=medium")
