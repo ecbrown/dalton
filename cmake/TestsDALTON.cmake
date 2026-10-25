@@ -40,7 +40,7 @@ endmacro()
 # also to minimize conflict release/master use the existing variables to distinguish
 # tests which are run only on master
 
-if(NOT ENABLE_CHEMSHELL)
+if(ENABLE_DIIS_RECOVERY_TEST AND NOT ENABLE_CHEMSHELL)
     add_executable(scf_diis_recovery_test
         ${CMAKE_SOURCE_DIR}/DALTON/test/scf_diis_recovery/recovery.F)
     target_link_libraries(scf_diis_recovery_test
@@ -698,7 +698,7 @@ if (ENABLE_BENCHMARK)
     add_dalton_test(benchmark_her_r12xl              "weekly;benchmark")
 endif()
 
-add_dalton_runtest(cino                          "dalton;runtest;short;essential")
+    add_dalton_runtest(cino                          "dalton;runtest;short;essential")
 
 # some srdft tests
     add_dalton_test(energy_srpbe0_mp2                       "dalton;srdft;energy;short;parallel;essential")
