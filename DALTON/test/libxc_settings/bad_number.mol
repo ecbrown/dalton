@@ -1,0 +1,8 @@
+BASIS
+STO-3G
+H2
+Dispersion
+Atomtypes=1 NoSymmetry
+Charge=1 Atoms=2
+H 0 0 -1.4
+H 0 0 1.4

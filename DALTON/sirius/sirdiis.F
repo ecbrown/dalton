@@ -1338,12 +1338,22 @@ C                           is added in DIIS_RED below
             END IF
          END IF
 C
-         CALL DIIS_RED(C2DIIS,BMAT,INDEVC,NEVC,DAMP,THREVC,
-     &                 CVEC,XLMBDA,EVCSAV,NNORBT,
-     &                 WRK,KFREE,LFREE,IPR_DIIS)
-C        CALL DIIS_RED(C2DIIS,BMAT,INDEVC,NEVC,DAMP,THREVC,
-C    &                 CVEC,XLMBDA,ERRVEC,L_ERRVEC,
-C    &                 WRK,KFRSAV,LFRSAV,IPR_DIIS)
+         CALL DIIS_RETRY(C2DIIS,BMAT,INDEVC,NEVC,JTDIIS,MXERRV,
+     &                   DAMP,THREVC,CVEC,XLMBDA,EVCSAV,NNORBT,
+     &                   FAOSAV,NNBAST,ONLYFC,EGSAV,NREMOVED,INFO,
+     &                   WRK,KFREE,LFREE,IPR_DIIS)
+C        A failed solve must never supply coefficients to the Fock mix.
+C        Leave the current orbitals for the normal QC-SCF fallback.
+         IF (INFO .NE. 0) THEN
+            WRITE(LUPRI,'(/A)')
+     &         ' DIIS solve failed after history reset; leaving DIIS.'
+            ICONV = 0
+            WRITE (CMOLBL,'(A4,I4)') 'DIIS',ITDIIS
+            CALL NEWORB(CMOLBL,CMO,LNEWOCC)
+            GO TO 1100
+         END IF
+C        Do not also apply the stalled-history backstep on this iteration.
+         J_removed = J_removed + NREMOVED
 C
 C
 C        Check to see if DIIS iterations are stalled,
@@ -2034,10 +2044,87 @@ C
       CALL QEXIT('DIIS_EVC')
       RETURN
       END
+C  /* Deck DIIS_RETRY */
+      SUBROUTINE DIIS_RETRY(C2DIIS,BMAT,INDEVC,NEVC,JTDIIS,MXERRV,
+     &                     DAMP,THREVC,CVEC,XLMBDA,ERRVEC,L_ERRVEC,
+     &                     FAOSAV,NF,ONLYFC,EGSAV,NREMOVED,INFO,
+     &                     WRK,KFRSAV,LFRSAV,IPR_DIIS)
+C
+C     Recover a singular C1-DIIS solve by discarding the oldest entry.
+C     Each retry removes an entry, so at most NEVC-1 retries are made.
+C     The newest Fock/error pair is always retained; one entry restarts
+C     DIIS without changing the SCF convergence criterion.
+C
+#include "implicit.h"
+#include "priunit.h"
+      LOGICAL C2DIIS, ONLYFC
+      DIMENSION BMAT(*), CVEC(*), ERRVEC(L_ERRVEC,MXERRV)
+      DIMENSION FAOSAV(NF,MXERRV,*), EGSAV(2,MXERRV), WRK(*)
+C
+      NREMOVED = 0
+  100 CALL DIIS_RED(C2DIIS,BMAT,INDEVC,NEVC,DAMP,THREVC,
+     &              CVEC,XLMBDA,ERRVEC,L_ERRVEC,
+     &              WRK,KFRSAV,LFRSAV,IPR_DIIS,INFO)
+      IF (INFO .EQ. 0 .OR. C2DIIS .OR. NEVC .LE. 1) RETURN
+C
+C     Put a wrapped circular history into chronological order. Three
+C     reversals rotate INDEVC to the end without extra vector storage.
+      IF (INDEVC .LT. NEVC) THEN
+         DO IPASS = 1,3
+            IF (IPASS .EQ. 1) THEN
+               IFIRST = 1
+               ILAST = INDEVC
+            ELSE IF (IPASS .EQ. 2) THEN
+               IFIRST = INDEVC + 1
+               ILAST = NEVC
+            ELSE
+               IFIRST = 1
+               ILAST = NEVC
+            END IF
+            DO WHILE (IFIRST .LT. ILAST)
+               CALL DSWAP(L_ERRVEC,ERRVEC(1,IFIRST),1,
+     &                            ERRVEC(1,ILAST),1)
+               CALL DSWAP(NF,FAOSAV(1,IFIRST,1),1,
+     &                       FAOSAV(1,ILAST,1),1)
+               IF (.NOT. ONLYFC)
+     &         CALL DSWAP(NF,FAOSAV(1,IFIRST,2),1,
+     &                       FAOSAV(1,ILAST,2),1)
+               CALL DSWAP(2,EGSAV(1,IFIRST),1,EGSAV(1,ILAST),1)
+               IFIRST = IFIRST + 1
+               ILAST = ILAST - 1
+            END DO
+         END DO
+      END IF
+C
+C     Drop the oldest entry and keep every saved quantity aligned.
+      DO I = 1,NEVC-1
+         CALL DCOPY(L_ERRVEC,ERRVEC(1,I+1),1,ERRVEC(1,I),1)
+         CALL DCOPY(NF,FAOSAV(1,I+1,1),1,FAOSAV(1,I,1),1)
+         IF (.NOT. ONLYFC)
+     &   CALL DCOPY(NF,FAOSAV(1,I+1,2),1,FAOSAV(1,I,2),1)
+         CALL DCOPY(2,EGSAV(1,I+1),1,EGSAV(1,I),1)
+      END DO
+      NEVC = NEVC - 1
+      INDEVC = NEVC
+      JTDIIS = NEVC
+      NREMOVED = NREMOVED + 1
+C     Rebuild the packed Gram matrix after changing the history order.
+      DO I = 1,NEVC
+         DO J = 1,I
+            BMAT(I*(I-1)/2+J) =
+     &         DDOT(L_ERRVEC,ERRVEC(1,I),1,ERRVEC(1,J),1)
+         END DO
+      END DO
+      WRITE(LUPRI,1000) NEVC
+      IF (LUW4 .NE. LUPRI) WRITE(LUW4,1000) NEVC
+ 1000 FORMAT(' DIIS: singular reduced system; oldest history entry',
+     &       ' removed. Remaining:',I4)
+      GO TO 100
+      END
 C  /* Deck DIIS_RED */
       SUBROUTINE DIIS_RED (C2DIIS,BMAT,INDEVC,NEVC,DAMP,THREVC,
      &                     CVEC,XLMBDA,ERRVEC,L_ERRVEC,
-     &                     WRK,KFRSAV,LFRSAV,IPR_DIIS)
+     &                     WRK,KFRSAV,LFRSAV,IPR_DIIS,INFO)
 C
 C 19-May-1993 HJAaJ+HA (based on KAPRED)
 C
@@ -2058,6 +2145,7 @@ C Output:
 C  BMAT,  the new, extended reduced orbital Hessian-matrix
 C  CVEC  :.not.C2DIIS - SOLUTION TO LINEAR SET OF EQUATIONS
 C        :     C2DIIS - LOWEST acceptable EIGENVECTOR
+C  INFO,  zero on success; otherwise the singular pivot from DSPSOL
 C
 #include "implicit.h"
 #include "priunit.h"
@@ -2069,6 +2157,7 @@ C
       IROW(I) = (I*(I-1))/2
 C
       CALL QENTER('DIIS_RED')
+      INFO = 0
       KFREE = KFRSAV
       LFREE = LFRSAV
 C
@@ -2174,18 +2263,19 @@ C
       CALL DZERO(CVEC,NEVC)
       CVEC(NLEQ) = D1
       CALL DSPSOL(NLEQ,1,WRK(KBTMP),CVEC,WRK(KIPVT),INFO)
+      IF (INFO .NE. 0) THEN
+         IF (IPR_DIIS .GE. 3) THEN
+            WRITE (LUPRI,8500) INFO
+            WRITE (LUPRI,'(//A)') ' (DIIS_RED) B matrix:'
+            CALL OUTPAK(BMAT,NEVC,-1,LUPRI)
+         END IF
+         GO TO 9999
+      END IF
       XLMBDA = CVEC(NLEQ)
       IF ( IPR_DIIS.GE.7 ) THEN
          WRITE(LUPRI,'(/A)')
      &      ' (DIIS_RED) Solutions to C1-DIIS set of linear equations'
          WRITE (LUPRI,'(10F12.6)') (CVEC(I),I=1,NLEQ)
-      END IF
-      IF (INFO.NE.0) THEN
-         WRITE (LUPRI,8500) INFO
-         WRITE (LUPRI,'(//A)') ' (DIIS_RED) B matrix:'
-         CALL OUTPAK(BMAT,NEVC,-1,LUPRI)
-         CALL QTRACE(LUPRI)
-         CALL QUIT('DIIS_RED: no solution to linear equations')
       END IF
  8500 FORMAT(/' (DIIS_RED) Solution not obtained to linear equations'
      &       /T11,'Check if matrix is singular, LINPACK DSP code =',I3)
@@ -2193,7 +2283,7 @@ C
 C *** End of subroutine DIIS_RED
 C
  9999 CONTINUE
-      IF (IPR_DIIS .GT. 1) THEN
+      IF (IPR_DIIS .GT. 1 .AND. INFO .EQ. 0) THEN
          WRITE (LUPRI,'(/A,L2,A,1P,D10.2)')
      &      ' DIIS C vector; C2DIIS =',C2DIIS,', LAMBDA =',XLMBDA
          WRITE (LUPRI,'(10F12.6)') (CVEC(I),I=1,NEVC)
@@ -2215,15 +2305,24 @@ C   EDFTY in dfterg.h
 c
 #include "inforb.h"
 #include "dfterg.h"
+#include "maxorb.h"
+#include "infinp.h"
 #include "priunit.h"
 c
       PARAMETER (DP5 = 0.5D0, D1 = 1.0D0)
 c
-      LOGICAL ONLYFC
+      LOGICAL ONLYFC, FUN_IS_LIBXC
+      EXTERNAL FUN_IS_LIBXC
       REAL*8  DCAO(N2BASX,NDMAT),FCAO(N2BASX),FVAO(N2BASX)
       REAL*8  WRK(LWRK)
 c
       CALL QENTER('DFT_ADD_KS')
+C  Fully polarized DIIS uses the alpha-only HSROHF Fock below. The
+C  alternative single-open-shell optimizer has not been validated.
+      IF (.NOT.ONLYFC .AND. NISHT.EQ.0 .AND. .NOT.HSROHF
+     &    .AND. FUN_IS_LIBXC()) THEN
+         CALL QUIT('LIBXC fully polarized SCF requires HSROHF orbitals')
+      END IF
 c
       KTMP1 = 1
       KTMP2 = KTMP1 + NNBASX
@@ -2292,11 +2391,22 @@ c     CALL OUTPKB(WRK(KKSPA),NORB,NSYM,-1,LUPRI)
 c     WRITE(LUPRI,'(/A)') 'ksmB: '
 c     CALL OUTPKB(WRK(KKSPB),NORB,NSYM,-1,LUPRI)
 c
+C  With no beta electrons the occupied/virtual optimization is an
+C  alpha-only SCF problem. The HSROHF average-spin diagonal otherwise
+C  contains an unbounded minority-spin PBE potential and can reorder
+C  the occupied orbital into an excited stationary state. Convert its
+C  total-density Fock and spin-exchange correction to the alpha Fock.
+         IF (NISHT.EQ.0 .AND. HSROHF) THEN
+            CALL DAXPY(NNBAST,-D1,FVAO,1,FCAO,1)
+            CALL DZERO(FVAO,NNBAST)
+            CALL DAXPY(NNBAST,D1,WRK(KKSPA),1,FCAO,1)
+         ELSE
          CALL DAXPY(NNBAST, DP5,WRK(KKSPA),1,FCAO,1)
          CALL DAXPY(NNBAST, DP5,WRK(KKSPB),1,FCAO,1)
 c
          CALL DAXPY(NNBAST,-DP5,WRK(KKSPA),1,FVAO,1)
          CALL DAXPY(NNBAST, DP5,WRK(KKSPB),1,FVAO,1)
+         END IF
       END IF
 C
       CALL QEXIT('DFT_ADD_KS')

@@ -172,11 +172,13 @@ camb3lyp_read(const char *conf_line)
 {
     real weights[ELEMENTS(cam_keywords)];
 
-    weights[0] = CamAlpha;
-    weights[1] = CamBeta;
-    weights[2] = CamMuFactor;
-    weights[3] = CamVwnWeight;
-    weights[4] = CamLypWeight;
+    /* Each selection starts from the published defaults, including after a
+       previous calculation changed the external parameters. */
+    weights[0] = 0.19;
+    weights[1] = 0.46;
+    weights[2] = 0.33;
+    weights[3] = 0.19;
+    weights[4] = 0.81;
     if(!parse_table("CAM-B3LYP", conf_line,
                     ELEMENTS(cam_keywords), cam_keywords, weights))
         return 0;
@@ -1106,5 +1108,4 @@ void dftsethf_(real* s) {}
 void dftsetcam_(real* s, real *b) {}
 void fun_printf(const char *fmt, ...){}
 #endif
-
 

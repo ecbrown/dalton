@@ -1,0 +1,7 @@
+BASIS
+cc-pVDZ
+Hydrogen
+QC-SCF
+Atomtypes=1 NoSymmetry
+Charge=1 Atoms=1
+H 0 0 0

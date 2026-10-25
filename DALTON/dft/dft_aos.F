@@ -34,16 +34,23 @@ C
 C
 
 C
+C     SETUPSOS places absent derivative sets one past the buffer. Their
+C     arguments are unused, but must still point inside the actual array.
+      KARG1=MIN(KSO1,NBAST*NTYPSO)
+      KARG2=MIN(KSO2,NBAST*NTYPSO)
+      KARGB=MIN(KSOB,NBAST*NTYPSO)
+      KARGB1=MIN(KSOB1,NBAST*NTYPSO)
       IF (MAXREP.EQ.0) THEN
-         CALL DFTAOS(GSO(KSO0),GSO(KSO1),GSO(KSO2),GSO(KSOB),GSO(KSOB1),
+         CALL DFTAOS(GSO(KSO0),GSO(KARG1),GSO(KARG2),
+     &               GSO(KARGB),GSO(KARGB1),
      &               COR(1),COR(2),COR(3),NBAST,
      &               DOLND,DOGGA,DFTHRI,IPRINT)
       ELSE
          KGAO = 1
          KLST = KGAO + NTYPSO*NBAST
          IF (KLST.GT.LWORK) CALL STOPIT('DFTAOS','LWORK',KLST,LWORK)
-         CALL DFTAOS(WORK(KSO0),WORK(KSO1),WORK(KSO2),WORK(KSOB),
-     &               WORK(KSOB1),COR(1),COR(2),COR(3),
+         CALL DFTAOS(WORK(KSO0),WORK(KARG1),WORK(KARG2),WORK(KARGB),
+     &               WORK(KARGB1),COR(1),COR(2),COR(3),
      &               NBAST,DOLND,DOGGA,DFTHRI,IPRINT)
          CALL DFTSOS(WORK(KSO0),GSO,NBAST,NTYPSO,IPRINT)
       END IF
@@ -263,6 +270,7 @@ C
 C
       DIMENSION GAO(KCKTA), GAOX(KCKTA), GAOY(KCKTA), GAOZ(KCKTA),
      &          CAO(MXAQN), CAOX(MXAQN), CAOY(MXAQN), CAOZ(MXAQN)
+      LOGICAL DFT_NEED_META
       DIMENSION CSP(KHKTA,KCKTA)
 C
 #include "lmns.h"
@@ -281,7 +289,7 @@ C
       END DO 
       GU = -D2*GU
 C
-      IF (DABS(GA).GT.DFTHRI) THEN 
+      IF (DABS(GA).GT.DFTHRI.OR.DFT_NEED_META()) THEN
 C
 C        s orbitals
 C
@@ -407,6 +415,7 @@ C
 #include "maxaqn.h"
       PARAMETER (D0 = 0.0D0, D1 = 1.0D0, D2 = 2.0D0) 
 C
+      LOGICAL DFT_NEED_META
       DIMENSION GAOXX(KCKTA), GAOXY(KCKTA), GAOXZ(KCKTA),
      &          GAOYY(KCKTA), GAOYZ(KCKTA), GAOZZ(KCKTA),
      &          CAOXX(MXAQN), CAOXY(MXAQN), CAOXZ(MXAQN),
@@ -434,7 +443,7 @@ C
          TAPAY = TALPH*PAY
          TAPAZ = TALPH*PAZ
          GA = PRICCF(IPRIMA,NUMCFA)*DEXP(-ALPHA*PA2)
-         IF (DABS(GA).GT.DFTHRI) THEN
+         IF (DABS(GA).GT.DFTHRI.OR.DFT_NEED_META()) THEN
             DO ICOMPA = 1, KCKTA
                L = LVALUA(ICOMPA)
                M = MVALUA(ICOMPA)
@@ -700,6 +709,7 @@ c        fixme - this won't scale linearly
          IF(NDER.GT.2)THEN
             CALL DZERO(GAO(1,1,11),10*NBAST*NVCLEN)
          END IF
+         IF(NDER.GT.3) CALL DZERO(GAO(1,1,21),15*NBAST*NVCLEN)
       END IF
 
 
@@ -748,6 +758,8 @@ C
      &                    GAO(1,IADR,14),GAO(1,IADR,15),GAO(1,IADR,16),
      &                    GAO(1,IADR,17),GAO(1,IADR,18),GAO(1,IADR,19),
      &                  GAO(1,IADR,20),CSP(ISPADR(NHKTA)),PA,PA2,DFTHRI)
+                     IF (NDER.GT.3) CALL BLGETGA4(NVCLEN,NBAST,
+     &                  GAO(1,IADR,21),CSP(ISPADR(NHKTA)),PA,PA2)
                   END IF
                END IF
             END IF
@@ -1130,6 +1142,7 @@ c
 #include "maxaqn.h"
       PARAMETER (D0 = 0.0D0, D1 = 1.0D0, D2 = 2.0D0) 
 C
+      LOGICAL DFT_NEED_META
       DIMENSION GAOXX(NVCLEN,KCKTA), GAOXY(NVCLEN,KCKTA),
      &          GAOXZ(NVCLEN,KCKTA), GAOYY(NVCLEN,KCKTA),
      &          GAOYZ(NVCLEN,KCKTA), GAOZZ(NVCLEN,KCKTA)
@@ -1161,7 +1174,7 @@ C
             TAPAY = TALPH*PA(2,IV)
             TAPAZ = TALPH*PA(3,IV)
             GA = PRICCF(IPRIMA,NUMCFA)*DEXP(-ALPHA*PA2(IV))
-            IF (DABS(GA).GT.DFTHRI) THEN
+            IF (DABS(GA).GT.DFTHRI.OR.DFT_NEED_META()) THEN
                DO ICOMPA = 1, KCKTA
                   L = LVALUA(ICOMPA)
                   M = MVALUA(ICOMPA)
@@ -1287,6 +1300,7 @@ c     routine sets GAO___(1:NVCLEN, 1:KCKTA)
 #include "maxaqn.h"
       PARAMETER (D0 = 0.0D0, D1 = 1.0D0, D2 = 2.0D0, D3 = 3.0D0)
 C
+      LOGICAL DFT_NEED_META
       DIMENSION GAOXXX(NVCLEN,KCKTA), GAOXXY(NVCLEN,KCKTA),
      &          GAOXXZ(NVCLEN,KCKTA), GAOXYY(NVCLEN,KCKTA),
      &          GAOXYZ(NVCLEN,KCKTA), GAOXZZ(NVCLEN,KCKTA),
@@ -1330,7 +1344,7 @@ C
             TAPAY = TALPH*PA(2,IV)
             TAPAZ = TALPH*PA(3,IV)
             GA = PRICCF(IPRIMA,NUMCFA)*DEXP(-ALPHA*PA2(IV))
-            IF (DABS(GA).GT.DFTHRI) THEN
+            IF (DABS(GA).GT.DFTHRI.OR.DFT_NEED_META()) THEN
                DO ICOMPA = 1, KCKTA
                   L = LVALUA(ICOMPA)
                   M = MVALUA(ICOMPA)
@@ -1504,6 +1518,85 @@ C
       RETURN         
       END            
 C
+C     Fourth scalar derivatives in lexicographic symmetric Cartesian order:
+C     xxxx,xxxy,xxxz,xxyy,xxyz,xxzz,xyyy,xyyz,xyzz,xzzz,
+C     yyyy,yyyz,yyzz,yzzz,zzzz. No primitive-value cutoff is valid here.
+      SUBROUTINE BLGETGA4(NVCLEN,NBAST,GAO,CSP,PA,PA2)
+#include "implicit.h"
+#include "aovec.h"
+#include "maxorb.h"
+#include "maxaqn.h"
+#include "lmns.h"
+#include "onecom.h"
+#include "primit.h"
+      DIMENSION GAO(NVCLEN,NBAST,15),CSP(KHKTA,KCKTA)
+      DIMENSION PA(3,NVCLEN),PA2(NVCLEN),CAO(MXAQN,15)
+      DIMENSION DER(0:4,3),POW(3)
+      DO IV=1,NVCLEN
+         CALL DZERO(CAO,MXAQN*15)
+         DO IP=JSTA+1,JSTA+NUCA
+            A=PRIEXP(IP)
+            FAC=PRICCF(IP,NUMCFA)*EXP(-A*PA2(IV))
+            DO IC=1,KCKTA
+               POW(1)=LVALUA(IC)
+               POW(2)=MVALUA(IC)
+               POW(3)=NVALUA(IC)
+               DO K=1,3
+                  CALL DFTGAUSSPOLY(INT(POW(K)),A,PA(K,IV),DER(0,K))
+               END DO
+               IDX=0
+               DO NX=4,0,-1
+                  DO NY=4-NX,0,-1
+                     NZ=4-NX-NY
+                     IDX=IDX+1
+                     CAO(IC,IDX)=CAO(IC,IDX)+FAC*
+     &                         DER(NX,1)*DER(NY,2)*DER(NZ,3)
+                  END DO
+               END DO
+            END DO
+         END DO
+         DO IDX=1,15
+            IF (SPHRA) THEN
+               DO I=1,KHKTA
+                  VALUE=0D0
+                  DO J=1,KCKTA
+                     VALUE=VALUE+CSP(I,J)*CAO(J,IDX)
+                  END DO
+                  GAO(IV,I,IDX)=VALUE
+               END DO
+            ELSE
+               DO I=1,KCKTA
+                  GAO(IV,I,IDX)=CAO(I,IDX)
+               END DO
+            END IF
+         END DO
+      END DO
+      END
+
+C     Differentiate polynomial times exp(-a*x*x) by a coefficient recurrence.
+C     Returned derivatives omit the common exponential, included above once.
+      SUBROUTINE DFTGAUSSPOLY(L,A,X,DER)
+#include "implicit.h"
+#include "maxaqn.h"
+      DIMENSION DER(0:4),C(0:MXAQN+4),D(0:MXAQN+4)
+      CALL DZERO(C,MXAQN+5)
+      C(L)=1D0
+      DO N=0,4
+         VALUE=C(L+N)
+         DO I=L+N-1,0,-1
+            VALUE=VALUE*X+C(I)
+         END DO
+         DER(N)=VALUE
+         IF (N.EQ.4) EXIT
+         CALL DZERO(D,MXAQN+5)
+         DO I=0,L+N
+            IF(I.GT.0) D(I-1)=D(I-1)+I*C(I)
+            D(I+1)=D(I+1)-2D0*A*C(I)
+         END DO
+         CALL DCOPY(MXAQN+5,D,1,C,1)
+      END DO
+      END
+
 C  /* Deck blgetgb1 */
       SUBROUTINE BLGETGB1(NVCLEN,NBAST,GAO,PA,GABX,GABY,GABZ)
 C
@@ -1618,6 +1711,8 @@ C
          NTYPSO = 10
       ELSE IF (NDER.EQ.3) THEN
          NTYPSO = 20
+      ELSE IF (NDER.EQ.4) THEN
+         NTYPSO = 35
       ELSE
          CALL QUIT('Input NDER value not implemented.')
       END IF

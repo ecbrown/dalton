@@ -1357,7 +1357,7 @@ C
      &               KZYVA,      KZYVB,      KZYVC,      KZYVD,
      &               WRK(KVECA), WRK(KVECB), WRK(KVECC), WRK(KVECD),
      &                           FREQB,      FREQC,      FREQD,
-     &               ABS_DAMP, XINDX, UDV, PV, MJWOP, CMO, FC,
+     &               ABS_DAMP, XINDX, UDV, PV, MJWOP, CMO, FC, FV,
      &               WRK(KFREE), LFREE, VAL(1))
 C
       IF (ABS_DAMP .GT. D0) THEN
@@ -1880,7 +1880,7 @@ C
      &                     KZYVA, KZYVB, KZYVC,  KZYVD,
      &                     VECA,  VECB,  VECC,   VECD,
      &                            FREQB, FREQC,  FREQD,
-     &                     FACTOR, XINDX, UDV, PV, MJWOP, CMO, FC,
+     &                     FACTOR, XINDX, UDV, PV, MJWOP, CMO, FC, FV,
      &                     WRK, LWRK, RESULT)
 C
 C ======================================================================
@@ -1902,7 +1902,8 @@ C
 C
       PARAMETER ( D0=0.0D0, D1=1.0D0, DM1=-1.0D0 )
       DIMENSION VECA(2*KZYVA),VECB(2*KZYVB),VECC(2*KZYVC),VECD(2*KZYVD)
-      DIMENSION WRK(LWRK),XINDX(*),UDV(*),PV(*),MJWOP(*),CMO(*),FC(*)
+      DIMENSION WRK(LWRK),XINDX(*),UDV(*),PV(*),MJWOP(*)
+      DIMENSION CMO(*),FC(*),FV(*)
       DIMENSION RESULT(2), TMPVAL(2), IBCDCOMPLEX(2,2,2)
 C
       KFREE = 1
@@ -1929,7 +1930,7 @@ C     Na T[4] Re{Nb}Re{Nc}Re{Nd}
      &           ISYMA,   ISYMB,   ISYMC,   ISYMD,
      &           VECA(1), VECB(1), VECC(1), VECD(1),
      &                   -FREQB,  -FREQC,  -FREQD,
-     &           XINDX,UDV,PV,MJWOP,WRK(KFREE),LFREE,CMO,FC)
+     &           XINDX,UDV,PV,MJWOP,WRK(KFREE),LFREE,CMO,FC,FV)
       TMPVAL(1) = + DDOT(KZYVA,VECA(1),1,WRK(KFREE),1)
       TMPVAL(2) = + DDOT(KZYVA,VECA(1+KZYVA),1,WRK(KFREE),1)
       RESULT(1) = RESULT(1) + DDOT(KZYVA,VECA(1),1,WRK(KFREE),1)
@@ -1944,7 +1945,7 @@ C     Na T[4] (-)Re{Nb}Im{Nc}Im{Nd}
      &           ISYMA,   ISYMB,   ISYMC,         ISYMD,
      &           VECA(1), VECB(1), VECC(1+KZYVC), VECD(1+KZYVD),
      &                   -FREQB,  -FREQC,        -FREQD,
-     &           XINDX,UDV,PV,MJWOP,WRK(KFREE),LFREE,CMO,FC)
+     &           XINDX,UDV,PV,MJWOP,WRK(KFREE),LFREE,CMO,FC,FV)
       TMPVAL(1) = - DDOT(KZYVA,VECA(1),1,WRK(KFREE),1)
       TMPVAL(2) = - DDOT(KZYVA,VECA(1+KZYVA),1,WRK(KFREE),1)
       RESULT(1) = RESULT(1) - DDOT(KZYVA,VECA(1),1,WRK(KFREE),1)
@@ -1957,7 +1958,7 @@ C     Na T[4] (-)Im{Nb}Re{Nc}Im{Nd}
      &           ISYMA,   ISYMB,         ISYMC,   ISYMD,
      &           VECA(1), VECB(1+KZYVB), VECC(1), VECD(1+KZYVD),
      &                   -FREQB,        -FREQC,  -FREQD,
-     &           XINDX,UDV,PV,MJWOP,WRK(KFREE),LFREE,CMO,FC)
+     &           XINDX,UDV,PV,MJWOP,WRK(KFREE),LFREE,CMO,FC,FV)
       TMPVAL(1) = - DDOT(KZYVA,VECA(1),1,WRK(KFREE),1)
       TMPVAL(2) = - DDOT(KZYVA,VECA(1+KZYVA),1,WRK(KFREE),1)
       RESULT(1) = RESULT(1) - DDOT(KZYVA,VECA(1),1,WRK(KFREE),1)
@@ -1970,7 +1971,7 @@ C     Na T[4] (-)Im{Nb}Im{Nc}Re{Nd}
      &           ISYMA,   ISYMB,         ISYMC,         ISYMD,
      &           VECA(1), VECB(1+KZYVB), VECC(1+KZYVC), VECD(1),
      &                   -FREQB,        -FREQC,        -FREQD,
-     &           XINDX,UDV,PV,MJWOP,WRK(KFREE),LFREE,CMO,FC)
+     &           XINDX,UDV,PV,MJWOP,WRK(KFREE),LFREE,CMO,FC,FV)
       TMPVAL(1) = - DDOT(KZYVA,VECA(1),1,WRK(KFREE),1)
       TMPVAL(2) = - DDOT(KZYVA,VECA(1+KZYVA),1,WRK(KFREE),1)
       RESULT(1) = RESULT(1) - DDOT(KZYVA,VECA(1),1,WRK(KFREE),1)
@@ -1986,7 +1987,7 @@ C     Na T[4] (+i)Re{Nb}Re{Nc}Im{Nd}
      &           ISYMA,   ISYMB,   ISYMC,   ISYMD,
      &           VECA(1), VECB(1), VECC(1), VECD(1+KZYVD),
      &                   -FREQB,  -FREQC,  -FREQD,
-     &           XINDX,UDV,PV,MJWOP,WRK(KFREE),LFREE,CMO,FC)
+     &           XINDX,UDV,PV,MJWOP,WRK(KFREE),LFREE,CMO,FC,FV)
       TMPVAL(1) = - DDOT(KZYVA,VECA(1+KZYVA),1,WRK(KFREE),1)
       TMPVAL(2) = + DDOT(KZYVA,VECA(1),1,WRK(KFREE),1)
       RESULT(1) = RESULT(1) - DDOT(KZYVA,VECA(1+KZYVA),1,WRK(KFREE),1)
@@ -1999,7 +2000,7 @@ C     Na T[4] (+i)Re{Nb}Im{Nc}Re{Nd}
      &           ISYMA,   ISYMB,   ISYMC,         ISYMD,
      &           VECA(1), VECB(1), VECC(1+KZYVC), VECD(1),
      &                   -FREQB,  -FREQC,        -FREQD,
-     &           XINDX,UDV,PV,MJWOP,WRK(KFREE),LFREE,CMO,FC)
+     &           XINDX,UDV,PV,MJWOP,WRK(KFREE),LFREE,CMO,FC,FV)
       TMPVAL(1) = - DDOT(KZYVA,VECA(1+KZYVA),1,WRK(KFREE),1)
       TMPVAL(2) = + DDOT(KZYVA,VECA(1),1,WRK(KFREE),1)
       RESULT(1) = RESULT(1) - DDOT(KZYVA,VECA(1+KZYVA),1,WRK(KFREE),1)
@@ -2012,7 +2013,7 @@ C     Na T[4] (+i)Im{Nb}Re{Nc}Re{Nd}
      &           ISYMA,   ISYMB,         ISYMC,   ISYMD,
      &           VECA(1), VECB(1+KZYVB), VECC(1), VECD(1),
      &                   -FREQB,        -FREQC,  -FREQD,
-     &           XINDX,UDV,PV,MJWOP,WRK(KFREE),LFREE,CMO,FC)
+     &           XINDX,UDV,PV,MJWOP,WRK(KFREE),LFREE,CMO,FC,FV)
       TMPVAL(1) = - DDOT(KZYVA,VECA(1+KZYVA),1,WRK(KFREE),1)
       TMPVAL(2) = + DDOT(KZYVA,VECA(1),1,WRK(KFREE),1)
       RESULT(1) = RESULT(1) - DDOT(KZYVA,VECA(1+KZYVA),1,WRK(KFREE),1)
@@ -2025,7 +2026,7 @@ C     Na T[4] (-i)Im{Nb}Im{Nc}Im{Nd}
      &           ISYMA,   ISYMB,         ISYMC,         ISYMD,
      &           VECA(1), VECB(1+KZYVB), VECC(1+KZYVC), VECD(1+KZYVD),
      &                   -FREQB,        -FREQC,        -FREQD,
-     &           XINDX,UDV,PV,MJWOP,WRK(KFREE),LFREE,CMO,FC)
+     &           XINDX,UDV,PV,MJWOP,WRK(KFREE),LFREE,CMO,FC,FV)
       TMPVAL(1) = + DDOT(KZYVA,VECA(1+KZYVA),1,WRK(KFREE),1)
       TMPVAL(2) = - DDOT(KZYVA,VECA(1),1,WRK(KFREE),1)
       RESULT(1) = RESULT(1) + DDOT(KZYVA,VECA(1+KZYVA),1,WRK(KFREE),1)

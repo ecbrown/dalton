@@ -30,7 +30,7 @@ C
       DIMENSION CMO(*),UDV(*),PV(*),FC(*),FV(*),FCAC(*),H2AC(*)
       DIMENSION XINDX(*),WRK(*), FOCK(*)
 C
-      LOGICAL FOUND, CONV
+      LOGICAL FOUND, CONV, TRPSAV
       PARAMETER (D0 = 0.0D0)
 C
 #include "priunit.h"
@@ -50,7 +50,10 @@ C
 #include "indcr.h"
 #include "infdim.h"
 C
+      ICRKEY=0
+      IF (CRCAL) ICRKEY=16
       CALL QENTER('CRLRV2')
+      TRPSAV=TRPLET
 C
 C   Initialize variables
 C
@@ -71,6 +74,9 @@ C
 C
 C   Define symmetry dependent variables
 C
+         TRPLET=ISPCR2(ILRLB2,3).EQ.1
+         ISPC1=ICRKEY+8*ISPCR2(ILRLB2,1)
+         ISPC2=ICRKEY+8*ISPCR2(ILRLB2,2)
          KSYMOP=ISMCR2(ILRLB2,3)
          CALL RSPVAR(UDV,FOCK,FC,FV,FCAC,H2AC,XINDX,WRK,LWRK)
          CALL SETZY(MJWOP)
@@ -108,7 +114,7 @@ C
          CALL REARSP(LURSP,KLEN,WRK(KGD),
      &               CRLB2(ILRLB2,1),CRLB2(ILRLB2,2),
      *               CRFRQ2(ILRLB2,1),CRFRQ2(ILRLB2,2),
-     *               ISMCR2(ILRLB2,1),ISMCR2(ILRLB2,2),
+     *               ISMCR2(ILRLB2,1)+ISPC1,ISMCR2(ILRLB2,2)+ISPC2,
      *               THCLR,FOUND,CONV,ANTSYM)
          IF (FOUND .AND. CONV) THEN
             WRITE(LUPRI,'(/A)')
@@ -137,7 +143,8 @@ C
             CALL WRTRSP(LURSP,KZYVAR,WRK(KBVECS),
      *                  CRLB2(ILRLB2,1),CRLB2(ILRLB2,2),
      *                  CRFRQ2(ILRLB2,1),CRFRQ2(ILRLB2,2),
-     *                  ISMCR2(ILRLB2,1),ISMCR2(ILRLB2,2),D0,D0)
+     *                  ISMCR2(ILRLB2,1)+ISPC1,ISMCR2(ILRLB2,2)+ISPC2,
+     &   D0,D0)
             GO TO 100
          END IF
 C
@@ -165,7 +172,8 @@ C
          CALL WRTRSP(LURSP,KZYVAR,WRK(KBVECS),
      *               CRLB2(ILRLB2,1),CRLB2(ILRLB2,2),
      *               CRFRQ2(ILRLB2,1),CRFRQ2(ILRLB2,2),
-     *               ISMCR2(ILRLB2,1),ISMCR2(ILRLB2,2),WRK(KRESID),D0)
+     *               ISMCR2(ILRLB2,1)+ISPC1,ISMCR2(ILRLB2,2)+ISPC2,
+     &   WRK(KRESID),D0)
          VAL = DNRM2(KZYVAR,WRK(KBVECS),1)
 C
   200    WRITE(LUPRI,'(2A12,2A10,A20,/A42,A22)')
@@ -184,7 +192,8 @@ C
 C
 C *** end of CRLRV2 --
 C
- 9999 CALL QEXIT('CRLRV2')
+ 9999 TRPLET=TRPSAV
+      CALL QEXIT('CRLRV2')
       RETURN
       END
 

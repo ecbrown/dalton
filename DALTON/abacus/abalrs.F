@@ -390,10 +390,13 @@ C
                      NOCONV = .FALSE.
                      FINRES = 0.0D0
                      KZRED_ABA = 0
+                     IF (SHIELD.OR.MAGSUS.OR.MOLGFA)
+     &                  CALL DFT_MAGNETIC_CONTEXT(1)
                      CALL ABARSP(ABACI,ABAHF,TRPCLC,OOTV,ISYM,EXCLC,
      &                           EXVAL,NEXVAL,NABATY,1,IMGLAB(IREC),
      &                           LUGDVE,LUSOVE,LUREVE,THRCLC,MAXCLC,
      &                           IPRCLC,MXRM,MXPHP,WORK,LWORK)
+                     CALL DFT_MAGNETIC_CONTEXT(0)
                      IF (NOCONV) THEN
                         NWARN = NWARN + 1
                         WRITE (LUPRI,'(/3A,2F10.5,A,I0)')

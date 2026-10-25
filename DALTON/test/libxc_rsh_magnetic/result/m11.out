@@ -1,0 +1,2941 @@
+
+
+     ************************************************************************
+     *************** Dalton - An Electronic Structure Program ***************
+     ************************************************************************
+
+    This is output from DALTON release Dalton2026.0-dev (2026)
+         ( Web site: http://daltonprogram.org )
+
+   ----------------------------------------------------------------------------
+
+    NOTE:
+     
+    Dalton is an experimental code for the evaluation of molecular
+    properties using (MC)SCF, DFT, CI, and CC wave functions.
+    The authors accept no responsibility for the performance of
+    the code or for the correctness of the results.
+     
+    The code (in whole or part) is provided under a licence and
+    is not to be reproduced for further distribution without
+    the written permission of the authors or their representatives.
+     
+    See the home page "http://daltonprogram.org" for further information.
+     
+    If results obtained with this code are published,
+    the appropriate citations would be both of:
+     
+       K. Aidas, C. Angeli, K. L. Bak, V. Bakken,
+       R. Bast, L. Boman, O. Christiansen, R. Cimiraglia,
+       S. Coriani, P. Dahle, E. K. Dalskov, U. Ekstroem,
+       T. Enevoldsen, J. J. Eriksen, P. Ettenhuber, B. Fernandez,
+       L. Ferrighi, H. Fliegl, L. Frediani, K. Hald, A. Halkier,
+       C. Haettig, H. Heiberg, T. Helgaker, A. C. Hennum,
+       H. Hettema, E. Hjertenaes, S. Hoest, I.-M. Hoeyvik,
+       M. F. Iozzi, B. Jansik, H. J. Aa. Jensen, D. Jonsson,
+       P. Joergensen, J. Kauczor, S. Kirpekar,
+       T. Kjaergaard, W. Klopper, S. Knecht, R. Kobayashi, H. Koch,
+       J. Kongsted, A. Krapp, K. Kristensen, A. Ligabue,
+       O. B. Lutnaes, J. I. Melo, K. V. Mikkelsen, R. H. Myhre,
+       C. Neiss, C. B. Nielsen, P. Norman, J. Olsen,
+       J. M. H. Olsen, A. Osted, M. J. Packer, F. Pawlowski,
+       T. B. Pedersen, P. F. Provasi, S. Reine, Z. Rinkevicius,
+       T. A. Ruden, K. Ruud, V. Rybkin, P. Salek, C. C. M. Samson,
+       A. Sanchez de Meras, T. Saue, S. P. A. Sauer,
+       B. Schimmelpfennig, K. Sneskov, A. H. Steindal,
+       K. O. Sylvester-Hvid, P. R. Taylor, A. M. Teale,
+       E. I. Tellgren, D. P. Tew, A. J. Thorvaldsen, L. Thoegersen,
+       O. Vahtras, M. A. Watson, D. J. D. Wilson, M. Ziolkowski
+       and H. Agren,
+       "The Dalton quantum chemistry program system",
+       WIREs Comput. Mol. Sci. 2014, 4:269-284 (doi: 10.1002/wcms.1172)
+     
+    and
+     
+       Dalton, a molecular electronic structure program,
+       Release Dalton2026.0-dev (2026), see https://daltonprogram.org
+   ----------------------------------------------------------------------------
+
+    Authors in alphabetical order (Major contribution(s) in parenthesis):
+
+  Kestutis Aidas,              Vilnius University,        Lithuania   (QM/MM)
+  Celestino Angeli,            University of Ferrara,     Italy       (NEVPT2)
+  Juan J. Aucar,               Northeast National UniversiArgentina   (LRESC, Relativistic Effects on NMR Shieldings and EFG)
+  Keld L. Bak,                 UNI-C,                     Denmark     (AOSOPPA, non-adiabatic coupling, magnetic properties)
+  Vebjoern Bakken,             University of Oslo,        Norway      (DALTON; geometry optimizer, symmetry detection)
+  Radovan Bast,                UiT The Arctic U. of NorwayNorway      (DALTON installation and execution frameworks)
+  Pablo Baudin,                University of Valencia,    Spain       (Cholesky excitation energies)
+  Linus Boman,                 NTNU,                      Norway      (Cholesky decomposition and subsystems)
+  Bruno N. Cabral Tenorio,     Technical Univ. of Denmark,Denmark     (Lanczos-based CC methods)
+  Ove Christiansen,            Aarhus University,         Denmark     (CC module)
+  Renzo Cimiraglia,            University of Ferrara,     Italy       (NEVPT2)
+  Sonia Coriani,               Technical Univ. of Denmark,Denmark     (CC and RESPONS modules)
+  Janusz Cukras,               University of Warsaw,      Poland      (MChD in RESPONS)
+  Paal Dahle,                  University of Oslo,        Norway      (Parallelization)
+  Erik K. Dalskov,             UNI-C,                     Denmark     (SOPPA)
+  Thomas Enevoldsen,           Univ. of Southern Denmark, Denmark     (SOPPA)
+  Janus J. Eriksen,            Aarhus University,         Denmark     (Polarizable embedding, TDA)
+  Rasmus Faber,                Technical Univ. of Denmark,Denmark     (Vib.avg. NMR w. SOPPA, parallel AO-SOPPA, CVS-CC and EOMCC)
+  Tobias Fahleson,             KTH Stockholm,             Sweden      (Damped cubic response)
+  Berta Fernandez,             U. of Santiago de CompostelSpain       (Doublet spin, ESR in RESPONS)
+  Lara Ferrighi,               Aarhus University,         Denmark     (PCM Cubic response)
+  Heike Fliegl,                University of Oslo,        Norway      (CCSD(R12))
+  Luca Frediani,               UiT The Arctic U. of NorwayNorway      (PCM)
+  Emmanuel Fromager,           Univ. Strasbourg,          France      (MC-srDFT)
+  Bin Gao,                     UiT The Arctic U. of NorwayNorway      (Gen1Int library)
+  Andre S. P. Gomes,           CNRS/Universite de Lille,  France      (Frozen density embedding)
+  Christof Haettig,            Ruhr-University Bochum,    Germany     (CC module)
+  Kasper Hald,                 Aarhus University,         Denmark     (CC module)
+  Asger Halkier,               Aarhus University,         Denmark     (CC module)
+  Frederik Beyer Hansen,       University of Copenhagen,  Denmark     (Parallel AO-SOPPA)
+  Erik D. Hedegaard,           Univ. of Southern Denmark, Denmark     (Polarizable embedding, QM/MM, and MC-srDFT)
+  Hanne Heiberg,               University of Oslo,        Norway      (Geometry analysis, selected one-electron integrals)
+  Trygve Helgaker,             University of Oslo,        Norway      (DALTON; ABACUS, ERI, DFT modules, London, and much more)
+  Alf Christian Hennum,        University of Oslo,        Norway      (Parity violation)
+  Hinne Hettema,               University of Auckland,    New Zealand (Quadratic response in RESPONS; SIRIUS supersymmetry)
+  Andreas E. Hillers-Bendtsen, University of Copenhagen,  Denmark     (MP3)
+  Eirik Hjertenaes,            NTNU,                      Norway      (Cholesky decomposition)
+  Nicolai Machholdt Hoeyer,    Aarhus University,         Denmark     (MP3)
+  Pi A. B. Haase,              University of Copenhagen,  Denmark     (Triplet AO-SOPPA)
+  Maria Francesca Iozzi,       University of Oslo,        Norway      (RPA)
+  Christoph Jacob,             TU Braunschweig            Germany     (Frozen density embedding)
+  Brano Jansik,                Technical Univ. of Ostrava Czech Rep.  (DFT cubic response)
+  Hans Joergen Aa. Jensen,     Univ. of Southern Denmark, Denmark     (DALTON; SIRIUS, RESPONS, ABACUS, MC-srDFT, and much more)
+  Dan Jonsson,                 UiT The Arctic U. of NorwayNorway      (Cubic response in RESPONS module)
+  Poul Joergensen,             Aarhus University,         Denmark     (RESPONS, ABACUS, and CC modules)
+  Maciej Kaminski,             University of Warsaw,      Poland      (CPPh in RESPONS)
+  Joanna Kauczor,              Linkoeping University,     Sweden      (Complex polarization propagator (CPP) module)
+  Sheela Kirpekar,             Univ. of Southern Denmark, Denmark     (Mass-velocity & Darwin integrals)
+  Frederik Oersted Kjeldal,    Technical Univ. of Denmark,Denmark     (MP3)
+  Erik Kjellgren,              Univ. of Southern Denmark, Denmark     (MC-srDFT)
+  Wim Klopper,                 KIT Karlsruhe,             Germany     (R12 code in CC, SIRIUS, and ABACUS modules)
+  Stefan Knecht,               ETH Zurich,                Switzerland (Parallel CI and MCSCF, MC-srDFT)
+  Rika Kobayashi,              Australian National Univ., Australia   (DIIS in CC, London in MCSCF)
+  Henrik Koch,                 NTNU,                      Norway      (CC module, Cholesky decomposition)
+  Jacob Kongsted,              Univ. of Southern Denmark, Denmark     (Polarizable embedding, polarizable density embedding, QM/MM)
+  Andrea Ligabue,              University of Modena,      Italy       (CTOCD, AOSOPPA)
+  Nanna H. List,               Univ. of Southern Denmark, Denmark     (Polarizable embedding)
+  Ola B. Lutnaes,              University of Oslo,        Norway      (DFT Hessian)
+  Juan I. Melo,                University of Buenos Aires,Argentina   (LRESC, Relativistic Effects on NMR Shieldings)
+  Jonas Mikkelsen,             Aarhus University,         Denmark     (MBIS pop.ana. and ATMMOM)
+  Kurt V. Mikkelsen,           University of Copenhagen,  Denmark     (MC-SCRF, QM/MM, and MP3)
+  Rolf H. Myhre,               NTNU,                      Norway      (Subsystems and CC3)
+  Christian Neiss,             Univ. Erlangen-Nuernberg,  Germany     (CCSD(R12))
+  Christian B. Nielsen,        University of Copenhagen,  Denmark     (QM/MM)
+  Patrick Norman,              KTH Stockholm,             Sweden      (Cubic response and complex frequency response in RESPONS)
+  Jeppe Olsen,                 Aarhus University,         Denmark     (SIRIUS CI/density modules)
+  Jogvan Magnus H. Olsen,      Aarhus University,         Denmark     (Polarizable embedding and polarizable density embedding)
+  Anders Osted,                Copenhagen University,     Denmark     (QM/MM)
+  Martin J. Packer,            University of Sheffield,   UK          (SOPPA)
+  Filip Pawlowski,             Kazimierz Wielki UniversityPoland      (CC3)
+  Morten N. Pedersen,          Univ. of Southern Denmark, Denmark     (Polarizable embedding)
+  Thomas B. Pedersen,          University of Oslo,        Norway      (Cholesky decomposition)
+  Patricio F. Provasi,         University of Northeastern,Argentina   (Analysis of coupling constants in localized orbitals)
+  Peter Reinholdt,             Univ. of Southern Denmark, Denmark     (Polarizable embedding and polarizable density embedding)
+  Zilvinas Rinkevicius,        KTH Stockholm,             Sweden      (open-shell DFT, ESR)
+  Elias Rudberg,               KTH Stockholm,             Sweden      (DFT grid and basis info)
+  Torgeir A. Ruden,            University of Oslo,        Norway      (Numerical derivatives in ABACUS)
+  Kenneth Ruud,                UiT The Arctic U. of NorwayNorway      (DALTON; ABACUS magnetic properties and much more)
+  Pawel Salek,                 KTH Stockholm,             Sweden      (DALTON; DFT code)
+  Claire C. M. Samson,         University of Karlsruhe    Germany     (Boys localization, r12 integrals in ERI)
+  Alfredo Sanchez de Meras,    University of Valencia,    Spain       (CC module, Cholesky decomposition)
+  Trond Saue,                  Paul Sabatier University,  France      (direct Fock matrix construction)
+  Stephan P. A. Sauer,         University of Copenhagen,  Denmark     (SOPPA(CCSD), SOPPA prop., AOSOPPA, vibrational g-factors)
+  Bernd Schimmelpfennig,       Forschungszentrum KarlsruheGermany     (AMFI module)
+  Anna K. Schnack-Petersen,    University of Copenhagen,  Denmark     (RPA(D) and HRPA(D) properties in AOSOPPA)
+  Kristian Sneskov,            Aarhus University,         Denmark     (Polarizable embedding, QM/MM)
+  Arnfinn H. Steindal,         UiT The Arctic U. of NorwayNorway      (parallel QM/MM, polarizable embedding)
+  Casper Steinmann,            Aalborg University,        Denmark     (QFIT, polarizable embedding)
+  K. O. Sylvester-Hvid,        University of Copenhagen,  Denmark     (MC-SCRF)
+  Peter R. Taylor,             VLSCI/Univ. of Melbourne,  Australia   (Symmetry handling ABACUS, integral transformation)
+  Andrew M. Teale,             University of Nottingham,  England     (DFT-AC, DFT-D)
+  David P. Tew,                University of Bristol,     England     (CCSD(R12))
+  Julien Toulouse,             Sorbonne Univ.,            France      (MC-srDFT)
+  Olav Vahtras,                KTH Stockholm,             Sweden      (Triplet response, spin-orbit, ESR, TDDFT, open-shell DFT)
+  Lucas Visscher,              Vrije Universiteit AmsterdaNetherlands (Frozen density embedding)
+  David J. Wilson,             La Trobe University,       Australia   (DFT Hessian and DFT magnetizabilities)
+  Luna Zamok,                  University of Copenhagen,  Denmark     (Block Lanczos RPA solver in SOPPA module)
+  Hans Agren,                  KTH Stockholm,             Sweden      (SIRIUS module, RESPONS, MC-SCRF solvation)
+ --------------------------------------------------------------------------------
+
+     Date and time (Linux)  : Tue Oct 20 09:06:33 2026
+     Host name              : SDU-143122                              
+
+ * Work memory size             :    64000000 =  488.28 megabytes.
+
+ * Directories for basis set searches:
+   1) /home/reinholdt/Programs/dalton/build/test/libxc_rsh_magnetic/rsh-magnetic-s92juni1/m11
+   2) /home/reinholdt/Programs/dalton/build/basis
+
+
+Compilation information
+-----------------------
+
+ Who compiled             | reinholdt
+ Host                     | SDU-143122
+ System                   | Linux-6.17.0-1032-oem
+ CMake generator          | Unix Makefiles
+ Processor                | x86_64
+ 64-bit integers          | OFF
+ MPI                      | OFF
+ Fortran compiler         | /usr/bin/gfortran
+ Fortran compiler version | GNU Fortran (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+ C compiler               | /usr/bin/gcc
+ C compiler version       | gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+ C++ compiler             | /usr/bin/g++
+ C++ compiler version     | g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+ BLAS                     | /usr/lib/x86_64-linux-gnu/libopenblas.so
+ LAPACK                   | /usr/lib/x86_64-linux-gnu/liblapack.so
+ Static linking           | OFF
+ Last Git revision        | ffb40202b6bd5d55e298e6ca17b1e5059c667ab0
+ Git branch               | libxc-integration
+ Configuration time       | 2026-10-20 09:01:06.323231
+
+ * Sequential calculation.
+
+
+   Content of the .dal input file
+ ----------------------------------
+
+**DALTON
+.RUN PROPERTIES
+.DIRECT
+**WAVE FUNCTIONS
+.DFT
+LIBXC HYB_MGGA_X_M11 MGGA_C_M11
+*SCF INPUT
+.MAX ER
+2
+.THRESHOLD
+1e-11
+*DFT INPUT
+.ULTRAFINE
+**PROPERTIES
+.PRINT
+3
+.MAGNET
+.SHIELDINGS
+*LINRES
+.THRESH
+1e-10
+**END OF
+
+
+   Content of the .mol file
+ ----------------------------
+
+BASIS
+STO-3G
+Water
+Dobson tau magnetic control
+Atomtypes=2 NoSymmetry
+Charge=8 Atoms=1
+O 0 -0.2249 0
+Charge=1 Atoms=2
+H 1.4523 0.8996 0
+H -1.4523 0.8996 0
+
+
+       *******************************************************************
+       *********** Output from DALTON general input processing ***********
+       *******************************************************************
+
+ --------------------------------------------------------------------------------
+   Overall default print level:    0
+   Print level for DALTON.STAT:    1
+
+    AO-direct calculation (in sections where implemented)
+    HERMIT 1- and 2-electron integral sections will be executed
+    "Old" integral transformation used (limited to max 255 basis functions)
+    Wave function sections will be executed (SIRIUS module)
+    Static molecular property section will be executed (ABACUS module)
+ --------------------------------------------------------------------------------
+
+
+   ****************************************************************************
+   *************** Output of molecule and basis set information ***************
+   ****************************************************************************
+
+
+    The two title cards from your ".mol" input:
+    --------------------------------------------------------------------------------
+ 1: Water
+ 2: Dobson tau magnetic control
+    --------------------------------------------------------------------------------
+
+  Atomic type no.    1
+  --------------------
+  Nuclear charge:   8.00000
+  Number of symmetry independent centers:    1
+  Number of basis sets to read;    2
+  Basis set file used for this atomic type with Z =   8 :
+     "/home/reinholdt/Programs/dalton/build/basis/STO-3G"
+
+  Atomic type no.    2
+  --------------------
+  Nuclear charge:   1.00000
+  Number of symmetry independent centers:    2
+  Number of basis sets to read;    2
+  Basis set file used for this atomic type with Z =   1 :
+     "/home/reinholdt/Programs/dalton/build/basis/STO-3G"
+
+
+                         SYMGRP: Point group information
+                         -------------------------------
+
+@    Point group: C1 
+
+
+                                 Isotopic Masses
+                                 ---------------
+
+                           O          15.994915
+                           H           1.007825
+                           H           1.007825
+
+                       Total mass:    18.010565 amu
+                       Natural abundance:  99.730 %
+
+ Center-of-mass coordinates (a.u.):    0.000000   -0.099052    0.000000
+ Center-of-mass coordinates (Angs):    0.000000   -0.052416    0.000000
+
+
+  Atoms and basis sets
+  --------------------
+
+  Number of atom types :    2
+  Total number of atoms:    3
+
+  Basis set used is "STO-3G" from the basis set library.
+
+  label    atoms   charge   prim   cont     basis
+  ----------------------------------------------------------------------
+  O           1    8.0000    15     5      [6s3p|2s1p]                                        
+  H           2    1.0000     3     1      [3s|1s]                                            
+  ----------------------------------------------------------------------
+  total:      3   10.0000    21     7
+  ----------------------------------------------------------------------
+
+  Threshold for neglecting AO integrals:  1.00D-12
+
+
+  Cartesian Coordinates (bohr)
+  ----------------------------
+
+  Total number of coordinates:    9
+  O       :     1  x   0.0000000000    2  y  -0.2249000000    3  z   0.0000000000
+  H       :     4  x   1.4523000000    5  y   0.8996000000    6  z   0.0000000000
+  H       :     7  x  -1.4523000000    8  y   0.8996000000    9  z   0.0000000000
+
+
+  Cartesian Coordinates (xyz format; angstrom)
+  --------------------------------------------
+
+    3
+
+  O        0.0000000000           -0.1190119547            0.0000000000
+  H        0.7685240632            0.4760478188            0.0000000000
+  H       -0.7685240632            0.4760478188            0.0000000000
+
+
+   Interatomic separations (in Angstrom):
+   --------------------------------------
+
+            O           H           H     
+            ------      ------      ------
+ O     :    0.000000
+ H     :    0.971970    0.000000
+ H     :    0.971970    1.537048    0.000000
+
+
+  Max    interatomic separation is    1.5370 Angstrom (    2.9046 Bohr)
+  between atoms    3 and    2, "H     " and "H     ".
+
+  Min HX interatomic separation is    0.9720 Angstrom (    1.8368 Bohr)
+
+
+  Bond distances (Angstrom):
+  --------------------------
+
+                  atom 1     atom 2       distance
+                  ------     ------       --------
+  bond distance:  H          O            0.971970
+  bond distance:  H          O            0.971970
+
+
+  Bond angles (degrees):
+  ----------------------
+
+                  atom 1     atom 2     atom 3         angle
+                  ------     ------     ------         -----
+  bond angle:     H          O          H            104.500
+
+
+
+
+ Principal moments of inertia (u*A**2) and principal axes
+ --------------------------------------------------------
+
+   IA       0.633856          1.000000    0.000000    0.000000
+   IB       1.190502          0.000000    1.000000    0.000000
+   IC       1.824358          0.000000    0.000000    1.000000
+
+
+ Rotational constants
+ --------------------
+
+@    The molecule is planar.
+
+               A                   B                   C
+
+         797308.3077         424509.2262         277017.4133 MHz
+           26.595342           14.160104            9.240306 cm-1
+
+
+@  Nuclear repulsion energy :    9.055287756882 Hartree
+
+
+                     .---------------------------------------.
+                     | Starting in Integral Section (HERMIT) |
+                     `---------------------------------------'
+
+
+
+ ***************************************************************************************
+ ****************** Output from **INTEGRALS input processing (HERMIT) ******************
+ ***************************************************************************************
+
+
+ - Using defaults, no **INTEGRALS input found
+
+ Default print level:        1
+
+ Calculation of one-electron Hamiltonian integrals.
+
+ Center of mass  (bohr):      0.000000000000     -0.099051731220      0.000000000000
+ Operator center (bohr):      0.000000000000      0.000000000000      0.000000000000
+ Gauge origin    (bohr):      0.000000000000      0.000000000000      0.000000000000
+ Dipole origin   (bohr):      0.000000000000      0.000000000000      0.000000000000
+
+
+     ************************************************************************
+     ************************** Output from HERINT **************************
+     ************************************************************************
+
+
+
+                      Nuclear contribution to dipole moments
+                      --------------------------------------
+
+                 au               Debye          C m (/(10**-30)
+
+      x      0.00000000         0.00000000         0.00000000
+      y      0.00000000         0.00000000         0.00000000
+      z      0.00000000         0.00000000         0.00000000
+
+
+  Total CPU  time used in HERMIT:   0.00 seconds
+  Total wall time used in HERMIT:   0.00 seconds
+
+
+                        .----------------------------------.
+                        | End of Integral Section (HERMIT) |
+                        `----------------------------------'
+
+
+
+                   .--------------------------------------------.
+                   | Starting in Wave Function Section (SIRIUS) |
+                   `--------------------------------------------'
+
+
+
+ Settings for DFT calculation:
+ -----------------------------
+
+     Default thresholds:                                       1.00D-09    1.00D-10    2.00D-12
+     Default threshold for number of electrons:                1.00D-03
+     DFT radial quadrature accuracy and ang. expansion order:              2.00D-15  64
+
+ *** Output from Huckel module :
+
+     Using EWMO model:          T
+     Using EHT  model:          F
+     Number of Huckel orbitals each symmetry:    7
+
+ EWMO - Energy Weighted Maximum Overlap - is a Huckel type method,
+        which normally is better than Extended Huckel Theory.
+ Reference: Linderberg and Ohrn, Propagators in Quantum Chemistry (Wiley, 1973)
+
+ Huckel EWMO eigenvalues for symmetry :  1
+          -20.684736      -1.601770      -0.777914      -0.689170      -0.616200
+           -0.237241      -0.172868
+
+ **********************************************************************
+ *SIRIUS* a direct, restricted step, second order MCSCF program       *
+ **********************************************************************
+
+ 
+     Date and time (Linux)  : Tue Oct 20 09:06:33 2026
+     Host name              : SDU-143122                              
+
+ Title lines from ".mol" input file:
+     Water
+     Dobson tau magnetic control
+
+ Print level on unit LUPRI =   2 is   0
+ Print level on unit LUW4  =   2 is   5
+
+@    Restricted, closed shell Kohn-Sham DFT calculation.
+
+@    Time-dependent Kohn-Sham DFT calculation (TD-DFT).
+ Fock matrices are calculated directly without use of integrals on disk.
+
+ Initial molecular orbitals are obtained according to
+ ".MOSTART EWMO  " input option
+
+     Wave function specification
+     ============================
+@    Wave function type        --- KS-DFT ---
+@    Number of closed shell electrons          10
+@    Number of electrons in active shells       0
+@    Total charge of the molecule               0
+
+@    Spin multiplicity and 2 M_S                1         0
+@    Total number of symmetries                 1 (point group: C1 )
+@    Reference state symmetry                   1 (irrep name : A  )
+ 
+     This is a DFT calculation of type: LIBXC
+      This calculation uses Libxc for exchange-correlation functionals.
+      Libxc version 7.1.2; polarized LDA/GGA/meta-GGA SCF backend
+      Libxc library reference (please cite):
+        S. Lehtola, C. Steigemann, M. J. T. Oliveira, and M. A. L. Marques,  SoftwareX
+        7, 1–5 (2018)
+        10.1016/j.softx.2017.11.002
+      Functional derivatives: 0-4; libxc thresholds retained.
+      Exact exchange: HFXFAC=0.42799999999999994 HFXMU=0.25 HFXATT=0.57200000000000006
+      Molecular response derivatives: 0-4 (libxc capabilities).
+      Tau generalized Kohn-Sham operator enabled; closed-shell/high-spin QC-SCF and spin-resolved linear response enabled.
+      Nuclear gradients enabled for closed-shell, HSROHF and fully polarized states with Becke quadrature.
+      Molecular Hessians enabled for closed-shell NoSymmetry with Becke quadrature.
+      Spin-resolved quadratic and cubic response require available third/fourth derivatives.
+      Quadratic response allows zero or two triplet operators; cubic response allows zero, two or four.
+      Closed-shell NoSymmetry London shieldings, magnetizabilities and rotational g tensors enabled.
+      Magnetic ingredient: spin-local Dobson tau=tau-|jp|^2/(2 rho).
+      Other meta-GGA magnetic properties remain disabled; .MAGNET/.MOLGFA include rotational g tensors.
+      hyb_mgga_x_m11 (ID 297), weight 1
+        Minnesota M11 hybrid exchange functional
+        Functional references (please cite):
+        R. Peverati and D. G. Truhlar,  J. Phys. Chem. Lett. 2, 2810 (2011)
+        10.1021/jz201170d
+        gradients=1 tau=1 laplacian=0; library derivative order=4
+        molecular response derivative order=4
+        density threshold=9.9999999999999994e-12; sigma threshold=2.1544346900318875e-15
+        zeta threshold=2.2204460492503131e-16; tau threshold=9.9999999999999995e-21
+        Fermi-hole-curvature enforcement=1 (library default)
+        parameter _a0=-0.183999 (default)
+        parameter _a1=-13.904670299999999 (default)
+        parameter _a2=11.8206837 (default)
+        parameter _a3=31.009846499999998 (default)
+        parameter _a4=-51.962569600000002 (default)
+        parameter _a5=15.5750312 (default)
+        parameter _a6=-6.9477573000000001 (default)
+        parameter _a7=-158.465014 (default)
+        parameter _a8=-1.48447565 (default)
+        parameter _a9=55.104212400000002 (default)
+        parameter _a10=-13.471418399999999 (default)
+        parameter _a11=0 (default)
+        parameter _b0=0.75599899999999998 (default)
+        parameter _b1=13.713794399999999 (default)
+        parameter _b2=-12.799830399999999 (default)
+        parameter _b3=-29.3428814 (default)
+        parameter _b4=59.107567400000001 (default)
+        parameter _b5=-22.7604866 (default)
+        parameter _b6=-10.276934000000001 (default)
+        parameter _b7=164.75273100000001 (default)
+        parameter _b8=18.5349258 (default)
+        parameter _b9=-55.682563899999998 (default)
+        parameter _b10=7.4798085900000002 (default)
+        parameter _b11=0 (default)
+        parameter _alpha=1 (default)
+        parameter _beta=-0.57200000000000006 (default)
+        parameter _omega=0.25 (default)
+      mgga_c_m11 (ID 76), weight 1
+        Minnesota M11 correlation functional
+        Functional references (please cite):
+        R. Peverati and D. G. Truhlar,  J. Phys. Chem. Lett. 2, 2810 (2011)
+        10.1021/jz201170d
+        gradients=1 tau=1 laplacian=0; library derivative order=4
+        molecular response derivative order=4
+        density threshold=1.0000000000000001e-15; sigma threshold=1.0000000000000027e-20
+        zeta threshold=2.2204460492503131e-16; tau threshold=9.9999999999999995e-21
+        Fermi-hole-curvature enforcement=1 (library default)
+        parameter _a0=1 (default)
+        parameter _a1=0 (default)
+        parameter _a2=-3.8933249999999999 (default)
+        parameter _a3=-2.1688455000000002 (default)
+        parameter _a4=9.3497199999999996 (default)
+        parameter _a5=-19.845140000000001 (default)
+        parameter _a6=2.3455252999999998 (default)
+        parameter _a7=79.246512999999993 (default)
+        parameter _a8=9.6042757000000005 (default)
+        parameter _a9=-67.856718999999998 (default)
+        parameter _a10=-9.1841066999999992 (default)
+        parameter _a11=0 (default)
+        parameter _b0=0.72239798 (default)
+        parameter _b1=0.43730564 (default)
+        parameter _b2=-16.088809000000001 (default)
+        parameter _b3=-65.542437000000007 (default)
+        parameter _b4=32.057229999999997 (default)
+        parameter _b5=186.17887999999999 (default)
+        parameter _b6=20.483467999999998 (default)
+        parameter _b7=-70.853739000000004 (default)
+        parameter _b8=44.483915000000003 (default)
+        parameter _b9=-94.484746999999999 (default)
+        parameter _b10=-114.59868 (default)
+        parameter _b11=0 (default)
+
+     Orbital specifications
+     ======================
+@    Abelian symmetry species          All |    1
+@                                          |  A  
+                                       --- |  ---
+@    Occupied SCF orbitals               5 |    5
+@    Secondary orbitals                  2 |    2
+@    Total number of orbitals            7 |    7
+@    Number of basis functions           7 |    7
+
+     Optimization information
+     ========================
+@    Number of configurations                 1
+@    Number of orbital rotations             10
+     ------------------------------------------
+@    Total number of variables               11
+
+     Maximum number of Fock   iterations      0
+     Maximum number of DIIS   iterations     60
+     Maximum number of QC-SCF iterations     60
+     Threshold for SCF convergence     1.00D-11
+
+
+ ***********************************************
+ ***** DIIS acceleration of SCF iterations *****
+ ***********************************************
+
+ C1-DIIS algorithm; max error vectors =    2
+
+ Iter      Total energy        Error norm    Delta(E)  DIIS dim.
+ -----------------------------------------------------------------------------
+   1  Screening settings (-IFTHRS, JTDIIS, DIFDEN, times)   -5    1    F  1.43D-03  2.00D-03
+      K-S energy, electrons, error :     -4.672176068115  10.0000002632    2.63D-07
+@  1    -75.1416169985        7.97461D-01   -7.51D+01    1
+      Virial theorem: -V/T =      2.007399
+@    MULPOP   O      -0.46; H       0.23; H       0.23; 
+   1  Level shift: doubly occupied orbital energies shifted by -2.00D-01
+ -----------------------------------------------------------------------------
+   2  Screening settings (-IFTHRS, JTDIIS, DIFDEN, times)   -6    2    F  1.13D-03  2.00D-03
+      K-S energy, electrons, error :     -4.645959201438  10.0000002574    2.57D-07
+@  2    -75.1891843649        1.85782D-01   -4.76D-02    2
+      Virial theorem: -V/T =      2.010882
+@    MULPOP   O      -0.32; H       0.16; H       0.16; 
+   2  Level shift: doubly occupied orbital energies shifted by -5.00D-02
+ -----------------------------------------------------------------------------
+   3  Screening settings (-IFTHRS, JTDIIS, DIFDEN, times)   -7    3    F  1.21D-03  1.00D-03
+      K-S energy, electrons, error :     -4.651730694709  10.0000002594    2.59D-07
+@  3    -75.1926512514        3.26665D-02   -3.47D-03    2
+      Virial theorem: -V/T =      2.009177
+@    MULPOP   O      -0.35; H       0.17; H       0.17; 
+   3  Level shift: doubly occupied orbital energies shifted by -1.25D-02
+ -----------------------------------------------------------------------------
+   4  Screening settings (-IFTHRS, JTDIIS, DIFDEN, times)   -8    4    F  1.15D-03  1.00D-03
+      K-S energy, electrons, error :     -4.649310701482  10.0000002590    2.59D-07
+@  4    -75.1927836082        1.16320D-02   -1.32D-04    2
+      Virial theorem: -V/T =      2.009341
+@    MULPOP   O      -0.33; H       0.17; H       0.17; 
+ -----------------------------------------------------------------------------
+   5  Screening settings (-IFTHRS, JTDIIS, DIFDEN, times)   -8    5    F  1.12D-03  1.00D-03
+      K-S energy, electrons, error :     -4.650312023460  10.0000002592    2.59D-07
+@  5    -75.1927939234        2.61259D-03   -1.03D-05    2
+      Virial theorem: -V/T =      2.009172
+@    MULPOP   O      -0.34; H       0.17; H       0.17; 
+ -----------------------------------------------------------------------------
+   6  Screening settings (-IFTHRS, JTDIIS, DIFDEN, times)   -9    6    F  1.16D-03  1.00D-03
+      K-S energy, electrons, error :     -4.650135224321  10.0000002592    2.59D-07
+@  6    -75.1927950426        9.69439D-04   -1.12D-06    2
+      Virial theorem: -V/T =      2.009185
+@    MULPOP   O      -0.34; H       0.17; H       0.17; 
+ -----------------------------------------------------------------------------
+   7  Screening settings (-IFTHRS, JTDIIS, DIFDEN, times)   -9    7    F  1.12D-03  1.00D-03
+      K-S energy, electrons, error :     -4.650182778476  10.0000002592    2.59D-07
+@  7    -75.1927951785        2.97862D-04   -1.36D-07    2
+      Virial theorem: -V/T =      2.009173
+@    MULPOP   O      -0.34; H       0.17; H       0.17; 
+ -----------------------------------------------------------------------------
+   8  Screening settings (-IFTHRS, JTDIIS, DIFDEN, times)  -10    8    F  1.18D-03  1.00D-03
+      K-S energy, electrons, error :     -4.650162376248  10.0000002592    2.59D-07
+@  8    -75.1927951955        1.23496D-04   -1.70D-08    2
+      Virial theorem: -V/T =      2.009174
+@    MULPOP   O      -0.34; H       0.17; H       0.17; 
+ -----------------------------------------------------------------------------
+   9  Screening settings (-IFTHRS, JTDIIS, DIFDEN, times)  -10    9    F  1.12D-03  2.00D-03
+      K-S energy, electrons, error :     -4.650171744060  10.0000002592    2.59D-07
+@  9    -75.1927951971        3.79440D-05   -1.60D-09    2
+      Virial theorem: -V/T =      2.009173
+@    MULPOP   O      -0.34; H       0.17; H       0.17; 
+ -----------------------------------------------------------------------------
+  10  Screening settings (-IFTHRS, JTDIIS, DIFDEN, times)  -11   10    F  1.12D-03  1.00D-03
+      K-S energy, electrons, error :     -4.650168884341  10.0000002592    2.59D-07
+@ 10    -75.1927951973        1.56077D-05   -2.39D-10    2
+      Virial theorem: -V/T =      2.009173
+@    MULPOP   O      -0.34; H       0.17; H       0.17; 
+ -----------------------------------------------------------------------------
+  11  Screening settings (-IFTHRS, JTDIIS, DIFDEN, times)  -11   11    F  1.11D-03  1.00D-03
+      K-S energy, electrons, error :     -4.650169723262  10.0000002592    2.59D-07
+@ 11    -75.1927951974        4.94072D-06   -3.31D-11    2
+      Virial theorem: -V/T =      2.009173
+@    MULPOP   O      -0.34; H       0.17; H       0.17; 
+ -----------------------------------------------------------------------------
+  12  Screening settings (-IFTHRS, JTDIIS, DIFDEN, times)  -11   12    F  1.12D-03  1.00D-03
+      K-S energy, electrons, error :     -4.650169419251  10.0000002592    2.59D-07
+@ 12    -75.1927951974        2.04542D-06   -4.63D-12    2
+      Virial theorem: -V/T =      2.009173
+@    MULPOP   O      -0.34; H       0.17; H       0.17; 
+ -----------------------------------------------------------------------------
+  13  Screening settings (-IFTHRS, JTDIIS, DIFDEN, times)  -12   13    F  1.12D-03  1.00D-03
+      K-S energy, electrons, error :     -4.650169569962  10.0000002592    2.59D-07
+@ 13    -75.1927951974        6.34528D-07   -6.11D-13    2
+      Virial theorem: -V/T =      2.009173
+@    MULPOP   O      -0.34; H       0.17; H       0.17; 
+ -----------------------------------------------------------------------------
+  14  Screening settings (-IFTHRS, JTDIIS, DIFDEN, times)  -12   14    F  1.10D-03  1.00D-03
+      K-S energy, electrons, error :     -4.650169517394  10.0000002592    2.59D-07
+@ 14    -75.1927951974        2.61621D-07    0.00D+00    2
+      Virial theorem: -V/T =      2.009173
+@    MULPOP   O      -0.34; H       0.17; H       0.17; 
+ -----------------------------------------------------------------------------
+  15  Screening settings (-IFTHRS, JTDIIS, DIFDEN, times)  -13   15    F  1.13D-03  1.00D-03
+      K-S energy, electrons, error :     -4.650169531602  10.0000002592    2.59D-07
+@ 15    -75.1927951974        8.28661D-08   -1.28D-13    2
+      Virial theorem: -V/T =      2.009173
+@    MULPOP   O      -0.34; H       0.17; H       0.17; 
+ -----------------------------------------------------------------------------
+  16  Screening settings (-IFTHRS, JTDIIS, DIFDEN, times)  -13   16    F  1.30D-03  1.00D-03
+      K-S energy, electrons, error :     -4.650169527391  10.0000002592    2.59D-07
+@ 16    -75.1927951974        3.32556D-08   -9.95D-14    2
+      Virial theorem: -V/T =      2.009173
+@    MULPOP   O      -0.34; H       0.17; H       0.17; 
+ -----------------------------------------------------------------------------
+  17  Screening settings (-IFTHRS, JTDIIS, DIFDEN, times)  -14   17    F  1.18D-03  1.00D-03
+      K-S energy, electrons, error :     -4.650169529879  10.0000002592    2.59D-07
+@ 17    -75.1927951974        1.03021D-08    4.26D-14    2
+      Virial theorem: -V/T =      2.009173
+@    MULPOP   O      -0.34; H       0.17; H       0.17; 
+ -----------------------------------------------------------------------------
+  18  Screening settings (-IFTHRS, JTDIIS, DIFDEN, times)  -14   18    F  1.40D-03  2.00D-03
+      K-S energy, electrons, error :     -4.650169528922  10.0000002592    2.59D-07
+@ 18    -75.1927951974        4.07615D-09    1.14D-13    2
+      Virial theorem: -V/T =      2.009173
+@    MULPOP   O      -0.34; H       0.17; H       0.17; 
+ -----------------------------------------------------------------------------
+  19  Screening settings (-IFTHRS, JTDIIS, DIFDEN, times)  -15   19    F  1.13D-03  1.00D-03
+      K-S energy, electrons, error :     -4.650169529133  10.0000002592    2.59D-07
+@ 19    -75.1927951974        1.27380D-09   -2.84D-14    2
+      Virial theorem: -V/T =      2.009173
+@    MULPOP   O      -0.34; H       0.17; H       0.17; 
+ -----------------------------------------------------------------------------
+  20  Screening settings (-IFTHRS, JTDIIS, DIFDEN, times)  -15   20    F  1.14D-03  1.00D-03
+      K-S energy, electrons, error :     -4.650169529090  10.0000002592    2.59D-07
+@ 20    -75.1927951974        4.66074D-10   -4.26D-14    2
+      Virial theorem: -V/T =      2.009173
+@    MULPOP   O      -0.34; H       0.17; H       0.17; 
+ -----------------------------------------------------------------------------
+  21  Screening settings (-IFTHRS, JTDIIS, DIFDEN, times)  -15   21    F  1.48D-03  2.00D-03
+      K-S energy, electrons, error :     -4.650169529126  10.0000002592    2.59D-07
+@ 21    -75.1927951974        1.42174D-10   -5.68D-14    2
+      Virial theorem: -V/T =      2.009173
+@    MULPOP   O      -0.34; H       0.17; H       0.17; 
+ -----------------------------------------------------------------------------
+  22  Screening settings (-IFTHRS, JTDIIS, DIFDEN, times)  -15   22    F  1.27D-03  1.00D-03
+      K-S energy, electrons, error :     -4.650169529112  10.0000002592    2.59D-07
+@ 22    -75.1927951974        4.82682D-11   -9.95D-14    2
+      Virial theorem: -V/T =      2.009173
+@    MULPOP   O      -0.34; H       0.17; H       0.17; 
+ -----------------------------------------------------------------------------
+  23  Screening settings (-IFTHRS, JTDIIS, DIFDEN, times)  -15   23    F  1.13D-03  2.00D-03
+      K-S energy, electrons, error :     -4.650169529114  10.0000002592    2.59D-07
+@ 23    -75.1927951974        1.42975D-11    5.68D-14    2
+      Virial theorem: -V/T =      2.009173
+@    MULPOP   O      -0.34; H       0.17; H       0.17; 
+ -----------------------------------------------------------------------------
+  24  Screening settings (-IFTHRS, JTDIIS, DIFDEN, times)  -15   24    F  1.32D-03  1.00D-03
+      K-S energy, electrons, error :     -4.650169529114  10.0000002592    2.59D-07
+@ 24    -75.1927951974        4.05347D-12   -5.68D-14    2
+
+@ *** DIIS converged in  24 iterations !
+@     Converged SCF energy, gradient:    -75.192795197373    4.05D-12
+    - total time used in SIRFCK :              0.03 seconds
+
+
+ *** SCF orbital energy analysis ***
+
+ Number of electrons        :   10
+ Closed shell orbitals      :    5
+
+ Sym       Kohn-Sham orbital energies
+
+1 A     -18.99246336    -1.06897266    -0.54994873    -0.35812171    -0.28771571
+          0.45893997     0.57827464
+
+    E(LUMO) :     0.45893997 au (symmetry 1)
+  - E(HOMO) :    -0.28771571 au (symmetry 1)
+  ------------------------------------------
+    gap     :     0.74665569 au
+
+ --- Writing SIRIFC interface file
+
+--------------------------------------------------------------------------------
+
+
+     .-----------------------------------------------.
+     | DFT KT IPs [a.u. & eV] from Koopmans' theorem |
+     `-----------------------------------------------'
+
+
+     DFT KT symmetry 1 ( A  ) in point group C1  -- 5 principal poles with pole strength 1
+
+   ============  ============  ============  ============  ============
+      18.992463      1.068973      0.549949      0.358122      0.287716
+     516.811218     29.088226     14.964866      9.744988      7.829143
+   ============  ============  ============  ============  ============
+
+@ Summary of DFT KT ionization potentials [eV]:
+
+@ Symmetry 1 (A  ) :   516.811      29.088      14.965       9.745       7.829
+
+  === End of DFT KT output ===
+--------------------------------------------------------------------------------
+
+
+ CPU and wall time for SCF :       2.870       2.876
+
+
+                       .-----------------------------------.
+                       | --- Final results from SIRIUS --- |
+                       `-----------------------------------'
+
+
+@    Spin multiplicity:           1
+@    Spatial symmetry:            1 ( irrep  A   in C1  )
+@    Total charge of molecule:    0
+
+@    Final DFT energy:            -75.192795197373                 
+@    Nuclear repulsion:             9.055287756882
+@    Electronic energy:           -84.248082954255
+
+@    Final gradient norm:           0.000000000004
+
+ 
+     Date and time (Linux)  : Tue Oct 20 09:06:36 2026
+     Host name              : SDU-143122                              
+
+File label for MO orbitals:  20Oct26   FOCKDIIS
+
+ (Only coefficients > 0.0100 are printed.)
+
+ Molecular orbitals for symmetry species 1  (A  )
+ ------------------------------------------------
+
+    Orbital         1        2        3        4        5        6        7
+   1 O   :1s    -0.9931   0.2296   0.0000  -0.1186  -0.0000  -0.1314   0.0000
+   2 O   :1s    -0.0311  -0.8059  -0.0000   0.5869   0.0000   0.8549  -0.0000
+   3 O   :2px   -0.0000   0.0000  -0.6041  -0.0000   0.0000  -0.0000  -0.9833
+   4 O   :2py   -0.0049  -0.1699   0.0000  -0.7593  -0.0000   0.7472  -0.0000
+   5 O   :2pz   -0.0000   0.0000  -0.0000   0.0000  -1.0000  -0.0000   0.0000
+   6 H   :1s     0.0073  -0.1742  -0.4476  -0.2797   0.0000  -0.7845   0.8246
+   7 H   :1s     0.0073  -0.1742   0.4476  -0.2797  -0.0000  -0.7845  -0.8246
+
+  Total CPU  time used in SIRIUS :   2.87 seconds
+  Total wall time used in SIRIUS :   2.88 seconds
+
+ 
+     Date and time (Linux)  : Tue Oct 20 09:06:36 2026
+     Host name              : SDU-143122                              
+
+
+                     .---------------------------------------.
+                     | End of Wave Function Section (SIRIUS) |
+                     `---------------------------------------'
+
+
+
+        *****************************************************************
+        ******** Output from **PROPE input processing for ABACUS ********
+        *****************************************************************
+
+
+
+ The following molecular properties will be calculated in this run:
+ ------------------------------------------------------------------
+
+ Default print level:        3
+
+      Nuclear magnetic shieldings
+      Magnetic susceptibilities
+      Direct calculation - no two-electron integrals written or read.
+      Molecular rotational g-factor
+      Natural orbital connection is used
+      for perturbation dependent basis sets.
+
+
+ Changes of defaults for LINRES:
+ -------------------------------
+
+ Singlet linear response module for properties
+ as VCD, MAGSUS, SPIN-SPIN, SHIELD, SPINRO, MOLGFA
+ Print level in LINRES        :    3
+ Threshold in LINRES          : 1.00D-10
+ Maximum iterations in LINRES :   60
+
+
+                                 Isotopic Masses
+                                 ---------------
+
+                           O          15.994915
+                           H           1.007825
+                           H           1.007825
+
+                       Total mass:    18.010565 amu
+                       Natural abundance:  99.730 %
+
+ Center-of-mass coordinates (a.u.):    0.000000   -0.099052    0.000000
+ Center-of-mass coordinates (Angs):    0.000000   -0.052416    0.000000
+
+ Center of mass dipole origin  :    0.000000   -0.099052    0.000000
+
+ Center of mass gauge origin   :    0.000000   -0.099052    0.000000
+
+
+                 .------------------------------------------------.
+                 | Starting in Static Property Section (ABACUS) - |
+                 `------------------------------------------------'
+
+
+ 
+     Date and time (Linux)  : Tue Oct 20 09:06:36 2026
+     Host name              : SDU-143122                              
+
+
+                            **************************
+                            *** Output from TROINV ***
+                            **************************
+
+
+
+  Translational and rotational coordinates
+  ----------------------------------------
+
+
+  Symmetry  1
+
+        Translation along X axis
+        Translation along Y axis
+        Rotation around Z axis
+        Translation along Z axis
+        Rotation around Y axis
+        Rotation around X axis
+
+
+                            **************************
+                            *** Output from MAGINT ***
+                            **************************
+
+
+
+                            **************************
+                            *** Output form MAGDR1 ***
+                            **************************
+
+
+
+                      Nuclear contribution to dipole moments
+                      --------------------------------------
+
+                 au               Debye          C m (/(10**-30)
+
+      x      0.00000000         0.00000000         0.00000000
+      y      0.99051731         2.51764372         8.39795550
+      z      0.00000000         0.00000000         0.00000000
+
+
+
+
+                            **************************
+                            *** Output form MAGDR1 ***
+                            **************************
+
+
+
+                          Diamagnetic part of shielding
+                          -----------------------------
+
+                       Bx             By             Bz
+
+        O    x   392.73838035    -0.00000000    -0.00000000
+        O    y     0.00000000   380.25009539    -0.00000000
+        O    z    -0.00000000    -0.00000000   358.29240328
+
+        H    x    37.77886219     8.17863085    -0.00000000
+        H    y     7.19891303    30.23882954    -0.00000000
+        H    z     0.00000000     0.00000000    23.17689102
+
+        H    x    37.77886219    -8.17863085    -0.00000000
+        H    y    -7.19891303    30.23882954    -0.00000000
+        H    z     0.00000000    -0.00000000    23.17689102
+
+
+
+
+
+                            **************************
+                            *** Output form MAGDR1 ***
+                            **************************
+
+
+
+                            **************************
+                            *** Output form MAGDR1 ***
+                            **************************
+
+
+
+                            **************************
+                            *** Output form MAGDR1 ***
+                            **************************
+
+
+
+                            **************************
+                            *** Output form MAGDR1 ***
+                            **************************
+
+  ---------- Output from RHSIDE ----------
+
+
+
+
+
+
+  Differentiation with respect to magnetic field
+  ----------------------------------------------
+
+
+
+                      Two-electron integral susceptibilities
+                      --------------------------------------
+
+
+               Column   1     Column   2     Column   3
+       1      -0.71526183     0.00000000     0.00000000
+       2       0.00000000    -0.48684068     0.00000000
+       3       0.00000000     0.00000000    -0.72063055
+    ==== End of matrix output ====
+
+
+  Maximum work space allocations in TWOINT
+  ----------------------------------------
+
+ Total allocation:                          24190
+ Expansion coefficients (electron 1):        6480
+ Expansion coefficients (electron 2):        6480
+ Two-electron densities:                        0
+ SO integrals:                                  0
+ AO integrals:                                486
+ Hermite integrals:                          6480
+ Hermite integral pointer:                      0
+ Hermite-Cartesian integrals:                4320
+ Gamma functions:                            1458
+ Work space for Hermite integrals:           6480
+ Allocations in C1DRIV:                      3565
+ Allocations in C2DRIV:                        55
+ Allocations in C2HINT:                         0
+ Allocations in C2EINT:                       265
+
+ Allocations in INTEXP:                       266
+ Allocations in PPRIM :                         0
+ Allocations in DRSYM2:                         0
+
+
+
+  Performance of TWOINT
+  ---------------------
+
+  Number of contracted functions:    7
+  Number of primitive  functions:   21
+
+  Number of integrals written                    :           0
+  Number of contracted integrals (counting zeros):         406
+  Number of primitive integrals (counting zeros) :       26796
+
+
+  Average time for zero/non-zero integrals     :    4.0 microseconds
+  Average time for primitive integrals         :    0.1 microseconds
+
+ Average reduction of primitive ODC vectors:    2.50 %
+ Average reduction of contracted ODC vectors:   0.00 %
+
+
+                      Two-electron integral susceptibilities
+                      --------------------------------------
+
+
+               Column   1     Column   2     Column   3
+       1      -0.70010660     0.00000000     0.00000000
+       2       0.00000000    -0.49531033     0.00000000
+       3       0.00000000     0.00000000    -0.76312592
+    ==== End of matrix output ====
+
+
+  Maximum work space allocations in TWOINT
+  ----------------------------------------
+
+ Total allocation:                          24190
+ Expansion coefficients (electron 1):        6480
+ Expansion coefficients (electron 2):        6480
+ Two-electron densities:                        0
+ SO integrals:                                  0
+ AO integrals:                                486
+ Hermite integrals:                          6480
+ Hermite integral pointer:                      0
+ Hermite-Cartesian integrals:                4320
+ Gamma functions:                            1458
+ Work space for Hermite integrals:           6480
+ Allocations in C1DRIV:                      3565
+ Allocations in C2DRIV:                        55
+ Allocations in C2HINT:                         0
+ Allocations in C2EINT:                       265
+
+ Allocations in INTEXP:                       266
+ Allocations in PPRIM :                         0
+ Allocations in DRSYM2:                         0
+
+
+
+  Performance of TWOINT
+  ---------------------
+
+  Number of contracted functions:    7
+  Number of primitive  functions:   21
+
+  Number of integrals written                    :           0
+  Number of contracted integrals (counting zeros):         406
+  Number of primitive integrals (counting zeros) :       26796
+
+
+  Average time for zero/non-zero integrals     :    3.7 microseconds
+  Average time for primitive integrals         :    0.1 microseconds
+
+ Average reduction of primitive ODC vectors:    2.50 %
+ Average reduction of contracted ODC vectors:   0.00 %
+  Time used in GETFD      is       0.82 seconds
+
+  ---------- Output from MAKEGD ----------
+
+
+
+ Perturbation symmetry ............ :       1
+ Orbital variables         - NWOPPT :      10
+ Configuration variables   - NCONST :       0
+ Total number of variables - NVARPT :      10
+
+
+ Differentiation Direction and symmetry  1  1
+ ============================================ 
+
+
+SIRFCK: AO-direct construction of   1 Fock matrices
+        IFCTYP:   22
+
+
+                                Output from MKDRAO
+                                ------------------
+
+* Reduced AO-matrix no.    1
+               1(O    s)   2(O    p)   3(H    s)   4(H    s)
+   1(O    s)   5.912D-19   1.069D-02   1.385D-16   2.750D-17
+   2(O    p)   1.069D-02   1.695D-01   6.590D-02   6.590D-02
+   3(H    s)   1.385D-16   6.590D-02   0.000D+00   1.301D-18
+   4(H    s)   2.750D-17   6.590D-02   1.301D-18   0.000D+00
+
+
+  Maximum work space allocations in TWOINT
+  ----------------------------------------
+
+ Total allocation:                           9432
+ Expansion coefficients (electron 1):         324
+ Expansion coefficients (electron 2):         324
+ Two-electron densities:                        0
+ SO integrals:                                  0
+ AO integrals:                                 36
+ Hermite integrals:                          3240
+ Hermite integral pointer:                      0
+ Hermite-Cartesian integrals:                 540
+ Gamma functions:                             972
+ Work space for Hermite integrals:           3240
+ Allocations in C1DRIV:                      1620
+ Allocations in C2DRIV:                         7
+ Allocations in C2HINT:                        91
+ Allocations in C2EINT:                         0
+
+ Allocations in INTEXP:                         0
+ Allocations in PPRIM :                         0
+ Allocations in DRSYM2:                         0
+
+
+
+  Performance of TWOINT
+  ---------------------
+
+  Number of contracted functions:    7
+  Number of primitive  functions:   21
+
+  Number of integrals written                    :           0
+  Number of contracted integrals (counting zeros):         406
+  Number of primitive integrals (counting zeros) :       26796
+
+
+  Average time for zero/non-zero integrals     :    1.5 microseconds
+  Average time for primitive integrals         :    0.0 microseconds
+
+ Average reduction of primitive ODC vectors:    2.50 %
+ Average reduction of contracted ODC vectors:   0.00 %
+* Screening statistics HERFCK_1/TWOINT
+     Step1        Step2        Coulomb      Exchange   WALL-time
+        0.00%       38.68%        0.00%        0.00%    0.00000000s
+
+
+  Maximum work space allocations in TWOINT
+  ----------------------------------------
+
+ Total allocation:                           9432
+ Expansion coefficients (electron 1):         324
+ Expansion coefficients (electron 2):         324
+ Two-electron densities:                        0
+ SO integrals:                                  0
+ AO integrals:                                 36
+ Hermite integrals:                          3240
+ Hermite integral pointer:                      0
+ Hermite-Cartesian integrals:                 540
+ Gamma functions:                             972
+ Work space for Hermite integrals:           3240
+ Allocations in C1DRIV:                      1620
+ Allocations in C2DRIV:                         7
+ Allocations in C2HINT:                        91
+ Allocations in C2EINT:                         0
+
+ Allocations in INTEXP:                         0
+ Allocations in PPRIM :                         0
+ Allocations in DRSYM2:                         0
+
+
+
+  Performance of TWOINT
+  ---------------------
+
+  Number of contracted functions:    7
+  Number of primitive  functions:   21
+
+  Number of integrals written                    :           0
+  Number of contracted integrals (counting zeros):         406
+  Number of primitive integrals (counting zeros) :       26796
+
+
+  Average time for zero/non-zero integrals     :    1.3 microseconds
+  Average time for primitive integrals         :    0.0 microseconds
+
+ Average reduction of primitive ODC vectors:    2.50 %
+ Average reduction of contracted ODC vectors:   0.00 %
+* Screening statistics HERFCK_1/TWOINT-hfxatt
+     Step1        Step2        Coulomb      Exchange   WALL-time
+        0.00%       38.68%        0.00%        0.00%    0.00100005s
+
+ SIRFCK: CPU and WALL time used in Fock matrix constructions     0.001     0.001
+  Time used in ABARHS     is       0.27 seconds
+
+
+ Differentiation Direction and symmetry  2  1
+ ============================================ 
+
+
+SIRFCK: AO-direct construction of   1 Fock matrices
+        IFCTYP:   22
+
+
+                                Output from MKDRAO
+                                ------------------
+
+* Reduced AO-matrix no.    1
+               1(O    s)   2(O    p)   3(H    s)   4(H    s)
+   1(O    s)   2.626D-33   7.930D-16   1.089D-31   8.773D-32
+   2(O    p)   7.930D-16   2.348D-01   1.740D-01   1.740D-01
+   3(H    s)   1.089D-31   1.740D-01   0.000D+00   5.506D-33
+   4(H    s)   8.773D-32   1.740D-01   5.506D-33   0.000D+00
+
+
+  Maximum work space allocations in TWOINT
+  ----------------------------------------
+
+ Total allocation:                           9432
+ Expansion coefficients (electron 1):         324
+ Expansion coefficients (electron 2):         324
+ Two-electron densities:                        0
+ SO integrals:                                  0
+ AO integrals:                                 36
+ Hermite integrals:                          3240
+ Hermite integral pointer:                      0
+ Hermite-Cartesian integrals:                 540
+ Gamma functions:                             972
+ Work space for Hermite integrals:           3240
+ Allocations in C1DRIV:                      1620
+ Allocations in C2DRIV:                         7
+ Allocations in C2HINT:                        91
+ Allocations in C2EINT:                         0
+
+ Allocations in INTEXP:                         0
+ Allocations in PPRIM :                         0
+ Allocations in DRSYM2:                         0
+
+
+
+  Performance of TWOINT
+  ---------------------
+
+  Number of contracted functions:    7
+  Number of primitive  functions:   21
+
+  Number of integrals written                    :           0
+  Number of contracted integrals (counting zeros):         406
+  Number of primitive integrals (counting zeros) :       26796
+
+
+  Average time for zero/non-zero integrals     :    1.5 microseconds
+  Average time for primitive integrals         :    0.0 microseconds
+
+ Average reduction of primitive ODC vectors:    2.50 %
+ Average reduction of contracted ODC vectors:   0.00 %
+* Screening statistics HERFCK_1/TWOINT
+     Step1        Step2        Coulomb      Exchange   WALL-time
+        0.00%       38.68%        0.00%        0.00%    0.00000000s
+
+
+  Maximum work space allocations in TWOINT
+  ----------------------------------------
+
+ Total allocation:                           9432
+ Expansion coefficients (electron 1):         324
+ Expansion coefficients (electron 2):         324
+ Two-electron densities:                        0
+ SO integrals:                                  0
+ AO integrals:                                 36
+ Hermite integrals:                          3240
+ Hermite integral pointer:                      0
+ Hermite-Cartesian integrals:                 540
+ Gamma functions:                             972
+ Work space for Hermite integrals:           3240
+ Allocations in C1DRIV:                      1620
+ Allocations in C2DRIV:                         7
+ Allocations in C2HINT:                        91
+ Allocations in C2EINT:                         0
+
+ Allocations in INTEXP:                         0
+ Allocations in PPRIM :                         0
+ Allocations in DRSYM2:                         0
+
+
+
+  Performance of TWOINT
+  ---------------------
+
+  Number of contracted functions:    7
+  Number of primitive  functions:   21
+
+  Number of integrals written                    :           0
+  Number of contracted integrals (counting zeros):         406
+  Number of primitive integrals (counting zeros) :       26796
+
+
+  Average time for zero/non-zero integrals     :    1.3 microseconds
+  Average time for primitive integrals         :    0.0 microseconds
+
+ Average reduction of primitive ODC vectors:    2.50 %
+ Average reduction of contracted ODC vectors:   0.00 %
+* Screening statistics HERFCK_1/TWOINT-hfxatt
+     Step1        Step2        Coulomb      Exchange   WALL-time
+        0.00%       38.68%        0.00%        0.00%    0.00100005s
+
+ SIRFCK: CPU and WALL time used in Fock matrix constructions     0.001     0.001
+  Time used in ABARHS     is       0.26 seconds
+
+
+ Differentiation Direction and symmetry  3  1
+ ============================================ 
+
+
+SIRFCK: AO-direct construction of   1 Fock matrices
+        IFCTYP:   22
+
+
+                                Output from MKDRAO
+                                ------------------
+
+* Reduced AO-matrix no.    1
+               1(O    s)   2(O    p)   3(H    s)   4(H    s)
+   1(O    s)   1.061D-16   1.693D-01   8.293D-02   8.293D-02
+   2(O    p)   1.693D-01   3.311D-01   2.165D-01   2.165D-01
+   3(H    s)   8.293D-02   2.165D-01   0.000D+00   1.529D-01
+   4(H    s)   8.293D-02   2.165D-01   1.529D-01   0.000D+00
+
+
+  Maximum work space allocations in TWOINT
+  ----------------------------------------
+
+ Total allocation:                           9432
+ Expansion coefficients (electron 1):         324
+ Expansion coefficients (electron 2):         324
+ Two-electron densities:                        0
+ SO integrals:                                  0
+ AO integrals:                                 36
+ Hermite integrals:                          3240
+ Hermite integral pointer:                      0
+ Hermite-Cartesian integrals:                 540
+ Gamma functions:                             972
+ Work space for Hermite integrals:           3240
+ Allocations in C1DRIV:                      1620
+ Allocations in C2DRIV:                         7
+ Allocations in C2HINT:                        91
+ Allocations in C2EINT:                         0
+
+ Allocations in INTEXP:                         0
+ Allocations in PPRIM :                         0
+ Allocations in DRSYM2:                         0
+
+
+
+  Performance of TWOINT
+  ---------------------
+
+  Number of contracted functions:    7
+  Number of primitive  functions:   21
+
+  Number of integrals written                    :           0
+  Number of contracted integrals (counting zeros):         406
+  Number of primitive integrals (counting zeros) :       26796
+
+
+  Average time for zero/non-zero integrals     :    1.7 microseconds
+  Average time for primitive integrals         :    0.0 microseconds
+
+ Average reduction of primitive ODC vectors:    2.50 %
+ Average reduction of contracted ODC vectors:   0.00 %
+* Screening statistics HERFCK_1/TWOINT
+     Step1        Step2        Coulomb      Exchange   WALL-time
+        0.00%       38.68%        0.00%        0.00%    0.00000000s
+
+
+  Maximum work space allocations in TWOINT
+  ----------------------------------------
+
+ Total allocation:                           9432
+ Expansion coefficients (electron 1):         324
+ Expansion coefficients (electron 2):         324
+ Two-electron densities:                        0
+ SO integrals:                                  0
+ AO integrals:                                 36
+ Hermite integrals:                          3240
+ Hermite integral pointer:                      0
+ Hermite-Cartesian integrals:                 540
+ Gamma functions:                             972
+ Work space for Hermite integrals:           3240
+ Allocations in C1DRIV:                      1620
+ Allocations in C2DRIV:                         7
+ Allocations in C2HINT:                        91
+ Allocations in C2EINT:                         0
+
+ Allocations in INTEXP:                         0
+ Allocations in PPRIM :                         0
+ Allocations in DRSYM2:                         0
+
+
+
+  Performance of TWOINT
+  ---------------------
+
+  Number of contracted functions:    7
+  Number of primitive  functions:   21
+
+  Number of integrals written                    :           0
+  Number of contracted integrals (counting zeros):         406
+  Number of primitive integrals (counting zeros) :       26796
+
+
+  Average time for zero/non-zero integrals     :    1.9 microseconds
+  Average time for primitive integrals         :    0.0 microseconds
+
+ Average reduction of primitive ODC vectors:    2.50 %
+ Average reduction of contracted ODC vectors:   0.00 %
+* Screening statistics HERFCK_1/TWOINT-hfxatt
+     Step1        Step2        Coulomb      Exchange   WALL-time
+        0.00%       38.68%        0.00%        0.00%    0.00099993s
+
+ SIRFCK: CPU and WALL time used in Fock matrix constructions     0.002     0.001
+  Time used in ABARHS     is       0.29 seconds
+
+
+        Lowest-order reorthonormalization contribution to susceptibilities
+        ------------------------------------------------------------------
+
+
+               Column   1     Column   2     Column   3
+       1       0.43331522    -0.00000000     0.00000000
+       2      -0.00000000     0.79125008     0.00000000
+       3       0.00000000     0.00000000     1.36633455
+    ==== End of matrix output ====
+
+
+ Perturbation symmetry ............ :       1
+ Orbital variables         - NWOPPT :      10
+ Configuration variables   - NCONST :       0
+ Total number of variables - NVARPT :      10
+  Time used in RHSIDE     is       1.64 seconds
+
+
+  ---------- Output from LRSDRV ---------- 
+
+
+
+ Perturbation symmetry ............ :       1
+ Orbital variables         - NWOPPT :      10
+ Configuration variables   - NCONST :       0
+ Total number of variables - NVARPT :      10
+
+
+  THIS IS OUTPUT FROM THE MCSCF AND SOPPA RESPONSE SOLVER
+ ---------------------------------------------------------
+
+
+ Symmetry of singlet property operator     1
+ Number of operators for singlet linear response equations:     1
+ Number of response frequencies:     1
+ Convergence threshold:     1.00D-10
+
+
+ ---------- Symmetry of excitation/property operator    1
+
+ Number of operators for linear response equations:     1
+ Number of response frequencies:     1
+
+
+ RSPLLE -- linear response calculation for symmetry  1
+ RSPLLE -- operator no.  1 out of  1: MAGFLD.1
+ RSPLLE -- frequencies :  0.000000
+
+
+
+ ---  SOLVING SETS OF LINEAR EQUATIONS FOR LINEAR RESPONSE PROPERTIES ---
+
+ Operator symmetry = 1  ( A  ); triplet =   F
+
+
+ ** RSPCTL MICROITERATION NUMBER    1
+
+
+                                Output from MKDRAO
+                                ------------------
+
+* Reduced AO-matrix no.    1
+               1(O    s)   2(O    p)   3(H    s)   4(H    s)
+   1(O    s)   2.960D-15   1.710D+00   3.194D-16   3.087D-15
+   2(O    p)   2.776D-15   1.494D+00   1.966D-15   2.697D-15
+   3(H    s)   5.043D-15   1.569D+00   1.942D-15   4.294D-15
+   4(H    s)   3.885D-16   1.569D+00   1.356D-15   1.371D-15
+
+
+  Maximum work space allocations in TWOINT
+  ----------------------------------------
+
+ Total allocation:                           9432
+ Expansion coefficients (electron 1):         324
+ Expansion coefficients (electron 2):         324
+ Two-electron densities:                        0
+ SO integrals:                                  0
+ AO integrals:                                 36
+ Hermite integrals:                          3240
+ Hermite integral pointer:                      0
+ Hermite-Cartesian integrals:                 540
+ Gamma functions:                             972
+ Work space for Hermite integrals:           3240
+ Allocations in C1DRIV:                      1620
+ Allocations in C2DRIV:                         7
+ Allocations in C2HINT:                        91
+ Allocations in C2EINT:                         0
+
+ Allocations in INTEXP:                         0
+ Allocations in PPRIM :                         0
+ Allocations in DRSYM2:                         0
+
+
+
+  Performance of TWOINT
+  ---------------------
+
+  Number of contracted functions:    7
+  Number of primitive  functions:   21
+
+  Number of integrals written                    :           0
+  Number of contracted integrals (counting zeros):         406
+  Number of primitive integrals (counting zeros) :       26796
+
+
+  Average time for zero/non-zero integrals     :    1.4 microseconds
+  Average time for primitive integrals         :    0.0 microseconds
+
+ Average reduction of primitive ODC vectors:    2.50 %
+ Average reduction of contracted ODC vectors:   0.00 %
+* Screening statistics HERFCK_1/TWOINT
+     Step1        Step2        Coulomb      Exchange   WALL-time
+        0.00%       38.68%        0.00%        0.00%    0.00000000s
+
+
+  Maximum work space allocations in TWOINT
+  ----------------------------------------
+
+ Total allocation:                           9432
+ Expansion coefficients (electron 1):         324
+ Expansion coefficients (electron 2):         324
+ Two-electron densities:                        0
+ SO integrals:                                  0
+ AO integrals:                                 36
+ Hermite integrals:                          3240
+ Hermite integral pointer:                      0
+ Hermite-Cartesian integrals:                 540
+ Gamma functions:                             972
+ Work space for Hermite integrals:           3240
+ Allocations in C1DRIV:                      1620
+ Allocations in C2DRIV:                         7
+ Allocations in C2HINT:                        91
+ Allocations in C2EINT:                         0
+
+ Allocations in INTEXP:                         0
+ Allocations in PPRIM :                         0
+ Allocations in DRSYM2:                         0
+
+
+
+  Performance of TWOINT
+  ---------------------
+
+  Number of contracted functions:    7
+  Number of primitive  functions:   21
+
+  Number of integrals written                    :           0
+  Number of contracted integrals (counting zeros):         406
+  Number of primitive integrals (counting zeros) :       26796
+
+
+  Average time for zero/non-zero integrals     :    1.2 microseconds
+  Average time for primitive integrals         :    0.0 microseconds
+
+ Average reduction of primitive ODC vectors:    2.50 %
+ Average reduction of contracted ODC vectors:   0.00 %
+* Screening statistics HERFCK_1/TWOINT-hfxatt
+     Step1        Step2        Coulomb      Exchange   WALL-time
+        0.00%       38.68%        0.00%        0.00%    0.00100005s
+
+       No.  Residual tot.,    conf., and orb.    Bnorm      Frequency 
+      ----------------------------------------------------------------
+         1    1.14028D-15  0.00D+00  1.14D-15  7.23D-01    0.00000D+00
+
+ *** THE REQUESTED    1 SOLUTION VECTORS CONVERGED
+
+ *** RSPCTL MICROITERATIONS CONVERGED SYMMETRY 1
+
+
+ Time used in linear response calculation is      0.25 CPU seconds for symmetry 1
+
+ Total time used in response solver is         0.25 CPU seconds.
+    Convergence for "MAGFLD.1". Last residual and threshold:   0.00000   0.00000;  # trial vectors: 1
+
+
+  THIS IS OUTPUT FROM THE MCSCF AND SOPPA RESPONSE SOLVER
+ ---------------------------------------------------------
+
+
+ Symmetry of singlet property operator     1
+ Number of operators for singlet linear response equations:     1
+ Number of response frequencies:     1
+ Convergence threshold:     1.00D-10
+
+
+ ---------- Symmetry of excitation/property operator    1
+
+ Number of operators for linear response equations:     1
+ Number of response frequencies:     1
+
+
+ RSPLLE -- linear response calculation for symmetry  1
+ RSPLLE -- operator no.  1 out of  1: MAGFLD.2
+ RSPLLE -- frequencies :  0.000000
+
+
+
+ ---  SOLVING SETS OF LINEAR EQUATIONS FOR LINEAR RESPONSE PROPERTIES ---
+
+ Operator symmetry = 1  ( A  ); triplet =   F
+
+
+ ** RSPCTL MICROITERATION NUMBER    1
+
+
+                                Output from MKDRAO
+                                ------------------
+
+* Reduced AO-matrix no.    1
+               1(O    s)   2(O    p)   3(H    s)   4(H    s)
+   1(O    s)   9.484D-17   1.247D-14   3.973D-15   3.927D-15
+   2(O    p)   2.078D-15   1.967D+00   3.473D-15   3.432D-15
+   3(H    s)   1.829D-15   1.649D+00   3.177D-15   5.484D-15
+   4(H    s)   1.655D-15   1.649D+00   4.115D-15   1.723D-15
+
+
+  Maximum work space allocations in TWOINT
+  ----------------------------------------
+
+ Total allocation:                           9432
+ Expansion coefficients (electron 1):         324
+ Expansion coefficients (electron 2):         324
+ Two-electron densities:                        0
+ SO integrals:                                  0
+ AO integrals:                                 36
+ Hermite integrals:                          3240
+ Hermite integral pointer:                      0
+ Hermite-Cartesian integrals:                 540
+ Gamma functions:                             972
+ Work space for Hermite integrals:           3240
+ Allocations in C1DRIV:                      1620
+ Allocations in C2DRIV:                         7
+ Allocations in C2HINT:                        91
+ Allocations in C2EINT:                         0
+
+ Allocations in INTEXP:                         0
+ Allocations in PPRIM :                         0
+ Allocations in DRSYM2:                         0
+
+
+
+  Performance of TWOINT
+  ---------------------
+
+  Number of contracted functions:    7
+  Number of primitive  functions:   21
+
+  Number of integrals written                    :           0
+  Number of contracted integrals (counting zeros):         406
+  Number of primitive integrals (counting zeros) :       26796
+
+
+  Average time for zero/non-zero integrals     :    1.4 microseconds
+  Average time for primitive integrals         :    0.0 microseconds
+
+ Average reduction of primitive ODC vectors:    2.50 %
+ Average reduction of contracted ODC vectors:   0.00 %
+* Screening statistics HERFCK_1/TWOINT
+     Step1        Step2        Coulomb      Exchange   WALL-time
+        0.00%       38.68%        0.00%        0.00%    0.00100005s
+
+
+  Maximum work space allocations in TWOINT
+  ----------------------------------------
+
+ Total allocation:                           9432
+ Expansion coefficients (electron 1):         324
+ Expansion coefficients (electron 2):         324
+ Two-electron densities:                        0
+ SO integrals:                                  0
+ AO integrals:                                 36
+ Hermite integrals:                          3240
+ Hermite integral pointer:                      0
+ Hermite-Cartesian integrals:                 540
+ Gamma functions:                             972
+ Work space for Hermite integrals:           3240
+ Allocations in C1DRIV:                      1620
+ Allocations in C2DRIV:                         7
+ Allocations in C2HINT:                        91
+ Allocations in C2EINT:                         0
+
+ Allocations in INTEXP:                         0
+ Allocations in PPRIM :                         0
+ Allocations in DRSYM2:                         0
+
+
+
+  Performance of TWOINT
+  ---------------------
+
+  Number of contracted functions:    7
+  Number of primitive  functions:   21
+
+  Number of integrals written                    :           0
+  Number of contracted integrals (counting zeros):         406
+  Number of primitive integrals (counting zeros) :       26796
+
+
+  Average time for zero/non-zero integrals     :    1.3 microseconds
+  Average time for primitive integrals         :    0.0 microseconds
+
+ Average reduction of primitive ODC vectors:    2.50 %
+ Average reduction of contracted ODC vectors:   0.00 %
+* Screening statistics HERFCK_1/TWOINT-hfxatt
+     Step1        Step2        Coulomb      Exchange   WALL-time
+        0.00%       38.68%        0.00%        0.00%    0.00000000s
+
+       No.  Residual tot.,    conf., and orb.    Bnorm      Frequency 
+      ----------------------------------------------------------------
+         1    1.52403D-15  0.00D+00  1.52D-15  6.63D-01    0.00000D+00
+
+ *** THE REQUESTED    1 SOLUTION VECTORS CONVERGED
+
+ *** RSPCTL MICROITERATIONS CONVERGED SYMMETRY 1
+
+
+ Time used in linear response calculation is      0.26 CPU seconds for symmetry 1
+
+ Total time used in response solver is         0.26 CPU seconds.
+    Convergence for "MAGFLD.2". Last residual and threshold:   0.00000   0.00000;  # trial vectors: 1
+
+
+  THIS IS OUTPUT FROM THE MCSCF AND SOPPA RESPONSE SOLVER
+ ---------------------------------------------------------
+
+
+ Symmetry of singlet property operator     1
+ Number of operators for singlet linear response equations:     1
+ Number of response frequencies:     1
+ Convergence threshold:     1.00D-10
+
+
+ ---------- Symmetry of excitation/property operator    1
+
+ Number of operators for linear response equations:     1
+ Number of response frequencies:     1
+
+
+ RSPLLE -- linear response calculation for symmetry  1
+ RSPLLE -- operator no.  1 out of  1: MAGFLD.3
+ RSPLLE -- frequencies :  0.000000
+
+
+
+ ---  SOLVING SETS OF LINEAR EQUATIONS FOR LINEAR RESPONSE PROPERTIES ---
+
+ Operator symmetry = 1  ( A  ); triplet =   F
+
+
+ ** RSPCTL MICROITERATION NUMBER    1
+
+
+                                Output from MKDRAO
+                                ------------------
+
+* Reduced AO-matrix no.    1
+               1(O    s)   2(O    p)   3(H    s)   4(H    s)
+   1(O    s)   1.058D-14   5.993D-01   4.440D-01   4.440D-01
+   2(O    p)   4.769D-01   1.238D+00   5.140D-01   5.140D-01
+   3(H    s)   3.999D-01   1.038D+00   2.357D-02   8.384D-01
+   4(H    s)   3.999D-01   1.038D+00   8.384D-01   2.357D-02
+
+
+  Maximum work space allocations in TWOINT
+  ----------------------------------------
+
+ Total allocation:                           9432
+ Expansion coefficients (electron 1):         324
+ Expansion coefficients (electron 2):         324
+ Two-electron densities:                        0
+ SO integrals:                                  0
+ AO integrals:                                 36
+ Hermite integrals:                          3240
+ Hermite integral pointer:                      0
+ Hermite-Cartesian integrals:                 540
+ Gamma functions:                             972
+ Work space for Hermite integrals:           3240
+ Allocations in C1DRIV:                      1620
+ Allocations in C2DRIV:                         7
+ Allocations in C2HINT:                        91
+ Allocations in C2EINT:                         0
+
+ Allocations in INTEXP:                         0
+ Allocations in PPRIM :                         0
+ Allocations in DRSYM2:                         0
+
+
+
+  Performance of TWOINT
+  ---------------------
+
+  Number of contracted functions:    7
+  Number of primitive  functions:   21
+
+  Number of integrals written                    :           0
+  Number of contracted integrals (counting zeros):         406
+  Number of primitive integrals (counting zeros) :       26796
+
+
+  Average time for zero/non-zero integrals     :    1.6 microseconds
+  Average time for primitive integrals         :    0.0 microseconds
+
+ Average reduction of primitive ODC vectors:    2.50 %
+ Average reduction of contracted ODC vectors:   0.00 %
+* Screening statistics HERFCK_1/TWOINT
+     Step1        Step2        Coulomb      Exchange   WALL-time
+        0.00%       38.68%        0.00%        0.00%    0.00000000s
+
+
+  Maximum work space allocations in TWOINT
+  ----------------------------------------
+
+ Total allocation:                           9432
+ Expansion coefficients (electron 1):         324
+ Expansion coefficients (electron 2):         324
+ Two-electron densities:                        0
+ SO integrals:                                  0
+ AO integrals:                                 36
+ Hermite integrals:                          3240
+ Hermite integral pointer:                      0
+ Hermite-Cartesian integrals:                 540
+ Gamma functions:                             972
+ Work space for Hermite integrals:           3240
+ Allocations in C1DRIV:                      1620
+ Allocations in C2DRIV:                         7
+ Allocations in C2HINT:                        91
+ Allocations in C2EINT:                         0
+
+ Allocations in INTEXP:                         0
+ Allocations in PPRIM :                         0
+ Allocations in DRSYM2:                         0
+
+
+
+  Performance of TWOINT
+  ---------------------
+
+  Number of contracted functions:    7
+  Number of primitive  functions:   21
+
+  Number of integrals written                    :           0
+  Number of contracted integrals (counting zeros):         406
+  Number of primitive integrals (counting zeros) :       26796
+
+
+  Average time for zero/non-zero integrals     :    1.4 microseconds
+  Average time for primitive integrals         :    0.0 microseconds
+
+ Average reduction of primitive ODC vectors:    2.50 %
+ Average reduction of contracted ODC vectors:   0.00 %
+* Screening statistics HERFCK_1/TWOINT-hfxatt
+     Step1        Step2        Coulomb      Exchange   WALL-time
+        0.00%       38.68%        0.00%        0.00%    0.00100005s
+
+       No.  Residual tot.,    conf., and orb.    Bnorm      Frequency 
+      ----------------------------------------------------------------
+         1    2.56178D-01  0.00D+00  2.56D-01  7.24D-01    0.00000D+00
+
+ ** RSPCTL MICROITERATION NUMBER    2
+
+
+                                Output from MKDRAO
+                                ------------------
+
+* Reduced AO-matrix no.    1
+               1(O    s)   2(O    p)   3(H    s)   4(H    s)
+   1(O    s)   3.401D-14   2.000D-01   1.481D-01   1.481D-01
+   2(O    p)   1.856D+00   3.763D-01   1.295D-01   1.295D-01
+   3(H    s)   1.556D+00   3.155D-01   9.180D-02   1.801D-01
+   4(H    s)   1.556D+00   3.155D-01   1.801D-01   9.180D-02
+
+
+  Maximum work space allocations in TWOINT
+  ----------------------------------------
+
+ Total allocation:                           9432
+ Expansion coefficients (electron 1):         324
+ Expansion coefficients (electron 2):         324
+ Two-electron densities:                        0
+ SO integrals:                                  0
+ AO integrals:                                 36
+ Hermite integrals:                          3240
+ Hermite integral pointer:                      0
+ Hermite-Cartesian integrals:                 540
+ Gamma functions:                             972
+ Work space for Hermite integrals:           3240
+ Allocations in C1DRIV:                      1620
+ Allocations in C2DRIV:                         7
+ Allocations in C2HINT:                        91
+ Allocations in C2EINT:                         0
+
+ Allocations in INTEXP:                         0
+ Allocations in PPRIM :                         0
+ Allocations in DRSYM2:                         0
+
+
+
+  Performance of TWOINT
+  ---------------------
+
+  Number of contracted functions:    7
+  Number of primitive  functions:   21
+
+  Number of integrals written                    :           0
+  Number of contracted integrals (counting zeros):         406
+  Number of primitive integrals (counting zeros) :       26796
+
+
+  Average time for zero/non-zero integrals     :    1.5 microseconds
+  Average time for primitive integrals         :    0.0 microseconds
+
+ Average reduction of primitive ODC vectors:    2.50 %
+ Average reduction of contracted ODC vectors:   0.00 %
+* Screening statistics HERFCK_1/TWOINT
+     Step1        Step2        Coulomb      Exchange   WALL-time
+        0.00%       38.68%        0.00%        0.00%    0.00100005s
+
+
+  Maximum work space allocations in TWOINT
+  ----------------------------------------
+
+ Total allocation:                           9432
+ Expansion coefficients (electron 1):         324
+ Expansion coefficients (electron 2):         324
+ Two-electron densities:                        0
+ SO integrals:                                  0
+ AO integrals:                                 36
+ Hermite integrals:                          3240
+ Hermite integral pointer:                      0
+ Hermite-Cartesian integrals:                 540
+ Gamma functions:                             972
+ Work space for Hermite integrals:           3240
+ Allocations in C1DRIV:                      1620
+ Allocations in C2DRIV:                         7
+ Allocations in C2HINT:                        91
+ Allocations in C2EINT:                         0
+
+ Allocations in INTEXP:                         0
+ Allocations in PPRIM :                         0
+ Allocations in DRSYM2:                         0
+
+
+
+  Performance of TWOINT
+  ---------------------
+
+  Number of contracted functions:    7
+  Number of primitive  functions:   21
+
+  Number of integrals written                    :           0
+  Number of contracted integrals (counting zeros):         406
+  Number of primitive integrals (counting zeros) :       26796
+
+
+  Average time for zero/non-zero integrals     :    1.3 microseconds
+  Average time for primitive integrals         :    0.0 microseconds
+
+ Average reduction of primitive ODC vectors:    2.50 %
+ Average reduction of contracted ODC vectors:   0.00 %
+* Screening statistics HERFCK_1/TWOINT-hfxatt
+     Step1        Step2        Coulomb      Exchange   WALL-time
+        0.00%       38.68%        0.00%        0.00%    0.00099993s
+
+       No.  Residual tot.,    conf., and orb.    Bnorm      Frequency 
+      ----------------------------------------------------------------
+         1    4.66396D-02  0.00D+00  4.66D-02  7.42D-01    0.00000D+00
+
+ ** RSPCTL MICROITERATION NUMBER    3
+
+
+                                Output from MKDRAO
+                                ------------------
+
+* Reduced AO-matrix no.    1
+               1(O    s)   2(O    p)   3(H    s)   4(H    s)
+   1(O    s)   5.922D-14   6.071D-01   4.498D-01   4.498D-01
+   2(O    p)   1.366D+00   5.893D-01   3.931D-01   3.931D-01
+   3(H    s)   1.146D+00   5.571D-01   6.362D-01   1.893D-01
+   4(H    s)   1.146D+00   5.571D-01   1.893D-01   6.362D-01
+
+
+  Maximum work space allocations in TWOINT
+  ----------------------------------------
+
+ Total allocation:                           9432
+ Expansion coefficients (electron 1):         324
+ Expansion coefficients (electron 2):         324
+ Two-electron densities:                        0
+ SO integrals:                                  0
+ AO integrals:                                 36
+ Hermite integrals:                          3240
+ Hermite integral pointer:                      0
+ Hermite-Cartesian integrals:                 540
+ Gamma functions:                             972
+ Work space for Hermite integrals:           3240
+ Allocations in C1DRIV:                      1620
+ Allocations in C2DRIV:                         7
+ Allocations in C2HINT:                        91
+ Allocations in C2EINT:                         0
+
+ Allocations in INTEXP:                         0
+ Allocations in PPRIM :                         0
+ Allocations in DRSYM2:                         0
+
+
+
+  Performance of TWOINT
+  ---------------------
+
+  Number of contracted functions:    7
+  Number of primitive  functions:   21
+
+  Number of integrals written                    :           0
+  Number of contracted integrals (counting zeros):         406
+  Number of primitive integrals (counting zeros) :       26796
+
+
+  Average time for zero/non-zero integrals     :    1.6 microseconds
+  Average time for primitive integrals         :    0.0 microseconds
+
+ Average reduction of primitive ODC vectors:    2.50 %
+ Average reduction of contracted ODC vectors:   0.00 %
+* Screening statistics HERFCK_1/TWOINT
+     Step1        Step2        Coulomb      Exchange   WALL-time
+        0.00%       38.68%        0.00%        0.00%    0.00000000s
+
+
+  Maximum work space allocations in TWOINT
+  ----------------------------------------
+
+ Total allocation:                           9432
+ Expansion coefficients (electron 1):         324
+ Expansion coefficients (electron 2):         324
+ Two-electron densities:                        0
+ SO integrals:                                  0
+ AO integrals:                                 36
+ Hermite integrals:                          3240
+ Hermite integral pointer:                      0
+ Hermite-Cartesian integrals:                 540
+ Gamma functions:                             972
+ Work space for Hermite integrals:           3240
+ Allocations in C1DRIV:                      1620
+ Allocations in C2DRIV:                         7
+ Allocations in C2HINT:                        91
+ Allocations in C2EINT:                         0
+
+ Allocations in INTEXP:                         0
+ Allocations in PPRIM :                         0
+ Allocations in DRSYM2:                         0
+
+
+
+  Performance of TWOINT
+  ---------------------
+
+  Number of contracted functions:    7
+  Number of primitive  functions:   21
+
+  Number of integrals written                    :           0
+  Number of contracted integrals (counting zeros):         406
+  Number of primitive integrals (counting zeros) :       26796
+
+
+  Average time for zero/non-zero integrals     :    1.4 microseconds
+  Average time for primitive integrals         :    0.0 microseconds
+
+ Average reduction of primitive ODC vectors:    2.50 %
+ Average reduction of contracted ODC vectors:   0.00 %
+* Screening statistics HERFCK_1/TWOINT-hfxatt
+     Step1        Step2        Coulomb      Exchange   WALL-time
+        0.00%       38.68%        0.00%        0.00%    0.00100005s
+
+       No.  Residual tot.,    conf., and orb.    Bnorm      Frequency 
+      ----------------------------------------------------------------
+         1    1.57450D-03  0.00D+00  1.57D-03  7.43D-01    0.00000D+00
+
+ ** RSPCTL MICROITERATION NUMBER    4
+
+
+                                Output from MKDRAO
+                                ------------------
+
+* Reduced AO-matrix no.    1
+               1(O    s)   2(O    p)   3(H    s)   4(H    s)
+   1(O    s)   9.106D-14   5.469D-01   4.052D-01   4.052D-01
+   2(O    p)   1.217D+00   5.651D-01   3.541D-01   3.541D-01
+   3(H    s)   1.020D+00   5.018D-01   6.122D-01   1.314D-01
+   4(H    s)   1.020D+00   5.018D-01   1.314D-01   6.122D-01
+
+
+  Maximum work space allocations in TWOINT
+  ----------------------------------------
+
+ Total allocation:                           9432
+ Expansion coefficients (electron 1):         324
+ Expansion coefficients (electron 2):         324
+ Two-electron densities:                        0
+ SO integrals:                                  0
+ AO integrals:                                 36
+ Hermite integrals:                          3240
+ Hermite integral pointer:                      0
+ Hermite-Cartesian integrals:                 540
+ Gamma functions:                             972
+ Work space for Hermite integrals:           3240
+ Allocations in C1DRIV:                      1620
+ Allocations in C2DRIV:                         7
+ Allocations in C2HINT:                        91
+ Allocations in C2EINT:                         0
+
+ Allocations in INTEXP:                         0
+ Allocations in PPRIM :                         0
+ Allocations in DRSYM2:                         0
+
+
+
+  Performance of TWOINT
+  ---------------------
+
+  Number of contracted functions:    7
+  Number of primitive  functions:   21
+
+  Number of integrals written                    :           0
+  Number of contracted integrals (counting zeros):         406
+  Number of primitive integrals (counting zeros) :       26796
+
+
+  Average time for zero/non-zero integrals     :    1.4 microseconds
+  Average time for primitive integrals         :    0.0 microseconds
+
+ Average reduction of primitive ODC vectors:    2.50 %
+ Average reduction of contracted ODC vectors:   0.00 %
+* Screening statistics HERFCK_1/TWOINT
+     Step1        Step2        Coulomb      Exchange   WALL-time
+        0.00%       38.68%        0.00%        0.00%    0.00100005s
+
+
+  Maximum work space allocations in TWOINT
+  ----------------------------------------
+
+ Total allocation:                           9432
+ Expansion coefficients (electron 1):         324
+ Expansion coefficients (electron 2):         324
+ Two-electron densities:                        0
+ SO integrals:                                  0
+ AO integrals:                                 36
+ Hermite integrals:                          3240
+ Hermite integral pointer:                      0
+ Hermite-Cartesian integrals:                 540
+ Gamma functions:                             972
+ Work space for Hermite integrals:           3240
+ Allocations in C1DRIV:                      1620
+ Allocations in C2DRIV:                         7
+ Allocations in C2HINT:                        91
+ Allocations in C2EINT:                         0
+
+ Allocations in INTEXP:                         0
+ Allocations in PPRIM :                         0
+ Allocations in DRSYM2:                         0
+
+
+
+  Performance of TWOINT
+  ---------------------
+
+  Number of contracted functions:    7
+  Number of primitive  functions:   21
+
+  Number of integrals written                    :           0
+  Number of contracted integrals (counting zeros):         406
+  Number of primitive integrals (counting zeros) :       26796
+
+
+  Average time for zero/non-zero integrals     :    1.3 microseconds
+  Average time for primitive integrals         :    0.0 microseconds
+
+ Average reduction of primitive ODC vectors:    2.50 %
+ Average reduction of contracted ODC vectors:   0.00 %
+* Screening statistics HERFCK_1/TWOINT-hfxatt
+     Step1        Step2        Coulomb      Exchange   WALL-time
+        0.00%       38.68%        0.00%        0.00%    0.00000000s
+
+       No.  Residual tot.,    conf., and orb.    Bnorm      Frequency 
+      ----------------------------------------------------------------
+         1    1.92932D-16  0.00D+00  1.93D-16  7.43D-01    0.00000D+00
+
+ *** THE REQUESTED    1 SOLUTION VECTORS CONVERGED
+
+ *** RSPCTL MICROITERATIONS CONVERGED SYMMETRY 1
+
+
+ Time used in linear response calculation is      1.13 CPU seconds for symmetry 1
+
+ Total time used in response solver is         1.13 CPU seconds.
+    Convergence for "MAGFLD.3". Last residual and threshold:   0.00000   0.00000;  # trial vectors: 4
+  Time used in LRSDRV     is       1.63 seconds
+  ---------- Output from RELAX ---------- 
+
+
+
+ Perturbation symmetry ............ :       1
+ Orbital variables         - NWOPPT :      10
+ Configuration variables   - NCONST :       0
+ Total number of variables - NVARPT :      10
+
+
+                       Relaxation part of susceptibilities
+                       -----------------------------------
+
+
+               Column   1     Column   2     Column   3
+       1      -0.09974778    -0.00000000    -0.00000000
+       2      -0.00000000    -0.10608913    -0.00000000
+       3      -0.00000000    -0.00000000    -0.17666152
+    ==== End of matrix output ====
+
+
+                  Electronic contribution to molecular g-factor
+                  ---------------------------------------------
+
+
+               Column   1     Column   2     Column   3
+       1      -0.09974778    -0.00000000    -0.00000000
+       2      -0.00000000    -0.10608913    -0.00000000
+       3      -0.00000000    -0.00000000    -0.17666152
+    ==== End of matrix output ====
+
+
+                           Relaxation part of shielding
+                           ----------------------------
+
+                       Bx             By             Bz
+
+        O    x  -127.04503742    -0.00000000    -0.00000000
+        O    y    -0.00000000  -152.64940248     0.00000000
+        O    z    -0.00000000    -0.00000000  -162.96739600
+
+        H    x     0.94866378    -5.26074366     0.00000000
+        H    y    -6.97565071     1.49460028    -0.00000000
+        H    z     0.00000000     0.00000000     4.30652388
+
+        H    x     0.94866378     5.26074366    -0.00000000
+        H    y     6.97565071     1.49460028    -0.00000000
+        H    z    -0.00000000     0.00000000     4.30652388
+
+
+
+  Time used in RELAX      is       1.73 seconds
+
+
+   ***************************************************************************
+   ************************ FINAL RESULTS from ABACUS ************************
+   ***************************************************************************
+
+
+ 
+     Date and time (Linux)  : Tue Oct 20 09:06:41 2026
+     Host name              : SDU-143122                              
+
+
+                             Molecular geometry (au)
+                             -----------------------
+
+ O          0.0000000000           -0.2249000000            0.0000000000
+ H          1.4523000000            0.8996000000            0.0000000000
+ H         -1.4523000000            0.8996000000            0.0000000000
+
+
+
+
+
+                        Molecular wave function and energy
+                        ----------------------------------
+
+     Spatial symmetry   1 ( A   )
+     Spin multiplicity  1
+     2 * M_S            0
+     State number       1
+     Total charge       0
+
+     Total energy        -75.1927951974 au (Hartrees)
+                         -2046.10003994 eV
+                           -197418.6534 kJ/mol
+                            -47184.1906 kcal/mol
+
+
+                   Scalar Breit-Pauli relativistic corrections
+                   -------------------------------------------
+
+     Darwin correction:                          0.1294042642 au
+     Mass-velocity correction:                  -0.1668395892 au
+
+     Total relativistic correction:             -0.0374353250 au ( 0.0498%)
+     Non-relativistic + relativistic energy:   -75.2302305223 au
+
+
+
+      (Note that these corrections are NOT included in the results below.)
+
+
+                                  Dipole moment
+                                  -------------
+
+                 au               Debye          C m (/(10**-30)
+              0.651737           1.656551           5.525659
+
+
+                             Dipole moment components
+                             ------------------------
+
+                 au               Debye          C m (/(10**-30)
+
+      x     -0.00000000        -0.00000000        -0.00000000
+      y      0.65173728         1.65655083         5.52565878
+      z     -0.00000000        -0.00000000        -0.00000000
+
+
+   Units:   1 a.u. =   2.54175 Debye 
+            1 a.u. =   8.47835 (10**-30) C m (SI)
+
+
+
+
+   ****************************************************************************
+   ************************ ABACUS - MAGNETIZABILITIES ************************
+   ****************************************************************************
+
+
+
+                         One-electron expectation values
+                         -------------------------------
+
+                       Bx                  By                  Bz
+
+  Bx         2.816577256119     -0.000000000000      0.000000000000
+  By        -0.000000000000      2.360642614629     -0.000000000000
+  Bz         0.000000000000     -0.000000000000      2.301243930861
+
+
+       Average value:    2.492821
+
+
+                         Two-electron expectation values
+                         -------------------------------
+
+                       Bx                  By                  Bz
+
+  Bx        -0.700106598358      0.000000000000      0.000000000000
+  By         0.000000000000     -0.495310332203      0.000000000000
+  Bz         0.000000000000      0.000000000000     -0.763125916336
+
+
+       Average value:   -0.652848
+
+
+                             DFT static contribution
+                             -----------------------
+
+                       Bx                  By                  Bz
+
+  Bx         0.021366360803     -0.000000000000      0.000000000000
+  By        -0.000000000000      0.016772467604      0.000000000000
+  Bz         0.000000000000      0.000000000000      0.025478258855
+
+
+       Average value:    0.021206
+
+
+                        Highest-order reorthonormalization
+                        ----------------------------------
+
+                       Bx                  By                  Bz
+
+  Bx        -0.145201541426      0.000000000000      0.000000000000
+  By         0.000000000000     -0.149451196178      0.000000000000
+  Bz         0.000000000000      0.000000000000     -0.240265404065
+
+
+       Average value:   -0.178306
+
+
+                        Lowest-order reorthonormalization
+                        ---------------------------------
+
+                       Bx                  By                  Bz
+
+  Bx         0.433315221590     -0.000000000000      0.000000000000
+  By        -0.000000000000      0.791250079216      0.000000000000
+  Bz         0.000000000000      0.000000000000      1.366334550791
+
+
+       Average value:    0.863633
+
+
+                                    Relaxation
+                                    ----------
+
+                       Bx                  By                  Bz
+
+  Bx        -0.099747781634     -0.000000000000     -0.000000000000
+  By        -0.000000000000     -0.106089132688     -0.000000000000
+  Bz        -0.000000000000     -0.000000000000     -0.176661519682
+
+
+       Average value:   -0.127499
+
+  Units:  JT**(-2)/(10**(-30))   (SI) 
+          ppm cm**(3) mol**(-1)  (cgs)
+
+ London orbitals (GIAOs) used.
+
+
+  Magnetizabilities                    au          SI         cgs
+  ---------------------------------------------------------------
+
+  Isotropic magnetizability:      -2.4190   -190.8847    -11.4953
+  Diamagnetic contribution:       -3.0091   -237.4458    -14.2993
+  Paramagnetic contribution:       0.5901     46.5611      2.8040
+  1st anisotropy:                 -0.1410    -11.1260     -0.6700
+  2nd anisotropy:                  0.1392     10.9848      0.6615
+
+
+
+  Principal values (au, SI, and cgs) and axes:
+  --------------------------------------------
+
+  khi_aa      -2.4178   -190.7906    -11.4897     -0.0000    1.0000    0.0000
+  khi_bb      -2.3262   -183.5615    -11.0543      1.0000    0.0000    0.0000
+  khi_cc      -2.5130   -198.3021    -11.9420      0.0000   -0.0000    1.0000
+
+
+                        Total magnetizability tensor (au)
+                        ---------------------------------
+
+                       Bx                  By                  Bz
+
+  Bx        -2.326202917094      0.000000000000     -0.000000000000
+  By         0.000000000000     -2.417814500380      0.000000000000
+  Bz        -0.000000000000      0.000000000000     -2.513003900424
+
+
+
+                     Diamagnetic magnetizability tensor (au)
+                     ---------------------------------------
+
+                       Bx                  By                  Bz
+
+  Bx        -2.640895386895      0.000000000000      0.000000000000
+  By         0.000000000000     -3.009224625484      0.000000000000
+  Bz         0.000000000000      0.000000000000     -3.377051765954
+
+
+
+                     Paramagnetic magnetizability tensor (au)
+                     ----------------------------------------
+
+                       Bx                  By                  Bz
+
+  Bx         0.314692469801      0.000000000000     -0.000000000000
+  By         0.000000000000      0.591410125104      0.000000000000
+  Bz        -0.000000000000      0.000000000000      0.864047865529
+
+
+
+ ****************************************************************************************
+ ************************ ABACUS - MOLECULAR ROTATIONAL g-TENSOR ************************
+ ****************************************************************************************
+
+
+
+              Nuclear contribution * proton mass * moment of inertia
+              ------------------------------------------------------
+
+                       Bx                  By                  Bz
+
+  Bx         2.121312854577      0.000000000000      0.000000000000
+  By         0.000000000000      4.218350580000      0.000000000000
+  Bz         0.000000000000      0.000000000000      6.339663434577
+
+
+       Average value:        4.226442
+
+
+            Diamagnetic contribution * proton mass * moment of inertia
+            ----------------------------------------------------------
+
+                       Bx                  By                  Bz
+
+  Bx        -0.859778752666      0.000000000000      0.000000000000
+  By         0.000000000000     -1.941283969661     -0.000000000000
+  Bz         0.000000000000     -0.000000000000     -2.749545383390
+
+
+       Average value:       -1.850203
+
+
+            Electronic contribution * proton mass * moment of inertia
+            ---------------------------------------------------------
+
+                       Bx                  By                  Bz
+
+  Bx        -0.398991126537     -0.000000000000     -0.000000000000
+  By        -0.000000000000     -0.424356530753     -0.000000000000
+  Bz        -0.000000000000     -0.000000000000     -0.706646078728
+
+
+       Average value:       -0.509998
+
+
+      Total molecular rotational g-tensor * proton mass * moment of inertia
+      ---------------------------------------------------------------------
+
+                         Bx          By          Bz
+
+            Bx       0.862543   -0.000000    0.000000
+            By      -0.000000    1.852710   -0.000000
+            Bz       0.000000   -0.000000    2.883472
+
+
+       Average value:        1.866242
+
+ London orbitals used.
+
+
+ Principal moments of inertia (a.u.) and principal axes
+ ------------------------------------------------------
+
+   IA    2.263542          1.000000    0.000000    0.000000
+   IB    4.251359          0.000000    1.000000    0.000000
+   IC    6.514902          0.000000    0.000000    1.000000
+
+
+  Molecular rotational g-tensor
+  -----------------------------
+
+  Isotropic g-tensor       :       0.42287068
+  Nuclear contribution     :       0.97454090
+  Diamagnetic contribution :      -0.42255375
+  Electronic contribution  :      -0.12911647
+  1st anisotropy:                 -0.05855853
+  2nd anisotropy:                  0.02413915
+
+
+
+  Molecular rotational g-tensor in principal axis system (a.u.):
+  --------------------------------------------------------------
+
+   A            0.38383165     -0.00000000      0.00000000
+   B           -0.00000000      0.43896344     -0.00000000
+   C            0.00000000     -0.00000000      0.44581693
+
+
+  Nuclear contribution in principal axis system (a.u.):
+  -----------------------------------------------------
+
+   A            0.94398430      0.00000000      0.00000000
+   B            0.00000000      0.99945573      0.00000000
+   C            0.00000000      0.00000000      0.98018269
+
+
+  Electronic contribution in principal axis system (a.u.):
+  --------------------------------------------------------
+
+   A           -0.17755107     -0.00000000     -0.00000000
+   B           -0.00000000     -0.10054299     -0.00000000
+   C           -0.00000000     -0.00000000     -0.10925537
+
+
+  Diamagnetic contribution in principal axis system (a.u.):
+  ---------------------------------------------------------
+
+   A           -0.38260158      0.00000000      0.00000000
+   B            0.00000000     -0.45994930     -0.00000000
+   C            0.00000000     -0.00000000     -0.42511039
+
+
+  ******************************************************************************
+  ************************ ABACUS - CHEMICAL SHIELDINGS ************************
+  ******************************************************************************
+
+
+
+                 Shielding tensors in symmetry coordinates (ppm)
+                 -----------------------------------------------
+
+                       Bx             By             Bz
+
+        O    x   332.32607139    -0.00000000     0.00000000
+        O    y    -0.00000000   325.50935053     0.00000000
+        O    z    -0.00000000    -0.00000000   337.46274285
+
+        H    x    40.36027526     5.59938756    -0.00000000
+        H    y     2.16821190    33.25412398    -0.00000000
+        H    z     0.00000000     0.00000000    27.49155329
+
+        H    x    40.36027526    -5.59938756    -0.00000000
+        H    y    -2.16821190    33.25412398    -0.00000000
+        H    z    -0.00000000     0.00000000    27.49155329
+
+
+
+
+
+  Chemical shielding for O     :
+  ==============================
+
+
+  Shielding constant:    331.7661 ppm
+  Anisotropy:             -9.3851 ppm
+  Asymmetry:               0.8210    
+
+  S parameter:            10.3860 ppm
+  A parameter:             0.0000 ppm
+
+
+  Total shielding tensor (ppm):
+  -----------------------------
+
+                    Bx             By             Bz
+
+  O      x   332.32607139    -0.00000000     0.00000000
+  O      y    -0.00000000   325.50935053     0.00000000
+  O      z    -0.00000000    -0.00000000   337.46274285
+
+
+  Diamagnetic and paramagnetic contributions (ppm):
+  -------------------------------------------------
+
+                 Bx         By         Bz            Bx         By         Bz
+
+  O      x   459.3711     0.0000     0.0000     -127.0450    -0.0000    -0.0000
+  O      y    -0.0000   478.1588     0.0000       -0.0000  -152.6494     0.0000
+  O      z    -0.0000    -0.0000   500.4301       -0.0000    -0.0000  -162.9674
+
+  Diamagnetic contribution:    479.320000         Paramagnetic:    -147.553945
+
+
+  Antisymmetric and traceless symmetric parts (ppm):
+  --------------------------------------------------
+
+                 Bx         By         Bz            Bx         By         Bz
+
+  O      x     0.0000    -0.0000     0.0000        0.5600    -0.0000    -0.0000
+  O      y     0.0000     0.0000     0.0000       -0.0000    -6.2567     0.0000
+  O      z    -0.0000    -0.0000     0.0000       -0.0000     0.0000     5.6967
+
+
+  Principal values and axes:
+  --------------------------
+
+  O         337.462743  =  331.77  +   5.70:    -0.000000  0.000000  1.000000
+  O         332.326071  =  331.77  +   0.56:     1.000000 -0.000000  0.000000
+  O         325.509351  =  331.77  -   6.26:     0.000000  1.000000 -0.000000
+
+
+  Chemical shielding for H     :
+  ==============================
+
+
+  Shielding constant:     33.7020 ppm
+  Anisotropy:             12.5536 ppm
+  Asymmetry:               0.4841    
+
+  S parameter:            13.0348 ppm
+  A parameter:             1.7156 ppm
+
+
+  Total shielding tensor (ppm):
+  -----------------------------
+
+                    Bx             By             Bz
+
+  H      x    40.36027526     5.59938756    -0.00000000
+  H      y     2.16821190    33.25412398    -0.00000000
+  H      z     0.00000000     0.00000000    27.49155329
+
+
+  Diamagnetic and paramagnetic contributions (ppm):
+  -------------------------------------------------
+
+                 Bx         By         Bz            Bx         By         Bz
+
+  H      x    39.4116    10.8601    -0.0000        0.9487    -5.2607     0.0000
+  H      y     9.1439    31.7595    -0.0000       -6.9757     1.4946    -0.0000
+  H      z     0.0000     0.0000    23.1850        0.0000     0.0000     4.3065
+
+  Diamagnetic contribution:     31.452055         Paramagnetic:       2.249929
+
+
+  Antisymmetric and traceless symmetric parts (ppm):
+  --------------------------------------------------
+
+                 Bx         By         Bz            Bx         By         Bz
+
+  H      x     0.0000     1.7156    -0.0000        6.6583     3.8838     0.0000
+  H      y    -1.7156     0.0000    -0.0000        3.8838    -0.4479     0.0000
+  H      z     0.0000     0.0000     0.0000        0.0000     0.0000    -6.2104
+
+
+  Principal values and axes:
+  --------------------------
+
+  H          27.491553  =   33.70  -   6.21:    -0.000000  0.000000  1.000000
+  H          31.543337  =   33.70  -   2.16:    -0.403117  0.915149 -0.000000
+  H          42.071062  =   33.70  +   8.37:     0.915149  0.403117  0.000000
+
+
+  Chemical shielding for H     :
+  ==============================
+
+
+  Shielding constant:     33.7020 ppm
+  Anisotropy:             12.5536 ppm
+  Asymmetry:               0.4841    
+
+  S parameter:            13.0348 ppm
+  A parameter:             1.7156 ppm
+
+
+  Total shielding tensor (ppm):
+  -----------------------------
+
+                    Bx             By             Bz
+
+  H      x    40.36027526    -5.59938756    -0.00000000
+  H      y    -2.16821190    33.25412398    -0.00000000
+  H      z    -0.00000000     0.00000000    27.49155329
+
+
+  Diamagnetic and paramagnetic contributions (ppm):
+  -------------------------------------------------
+
+                 Bx         By         Bz            Bx         By         Bz
+
+  H      x    39.4116   -10.8601    -0.0000        0.9487     5.2607    -0.0000
+  H      y    -9.1439    31.7595    -0.0000        6.9757     1.4946    -0.0000
+  H      z     0.0000    -0.0000    23.1850       -0.0000     0.0000     4.3065
+
+  Diamagnetic contribution:     31.452055         Paramagnetic:       2.249929
+
+
+  Antisymmetric and traceless symmetric parts (ppm):
+  --------------------------------------------------
+
+                 Bx         By         Bz            Bx         By         Bz
+
+  H      x     0.0000    -1.7156     0.0000        6.6583    -3.8838    -0.0000
+  H      y     1.7156     0.0000    -0.0000       -3.8838    -0.4479     0.0000
+  H      z    -0.0000     0.0000     0.0000       -0.0000     0.0000    -6.2104
+
+
+  Principal values and axes:
+  --------------------------
+
+  H          27.491553  =   33.70  -   6.21:     0.000000  0.000000  1.000000
+  H          31.543337  =   33.70  -   2.16:     0.403117  0.915149 -0.000000
+  H          42.071062  =   33.70  +   8.37:     0.915149 -0.403117 -0.000000
+
+
+                         +--------------------------------+
+                         ! Summary of chemical shieldings !
+                         +--------------------------------+
+
+@1  Definitions from J. Mason, Solid state Nuc. Magn. Res. 2 (1993), 285
+
+@1 London orbitals (GIAOs) has been used.
+
+@1 atom   shielding       dia      para     skew      span     (aniso     asym)
+@1 ----------------------------------------------------------------------------
+@1 O       331.7661  479.3200 -147.5539   -0.1406   11.9534    8.5450    1.1966
+@1 H        33.7020   31.4521    2.2499    0.4442   14.5795   12.5536    0.4841
+@1 H        33.7020   31.4521    2.2499    0.4442   14.5795   12.5536    0.4841
+
+
+
+                         +--------------------------------+
+                         ! Summary of chemical shieldings !
+                         +--------------------------------+
+
+@2  Definitions from Smith, Palke, and Grieg, Concepts in Mag. Res. 4 (1992), 107
+
+@2 London orbitals (GIAOs) has been used.
+
+@2 atom   shielding       dia      para     aniso      asym        S        A
+@2 ----------------------------------------------------------------------------
+@2 O       331.7661  479.3200 -147.5539   -9.3851    0.8210   10.3860    0.0000
+@2 H        33.7020   31.4521    2.2499   12.5536    0.4841   13.0348    1.7156
+@2 H        33.7020   31.4521    2.2499   12.5536    0.4841   13.0348    1.7156
+
+
+
+   Interatomic separations (in Angstrom):
+   --------------------------------------
+
+            O           H           H     
+            ------      ------      ------
+ O     :    0.000000
+ H     :    0.971970    0.000000
+ H     :    0.971970    1.537048    0.000000
+
+
+  Max    interatomic separation is    1.5370 Angstrom (    2.9046 Bohr)
+  between atoms    3 and    2, "H     " and "H     ".
+
+  Min HX interatomic separation is    0.9720 Angstrom (    1.8368 Bohr)
+
+
+  Bond distances (Angstrom):
+  --------------------------
+
+                  atom 1     atom 2       distance
+                  ------     ------       --------
+  bond distance:  H          O            0.971970
+  bond distance:  H          O            0.971970
+
+
+  Bond angles (degrees):
+  ----------------------
+
+                  atom 1     atom 2     atom 3         angle
+                  ------     ------     ------         -----
+  bond angle:     H          O          H            104.500
+
+
+
+
+ CPU time statistics for ABACUS
+ ------------------------------
+
+ RHSIDE     00:00:02      33 %
+ LINRES     00:00:02      33 %
+ RELAX      00:00:02      35 %
+
+ TOTAL      00:00:05     100 %
+
+
+  Total CPU  time used in ABACUS:   5.01 seconds
+  Total wall time used in ABACUS:   5.01 seconds
+
+
+                   .-------------------------------------------.
+                   | End of Static Property Section (ABACUS) - |
+                   `-------------------------------------------'
+
+  Total CPU  time used in DALTON:   7.89 seconds
+  Total wall time used in DALTON:   7.89 seconds
+
+ 
+     Date and time (Linux)  : Tue Oct 20 09:06:41 2026
+     Host name              : SDU-143122                              

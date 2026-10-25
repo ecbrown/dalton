@@ -51,7 +51,16 @@
 
 #define __CVERSION__
 #include "general.h"
+#ifdef ENABLE_LIBXC
+#include "xc-backend.h"
+#include "xc-magnetic.h"
+#include <string.h>
+#endif
 #include "integrator.h"
+#ifdef ENABLE_LIBXC
+extern void FSYM(dftpot1_block)(const integer *, const FunDensProp *,
+    const real *, const integer *, SecondDrv *);
+#endif
 #include "functionals.h"
 
 #include "inforb.h"
@@ -122,6 +131,70 @@ void FSYM(autpv)(const integer*isym,const integer*jsym,
                  const integer*norb, const integer*norbt,
 		 real* wrk,integer* lwrk);
 
+#ifdef ENABLE_LIBXC
+static void libxc_invariant_response_block(DftIntegratorBl *grid, real *tmp,
+    integer bllen, integer start, integer end, integer symmetry, integer triplet,
+    const real *kappa_a, const real *kappa_b, real *matrix_a, real *matrix_b, const DaltonXCMGGAResult *ground, const DaltonXCMGGASinglet *singlet_ground)
+{
+    enum { BLOCK=64 };
+    real transition[2][DFT_BLLEN][4], tau[2][DFT_BLLEN]={{0}},lapl[2][DFT_BLLEN]={{0}};
+    real coefficients[2][DFT_BLLEN][6];
+    integer base,i,k,spin,first=start+1,last=end;
+    int nspin=grid->ndmat==2 ? 2 : 1;
+    extern void FSYM(getexp_blocked_tau)(const integer *,const real *,const real *,
+        const integer *,const integer *,const integer *,real *,const integer *,real *);
+    extern void FSYM(getexp_blocked_lapl)(const integer *,const real *,const real *,
+        const integer *,const integer *,const integer *,real *,const integer *,real *);
+    extern void FSYM(distmggakernel)(const integer *,const integer *,const integer *,
+        const integer *,const integer *,const integer *,const integer *,const real *,
+        const real *,real *);
+    for (spin=0;spin<nspin;++spin) {
+        const real *p=spin ? kappa_b : kappa_a;
+        FSYM2(getexp_blocked_gga)(&symmetry,(real *)p,grid->atv,grid->bas_bl_cnt,
+            grid->basblocks,&grid->shl_bl_cnt,tmp,&bllen,transition[spin]);
+        if (grid->needtau) FSYM(getexp_blocked_tau)(&symmetry,p,grid->atv,grid->bas_bl_cnt,
+            (const integer *)grid->basblocks,&grid->shl_bl_cnt,tmp,&bllen,tau[spin]);
+        if (grid->needlap) FSYM(getexp_blocked_lapl)(&symmetry,p,grid->atv,grid->bas_bl_cnt,
+            (const integer *)grid->basblocks,&grid->shl_bl_cnt,tmp,&bllen,lapl[spin]);
+    }
+    for (base=start;base<end;base+=BLOCK) {
+        integer n=end-base<BLOCK ? end-base : BLOCK;
+        for (i=0;i<n;++i) {
+            integer p=base+i;
+            double g[2][3],u[2][6],v[2][6];
+            double weight=.5*grid->weight[grid->curr_point+p];
+            for (spin=0;spin<2;++spin) {
+                int source=nspin==1 ? 0 : spin;
+                double sign=spin && triplet ? -1 : 1;
+                const real *gradient=nspin==1 ? grid->g.grad[p] :
+                    (spin ? grid->g.rad.b[p] : grid->g.rad.a[p]);
+                for (k=0;k<3;++k) g[spin][k]=(nspin==1 ? .5 : 1)*gradient[k];
+                for (k=0;k<4;++k) u[spin][k]=sign*transition[source][p][k];
+                u[spin][4]=sign*tau[source][p];
+                u[spin][5]=sign*lapl[source][p];
+            }
+            if (singlet_ground) {
+                double total[4][6]={{0}},potential[4][6];
+                for (k=0;k<3;++k)total[0][k+1]=2*g[0][k];
+                for (k=0;k<6;++k)total[1][k]=2*u[0][k];
+                dalton_libxc_mgga_singlet_jet(singlet_ground+p-start,1,total,potential);
+                memcpy(v[0],potential[1],sizeof(v[0]));
+                memcpy(v[1],potential[1],sizeof(v[1]));
+            } else dalton_libxc_mgga_kernel(ground+p-start,g,u,v);
+            for (spin=0;spin<nspin;++spin) {
+                for (k=0;k<4;++k) coefficients[spin][p][k]=weight*v[spin][k];
+                coefficients[spin][p][4]=.5*weight*v[spin][4];
+                coefficients[spin][p][5]=weight*v[spin][5];
+            }
+        }
+    }
+    for (spin=0;spin<nspin;++spin)
+        FSYM(distmggakernel)(&symmetry,&bllen,grid->bas_bl_cnt,
+            (const integer *)grid->basblocks,&grid->shl_bl_cnt,&first,&last,
+            &coefficients[spin][0][0],grid->atv,spin ? matrix_b : matrix_a);
+}
+#endif
+
 typedef struct {
     real* dmat, *kappa, *res;
     real* dtgao;
@@ -157,6 +230,11 @@ dft_lin_resp_sync_slaves(real* cmo, integer *nvec, real **zymat,
       {NULL, 0, fortran_MPI_INT} };
     MPI_Bcast(nvec,  1, fortran_MPI_INT, MASTER_NO, MPI_COMM_WORLD);
     FSYM(dftlrsync)();
+    {
+        integer magnetic=dft_magnetic_response();
+        MPI_Bcast(&magnetic,1,fortran_MPI_INT,MASTER_NO,MPI_COMM_WORLD);
+        FSYM(dft_magnetic_context)(&magnetic);
+    }
     if(*zymat == NULL) { /* we are a slave */
         if(lwork<*nvec*inforb_.n2orbx)
             dalton_quit("%s:  slave needs %d words for ZYMAT, available %d",
@@ -235,7 +313,7 @@ lin_resp_cb(DftGrid* grid, LinRespData* data)
                b3[2]*grid->grada[2])*2;
         brz = brg/ngrad;
 
-	dftpot1_(&vxc, &grid->curr_weight, &grid->dp, &data->trplet);
+	dft_grid_pot1(grid,&vxc,&data->trplet);
         facr = vxc.fRZ*b0 + (vxc.fZZ-vxc.fZ/ngrad)*brz + vxc.fZG*brg;
         facr = 2*(facr/ngrad + (vxc.fRG*b0+vxc.fZG*brz +vxc.fGG*brg));
         facg = vxc.fZ/ngrad + vxc.fG;
@@ -272,7 +350,7 @@ lin_resp_cb(DftGrid* grid, LinRespData* data)
     } else { /* dogga == FALSE */
 	real vt;
 	if(fabs(b0)<=grid->dfthri) return;
-	dftpot1_(&vxc, &grid->curr_weight, &grid->dp, &data->trplet);
+	dft_grid_pot1(grid,&vxc,&data->trplet);
 	vt = vxc.fRR*b0;
 	for(isym=0; isym<inforb_.nsym; isym++) {
 	    integer jsym = inforb_.muld2h[data->ksymop-1][isym]-1;
@@ -307,17 +385,27 @@ FSYM2(dft_lin_resp)(real* fmat, real *cmo, real *zymat, integer *trplet,
     struct tms starttm, endtm; clock_t utm;
     real electrons;
     LinRespData lr_data; /* linear response data */
-    DftCallbackData cbdata[1];
+    DftCallbackData cbdata[1] = {{0}};
     DftDensity dens = { dft_dens_restricted, NULL, NULL };
     real dummy;
     integer nvec1=1;
     integer i, j;
-    
+
+#ifdef ENABLE_LIBXC
+    if (dft_needs_meta()) {
+        FSYM2(dft_lin_respf)(&nvec1,fmat,cmo,zymat,trplet,ksymop,work,lwork,iprint);
+        return;
+    }
+#endif
+
     /* WARNING: NO work MAY BE done before syncing slaves! */
     dft_wake_slaves((DFTPropEvalMaster)dft_lin_resp_);    /* NO-OP in serial */
     dft_lin_resp_sync_slaves(cmo,&nvec1,&zymat,trplet,ksymop,
                              &work, *lwork);              /* NO-OP in serial */
 
+#ifdef ENABLE_LIBXC
+    if (selected_func == &LibxcFunctional) dalton_libxc_require_response_order(2);
+#endif
     times(&starttm);
     lr_data.dmat  = malloc(inforb_.n2basx*sizeof(real));
     lr_data.res   = calloc(inforb_.n2basx,sizeof(real));
@@ -336,6 +424,8 @@ FSYM2(dft_lin_resp)(real* fmat, real *cmo, real *zymat, integer *trplet,
                 &inforb_.nbast, &inforb_.nbast);
     }
 
+    cbdata[0].xc_orders = 4;
+    cbdata[0].xc_singlet_orders = *trplet ? 0 : 4;
     cbdata[0].callback = (DftCallback)lin_resp_cb;
     cbdata[0].cb_data  = &lr_data;    
     electrons = dft_integrate_ao(&dens, work, lwork, iprint, 0, 0, 0,
@@ -394,7 +484,7 @@ london_cb(DftGrid* grid, real* d)
     FirstDrv drvs;
     integer lnd_off = grid->london_off*inforb_.nbast;
 
-    dftpot0_(&drvs, &grid->curr_weight, &grid->dp);
+    dft_grid_pot0(grid,&drvs);
     if(grid->dogga) drvs.fZ *= 1.0/grid->dp.grada;
     /*
     fort_print("DFTMAG: (%9.4f,%9.4f,%9.4f): RHO=%g %g %g",
@@ -422,12 +512,27 @@ void
 FSYM2(dft_london)(real* fx, real* fy, real* fz, real* work,
 		  integer* lwork, integer* iprint)
 {
-    DftCallbackData cbdata[1];
+    DftCallbackData cbdata[1] = {{0}};
     DftDensity dens = { dft_dens_restricted, NULL, NULL };
     struct tms starttm, endtm; clock_t utm;
     real electrons;
     integer i, j;
     real* new_work, *xcmat, *dmat;
+    extern void FSYM(dft_require_magnetic)(void);
+    FSYM(dft_require_magnetic)();
+#ifdef ENABLE_LIBXC
+    if(dft_needs_meta()) {
+        extern void FSYM(dftbrhs)(real *,real *,integer *,integer *);
+        real *matrix=calloc(3*inforb_.n2basx,sizeof(real));
+        if(!matrix)dalton_quit("No memory for London XC matrix.");
+        FSYM(dftbrhs)(matrix,work,lwork,iprint);
+        daxpy_(&inforb_.n2basx,&ONER,matrix,&ONEI,fx,&ONEI);
+        daxpy_(&inforb_.n2basx,&ONER,matrix+inforb_.n2basx,&ONEI,fy,&ONEI);
+        daxpy_(&inforb_.n2basx,&ONER,matrix+2*inforb_.n2basx,&ONEI,fz,&ONEI);
+        free(matrix);
+        return;
+    }
+#endif
     integer new_lwork, xc_sz=3*inforb_.n2basx;
 
     xcmat    = work;
@@ -435,6 +540,7 @@ FSYM2(dft_london)(real* fx, real* fy, real* fz, real* work,
     new_work = work + 4*inforb_.n2basx;
     new_lwork = *lwork-4*inforb_.n2basx;
     if (new_lwork<0) stopit_("DFTLND"," ", lwork, lwork, 6, 1);
+    cbdata[0].xc_orders = 2;
     cbdata[0].callback = (DftCallback)london_cb;
     cbdata[0].cb_data  = xcmat;
     dens.dmata = dmat;
@@ -551,19 +657,73 @@ dft_kohn_shamab_collect_info(real*ksm, real* energy, real* work, integer lwork)
 #define dft_kohn_shamab_collect_info(myksm, ksm, energy,lwork)
 #endif /* VAR_MPI */
 
+static void kohn_shamab_prepare(FunDensProp *d, int order)
+{
+    if(order!=1)return;
+    if(d->rhob<1e-20)d->rhob=1e-20;
+    if(d->gradb<1e-20)d->gradb=1e-20;
+    if(d->gradab<1e-20)d->gradab=1e-20;
+}
+
 static void
 kohn_shamab_cb(DftGrid* grid, DftKohnShamU* exc)
 {
     FunFirstFuncDrv drvs;
     integer isym, i, j;
 
+#ifdef ENABLE_LIBXC
+    if (grid->needtau) {
+        DaltonXCMGGAIngredients density;
+        DaltonXCMGGAResult r;
+        int spin, axis;
+        double w = grid->curr_weight;
+        density.rho[0] = grid->dp.rhoa; density.rho[1] = grid->dp.rhob;
+        density.tau[0] = grid->tau[0]; density.tau[1] = grid->tau[1];
+        density.lapl[0] = grid->needlap ? grid->lapl[0] : 0;
+        density.lapl[1] = grid->needlap ? grid->lapl[1] : 0;
+        density.sigma[0] = grid->dp.grada*grid->dp.grada;
+        density.sigma[1] = grid->dp.gradab;
+        density.sigma[2] = grid->dp.gradb*grid->dp.gradb;
+        r=*grid->xc_invariant;
+        exc->energy += w*r.energy;
+        for (spin = 0; spin < 2; ++spin) {
+            real *matrix = spin ? exc->ksmb : exc->ksma;
+            const real *g = spin ? grid->gradb : grid->grada;
+            const real *other = spin ? grid->grada : grid->gradb;
+            double v[3];
+            for (axis = 0; axis < 3; ++axis)
+                v[axis] = w*(4*r.first[spin ? 4 : 2]*g[axis]+2*r.first[3]*other[axis]);
+            for (isym = 0; isym < inforb_.nsym; ++isym) {
+                integer start = inforb_.ibas[isym], end = start+inforb_.nbas[isym];
+                for (j = start; j < end; ++j)
+                    for (i = start; i < end; ++i) {
+                        double value = w*r.first[spin]*grid->atv[i]*grid->atv[j];
+                        for (axis = 0; axis < 3; ++axis) {
+                            const real *ao = grid->atv+(axis+1)*inforb_.nbast;
+                            value += v[axis]*grid->atv[i]*ao[j] +
+                                .5*w*r.first[5+spin]*ao[i]*ao[j];
+                        }
+                        if (grid->needlap) {
+                            double li=grid->atv[4*inforb_.nbast+i]+grid->atv[7*inforb_.nbast+i]+grid->atv[9*inforb_.nbast+i];
+                            double lj=grid->atv[4*inforb_.nbast+j]+grid->atv[7*inforb_.nbast+j]+grid->atv[9*inforb_.nbast+j];
+                            value+=w*r.first[7+spin]*(li*grid->atv[j]+grid->atv[i]*lj);
+                            for (axis=1;axis<=3;++axis)
+                                value+=2*w*r.first[7+spin]*grid->atv[axis*inforb_.nbast+i]*grid->atv[axis*inforb_.nbast+j];
+                        }
+                        matrix[i+j*inforb_.nbast] += value;
+                    }
+            }
+        }
+        return;
+    }
+#endif
     drv1_clear(&drvs);
-    exc->energy += selected_func->func(&grid->dp)*grid->curr_weight;
+    exc->energy += dft_grid_energy(grid)*grid->curr_weight;
     if(grid->dp.rhob<1e-20) grid->dp.rhob = 1e-20;
     if(grid->dp.gradb<1e-20) grid->dp.gradb = 1e-20;
     if(grid->dp.gradab<1e-20) /* so small that we can ignore direction */
       grid->dp.gradab = 1e-20;
-    selected_func->first(&drvs, grid->curr_weight, &grid->dp);
+    dft_grid_first(grid,&drvs);
     if(isnan(drvs.df1000) || isnan(drvs.df0100) || isinf(drvs.df0100) ||
        isnan(drvs.df0010) || isnan(drvs.df0001) ||
        isnan(drvs.df00001)) {
@@ -636,7 +796,7 @@ FSYM2(dft_kohn_shamab)(real* dmat, real* ksm, real *edfty,
 		       real* work, integer *lwork, integer* iprint)
 {
     integer nbast2, i, j;
-    DftCallbackData cbdata[1];
+    DftCallbackData cbdata[1] = {{0}};
     DftKohnShamU res; /* res like result */
     DftDensity dens = { dft_dens_unrestricted, NULL, NULL };
     struct tms starttm, endtm; clock_t utm;
@@ -651,6 +811,8 @@ FSYM2(dft_kohn_shamab)(real* dmat, real* ksm, real *edfty,
     nbast2   = inforb_.nbast*inforb_.nbast;
     res.ksma = calloc(2*nbast2, sizeof(real));
     res.ksmb = res.ksma + nbast2;
+    cbdata[0].xc_orders = dft_needs_meta() ? 2 : 3;
+    cbdata[0].xc_prepare = kohn_shamab_prepare;
     cbdata[0].callback = (DftCallback)kohn_shamab_cb;
     cbdata[0].cb_data  = &res;
 
@@ -788,7 +950,7 @@ lin_resp_cbab_gga(DftGrid* grid, LinRespDataab* data)
     }
     /* second derivatives calculation */
     drv2_clear(&vxc);
-    selected_func->second(&vxc, grid->curr_weight, &grid->dp);
+    dft_grid_second(grid,&vxc);
     /* alpha coeficients */
     /* add epsilon to avoid division by zero */
     znva = 1.0/(fabs(grid->dp.grada)>1e-40 ? grid->dp.grada : 1e-40);
@@ -912,7 +1074,7 @@ lin_resp_cbab_nogga(DftGrid* grid, LinRespDataab* data)
     compute_trans_rho(grid, data, &rhowa, &rhowb); 
     if (data->trplet) rhowb = -rhowb; 
     drv2_clear(&vxc);
-    selected_func->second(&vxc, grid->curr_weight, &grid->dp);
+    dft_grid_second(grid,&vxc);
     /* alpha Fock contribution */
     /* derivatives can in principle diverge, be cautious! */
     vt = 0;
@@ -975,7 +1137,7 @@ FSYM2(dft_lin_respab)(real* fmatc, real* fmato,  real *cmo, real *zymat,
     real electrons = 13.0; 
     struct tms starttm, endtm; clock_t utm;
     LinRespDataab lr_data;
-    DftCallbackData cbdata[1];
+    DftCallbackData cbdata[1] = {{0}};
     integer i=1, j, ioff, joff, norbi, norbj;
     integer nvec1=1;
     real averag;
@@ -984,11 +1146,21 @@ FSYM2(dft_lin_respab)(real* fmatc, real* fmato,  real *cmo, real *zymat,
     DftDensity dens = { dft_dens_unrestricted, NULL, NULL };    
     integer isym, jsym;
 
+#ifdef ENABLE_LIBXC
+    if (selected_func == &LibxcFunctional) {
+        FSYM2(dft_lin_respab_b)(&nvec1,fmatc,fmato,cmo,zymat,trplet,ksymop,work,lwork,iprint);
+        return;
+    }
+#endif
+
     /* WARNING: NO work MAY BE done before syncing slaves! */
     dft_wake_slaves((DFTPropEvalMaster)FSYM2(dft_lin_respab)); /* NO-OP in serial */
     dft_lin_resp_sync_slaves(cmo,&nvec1,&zymat,trplet, ksymop,
                              &work, *lwork);              /* NO-OP in serial */
 
+#ifdef ENABLE_LIBXC
+    if (selected_func == &LibxcFunctional) dalton_libxc_require_response_order(2);
+#endif
     times(&starttm);
     /* linear reponse data */
     dens.dmata = lr_data.dmata = malloc(inforb_.n2basx*sizeof(real));
@@ -1017,6 +1189,7 @@ FSYM2(dft_lin_respab)(real* fmatc, real* fmato,  real *cmo, real *zymat,
     cbdata[0].callback = 
         (DftCallback)(selected_func->is_gga() ? 
                       lin_resp_cbab_gga : lin_resp_cbab_nogga);
+    cbdata[0].xc_orders = 4;
     cbdata[0].cb_data  = &lr_data;
     electrons = dft_integrate_ao(&dens,work, lwork, iprint, 0, 0, 0,
                                  cbdata,ELEMENTS(cbdata));
@@ -1183,6 +1356,84 @@ struct ks_data {
   real* dZ;
   real energy;
 };
+#ifdef ENABLE_LIBXC
+/* Invariant meta-GGA SCF contraction, shared by the restricted and spin-blocked
+ * C drivers. DISTGGAB builds the nonsymmetric rho/gradient matrix, then the
+ * driver averages it. Add the complete tau and Laplacian AO products. */
+static void libxc_tau_block(DftIntegratorBl *grid, integer bllen,
+                           integer start, integer end, real *energy,
+                           real *matrix_a, real *matrix_b)
+{
+    enum { BLOCK = 64 };
+    DaltonXCMGGAIngredients density[BLOCK];
+    DaltonXCMGGAResult r[BLOCK];
+    real coef[2][DFT_BLLEN][2], grad[2][DFT_BLLEN][3], vtau[2][DFT_BLLEN],vlapl[2][DFT_BLLEN];
+    integer base, i, spin, axis, first = start+1, last = end, stride = 1;
+    int nspin = grid->ndmat == 2 ? 2 : 1;
+    extern void FSYM(distggab)(const integer *,const integer *,const integer *,
+        const integer *,const integer *,const integer *,const real *,const real *,
+        const real *,real *);
+    extern void FSYM(disttaub)(const integer *,const integer *,const integer *,
+        const integer *,const integer *,const integer *,const real *,const integer *,
+        const real *,real *);
+    extern void FSYM(distlaplkernel)(const integer *,const integer *,const integer *,
+        const integer *,const integer *,const integer *,const integer *,const real *,const integer *,
+        const real *,real *);
+    for (base = start; base < end; base += BLOCK) {
+        integer n = end-base < BLOCK ? end-base : BLOCK;
+        for (i = 0; i < n; ++i) {
+            integer p = base+i;
+            const real *a = grid->ndmat == 2 ? grid->g.rad.a[p] : grid->g.grad[p];
+            const real *b = grid->ndmat == 2 ? grid->g.rad.b[p] : a;
+            double scale = grid->ndmat == 2 ? 1 : .5;
+            density[i].rho[0] = scale*grid->r.rho[p];
+            density[i].rho[1] = scale*(grid->ndmat == 2 ? grid->r.ho.b[p] : grid->r.rho[p]);
+            density[i].tau[0] = scale*grid->tau[p];
+            density[i].tau[1] = scale*grid->tau[p+(grid->ndmat == 2 ? DFT_BLLEN : 0)];
+            density[i].lapl[0] = grid->needlap ? scale*grid->lapl[p] : 0;
+            density[i].lapl[1] = grid->needlap ? scale*grid->lapl[p+(grid->ndmat == 2 ? DFT_BLLEN : 0)] : 0;
+            density[i].sigma[0] = density[i].sigma[1] = density[i].sigma[2] = 0;
+            for (axis = 0; axis < 3; ++axis) {
+                density[i].sigma[0] += scale*scale*a[axis]*a[axis];
+                density[i].sigma[1] += scale*scale*a[axis]*b[axis];
+                density[i].sigma[2] += scale*scale*b[axis]*b[axis];
+            }
+        }
+        if (dalton_libxc_evaluate_mgga(n,density,1,r) != DALTON_XC_OK)
+            dalton_quit("LIBXC: blocked tau SCF evaluation failed.");
+        for (i = 0; i < n; ++i) {
+            integer p = base+i;
+            double w = grid->weight[grid->curr_point+p];
+            *energy += w*r[i].energy;
+            for (spin = 0; spin < nspin; ++spin) {
+                const real *g = grid->ndmat == 1 ? grid->g.grad[p] :
+                    (spin ? grid->g.rad.b[p] : grid->g.rad.a[p]);
+                const real *other = grid->ndmat == 1 ? g :
+                    (spin ? grid->g.rad.a[p] : grid->g.rad.b[p]);
+                double scale = grid->ndmat == 1 ? .5 : 1;
+                coef[spin][p][0] = w*r[i].first[spin];
+                coef[spin][p][1] = 1;
+                vtau[spin][p] = .5*w*r[i].first[5+spin];
+                vlapl[spin][p] = w*r[i].first[7+spin];
+                for (axis = 0; axis < 3; ++axis)
+                    grad[spin][p][axis] = scale*w*(4*r[i].first[spin ? 4 : 2]*g[axis] +
+                                                                  2*r[i].first[3]*other[axis]);
+            }
+        }
+    }
+    for (spin = 0; spin < nspin; ++spin) {
+        real *matrix = spin ? matrix_b : matrix_a;
+        FSYM(distggab)(&bllen,grid->bas_bl_cnt,(const integer *)grid->basblocks,
+            &grid->shl_bl_cnt,&first,&last,&coef[spin][0][0],grid->atv,&grad[spin][0][0],matrix);
+        FSYM(disttaub)(&bllen,grid->bas_bl_cnt,(const integer *)grid->basblocks,
+            &grid->shl_bl_cnt,&first,&last,vtau[spin],&stride,grid->atv,matrix);
+        if (grid->needlap) FSYM(distlaplkernel)(&ONEI,&bllen,grid->bas_bl_cnt,
+            (const integer *)grid->basblocks,&grid->shl_bl_cnt,&first,&last,
+            vlapl[spin],&stride,grid->atv,matrix);
+    }
+}
+#endif
+
 static void
 kohn_sham_cb_b_lda(DftIntegratorBl *grid, real * RESTRICT tmp,
                    integer bllen, integer blstart, integer blend,
@@ -1195,11 +1446,27 @@ kohn_sham_cb_b_lda(DftIntegratorBl *grid, real * RESTRICT tmp,
     FunDensProp dp = { 0 };
     
     assert(grid->ntypso >0);
+
+#ifdef ENABLE_LIBXC
+    FunFirstFuncDrv batch_drv[DFT_BLLEN]; real batch_energy[DFT_BLLEN];
+    if (selected_func==&LibxcFunctional) {
+        dft_block_functional(grid,blstart,blend,0,NULL,0,batch_energy);
+        dft_block_functional(grid,blstart,blend,1,batch_drv,sizeof(batch_drv[0]),NULL);
+    }
+#endif
     for(i=blstart; i<bllen; i++) {
         real weight = grid->weight[grid->curr_point+i];
         dp.rhoa = dp. rhob = 0.5*grid->r.rho[i];
-        data->energy += selected_func->func(&dp)*weight;
-        dftpot0_(&drvs, &weight, &dp);
+        #ifdef ENABLE_LIBXC
+        if (selected_func==&LibxcFunctional) {
+            data->energy+=batch_energy[i-blstart]*weight;
+            dftpot0_apply(&drvs,batch_drv+i-blstart,&dp);
+        } else
+#endif
+        {
+            data->energy += selected_func->func(&dp)*weight;
+            dftpot0_(&drvs, &weight, &dp);
+        }
         dR[i] = 2*drvs.fR;
     }
 
@@ -1219,6 +1486,20 @@ kohn_sham_cb_b_gga(DftIntegratorBl* grid, real * RESTRICT tmp,
     FunDensProp dp = { 0 };
 
     assert(grid->ntypso >0);
+#ifdef ENABLE_LIBXC
+    if (grid->needtau) {
+        libxc_tau_block(grid,bllen,blstart,blend,&data->energy,data->excmat,NULL);
+        return;
+    }
+#endif
+
+#ifdef ENABLE_LIBXC
+    FunFirstFuncDrv batch_drv[DFT_BLLEN]; real batch_energy[DFT_BLLEN];
+    if (selected_func==&LibxcFunctional) {
+        dft_block_functional(grid,blstart,blend,0,NULL,0,batch_energy);
+        dft_block_functional(grid,blstart,blend,1,batch_drv,sizeof(batch_drv[0]),NULL);
+    }
+#endif
     for(i=0; i<bllen; i++) {
         real weight = grid->weight[grid->curr_point+i];
         dp.grada = 0.5*sqrt(grid->g.grad[i][0]*grid->g.grad[i][0]+
@@ -1227,8 +1508,16 @@ kohn_sham_cb_b_gga(DftIntegratorBl* grid, real * RESTRICT tmp,
         dp. rhoa = dp. rhob = 0.5*grid->r.rho[i];
         dp.gradb  = dp.grada;
         dp.gradab = dp.grada*dp.gradb;
-        data->energy += selected_func->func(&dp)*weight;
-        dftpot0_(&drvs, &weight, &dp);
+        #ifdef ENABLE_LIBXC
+        if (selected_func==&LibxcFunctional) {
+            data->energy+=batch_energy[i-blstart]*weight;
+            dftpot0_apply(&drvs,batch_drv+i-blstart,&dp);
+        } else
+#endif
+        {
+            data->energy += selected_func->func(&dp)*weight;
+            dftpot0_(&drvs, &weight, &dp);
+        }
         dR[i] = drvs.fR;
         dZ[i] = drvs.fZ/dp.grada;
     }
@@ -1304,6 +1593,76 @@ typedef struct {
     integer vecs_in_batch;
 } LinRespBlData;
 
+#ifdef ENABLE_LIBXC
+/* Arbitrary TOTAL imaginary AO density, including the occupied--occupied
+ * overlap connection which cannot be represented by a DEQ27 orbital trial. */
+typedef struct { integer nvec; real *q,*matrix; } MagneticAOData;
+static void magnetic_ao_cb(DftIntegratorBl *grid,real *tmp,integer n,
+    integer start,integer end,MagneticAOData *data)
+{
+    DaltonXCMGGAIngredients density[DFT_BLLEN];
+    DaltonXCMGGAResult ground[DFT_BLLEN];
+    real current[3*DFT_BLLEN],potential[3*DFT_BLLEN];
+    int *active=calloc(inforb_.nbast,sizeof(*active));
+    if(!active)dalton_quit("No memory for magnetic AO response.");
+    dft_block_invariants(grid,start,end,density);
+    if(dalton_libxc_evaluate_mgga(end-start,density,1,ground)!=DALTON_XC_OK)
+        dalton_quit("LIBXC magnetic AO ground evaluation failed.");
+    for(integer b=0;b<grid->bas_bl_cnt[0];++b)
+        for(integer i=BASBLOCK(grid,0)[b][0]-1;i<BASBLOCK(grid,0)[b][1];++i)active[i]=1;
+    for(integer v=0;v<data->nvec;++v) {
+        dalton_current(n,inforb_.nbast,active,grid->atv,data->q+v*inforb_.n2basx,current);
+        memset(potential,0,sizeof(potential));
+        for(integer p=start;p<end;++p) {
+            real cc=grid->weight[grid->curr_point+p]*
+                dalton_dobson_coefficient(grid->r.rho[p],
+                    .5*(ground[p-start].first[5]+ground[p-start].first[6]));
+            for(int a=0;a<3;++a)potential[3*p+a]=cc*current[3*p+a];
+        }
+        dalton_current_adjoint(n,inforb_.nbast,active,grid->atv,potential,
+            data->matrix+v*inforb_.n2basx);
+    }
+    free(active);
+}
+/* Apply the full spin potential to supplied AO density derivatives. */
+void FSYM(dft_mag_current_ao)(integer *nvec,real *cmo,real *q,real *matrix,
+    real *scale,real *work,integer *lwork,integer *iprint)
+{
+    extern void FSYM(dft_require_magnetic)(void);
+    MagneticAOData data;
+    real *dm=dal_malloc(inforb_.n2basx*sizeof(real));
+    dft_wake_slaves((DFTPropEvalMaster)FSYM(dft_mag_current_ao));
+#ifdef VAR_MPI
+    FSYM(dftlrsync)();
+    MPI_Bcast(nvec,1,fortran_MPI_INT,MASTER_NO,MPI_COMM_WORLD);
+    MPI_Bcast(scale,1,MPI_DOUBLE,MASTER_NO,MPI_COMM_WORLD);
+#endif
+    FSYM(dft_require_magnetic)();
+    data.nvec=*nvec;
+    integer size=*nvec*inforb_.n2basx;
+    data.q=dal_malloc(size*sizeof(real));data.matrix=calloc(size,sizeof(real));
+    if(!data.matrix)dalton_quit("No memory for magnetic AO kernel.");
+    if(cmo) {
+        FSYM2(dft_get_ao_dens_mat)(cmo,dm,work,lwork);
+        for(integer i=0;i<size;++i)data.q[i]=*scale*q[i];
+    }
+#ifdef VAR_MPI
+    MPI_Bcast(dm,inforb_.n2basx,MPI_DOUBLE,MASTER_NO,MPI_COMM_WORLD);
+    MPI_Bcast(data.q,size,MPI_DOUBLE,MASTER_NO,MPI_COMM_WORLD);
+#endif
+    dft_integrate_ao_bl(1,dm,work,lwork,iprint,0,
+        (DftBlockCallback)magnetic_ao_cb,&data);
+    dft_lin_resp_collect_info(*nvec,data.matrix,work,*lwork);
+    if(matrix)daxpy_(&size,&ONER,data.matrix,&ONEI,matrix,&ONEI);
+    free(dm);free(data.q);free(data.matrix);
+}
+void dft_mag_current_ao_slave(real *work,integer *lwork,integer *iprint)
+{
+    integer nvec=0;real scale=0;
+    FSYM(dft_mag_current_ao)(&nvec,NULL,NULL,NULL,&scale,work,lwork,iprint);
+}
+#endif
+
 static void
 lin_resp_cb_b_lda(DftIntegratorBl* grid, real * RESTRICT tmp,
                   integer bllen, integer blstart, integer blend,
@@ -1316,6 +1675,17 @@ lin_resp_cb_b_lda(DftIntegratorBl* grid, real * RESTRICT tmp,
     FunDensProp dp = { 0 };
     integer blen = bllen;
 
+
+#ifdef ENABLE_LIBXC
+    SecondDrv batch_vxc[DFT_BLLEN] = {{0}};
+    if (selected_func==&LibxcFunctional) {
+        FunDensProp density[DFT_BLLEN];
+        integer count=blend-blstart;
+        dft_block_density(grid,blstart,blend,density);
+        FSYM(dftpot1_block)(&count,density,grid->weight+grid->curr_point+blstart,
+                            &data->trplet,batch_vxc);
+    }
+#endif
     for(ivec=0; ivec<data->vecs_in_batch; ivec++) {
         /* compute vector of transformed densities vt */
         FSYM2(getexp_blocked_lda)(&data->ksymop, data->kappa + ivec*inforb_.n2basx,
@@ -1326,6 +1696,10 @@ lin_resp_cb_b_lda(DftIntegratorBl* grid, real * RESTRICT tmp,
             SecondDrv vxc;
             real weight = grid->weight[grid->curr_point+i];
             dp.rhoa = dp.rhob = 0.5*grid->r.rho[i];
+            #ifdef ENABLE_LIBXC
+            if (selected_func==&LibxcFunctional) vxc=batch_vxc[i-blstart];
+            else
+#endif
             dftpot1_(&vxc, &weight, &dp, &data->trplet);
             vt[i] = vxc.fRR*vt[i]*2;
         }
@@ -1380,6 +1754,65 @@ lin_resp_cb_b_gga(DftIntegratorBl* grid, real * RESTRICT tmp,
     FunDensProp dp = { 0 };
     integer blen = bllen;
 
+#ifdef ENABLE_LIBXC
+    if (grid->needtau) {
+        DaltonXCMGGAIngredients density[DFT_BLLEN];
+        DaltonXCMGGAResult ground[DFT_BLLEN];
+        DaltonXCMGGASinglet compact[DFT_BLLEN];
+        int magnetic=dft_magnetic_response();
+        int singlet=!magnetic && !data->trplet && grid->ndmat==1 && dalton_libxc_mgga_singlet_available();
+        dft_block_invariants(grid,blstart,blend,density);
+        singlet=singlet && dalton_libxc_mgga_singlet_regular(blend-blstart,density);
+        int status=singlet ? dalton_libxc_evaluate_mgga_singlet(blend-blstart,density,2,compact) :
+            dalton_libxc_evaluate_mgga(blend-blstart,density,magnetic ? 1 : 2,ground);
+        if (status!=DALTON_XC_OK)
+            dalton_quit("LIBXC: response ground block failed.");
+
+        if(magnetic) {
+            int *active=calloc(inforb_.nbast,sizeof(*active));
+            real current[3*DFT_BLLEN],potential[3*DFT_BLLEN];
+            if(!active)dalton_quit("No memory for magnetic current block.");
+            for(integer b=0;b<grid->bas_bl_cnt[0];++b)
+                for(integer a=BASBLOCK(grid,0)[b][0]-1;a<BASBLOCK(grid,0)[b][1];++a)active[a]=1;
+            for(ivec=0;ivec<data->vecs_in_batch;++ivec) {
+                dalton_current(bllen,inforb_.nbast,active,grid->atv,
+                    data->kappa+ivec*inforb_.n2basx,current);
+                memset(potential,0,sizeof(potential));
+                for(integer p=blstart;p<blend;++p) {
+                    /* DEQ27 supplies a single-spin imaginary density.
+                     * LRAO2MO supplies the remaining factor two in the
+                     * physical imaginary potential. Electric response
+                     * does not opt into this magnetic contract. */
+                    real coefficient=.5*grid->weight[grid->curr_point+p]*
+                        dalton_dobson_coefficient(.5*grid->r.rho[p],
+                            .5*(ground[p-blstart].first[5]+ground[p-blstart].first[6]));
+                    for(int a=0;a<3;++a)potential[3*p+a]=coefficient*current[3*p+a];
+                }
+                dalton_current_adjoint(bllen,inforb_.nbast,active,grid->atv,
+                    potential,data->res+ivec*inforb_.n2basx);
+            }
+            free(active);
+            return;
+        }
+        for (ivec=0;ivec<data->vecs_in_batch;++ivec)
+            libxc_invariant_response_block(grid,tmp,bllen,blstart,blend,data->ksymop,
+                data->trplet,data->kappa+ivec*inforb_.n2basx,NULL,
+                data->res+ivec*inforb_.n2basx,NULL,singlet ? NULL : ground,singlet ? compact : NULL);
+        return;
+    }
+#endif
+
+
+#ifdef ENABLE_LIBXC
+    SecondDrv batch_vxc[DFT_BLLEN] = {{0}};
+    if (selected_func==&LibxcFunctional) {
+        FunDensProp density[DFT_BLLEN];
+        integer count=blend-blstart;
+        dft_block_density(grid,blstart,blend,density);
+        FSYM(dftpot1_block)(&count,density,grid->weight+grid->curr_point+blstart,
+                            &data->trplet,batch_vxc);
+    }
+#endif
     for(ivec=0; ivec<data->vecs_in_batch; ivec++) {
         /* compute vector of transformed densities and dens. gradients vt3 */
         FSYM2(getexp_blocked_gga)(&data->ksymop,data->kappa + ivec*inforb_.n2basx,
@@ -1401,10 +1834,28 @@ lin_resp_cb_b_gga(DftIntegratorBl* grid, real * RESTRICT tmp,
             brg = (vt3[i][1]*grid->g.grad[i][0] +
                    vt3[i][2]*grid->g.grad[i][1] +
                    vt3[i][3]*grid->g.grad[i][2]);
+#ifdef ENABLE_LIBXC
+            if (selected_func==&LibxcFunctional && !data->trplet && dalton_libxc_restricted_available()) {
+                /* Direct total-sigma chain rule. The density row carries
+                 * half the physical potential for this AO distributor;
+                 * gradient rows carry its complete Cartesian variation. */
+                vxc=batch_vxc[i-blstart];
+                facr=4*(vxc.fRG*b0+2*vxc.fGG*brg);
+                facg=4*vxc.fG;
+                vt3[i][0]=vxc.fRR*b0+2*vxc.fRG*brg;
+                for(integer axis=1;axis<4;++axis)
+                    vt3[i][axis]=grid->g.grad[i][axis-1]*facr+facg*vt3[i][axis];
+                continue;
+            }
+#endif
             brz = brg/ngrad;
             dp. rhoa = dp. rhob = 0.5*grid->r.rho[i];
             dp.grada = dp.gradb = 0.5*ngrad;
             dp.gradab = dp.grada*dp.gradb;
+            #ifdef ENABLE_LIBXC
+            if (selected_func==&LibxcFunctional) vxc=batch_vxc[i-blstart];
+            else
+#endif
             dftpot1_(&vxc, &weight, &dp, &data->trplet);
             facr = vxc.fRZ*b0 + (vxc.fZZ-vxc.fZ/ngrad)*brz + vxc.fZG*brg;
             facr = facr/ngrad + (vxc.fRG*b0+vxc.fZG*brz +vxc.fGG*brg);
@@ -1483,6 +1934,17 @@ FSYM2(dft_lin_respf)(integer *nosim, real* fmat, real *cmo, real *zymat,
     dft_lin_resp_sync_slaves(cmo,nosim,&zymat,trplet,ksymop,
                              &work, *lwork);              /* NO-OP in serial */
 
+#ifdef ENABLE_LIBXC
+    if (selected_func == &LibxcFunctional && dft_needs_meta() && *trplet)
+        dalton_libxc_require_triplet(inforb_.nisht==1 ? 1 : 2,inforb_.nasht!=0);
+    if (selected_func == &LibxcFunctional)
+        dalton_libxc_require_response_order(dft_magnetic_response() && dft_needs_meta() ? 1 : 2);
+#endif
+    if(dft_magnetic_response() && dft_needs_meta()) {
+        extern void FSYM(dft_require_magnetic)(void);
+        FSYM(dft_require_magnetic)();
+        if(*trplet)dalton_quit("LIBXC magnetic current response requires singlets.");
+    }
     times(&starttm);
     max_vecs = *nosim>MAX_VEC ? MAX_VEC : *nosim;
     lr_data.dmat  = dal_malloc(inforb_.n2basx*sizeof(real));
@@ -1525,9 +1987,11 @@ FSYM2(dft_lin_respf)(integer *nosim, real* fmat, real *cmo, real *zymat,
                 integer ioff = i*inforb_.nbast + jvec*inforb_.n2basx;
                 for(j=0; j<i; j++) {
                     integer joff = j*inforb_.nbast + jvec*inforb_.n2basx;
-                    real averag = 0.5*(lr_data.res[i+joff] + 
-                                       lr_data.res[j+ioff]);
-                    lr_data.res[i+joff] = lr_data.res[j+ioff] = averag;
+                    real sign=dft_magnetic_response() && dft_needs_meta() ? -1 : 1;
+                    real averag = 0.5*(lr_data.res[i+joff] +
+                                       sign*lr_data.res[j+ioff]);
+                    lr_data.res[i+joff] = averag;
+                    lr_data.res[j+ioff] = sign*averag;
                 }
             }
             /* transform to MO Fock matrix contribution  */
@@ -1716,6 +2180,46 @@ distribute_gga_ab_bl(DftIntegratorBl *grid, integer bllen, integer blstart, inte
   }
 }
 
+#ifdef ENABLE_LIBXC
+static void libxc_kohn_shamab_block(DftIntegratorBl *grid, integer start,
+                                  integer end, struct ks_data_ab *data, int gga)
+{
+    enum { BLOCK = 64 };
+    FunDensProp density[BLOCK];
+    DaltonXCResult result[BLOCK];
+    integer base, i, n;
+    for (base = start; base < end; base += n) {
+        n = end-base < BLOCK ? end-base : BLOCK;
+        memset(density, 0, sizeof(density));
+        for (i = 0; i < n; ++i) {
+            integer p = base+i;
+            density[i].rhoa = grid->r.ho.a[p];
+            density[i].rhob = grid->r.ho.b[p];
+            if (gga) {
+                const real *a = grid->g.rad.a[p], *b = grid->g.rad.b[p];
+                density[i].grada = sqrt(a[0]*a[0]+a[1]*a[1]+a[2]*a[2]);
+                density[i].gradb = sqrt(b[0]*b[0]+b[1]*b[1]+b[2]*b[2]);
+                density[i].gradab = a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+            }
+        }
+        if (dalton_libxc_evaluate((size_t)n, density, 1, result) != DALTON_XC_OK)
+            dalton_quit("LIBXC: open-shell grid block evaluation failed.");
+        for (i = 0; i < n; ++i) {
+            integer p = base+i;
+            real w = grid->weight[grid->curr_point+p];
+            data->energy += w*result[i].energy;
+            data->dRa[p] = (gga ? 1.0 : 2.0)*w*result[i].first[0];
+            data->dRb[p] = (gga ? 1.0 : 2.0)*w*result[i].first[1];
+            if (gga) {
+                data->dZa[p] = 4*w*result[i].first[2];
+                data->dZab[p] = 2*w*result[i].first[3];
+                data->dZb[p] = 4*w*result[i].first[4];
+            }
+        }
+    }
+}
+#endif
+
 static void
 kohn_shamab_cb_b_lda(DftIntegratorBl *grid, real * RESTRICT tmp,
                      integer bllen, integer blstart, integer blend,
@@ -1731,6 +2235,11 @@ kohn_shamab_cb_b_lda(DftIntegratorBl *grid, real * RESTRICT tmp,
   FunDensProp dp = { 0 };
 
   assert(grid->ntypso >0);
+#ifdef ENABLE_LIBXC
+  if (selected_func == &LibxcFunctional)
+    libxc_kohn_shamab_block(grid, blstart, blend, data, 0);
+  else
+#endif
   for(i=blstart; i<blend; i++) {
     real weight = grid->weight[grid->curr_point+i];
     dp.rhoa = grid->r.ho.a[i];
@@ -1762,6 +2271,17 @@ kohn_shamab_cb_b_gga(DftIntegratorBl* grid, real * RESTRICT tmp,
   FunDensProp dp = { 0 };
 
   assert(grid->ntypso >0);
+#ifdef ENABLE_LIBXC
+    if (grid->needtau) {
+        libxc_tau_block(grid,bllen,blstart,blend,&data->energy,data->ksma,data->ksmb);
+        return;
+    }
+#endif
+#ifdef ENABLE_LIBXC
+  if (selected_func == &LibxcFunctional)
+    libxc_kohn_shamab_block(grid, blstart, blend, data, 1);
+  else
+#endif
   for(i=blstart; i<blend; i++) {
     real weight = grid->weight[grid->curr_point+i];
     dp.rhoa = grid->r.ho.a[i];
@@ -1957,6 +2477,12 @@ lin_resp_cb_b_lda_ab(DftIntegratorBl* grid, real * RESTRICT tmp,
   integer blen = bllen;
 
     
+
+#ifdef ENABLE_LIBXC
+    FunSecondFuncDrv batch_drv[DFT_BLLEN];
+    if (selected_func==&LibxcFunctional)
+        dft_block_functional(grid,blstart,blend,2,batch_drv,sizeof(batch_drv[0]),NULL);
+#endif
   for(ivec=0; ivec<data->vecs_in_batch; ivec++) {
     /* evaluate transformed densities */
     FSYM2(getexp_blocked_lda)(&data->ksymop, data->kappa_a + ivec*inforb_.n2basx,
@@ -1972,6 +2498,10 @@ lin_resp_cb_b_lda_ab(DftIntegratorBl* grid, real * RESTRICT tmp,
       dp.rhoa = grid->r.ho.a[i];
       dp.rhob = grid->r.ho.b[i];
       drv2_clear(&vxc);
+      #ifdef ENABLE_LIBXC
+      if (selected_func==&LibxcFunctional) vxc=batch_drv[i-blstart];
+      else
+#endif
       selected_func->second(&vxc,weight,&dp);
       vta[i] = vxc.df2000*rhowa[i]+vxc.df1100*rhowb[i];
       vtb[i] = vxc.df0200*rhowb[i]+vxc.df1100*rhowa[i];
@@ -2042,6 +2572,23 @@ lin_resp_cb_b_gga_ab(DftIntegratorBl* grid, real * RESTRICT tmp,
   real fac0a, fac0b;
   real facra, facrb, facg;
   integer blen = bllen;
+
+#ifdef ENABLE_LIBXC
+    if (selected_func == &LibxcFunctional) {
+        DaltonXCMGGAIngredients density[DFT_BLLEN];
+        DaltonXCMGGAResult ground[DFT_BLLEN];
+        dft_block_invariants(grid,blstart,blend,density);
+        if (dalton_libxc_evaluate_mgga(blend-blstart,density,2,ground)!=DALTON_XC_OK)
+            dalton_quit("LIBXC: response ground block failed.");
+
+        for (ivec=0;ivec<data->vecs_in_batch;++ivec)
+            libxc_invariant_response_block(grid,tmp,bllen,blstart,blend,data->ksymop,
+                data->trplet,data->kappa_a+ivec*inforb_.n2basx,
+                data->kappa_b+ivec*inforb_.n2basx,
+                data->res_a+ivec*inforb_.n2basx,data->res_b+ivec*inforb_.n2basx,ground,NULL);
+        return;
+    }
+#endif
 
   for(ivec=0; ivec<data->vecs_in_batch; ivec++) {
     /* compute vector of transformed densities and dens. gradients */
@@ -2211,7 +2758,11 @@ FSYM2(dft_lin_respab_b)(integer *nosim, real* fmatc, real* fmato, real *cmo,
   dft_lin_resp_sync_slaves(cmo,nosim,&zymat,trplet,ksymop,
 			   &work, *lwork);             
 #endif     
+
   /* start timer and allocate memory */ 
+#ifdef ENABLE_LIBXC
+  if (selected_func == &LibxcFunctional) dalton_libxc_require_response_order(2);
+#endif
   times(&starttm);
   max_vecs = *nosim>MAX_VEC ? MAX_VEC : *nosim;
   lr_data.dmata   = dal_malloc(2*inforb_.n2basx*sizeof(real));
@@ -2329,4 +2880,3 @@ FSYM2(dft_lin_respab_b)(integer *nosim, real* fmatc, real* fmato, real *cmo,
 	       utm/(double)sysconf(_SC_CLK_TCK));
   }
 }
-

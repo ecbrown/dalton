@@ -40,6 +40,48 @@ endmacro()
 # also to minimize conflict release/master use the existing variables to distinguish
 # tests which are run only on master
 
+if(NOT ENABLE_CHEMSHELL)
+    add_executable(scf_diis_recovery_test
+        ${CMAKE_SOURCE_DIR}/DALTON/test/scf_diis_recovery/recovery.F)
+    target_link_libraries(scf_diis_recovery_test
+        dalton ${DALTON_LIBS} ${EXTERNAL_LIBS})
+    add_test(NAME scf_diis_recovery COMMAND scf_diis_recovery_test)
+    set_tests_properties(scf_diis_recovery PROPERTIES
+        LABELS "dalton;scf;unit;short")
+    if(ENABLE_LIBXC)
+        set_property(TEST scf_diis_recovery APPEND PROPERTY LABELS libxc)
+    endif()
+endif()
+
+# Libxc molecular regressions use the same input/reference runner as native DFT.
+if(ENABLE_LIBXC AND NOT ENABLE_CHEMSHELL)
+    add_dalton_runtest(libxc_scf                 "dalton;runtest;libxc;dft;medium")
+    add_dalton_runtest(libxc_aliases             "dalton;runtest;libxc;dft;short")
+    add_dalton_runtest(libxc_hybrid              "dalton;runtest;libxc;dft;medium")
+    add_dalton_runtest(libxc_meta                "dalton;runtest;libxc;dft;medium")
+    add_dalton_runtest(libxc_grid                "dalton;runtest;libxc;dft;medium")
+    add_dalton_runtest(libxc_laplacian           "dalton;runtest;libxc;dft;verylong")
+    add_dalton_runtest(libxc_response            "dalton;runtest;libxc;dft;medium")
+    add_dalton_runtest(libxc_meta_response       "dalton;runtest;libxc;dft;long")
+    add_dalton_runtest(libxc_gradient            "dalton;runtest;libxc;dft;medium")
+    add_dalton_runtest(libxc_gradient_open       "dalton;runtest;libxc;dft;verylong")
+    add_dalton_runtest(libxc_hessian             "dalton;runtest;libxc;dft;verylong")
+    add_dalton_runtest(libxc_rsh_hessian         "dalton;runtest;libxc;dft;verylong")
+    add_dalton_runtest(libxc_qc                  "dalton;runtest;libxc;dft;medium")
+    add_dalton_runtest(libxc_open_qc             "dalton;runtest;libxc;dft;medium")
+    add_dalton_runtest(libxc_magnetic            "dalton;runtest;libxc;dft;medium")
+    add_dalton_runtest(libxc_rotational_g        "dalton;runtest;libxc;dft;medium")
+    add_dalton_runtest(libxc_rsh_magnetic        "dalton;runtest;libxc;dft;medium")
+    add_dalton_runtest(libxc_dispersion          "dalton;runtest;libxc;dft;short")
+    add_dalton_runtest(libxc_settings            "dalton;runtest;libxc;dft;medium")
+    add_dalton_runtest(libxc_qr                  "dalton;runtest;libxc;dft;short")
+    add_dalton_runtest(libxc_gga_qr              "dalton;runtest;libxc;dft;short")
+    add_dalton_runtest(libxc_cr                  "dalton;runtest;libxc;dft;medium")
+    add_dalton_runtest(libxc_restart             "dalton;runtest;libxc;dft;short")
+    # These cases need optional higher derivatives from the linked provider.
+    set_tests_properties(libxc_qr libxc_gga_qr libxc_cr PROPERTIES SKIP_RETURN_CODE 77)
+endif()
+
 add_dalton_runtest(dft_ac_grac                   "dalton;runtest;dft;short")
 add_dalton_runtest(dft_ac_multpole               "dalton;runtest;dft;long")
 add_dalton_runtest_v2(dft_b3lyp_cart             "dalton;runtest;dft;short")
