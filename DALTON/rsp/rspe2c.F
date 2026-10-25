@@ -2833,14 +2833,26 @@ C
 C
 C        WRITE E(2)*X ON LURSP5
 C
-         REWIND (LURSP5)
+
+! Workaround for Intel 15 bug (still in ifx version 2026.2.0 /hjaaj oct 2026)
+! The following code to skip written records and append fails for ifx 
+! but passes for all other tested compilers (gfortran, xlf, nvfortran).
+! ** REPLACING:
+!        REWIND (LURSP5)
+!        IF (KOFFTY.EQ.1) THEN
+!           READ (LURSP5)
+!        ENDIF
+!        DO I=1,KZRED
+!           READ (LURSP5)
+!        END DO
+!
+! ** WITH
+          CLOSE(LURSP5)
+          OPEN(LURSP5, FILE='RSP_SVEC', FORM='UNFORMATTED',
+     &         POSITION='APPEND')
+! ** THEN test rsp_esr2 also works with ifx
+
          JRSP5 = 0
-         IF (KOFFTY.EQ.1) THEN
-            READ (LURSP5)
-         ENDIF
-         DO, I=1,KZRED
-            READ (LURSP5)
-         END DO
          ISTEC = KEVECS
          ISTEO = ISTEC + NCSIM*KZYVAR
          DO 216 ISIM=1,NSIM
