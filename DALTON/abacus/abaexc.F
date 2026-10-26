@@ -1020,16 +1020,17 @@ C-tbp IF (.NOT. (DIPSTR .OR. ROTSTR .OR. ROTVEL)) THEN
          END IF
          WRITE (LUPRI,'(15X,A,1P,E9.2)') 'Convergence threshold:',THREXC
          WRITE (LUPRI,'(15X,A/15X,A/15X,A)')
-     &     '========================================',
-     &     '  Sym.   Mode   Frequency    Frequency',
-     &     ' ex. st.  No.      (au)         (eV)'
+     &     '====================================================',
+     &     '  Sym.   Mode   Frequency    Frequency   Wave length',
+     &     ' ex. st.  No.      (au)         (eV)        (nm)'
          DO 15 ISYM = 1, NSYM
          WRITE(LUPRI,'(15X,2A)')
-     &     '--------------------------------------- ', REP(ISYM-1)
+     &     '----------------------------------------------------'//
+     &     ' Symmetry ',REP(ISYM-1)
             DO 14 IEXVAL = 1, NEXCIT(ISYM)
-               WRITE (LUPRI,'(I20,I7,2F13.6)')
+               WRITE (LUPRI,'(I20,I7,F13.6,F13.4,F11.2)')
      &            ISYM,IEXVAL,EXENG(ISYM,IEXVAL),
-     &            EXENG(ISYM,IEXVAL)*XTEV
+     &            EXENG(ISYM,IEXVAL)*XTEV,XTNM/EXENG(ISYM,IEXVAL)
                   LAPRPC = 'Excita  '
                   ISPINEX = 1
                   IF (EXCTRP) ISPINEX = 3
@@ -1039,7 +1040,7 @@ C-tbp IF (.NOT. (DIPSTR .OR. ROTSTR .OR. ROTVEL)) THEN
  14         CONTINUE
  15      CONTINUE
          WRITE(LUPRI,'(15X,A)')
-     &     '========================================'
+     &     '===================================================='
 C-tbp END IF
 
       IF (.NOT. EXCTRP) THEN ! transition moments zero for singlet operators and triplet excitations

@@ -15,7 +15,7 @@ if(CMAKE_Fortran_COMPILER_ID MATCHES GNU) # this is gfortran
             )
     endif()
     set(CMAKE_Fortran_FLAGS_DEBUG   "-Og -g -fbacktrace -fcray-pointer -Wuninitialized")
-    set(CMAKE_Fortran_FLAGS_RELEASE "-O3 -ffast-math -funroll-loops -ftree-vectorize -w")
+    set(CMAKE_Fortran_FLAGS_RELEASE "-O3 -g1 -fbacktrace -ffast-math -funroll-loops -ftree-vectorize -w")
     set(CMAKE_Fortran_FLAGS_PROFILE "${CMAKE_Fortran_FLAGS_RELEASE} -g -pg")
     if(ENABLE_STATIC_LINKING)
         set(CMAKE_Fortran_FLAGS
@@ -40,10 +40,9 @@ if(CMAKE_Fortran_COMPILER_ID MATCHES GNU) # this is gfortran
 endif()
 
 if(CMAKE_Fortran_COMPILER_ID MATCHES Intel)
-    add_definitions(-DVAR_IFORT)
-    set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -fpp -assume byterecl -DVAR_IFORT")
-    set(CMAKE_Fortran_FLAGS_DEBUG   "-O0 -g -traceback")
-    set(CMAKE_Fortran_FLAGS_RELEASE "-O3 -diag-disable 8290 -diag-disable 8291")
+    set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -traceback -fpp -assume byterecl")
+    set(CMAKE_Fortran_FLAGS_DEBUG   "-O0 -g")
+    set(CMAKE_Fortran_FLAGS_RELEASE "-O3 -g1 -diag-disable 8290 -diag-disable 8291")
     set(CMAKE_Fortran_FLAGS_PROFILE "${CMAKE_Fortran_FLAGS_RELEASE} -g -pg")
 
     if(DEFINED MKL_FLAG)
@@ -62,35 +61,13 @@ if(CMAKE_Fortran_COMPILER_ID MATCHES Intel)
     endif()
     if(ENABLE_BOUNDS_CHECK)
         set(CMAKE_Fortran_FLAGS
-            "${CMAKE_Fortran_FLAGS} -check all -traceback -debug all -fpstkchk -ftrapuv"
+            "${CMAKE_Fortran_FLAGS} -check all -debug all -fpstkchk -ftrapuv"
             )
     endif()
     if(${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
         message("--Switch off warnings due to incompatibility XCode 4 and Intel 11 on OsX 10.6")
         set(CMAKE_Fortran_FLAGS
             "${CMAKE_Fortran_FLAGS} -Qoption,ld,-w"
-            )
-    endif()
-endif()
-
-if(CMAKE_Fortran_COMPILER_ID MATCHES NVHPC)
-# Patrick: mcmodel=medium is not available on PGI Free for MacOS X
-    if(NOT ${CMAKE_SYSTEM_NAME} STREQUAL "Darwin")
-        if(${CMAKE_SYSTEM_PROCESSOR} MATCHES "x86_64")
-            set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -mcmodel=medium")
-        endif()
-        if(${CMAKE_SYSTEM_PROCESSOR} MATCHES "aarch64")
-            set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -mcmodel=large")
-        endif()
-    endif()
-# Simen: added to include c++ libraries needed for the final linking
-    set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -pgc++libs")
-    set(CMAKE_Fortran_FLAGS_DEBUG   "-g -O0 -Mframe -traceback")
-    set(CMAKE_Fortran_FLAGS_RELEASE "-O3 -Mipa=fast")
-    set(CMAKE_Fortran_FLAGS_PROFILE "${CMAKE_Fortran_FLAGS_RELEASE} -g -pg")
-    if(ENABLE_64BIT_INTEGERS)
-        set(CMAKE_Fortran_FLAGS
-            "${CMAKE_Fortran_FLAGS} -i8 -i8storage"
             )
     endif()
 endif()

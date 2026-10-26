@@ -2834,20 +2834,30 @@ C
 C        WRITE E(2)*X ON LURSP5
 C
          REWIND (LURSP5)
-         JRSP5 = 0
          IF (KOFFTY.EQ.1) THEN
             READ (LURSP5)
          ENDIF
-#ifdef VAR_IFORT
-         ! Workaround for Intel 15 bug
+! Workaround for ifort Intel 15 bug (still in ifx version 2026.2.0 /hjaaj oct 2026)
+! The following code to skip written records and append fails for ifx ,
+! but passes for all other tested compilers (gfortran, xlf, nvfortran).
+! ** to be able to eliminate VAR_IFORT, REPLACED for all compilers
+!        DO I = 1, KZRED
+!           READ(LURSP5)
+!        END DO
+!
+! ** WITH the VAR_IFORT code for ifort from Olav Vahtras, 20-Apr-2016
+!   commit 06378cef63907fab39e6fc2ee2eafa3c6691e0ca
+!   Workaround for Intel 15 bug
+!   Test case rsp_esr2 has consistently failed for Intel 15 compilers
+!   The reason is that for this case, read/write of vectors on LURSP5
+!   corrupts the file. The workaround is to close and reopen with position
+!   append.
+! ** THEN test rsp_esr2 also works with ifx (and previously ifort)
          IF (KZRED.GT.0) THEN
             CALL REOPEN_APPEND(LURSP5)
          END IF
-#else
-         DO, I=1,KZRED
-            READ (LURSP5)
-         END DO
-#endif
+! ** end of workaround changes
+         JRSP5 = 0
          ISTEC = KEVECS
          ISTEO = ISTEC + NCSIM*KZYVAR
          DO 216 ISIM=1,NSIM
@@ -3000,7 +3010,6 @@ C
 C     END OF RSPCTL
 C
       CALL QEXIT('RSPCTL')
-#ifdef VAR_IFORT
       CONTAINS
 
           SUBROUTINE REOPEN_APPEND(LU)
@@ -3013,7 +3022,6 @@ C
           OPEN(LU, FILE=TRIM(FILENAME), FORM='UNFORMATTED',
      &         POSITION='APPEND')
           END SUBROUTINE
-#endif
       END
 C  /* Deck rspdia */
 C     Temporary try out for CRLRV3

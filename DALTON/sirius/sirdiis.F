@@ -2045,6 +2045,8 @@ C
       RETURN
       END
 C  /* Deck DIIS_RETRY */
+! NOTE: If you modify DIIS_RETRY, please invoke the unit test for DIIS_RETRY
+!       with -DENABLE_DIIS_RECOVERY_TEST
       SUBROUTINE DIIS_RETRY(C2DIIS,BMAT,INDEVC,NEVC,JTDIIS,MXERRV,
      &                     DAMP,THREVC,CVEC,XLMBDA,ERRVEC,L_ERRVEC,
      &                     FAOSAV,NF,ONLYFC,EGSAV,NREMOVED,INFO,

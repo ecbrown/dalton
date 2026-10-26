@@ -29,9 +29,9 @@
 - Polarizable embedding (PE) with periodic boundary conditions (PBC)
   - S. Kvedaraviciute, D. Carrasco-Busturia, K. B. Møller, and J. M. H. Olsen, ChemRxiv, (2022), https://doi.org/10.26434/chemrxiv-2023-fc0gk
 - Print total oscillator strengths when calculating excitations using \*\*RESPONS (H. J. Aa. Jensen)
-- Static and dynamic distributed polarizabilities using MBIS, the minimal basis iterative stockholder definition of atoms
-  - J. E. S. Mikkelsen, S. Reine, T. B. Pedersen, F. Jensen, ChemRxiv (2026) https://doi.org/10.26434/chemrxiv.15002905/v1
-- Added interface to libxc (https://gitlab.com/libxc/libxc) for a wider selection of DFT functionals (including meta-GGAs)
+- Static and dynamic distributed polarizabilities using MBIS, the minimal basis iterative stockholder definition of atoms (Jonas Mikkelsen)
+  - J. E. S. Mikkelsen, S. Reine, T. B. Pedersen, F. Jensen, ChemRxiv (2026) https://doi.org/10.26434/chemrxiv.15002905/v1 (Jonas Mikkelsen)
+- Added interface to libxc (https://gitlab.com/libxc/libxc) for a wider selection of DFT functionals, including meta-GGAs. (Peter Reinholdt)
 
 ### Technical improvements
 - Rewritten srDFT integration -- now grid points are read once from file and broadcasted to any MPI workers.
@@ -50,7 +50,8 @@
 - Added relativistic dyall.(vXz/cvXz/avXz/aeXz/acvXz/aaeXz) basis sets (X = 2, 3, 4)
 
 ### Fixed
-- Recover from singular SCF DIIS systems by dropping the oldest history entries and retrying the reduced solve.
+- Fixed sign error in VCD rotational strength output (H. J. Aa. Jensen)
+- Recover from singular SCF DIIS systems by dropping the oldest history entries and retrying the reduced solve (Peter Reinholdt)
 - Fixed linear response with gTDA and all solvent models, incl. PE and PCM (the Y component was not zeroed for configuration trial vectors) (H. J. Aa. Jensen)
 - Fixed error in PE-MCSCF calculation with GSPOL
 - Fixed parallel calculation of molecular gradient with CAMB3LYP

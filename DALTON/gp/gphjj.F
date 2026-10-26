@@ -2000,4 +2000,28 @@ C
 
       !print *,'COMPOFF: KADDR, KBASE', KADDR, KBASE, KBASE*8
       END
+
+      subroutine fortran_usleep(microseconds)
+      ! 20-Oct-2026, Hans Jørgen Aa. Jensen
+      ! Purpose: to be called by MPI slave to not use CPU time while waiting for task
+
+      use, intrinsic :: iso_c_binding
+      interface
+          subroutine c_usleep(microseconds) bind(c, name="usleep")
+              use, intrinsic :: iso_c_binding
+!             integer(c_useconds_t), value :: microseconds ! Usually standard c_int or c_long
+              integer(c_int), value :: microseconds ! c_useconds_t was not defined in iso_c_binding
+          end subroutine c_usleep
+      end interface
+
+      integer, intent(in)   :: microseconds
+!     integer(c_useconds_t) :: c_microseconds ! Usually standard c_int or c_long
+      integer(c_int)        :: c_microseconds ! c_useconds_t was not defined in iso_c_binding
+
+      if (microseconds .le. 0) return
+
+      c_microseconds = microseconds ! using fortran type conversion, if needed
+      call c_usleep(c_microseconds)
+
+      end subroutine fortran_usleep
 C -- end of gphjj.F --

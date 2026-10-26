@@ -4,7 +4,7 @@
      *************** Dalton - An Electronic Structure Program ***************
      ************************************************************************
 
-    This is output from DALTON release Dalton2025.0-dev (2025)
+    This is output from DALTON release Dalton2026.0-dev (2026)
          ( Web site: http://daltonprogram.org )
 
    ----------------------------------------------------------------------------
@@ -53,14 +53,14 @@
     and
      
        Dalton, a molecular electronic structure program,
-       Release Dalton2025.0-dev (2025), see http://daltonprogram.org
+       Release Dalton2026.0-dev (2026), see https://daltonprogram.org
    ----------------------------------------------------------------------------
 
     Authors in alphabetical order (Major contribution(s) in parenthesis):
 
   Kestutis Aidas,              Vilnius University,        Lithuania   (QM/MM)
   Celestino Angeli,            University of Ferrara,     Italy       (NEVPT2)
-  Juan J. Aucar,               Northeast National UniversiArgentina   (LRESC, Relativistic Effects on EFG)
+  Juan J. Aucar,               Northeast National UniversiArgentina   (LRESC, Relativistic Effects on NMR Shieldings and EFG)
   Keld L. Bak,                 UNI-C,                     Denmark     (AOSOPPA, non-adiabatic coupling, magnetic properties)
   Vebjoern Bakken,             University of Oslo,        Norway      (DALTON; geometry optimizer, symmetry detection)
   Radovan Bast,                UiT The Arctic U. of NorwayNorway      (DALTON installation and execution frameworks)
@@ -117,6 +117,7 @@
   Nanna H. List,               Univ. of Southern Denmark, Denmark     (Polarizable embedding)
   Ola B. Lutnaes,              University of Oslo,        Norway      (DFT Hessian)
   Juan I. Melo,                University of Buenos Aires,Argentina   (LRESC, Relativistic Effects on NMR Shieldings)
+  Jonas Mikkelsen,             Aarhus University,         Denmark     (MBIS pop.ana. and ATMMOM)
   Kurt V. Mikkelsen,           University of Copenhagen,  Denmark     (MC-SCRF, QM/MM, and MP3)
   Rolf H. Myhre,               NTNU,                      Norway      (Subsystems and CC3)
   Christian Neiss,             Univ. Erlangen-Nuernberg,  Germany     (CCSD(R12))
@@ -157,46 +158,39 @@
   Hans Agren,                  KTH Stockholm,             Sweden      (SIRIUS module, RESPONS, MC-SCRF solvation)
  --------------------------------------------------------------------------------
 
-     Date and time (Linux)  : Fri May  9 09:45:08 2025
-     Host name              : adm-110765.pc.sdu.dk                    
+     Date and time (Linux)  : Thu Oct 22 17:20:08 2026
+     Host name              : hippo-fe.escience.sdu.dk                
 
  * Work memory size             :    64000000 =  488.28 megabytes.
 
  * Directories for basis set searches:
-   1) /home/hjj/progs/gitDalton_hjaaj-apsg/build_mcapsg_intel/test/prop_exci
-   2) /home/hjj/progs/gitDalton_hjaaj-apsg/build_mcapsg_intel/basis
+   1) /wekafs/hippo/work/sdujk/quantchem/hjj/progs/gitDalton/build_hj-upd-master_gnumpi-i8/test/prop_exci
+   2) /wekafs/hippo/work/sdujk/quantchem/hjj/progs/gitDalton/build_hj-upd-master_gnumpi-i8/basis
 
 
 Compilation information
 -----------------------
 
  Who compiled             | hjj
- Host                     | adm-110765.pc.sdu.dk
- System                   | Linux-6.11.0-25-generic
+ Host                     | hippo-fe.escience.sdu.dk
+ System                   | Linux-6.12.0-211.56.1.el10_2.x86_64
  CMake generator          | Unix Makefiles
  Processor                | x86_64
- 64-bit integers          | OFF
- MPI                      | OFF
- Fortran compiler         | /opt/intel/oneapi/2025.1/bin/ifx
- Fortran compiler version | ifx (IFX) 2025.1.1 20250418
- C compiler               | /opt/intel/oneapi/2025.1/bin/icx
- C compiler version       | Intel(R) oneAPI DPC++/C++ Compiler 2025.1.1 (2025.
-                          | 1.1.20250418)
- C++ compiler             | /opt/intel/oneapi/2025.1/bin/icpx
- C++ compiler version     | Intel(R) oneAPI DPC++/C++ Compiler 2025.1.1 (2025.
-                          | 1.1.20250418)
- BLAS                     | /opt/intel/oneapi/2025.1/lib/intel64/libmkl_intel_
-                          | lp64.so;/opt/intel/oneapi/2025.1/lib/intel64/libmk
-                          | l_sequential.so;/opt/intel/oneapi/2025.1/lib/intel
-                          | 64/libmkl_core.so;/usr/lib/x86_64-linux-gnu/libpth
-                          | read.a;/usr/lib/x86_64-linux-gnu/libm.so
- LAPACK                   | /opt/intel/oneapi/2025.1/lib/intel64/libmkl_lapack
-                          | 95_lp64.a;/opt/intel/oneapi/2025.1/lib/intel64/lib
-                          | mkl_intel_lp64.so
+ 64-bit integers          | ON
+ MPI                      | ON
+ Fortran compiler         | /wekafs/hippo/custom/software/openmpi-i8/5.0.10/bi
+                          | n/mpif90
+ Fortran compiler version | GNU Fortran (GCC) 15.2.0
+ C compiler               | /wekafs/hippo/custom/software/openmpi-i8/5.0.10/bi
+                          | n/mpicc
+ C compiler version       | gcc (GCC) 15.2.0
+ C++ compiler             | /wekafs/hippo/custom/software/openmpi-i8/5.0.10/bi
+                          | n/mpicxx
+ C++ compiler version     | unknown
  Static linking           | OFF
- Last Git revision        | d7b65be647c556da3ad56bf6498d867e1336e077
- Git branch               | hjaaj-mcapsg
- Configuration time       | 2025-05-09 09:34:25.970566
+ Last Git revision        | a07753aef946341cf3bd36254c66946c3b715082
+ Git branch               | hj-update-master
+ Configuration time       | 2026-10-22 17:19:06.664198
 
  * Sequential calculation.
 
@@ -395,13 +389,23 @@ F  1    1
   Threshold for neglecting AO integrals:  1.00D-15
 
 
-  Cartesian Coordinates (a.u.)
+  Cartesian Coordinates (bohr)
   ----------------------------
 
   Total number of coordinates:    9
   O       :     1  x   0.0000000000    2  y   0.0000000000    3  z   0.1241444240
   H   / 1 :     4  x   0.0000000000    5  y   1.4315300000    6  z  -0.9852655760
   H   / 2 :     7  x   0.0000000000    8  y  -1.4315300000    9  z  -0.9852655760
+
+
+  Cartesian Coordinates (xyz format; angstrom)
+  --------------------------------------------
+
+    3
+
+  O        0.0000000000            0.0000000000            0.0656944000
+  H        0.0000000000            0.7575330526           -0.5213800894
+  H        0.0000000000           -0.7575330526           -0.5213800894
 
 
   Symmetry Coordinates
@@ -592,8 +596,8 @@ Calculation of 2-electron integrals are postponed until they are needed.
       z     -0.97737576        -2.48424123        -8.28653678
 
 
-  Total CPU  time used in HERMIT:   0.01 seconds
-  Total wall time used in HERMIT:   0.01 seconds
+  Total CPU  time used in HERMIT:   0.02 seconds
+  Total wall time used in HERMIT:   0.06 seconds
 
 
                         .----------------------------------.
@@ -627,8 +631,8 @@ Calculation of 2-electron integrals are postponed until they are needed.
  **********************************************************************
 
  
-     Date and time (Linux)  : Fri May  9 09:45:08 2025
-     Host name              : adm-110765.pc.sdu.dk                    
+     Date and time (Linux)  : Thu Oct 22 17:20:09 2026
+     Host name              : hippo-fe.escience.sdu.dk                
 
  Title lines from ".mol" input file:
      Calculation of excitation energies through ABACUS
@@ -704,6 +708,11 @@ Calculating AOSUPINT
  HERMIT - Number of two-electron integrals written:       75206 ( 24.7% )
  HERMIT - Megabytes written:                              0.961
 
+  Total CPU  time used in TWOINT:   0.11 seconds
+  Total wall time used in TWOINT:   0.11 seconds
+  Time used in TWOINT     is       0.12 seconds
+  CPU  time used in MAKE_AOTWOINT is   0.12 seconds
+  WALL time used in MAKE_AOTWOINT is   0.12 seconds
      (Precalculated AO two-electron integrals are transformed to P-supermatrix elements.
       Threshold for discarding integrals :  1.00D-15 )
 
@@ -750,7 +759,7 @@ Calculating AOSUPINT
       Virial theorem: -V/T =      2.000810
 @    MULPOP   O      -0.83; H   _1  0.42; H   _2  0.42; 
  -----------------------------------------------------------------------------
-@ 11  -76.0607842187       4.60D-07  -5.40D-13     3   1   1   0
+@ 11  -76.0607842187       4.60D-07  -5.97D-13     3   1   1   0
 
 @ *** DIIS converged in  11 iterations !
 @     Converged SCF energy, gradient:    -76.060784218682    4.60D-07
@@ -801,7 +810,7 @@ Calculating AOSUPINT
 --------------------------------------------------------------------------------
 
 
- CPU and wall time for SCF :       0.063       0.063
+ CPU and wall time for SCF :       0.144       0.169
 
 
  ----- Output from SIRIUS MP2 module -----
@@ -847,7 +856,7 @@ Calculating AOSUPINT
     gap     :     0.64234226
 
 
- 2-el. integral transformation level 5: Total CPU and WALL times (sec)       0.016       0.015
+ 2-el. integral transformation level 5: Total CPU and WALL times (sec)       0.034       0.046
 
  MP2 move   0.117186 electrons to unoccupied HF orbitals
 
@@ -861,32 +870,28 @@ Calculating AOSUPINT
  Natural orbital occupation numbers, symmetry 1 (irrep A1 )
  Sum =     5.99958557; RHF =     6.00000000; Difference =    -0.00041443
 
-         1.99920066     1.98542334     1.96579845     0.02287771     0.01158038
-         0.00631193     0.00549171     0.00093836     0.00075593     0.00046041
-         0.00021704     0.00018724     0.00012141     0.00010378     0.00006155
-         0.00002933     0.00001933     0.00000570     0.00000129
+    1:  1.99920066  1.98542334  1.96579845  0.02287771  0.01158038 /  0.00631193  0.00549171  0.00093836  0.00075593  0.00046041
+   11:  0.00021704  0.00018724  0.00012141  0.00010378  0.00006155 /  0.00002933  0.00001933  0.00000570  0.00000129
 
  Natural orbital occupation numbers, symmetry 2 (irrep B1 )
  Sum =     1.99505853; RHF =     2.00000000; Difference =    -0.00494147
 
-         1.96805137     0.02040443     0.00557570     0.00058235     0.00030663
-         0.00011477     0.00002328
+    1:  1.96805137  0.02040443  0.00557570  0.00058235  0.00030663 /  0.00011477  0.00002328
 
  Natural orbital occupation numbers, symmetry 3 (irrep B2 )
  Sum =     1.99882541; RHF =     2.00000000; Difference =    -0.00117459
 
-         1.96560153     0.02469526     0.00609470     0.00086205     0.00075193
-         0.00041826     0.00020119     0.00010649     0.00006169     0.00003048
-         0.00000183
+    1:  1.96560153  0.02469526  0.00609470  0.00086205  0.00075193 /  0.00041826  0.00020119  0.00010649  0.00006169  0.00003048
+   11:  0.00000183
 
  Natural orbital occupation numbers, symmetry 4 (irrep A2 )
  Sum =     0.00653049; RHF =     0.00000000; Difference =     0.00653049
 
-         0.00616699     0.00036350
+    1:  0.00616699  0.00036350
 
- Time used for MP2 natural orbitals :       0.017 CPU seconds,       0.018 wall seconds.
+ Time used for MP2 natural orbitals :       0.039 CPU seconds,       0.055 wall seconds.
 
- CPU and wall time for MP2 :       0.018       0.018
+ CPU and wall time for MP2 :       0.039       0.055
 
 
                        .-----------------------------------.
@@ -905,17 +910,41 @@ Calculating AOSUPINT
 @    Final gradient norm:           0.000000459675
 
  
-     Date and time (Linux)  : Fri May  9 09:45:08 2025
-     Host name              : adm-110765.pc.sdu.dk                    
+     Date and time (Linux)  : Thu Oct 22 17:20:09 2026
+     Host name              : hippo-fe.escience.sdu.dk                
 
 
 @ INFO: Sorry, plot of MOs with Molden is only implemented for spherical GTOs
 
- ------------------------------------
- Printout of final molecular orbitals
- ------------------------------------
 
- File label for these MO orbitals:   9May25   MP2SAVE 
+      MO gross populations of atomic GTO shells
+      Type:   MULPOP   
+
+MO number         1         2         3        20        27         4         5         6         7         8
+Symmetry          1         1         1         2         3         1         1         1         1         1
+Occupation   2.000000  2.000000  2.000000  2.000000  2.000000  0.000000  0.000000  0.000000  0.000000  0.000000
+==========   ========  ========  ========  ========  ========  ========  ========  ========  ========  ========
+O      s     1.000368  0.838450  0.007357  0.000000  0.000000  0.014136  0.778214  0.304962 -0.002392  0.369902
+O      px    0.000000  0.000000  0.000000  0.988445  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000
+O      py    0.000000  0.000000  0.000000  0.000000  0.670012  0.000000  0.000000  0.000000  0.000000  0.000000
+O      pz    0.000020 -0.001005  0.813982  0.000000  0.000000  0.689686  0.141588  0.002039  0.014111  0.202810
+O      dxx  -0.000213  0.014434  0.000277  0.000000  0.000000  0.017038 -0.033313  0.120416  0.415928 -0.004311
+O      dxz   0.000000  0.000000  0.000000  0.001962  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000
+O      dyy  -0.000212  0.029624  0.000178  0.000000  0.000000 -0.004168  0.074186  0.409467  0.000528  0.106832
+O      dyz   0.000000  0.000000  0.000000  0.000000  0.012785  0.000000  0.000000  0.000000  0.000000  0.000000
+O      dzz  -0.000205  0.019786  0.003045  0.000000  0.000000  0.013777 -0.044797  0.060273  0.517733 -0.021168
+H   _1 s     0.000096  0.044884  0.084301  0.000000  0.154905  0.129270  0.038884  0.027856  0.017265  0.198888
+H   _1 px    0.000000  0.000000  0.000000  0.004797  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000
+H   _1 py    0.000016  0.002589  0.003147  0.000000  0.000627  0.000078 -0.000816 -0.004246  0.008324 -0.014579
+H   _1 pz    0.000008  0.001882  0.000133  0.000000  0.003070  0.005417  0.003993  0.027812  0.001457 -0.011342
+H   _2 s     0.000096  0.044884  0.084301  0.000000  0.154905  0.129270  0.038884  0.027856  0.017265  0.198888
+H   _2 px    0.000000  0.000000  0.000000  0.004797  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000
+H   _2 py    0.000016  0.002589  0.003147  0.000000  0.000627  0.000078 -0.000816 -0.004246  0.008324 -0.014579
+H   _2 pz    0.000008  0.001882  0.000133  0.000000  0.003070  0.005417  0.003993  0.027812  0.001457 -0.011342
+
+      End of orbital population output
+
+File label for MO orbitals:  22Oct26   MP2SAVE 
 
  (Only coefficients > 0.0100 are printed.)
 
@@ -1012,12 +1041,12 @@ Calculating AOSUPINT
    1 O   :dxy    0.9378   0.6666
    2 H   :px     0.0820  -0.8130
 
-  Total CPU  time used in SIRIUS :   0.08 seconds
-  Total wall time used in SIRIUS :   0.08 seconds
+  Total CPU  time used in SIRIUS :   0.19 seconds
+  Total wall time used in SIRIUS :   0.26 seconds
 
  
-     Date and time (Linux)  : Fri May  9 09:45:08 2025
-     Host name              : adm-110765.pc.sdu.dk                    
+     Date and time (Linux)  : Thu Oct 22 17:20:09 2026
+     Host name              : hippo-fe.escience.sdu.dk                
 
 
                      .---------------------------------------.
@@ -1082,9 +1111,8 @@ Calculating AOSUPINT
 
 
  
-     Date and time (Linux)  : Fri May  9 09:45:08 2025
-     Host name              : adm-110765.pc.sdu.dk                    
-
+     Date and time (Linux)  : Thu Oct 22 17:20:09 2026
+     Host name              : hippo-fe.escience.sdu.dk                
 
 
      ***********************************************************************
@@ -1094,17 +1122,17 @@ Calculating AOSUPINT
 
  Old direct access AO file found, SORTA skipped.
 
- 2-el. integral transformation level 10: Total CPU and WALL times (sec)       0.023       0.024
+ 2-el. integral transformation level 10: Total CPU and WALL times (sec)       0.060       0.183
 
- Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.002       0.001
-  Time used in LNRABA     is       0.20 seconds
+ Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.002       0.003
+  Time used in LNRABA     is       0.59 seconds
 
 
                   **********************************************
                   *** ABACUS - Excitation energies (.EXCITA) ***
                   **********************************************
 
-  Time used in EXCITA     is       0.56 seconds
+  Time used in EXCITA     is       5.74 seconds
 
 
    ***************************************************************************
@@ -1113,8 +1141,8 @@ Calculating AOSUPINT
 
 
  
-     Date and time (Linux)  : Fri May  9 09:45:09 2025
-     Host name              : adm-110765.pc.sdu.dk                    
+     Date and time (Linux)  : Thu Oct 22 17:20:15 2026
+     Host name              : hippo-fe.escience.sdu.dk                
 
 
                              Molecular geometry (au)
@@ -1182,35 +1210,35 @@ Isotropic polarizability:   7.493456
 @               Singlet electronic excitation energies
                 --------------------------------------
 
- Convergence threshold: 1.00E-04
-               ========================================
-                 Sym.   Mode   Frequency    Frequency
-                ex. st.  No.      (au)         (eV)
-               --------------------------------------- A1 
-                   1      1     0.367331     9.995584
-                   1      2     0.589718    16.047046
-                   1      3     0.628895    17.113116
-                   1      4     0.719365    19.574914
-                   1      5     0.786936    21.413614
-               --------------------------------------- B1 
-                   2      1     0.276169     7.514937
-                   2      2     0.584218    15.897384
-                   2      3     0.675478    18.380693
-                   2      4     0.682442    18.570179
-                   2      5     1.023600    27.853560
-               --------------------------------------- B2 
-                   3      1     0.442852    12.050625
-                   3      2     0.517705    14.087474
-                   3      3     0.697759    18.986980
-                   3      4     0.830154    22.589645
-                   3      5     0.834598    22.710576
-               --------------------------------------- A2 
-                   4      1     0.348437     9.481461
-                   4      2     0.593699    16.155373
-                   4      3     0.742561    20.206105
-                   4      4     0.833580    22.682874
-                   4      5     1.350699    36.754400
-               ========================================
+               Convergence threshold: 1.00E-04
+               ====================================================
+                 Sym.   Mode   Frequency    Frequency   Wave length
+                ex. st.  No.      (au)         (eV)        (nm)
+               ---------------------------------------------------- Symmetry A1 
+                   1      1     0.367331       9.9956     124.04
+                   1      2     0.589718      16.0470      77.26
+                   1      3     0.628895      17.1131      72.45
+                   1      4     0.719365      19.5749      63.34
+                   1      5     0.786936      21.4136      57.90
+               ---------------------------------------------------- Symmetry B1 
+                   2      1     0.276169       7.5149     164.98
+                   2      2     0.584218      15.8974      77.99
+                   2      3     0.675478      18.3807      67.45
+                   2      4     0.682442      18.5702      66.77
+                   2      5     1.023600      27.8536      44.51
+               ---------------------------------------------------- Symmetry B2 
+                   3      1     0.442852      12.0506     102.89
+                   3      2     0.517705      14.0875      88.01
+                   3      3     0.697759      18.9870      65.30
+                   3      4     0.830154      22.5896      54.89
+                   3      5     0.834598      22.7106      54.59
+               ---------------------------------------------------- Symmetry A2 
+                   4      1     0.348437       9.4815     130.76
+                   4      2     0.593699      16.1554      76.74
+                   4      3     0.742561      20.2061      61.36
+                   4      4     0.833580      22.6829      54.66
+                   4      5     1.350699      36.7544      33.73
+               ====================================================
 
 
 @               Electric transition dipole moments (au)
@@ -1257,29 +1285,29 @@ Isotropic polarizability:   7.493456
  Symm.  Mode   Frequency         Conventional                  London
  ex.st.  No.     (eV)        x        y       z         x        y        z
  ==============================================================================
-   1      1     9.9956    0.00000  0.00000  0.00000   0.00000  0.00000  0.00000
-   1      2    16.0470    0.00000  0.00000  0.00000   0.00000  0.00000  0.00000
-   1      3    17.1131    0.00000  0.00000  0.00000   0.00000  0.00000  0.00000
-   1      4    19.5749    0.00000  0.00000  0.00000   0.00000  0.00000  0.00000
-   1      5    21.4136    0.00000  0.00000  0.00000   0.00000  0.00000  0.00000
+   1      1     9.9956   -0.00000 -0.00000 -0.00000  -0.00000 -0.00000 -0.00000
+   1      2    16.0470   -0.00000 -0.00000 -0.00000  -0.00000 -0.00000 -0.00000
+   1      3    17.1131   -0.00000 -0.00000 -0.00000  -0.00000 -0.00000 -0.00000
+   1      4    19.5749   -0.00000 -0.00000 -0.00000  -0.00000 -0.00000 -0.00000
+   1      5    21.4136   -0.00000 -0.00000 -0.00000  -0.00000 -0.00000 -0.00000
  ------------------------------------------------------------------------------
-   2      1     7.5149    0.00000 -0.06289  0.00000   0.00000  0.00000  0.00000
-   2      2    15.8974    0.00000 -0.01405  0.00000   0.00000  0.00000  0.00000
-   2      3    18.3807    0.00000  0.06788  0.00000   0.00000  0.00000  0.00000
-   2      4    18.5702    0.00000 -0.08289  0.00000   0.00000  0.00000  0.00000
-   2      5    27.8536    0.00000 -0.01727  0.00000   0.00000  0.00000  0.00000
+   2      1     7.5149   -0.00000 -0.06289 -0.00000  -0.00000 -0.00000 -0.00000
+   2      2    15.8974   -0.00000 -0.01405 -0.00000  -0.00000 -0.00000 -0.00000
+   2      3    18.3807   -0.00000  0.06788 -0.00000  -0.00000 -0.00000 -0.00000
+   2      4    18.5702   -0.00000 -0.08289 -0.00000  -0.00000 -0.00000 -0.00000
+   2      5    27.8536   -0.00000 -0.01727 -0.00000  -0.00000 -0.00000 -0.00000
  ------------------------------------------------------------------------------
-   3      1    12.0506   -0.08932  0.00000  0.00000   0.00000  0.00000  0.00000
-   3      2    14.0875    0.06949  0.00000  0.00000   0.00000  0.00000  0.00000
-   3      3    18.9870   -0.21716  0.00000  0.00000   0.00000  0.00000  0.00000
-   3      4    22.5896   -0.05881  0.00000  0.00000   0.00000  0.00000  0.00000
-   3      5    22.7106   -0.08787  0.00000  0.00000   0.00000  0.00000  0.00000
+   3      1    12.0506   -0.08932 -0.00000 -0.00000  -0.00000 -0.00000 -0.00000
+   3      2    14.0875    0.06949 -0.00000 -0.00000  -0.00000 -0.00000 -0.00000
+   3      3    18.9870   -0.21716 -0.00000 -0.00000  -0.00000 -0.00000 -0.00000
+   3      4    22.5896   -0.05881 -0.00000 -0.00000  -0.00000 -0.00000 -0.00000
+   3      5    22.7106   -0.08787 -0.00000 -0.00000  -0.00000 -0.00000 -0.00000
  ------------------------------------------------------------------------------
-   4      1     9.4815    0.00000  0.00000 -0.07574   0.00000  0.00000  0.00000
-   4      2    16.1554    0.00000  0.00000  0.13643   0.00000  0.00000  0.00000
-   4      3    20.2061    0.00000  0.00000 -0.05351   0.00000  0.00000  0.00000
-   4      4    22.6829    0.00000  0.00000  0.03779   0.00000  0.00000  0.00000
-   4      5    36.7544    0.00000  0.00000  0.13362   0.00000  0.00000  0.00000
+   4      1     9.4815   -0.00000 -0.00000 -0.07574  -0.00000 -0.00000 -0.00000
+   4      2    16.1554   -0.00000 -0.00000  0.13643  -0.00000 -0.00000 -0.00000
+   4      3    20.2061   -0.00000 -0.00000 -0.05351  -0.00000 -0.00000 -0.00000
+   4      4    22.6829   -0.00000 -0.00000  0.03779  -0.00000 -0.00000 -0.00000
+   4      5    36.7544   -0.00000 -0.00000  0.13362  -0.00000 -0.00000 -0.00000
  ------------------------------------------------------------------------------
 
 
@@ -1292,29 +1320,29 @@ Isotropic polarizability:   7.493456
 @ Symm.  Mode   Frequency    Oscillator-strength      Rotational-strength   
 @ ex.st.  No.     (eV)        velocity  length     velocity  length   London
 @ ==========================================================================
-@  1      1     9.9956        0.1497   0.1211       0.000    0.000    0.000
-@  1      2    16.0470        0.0556   0.0559       0.000    0.000    0.000
-@  1      3    17.1131        0.0531   0.0464       0.000    0.000    0.000
-@  1      4    19.5749        0.0003   0.0015       0.000    0.000    0.000
-@  1      5    21.4136        0.0000   0.0007       0.000    0.000    0.000
+@  1      1     9.9956        0.1497   0.1211      -0.000   -0.000   -0.000
+@  1      2    16.0470        0.0556   0.0559      -0.000   -0.000   -0.000
+@  1      3    17.1131        0.0531   0.0464      -0.000   -0.000   -0.000
+@  1      4    19.5749        0.0003   0.0015      -0.000   -0.000   -0.000
+@  1      5    21.4136        0.0000   0.0007      -0.000   -0.000   -0.000
 @ --------------------------------------------------------------------------
-@  2      1     7.5149        0.0770   0.0499       0.000    0.000    0.000
-@  2      2    15.8974        0.0000   0.0026       0.000    0.000    0.000
-@  2      3    18.3807        0.0322   0.0260       0.000    0.000    0.000
-@  2      4    18.5702        0.0715   0.1000       0.000    0.000    0.000
-@  2      5    27.8536        0.2013   0.2974       0.000    0.000    0.000
+@  2      1     7.5149        0.0770   0.0499      -0.000   -0.000   -0.000
+@  2      2    15.8974        0.0000   0.0026      -0.000   -0.000   -0.000
+@  2      3    18.3807        0.0322   0.0260      -0.000   -0.000   -0.000
+@  2      4    18.5702        0.0715   0.1000      -0.000   -0.000   -0.000
+@  2      5    27.8536        0.2013   0.2974      -0.000   -0.000   -0.000
 @ --------------------------------------------------------------------------
-@  3      1    12.0506        0.0755   0.0668       0.000    0.000    0.000
-@  3      2    14.0875        0.2481   0.2394       0.000    0.000    0.000
-@  3      3    18.9870        0.1978   0.1969       0.000    0.000    0.000
-@  3      4    22.5896        0.0188   0.0234       0.000    0.000    0.000
-@  3      5    22.7106        0.0009   0.0003       0.000    0.000    0.000
+@  3      1    12.0506        0.0755   0.0668      -0.000   -0.000   -0.000
+@  3      2    14.0875        0.2481   0.2394      -0.000   -0.000   -0.000
+@  3      3    18.9870        0.1978   0.1969      -0.000   -0.000   -0.000
+@  3      4    22.5896        0.0188   0.0234      -0.000   -0.000   -0.000
+@  3      5    22.7106        0.0009   0.0003      -0.000   -0.000   -0.000
 @ --------------------------------------------------------------------------
-@  4      1     9.4815        0.0000   0.0000       0.000    0.000    0.000
-@  4      2    16.1554        0.0000   0.0000       0.000    0.000    0.000
-@  4      3    20.2061        0.0000   0.0000       0.000    0.000    0.000
-@  4      4    22.6829        0.0000   0.0000       0.000    0.000    0.000
-@  4      5    36.7544        0.0000   0.0000       0.000    0.000    0.000
+@  4      1     9.4815        0.0000   0.0000      -0.000   -0.000   -0.000
+@  4      2    16.1554        0.0000   0.0000      -0.000   -0.000   -0.000
+@  4      3    20.2061        0.0000   0.0000      -0.000   -0.000   -0.000
+@  4      4    22.6829        0.0000   0.0000      -0.000   -0.000   -0.000
+@  4      5    36.7544        0.0000   0.0000      -0.000   -0.000   -0.000
 @ --------------------------------------------------------------------------
 
 
@@ -1351,20 +1379,30 @@ Isotropic polarizability:   7.493456
   bond angle:     H   _1     O          H   _2       104.450
 
 
-  Total CPU  time used in ABACUS:   0.76 seconds
-  Total wall time used in ABACUS:   0.76 seconds
+
+
+ CPU time statistics for ABACUS
+ ------------------------------
+
+ EXCITA     00:00:06      90 %
+
+ TOTAL      00:00:06     100 %
+
+
+  Total CPU  time used in ABACUS:   6.38 seconds
+  Total wall time used in ABACUS:   5.75 seconds
 
 
                    .-------------------------------------------.
                    | End of Static Property Section (ABACUS) - |
                    `-------------------------------------------'
 
-  Total CPU  time used in DALTON:   0.86 seconds
-  Total wall time used in DALTON:   0.86 seconds
+  Total CPU  time used in DALTON:   6.60 seconds
+  Total wall time used in DALTON:   6.09 seconds
 
  NOTE:    1 informational messages have been issued.
  Check output, result, and error files for "INFO".
 
  
-     Date and time (Linux)  : Fri May  9 09:45:09 2025
-     Host name              : adm-110765.pc.sdu.dk                    
+     Date and time (Linux)  : Thu Oct 22 17:20:15 2026
+     Host name              : hippo-fe.escience.sdu.dk                

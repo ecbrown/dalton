@@ -4,7 +4,7 @@
      *************** Dalton - An Electronic Structure Program ***************
      ************************************************************************
 
-    This is output from DALTON release Dalton2025.0-dev (2025)
+    This is output from DALTON release Dalton2026.0-dev (2026)
          ( Web site: http://daltonprogram.org )
 
    ----------------------------------------------------------------------------
@@ -53,14 +53,14 @@
     and
      
        Dalton, a molecular electronic structure program,
-       Release Dalton2025.0-dev (2025), see http://daltonprogram.org
+       Release Dalton2026.0-dev (2026), see https://daltonprogram.org
    ----------------------------------------------------------------------------
 
     Authors in alphabetical order (Major contribution(s) in parenthesis):
 
   Kestutis Aidas,              Vilnius University,        Lithuania   (QM/MM)
   Celestino Angeli,            University of Ferrara,     Italy       (NEVPT2)
-  Juan J. Aucar,               Northeast National UniversiArgentina   (LRESC, Relativistic Effects on EFG)
+  Juan J. Aucar,               Northeast National UniversiArgentina   (LRESC, Relativistic Effects on NMR Shieldings and EFG)
   Keld L. Bak,                 UNI-C,                     Denmark     (AOSOPPA, non-adiabatic coupling, magnetic properties)
   Vebjoern Bakken,             University of Oslo,        Norway      (DALTON; geometry optimizer, symmetry detection)
   Radovan Bast,                UiT The Arctic U. of NorwayNorway      (DALTON installation and execution frameworks)
@@ -117,6 +117,7 @@
   Nanna H. List,               Univ. of Southern Denmark, Denmark     (Polarizable embedding)
   Ola B. Lutnaes,              University of Oslo,        Norway      (DFT Hessian)
   Juan I. Melo,                University of Buenos Aires,Argentina   (LRESC, Relativistic Effects on NMR Shieldings)
+  Jonas Mikkelsen,             Aarhus University,         Denmark     (MBIS pop.ana. and ATMMOM)
   Kurt V. Mikkelsen,           University of Copenhagen,  Denmark     (MC-SCRF, QM/MM, and MP3)
   Rolf H. Myhre,               NTNU,                      Norway      (Subsystems and CC3)
   Christian Neiss,             Univ. Erlangen-Nuernberg,  Germany     (CCSD(R12))
@@ -157,46 +158,39 @@
   Hans Agren,                  KTH Stockholm,             Sweden      (SIRIUS module, RESPONS, MC-SCRF solvation)
  --------------------------------------------------------------------------------
 
-     Date and time (Linux)  : Fri May  9 09:44:33 2025
-     Host name              : adm-110765.pc.sdu.dk                    
+     Date and time (Linux)  : Thu Oct 22 17:20:08 2026
+     Host name              : hippo-fe.escience.sdu.dk                
 
  * Work memory size             :    64000000 =  488.28 megabytes.
 
  * Directories for basis set searches:
-   1) /home/hjj/progs/gitDalton_hjaaj-apsg/build_mcapsg_intel/test/prop_exci_aohrpa_trip
-   2) /home/hjj/progs/gitDalton_hjaaj-apsg/build_mcapsg_intel/basis
+   1) /wekafs/hippo/work/sdujk/quantchem/hjj/progs/gitDalton/build_hj-upd-master_gnumpi-i8/test/prop_exci_aohrpa_trip
+   2) /wekafs/hippo/work/sdujk/quantchem/hjj/progs/gitDalton/build_hj-upd-master_gnumpi-i8/basis
 
 
 Compilation information
 -----------------------
 
  Who compiled             | hjj
- Host                     | adm-110765.pc.sdu.dk
- System                   | Linux-6.11.0-25-generic
+ Host                     | hippo-fe.escience.sdu.dk
+ System                   | Linux-6.12.0-211.56.1.el10_2.x86_64
  CMake generator          | Unix Makefiles
  Processor                | x86_64
- 64-bit integers          | OFF
- MPI                      | OFF
- Fortran compiler         | /opt/intel/oneapi/2025.1/bin/ifx
- Fortran compiler version | ifx (IFX) 2025.1.1 20250418
- C compiler               | /opt/intel/oneapi/2025.1/bin/icx
- C compiler version       | Intel(R) oneAPI DPC++/C++ Compiler 2025.1.1 (2025.
-                          | 1.1.20250418)
- C++ compiler             | /opt/intel/oneapi/2025.1/bin/icpx
- C++ compiler version     | Intel(R) oneAPI DPC++/C++ Compiler 2025.1.1 (2025.
-                          | 1.1.20250418)
- BLAS                     | /opt/intel/oneapi/2025.1/lib/intel64/libmkl_intel_
-                          | lp64.so;/opt/intel/oneapi/2025.1/lib/intel64/libmk
-                          | l_sequential.so;/opt/intel/oneapi/2025.1/lib/intel
-                          | 64/libmkl_core.so;/usr/lib/x86_64-linux-gnu/libpth
-                          | read.a;/usr/lib/x86_64-linux-gnu/libm.so
- LAPACK                   | /opt/intel/oneapi/2025.1/lib/intel64/libmkl_lapack
-                          | 95_lp64.a;/opt/intel/oneapi/2025.1/lib/intel64/lib
-                          | mkl_intel_lp64.so
+ 64-bit integers          | ON
+ MPI                      | ON
+ Fortran compiler         | /wekafs/hippo/custom/software/openmpi-i8/5.0.10/bi
+                          | n/mpif90
+ Fortran compiler version | GNU Fortran (GCC) 15.2.0
+ C compiler               | /wekafs/hippo/custom/software/openmpi-i8/5.0.10/bi
+                          | n/mpicc
+ C compiler version       | gcc (GCC) 15.2.0
+ C++ compiler             | /wekafs/hippo/custom/software/openmpi-i8/5.0.10/bi
+                          | n/mpicxx
+ C++ compiler version     | unknown
  Static linking           | OFF
- Last Git revision        | d7b65be647c556da3ad56bf6498d867e1336e077
- Git branch               | hjaaj-mcapsg
- Configuration time       | 2025-05-09 09:34:25.970566
+ Last Git revision        | a07753aef946341cf3bd36254c66946c3b715082
+ Git branch               | hj-update-master
+ Configuration time       | 2026-10-22 17:19:06.664198
 
  * Sequential calculation.
 
@@ -283,7 +277,7 @@ FINISH
   Number of symmetry independent centers:    1
   Number of basis sets to read;    2
   Basis set file used for this atomic type with Z =   8 :
-     "/home/hjj/progs/gitDalton_hjaaj-apsg/build_mcapsg_intel/basis/STO-2G"
+     "/wekafs/hippo/work/sdujk/quantchem/hjj/progs/gitDalton/build_hj-upd-master_gnumpi-i8/basis/STO-2G"
 
   Atomic type no.    2
   --------------------
@@ -291,7 +285,7 @@ FINISH
   Number of symmetry independent centers:    1
   Number of basis sets to read;    2
   Basis set file used for this atomic type with Z =   1 :
-     "/home/hjj/progs/gitDalton_hjaaj-apsg/build_mcapsg_intel/basis/STO-2G"
+     "/wekafs/hippo/work/sdujk/quantchem/hjj/progs/gitDalton/build_hj-upd-master_gnumpi-i8/basis/STO-2G"
 
 
                          SYMGRP: Point group information
@@ -367,13 +361,23 @@ FINISH
   Threshold for neglecting AO integrals:  1.00D-12
 
 
-  Cartesian Coordinates (a.u.)
+  Cartesian Coordinates (bohr)
   ----------------------------
 
   Total number of coordinates:    9
   O       :     1  x   0.0000000000    2  y   0.0000000000    3  z   0.1241444240
   H   / 1 :     4  x   0.0000000000    5  y   1.4315300000    6  z  -0.9852655760
   H   / 2 :     7  x   0.0000000000    8  y  -1.4315300000    9  z  -0.9852655760
+
+
+  Cartesian Coordinates (xyz format; angstrom)
+  --------------------------------------------
+
+    3
+
+  O        0.0000000000            0.0000000000            0.0656944000
+  H        0.0000000000            0.7575330526           -0.5213800894
+  H        0.0000000000           -0.7575330526           -0.5213800894
 
 
   Symmetry Coordinates
@@ -531,8 +535,8 @@ Calculation of 2-electron integrals are postponed until they are needed.
       z     -0.97737576        -2.48424123        -8.28653678
 
 
-  Total CPU  time used in HERMIT:   0.00 seconds
-  Total wall time used in HERMIT:   0.00 seconds
+  Total CPU  time used in HERMIT:   0.01 seconds
+  Total wall time used in HERMIT:   0.04 seconds
 
 
                         .----------------------------------.
@@ -566,8 +570,8 @@ Calculation of 2-electron integrals are postponed until they are needed.
  **********************************************************************
 
  
-     Date and time (Linux)  : Fri May  9 09:44:33 2025
-     Host name              : adm-110765.pc.sdu.dk                    
+     Date and time (Linux)  : Thu Oct 22 17:20:09 2026
+     Host name              : hippo-fe.escience.sdu.dk                
 
  Title lines from ".mol" input file:
      Calculation of excitation energies through ABACUS
@@ -688,11 +692,11 @@ Calculating AOSUPINT
       Virial theorem: -V/T =      2.013367
 @    MULPOP   O      -0.25; H   _1  0.13; H   _2  0.13; 
  -----------------------------------------------------------------------------
-@  8  -72.7390123807       1.04D-06  -1.68D-12     3   1   1   0
+@  8  -72.7390123807       1.04D-06  -1.62D-12     3   1   1   0
       Virial theorem: -V/T =      2.013367
 @    MULPOP   O      -0.25; H   _1  0.13; H   _2  0.13; 
  -----------------------------------------------------------------------------
-@  9  -72.7390123807       3.92D-07  -8.53D-14     3   1   1   0
+@  9  -72.7390123807       3.92D-07  -1.14D-13     3   1   1   0
 
 @ *** DIIS converged in   9 iterations !
 @     Converged SCF energy, gradient:    -72.739012380668    3.92D-07
@@ -762,7 +766,7 @@ Calculating AOSUPINT
 --------------------------------------------------------------------------------
 
 
- CPU and wall time for SCF :       0.008       0.008
+ CPU and wall time for SCF :       0.011       0.026
 
 
                        .-----------------------------------.
@@ -781,14 +785,27 @@ Calculating AOSUPINT
 @    Final gradient norm:           0.000000392446
 
  
-     Date and time (Linux)  : Fri May  9 09:44:33 2025
-     Host name              : adm-110765.pc.sdu.dk                    
+     Date and time (Linux)  : Thu Oct 22 17:20:09 2026
+     Host name              : hippo-fe.escience.sdu.dk                
 
- ------------------------------------
- Printout of final molecular orbitals
- ------------------------------------
 
- File label for these MO orbitals:   9May25   FOCKDIIS
+      MO gross populations of atomic GTO shells
+      Type:   MULPOP   
+
+MO number         1         2         3         5         6         4         7
+Symmetry          1         1         1         2         3         1         3
+Occupation   2.000000  2.000000  2.000000  2.000000  2.000000  0.000000  0.000000
+==========   ========  ========  ========  ========  ========  ========  ========
+O      1s    1.001562  0.754407  0.148906  0.000000  0.000000  0.095125  0.000000
+O      2px   0.000000  0.000000  0.000000  1.000000  0.000000  0.000000  0.000000
+O      2py   0.000000  0.000000  0.000000  0.000000  0.513420  0.000000  0.486580
+O      2pz   0.000012  0.026365  0.681655  0.000000  0.000000  0.291968  0.000000
+H   _1 1s   -0.000787  0.109614  0.084720  0.000000  0.243290  0.306453  0.256710
+H   _2 1s   -0.000787  0.109614  0.084720  0.000000  0.243290  0.306453  0.256710
+
+      End of orbital population output
+
+File label for MO orbitals:  22Oct26   FOCKDIIS
 
  (Only coefficients > 0.0100 are printed.)
 
@@ -815,11 +832,11 @@ Calculating AOSUPINT
    2 H   :1s     0.4612   0.8214
 
   Total CPU  time used in SIRIUS :   0.01 seconds
-  Total wall time used in SIRIUS :   0.01 seconds
+  Total wall time used in SIRIUS :   0.05 seconds
 
  
-     Date and time (Linux)  : Fri May  9 09:44:33 2025
-     Host name              : adm-110765.pc.sdu.dk                    
+     Date and time (Linux)  : Thu Oct 22 17:20:09 2026
+     Host name              : hippo-fe.escience.sdu.dk                
 
 
                      .---------------------------------------.
@@ -863,7 +880,7 @@ Calculating AOSUPINT
           Number of t2 amplitudes                 :        22
           Total number of amplitudes in ccsd      :        26
 
- Iter.  1: Coupled cluster MP2   energy :     -72.7738864840939499
+ Iter.  1: Coupled cluster MP2   energy :     -72.7738864840939215
 
 
 
@@ -908,11 +925,11 @@ Calculating AOSUPINT
  *******************************************************************************
 
 
- CPU and wall time for CC :       0.001       0.002
+ CPU and wall time for CC :       0.003       0.011
 
  
-     Date and time (Linux)  : Fri May  9 09:44:33 2025
-     Host name              : adm-110765.pc.sdu.dk                    
+     Date and time (Linux)  : Thu Oct 22 17:20:09 2026
+     Host name              : hippo-fe.escience.sdu.dk                
 
 
                       .-------------------------------------.
@@ -970,9 +987,8 @@ Calculating AOSUPINT
 
 
  
-     Date and time (Linux)  : Fri May  9 09:44:33 2025
-     Host name              : adm-110765.pc.sdu.dk                    
-
+     Date and time (Linux)  : Thu Oct 22 17:20:09 2026
+     Host name              : hippo-fe.escience.sdu.dk                
 
 
                   **********************************************
@@ -1043,46 +1059,46 @@ The T2 ampliltudes are read from the file: MP2__TAM
  |=====================================================| 
  |   Routine            cpu time   of total        sum |
  |-----------------------------------------------------| 
- |   SO_ERES             0:00:00     16.1 %     16.1 % |
- |   SO_RES_A            0:00:00     11.9 %     28.0 % |
- |   SO_SIGAI            0:00:00      8.6 %     36.5 % |
- |   SO_RES_TCB          0:00:00      7.4 %     43.9 % |
- |   SO_TRIAL1           0:00:00      6.8 %     50.7 % |
- |   SO_INCRED           0:00:00      5.5 %     56.2 % |
- |   SO_OPTVEC           0:00:00      3.7 %     59.9 % |
- |   SO_TRIAL2           0:00:00      3.7 %     63.7 % |
- |   SO_T2M1             0:00:00      3.0 %     66.7 % |
- |   CCRDAO              0:00:00      2.1 %     68.8 % |
- |   SO_DENSAI           0:00:00      1.8 %     70.6 % |
- |   CCTRBT              0:00:00      1.5 %     72.0 % |
- |   CC_AOFOCK           0:00:00      1.2 %     73.3 % |
- |   SO_RES_OVL          0:00:00      1.1 %     74.4 % |
- |   SO_DIAG             0:00:00      1.1 %     75.4 % |
- |   SO_AODENS           0:00:00      0.6 %     76.0 % |
- |   SO_REDEV            0:00:00      0.6 %     76.6 % |
- |   SO_GETMO            0:00:00      0.4 %     77.0 % |
- |   SO_RES_SYM          0:00:00      0.3 %     77.3 % |
- |   CC_FCKMO            0:00:00      0.3 %     77.6 % |
- |   SO_BCKTR            0:00:00      0.3 %     77.9 % |
- |   SO_DENS             0:00:00      0.3 %     78.2 % |
- |   SO_TWOFOCK          0:00:00      0.2 %     78.4 % |
+ |   SO_ERES             0:00:00     15.3 %     15.3 % |
+ |   SO_RES_A            0:00:00      9.2 %     24.5 % |
+ |   SO_INCRED           0:00:00      7.7 %     32.2 % |
+ |   SO_TRIAL1           0:00:00      7.5 %     39.7 % |
+ |   SO_SIGAI            0:00:00      7.5 %     47.2 % |
+ |   SO_RES_TCB          0:00:00      6.6 %     53.8 % |
+ |   SO_OPTVEC           0:00:00      6.3 %     60.1 % |
+ |   SO_TRIAL2           0:00:00      5.1 %     65.2 % |
+ |   CCRDAO              0:00:00      2.5 %     67.7 % |
+ |   SO_T2M1             0:00:00      2.3 %     70.0 % |
+ |   SO_DENSAI           0:00:00      1.5 %     71.6 % |
+ |   SO_DIAG             0:00:00      1.4 %     73.0 % |
+ |   CCTRBT              0:00:00      1.3 %     74.2 % |
+ |   CC_AOFOCK           0:00:00      1.0 %     75.3 % |
+ |   SO_RES_OVL          0:00:00      1.0 %     76.3 % |
+ |   SO_REDEV            0:00:00      0.6 %     76.8 % |
+ |   SO_AODENS           0:00:00      0.3 %     77.2 % |
+ |   SO_GETMO            0:00:00      0.3 %     77.5 % |
+ |   SO_RES_SYM          0:00:00      0.3 %     77.8 % |
+ |   CC_FCKMO            0:00:00      0.3 %     78.1 % |
+ |   SO_BCKTR            0:00:00      0.2 %     78.3 % |
+ |   SO_TWOFOCK          0:00:00      0.2 %     78.5 % |
  |   SO_RES_FCK          0:00:00      0.2 %     78.6 % |
- |   SO_ORDEIG           0:00:00      0.2 %     78.8 % |
- |   SO_ONEFOCK          0:00:00      0.2 %     78.9 % |
- |   SO_ROPT             0:00:00      0.1 %     79.1 % |
+ |   SO_ONEFOCK          0:00:00      0.1 %     78.8 % |
+ |   SO_DENS             0:00:00      0.1 %     78.9 % |
+ |   SO_ROPT             0:00:00      0.1 %     79.0 % |
+ |   SO_ORDEIG           0:00:00      0.1 %     79.1 % |
  |   SO_MOENERGY         0:00:00      0.1 %     79.2 % |
- |   SO_ORTH_TRN         0:00:00      0.1 %     79.2 % |
- |   SO_T2MP             0:00:00      0.1 %     79.3 % |
+ |   SO_ORTH_TRN         0:00:00      0.1 %     79.3 % |
  |   SO_INIT             0:00:00      0.1 %     79.4 % |
+ |   SO_T2MP             0:00:00      0.0 %     79.4 % |
  |-----------------------------------------------------| 
  |  Total CPU time       0:00:00                       |
  |=====================================================| 
 
  |-----------------------------------------------------| 
- |   SO_READ             0: 0: 0      4.8 %            |
- |   SO_WRITE            0: 0: 0      3.1 %            |
- |   SO_OPEN             0: 0: 0      4.0 %            |
- |   SO_CLOSE            0: 0: 0      2.2 %            |
+ |   SO_READ             0: 0: 0      5.1 %            |
+ |   SO_WRITE            0: 0: 0      5.5 %            |
+ |   SO_OPEN             0: 0: 0     11.3 %            |
+ |   SO_CLOSE            0: 0: 0      3.1 %            |
  |-----------------------------------------------------| 
 
  |=====================================================| 
@@ -1090,10 +1106,10 @@ The T2 ampliltudes are read from the file: MP2__TAM
  |=====================================================| 
  |   Routine           wall time   of total       sum  |
  |-----------------------------------------------------| 
- |   SO_ERES             0:00:00     57.1 %     57.1 % |
- |   SO_SRES             0:00:00      0.0 %     57.1 % |
- |   SO_REDEV            0:00:00      0.0 %     57.1 % |
- |   SO_TRIAL2           0:00:00     14.3 %     71.4 % |
+ |   SO_ERES             0:00:00     32.1 %     32.1 % |
+ |   SO_SRES             0:00:00      0.0 %     32.1 % |
+ |   SO_REDEV            0:00:00     17.9 %     50.0 % |
+ |   SO_TRIAL2           0:00:00      7.1 %     57.1 % |
  |-----------------------------------------------------| 
  |   Total wall time     0: 0: 0                       |
  |=====================================================| 
@@ -1105,8 +1121,8 @@ The T2 ampliltudes are read from the file: MP2__TAM
 
 
  
-     Date and time (Linux)  : Fri May  9 09:44:33 2025
-     Host name              : adm-110765.pc.sdu.dk                    
+     Date and time (Linux)  : Thu Oct 22 17:20:09 2026
+     Host name              : hippo-fe.escience.sdu.dk                
 
 
                              Molecular geometry (au)
@@ -1143,25 +1159,25 @@ The T2 ampliltudes are read from the file: MP2__TAM
 @               Triplet electronic excitation energies
                 --------------------------------------
 
- Convergence threshold: 1.00E-04
-               ========================================
-                 Sym.   Mode   Frequency    Frequency
-                ex. st.  No.      (au)         (eV)
-               --------------------------------------- A1 
-                   1      1     0.512224    13.938324
-                   1      2     0.791670    21.542428
-                   1      3     1.306656    35.555920
-                   1      4    19.437442   528.919711
-               --------------------------------------- B1 
-                   2      1     0.417076    11.349227
-               --------------------------------------- B2 
-                   3      1     0.588372    16.010420
-                   3      2     0.708455    19.278031
-                   3      3     1.435951    39.074222
-                   3      4    19.527310   531.365137
-               --------------------------------------- A2 
-                   4      1     0.524572    14.274323
-               ========================================
+               Convergence threshold: 1.00E-04
+               ====================================================
+                 Sym.   Mode   Frequency    Frequency   Wave length
+                ex. st.  No.      (au)         (eV)        (nm)
+               ---------------------------------------------------- Symmetry A1 
+                   1      1     0.512224      13.9383      88.95
+                   1      2     0.791670      21.5424      57.55
+                   1      3     1.306656      35.5559      34.87
+                   1      4    19.437442     528.9197       2.34
+               ---------------------------------------------------- Symmetry B1 
+                   2      1     0.417076      11.3492     109.24
+               ---------------------------------------------------- Symmetry B2 
+                   3      1     0.588372      16.0104      77.44
+                   3      2     0.708455      19.2780      64.31
+                   3      3     1.435951      39.0742      31.73
+                   3      4    19.527310     531.3651       2.33
+               ---------------------------------------------------- Symmetry A2 
+                   4      1     0.524572      14.2743      86.86
+               ====================================================
 
 
    Interatomic separations (in Angstrom):
@@ -1197,17 +1213,17 @@ The T2 ampliltudes are read from the file: MP2__TAM
   bond angle:     H   _1     O          H   _2       104.450
 
 
-  Total CPU  time used in ABACUS:   0.02 seconds
-  Total wall time used in ABACUS:   0.02 seconds
+  Total CPU  time used in ABACUS:   0.05 seconds
+  Total wall time used in ABACUS:   0.10 seconds
 
 
                    .-------------------------------------------.
                    | End of Static Property Section (ABACUS) - |
                    `-------------------------------------------'
 
-  Total CPU  time used in DALTON:   0.04 seconds
-  Total wall time used in DALTON:   0.04 seconds
+  Total CPU  time used in DALTON:   0.08 seconds
+  Total wall time used in DALTON:   0.22 seconds
 
  
-     Date and time (Linux)  : Fri May  9 09:44:33 2025
-     Host name              : adm-110765.pc.sdu.dk                    
+     Date and time (Linux)  : Thu Oct 22 17:20:09 2026
+     Host name              : hippo-fe.escience.sdu.dk                

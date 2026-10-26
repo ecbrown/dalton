@@ -2268,9 +2268,7 @@ C     F.Beyer Oct. 2014
 
       ! Polling barrier, the process will cycle repeatedly until released.
 130   continue
-#ifdef VAR_IFORT
-      call sleepqq(pollinginterval)
-#endif
+      call fortran_usleep(pollinginterval)
       call mpi_test(request, flag, mpistatus, ierr_mpi)
       if (.not. flag) goto 130
       ! Warning, seems that we'll go into an infinite loop,

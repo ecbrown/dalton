@@ -60,10 +60,6 @@ C included in the new communicator will receive the broadcast IPRTYP.
 C This is because the nodedriver uses the MPIXBCAST subroutine to
 C communicate and as of Nov 2014 this is hardcoded to MPI_COMM_WORLD.
 C
-#ifdef VAR_IFORT
-!     subroutine sleep is in IFPORT module
-      use IFPORT, ONLY: SLEEPQQ
-#endif
 #ifdef MOD_CGTO_DIFF_ERI
       use eri_basis_loops
 #endif
@@ -119,15 +115,9 @@ C
          CALL newTIMER('waiting')
 
          CALL newTIMER('START')
-#if defined (VAR_IFORT) || defined (VAR_GFORTRAN)
          write (lupri,'(/A,I5,A,I8,A,I5,A,I5,2A)')
      &      'Node',MYNUM,' received task',N_TASKS,' IPRTYP =',IPRTYP,
      &      ' Print level is',IPRINT,' Time is ',fdate()
-#else
-         write (lupri,'(/A,I5,A,I8,A,I5,A,I5)')
-     &      'Node',MYNUM,' received task',N_TASKS,' IPRTYP =',IPRTYP,
-     &      ' Print level is',IPRINT
-#endif
          flush(lupri)
 
 !        allocate memory here if we do not call hermit (more to follow...).

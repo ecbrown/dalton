@@ -81,9 +81,9 @@ cat >>energy_srpbe0_mp2.check <<'%EOF%'
 log=$1
 
 if [ `uname` = Linux ]; then
-   GREP="egrep -i -a"
+   GREP="grep -E -i -a"
 else
-   GREP="egrep -i"
+   GREP="grep -E -i"
 fi
 
 # Reading ATOMBASIS:

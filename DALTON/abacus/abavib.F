@@ -917,7 +917,7 @@ c               CALL MPAB(DMYLAB,1,3,1,3, VINRTI,3,3,3,3, AATMOL,1,3)
             AATY(IFREQ)   = AATMOL(2)
             AATZ(IFREQ)   = AATMOL(3)
             AATXYZ(IFREQ) = V3DOT(AATMOL,AATMOL)
-            ROTSTR(IFREQ) = - V3DOT(AATMOL,DMYMOL)
+            ROTSTR(IFREQ) = V3DOT(AATMOL,DMYMOL)
          END IF
  110  CONTINUE
 C

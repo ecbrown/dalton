@@ -2156,7 +2156,7 @@ C
 #include "implicit.h"
 #include "priunit.h"
       LOGICAL OPENED
-      CHARACTER WORD*7, KEYWRD*7, KEYWRD_INP*7
+      CHARACTER WORD*7, KEYWRD*7, KEYWRD_INP*(*)
 C
       KEYWRD = KEYWRD_INP
       CALL UPCASE(KEYWRD)

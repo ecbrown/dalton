@@ -235,7 +235,6 @@ csymmetry is not completely implemented here yet.
       MULCNT = ISTBNU(ICENT)
       NDEG   = MULT(MULCNT)
       NAT = 0
-      IF(NAMN(ICENT)(1:2).NE.'Gh') THEN
          DO ISYMOP = 0, MAXOPR
             IF (IAND(ISYMOP,MULCNT) .EQ. 0) THEN
                NAT = NAT + 1
@@ -244,7 +243,6 @@ csymmetry is not completely implemented here yet.
                Z(NAT) = PT(IAND(ISYMAX(3,1),ISYMOP))*CORD(3,ICENT)
             ENDIF
          ENDDO
-      ENDIF
       END
 c
       SUBROUTINE FORT_WRT(str, len)

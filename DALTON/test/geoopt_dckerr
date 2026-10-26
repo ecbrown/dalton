@@ -107,7 +107,7 @@ log=$1
 if [ `uname` = Linux ]; then
    GREP="grep -a -E"
 else
-   GREP="egrep"
+   GREP="grep -E"
 fi
 
 if $GREP -q "not implemented for parallel calculations" $log; then

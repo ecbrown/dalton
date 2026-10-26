@@ -310,7 +310,7 @@ C     ... define exit code to the environment for MPI_ABORT
 C
       CALL our_own_traceback
 
-#if defined(VAR_IFORT)||defined(SYS_AIX)
+#if defined(SYS_AIX)
       CALL EXIT(100)
 #else
       STOP 100
