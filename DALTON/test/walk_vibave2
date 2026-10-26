@@ -93,11 +93,11 @@ cat >>walk_vibave2.check <<'%EOF%'
 log=$1
 
 if [ `uname` = Linux ]; then
-   GREPL="egrep -a -l"
+   GREPL="grep -E -a -l"
 elif [ `uname` = Darwin ]; then
-   GREPL="egrep -a -l"
+   GREPL="grep -E -a -l"
 else
-   GREPL="egrep -l"
+   GREPL="grep -E -l"
 fi
 
 # Basis set

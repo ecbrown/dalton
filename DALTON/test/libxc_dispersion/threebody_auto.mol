@@ -1,0 +1,10 @@
+BASIS
+STO-3G
+Water
+Dispersion
+Atomtypes=2 NoSymmetry
+Charge=8 Atoms=1
+O 0 -.2249 0
+Charge=1 Atoms=2
+H 1.4523 .8996 0
+H -1.4523 .8996 0

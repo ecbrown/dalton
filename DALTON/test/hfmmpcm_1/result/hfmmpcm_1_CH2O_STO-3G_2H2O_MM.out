@@ -4,7 +4,7 @@
      *************** Dalton - An Electronic Structure Program ***************
      ************************************************************************
 
-    This is output from DALTON release Dalton2025.0-dev (2025)
+    This is output from DALTON release Dalton2026.0-dev (2026)
          ( Web site: http://daltonprogram.org )
 
    ----------------------------------------------------------------------------
@@ -53,14 +53,14 @@
     and
      
        Dalton, a molecular electronic structure program,
-       Release Dalton2025.0-dev (2025), see http://daltonprogram.org
+       Release Dalton2026.0-dev (2026), see https://daltonprogram.org
    ----------------------------------------------------------------------------
 
     Authors in alphabetical order (Major contribution(s) in parenthesis):
 
   Kestutis Aidas,              Vilnius University,        Lithuania   (QM/MM)
   Celestino Angeli,            University of Ferrara,     Italy       (NEVPT2)
-  Juan J. Aucar,               Northeast National UniversiArgentina   (LRESC, Relativistic Effects on EFG)
+  Juan J. Aucar,               Northeast National UniversiArgentina   (LRESC, Relativistic Effects on NMR Shieldings and EFG)
   Keld L. Bak,                 UNI-C,                     Denmark     (AOSOPPA, non-adiabatic coupling, magnetic properties)
   Vebjoern Bakken,             University of Oslo,        Norway      (DALTON; geometry optimizer, symmetry detection)
   Radovan Bast,                UiT The Arctic U. of NorwayNorway      (DALTON installation and execution frameworks)
@@ -117,6 +117,7 @@
   Nanna H. List,               Univ. of Southern Denmark, Denmark     (Polarizable embedding)
   Ola B. Lutnaes,              University of Oslo,        Norway      (DFT Hessian)
   Juan I. Melo,                University of Buenos Aires,Argentina   (LRESC, Relativistic Effects on NMR Shieldings)
+  Jonas Mikkelsen,             Aarhus University,         Denmark     (MBIS pop.ana. and ATMMOM)
   Kurt V. Mikkelsen,           University of Copenhagen,  Denmark     (MC-SCRF, QM/MM, and MP3)
   Rolf H. Myhre,               NTNU,                      Norway      (Subsystems and CC3)
   Christian Neiss,             Univ. Erlangen-Nuernberg,  Germany     (CCSD(R12))
@@ -157,46 +158,39 @@
   Hans Agren,                  KTH Stockholm,             Sweden      (SIRIUS module, RESPONS, MC-SCRF solvation)
  --------------------------------------------------------------------------------
 
-     Date and time (Linux)  : Fri May  9 10:28:20 2025
-     Host name              : adm-110765.pc.sdu.dk                    
+     Date and time (Linux)  : Thu Oct 22 20:01:16 2026
+     Host name              : hm1-01.escience.sdu.dk                  
 
  * Work memory size             :    64000000 =  488.28 megabytes.
 
  * Directories for basis set searches:
-   1) /home/hjj/progs/gitDalton_hjaaj-apsg/build_mcapsg_intel/test/hfmmpcm_1
-   2) /home/hjj/progs/gitDalton_hjaaj-apsg/build_mcapsg_intel/basis
+   1) /wekafs/hippo/work/sdujk/quantchem/hjj/progs/gitDalton/build_hj-upd-master_gnumpi-i8/test/hfmmpcm_1
+   2) /wekafs/hippo/work/sdujk/quantchem/hjj/progs/gitDalton/build_hj-upd-master_gnumpi-i8/basis
 
 
 Compilation information
 -----------------------
 
  Who compiled             | hjj
- Host                     | adm-110765.pc.sdu.dk
- System                   | Linux-6.11.0-25-generic
+ Host                     | hippo-fe.escience.sdu.dk
+ System                   | Linux-6.12.0-211.56.1.el10_2.x86_64
  CMake generator          | Unix Makefiles
  Processor                | x86_64
- 64-bit integers          | OFF
- MPI                      | OFF
- Fortran compiler         | /opt/intel/oneapi/2025.1/bin/ifx
- Fortran compiler version | ifx (IFX) 2025.1.1 20250418
- C compiler               | /opt/intel/oneapi/2025.1/bin/icx
- C compiler version       | Intel(R) oneAPI DPC++/C++ Compiler 2025.1.1 (2025.
-                          | 1.1.20250418)
- C++ compiler             | /opt/intel/oneapi/2025.1/bin/icpx
- C++ compiler version     | Intel(R) oneAPI DPC++/C++ Compiler 2025.1.1 (2025.
-                          | 1.1.20250418)
- BLAS                     | /opt/intel/oneapi/2025.1/lib/intel64/libmkl_intel_
-                          | lp64.so;/opt/intel/oneapi/2025.1/lib/intel64/libmk
-                          | l_sequential.so;/opt/intel/oneapi/2025.1/lib/intel
-                          | 64/libmkl_core.so;/usr/lib/x86_64-linux-gnu/libpth
-                          | read.a;/usr/lib/x86_64-linux-gnu/libm.so
- LAPACK                   | /opt/intel/oneapi/2025.1/lib/intel64/libmkl_lapack
-                          | 95_lp64.a;/opt/intel/oneapi/2025.1/lib/intel64/lib
-                          | mkl_intel_lp64.so
+ 64-bit integers          | ON
+ MPI                      | ON
+ Fortran compiler         | /wekafs/hippo/custom/software/openmpi-i8/5.0.10/bi
+                          | n/mpif90
+ Fortran compiler version | GNU Fortran (GCC) 15.2.0
+ C compiler               | /wekafs/hippo/custom/software/openmpi-i8/5.0.10/bi
+                          | n/mpicc
+ C compiler version       | gcc (GCC) 15.2.0
+ C++ compiler             | /wekafs/hippo/custom/software/openmpi-i8/5.0.10/bi
+                          | n/mpicxx
+ C++ compiler version     | unknown
  Static linking           | OFF
- Last Git revision        | d7b65be647c556da3ad56bf6498d867e1336e077
- Git branch               | hjaaj-mcapsg
- Configuration time       | 2025-05-09 10:12:19.645684
+ Last Git revision        | a07753aef946341cf3bd36254c66946c3b715082
+ Git branch               | hj-update-master
+ Configuration time       | 2026-10-22 17:19:06.664198
 
  * Sequential calculation.
 
@@ -314,7 +308,7 @@ H            2.303878   -1.461228     .570065 2 3
      IPRPCM=       0
 
      NON-EQ = F     NEQRSP =F
-     POLYG          60
+     POLYG                   60
 
      INPUT FOR CAVITY DEFINITION 
      ---------------------------
@@ -377,7 +371,7 @@ H            2.303878   -1.461228     .570065 2 3
     --------------------------------------------------------------------------------
 
   Coordinates are entered in Angstrom and converted to atomic units.
-          - Conversion factor : 1 bohr = 0.52917721 A
+          - Conversion factor : 1 bohr = 0.52917721080 A
 
   Atomic type no.    1
   --------------------
@@ -386,7 +380,7 @@ H            2.303878   -1.461228     .570065 2 3
   Number of basis sets to read;    2
   The basis set is "STO-3G" from the basis set library.
   Basis set file used for this atomic type with Z =   6 :
-     "/home/hjj/progs/gitDalton_hjaaj-apsg/build_mcapsg_intel/basis/STO-3G"
+     "/wekafs/hippo/work/sdujk/quantchem/hjj/progs/gitDalton/build_hj-upd-master_gnumpi-i8/basis/STO-3G"
 
   Atomic type no.    2
   --------------------
@@ -395,7 +389,7 @@ H            2.303878   -1.461228     .570065 2 3
   Number of basis sets to read;    2
   The basis set is "STO-3G" from the basis set library.
   Basis set file used for this atomic type with Z =   8 :
-     "/home/hjj/progs/gitDalton_hjaaj-apsg/build_mcapsg_intel/basis/STO-3G"
+     "/wekafs/hippo/work/sdujk/quantchem/hjj/progs/gitDalton/build_hj-upd-master_gnumpi-i8/basis/STO-3G"
 
   Atomic type no.    3
   --------------------
@@ -404,7 +398,7 @@ H            2.303878   -1.461228     .570065 2 3
   Number of basis sets to read;    2
   The basis set is "STO-3G" from the basis set library.
   Basis set file used for this atomic type with Z =   1 :
-     "/home/hjj/progs/gitDalton_hjaaj-apsg/build_mcapsg_intel/basis/STO-3G"
+     "/wekafs/hippo/work/sdujk/quantchem/hjj/progs/gitDalton/build_hj-upd-master_gnumpi-i8/basis/STO-3G"
 
   Atomic type no.    4
   --------------------
@@ -419,6 +413,8 @@ H            2.303878   -1.461228     .570065 2 3
   Number of symmetry independent centers:    4
   Number of basis sets to read;    2
   This is an MM atom without basis functions.
+
+QM3: added 2 MM subsystem center-of-mass pseudo-atoms "a "
 
 
                          SYMGRP: Point group information
@@ -471,7 +467,7 @@ PCMSPHGEN: SPHERE CENTERS FROM INPUT
   Threshold for neglecting AO integrals:  1.00D-12
 
 
-  Cartesian Coordinates (a.u.)
+  Cartesian Coordinates (bohr)
   ----------------------------
 
   Total number of coordinates:   36
@@ -479,6 +475,17 @@ PCMSPHGEN: SPHERE CENTERS FROM INPUT
   O       :     4  x  -3.1314330364    5  y   0.8240509816    6  z  -0.0184248297
   H       :     7  x  -1.1728925345    8  y  -2.4468589606    9  z   0.1025195320
   H       :    10  x  -4.7395143797   11  y  -2.6116033945   12  z   0.0761219478
+
+
+  Cartesian Coordinates (xyz format; angstrom)
+  --------------------------------------------
+
+   12
+
+  C       -1.5883670000           -0.7706500000            0.0291090000
+  O       -1.6570830000            0.4360690000           -0.0097500000
+  H       -0.6206680000           -1.2948220000            0.0542510000
+  H       -2.5080430000           -1.3820010000            0.0402820000
 
 
    Interatomic separations (in Angstrom):
@@ -628,12 +635,12 @@ Calculation of 2-electron integrals are postponed until they are needed.
 
 
 
- MEMORY USED TO GENERATE CAVITY =    432802
+ MEMORY USED TO GENERATE CAVITY =    458004
 
  in pcmtns, vmat is
- -5.682660645149729E-002  0.997867115120820      -3.212409313363758E-002
-  0.998344744053647       5.708050403819188E-002  7.041880374160803E-003
- -8.860520281827614E-003  3.167075337275597E-002  0.999459080983878     
+  -5.6826606451497286E-002  0.99786711512082016       -3.2124093133637580E-002
+  0.99834474405364704        5.7080504038191877E-002   7.0418803741608025E-003
+  -8.8605202818276135E-003   3.1670753372755975E-002  0.99945908098387759     
  Tessera cut in pieces and removed.
 
  Total number of spheres =    4
@@ -646,16 +653,16 @@ Calculation of 2-electron integrals are postponed until they are needed.
  Total number of tesserae =     554
  Surface area =  166.14136473 (A^2)    Cavity volume =  171.52410842 (A^3)
 
- Surface area =  593.30158062199473 (AU^2)    Cavity volume = 1157.50201667047600 (AU^3)
+ Surface area =  593.30158062199530 (AU^2)    Cavity volume = 1157.50201667047554 (AU^3)
 
           THE SOLUTE IS ENCLOSED IN ONE CAVITY
 
  ..... DONE GENERATION CAVITY .....
- 
+
   ..... DONE GENERATING -Q-  MATRIX .....
-  Time used in Q-MAT      is       0.30 seconds
-  Total CPU  time used in HERMIT:   0.31 seconds
-  Total wall time used in HERMIT:   0.31 seconds
+  Time used in Q-MAT      is       1.52 seconds
+  Total CPU  time used in HERMIT:   1.55 seconds
+  Total wall time used in HERMIT:   8.95 seconds
 
 
                         .----------------------------------.
@@ -685,8 +692,8 @@ Calculation of 2-electron integrals are postponed until they are needed.
  **********************************************************************
 
  
-     Date and time (Linux)  : Fri May  9 10:28:20 2025
-     Host name              : adm-110765.pc.sdu.dk                    
+     Date and time (Linux)  : Thu Oct 22 20:01:25 2026
+     Host name              : hm1-01.escience.sdu.dk                  
 
  Title lines from ".mol" input file:
      CH2O PLUS 2 WATERS
@@ -793,17 +800,17 @@ Calculation of 2-electron integrals are postponed until they are needed.
  HERMIT - Megabytes written:                              0.137
 
       QM3 induced Dipole vector converged in  14 iterations.
-      Final norm2 of QM3 induced dipole moment vector:    5.412042470973105
+      Final norm2 of QM3 induced dipole moment vector:    5.412042470973088
       QM3 induced Dipole vector converged in  14 iterations.
-      Final norm2 of QM3 induced dipole moment vector:    0.150551645812679
+      Final norm2 of QM3 induced dipole moment vector:    0.150551645812680
       QM3 induced Dipole vector converged in  13 iterations.
-      Final norm2 of QM3 induced dipole moment vector:    0.075813565725634
+      Final norm2 of QM3 induced dipole moment vector:    0.075813565725635
       QM3 induced Dipole vector converged in  12 iterations.
-      Final norm2 of QM3 induced dipole moment vector:    0.072542605833626
+      Final norm2 of QM3 induced dipole moment vector:    0.072542605833627
       QM3 induced Dipole vector converged in  10 iterations.
-      Final norm2 of QM3 induced dipole moment vector:    0.072254407724906
+      Final norm2 of QM3 induced dipole moment vector:    0.072254407724907
  MMPCM converged for given density
- No. of iterations:            5
+ No. of iterations:                     5
 @  1  -112.136086570     -2.738743233739E-02    2.28648D+00   -1.12D+02
       Virial theorem: -V/T =      2.000081
 @    MULPOP   C       0.99; O      -0.72; H      -0.14; H      -0.14; 
@@ -814,36 +821,36 @@ Calculation of 2-electron integrals are postponed until they are needed.
       QM3 induced Dipole vector converged in  13 iterations.
       Final norm2 of QM3 induced dipole moment vector:    0.054645971600005
       QM3 induced Dipole vector converged in  11 iterations.
-      Final norm2 of QM3 induced dipole moment vector:    0.056055013453334
+      Final norm2 of QM3 induced dipole moment vector:    0.056055013453335
  MMPCM converged for given density
- No. of iterations:            3
-@  2  -112.352786327     -1.192466693293E-02    4.95083D-01   -2.17D-01
+ No. of iterations:                     3
+@  2  -112.352786327     -1.192466693290E-02    4.95083D-01   -2.17D-01
       Virial theorem: -V/T =      2.010217
 @    MULPOP   C      -0.14; O      -0.03; H       0.09; H       0.08; 
    2  Level shift: doubly occupied orbital energies shifted by -5.00D-02
  -----------------------------------------------------------------------------
       QM3 induced Dipole vector converged in  12 iterations.
-      Final norm2 of QM3 induced dipole moment vector:    0.067711198866715
+      Final norm2 of QM3 induced dipole moment vector:    0.067711198866716
       QM3 induced Dipole vector converged in  12 iterations.
-      Final norm2 of QM3 induced dipole moment vector:    0.061910147185442
+      Final norm2 of QM3 induced dipole moment vector:    0.061910147185443
       QM3 induced Dipole vector converged in  11 iterations.
-      Final norm2 of QM3 induced dipole moment vector:    0.061485820528421
+      Final norm2 of QM3 induced dipole moment vector:    0.061485820528422
  MMPCM converged for given density
- No. of iterations:            3
-@  3  -112.366301237     -1.565334366071E-02    1.07732D-01   -1.35D-02
+ No. of iterations:                     3
+@  3  -112.366301237     -1.565334366069E-02    1.07732D-01   -1.35D-02
       Virial theorem: -V/T =      2.008130
 @    MULPOP   C       0.13; O      -0.27; H       0.08; H       0.06; 
    3  Level shift: doubly occupied orbital energies shifted by -1.25D-02
  -----------------------------------------------------------------------------
       QM3 induced Dipole vector converged in  12 iterations.
-      Final norm2 of QM3 induced dipole moment vector:    0.058098448193963
+      Final norm2 of QM3 induced dipole moment vector:    0.058098448193966
       QM3 induced Dipole vector converged in  12 iterations.
-      Final norm2 of QM3 induced dipole moment vector:    0.059811490627064
+      Final norm2 of QM3 induced dipole moment vector:    0.059811490627066
       QM3 induced Dipole vector converged in  10 iterations.
-      Final norm2 of QM3 induced dipole moment vector:    0.059941055009540
+      Final norm2 of QM3 induced dipole moment vector:    0.059941055009542
  MMPCM converged for given density
- No. of iterations:            3
-@  4  -112.367385154     -1.449314081897E-02    3.08322D-02   -1.08D-03
+ No. of iterations:                     3
+@  4  -112.367385154     -1.449314081895E-02    3.08322D-02   -1.08D-03
       Virial theorem: -V/T =      2.008339
 @    MULPOP   C       0.06; O      -0.22; H       0.09; H       0.06; 
  -----------------------------------------------------------------------------
@@ -852,102 +859,102 @@ Calculation of 2-electron integrals are postponed until they are needed.
       QM3 induced Dipole vector converged in  10 iterations.
       Final norm2 of QM3 induced dipole moment vector:    0.060019769756833
  MMPCM converged for given density
- No. of iterations:            2
-@  5  -112.367456176     -1.454134511825E-02    5.68229D-03   -7.10D-05
+ No. of iterations:                     2
+@  5  -112.367456176     -1.454134511824E-02    5.68229D-03   -7.10D-05
       Virial theorem: -V/T =      2.008246
 @    MULPOP   C       0.08; O      -0.23; H       0.09; H       0.06; 
  -----------------------------------------------------------------------------
       QM3 induced Dipole vector converged in  10 iterations.
-      Final norm2 of QM3 induced dipole moment vector:    0.059944920885481
+      Final norm2 of QM3 induced dipole moment vector:    0.059944920885484
       QM3 induced Dipole vector converged in  10 iterations.
-      Final norm2 of QM3 induced dipole moment vector:    0.059979784752199
+      Final norm2 of QM3 induced dipole moment vector:    0.059979784752201
  MMPCM converged for given density
- No. of iterations:            2
-@  6  -112.367461873     -1.451807125442E-02    1.43208D-03   -5.70D-06
+ No. of iterations:                     2
+@  6  -112.367461873     -1.451807125443E-02    1.43208D-03   -5.70D-06
       Virial theorem: -V/T =      2.008255
 @    MULPOP   C       0.08; O      -0.23; H       0.09; H       0.06; 
  -----------------------------------------------------------------------------
       QM3 induced Dipole vector converged in   8 iterations.
-      Final norm2 of QM3 induced dipole moment vector:    0.059971155897208
+      Final norm2 of QM3 induced dipole moment vector:    0.059971155897206
       QM3 induced Dipole vector converged in   9 iterations.
-      Final norm2 of QM3 induced dipole moment vector:    0.059977408690670
+      Final norm2 of QM3 induced dipole moment vector:    0.059977408690669
  MMPCM converged for given density
- No. of iterations:            2
-@  7  -112.367462255     -1.451415962146E-02    1.90718D-04   -3.81D-07
+ No. of iterations:                     2
+@  7  -112.367462255     -1.451415962144E-02    1.90718D-04   -3.81D-07
       Virial theorem: -V/T =      2.008259
 @    MULPOP   C       0.08; O      -0.23; H       0.09; H       0.06; 
  -----------------------------------------------------------------------------
       QM3 induced Dipole vector converged in   8 iterations.
-      Final norm2 of QM3 induced dipole moment vector:    0.059977582621979
+      Final norm2 of QM3 induced dipole moment vector:    0.059977582621977
       QM3 induced Dipole vector converged in   7 iterations.
-      Final norm2 of QM3 induced dipole moment vector:    0.059977678010095
+      Final norm2 of QM3 induced dipole moment vector:    0.059977678010094
  MMPCM converged for given density
- No. of iterations:            2
-@  8  -112.367462263     -1.451401901143E-02    1.78532D-05   -8.22D-09
+ No. of iterations:                     2
+@  8  -112.367462263     -1.451401901144E-02    1.78532D-05   -8.22D-09
       Virial theorem: -V/T =      2.008259
 @    MULPOP   C       0.08; O      -0.23; H       0.09; H       0.06; 
  -----------------------------------------------------------------------------
       QM3 induced Dipole vector converged in   6 iterations.
-      Final norm2 of QM3 induced dipole moment vector:    0.059977610177754
+      Final norm2 of QM3 induced dipole moment vector:    0.059977610177757
       QM3 induced Dipole vector converged in   6 iterations.
-      Final norm2 of QM3 induced dipole moment vector:    0.059977647818405
+      Final norm2 of QM3 induced dipole moment vector:    0.059977647818407
  MMPCM converged for given density
- No. of iterations:            2
-@  9  -112.367462264     -1.451398153046E-02    8.33893D-06   -8.77D-10
+ No. of iterations:                     2
+@  9  -112.367462264     -1.451398153042E-02    8.33893D-06   -8.77D-10
       Virial theorem: -V/T =      2.008259
 @    MULPOP   C       0.08; O      -0.23; H       0.09; H       0.06; 
  -----------------------------------------------------------------------------
       QM3 induced Dipole vector converged in   6 iterations.
       Final norm2 of QM3 induced dipole moment vector:    0.059977693885865
       QM3 induced Dipole vector converged in   6 iterations.
-      Final norm2 of QM3 induced dipole moment vector:    0.059977680398066
+      Final norm2 of QM3 induced dipole moment vector:    0.059977680398067
  MMPCM converged for given density
- No. of iterations:            2
+ No. of iterations:                     2
 @ 10  -112.367462265     -1.451398878343E-02    4.19048D-06   -9.12D-10
       Virial theorem: -V/T =      2.008259
 @    MULPOP   C       0.08; O      -0.23; H       0.09; H       0.06; 
  -----------------------------------------------------------------------------
       QM3 induced Dipole vector converged in   5 iterations.
-      Final norm2 of QM3 induced dipole moment vector:    0.059977696875418
+      Final norm2 of QM3 induced dipole moment vector:    0.059977696875417
       QM3 induced Dipole vector converged in   5 iterations.
-      Final norm2 of QM3 induced dipole moment vector:    0.059977692739701
+      Final norm2 of QM3 induced dipole moment vector:    0.059977692739700
  MMPCM converged for given density
- No. of iterations:            2
-@ 11  -112.367462265     -1.451398919207E-02    3.45709D-07   -8.20D-10
+ No. of iterations:                     2
+@ 11  -112.367462265     -1.451398919205E-02    3.45709D-07   -8.20D-10
       Virial theorem: -V/T =      2.008259
 @    MULPOP   C       0.08; O      -0.23; H       0.09; H       0.06; 
  -----------------------------------------------------------------------------
       QM3 induced Dipole vector converged in   4 iterations.
-      Final norm2 of QM3 induced dipole moment vector:    0.059977693584678
+      Final norm2 of QM3 induced dipole moment vector:    0.059977693584679
       QM3 induced Dipole vector converged in   4 iterations.
       Final norm2 of QM3 induced dipole moment vector:    0.059977692999161
  MMPCM converged for given density
- No. of iterations:            2
-@ 12  -112.367462265     -1.451398937464E-02    5.46103D-08   -2.79D-11
+ No. of iterations:                     2
+@ 12  -112.367462265     -1.451398937464E-02    5.46103D-08   -2.78D-11
       Virial theorem: -V/T =      2.008259
 @    MULPOP   C       0.08; O      -0.23; H       0.09; H       0.06; 
  -----------------------------------------------------------------------------
       QM3 induced Dipole vector converged in   4 iterations.
-      Final norm2 of QM3 induced dipole moment vector:    0.059977693452744
+      Final norm2 of QM3 induced dipole moment vector:    0.059977693452747
       QM3 induced Dipole vector converged in   4 iterations.
-      Final norm2 of QM3 induced dipole moment vector:    0.059977693222865
+      Final norm2 of QM3 induced dipole moment vector:    0.059977693222866
  MMPCM converged for given density
- No. of iterations:            2
-@ 13  -112.367462265     -1.451398954531E-02    2.03295D-08    4.69D-13
+ No. of iterations:                     2
+@ 13  -112.367462265     -1.451398954530E-02    2.03295D-08    4.69D-13
       Virial theorem: -V/T =      2.008259
 @    MULPOP   C       0.08; O      -0.23; H       0.09; H       0.06; 
  -----------------------------------------------------------------------------
       QM3 induced Dipole vector converged in   3 iterations.
-      Final norm2 of QM3 induced dipole moment vector:    0.059977693146717
+      Final norm2 of QM3 induced dipole moment vector:    0.059977693146715
       QM3 induced Dipole vector converged in   3 iterations.
-      Final norm2 of QM3 induced dipole moment vector:    0.059977693183253
+      Final norm2 of QM3 induced dipole moment vector:    0.059977693183254
  MMPCM converged for given density
- No. of iterations:            2
-@ 14  -112.367462265     -1.451398953190E-02    5.01815D-09    6.54D-13
+ No. of iterations:                     2
+@ 14  -112.367462265     -1.451398953193E-02    5.01816D-09    6.11D-13
 
 @ *** DIIS converged in  14 iterations !
 @     Converged SCF energy, gradient:   -112.367462265440    5.02D-09
-    - total time used in SIRFCK :              0.00 seconds
+    - total time used in SIRFCK :              0.01 seconds
 
 
  *** SCF orbital energy analysis ***
@@ -998,7 +1005,7 @@ Calculation of 2-electron integrals are postponed until they are needed.
 --------------------------------------------------------------------------------
 
 
- CPU and wall time for SCF :       6.982       6.983
+ CPU and wall time for SCF :      16.484     143.210
 
 
                        .-----------------------------------.
@@ -1024,14 +1031,44 @@ Calculation of 2-electron integrals are postponed until they are needed.
 @    Final gradient norm:           0.000000005018
 
  
-     Date and time (Linux)  : Fri May  9 10:28:27 2025
-     Host name              : adm-110765.pc.sdu.dk                    
+     Date and time (Linux)  : Thu Oct 22 20:03:49 2026
+     Host name              : hm1-01.escience.sdu.dk                  
 
- ------------------------------------
- Printout of final molecular orbitals
- ------------------------------------
 
- File label for these MO orbitals:   9May25   FOCKDIIS
+      MO gross populations of atomic GTO shells
+      Type:   MULPOP   
+
+MO number         1         2         3         4         5         6         7         8         9        10
+Occupation   2.000000  2.000000  2.000000  2.000000  2.000000  2.000000  2.000000  2.000000  0.000000  0.000000
+==========   ========  ========  ========  ========  ========  ========  ========  ========  ========  ========
+C      1s   -0.000305  1.001238  0.167447  0.407278  0.000136 -0.003187  0.000000  0.000011 -0.000000  0.307614
+C      2px  -0.000001  0.000000  0.000241  0.000102  0.456485  0.000153  0.000038  0.060548  0.000046  0.000446
+C      2py  -0.000438  0.000001  0.082871  0.100189  0.000434  0.243698  0.000450  0.000025  0.000563  0.083795
+C      2pz  -0.000000  0.000000  0.000084  0.000111  0.000035  0.000250  0.443772  0.000003  0.555130  0.000078
+O      1s    1.000734 -0.000246  0.686353  0.122132  0.000002  0.122178  0.000000  0.000120  0.000000  0.001128
+O      2px   0.000000 -0.000000  0.000349  0.000003  0.268893  0.001408  0.000055  0.685999  0.000036  0.000014
+O      2py   0.000008 -0.000114  0.050861  0.062573  0.001425  0.553246  0.000564  0.001352  0.000443  0.015502
+O      2pz   0.000000 -0.000000  0.000054  0.000066  0.000014  0.000576  0.555120  0.000046  0.443782  0.000015
+H      1s    0.000001 -0.000440  0.005788  0.149326  0.139535  0.036615  0.000000  0.124698  0.000000  0.278207
+H      1s    0.000001 -0.000438  0.005952  0.158220  0.133039  0.045064  0.000000  0.127198  0.000000  0.313201
+
+MO number        11        12
+Occupation   0.000000  0.000000
+==========   ========  ========
+C      1s    0.001251  0.118516
+C      2px   0.478129  0.003813
+C      2py   0.002620  0.485791
+C      2pz   0.000020  0.000517
+O      1s    0.000076  0.067523
+O      2px   0.042602  0.000641
+O      2py   0.000229  0.313911
+O      2pz   0.000005  0.000322
+H      1s    0.259308  0.006961
+H      1s    0.215760  0.002003
+
+      End of orbital population output
+
+File label for MO orbitals:  22Oct26   FOCKDIIS
 
  (Only coefficients > 0.0100 are printed.)
 
@@ -1066,12 +1103,12 @@ Calculation of 2-electron integrals are postponed until they are needed.
   11 H   :1s    -0.3534  -0.0004   0.8633  -0.8825   0.1307
   12 H   :1s     0.3609   0.0000   0.9247   0.8103   0.0607
 
-  Total CPU  time used in SIRIUS :   6.99 seconds
-  Total wall time used in SIRIUS :   6.99 seconds
+  Total CPU  time used in SIRIUS :  16.49 seconds
+  Total wall time used in SIRIUS :  2 minutes 23 seconds
 
  
-     Date and time (Linux)  : Fri May  9 10:28:27 2025
-     Host name              : adm-110765.pc.sdu.dk                    
+     Date and time (Linux)  : Thu Oct 22 20:03:49 2026
+     Host name              : hm1-01.escience.sdu.dk                  
 
 
                      .---------------------------------------.
@@ -1116,9 +1153,8 @@ Calculation of 2-electron integrals are postponed until they are needed.
 
 
  
-     Date and time (Linux)  : Fri May  9 10:28:27 2025
-     Host name              : adm-110765.pc.sdu.dk                    
-
+     Date and time (Linux)  : Thu Oct 22 20:03:49 2026
+     Host name              : hm1-01.escience.sdu.dk                  
 
 
                   **********************************************
@@ -1146,13 +1182,13 @@ Calculation of 2-electron integrals are postponed until they are needed.
  Number of singlet excitations:     4
  Convergence threshold:     1.00D-05
 
- 2-el. integral transformation level 4: Total CPU and WALL times (sec)       0.002       0.002
+ 2-el. integral transformation level 4: Total CPU and WALL times (sec)       0.004       0.018
 
  Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.001
 
 
-   SCF energy         :     -112.367462265439869
- -- inactive part     :     -143.744198394216141
+   SCF energy         :     -112.367462265439841
+ -- inactive part     :     -143.744198394216085
  -- nuclear repulsion :       31.249215315972382
 
 
@@ -1200,9 +1236,9 @@ Calculation of 2-electron integrals are postponed until they are needed.
  Orbital variables.         KZWOPT:          32
  Configuration variables.   KZCONF:           0
  Total number of variables. KZVAR :          32
-  IN RSPLEX: MAXRM               400
-  IN RSPLEX: LWRK ,LWRK1    63998659    63517459
-  IN RSPLEX: THCPP        1.000000000000000E-005
+  IN RSPLEX: MAXRM                        400
+  IN RSPLEX: LWRK ,LWRK1             63998662             63517462
+  IN RSPLEX: THCPP         1.0000000000000001E-005
 
 
 
@@ -1218,15 +1254,15 @@ Calculation of 2-electron integrals are postponed until they are needed.
  RSPORT: b-vector, norm**2:     3 1.00000D+00
 
  RSPORT: b-vector, norm**2:     4 1.00000D+00
-           0  START configuration VECTORS USING LOWEST DIAGONAL HESSIAN ELEMENTS
-           4  START orbital VECTORS
+                    0  START configuration VECTORS USING LOWEST DIAGONAL HESSIAN ELEMENTS
+                    4  START orbital VECTORS
  AFTER START ROUTINE BINMEM T
 
  ** RSPCTL MICROITERATION NUMBER    1
 
 
 Output from "RSPOLI". NCSIM,NOSIM=         0         4
-TRPLET,HSROHF,DOHFSRDFT,DOMCSRDFT,DFTADD         F         F         F         F         F
+TRPLET,HSROHF,DOHSRDFT,DOMCSRDFT,DFTADD         F         F         F         F         F
 TDHF,NASHT         T         0
 
  TRIAL VECTORS FOR RESTART:    4
@@ -1267,7 +1303,7 @@ TDHF,NASHT         T         0
 
 
 Output from "RSPOLI". NCSIM,NOSIM=         0         4
-TRPLET,HSROHF,DOHFSRDFT,DOMCSRDFT,DFTADD         F         F         F         F         F
+TRPLET,HSROHF,DOHSRDFT,DOMCSRDFT,DFTADD         F         F         F         F         F
 TDHF,NASHT         T         0
 
  TRIAL VECTORS FOR RESTART:    8
@@ -1308,7 +1344,7 @@ TDHF,NASHT         T         0
 
 
 Output from "RSPOLI". NCSIM,NOSIM=         0         4
-TRPLET,HSROHF,DOHFSRDFT,DOMCSRDFT,DFTADD         F         F         F         F         F
+TRPLET,HSROHF,DOHSRDFT,DOMCSRDFT,DFTADD         F         F         F         F         F
 TDHF,NASHT         T         0
 
  TRIAL VECTORS FOR RESTART:   12
@@ -1349,7 +1385,7 @@ TDHF,NASHT         T         0
 
 
 Output from "RSPOLI". NCSIM,NOSIM=         0         4
-TRPLET,HSROHF,DOHFSRDFT,DOMCSRDFT,DFTADD         F         F         F         F         F
+TRPLET,HSROHF,DOHSRDFT,DOMCSRDFT,DFTADD         F         F         F         F         F
 TDHF,NASHT         T         0
 
  TRIAL VECTORS FOR RESTART:   16
@@ -1386,7 +1422,7 @@ TDHF,NASHT         T         0
 
 
 Output from "RSPOLI". NCSIM,NOSIM=         0         3
-TRPLET,HSROHF,DOHFSRDFT,DOMCSRDFT,DFTADD         F         F         F         F         F
+TRPLET,HSROHF,DOHSRDFT,DOMCSRDFT,DFTADD         F         F         F         F         F
 TDHF,NASHT         T         0
 
  TRIAL VECTORS FOR RESTART:   19
@@ -1419,7 +1455,7 @@ TDHF,NASHT         T         0
 
 
 Output from "RSPOLI". NCSIM,NOSIM=         0         2
-TRPLET,HSROHF,DOHFSRDFT,DOMCSRDFT,DFTADD         F         F         F         F         F
+TRPLET,HSROHF,DOHSRDFT,DOMCSRDFT,DFTADD         F         F         F         F         F
 TDHF,NASHT         T         0
 
  TRIAL VECTORS FOR RESTART:   21
@@ -1448,7 +1484,7 @@ TDHF,NASHT         T         0
 
 
 Output from "RSPOLI". NCSIM,NOSIM=         0         1
-TRPLET,HSROHF,DOHFSRDFT,DOMCSRDFT,DFTADD         F         F         F         F         F
+TRPLET,HSROHF,DOHSRDFT,DOMCSRDFT,DFTADD         F         F         F         F         F
 TDHF,NASHT         T         0
 
  TRIAL VECTORS FOR RESTART:   22
@@ -1570,10 +1606,10 @@ TDHF,NASHT         T         0
  The numbers in parenthesis give the orbital symmetry.
 
 
-Time used in polarization propagator calculation is      1.51 CPU seconds for symmetry 1
+Time used in polarization propagator calculation is      3.67 CPU seconds for symmetry 1
 
- Total time used in response solver is         1.51 CPU seconds.
-  Time used in EXCITA     is       1.51 seconds
+ Total time used in response solver is         3.68 CPU seconds.
+  Time used in EXCITA     is       3.68 seconds
 
 
    ***************************************************************************
@@ -1582,8 +1618,8 @@ Time used in polarization propagator calculation is      1.51 CPU seconds for sy
 
 
  
-     Date and time (Linux)  : Fri May  9 10:28:29 2025
-     Host name              : adm-110765.pc.sdu.dk                    
+     Date and time (Linux)  : Thu Oct 22 20:04:55 2026
+     Host name              : hm1-01.escience.sdu.dk                  
 
 
                              Molecular geometry (au)
@@ -1653,16 +1689,16 @@ Time used in polarization propagator calculation is      1.51 CPU seconds for sy
 @               Singlet electronic excitation energies
                 --------------------------------------
 
- Convergence threshold: 1.00E-05
-               ========================================
-                 Sym.   Mode   Frequency    Frequency
-                ex. st.  No.      (au)         (eV)
-               --------------------------------------- A  
-                   1      1     0.158663     4.317437
-                   1      2     0.341714     9.298520
-                   1      3     0.420647    11.446383
-                   1      4     0.493520    13.429357
-               ========================================
+               Convergence threshold: 1.00E-05
+               ====================================================
+                 Sym.   Mode   Frequency    Frequency   Wave length
+                ex. st.  No.      (au)         (eV)        (nm)
+               ---------------------------------------------------- Symmetry A  
+                   1      1     0.158663       4.3174     287.17
+                   1      2     0.341714       9.2985     133.34
+                   1      3     0.420647      11.4464     108.32
+                   1      4     0.493520      13.4294      92.32
+               ====================================================
 
 
    Interatomic separations (in Angstrom):
@@ -1709,25 +1745,25 @@ Time used in polarization propagator calculation is      1.51 CPU seconds for sy
  CPU time statistics for ABACUS
  ------------------------------
 
- EXCITA     00:00:02     100 %
+ EXCITA     00:00:04     100 %
 
- TOTAL      00:00:02     100 %
+ TOTAL      00:00:04     100 %
 
 
-  Total CPU  time used in ABACUS:   1.52 seconds
-  Total wall time used in ABACUS:   1.51 seconds
+  Total CPU  time used in ABACUS:   3.68 seconds
+  Total wall time used in ABACUS:  1 minute   7 seconds
 
 
                    .-------------------------------------------.
                    | End of Static Property Section (ABACUS) - |
                    `-------------------------------------------'
 
-  Total CPU  time used in DALTON:   8.82 seconds
-  Total wall time used in DALTON:   8.82 seconds
+  Total CPU  time used in DALTON:  21.73 seconds
+  Total wall time used in DALTON:  3 minutes 39 seconds
 
  NOTE:    1 warnings have been issued.
  Check output, result, and error files for "WARNING".
 
  
-     Date and time (Linux)  : Fri May  9 10:28:29 2025
-     Host name              : adm-110765.pc.sdu.dk                    
+     Date and time (Linux)  : Thu Oct 22 20:04:55 2026
+     Host name              : hm1-01.escience.sdu.dk                  

@@ -43,10 +43,12 @@
 #define _DEFAULT_SOURCE 1
 
 #include <ctype.h>
+#include <limits.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdarg.h>
 #include <stdlib.h>
+#include <stdint.h>
 #include <string.h>
 
 #define __CVERSION__
@@ -55,6 +57,9 @@
 #include "integrator.h"
 #include "functionals.h"
 #include "inforb.h"
+#ifdef ENABLE_LIBXC
+#include "xc-backend.h"
+#endif
 
 /* C-wide constants */
 const integer ZEROI = 0,   ONEI = 1, THREEI = 3, FOURI = 4;
@@ -66,6 +71,7 @@ extern void dftsethf_(real *w);
 extern real dftgetmp2_(void);
 extern void dftsetmp2_(real *w);
 extern void dftsetcam_(const real *w, const real *b);
+extern void dftgetcam_(real *w, real *b);
 
 static real
 dal_get_hf_weight(void) { return dftgethf_(); }
@@ -93,10 +99,18 @@ dal_set_cam_param(integer cnt, const real *w, const real *be) {
    http://math-atlas.sourceforge.net/errata.html#RH7.0
 */
 static char* DftConfString = NULL;
+static void dft_configuration_cleanup(void)
+{
+    free(DftConfString);
+    DftConfString = NULL;
+}
+
 integer
 FSYM(dftsetfunc)(const char* line, integer * inperr, integer len)
 {
     integer i, off;
+    char *configuration;
+    static int cleanup_registered;
 
     /* set the functional code printf function and HF weight setting
        functions to the dalton version that appends the output to the
@@ -108,15 +122,26 @@ FSYM(dftsetfunc)(const char* line, integer * inperr, integer len)
     fun_get_mp2_weight = dal_get_mp2_weight;
     fun_set_cam_param = dal_set_cam_param;
 
-    for(i=len-1; i>=0 && isspace((integer)line[i]); i--)
+    if (len < 0) { (*inperr)++; return 0; }
+    for(i=len-1; i>=0 && isspace((unsigned char)line[i]); i--)
         ;
-    if(DftConfString) free(DftConfString);
     i++;
-    for(off=0; line[off] && isspace((integer)line[off]); off++)
+    for(off=0; off < i && isspace((unsigned char)line[off]); off++)
         ;
-    DftConfString = malloc(i+1-off);
-    strncpy(DftConfString, line+off, i-off); 
-    DftConfString[i-off] = '\0';
+    configuration = malloc((size_t)(i+1-off));
+    if (!configuration) { (*inperr)++; return 0; }
+    if (!cleanup_registered) {
+        if (atexit(dft_configuration_cleanup) != 0) {
+            free(configuration);
+            (*inperr)++;
+            return 0;
+        }
+        cleanup_registered = 1;
+    }
+    memcpy(configuration, line+off, (size_t)(i-off));
+    configuration[i-off] = '\0';
+    free(DftConfString);
+    DftConfString = configuration;
     
     switch(fun_select_by_name(DftConfString)) {
     case FUN_OK: return 1; /* SUCCESS! */
@@ -163,11 +188,10 @@ dftptf0_(real *rho, real *grad, real *wght, real *vx)
 }
 
 /* Calculates v_xc using Hessians of the denstity */
-void
-dftptfh_(real *rho, real *grada, real *hes,real *wght, real *vx)
+static void
+dftptfh_apply(const real *grada, const real *hes, real *vx, const FunSecondFuncDrv *given)
 {
      FunSecondFuncDrv drvs;
-     FunDensProp dp;
 
     real fR,fZ,fRZ,fZZ,fG,fRG,fGG,fZG;
 
@@ -180,10 +204,6 @@ dftptfh_(real *rho, real *grada, real *hes,real *wght, real *vx)
 
     ngrad=sqrt(grada[0]*grada[0]+grada[1]*grada[1]+grada[2]*grada[2]);
     if (ngrad<1e-20) ngrad=1e-20;
-    dp.rhoa  = dp.rhob  = *rho *0.5;
-    dp.grada = dp.gradb = ngrad*0.5;
-    dp.gradab = dp.grada*dp.gradb;
-
     lap = hes[0]+hes[3]+hes[5];
 
     hesgrad[0]=hes[0]*grada[0]+hes[1]*grada[1]+hes[2]*grada[2];
@@ -192,14 +212,7 @@ dftptfh_(real *rho, real *grada, real *hes,real *wght, real *vx)
 
     ngradhesgrad=grada[0]*hesgrad[0]+grada[1]*hesgrad[1]+grada[2]*hesgrad[2];
 
-    drv2_clear(&drvs);
-    if(dp.rhoa<1e-20) dp.rhoa = dp.rhob = 1e-20;
-    if(dp.grada<1e-20) dp.grada = dp.gradb = 1e-20;
-
-
-    if((dp.rhoa + dp.rhob)>1e-20)
-      selected_func->second(&drvs, *wght, &dp);
-
+    drvs = *given;
 
     fR  = drvs.df0100;
     fZ  = drvs.df0010;
@@ -219,25 +232,27 @@ dftptfh_(real *rho, real *grada, real *hes,real *wght, real *vx)
 }
 
 void
-dftpot0_(FirstDrv *ds, const real* weight, const FunDensProp* dp)
+dftpot0_apply(FirstDrv *ds, const FunFirstFuncDrv *given, const FunDensProp *dp)
 {
-    FunFirstFuncDrv drvs;
-    drv1_clear(&drvs);
-    selected_func->first(&drvs, *weight, dp);
+    FunFirstFuncDrv drvs = *given;
     ds->fR = drvs.df1000;
     ds->fZ = drvs.df0010 + 0.5*drvs.df00001* (dp->grada+dp->gradb);
 }
 
 void
-dftpot1_(SecondDrv *ds, const real* w, const FunDensProp* dp, 
-         const integer* triplet)
+dftpot0_(FirstDrv *ds, const real* weight, const FunDensProp* dp)
 {
-    
-    FunSecondFuncDrv drvs;
+    FunFirstFuncDrv drvs;
+    drv1_clear(&drvs);
+    selected_func->first(&drvs, *weight, dp);
+    dftpot0_apply(ds, &drvs, dp);
+}
 
-    drv2_clear(&drvs);
-    if(dp->rhoa + dp->rhob>1e-14)
-        selected_func->second(&drvs, *w, dp);
+void
+dftpot1_apply(SecondDrv *ds, const FunSecondFuncDrv *given, const integer *triplet)
+{
+    FunSecondFuncDrv drvs = *given;
+    memset(ds,0,sizeof(*ds));
     if (*triplet) { /* triplet */  
         ds->fZ  = drvs.df0010;
         ds->fG  = -0.5*drvs.df00001;
@@ -260,6 +275,19 @@ dftpot1_(SecondDrv *ds, const real* w, const FunDensProp* dp,
     }
 }
 
+void
+dftpot1_(SecondDrv *ds, const real* w, const FunDensProp* dp,
+         const integer* triplet)
+{
+
+    FunSecondFuncDrv drvs;
+
+    drv2_clear(&drvs);
+    if(dp->rhoa + dp->rhob>1e-14)
+        selected_func->second(&drvs, *w, dp);
+    dftpot1_apply(ds, &drvs, triplet);
+}
+
 
 
 /* dftpot2_:
@@ -267,13 +295,9 @@ dftpot1_(SecondDrv *ds, const real* w, const FunDensProp* dp,
    to rho and zeta=|\nabla\rho|
 */
 void
-dftpot2_(ThirdDrv *ds, real factor, const FunDensProp* dp, integer isgga,
-         integer triplet)
+dftpot2_apply(ThirdDrv *ds, const FunThirdFuncDrv *given, const FunDensProp *dp, integer isgga)
 {
-    FunThirdFuncDrv drvs;
-
-    drv3_clear(&drvs);
-    selected_func->third(&drvs, factor, dp);
+    FunThirdFuncDrv drvs = *given;
     /* transform to density from density_alpha derivatives below */
     /* This could be a separate function. */
     /* we treat singlet here */
@@ -333,9 +357,26 @@ dftpot2_(ThirdDrv *ds, real factor, const FunDensProp* dp, integer isgga,
 }
 
 void
+dftpot2_(ThirdDrv *ds, real factor, const FunDensProp* dp, integer isgga,
+         integer triplet)
+{
+    FunThirdFuncDrv drvs;
+
+    drv3_clear(&drvs);
+    selected_func->third(&drvs, factor, dp);
+    dftpot2_apply(ds, &drvs, dp, isgga);
+}
+
+void
 dftpot3ab_(FourthDrv *ds, const real *factor, const FunDensProp* dp,
 	   const integer *isgga)
 {
+#ifdef ENABLE_LIBXC
+     if (selected_func == &LibxcFunctional) {
+         dalton_libxc_restricted_fourth(dp, *factor, ds);
+         return;
+     }
+#endif
      FunFourthFuncDrv drvs;
      
      /* Initialize drvs */ 
@@ -552,8 +593,10 @@ dft_dens_unrestricted(DftDensity* dens, FunDensProp* dp, DftGrid* grid,
     getrho_(dens->dmata, grid->atv, &dp->rhoa, tmpa, &grid->dfthri);
     getrho_(dens->dmatb, grid->atv, &dp->rhob, tmpb, &grid->dfthri);
 
-    if(dp->rhoa<1e-40)          dp->rhoa = 1e-40;
-    if(dp->rhob<dp->rhoa*1e-15) dp->rhob = dp->rhoa*1e-15;
+    if (!dft_needs_meta()) {
+        if(dp->rhoa<1e-40)          dp->rhoa = 1e-40;
+        if(dp->rhob<dp->rhoa*1e-15) dp->rhob = dp->rhoa*1e-15;
+    }
 
     if( (dp->rhoa+dp->rhob)>grid->dfthr0 && grid->dogga) {
         /* transform grad vectors to molecular orbitals */
@@ -599,8 +642,12 @@ struct {
     { (DFTPropEvalMaster)FSYM2(dft_kohn_shamab),dft_kohn_shamab_slave },
     { (DFTPropEvalMaster)FSYM2(dft_lin_respab), dft_lin_respab_slave  },
     { (DFTPropEvalMaster)FSYM2(dft_lin_respf),  dft_lin_respf_slave },
+#ifdef ENABLE_LIBXC
+    { (DFTPropEvalMaster)FSYM(dft_mag_current_ao), dft_mag_current_ao_slave },
+#endif
     { (DFTPropEvalMaster)dftqrcf_,              dft_qr_resp_slave   },
     { (DFTPropEvalMaster)FSYM2(dft_qr_respons), dft_qrbl_slave      },
+    { (DFTPropEvalMaster)FSYM2(dft_qr_ab),      dft_qr_open_slave   },
     { (DFTPropEvalMaster)FSYM(dftcrcf),         dft_cr_resp_slave   },
     { (DFTPropEvalMaster)FSYM(numdso),          numdso_slave        }, 
     { (DFTPropEvalMaster)FSYM2(dft_kohn_shamab_b), dft_kohn_shamab_b_slave}, 
@@ -744,27 +791,332 @@ fort_print(const char* format, ...)
 void
 FSYM(dftfuncsync)(integer *mynum, integer *nodes)
 {
-    static integer done = 0;
-    integer len = DftConfString ? strlen(DftConfString) + 1: 0;
-    if(done) return;
-    MPI_Bcast(&len, 1, fortran_MPI_INT, 0, MPI_COMM_WORLD);
+    int len = 0;
+    real parameters[4];
+    if (*mynum == 0) {
+        size_t size = DftConfString ? strlen(DftConfString) + 1 : 0;
+        if (size > INT_MAX) MPI_Abort(MPI_COMM_WORLD, 1);
+        len = (int)size;
+        parameters[0] = dal_get_hf_weight();
+        parameters[1] = dal_get_mp2_weight();
+        dftgetcam_(&parameters[2], &parameters[3]);
+    }
+    MPI_Bcast(&len, 1, MPI_INT, 0, MPI_COMM_WORLD);
     if(len>0) {
-        integer res;
-        char *line = malloc(len);
+        char *line = malloc((size_t)len);
+        if (!line) MPI_Abort(MPI_COMM_WORLD, 1);
         if(*mynum == 0)
             strcpy(line, DftConfString);
-        MPI_Bcast(line, (int) len, MPI_CHAR,  0, MPI_COMM_WORLD);
-/*        
-        printf("my line is %s its length is %i",line, len);
-*/
-        if(*mynum != 0) {
-            integer res;
-            FSYM(dftsetfunc)(line, &res, len);
+        MPI_Bcast(line, len, MPI_CHAR, 0, MPI_COMM_WORLD);
+        if(*mynum != 0 && (!DftConfString || strcmp(line, DftConfString))) {
+            integer res = 0;
+            if (!FSYM(dftsetfunc)(line, &res, (integer)(len-1)))
+                MPI_Abort(MPI_COMM_WORLD, 1);
         }
         free(line);
     }
-    done = 1;
+    /* Retain root's explicit overrides as well as the functional defaults. */
+    MPI_Bcast(parameters, 4, MPI_DOUBLE, 0, MPI_COMM_WORLD);
+    if (*mynum != 0) {
+        dal_set_hf_weight(parameters[0]);
+        dal_set_mp2_weight(parameters[1]);
+        dal_set_cam_param(1, &parameters[2], &parameters[3]);
+    }
+#ifdef ENABLE_LIBXC
+    {
+        int count = *mynum == 0 ? (int)dalton_libxc_count() : 0;
+        int changed = 0, j;
+        DaltonXCComponent *spec = NULL;
+        const DaltonXCComponent *current = dalton_libxc_configuration();
+        const DaltonXCSettings *current_settings = dalton_libxc_settings();
+        DaltonXCSettings settings = {0};
+        if (*mynum == 0) settings = *current_settings;
+        MPI_Bcast(&count, 1, MPI_INT, 0, MPI_COMM_WORLD);
+        MPI_Bcast(&settings.hf_weight, 1, MPI_DOUBLE, 0, MPI_COMM_WORLD);
+        MPI_Bcast(&settings.mp2_weight, 1, MPI_DOUBLE, 0, MPI_COMM_WORLD);
+        MPI_Bcast(&settings.mp2_overridden, 1, MPI_INT, 0, MPI_COMM_WORLD);
+        MPI_Bcast(&settings.thresholds_set, 1, MPI_INT, 0, MPI_COMM_WORLD);
+        MPI_Bcast(settings.thresholds, 4, MPI_DOUBLE, 0, MPI_COMM_WORLD);
+        MPI_Bcast(&settings.parameter_count, 1, MPI_INT, 0, MPI_COMM_WORLD);
+        if (settings.parameter_count < 0 ||
+            settings.parameter_count > DALTON_XC_MAX_PARAMETERS)
+            MPI_Abort(MPI_COMM_WORLD, 1);
+        if (count > 0) {
+            spec = malloc((size_t)count * sizeof(*spec));
+            if (!spec) MPI_Abort(MPI_COMM_WORLD, 1);
+        }
+        changed = dalton_libxc_count() != (size_t)count ||
+            settings.hf_weight != current_settings->hf_weight ||
+            settings.mp2_weight != current_settings->mp2_weight ||
+            settings.mp2_overridden != current_settings->mp2_overridden ||
+            settings.thresholds_set != current_settings->thresholds_set ||
+            settings.parameter_count != current_settings->parameter_count;
+        for (j=0;j<4;++j)
+            if (settings.thresholds[j] != current_settings->thresholds[j]) changed=1;
+        /* Transfer values explicitly: neither struct padding nor Dalton's
+         * default integer kind is part of the portable settings contract. */
+        for (j=0;j<settings.parameter_count;++j) {
+            DaltonXCParameter *p=settings.parameters+j;
+            MPI_Bcast(&p->component, 1, MPI_INT, 0, MPI_COMM_WORLD);
+            MPI_Bcast(p->name, DALTON_XC_PARAMETER_NAME, MPI_CHAR, 0, MPI_COMM_WORLD);
+            MPI_Bcast(&p->value, 1, MPI_DOUBLE, 0, MPI_COMM_WORLD);
+            if (!changed && (p->component != current_settings->parameters[j].component ||
+                p->value != current_settings->parameters[j].value ||
+                strcmp(p->name,current_settings->parameters[j].name))) changed=1;
+        }
+        for (j = 0; j < count; ++j) {
+            if (*mynum == 0) spec[j] = current[j];
+            MPI_Bcast(&spec[j].id, 1, MPI_INT, 0, MPI_COMM_WORLD);
+            MPI_Bcast(&spec[j].weight, 1, MPI_DOUBLE, 0, MPI_COMM_WORLD);
+            MPI_Bcast(&spec[j].parameter_set, 1, MPI_INT, 0, MPI_COMM_WORLD);
+            if (!changed && (spec[j].id != current[j].id ||
+                             spec[j].weight != current[j].weight ||
+                             spec[j].parameter_set != current[j].parameter_set)) changed = 1;
+        }
+        if (*mynum != 0 && changed) {
+            if (!count) dalton_libxc_reset();
+            else if (dalton_libxc_configure_settings((size_t)count, spec, &settings) != DALTON_XC_OK)
+                MPI_Abort(MPI_COMM_WORLD, 1);
+            else LibxcFunctional.highest_tested_resp_order = dalton_libxc_response_derivative_order()-1;
+        }
+        free(spec);
+    }
+#endif
 }
 
 #endif
  
+
+/* Batch evaluation and legacy chain mapping. Native formulas retain their
+ * scalar implementation; Libxc sees bounded blocks at the requested order. */
+void dft_functional_batch(size_t count, const FunDensProp *density, int order,
+                          const real *weight, void *output, size_t stride,
+                          real *energy)
+{
+    enum { BLOCK=64 };
+    static const size_t sizes[]={0,sizeof(FunFirstFuncDrv),sizeof(FunSecondFuncDrv),
+        sizeof(FunThirdFuncDrv),sizeof(FunFourthFuncDrv)};
+    if (order<0 || order>4) dalton_quit("Invalid XC batch derivative order.");
+    if ((count && !density) || (output && stride<sizes[order]))
+        dalton_quit("Invalid XC batch buffer layout.");
+    for (size_t base=0;base<count;base+=BLOCK) {
+        size_t n=count-base<BLOCK ? count-base : BLOCK;
+#ifdef ENABLE_LIBXC
+        DaltonXCResult r[BLOCK];
+        if (selected_func==&LibxcFunctional &&
+            dalton_libxc_evaluate(n,density+base,order,r)!=DALTON_XC_OK)
+            dalton_quit("LIBXC: legacy block failed at original point %zu.",base);
+#endif
+        for (size_t j=0;j<n;++j) {
+            size_t i=base+j;
+            void *ds=output ? (char *)output+i*stride : NULL;
+            real w=weight ? weight[i] : 1;
+            if (ds) {
+                switch(order) {
+                case 1: drv1_clear(ds); break;
+                case 2: drv2_clear(ds); break;
+                case 3: drv3_clear(ds); break;
+                case 4: drv4_clear(ds); break;
+                }
+            }
+#ifdef ENABLE_LIBXC
+            if (selected_func==&LibxcFunctional) {
+                if (ds && order) dalton_libxc_legacy_accumulate(ds,w,density+i,r+j,order);
+                if (energy) energy[i]=r[j].energy;
+                continue;
+            }
+#endif
+            if (energy) energy[i]=selected_func->func(density+i);
+            if (!ds) continue;
+            switch(order) {
+            case 1: selected_func->first(ds,w,density+i); break;
+            case 2: selected_func->second(ds,w,density+i); break;
+            case 3: selected_func->third(ds,w,density+i); break;
+            case 4: selected_func->fourth(ds,w,density+i); break;
+            }
+        }
+    }
+}
+
+
+void dftptfh_(real *rho, real *grada, real *hes, real *weight, real *vx)
+{
+#ifdef ENABLE_LIBXC
+    if (selected_func==&LibxcFunctional) dalton_libxc_require_response_order(2);
+#endif
+    FunDensProp d; FunSecondFuncDrv r;
+    double g=sqrt(grada[0]*grada[0]+grada[1]*grada[1]+grada[2]*grada[2]);
+    if(g<1e-20)g=1e-20;
+    d.rhoa=d.rhob=*rho*.5;d.grada=d.gradb=g*.5;d.gradab=d.grada*d.gradb;
+    if(d.rhoa<1e-20)d.rhoa=d.rhob=1e-20;
+    if(d.grada<1e-20)d.grada=d.gradb=1e-20;
+    drv2_clear(&r);
+    if(d.rhoa+d.rhob>1e-20)selected_func->second(&r,*weight,&d);
+    dftptfh_apply(grada,hes,vx,&r);
+}
+
+/* Dalton integers are converted only after checking the explicit count.
+ * All bridges use bounded scratch and preserve the scalar input conventions. */
+static size_t dft_batch_count(const integer *n)
+{
+    if(*n<0 || (uint64_t)*n>SIZE_MAX)dalton_quit("Invalid Fortran XC block length.");
+    return (size_t)*n;
+}
+void FSYM(dftptf0_block)(const integer *count, const real *rho, const real *grad,
+                        const real *w, real *v)
+{
+    enum { BLOCK=64 }; FunDensProp d[BLOCK]; FunFirstFuncDrv r[BLOCK];
+    size_t total=dft_batch_count(count);
+    for(size_t base=0;base<total;base+=BLOCK) {
+        size_t n=total-base<BLOCK ? total-base : BLOCK;
+        for(size_t i=0;i<n;++i) {
+            size_t p=base+i;
+            d[i].rhoa=d[i].rhob=.5*rho[p];
+            if(d[i].rhoa<1e-13)d[i].rhoa=d[i].rhob=1e-13;
+            d[i].grada=d[i].gradb=.5*grad[p];
+            if(d[i].grada<1e-13)d[i].grada=d[i].gradb=1e-13;
+            d[i].gradab=d[i].grada*d[i].gradb;
+        }
+#ifdef ENABLE_LIBXC
+        if(selected_func==&LibxcFunctional && dalton_libxc_restricted_available()) {
+            FunDensProp interior[BLOCK],clipped[BLOCK];
+            size_t fast_index[BLOCK],slow_index[BLOCK],fast=0,slow=0;
+            real clipped_weight[BLOCK];DaltonXCRestricted f[BLOCK];
+            for(size_t i=0;i<n;++i) {
+                if(grad[base+i]>=2e-13) { fast_index[fast]=i;interior[fast++]=d[i]; }
+                else {
+                    slow_index[slow]=i;clipped[slow]=d[i];
+                    clipped_weight[slow++]=w[base+i];
+                }
+            }
+            if(dalton_libxc_evaluate_restricted(fast,interior,1,f)!=DALTON_XC_OK)
+                dalton_quit("LIBXC: restricted first block failed.");
+            for(size_t i=0;i<fast;++i) {
+                size_t p=base+fast_index[i];
+                v[2*p]=w[p]*f[i].first[0];
+                v[2*p+1]=2*w[p]*grad[p]*f[i].first[1];
+            }
+            /* The historical magnitude floor is applied before evaluation,
+             * while the cross-spin term uses the original gradient. Retain
+             * that exact convention rather than restricting a clipped jet. */
+            dft_functional_batch(slow,clipped,1,clipped_weight,r,sizeof(*r),NULL);
+            for(size_t i=0;i<slow;++i) {
+                size_t p=base+slow_index[i];
+                v[2*p]=r[i].df1000;
+                v[2*p+1]=r[i].df0010+.5*r[i].df00001*grad[p];
+            }
+            continue;
+        }
+#endif
+        dft_functional_batch(n,d,1,w+base,r,sizeof(*r),NULL);
+        for(size_t i=0;i<n;++i) {
+            size_t p=base+i;
+            v[2*p]=r[i].df1000;
+            v[2*p+1]=r[i].df0010+.5*r[i].df00001*grad[p];
+        }
+    }
+}
+void FSYM(dftene_block)(const integer *count, const real *rho, const real *grad, real *energy)
+{
+    enum { BLOCK=64 }; FunDensProp d[BLOCK];size_t total=dft_batch_count(count);
+    for(size_t base=0;base<total;base+=BLOCK) {
+        size_t n=total-base<BLOCK ? total-base : BLOCK;
+        for(size_t i=0;i<n;++i) {
+            d[i].rhoa=d[i].rhob=.5*rho[base+i];
+            d[i].grada=d[i].gradb=.5*grad[base+i];d[i].gradab=d[i].grada*d[i].gradb;
+        }
+#ifdef ENABLE_LIBXC
+        if(selected_func==&LibxcFunctional && dalton_libxc_restricted_available()) {
+            DaltonXCRestricted f[BLOCK];
+            int status=dalton_libxc_evaluate_restricted(n,d,0,f);
+            if(status==DALTON_XC_OK) {
+                for(size_t i=0;i<n;++i)energy[base+i]=f[i].energy;
+                continue;
+            }
+            if(status!=DALTON_XC_ARGUMENT)dalton_quit("LIBXC: restricted energy block failed.");
+        }
+#endif
+        dft_functional_batch(n,d,0,NULL,NULL,0,energy+base);
+    }
+}
+void FSYM(dftpot1_block)(const integer *count, const FunDensProp *density,
+                        const real *w, const integer *triplet, SecondDrv *v)
+{
+    enum { BLOCK=64 }; FunSecondFuncDrv r[BLOCK];size_t total=dft_batch_count(count);
+    for(size_t base=0;base<total;base+=BLOCK) {
+        size_t n=total-base<BLOCK ? total-base : BLOCK;
+#ifdef ENABLE_LIBXC
+        if (selected_func==&LibxcFunctional && !*triplet && dalton_libxc_restricted_available()) {
+            DaltonXCRestricted f[BLOCK];
+            int status=dalton_libxc_evaluate_restricted(n,density+base,2,f);
+            if (status==DALTON_XC_OK) {
+                for(size_t i=0;i<n;++i) {
+                    dalton_libxc_restricted_second_apply(f+i,w[base+i],
+                        density[base+i].grada+density[base+i].gradb,v+base+i);
+                    if(density[base+i].rhoa+density[base+i].rhob<=1e-14)
+                        memset(v+base+i,0,sizeof(*v));
+                }
+                continue;
+            }
+            if (status!=DALTON_XC_ARGUMENT) dalton_quit("LIBXC: restricted second block failed.");
+        }
+#endif
+        dft_functional_batch(n,density+base,2,w+base,r,sizeof(*r),NULL);
+        for(size_t i=0;i<n;++i) {
+            if(density[base+i].rhoa+density[base+i].rhob<=1e-14)drv2_clear(r+i);
+            memset(v+base+i,0,sizeof(*v));
+            dftpot1_apply(v+base+i,r+i,triplet);
+        }
+    }
+}
+void FSYM(dftptfh_block)(const integer *count, const real *rho, const real *grad,
+                        const real *hes, const real *w, real *v)
+{
+    enum { BLOCK=64 };FunDensProp d[BLOCK];FunSecondFuncDrv r[BLOCK];
+    size_t total=dft_batch_count(count);
+#ifdef ENABLE_LIBXC
+    if(selected_func==&LibxcFunctional)dalton_libxc_require_response_order(2);
+#endif
+    for(size_t base=0;base<total;base+=BLOCK) {
+        size_t n=total-base<BLOCK ? total-base : BLOCK;
+        for(size_t i=0;i<n;++i) {
+            size_t p=base+i;
+            double g=sqrt(grad[3*p]*grad[3*p]+grad[3*p+1]*grad[3*p+1]+grad[3*p+2]*grad[3*p+2]);
+            if(g<1e-20)g=1e-20;
+            d[i].rhoa=d[i].rhob=.5*rho[p];d[i].grada=d[i].gradb=.5*g;
+            d[i].gradab=d[i].grada*d[i].gradb;
+            if(d[i].rhoa<1e-20)d[i].rhoa=d[i].rhob=1e-20;
+            if(d[i].grada<1e-20)d[i].grada=d[i].gradb=1e-20;
+        }
+        dft_functional_batch(n,d,2,w+base,r,sizeof(*r),NULL);
+        for(size_t i=0;i<n;++i) {
+            size_t p=base+i;
+            if(rho[p]>1e-13)dftptfh_apply(grad+3*p,hes+6*p,v+2*p,r+i);
+            else v[2*p]=v[2*p+1]=0;
+        }
+    }
+}
+
+void FSYM(vxcfab_block)(const integer *count, const FunDensProp *density,
+                        const real *weight, real *v)
+{
+    enum { BLOCK=64 };FunDensProp d[BLOCK];FunFirstFuncDrv r[BLOCK];
+    size_t total=dft_batch_count(count);
+    for(size_t base=0;base<total;base+=BLOCK) {
+        size_t n=total-base<BLOCK ? total-base : BLOCK;
+        for(size_t i=0;i<n;++i) {
+            d[i]=density[base+i];
+            if(d[i].rhoa<1e-13)d[i].rhoa=1e-13;
+            if(d[i].rhob<1e-13)d[i].rhob=1e-13;
+            if(d[i].grada<1e-13)d[i].grada=1e-13;
+            if(d[i].gradb<1e-13)d[i].gradb=1e-13;
+            if(d[i].gradab<1e-13)d[i].gradab=1e-13;
+        }
+        dft_functional_batch(n,d,1,weight+base,r,sizeof(*r),NULL);
+        for(size_t i=0;i<n;++i) {
+            size_t p=base+i;
+            v[5*p]=r[i].df1000;v[5*p+1]=r[i].df0100;
+            v[5*p+2]=r[i].df0010;v[5*p+3]=r[i].df0001;v[5*p+4]=r[i].df00001;
+        }
+    }
+}

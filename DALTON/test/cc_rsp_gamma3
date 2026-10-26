@@ -86,9 +86,9 @@ cat >>cc_rsp_gamma3.check <<'%EOF%'
 log=$1
 
 if [ `uname` = Linux ]; then
-   GREP="egrep -a"
+   GREP="grep -E -a"
 else
-   GREP="egrep"
+   GREP="grep -E"
 fi
 
 if $GREP -q "not implemented for parallel calculations" $log; then

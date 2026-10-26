@@ -4,7 +4,7 @@
      *************** Dalton - An Electronic Structure Program ***************
      ************************************************************************
 
-    This is output from DALTON release Dalton2025.0-dev (2025)
+    This is output from DALTON release Dalton2026.0-dev (2026)
          ( Web site: http://daltonprogram.org )
 
    ----------------------------------------------------------------------------
@@ -53,14 +53,14 @@
     and
      
        Dalton, a molecular electronic structure program,
-       Release Dalton2025.0-dev (2025), see http://daltonprogram.org
+       Release Dalton2026.0-dev (2026), see https://daltonprogram.org
    ----------------------------------------------------------------------------
 
     Authors in alphabetical order (Major contribution(s) in parenthesis):
 
   Kestutis Aidas,              Vilnius University,        Lithuania   (QM/MM)
   Celestino Angeli,            University of Ferrara,     Italy       (NEVPT2)
-  Juan J. Aucar,               Northeast National UniversiArgentina   (LRESC, Relativistic Effects on EFG)
+  Juan J. Aucar,               Northeast National UniversiArgentina   (LRESC, Relativistic Effects on NMR Shieldings and EFG)
   Keld L. Bak,                 UNI-C,                     Denmark     (AOSOPPA, non-adiabatic coupling, magnetic properties)
   Vebjoern Bakken,             University of Oslo,        Norway      (DALTON; geometry optimizer, symmetry detection)
   Radovan Bast,                UiT The Arctic U. of NorwayNorway      (DALTON installation and execution frameworks)
@@ -117,6 +117,7 @@
   Nanna H. List,               Univ. of Southern Denmark, Denmark     (Polarizable embedding)
   Ola B. Lutnaes,              University of Oslo,        Norway      (DFT Hessian)
   Juan I. Melo,                University of Buenos Aires,Argentina   (LRESC, Relativistic Effects on NMR Shieldings)
+  Jonas Mikkelsen,             Aarhus University,         Denmark     (MBIS pop.ana. and ATMMOM)
   Kurt V. Mikkelsen,           University of Copenhagen,  Denmark     (MC-SCRF, QM/MM, and MP3)
   Rolf H. Myhre,               NTNU,                      Norway      (Subsystems and CC3)
   Christian Neiss,             Univ. Erlangen-Nuernberg,  Germany     (CCSD(R12))
@@ -157,14 +158,14 @@
   Hans Agren,                  KTH Stockholm,             Sweden      (SIRIUS module, RESPONS, MC-SCRF solvation)
  --------------------------------------------------------------------------------
 
-     Date and time (Linux)  : Fri May  9 09:45:08 2025
+     Date and time (Linux)  : Thu Oct 22 22:43:19 2026
      Host name              : adm-110765.pc.sdu.dk                    
 
  * Work memory size             :    64000000 =  488.28 megabytes.
 
  * Directories for basis set searches:
-   1) /home/hjj/progs/gitDalton_hjaaj-apsg/build_mcapsg_intel/test/prop_ecd
-   2) /home/hjj/progs/gitDalton_hjaaj-apsg/build_mcapsg_intel/basis
+   1) /home/hjj/progs/gitDalton_hjaaj-apsg/build_master_intelmpi32/test/prop_ecd
+   2) /home/hjj/progs/gitDalton_hjaaj-apsg/build_master_intelmpi32/basis
 
 
 Compilation information
@@ -172,31 +173,30 @@ Compilation information
 
  Who compiled             | hjj
  Host                     | adm-110765.pc.sdu.dk
- System                   | Linux-6.11.0-25-generic
+ System                   | Linux-7.0.0-38-generic
  CMake generator          | Unix Makefiles
  Processor                | x86_64
  64-bit integers          | OFF
- MPI                      | OFF
- Fortran compiler         | /opt/intel/oneapi/2025.1/bin/ifx
- Fortran compiler version | ifx (IFX) 2025.1.1 20250418
- C compiler               | /opt/intel/oneapi/2025.1/bin/icx
- C compiler version       | Intel(R) oneAPI DPC++/C++ Compiler 2025.1.1 (2025.
-                          | 1.1.20250418)
- C++ compiler             | /opt/intel/oneapi/2025.1/bin/icpx
- C++ compiler version     | Intel(R) oneAPI DPC++/C++ Compiler 2025.1.1 (2025.
-                          | 1.1.20250418)
- BLAS                     | /opt/intel/oneapi/2025.1/lib/intel64/libmkl_intel_
-                          | lp64.so;/opt/intel/oneapi/2025.1/lib/intel64/libmk
-                          | l_sequential.so;/opt/intel/oneapi/2025.1/lib/intel
-                          | 64/libmkl_core.so;/usr/lib/x86_64-linux-gnu/libpth
-                          | read.a;/usr/lib/x86_64-linux-gnu/libm.so
- LAPACK                   | /opt/intel/oneapi/2025.1/lib/intel64/libmkl_lapack
-                          | 95_lp64.a;/opt/intel/oneapi/2025.1/lib/intel64/lib
-                          | mkl_intel_lp64.so
+ MPI                      | ON
+ Fortran compiler         | /opt/intel/oneapi/mpi/2021.19/bin/mpiifx
+ Fortran compiler version | ifx (IFX) 2026.2.0 20261001
+ C compiler               | /opt/intel/oneapi/mpi/2021.19/bin/mpiicx
+ C compiler version       | unknown
+ C++ compiler             | /opt/intel/oneapi/mpi/2021.19/bin/mpiicpx
+ C++ compiler version     | unknown
+ BLAS                     | /opt/intel/oneapi/mkl/2026.2/lib/intel64/libmkl_in
+                          | tel_lp64.so;/opt/intel/oneapi/mkl/2026.2/lib/intel
+                          | 64/libmkl_sequential.so;/opt/intel/oneapi/mkl/2026
+                          | .2/lib/intel64/libmkl_core.so;/usr/lib/x86_64-linu
+                          | x-gnu/libpthread.a;/usr/lib/x86_64-linux-gnu/libm.
+                          | so
+ LAPACK                   | /opt/intel/oneapi/mkl/2026.2/lib/intel64/libmkl_la
+                          | pack95_lp64.a;/opt/intel/oneapi/mkl/2026.2/lib/int
+                          | el64/libmkl_intel_lp64.so
  Static linking           | OFF
- Last Git revision        | d7b65be647c556da3ad56bf6498d867e1336e077
- Git branch               | hjaaj-mcapsg
- Configuration time       | 2025-05-09 09:34:25.970566
+ Last Git revision        | 1586b3dfd40792a20b1afef32ae205e6ec2a9f4a
+ Git branch               | hj-update-master
+ Configuration time       | 2026-10-22 22:36:21.556244
 
  * Sequential calculation.
 
@@ -291,7 +291,7 @@ H#3  -0.073654            0.946415           1.229639                 *
     --------------------------------------------------------------------------------
 
   Coordinates are entered in Angstrom and converted to atomic units.
-          - Conversion factor : 1 bohr = 0.52917721 A
+          - Conversion factor : 1 bohr = 0.52917721080 A
 
   Atomic type no.    1
   --------------------
@@ -373,7 +373,7 @@ H#3  -0.073654            0.946415           1.229639                 *
   Threshold for neglecting AO integrals:  1.00D-13
 
 
-  Cartesian Coordinates (a.u.)
+  Cartesian Coordinates (bohr)
   ----------------------------
 
   Total number of coordinates:   18
@@ -383,6 +383,19 @@ H#3  -0.073654            0.946415           1.229639                 *
   H#1 / 2 :    10  x   0.5377536942   11  y   1.7212362540   12  z  -2.2540237479
   H#3 / 1 :    13  x  -0.1391858880   14  y   1.7884651506   15  z   2.3236809426
   H#3 / 2 :    16  x  -0.1391858880   17  y  -1.7884651506   18  z  -2.3236809426
+
+
+  Cartesian Coordinates (xyz format; angstrom)
+  --------------------------------------------
+
+    6
+
+  C        0.0000000000            0.0000000000            0.6660000000
+  C        0.0000000000            0.0000000000           -0.6660000000
+  H        0.2845670000           -0.9108390000            1.1927780000
+  H        0.2845670000            0.9108390000           -1.1927780000
+  H       -0.0736540000            0.9464150000            1.2296390000
+  H       -0.0736540000           -0.9464150000           -1.2296390000
 
 
   Symmetry Coordinates
@@ -616,7 +629,7 @@ Calculation of 2-electron integrals are postponed until they are needed.
  **********************************************************************
 
  
-     Date and time (Linux)  : Fri May  9 09:45:08 2025
+     Date and time (Linux)  : Thu Oct 22 22:43:19 2026
      Host name              : adm-110765.pc.sdu.dk                    
 
  Title     : C2H4                                                        
@@ -731,7 +744,7 @@ Calculating AOSUPINT
       Virial theorem: -V/T =      2.000141
 @    MULPOP   C#1 _1 -0.35; C#1 _2 -0.35; H#1 _1  0.18; H#1 _2  0.18; H#3 _1  0.17; H#3 _2  0.17; 
  -----------------------------------------------------------------------------
-@  9  -77.9967697491       3.50D-06  -5.78D-11     5   3
+@  9  -77.9967697491       3.50D-06  -5.77D-11     5   3
 
 @ *** DIIS converged in   9 iterations !
 @     Converged SCF energy, gradient:    -77.996769749088    3.50D-06
@@ -798,7 +811,7 @@ Calculating AOSUPINT
 --------------------------------------------------------------------------------
 
 
- CPU and wall time for SCF :       0.053       0.052
+ CPU and wall time for SCF :       0.053       0.053
 
 
                        .-----------------------------------.
@@ -817,14 +830,50 @@ Calculating AOSUPINT
 @    Final gradient norm:           0.000003497231
 
  
-     Date and time (Linux)  : Fri May  9 09:45:08 2025
+     Date and time (Linux)  : Thu Oct 22 22:43:19 2026
      Host name              : adm-110765.pc.sdu.dk                    
 
- ------------------------------------
- Printout of final molecular orbitals
- ------------------------------------
 
- File label for these MO orbitals:   9May25   FOCKDIIS
+      MO gross populations of atomic GTO shells >5.00D-04
+      Type:   MULPOP   
+
+MO number         1         2         3         4         5        22        23        24         6         7
+Symmetry          1         1         1         1         1         2         2         2         1         1
+Occupation   2.000000  2.000000  2.000000  2.000000  2.000000  2.000000  2.000000  2.000000  0.000000  0.000000
+==========   ========  ========  ========  ========  ========  ========  ========  ========  ========  ========
+C#1 _1 1s    0.499984  0.404008  0.009885  0.000239  0.001259  0.499966  0.213107  0.000082  0.517062  0.003787
+C#1 _1 2px   0.000000  0.000285  0.004425  0.053112  0.441788  0.000000  0.000692  0.002655  0.004658  0.493575
+C#1 _1 2py   0.000000  0.000002  0.000064  0.200894  0.032551  0.000000  0.000030  0.305089  0.000004  0.000309
+C#1 _1 2pz   0.000013  0.036786  0.357573  0.000833  0.003522  0.000018  0.104863  0.000017 -0.023656  0.002125
+C#1 _2 1s    0.499984  0.404008  0.009885  0.000239  0.001259  0.499966  0.213107  0.000082  0.517062  0.003787
+C#1 _2 2px   0.000000  0.000285  0.004425  0.053112  0.441788  0.000000  0.000692  0.002655  0.004658  0.493575
+C#1 _2 2py   0.000000  0.000002  0.000064  0.200894  0.032551  0.000000  0.000030  0.305089  0.000004  0.000309
+C#1 _2 2pz   0.000013  0.036786  0.357573  0.000833  0.003522  0.000018  0.104863  0.000017 -0.023656  0.002125
+H#1 _1 1s    0.000003  0.030977  0.067368  0.115024  0.011280  0.000008  0.093096  0.094302  0.000963  0.000134
+H#1 _2 1s    0.000003  0.030977  0.067368  0.115024  0.011280  0.000008  0.093096  0.094302  0.000963  0.000134
+H#3 _1 1s    0.000001  0.027943  0.060684  0.129899  0.009599  0.000008  0.088211  0.097855  0.000968  0.000069
+H#3 _2 1s    0.000001  0.027943  0.060684  0.129899  0.009599  0.000008  0.088211  0.097855  0.000968  0.000069
+
+MO number         8         9        10
+Symmetry          1         1         1
+Occupation   0.000000  0.000000  0.000000
+==========   ========  ========  ========
+C#1 _1 1s    0.000008 -0.059862  0.211571
+C#1 _1 2px   0.000359  0.001370  0.006483
+C#1 _1 2py   0.500316  0.000005 -0.000010
+C#1 _1 2pz   0.000016  0.553386  0.285948
+C#1 _2 1s    0.000008 -0.059862  0.211571
+C#1 _2 2px   0.000359  0.001370  0.006483
+C#1 _2 2py   0.500316  0.000005 -0.000010
+C#1 _2 2pz   0.000016  0.553386  0.285948
+H#1 _1 1s   -0.000343  0.002441 -0.000919
+H#1 _2 1s   -0.000343  0.002441 -0.000919
+H#3 _1 1s   -0.000356  0.002660 -0.003073
+H#3 _2 1s   -0.000356  0.002660 -0.003073
+
+      End of orbital population output
+
+File label for MO orbitals:  22Oct26   FOCKDIIS
 
  (Only coefficients > 0.0100 are printed.)
 
@@ -951,7 +1000,7 @@ Calculating AOSUPINT
   Total wall time used in SIRIUS :   0.06 seconds
 
  
-     Date and time (Linux)  : Fri May  9 09:45:08 2025
+     Date and time (Linux)  : Thu Oct 22 22:43:19 2026
      Host name              : adm-110765.pc.sdu.dk                    
 
 
@@ -999,9 +1048,8 @@ Calculating AOSUPINT
 
 
  
-     Date and time (Linux)  : Fri May  9 09:45:08 2025
+     Date and time (Linux)  : Thu Oct 22 22:43:19 2026
      Host name              : adm-110765.pc.sdu.dk                    
-
 
 
                   **********************************************
@@ -1021,7 +1069,7 @@ Calculating AOSUPINT
 
 
  
-     Date and time (Linux)  : Fri May  9 09:45:08 2025
+     Date and time (Linux)  : Thu Oct 22 22:43:20 2026
      Host name              : adm-110765.pc.sdu.dk                    
 
 
@@ -1092,29 +1140,29 @@ Calculating AOSUPINT
 @               Singlet electronic excitation energies
                 --------------------------------------
 
- Convergence threshold: 1.00E-04
-               ========================================
-                 Sym.   Mode   Frequency    Frequency
-                ex. st.  No.      (au)         (eV)
-               --------------------------------------- A  
-                   1      1     0.251717     6.849564
-                   1      2     0.286551     7.797453
-                   1      3     0.309268     8.415619
-                   1      4     0.315071     8.573525
-                   1      5     0.357947     9.740222
-                   1      6     0.368135    10.017472
-                   1      7     0.380247    10.347038
-                   1      8     0.390742    10.632635
-               --------------------------------------- B  
-                   2      1     0.248586     6.764378
-                   2      2     0.273424     7.440247
-                   2      3     0.279423     7.603474
-                   2      4     0.323006     8.789437
-                   2      5     0.335031     9.116656
-                   2      6     0.341675     9.297436
-                   2      7     0.349583     9.512648
-                   2      8     0.358428     9.753336
-               ========================================
+               Convergence threshold: 1.00E-04
+               ====================================================
+                 Sym.   Mode   Frequency    Frequency   Wave length
+                ex. st.  No.      (au)         (eV)        (nm)
+               ---------------------------------------------------- Symmetry A  
+                   1      1     0.251717       6.8496     181.01
+                   1      2     0.286551       7.7975     159.01
+                   1      3     0.309268       8.4156     147.33
+                   1      4     0.315071       8.5735     144.61
+                   1      5     0.357947       9.7402     127.29
+                   1      6     0.368135      10.0175     123.77
+                   1      7     0.380247      10.3470     119.83
+                   1      8     0.390742      10.6326     116.61
+               ---------------------------------------------------- Symmetry B  
+                   2      1     0.248586       6.7644     183.29
+                   2      2     0.273424       7.4402     166.64
+                   2      3     0.279423       7.6035     163.06
+                   2      4     0.323006       8.7894     141.06
+                   2      5     0.335031       9.1167     136.00
+                   2      6     0.341675       9.2974     133.35
+                   2      7     0.349583       9.5126     130.34
+                   2      8     0.358428       9.7533     127.12
+               ====================================================
 
 
 @               Electric transition dipole moments (au)
@@ -1256,9 +1304,9 @@ Calculating AOSUPINT
                    | End of Static Property Section (ABACUS) - |
                    `-------------------------------------------'
 
-  Total CPU  time used in DALTON:   0.30 seconds
-  Total wall time used in DALTON:   0.30 seconds
+  Total CPU  time used in DALTON:   0.31 seconds
+  Total wall time used in DALTON:   0.31 seconds
 
  
-     Date and time (Linux)  : Fri May  9 09:45:08 2025
+     Date and time (Linux)  : Thu Oct 22 22:43:20 2026
      Host name              : adm-110765.pc.sdu.dk                    

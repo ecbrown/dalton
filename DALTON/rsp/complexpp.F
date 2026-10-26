@@ -1364,7 +1364,9 @@ C
       LFREE = LWRK - KFREE
       IF (LFREE.LT.0) STOP 'ABS_ORTHONORM: out of memory'
 C
-      THR_LD=1.0D-8
+C     Keep the usual linear-dependence cutoff for loose solves, but retain
+C     trial vectors needed to meet a tighter requested residual threshold.
+      THR_LD=MIN(1.0D-8,1.0D-2*ABS_THCLR)
       THR_LD2=0.0d0
 c
       DO I=1,NBNEW/2

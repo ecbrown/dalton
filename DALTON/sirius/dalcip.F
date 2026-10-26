@@ -20,17 +20,6 @@
 #include "implicit.h"
 #include "priunit.h"
 
-! ** Before 2011, the nevpt2 code was not compiled unless PGF90, GFORTRAN or IFORT compiler.
-! ** Now code is compiled for all compilers, if your compiler cannot handle
-! ** the code then do NOT #define GO_ON_COMP in dalcip.F (below) and koopro4.F /Jan. 2011
-
-! #if !(defined(VAR_IFORT)||defined(VAR_PGF90)||defined(VAR_GFORTRAN))
-!       return
-!       end
-! #else
-#define GO_ON_COMP
-! #endif
-#ifdef GO_ON_COMP
       dimension c(*),ne(*),trou(*),part(*),nd(*)
 c      dimension c(*),ast(nela,*),bst(nelb,*),ne(*),trou(*),part(*),nd(*)
 c      integer*1 ast,bst
@@ -687,4 +676,3 @@ c****************************************************************
          return
       endif
       end
-#endif

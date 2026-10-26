@@ -1,0 +1,85 @@
+libxc-7-regressions:
+  image: fedora:40
+  variables:
+    LIBXC_VERSION: "7.1.2"
+    DALTON_LAUNCHER: ""
+    OMP_NUM_THREADS: "1"
+    OPENBLAS_NUM_THREADS: "1"
+    OMPI_ALLOW_RUN_AS_ROOT: "1"
+    OMPI_ALLOW_RUN_AS_ROOT_CONFIRM: "1"
+    # Input-rejection tests call MPI_Abort. Libfabric's shm provider leaves
+    # segments behind on abort, exhausting the container's /dev/shm and
+    # causing SIGBUS in MPI_Init for subsequent tests (including QR/CR).
+    FI_PROVIDER: "tcp"
+  parallel:
+    matrix:
+      - LIBXC_SHARED: ["ON", "OFF"]
+        DALTON_INT64: ["ON", "OFF"]
+        LIBXC_ORDER: ["2"]
+        DALTON_CPP: [""]
+        LIBXC_COPT: ["-O3 -DNDEBUG"]
+        DALTON_LIBXC_REQUIRE_HIGH_ORDER: ["0"]
+      - LIBXC_SHARED: ["OFF"]
+        DALTON_INT64: ["ON"]
+        LIBXC_ORDER: ["4"]
+        DALTON_CPP: ["-DDISABLE_XC_RESPONSE_SANITY_CHECK"]
+        LIBXC_COPT: ["-O0 -DNDEBUG"]
+        DALTON_LIBXC_REQUIRE_HIGH_ORDER: ["1"]
+  rules: !reference [.define-build-rules, rules]
+  before_script:
+    - dnf install -y gcc gcc-c++ gcc-gfortran git make cmake curl
+                     python python3 pkgconf-pkg-config openmpi openmpi-devel
+                     environment-modules which procps-ng util-linux
+    - . /etc/profile.d/modules.sh
+    - module load mpi/openmpi-x86_64
+  script:
+    - !reference [.define-cores, script]
+    - curl --fail --location "https://gitlab.com/libxc/libxc/-/archive/${LIBXC_VERSION}/libxc-${LIBXC_VERSION}.tar.gz" --output libxc.tar.gz
+    - tar -xf libxc.tar.gz
+    - cmake -S "libxc-${LIBXC_VERSION}" -B libxc-build
+            -DCMAKE_INSTALL_PREFIX="$CI_PROJECT_DIR/libxc-install"
+            -DBUILD_SHARED_LIBS="$LIBXC_SHARED" -DBUILD_TESTING=OFF
+            -DMAXORDER="$LIBXC_ORDER" -DCMAKE_BUILD_TYPE=Release
+            -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_C_FLAGS_RELEASE="$LIBXC_COPT"
+    - cmake --build libxc-build --parallel "$N_PROC"
+    - cmake --install libxc-build
+    - cmake -S . -B build -DENABLE_LIBXC=ON -DENABLE_BUNDLED_LIBXC=OFF
+            -DCMAKE_PREFIX_PATH="$CI_PROJECT_DIR/libxc-install"
+            -DENABLE_64BIT_INTEGERS="$DALTON_INT64" -DENABLE_MPI=ON
+            -DCMAKE_C_COMPILER=mpicc -DCMAKE_Fortran_COMPILER=mpifort
+            -DFORCE_32BIT_MPI_INTERFACE=ON
+            -DENABLE_GEN1INT=OFF -DENABLE_PELIB=OFF
+            -DENABLE_AUTO_BLAS=OFF -DENABLE_AUTO_LAPACK=OFF
+            -DENABLE_BUILTIN_BLAS=ON -DENABLE_BUILTIN_LAPACK=ON
+            -DCMAKE_BUILD_TYPE=Release -DCPP="$DALTON_CPP"
+    - cmake --build build --parallel "$N_PROC"
+    - ctest --test-dir build --output-on-failure --no-tests=error --timeout 600 -L libxc
+    - ctest --test-dir build --output-on-failure --timeout 600
+            -R '^(dft_lda_sym|dft_pbe|dft_camb3lyp|dft_cr_sym)$'
+    - DALTON_NUM_MPI_PROCS=2 ctest --test-dir build --output-on-failure --no-tests=error --timeout 600 -L libxc
+  interruptible: true
+
+libxc-bundled-regressions:
+  extends: libxc-7-regressions
+  parallel:
+    matrix:
+      - LIBXC_ORDER: ["2"]
+        DALTON_LIBXC_REQUIRE_HIGH_ORDER: ["0"]
+        LIBXC_COPT: ["-O3 -DNDEBUG"]
+      - LIBXC_ORDER: ["4"]
+        DALTON_LIBXC_REQUIRE_HIGH_ORDER: ["1"]
+        LIBXC_COPT: ["-O0 -DNDEBUG"]
+  script:
+    - !reference [.define-cores, script]
+    - python3 cmake/tests/test_libxc_setup.py
+    - cmake -S . -B build -DENABLE_LIBXC=ON -DLIBXC_MAX_DERIVATIVE_ORDER="$LIBXC_ORDER"
+            -DLIBXC_C_FLAGS_RELEASE="$LIBXC_COPT"
+            -DENABLE_MPI=ON -DENABLE_64BIT_INTEGERS=ON
+            -DCMAKE_C_COMPILER=mpicc -DCMAKE_Fortran_COMPILER=mpifort
+            -DFORCE_32BIT_MPI_INTERFACE=ON
+            -DENABLE_GEN1INT=OFF -DENABLE_PELIB=OFF
+            -DENABLE_AUTO_BLAS=OFF -DENABLE_AUTO_LAPACK=OFF
+            -DENABLE_BUILTIN_BLAS=ON -DENABLE_BUILTIN_LAPACK=ON
+            -DCMAKE_BUILD_TYPE=Release -DCPP=-DDISABLE_XC_RESPONSE_SANITY_CHECK
+    - cmake --build build --parallel "$N_PROC"
+    - ctest --test-dir build --output-on-failure --no-tests=error --timeout 600 -L libxc

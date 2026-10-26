@@ -1043,11 +1043,10 @@ C          Special case of alpha density only (old code)
      &              cmo,zymat(1,iosim),trplet,ksymop,wrk(kfree),
      &              lfree,iprrsp)
              END DO
-           ENDIF
 
 
            ! Proceed normal way otherwise
-           IF ((NASHT.GT.0) .AND. (NISHT.GT.0)) THEN
+           ELSE IF (NASHT.GT.0) THEN
              call dft_lin_respab_b(NOSIM,fcx,fvx,cmo,zymat,
      &                         trplet, ksymop,wrk(kfree),lfree,iprdft)
            ELSE

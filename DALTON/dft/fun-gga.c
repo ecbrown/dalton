@@ -253,7 +253,11 @@ add_functional(FuncList* lst, Functional* f, real weight)
 int
 clear_funclist()
 {
-    gga_fun_list = NULL;
+    while (gga_fun_list) {
+        FuncList *next = gga_fun_list->next;
+        free(gga_fun_list);
+        gga_fun_list = next;
+    }
     return 1;
 }
 
@@ -1163,5 +1167,4 @@ gga_fourth(FunFourthFuncDrv *ds, real factor, const FunDensProp* dp)
     for(lst=gga_fun_list; lst; lst=lst->next) 
         lst->func->fourth(ds, factor*lst->weight, dp);
 }
-
 

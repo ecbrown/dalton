@@ -18,7 +18,7 @@
 C
       SUBROUTINE T4DRV(IBCDEQ,ISYMA,ISYMB,ISYMC,ISYMD,VECA,VECB,VECC,
      *                 VECD,FREQB,FREQC,FREQD,XINDX,UDV,PV,MJWOP,
-     &                 WRK,LWRK,CMO,FC)
+     &                 WRK,LWRK,CMO,FC,FV)
 C
 C     Purpose:
 C     Compute E[4] times three vectors
@@ -49,7 +49,7 @@ C
       DIMENSION UDV(*), MJWOP(2,MAXWOP,8)
       DIMENSION PV(*)
       DIMENSION VECA(*),VECB(*),VECC(*),VECD(*)
-      DIMENSION CMO(*),FC(*)
+      DIMENSION CMO(*),FC(*),FV(*)
 C
 C     Compute the length of storage needed
 C     KZYVA is the length of the resulting vector
@@ -95,7 +95,7 @@ C
       CALL E4INIT(VECA,VECB,VECC,VECD,IBCDEQ,
      *            WRK(KE4),XINDX,UDV,PV,WRK(KS4),LWRKE,
      *            KZYVA,KZYVB,KZYVC,KZYVD,
-     *            ISYMA,ISYMB,ISYMC,ISYMD,CMO,FC,MJWOP)
+     *            ISYMA,ISYMB,ISYMC,ISYMD,CMO,FC,FV,MJWOP)
 C
 C
 C     Compute ( S(jklm) + S(jkml) ) N(k) N(l) N(m)
@@ -152,7 +152,7 @@ C
       SUBROUTINE E4INIT(VECA,VECB,VECC,VECD,IBCDEQ,
      *                  ETRS,XINDX,UDV,PV,WRK,LWRK,
      *                  KZYVA,KZYVB,KZYVC,KZYVD,
-     *                  ISYMA,ISYMB,ISYMC,ISYMD,CMO,FC,MJWOP)
+     *                  ISYMA,ISYMB,ISYMC,ISYMD,CMO,FC,FV,MJWOP)
 C
 C
       use pelib_interface, only: use_pelib, pelib_ifc_cro,
@@ -169,6 +169,7 @@ C
 #include "infrsp.h"
 #include "rspprp.h"
 #include "infcr.h"
+#include "infspi.h"
 #include "infinp.h"
 #include "infpri.h"
 #include "dftcom.h"
@@ -180,9 +181,10 @@ C
       DIMENSION UDV(*)
       DIMENSION PV(*)
       DIMENSION WRK(*)
-      DIMENSION CMO(*),FC(*)
+      DIMENSION CMO(*),FC(*),FV(*)
 
-      LOGICAL   ADDFOCK, DFTSAV
+      LOGICAL   ADDFOCK, DFTSAV, FUN_IS_LIBXC,DFT_NEED_META
+      EXTERNAL FUN_IS_LIBXC,DFT_NEED_META
 
 C
 C     Initialise variables and layout some workspace
@@ -190,6 +192,8 @@ C
       KFREE = 1
       LFREE = LWRK
       CALL MEMGET('REAL',KFI,NORBT*NORBT,WRK,KFREE,LFREE)
+      CALL MEMGET('REAL',KFO,NORBT*NORBT,WRK,KFREE,LFREE)
+      CALL DZERO(WRK(KFO),N2ORBX)
       CALL MEMGET('REAL',KZYMB,NORBT*NORBT,WRK,KFREE,LFREE)
       CALL MEMGET('REAL',KZYMC,NORBT*NORBT,WRK,KFREE,LFREE)
       CALL MEMGET('REAL',KZYMD,NORBT*NORBT,WRK,KFREE,LFREE)
@@ -201,15 +205,20 @@ C
       IF (DIROIT.AND.TDHF) THEN
          DFTSAV = DFTADD
          DFTADD = .FALSE.
-         CALL C4FOCK(IBCDEQ,WRK(KFI),VECB,VECC,VECD,
+         CALL C4FOCK(IBCDEQ,WRK(KFI),WRK(KFO),VECB,VECC,VECD,
      *              WRK(KZYMB),WRK(KZYMC),WRK(KZYMD),
      *              KZYVB,KZYVC,KZYVD,
      *              ISYMA,ISYMB,ISYMC,ISYMD,
-     *              CMO,FC,MJWOP,WRK(KFREE),LFREE)
+     *              CMO,FC,FV,MJWOP,WRK(KFREE),LFREE)
          KDUM = KFREE
          CALL DZERO(WRK(KDUM),NORBT*NORBT)
-         CALL ORBEX(ISYMA,1,KZYVA,WRK(KFI),WRK(KDUM),WRK(KDUM),
-     *              WRK(KDUM),ETRS,D1,WRK(KDUM),MJWOP)
+         IF (NASHT.GT.0.AND.FUN_IS_LIBXC()) THEN
+            CALL ORBEX(ISYMA,1,KZYVA,WRK(KFI),WRK(KFO),
+     &           WRK(KDUM),WRK(KDUM),ETRS,D1,UDV,MJWOP)
+         ELSE
+            CALL ORBEX(ISYMA,1,KZYVA,WRK(KFI),WRK(KDUM),
+     &           WRK(KDUM),WRK(KDUM),ETRS,D1,WRK(KDUM),MJWOP)
+         END IF
          VAL = DDOT(KZYVA,VECA,1,ETRS,1)
            WRITE (LUPRI,'(A,F20.12)') 'Contribution from C4FOCK:',
      *          VAL
@@ -227,16 +236,23 @@ C
             CALL QUIT('srDFT not implemented yet for cubic response')
          END IF
          CALL DZERO(WRK(KFI),N2ORBX)
+         CALL DZERO(WRK(KFO),N2ORBX)
          CALL DFT4DRV(VECB, VECC, VECD,
-     &                   WRK(KFI),WRK(KZYMB),WRK(KZYMC),WRK(KZYMD),
+     &                   WRK(KFI),WRK(KFO),
+     &                   WRK(KZYMB),WRK(KZYMC),WRK(KZYMD),
      &                   KZYVB,KZYVC, KZYVD,
      &                   ISYMB,ISYMC, ISYMD,
      &                   ISPINB,ISPINC,ISPIND,
      &                   CMO,MJWOP,WRK(KFREE),LFREE)
            KDUM = KFREE
            CALL DZERO(WRK(KDUM),NORBT*NORBT)
-           CALL ORBEX(ISYMA,1,KZYVA,WRK(KFI),WRK(KDUM),WRK(KDUM),
-     *          WRK(KDUM),ETRS,D1,WRK(KDUM),MJWOP)
+           IF (NASHT.GT.0.AND.FUN_IS_LIBXC()) THEN
+              CALL ORBEX(ISYMA,1,KZYVA,WRK(KFI),WRK(KFO),
+     &             WRK(KDUM),WRK(KDUM),ETRS,D1,UDV,MJWOP)
+           ELSE
+              CALL ORBEX(ISYMA,1,KZYVA,WRK(KFI),WRK(KDUM),
+     &             WRK(KDUM),WRK(KDUM),ETRS,D1,WRK(KDUM),MJWOP)
+           END IF
            WRITE (LUPRI,'(A,F20.1)') 'Contribution from DFTCRCS:',
      *          DDOT(KZYVA,VECA,1,ETRS,1) - VAL
       END IF
@@ -411,13 +427,15 @@ C
       DIMENSION VECA(*), VECB(*),VECC(*),VECD(*),VECBC(*),
      &          VECBD(*),VECCD(*)
       DIMENSION LAB(MXCALC,4), FRQ(MXCALC,4), ISYM(MXCALC,4)
+      INTEGER SPINS(MXCALC,4),SPIN(4)
       DIMENSION GAMMA(3,3,3,3)
       DIMENSION IEQTO(5)
 C
-      SAVE LAB, FRQ, N, ISYM
+      SAVE LAB, FRQ, N, ISYM, SPINS
 C
       DATA N/0/
       CALL QENTER('BCDCHK')
+      SPIN=(/ISPINA,ISPINB,ISPINC,ISPIND/)
 C
 C     set variables
 C
@@ -513,9 +531,13 @@ C
      *              CLAB.EQ.LAB(I,L) .AND.
      *              DLAB.EQ.LAB(I,M) .AND.
      *              ISYMA.EQ.ISYM(I,J) .AND.
+     &              ISPINA.EQ.SPINS(I,J) .AND.
      *              ISYMB.EQ.ISYM(I,K) .AND.
+     &              ISPINB.EQ.SPINS(I,K) .AND.
      *              ISYMC.EQ.ISYM(I,L) .AND.
+     &              ISPINC.EQ.SPINS(I,L) .AND.
      *              ISYMD.EQ.ISYM(I,M) .AND.
+     &              ISPIND.EQ.SPINS(I,M) .AND.
      *              ABS(-FREQA-FRQ(I,J)).LT.THD .AND.
      *              ABS( FREQB-FRQ(I,K)).LT.THD .AND.
      *              ABS( FREQC-FRQ(I,L)).LT.THD .AND.
@@ -642,8 +664,10 @@ C
          IF (CRCAL) THEN
             IF ((ALABEL .EQ. ALAB) .AND. (BLABEL .EQ. BLAB) .AND. 
      &           (CLABEL .EQ. CLAB) .AND. (DLABEL .EQ. DLAB) .AND.  
-     &           (ISYMAF .EQ. ISYMA) .AND. (ISYMBF .EQ. ISYMB) .AND.
-     &           (ISYMCF .EQ. ISYMC) .AND. (ISYMDF .EQ. ISYMD) .AND.
+     &           (ISYMAF .EQ. ISYMA+16+8*ISPINA) .AND.
+     &           (ISYMBF .EQ. ISYMB+16+8*ISPINB) .AND.
+     &           (ISYMCF .EQ. ISYMC+16+8*ISPINC) .AND.
+     &           (ISYMDF .EQ. ISYMD+16+8*ISPIND) .AND.
      &         ABS(FREQA+FRQA).LT.THD .AND. ABS(FREQB-FRQB).LT.THD .AND.
      &         ABS(FREQC-FRQC).LT.THD .AND. ABS(FREQD-FRQD).LT.THD) THEN
                WRITE(LUPRI,'(/A)') ' The following cubic response '//
@@ -734,9 +758,13 @@ C
          LAB(N,2) = BLAB
          LAB(N,3) = CLAB
          LAB(N,4) = DLAB
+         SPINS(N,1) = SPIN(1)
          ISYM(N,1) = ISYMA
+         SPINS(N,2) = SPIN(2)
          ISYM(N,2) = ISYMB
+         SPINS(N,3) = SPIN(3)
          ISYM(N,3) = ISYMC
+         SPINS(N,4) = SPIN(4)
          ISYM(N,4) = ISYMD
          FRQ(N,1) = -FREQA
          FRQ(N,2) = FREQB
@@ -758,7 +786,8 @@ C
 C     check if response vectors are zero or equal.
 C
       IBCDEQ = 1
-      IF ( ISYMB .EQ. ISYMC .AND. FREQB .EQ. FREQC ) THEN
+      IF ( ISYMB .EQ. ISYMC .AND. ISPINB.EQ.ISPINC
+     &     .AND. FREQB .EQ. FREQC ) THEN
          VMIN = D0
          DO 210 I = 1,KZYVB
             VMIN = VMIN + ABS(VECB(I) - VECC(I))
@@ -766,7 +795,8 @@ C
          IF (VMIN .LE. THRZER) IBCDEQ = 2
       END IF
 C
-      IF ( ISYMB .EQ. ISYMD .AND. FREQB .EQ. FREQD ) THEN
+      IF ( ISYMB .EQ. ISYMD .AND. ISPINB.EQ.ISPIND
+     &     .AND. FREQB .EQ. FREQD ) THEN
          VMIN = D0
          DO 230 I = 1,KZYVB
             VMIN = VMIN + ABS(VECB(I) - VECD(I))
@@ -774,7 +804,8 @@ C
          IF (VMIN .LE. THRZER) IBCDEQ = IBCDEQ * 3
       END IF
 C
-      IF ( ISYMC .EQ. ISYMD .AND. FREQD .EQ. FREQC ) THEN
+      IF ( ISYMC .EQ. ISYMD .AND. ISPINC.EQ.ISPIND
+     &     .AND. FREQD .EQ. FREQC ) THEN
          VMIN = D0
          DO 250 I = 1,KZYVC
             VMIN = VMIN + ABS(VECC(I) - VECD(I))
@@ -824,7 +855,7 @@ C
       END
 
       SUBROUTINE DFT4DRV(VECB, VECC, VECD,
-     &                   FI,ZYMB,ZYMC,ZYMD,
+     &                   FI,FO,ZYMB,ZYMC,ZYMD,
      &                   KZYVB,KZYVC, KZYVD,
      &                   ISYMB,ISYMC, ISYMD,
      &                   ISPINB,ISPINC,ISPIND,
@@ -839,6 +870,7 @@ C
       DIMENSION VECB(*),VECC(*),VECD(*)
       DIMENSION ZYMB(*),ZYMC(*),ZYMD(*)
       DIMENSION WRK(*),CMO(*)
+      DIMENSION FO(NORBT,NORBT)
       DIMENSION FI(NORBT,NORBT), MJWOP(2,MAXWOP,8)
       LOGICAL ADDFOCK
 c     unpack response vectors.
@@ -849,10 +881,10 @@ c     unpack response vectors.
 C     ADDFOCK = .NOT.DIRFCK
       ADDFOCK = .FALSE.
 c     compute dft contribution
-      CALL DFTCRCF(FI,CMO,
-     &             ZYMB,ISYMB,
-     &             ZYMC,ISYMC,
-     &             ZYMD,ISYMD,
+      CALL DFTCRCF(FI,FO,CMO,
+     &             ZYMB,ISYMB,ISPINB,
+     &             ZYMC,ISYMC,ISPINC,
+     &             ZYMD,ISYMD,ISPIND,
      &             WRK,LFREE,IPRDFT)
 c     pack stuff back.
       END

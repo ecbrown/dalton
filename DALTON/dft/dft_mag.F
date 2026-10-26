@@ -32,7 +32,9 @@ C
 #include "mxcent.h"
 #include "nuclei.h"
 #include "dftacb.h"
-      EXTERNAL DFTBRHS1
+      EXTERNAL DFTBRHS1,DFTMGMAGRHS
+      LOGICAL DFT_NEED_META
+      EXTERNAL DFT_NEED_META
       LOGICAL DFT_ISGGA
       EXTERNAL DFT_ISGGA
 
@@ -43,6 +45,7 @@ C
 C
 C      DOVB = DFT_ISGGA() .AND. .NOT.DFTPOT
 C
+      CALL DFT_REQUIRE_MAGNETIC()
       DOVB = DFT_ISGGA()
 
       KDMAT = 1
@@ -59,8 +62,14 @@ C
       END IF
       IF (LDFTVXC) NGEODRV = 2
       CALL KICK_SLAVES_BRHS(NGEODRV,DOVB,NBAST,WORK(KDMAT),IPRINT)
-      CALL DFTINT(WORK(KDMAT),1,NGEODRV,.TRUE.,WORK(KLAST),LWRK,
-     &            DFTBRHS1,WORK(KFMAT),ELE)
+      IF (DFT_NEED_META()) THEN
+         CALL DFT_REQUIRE_MAGNETIC()
+         CALL DFTINTMGMAG(WORK(KDMAT),WORK(KLAST),LWRK,
+     &        DFTMGMAGRHS,WORK(KDMAT),ELE)
+      ELSE
+         CALL DFTINT(WORK(KDMAT),1,NGEODRV,.TRUE.,WORK(KLAST),LWRK,
+     &               DFTBRHS1,WORK(KFMAT),ELE)
+      END IF
       CALL DFT_BRHS_COLLECT(WORK(KFMAT),N2BASX,WORK(KLAST),LWRK)
       DO K = 1, 3
          DO I = 1, NBAST
@@ -140,13 +149,24 @@ C
      &          RHOA(NBLEN), GRADA(3,NBLEN),
      &          NBLCNT(8),NBLOCKS(2,LDAIB,8),
      &          FMAT(NBAST,NBAST,3)
+      DIMENSION BGRAD(NBLEN), BVX(2,NBLEN)
       DIMENSION GAO(NBLEN,NBAST), GAO1(NBLEN,NBAST,3),
      &          GAB1(NBLEN,NBAST,3), GAB2(NBLEN,NBAST,3,3)
       DIMENSION VXC(NBLEN), VXB(NBLEN), VX(5), GRAVB(3)
+      LOGICAL DFT_ISGGA
+      EXTERNAL DFT_ISGGA
+C     DOVB is local in dftbrhs.h, so initialize it in this callback.
+      DOVB = DFT_ISGGA()
 C
+      DO I = 1, NBLEN
+         BGRAD(I) = 0D0
+         IF (DOVB) BGRAD(I) = SQRT(GRADA(1,I)**2
+     &                     + GRADA(2,I)**2 + GRADA(3,I)**2)
+      END DO
+      CALL DFTPTF0_BLOCK(NBLEN,RHOA,BGRAD,WGHT,BVX)
       IF (.NOT.DOVB) THEN
          DO I = 1, NBLEN
-            CALL DFTPTF0(RHOA(I),D0,WGHT(I),VX)
+            CALL DCOPY(2,BVX(1,I),1,VX,1)
             VXC(I) = D2*VX(1)
          END DO
          DO N = 1, NBLEN
@@ -181,7 +201,7 @@ C
       ELSE
          DO I = 1, NBLEN
             GRDNRM = SQRT(GRADA(1,I)**2 + GRADA(2,I)**2 + GRADA(3,I)**2)
-            CALL DFTPTF0(RHOA(I),GRDNRM,WGHT(I),VX)
+            CALL DCOPY(2,BVX(1,I),1,VX,1)
             VXC(I) = D2*VX(1)
             VXB(I) = D2*VX(2)/GRDNRM
          END DO
@@ -379,7 +399,9 @@ C
 #include "inforb.h"
       DIMENSION WORK(LWORK)
       PARAMETER (D0 = 0.0D0, D1 = 1.0D0, D2 = 2.0D0)
-      EXTERNAL DFTBHES1
+      EXTERNAL DFTBHES1,DFTMGMAGHES
+      LOGICAL DFT_NEED_META
+      EXTERNAL DFT_NEED_META
 
       IF (NASHT .GT. 0) THEN
          CALL QUIT('ERROR: open-shell DFT '//
@@ -396,8 +418,14 @@ C
       CALL DFTDNS(WORK(KDMAT),WORK(KLAST),LWRK,0)
       CALL DZERO(WORK(KSUSDF),9)
       CALL KICK_SLAVES_SUSCEP(N2BASX,WORK(KDMAT),IPRINT)
-      CALL DFTINT(WORK(KDMAT),1,0,.TRUE.,WORK(KLAST),LWRK,DFTBHES1,
-     &            WORK(KDMAT),ELE)
+      CALL DFT_REQUIRE_MAGNETIC()
+      IF (DFT_NEED_META()) THEN
+         CALL DFTINTMGMAG(WORK(KDMAT),WORK(KLAST),LWRK,
+     &        DFTMGMAGHES,WORK(KDMAT),ELE)
+      ELSE
+         CALL DFTINT(WORK(KDMAT),1,0,.TRUE.,WORK(KLAST),LWRK,
+     &               DFTBHES1,WORK(KDMAT),ELE)
+      END IF
       CALL DFT_SUSCEP_COLLECT(WORK(KSUSDF),WORK(KLAST),LWRK)
 C
 C add dft contribution to the result (SUSCP=SUSDFT probably) and print
@@ -462,6 +490,7 @@ C
      &          DMAT(NBAST,NBAST), GAO(NBLEN,NBAST),
      &          GAO1(NBLEN,NBAST,3)
       DIMENSION PHASE(3), RXRHO(3), SUSDFT(3,3)
+      DIMENSION BDENS(5,NBLEN), BVX(9,NBLEN)
       DIMENSION VXC(NBLEN), VXB(NBLEN), VX(9), DENS(5)
 C
       LOGICAL ACTIVE(NBAST)
@@ -482,6 +511,18 @@ C
 C
       CALL DZERO(DENS,5)
       CALL DZERO(VX,9)
+      CALL DZERO(BDENS,5*NBLEN)
+      DO I = 1, NBLEN
+         BDENS(1,I) = DP5*RHOA(I)
+         BDENS(2,I) = DP5*RHOA(I)
+         IF (DOGGA) THEN
+            GRDNRM = SQRT(GRADA(1,I)**2+GRADA(2,I)**2+GRADA(3,I)**2)
+            BDENS(3,I) = DP5*GRDNRM
+            BDENS(4,I) = DP5*GRDNRM
+            BDENS(5,I) = BDENS(3,I)*BDENS(4,I)
+         END IF
+      END DO
+      CALL DFTPOT1_BLOCK(NBLEN,BDENS,WGHT,.FALSE.,BVX)
       IF (DOGGA) THEN
          DO I = 1, NBLEN
             GRDNRM = SQRT(GRADA(1,I)**2+GRADA(2,I)**2+GRADA(3,I)**2)
@@ -490,7 +531,7 @@ C
             DENS(3) = DP5*GRDNRM
             DENS(4) = DP5*GRDNRM
             DENS(5) = DENS(3)*DENS(4)
-            CALL DFTPOT1(VX,WGHT(I),DENS(1),.FALSE.)
+            CALL DCOPY(9,BVX(1,I),1,VX,1)
             VXC(I)  = DP25*VX(1)
             VXB(I)  = DP5*(VX(2)/GRDNRM + VX(9))
          END DO
@@ -498,7 +539,7 @@ C
          DO I = 1, NBLEN
             DENS(1) = DP5*RHOA(I)
             DENS(2) = DP5*RHOA(I)
-            CALL DFTPOT1(VX,WGHT(I),DENS(1),.FALSE.)
+            CALL DCOPY(9,BVX(1,I),1,VX,1)
             VXC(I) = DP25*VX(1)
          END DO
       END IF
@@ -614,7 +655,9 @@ C
 C
       DIMENSION WORK(LWORK)
 #include "dftcom.h"
-      EXTERNAL DFTBRHS1
+      EXTERNAL DFTBRHS1,DFTMGMAGRHS
+      LOGICAL DFT_NEED_META
+      EXTERNAL DFT_NEED_META
       LOGICAL DFT_ISGGA
       EXTERNAL DFT_ISGGA
 C
@@ -629,8 +672,14 @@ C
       CALL DFTINTBCAST
       CALL KSMSYNC(WORK(KDMAT))
       CALL DZERO(WORK(KFMAT),3*N2BASX)
-      CALL DFTINT(WORK(KDMAT),1,NGEODRV,.TRUE.,WORK(KLAST),LWRK,
-     &            DFTBRHS1,WORK(KFMAT),ELE)
+      IF (DFT_NEED_META()) THEN
+         CALL DFT_REQUIRE_MAGNETIC()
+         CALL DFTINTMGMAG(WORK(KDMAT),WORK(KLAST),LWRK,
+     &        DFTMGMAGRHS,WORK(KDMAT),ELE)
+      ELSE
+         CALL DFTINT(WORK(KDMAT),1,NGEODRV,.TRUE.,WORK(KLAST),LWRK,
+     &               DFTBRHS1,WORK(KFMAT),ELE)
+      END IF
       CALL DFT_BRHS_COLLECT(WORK(KFMAT),N2BASX,WORK(KLAST),LWRK)
       RETURN
       END
@@ -681,7 +730,9 @@ C
 #include "inforb.h"
 C
       DIMENSION WORK(LWORK)
-      EXTERNAL DFTBHES1
+      EXTERNAL DFTBHES1,DFTMGMAGHES
+      LOGICAL DFT_NEED_META
+      EXTERNAL DFT_NEED_META
 C
       KDMAT  = 1
       KSUSDF = KDMAT  +  N2BASX
@@ -692,8 +743,14 @@ C
       CALL DFTINTBCAST
       CALL KSMSYNC(WORK(KDMAT))
       CALL DZERO(WORK(KSUSDF),9)
-      CALL DFTINT(WORK(KDMAT),1,0,.TRUE.,WORK(KLAST),LWRK,DFTBHES1,
-     &            WORK(KDMAT),ELE)
+      CALL DFT_REQUIRE_MAGNETIC()
+      IF (DFT_NEED_META()) THEN
+         CALL DFTINTMGMAG(WORK(KDMAT),WORK(KLAST),LWRK,
+     &        DFTMGMAGHES,WORK(KDMAT),ELE)
+      ELSE
+         CALL DFTINT(WORK(KDMAT),1,0,.TRUE.,WORK(KLAST),LWRK,
+     &               DFTBHES1,WORK(KDMAT),ELE)
+      END IF
       CALL DFT_SUSCEP_COLLECT(WORK(KSUSDF),WORK(KLAST),LWRK)
       RETURN
       END
@@ -709,4 +766,77 @@ C
      &                MPI_COMM_WORLD,IERR)
       RETURN
 #endif
+      END
+
+C     Magnetic tau callbacks construct complete London phase jets from
+C     AO centers. Only real AO values/gradients are needed at zero field.
+      SUBROUTINE DFTMGMAGRHS(N,NBC,NBS,LDAIB,AO,RHO,GRAD,
+     &                      TAU,LAPL,COORD,W,DAT)
+#include "implicit.h"
+      REAL*8 LAPL(*)
+      DIMENSION NBC(*),NBS(*),AO(*),RHO(*),GRAD(*),TAU(*),
+     &          COORD(*),W(*),DAT(*)
+      CALL DFTMGMAGBLOCK(N,NBC,NBS,LDAIB,AO,RHO,GRAD,
+     &                     TAU,COORD,W,DAT,0)
+      END
+
+      SUBROUTINE DFTMGMAGHES(N,NBC,NBS,LDAIB,AO,RHO,GRAD,
+     &                      TAU,LAPL,COORD,W,DAT)
+#include "implicit.h"
+      REAL*8 LAPL(*)
+      DIMENSION NBC(*),NBS(*),AO(*),RHO(*),GRAD(*),TAU(*),
+     &          COORD(*),W(*),DAT(*)
+      CALL DFTMGMAGBLOCK(N,NBC,NBS,LDAIB,AO,RHO,GRAD,
+     &                     TAU,COORD,W,DAT,1)
+      END
+
+      SUBROUTINE DFTMGMAGBLOCK(N,NBC,NBS,LDAIB,AO,RHO,GRAD,
+     &                        TAU,COORD,W,DAT,MODE)
+#include "implicit.h"
+#include "mxcent.h"
+#include "maxorb.h"
+#include "inforb.h"
+#include "nuclei.h"
+#include "shells.h"
+#include "orgcom.h"
+      DIMENSION NBC(8),NBS(2,LDAIB,8),AO(*),RHO(*),GRAD(*),
+     &          TAU(*),COORD(*),W(*),DAT(*)
+      DIMENSION CENTERS(3,NBAST),ACTIVE(NBAST)
+      INTEGER ACTIVE
+      CALL DFT_REQUIRE_MAGNETIC()
+      CALL IZERO(ACTIVE,NBAST)
+      DO IBL=1,NBC(1)
+         DO I=NBS(1,IBL,1),NBS(2,IBL,1)
+            ACTIVE(I)=1
+         END DO
+      END DO
+      IA=0
+      DO ISH=1,KMAX
+         DO I=1,KHKT(ISH)
+            IA=IA+1
+            DO K=1,3
+               CENTERS(K,IA)=CENT(ISH,K,1)
+            END DO
+         END DO
+      END DO
+#ifdef ENABLE_LIBXC
+      CALL DFTLIBXCMAG(N,NBAST,ACTIVE,CENTERS,ORIGIN,COORD,
+     &     AO,RHO,GRAD,TAU,W,DAT,MODE,DAT(1+N2BASX))
+#endif
+      END
+
+      SUBROUTINE DFT_MAGNETIC_SCOPE()
+#include "implicit.h"
+#include "inforb.h"
+#include "abainf.h"
+      IF (NASHT.GT.0) CALL QUIT(
+     &   'LIBXC meta-GGA magnetic response requires closed shells')
+      IF (NSYM.NE.1) CALL QUIT(
+     &   'LIBXC meta-GGA magnetic response requires NoSymmetry')
+      IF (NOLOND) CALL QUIT(
+     &   'LIBXC meta-GGA magnetic response requires London orbitals')
+      IF (VCD.OR.SPNSPN.OR.SPINRO.OR.ECD.OR.OPTROT.OR.
+     &    VERDET.OR.MCD) CALL QUIT(
+     &   'LIBXC meta-GGA magnetic response supports shieldings, '
+     &   //'magnetizabilities and rotational g tensors only')
       END

@@ -141,6 +141,7 @@ C /* Deck dftexp */
 #include "inforb.h"
 #include "mxcent.h"
 #include "nuclei.h"
+      DIMENSION BGRAD(NBLEN), BVX(2,NBLEN)
       DIMENSION GAO(NBLEN,NBAST,*), COORD(3,NBLEN),WGHT(NBLEN),
      &          RHOA(NBLEN), GRADA(3,NBLEN),
      &          NBLCNT(8),NBLOCKS(2,LDAIB,8),
@@ -152,16 +153,22 @@ C /* Deck dftexp */
 C
       DOGGA = DFT_ISGGA()
 C
+      DO I = 1, NBLEN
+         BGRAD(I) = 0D0
+         IF (DOGGA) BGRAD(I) = SQRT(GRADA(1,I)**2
+     &                     + GRADA(2,I)**2 + GRADA(3,I)**2)
+      END DO
+      CALL DFTPTF0_BLOCK(NBLEN,RHOA,BGRAD,WGHT,BVX)
       IF (DOGGA) THEN
          DO I = 1, NBLEN
             GRDNRM = SQRT(GRADA(1,I)**2 + GRADA(2,I)**2 + GRADA(3,I)**2)
-            CALL DFTPTF0(RHOA(I),GRDNRM,WGHT(I),VX)
+            CALL DCOPY(2,BVX(1,I),1,VX,1)
             VXC(I) = VX(1)
             VXB(I) = D2*VX(2)/GRDNRM
          END DO
       ELSE
          DO I = 1, NBLEN
-            CALL DFTPTF0(RHOA(I),D0,WGHT(I),VX)
+            CALL DCOPY(2,BVX(1,I),1,VX,1)
             VXC(I) = VX(1)
          END DO
       END IF

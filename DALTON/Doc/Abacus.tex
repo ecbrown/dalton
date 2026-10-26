@@ -170,6 +170,28 @@ localized molecular orbitals requires that the use of point group
 symmetry is turned off.
 
 
+\item[\Key{MAGSUS}] Requests the molecular magnetizability alone, with the
+same London-orbital, gauge-origin and connection defaults as \Key{MAGNET}.
+It can be combined with \Key{SHIELD} to calculate nuclear magnetic shieldings
+in the same run. Unlike \Key{MAGNET}, it does not request a rotational
+{\em g} tensor.
+
+For Libxc tau-dependent meta-GGAs, magnetizabilities, shieldings and rotational
+{\em g} tensors use the
+spin-local Dobson ingredient
+$\tau_{D\sigma}=\tau_\sigma-|\mathbf{j}_{p\sigma}|^2/(2\rho_\sigma)$,
+where $\tau_\sigma=\frac12\sum_i n_i|\nabla\psi_{i\sigma}|^2$ and
+$\mathbf{j}_{p\sigma}$ is the paramagnetic current. This implementation
+requires a closed-shell, real zero-field reference, \texttt{NoSymmetry},
+London orbitals, and a semilocal functional, global hybrid or compatible
+erf range-separated hybrid. Weighted mixtures must share a single nonzero
+range parameter; nonlocal correlation and Yukawa kernels are not supported. Use
+\Key{MAGSUS} for magnetizability alone, or \Key{MAGNET}/\Key{MOLGFA}
+to include the rotational {\em g} tensor. For this meta-GGA route the
+rotational origin remains the center of mass when \Key{GAUGEO} changes
+the magnetic gauge origin. Laplacian-dependent London contractions and
+other meta-GGA magnetic properties are not implemented.
+
 \item[\Key{MAGNET}] Invokes the calculation of the molecular
 magnetizability\index{magnetizability} (commonly known as magnetic
 susceptibility) as

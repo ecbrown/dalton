@@ -244,9 +244,9 @@ cat >>benchmark_her_r12xl.check <<'%EOF%'
 log=$1
 
 if [ `uname` = Linux ]; then
-   GREP="egrep -a"
+   GREP="grep -E -a"
 else
-   GREP="egrep"
+   GREP="grep -E"
 fi
 #
 #             MP2-R12/A   correlation energy =   -0.255279166

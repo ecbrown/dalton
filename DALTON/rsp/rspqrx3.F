@@ -279,6 +279,8 @@ C
 #include "gnrinf.h"
 #include "infpar.h"
 C
+      LOGICAL FUN_IS_LIBXC
+      EXTERNAL FUN_IS_LIBXC
       LOGICAL   ATEST, TRPLETSAVE, DFTSAV, ADDFOCK
       REAL*8    VECB(*), VECC(*), VECA(*), ETRS(KZYVA)
       REAL*8    XINDX(*), UDV(*), PV(*), WRK(*)
@@ -320,7 +322,11 @@ C
 C Fock matrices
 C
       IF (TDHF.AND.(NASHT.EQ.0.OR.HSROHF)) THEN ! excluding single open shell RHF with .OPEN SHELL
-         IF (CRCAL.OR.TOMOM.OR.TPAMP.OR.ESG) THEN
+         IF (CRCAL.AND.FUN_IS_LIBXC()) THEN
+            CALL Q3FOCK(VECB,VECC,KZYVB,KZYVC,ISYMB,ISYMC,
+     &         ISPINB,ISPINC,CMO,MJWOP,FC,FV,WRK(KFC),WRK(KFO),
+     &         WRK(KFREE),LFREE)
+         ELSE IF (CRCAL.OR.TOMOM.OR.TPAMP.OR.ESG) THEN
             CALL C3FOCK(IBEQC,WRK(KFC),VECB,VECC,
      &                 WRK(KZYMB),WRK(KZYMC),
      &                 KZYVB,KZYVC,

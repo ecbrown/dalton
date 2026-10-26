@@ -414,17 +414,20 @@ C
      *       .AND. (NACROP(IASYM).GT.0) ) THEN
             DO 750 IDOP = 1,NDCROP(IDSYM)
             DO 850 IDFR = 1,NDCRFR
-               INUM = INCRLR(DCRLB(IDSYM,IDOP),DCRFR(IDFR),IDSYM)
+               INUM = INCRLRS(DCRLB(IDSYM,IDOP),DCRFR(IDFR),IDSYM,
+     &   ISPIND)
  850        CONTINUE
  750        CONTINUE
             DO 500 ICOP = 1,NCCROP(ICSYM)
             DO 600 ICFR = 1,NCCRFR
-               INUM = INCRLR(CCRLB(ICSYM,ICOP),CCRFR(ICFR),ICSYM)
+               INUM = INCRLRS(CCRLB(ICSYM,ICOP),CCRFR(ICFR),ICSYM,
+     &   ISPINC)
  600        CONTINUE
  500        CONTINUE
             DO 700 IBOP = 1,NBCROP(IBSYM)
             DO 800 IBFR = 1,NBCRFR
-               INUM = INCRLR(BCRLB(IBSYM,IBOP),BCRFR(IBFR),IBSYM)
+               INUM = INCRLRS(BCRLB(IBSYM,IBOP),BCRFR(IBFR),IBSYM,
+     &   ISPINB)
  800        CONTINUE
  700        CONTINUE
 C
@@ -439,7 +442,8 @@ C
                   IF (CRKERR) THEN
                      DO IAOP=1,NACROP(IASYM)
                         INUM =
-     *                     INCRLR(ACRLB(IASYM,IAOP),BCRFR(IBFR),IASYM)
+     *                     INCRLRS(ACRLB(IASYM,IAOP),BCRFR(IBFR),IASYM,
+     &   ISPINA)
                      ENDDO
                   ENDIF
 C
@@ -448,7 +452,8 @@ C
                   IF (CRSHG) THEN
                      DO IAOP=1,NACROP(IASYM)
                         INUM =
-     *                    INCRLR(ACRLB(IASYM,IAOP),2*BCRFR(IBFR),IASYM)
+     *                    INCRLRS(ACRLB(IASYM,IAOP),2*BCRFR(IBFR),
+     &   IASYM,ISPINA)
                      ENDDO
                   ENDIF
 C
@@ -457,7 +462,8 @@ C
                   IF (CRIDRI) THEN
                      DO IAOP=1,NACROP(IASYM)
                         INUM =
-     *                     INCRLR(ACRLB(IASYM,IAOP),BCRFR(IBFR),IASYM)
+     *                     INCRLRS(ACRLB(IASYM,IAOP),BCRFR(IBFR),IASYM,
+     &   ISPINA)
                      ENDDO
                   ENDIF
 C
@@ -466,7 +472,8 @@ C
                   IF (CRTHG) THEN
                      DO IAOP=1,NACROP(IASYM)
                         INUM =
-     *                    INCRLR(ACRLB(IASYM,IAOP),3*BCRFR(IBFR),IASYM)
+     *                    INCRLRS(ACRLB(IASYM,IAOP),3*BCRFR(IBFR),
+     &   IASYM,ISPINA)
                      ENDDO
                   END IF
                ENDDO
@@ -478,7 +485,8 @@ C
                   BCDFR = DCRFR(IDFR) + CCRFR(ICFR)
      *                  + BCRFR(IBFR)
                   DO 1100 IAOP = 1,NACROP(IASYM)
-                     INUM = INCRLR(ACRLB(IASYM,IAOP),BCDFR,IASYM)
+                     INUM = INCRLRS(ACRLB(IASYM,IAOP),BCDFR,IASYM,
+     &   ISPINA)
  1100             CONTINUE
  1000          CONTINUE
  900           CONTINUE
@@ -529,56 +537,67 @@ C  and 0,0 for c,d.
 C
                      IF (CRKERR) THEN
                         INUM =
-     *                     INCR2(BCRLB(IBSYM,IBOP),CCRLB(ICSYM,ICOP),
-     *                          BCRFR(IBFR),ZERO,IBSYM,ICSYM)
+     *                     INCR2S(BCRLB(IBSYM,IBOP),CCRLB(ICSYM,ICOP),
+     *                          BCRFR(IBFR),ZERO,IBSYM,ICSYM,ISPINB,
+     &   ISPINC)
                         INUM =
-     *                     INCR2(BCRLB(IBSYM,IBOP),DCRLB(IDSYM,IDOP),
-     *                          BCRFR(IBFR),ZERO,IBSYM,IDSYM)
+     *                     INCR2S(BCRLB(IBSYM,IBOP),DCRLB(IDSYM,IDOP),
+     *                          BCRFR(IBFR),ZERO,IBSYM,IDSYM,ISPINB,
+     &   ISPIND)
                         INUM =
-     *                     INCR2(CCRLB(ICSYM,ICOP),DCRLB(IDSYM,IDOP),
-     *                          ZERO,ZERO,ICSYM,IDSYM)
+     *                     INCR2S(CCRLB(ICSYM,ICOP),DCRLB(IDSYM,IDOP),
+     *                          ZERO,ZERO,ICSYM,IDSYM,ISPINC,ISPIND)
                      ENDIF
 C
 C  If dc-SHG we need the combinations w,w for b,c; w,0 for b,d and c,d.
 C
                      IF (CRSHG) THEN
                         INUM =
-     *                     INCR2(BCRLB(IBSYM,IBOP),CCRLB(ICSYM,ICOP),
-     *                          BCRFR(IBFR),BCRFR(IBFR),IBSYM,ICSYM)
+     *                     INCR2S(BCRLB(IBSYM,IBOP),CCRLB(ICSYM,ICOP),
+     *                          BCRFR(IBFR),BCRFR(IBFR),IBSYM,ICSYM,
+     &   ISPINB,ISPINC)
                         INUM =
-     *                     INCR2(BCRLB(IBSYM,IBOP),DCRLB(IDSYM,IDOP),
-     *                          BCRFR(IBFR),ZERO,IBSYM,IDSYM)
+     *                     INCR2S(BCRLB(IBSYM,IBOP),DCRLB(IDSYM,IDOP),
+     *                          BCRFR(IBFR),ZERO,IBSYM,IDSYM,ISPINB,
+     &   ISPIND)
                         INUM =
-     *                     INCR2(CCRLB(ICSYM,ICOP),DCRLB(IDSYM,IDOP),
-     *                          BCRFR(IBFR),ZERO,ICSYM,IDSYM)
+     *                     INCR2S(CCRLB(ICSYM,ICOP),DCRLB(IDSYM,IDOP),
+     *                          BCRFR(IBFR),ZERO,ICSYM,IDSYM,ISPINC,
+     &   ISPIND)
                      ENDIF
 C
 C  If IDRI we need the combinations w,w for b,c; w,-w for b,d and c,d.
 C
                      IF (CRIDRI) THEN
                         INUM =
-     *                     INCR2(BCRLB(IBSYM,IBOP),CCRLB(ICSYM,ICOP),
-     *                          BCRFR(IBFR),BCRFR(IBFR),IBSYM,ICSYM)
+     *                     INCR2S(BCRLB(IBSYM,IBOP),CCRLB(ICSYM,ICOP),
+     *                          BCRFR(IBFR),BCRFR(IBFR),IBSYM,ICSYM,
+     &   ISPINB,ISPINC)
                         INUM =
-     *                     INCR2(BCRLB(IBSYM,IBOP),DCRLB(IDSYM,IDOP),
-     *                          BCRFR(IBFR),-BCRFR(IBFR),IBSYM,IDSYM)
+     *                     INCR2S(BCRLB(IBSYM,IBOP),DCRLB(IDSYM,IDOP),
+     *                          BCRFR(IBFR),-BCRFR(IBFR),IBSYM,IDSYM,
+     &   ISPINB,ISPIND)
                         INUM =
-     *                     INCR2(CCRLB(ICSYM,ICOP),DCRLB(IDSYM,IDOP),
-     *                          BCRFR(IBFR),-BCRFR(IBFR),ICSYM,IDSYM)
+     *                     INCR2S(CCRLB(ICSYM,ICOP),DCRLB(IDSYM,IDOP),
+     *                          BCRFR(IBFR),-BCRFR(IBFR),ICSYM,IDSYM,
+     &   ISPINC,ISPIND)
                      ENDIF
 C
 C  If THG we need the combinations w,w for all operators
 C
                      IF (CRTHG) THEN
                         INUM =
-     *                     INCR2(BCRLB(IBSYM,IBOP),CCRLB(ICSYM,ICOP),
-     *                          BCRFR(IBFR),BCRFR(IBFR),IBSYM,ICSYM)
+     *                     INCR2S(BCRLB(IBSYM,IBOP),CCRLB(ICSYM,ICOP),
+     *                          BCRFR(IBFR),BCRFR(IBFR),IBSYM,ICSYM,
+     &   ISPINB,ISPINC)
                         INUM =
-     *                     INCR2(BCRLB(IBSYM,IBOP),DCRLB(IDSYM,IDOP),
-     *                          BCRFR(IBFR),BCRFR(IBFR),IBSYM,IDSYM)
+     *                     INCR2S(BCRLB(IBSYM,IBOP),DCRLB(IDSYM,IDOP),
+     *                          BCRFR(IBFR),BCRFR(IBFR),IBSYM,IDSYM,
+     &   ISPINB,ISPIND)
                         INUM =
-     *                     INCR2(CCRLB(ICSYM,ICOP),DCRLB(IDSYM,IDOP),
-     *                          BCRFR(IBFR),BCRFR(IBFR),ICSYM,IDSYM)
+     *                     INCR2S(CCRLB(ICSYM,ICOP),DCRLB(IDSYM,IDOP),
+     *                          BCRFR(IBFR),BCRFR(IBFR),ICSYM,IDSYM,
+     &   ISPINC,ISPIND)
                      ENDIF
                   ENDDO
                ELSE
@@ -586,14 +605,17 @@ C
                   DO 220 ICFR = 1,NCCRFR
                   DO 120 IBFR = 1,NBCRFR
                      INUM =
-     *                  INCR2(BCRLB(IBSYM,IBOP),CCRLB(ICSYM,ICOP),
-     *                       BCRFR(IBFR),CCRFR(ICFR),IBSYM,ICSYM)
+     *                  INCR2S(BCRLB(IBSYM,IBOP),CCRLB(ICSYM,ICOP),
+     *                       BCRFR(IBFR),CCRFR(ICFR),IBSYM,ICSYM,
+     &   ISPINB,ISPINC)
                      INUM =
-     *                  INCR2(BCRLB(IBSYM,IBOP),DCRLB(IDSYM,IDOP),
-     *                       BCRFR(IBFR),DCRFR(IDFR),IBSYM,IDSYM)
+     *                  INCR2S(BCRLB(IBSYM,IBOP),DCRLB(IDSYM,IDOP),
+     *                       BCRFR(IBFR),DCRFR(IDFR),IBSYM,IDSYM,
+     &   ISPINB,ISPIND)
                      INUM =
-     *                  INCR2(CCRLB(ICSYM,ICOP),DCRLB(IDSYM,IDOP),
-     *                       CCRFR(ICFR),DCRFR(IDFR),ICSYM,IDSYM)
+     *                  INCR2S(CCRLB(ICSYM,ICOP),DCRLB(IDSYM,IDOP),
+     *                       CCRFR(ICFR),DCRFR(IDFR),ICSYM,IDSYM,
+     &   ISPINC,ISPIND)
 120               CONTINUE
 220               CONTINUE
 320               CONTINUE
@@ -705,6 +727,11 @@ C
       RETURN
       END
       INTEGER FUNCTION INCRLR(NEWLBL,FRQVAL,ISYM)
+#include "implicit.h"
+      CHARACTER*8 NEWLBL
+      INCRLR=INCRLRS(NEWLBL,FRQVAL,ISYM,0)
+      END
+      INTEGER FUNCTION INCRLRS(NEWLBL,FRQVAL,ISYM,ISPIN)
 C
 C DETERMINE IF A POINTER TO LINEAR RESPONSE EQUATION
 C CHARACTERIZED BY NEWLBL AND FRQVAL HAS OCCURRED
@@ -733,8 +760,9 @@ C
 C
       DO 100 I=1,NLRLBL
          IF ( (NEWLBL .EQ. CRLBL(I) ) .AND.
+     &       (ISPIN.EQ.ISPCR(I)) .AND. (ISYM.EQ.ISYMCR(I)) .AND.
      *       ( ABS(FRQVAL- CRFREQ(I)).LE.DIFFR) ) THEN
-            INCRLR = I + NEXLBL
+            INCRLRS = I + NEXLBL
             RETURN
          END IF
  100  CONTINUE
@@ -748,7 +776,8 @@ C
       CRLBL(NLRLBL) = NEWLBL
       CRFREQ(NLRLBL) = FRQVAL
       ISYMCR(NLRLBL) = ISYM
-      INCRLR = NLRLBL
+      ISPCR(NLRLBL) = ISPIN
+      INCRLRS = NLRLBL
       IF (IPRRSP.GT.40) THEN
          WRITE(LUPRI,'(/A)')' INCRLR: NEW OPERATOR'
          WRITE(LUPRI,'(A,I5,2X,A,A,2X,/A,D13.6,2X,A,I5)')
@@ -762,7 +791,7 @@ C
       DO 200 I=1,NEXLBL
          IF ( ISYM .EQ. ISEXCR(I) )  THEN
             IF ( ABS(TMPFRQ-EXCIT2(ISYM,IROOT)) .LE. DIFFR ) THEN
-               INCRLR = I
+               INCRLRS = I
                RETURN
             END IF
             IROOT = IROOT + 1
@@ -777,7 +806,7 @@ C
       END IF
       JEXCR(NEXLBL) = IROOT
       ISEXCR(NEXLBL) = ISYM
-      INCRLR = NEXLBL
+      INCRLRS = NEXLBL
       IF (IPRRSP.GT.40) THEN
          WRITE(LUPRI,'(/A)')' INCRLR: NEW EXCITATION '
          WRITE(LUPRI,'(A,I5,2X,A,A,2X,/A,D13.6,2(2X,A,I5))')
@@ -789,6 +818,12 @@ C
       RETURN
       END
       INTEGER FUNCTION INCR2(NEWLB1,NEWLB2,FRQ1,FRQ2,ISYM1,ISYM2)
+#include "implicit.h"
+      CHARACTER*8 NEWLB1,NEWLB2
+      INCR2=INCR2S(NEWLB1,NEWLB2,FRQ1,FRQ2,ISYM1,ISYM2,0,0)
+      END
+      INTEGER FUNCTION INCR2S(NEWLB1,NEWLB2,FRQ1,FRQ2,
+     &                       ISYM1,ISYM2,ISPIN1,ISPIN2)
 C
 C DETERMINE IF A POINTER TO TWO-INDEX LINEAR RESPONSE EQUATION
 C CHARACTERIZED BY TWO NEWLBL AND TWO FRQVAL
@@ -815,10 +850,14 @@ C NOTE THAT Nxy(w1,w2) = Nyx(w2,w1)
 C
       DO 100 I=1,NLRLB2
          IF ( (NEWLB1 .EQ. CRLB2(I,1) ) .AND.
+     &       (ISPIN1.EQ.ISPCR2(I,1)) .AND.
+     &       (ISYM1.EQ.ISMCR2(I,1)) .AND.
      *       ( ABS(FRQ1- CRFRQ2(I,1)).LE.DIFFR) ) THEN
             IF ( (NEWLB2 .EQ. CRLB2(I,2) ) .AND.
+     &          (ISPIN2.EQ.ISPCR2(I,2)) .AND.
+     &          (ISYM2.EQ.ISMCR2(I,2)) .AND.
      *          ( ABS(FRQ2- CRFRQ2(I,2)).LE.DIFFR) ) THEN
-               INCR2 = I
+               INCR2S = I
                RETURN
             END IF
          END IF
@@ -826,10 +865,14 @@ C
 C
       DO 200 I=1,NLRLB2
          IF ( (NEWLB2 .EQ. CRLB2(I,1) ) .AND.
+     &       (ISPIN2.EQ.ISPCR2(I,1)) .AND.
+     &       (ISYM2.EQ.ISMCR2(I,1)) .AND.
      *       ( ABS(FRQ2- CRFRQ2(I,1)).LE.DIFFR) ) THEN
             IF ( (NEWLB1 .EQ. CRLB2(I,2) ) .AND.
+     &          (ISPIN1.EQ.ISPCR2(I,2)) .AND.
+     &          (ISYM1.EQ.ISMCR2(I,2)) .AND.
      *          ( ABS(FRQ1- CRFRQ2(I,2)).LE.DIFFR) ) THEN
-               INCR2 = I
+               INCR2S = I
                RETURN
             END IF
          END IF
@@ -851,6 +894,9 @@ C
       ISMCR2(NLRLB2,1) = ISYM1
       ISMCR2(NLRLB2,2) = ISYM2
       ISMCR2(NLRLB2,3) = MULD2H(ISYM1,ISYM2)
+      ISPCR2(NLRLB2,1) = ISPIN1
+      ISPCR2(NLRLB2,2) = ISPIN2
+      ISPCR2(NLRLB2,3) = MOD(ISPIN1+ISPIN2,2)
 C
 C PRINT ITEM
 C
@@ -865,7 +911,7 @@ C
 C
 C RETURN WITH POINTER VALUE
 C
-      INCR2 = NLRLB2
+      INCR2S = NLRLB2
 C
       RETURN
       END
@@ -900,6 +946,11 @@ C
 #include "inftmo.h"
 #include "inftpa.h"
 C
+      LOGICAL FUN_IS_LIBXC,DFT_NEED_META,POLMETA
+      EXTERNAL FUN_IS_LIBXC,DFT_NEED_META
+C
+      POLMETA=FUN_IS_LIBXC()
+     &        .AND.NASHT.GT.0
       CALL QENTER('CRCALC')
       IF (SOPPA) THEN
          WRITE (LUPRI,*)
@@ -907,7 +958,7 @@ C
          CALL QUIT(
      &   'CRCALC ERROR: cubic response not implemented for SOPPA')
       END IF
-      IF (DODFT .AND. NASHT.GT.0) THEN
+      IF (DODFT .AND. NASHT.GT.0 .AND. .NOT.POLMETA) THEN
          WRITE (LUPRI,*) 'CRCALC ERROR: '//
      &      'cubic response not implemented for open shell DFT'
          CALL QUIT('CRCALC ERROR: '//
@@ -996,7 +1047,7 @@ C
 C
       CHARACTER*8 BLANK
       PARAMETER (BLANK = '        ', D1 = 1.0D0, D0 = 0.0D0)
-      LOGICAL FOUND, CONV
+      LOGICAL FOUND, CONV, TRPSAV
       DIMENSION CMO(*),UDV(*),PV(*),FOCK(*),FC(*),FCAC(*),H2AC(*)
       DIMENSION XINDX(*),WRK(*)
 C
@@ -1025,6 +1076,7 @@ C
 C
 C INITIALIZE VARIABLES
 C
+      TRPSAV = TRPLET
       TRPLET = .FALSE.
       NSOLVC = NLRLBL + NEXLBL
       NVARMA = NCONMA + NWOPMA
@@ -1125,7 +1177,11 @@ C SOLVE SINGLET LINEAR RESPONSE EQUATIONS
 C
          KEXSIM = 1
          KEXCNV = 1
+         DO 210 ISP = 0,1
+         TRPLET = ISP.EQ.1
          DO 200 KSYMOP = 1,NSYM
+         IF (ISP.EQ.1.AND.COUNT(ISPCR(ILRCR(KSYMOP)+1:
+     &       ILRCR(KSYMOP)+NLRCR(KSYMOP)).EQ.ISP).EQ.0) GO TO 200
 C
 C Define variables that depend on symmetry
 C
@@ -1152,8 +1208,10 @@ C
      *                  WRK,LWRK)
             CALL FLSHFO(LUPRI)
   200    CONTINUE
+  210    CONTINUE
       END IF
 C
+      TRPLET = TRPSAV
       RETURN
       END
       SUBROUTINE CRLRSR
@@ -1189,6 +1247,9 @@ C
       DO ISYM = 1,NSYM
          DO ISRT = 1,NLRLBL
             IF (ISRT.GE.ISMMAX .AND. ISYMCR(ISRT).EQ.ISYM) THEN
+               ISPC = ISPCR(ISRT)
+               ISPCR(ISRT) = ISPCR(ISMMAX)
+               ISPCR(ISMMAX) = ISPC
                ICR   = ISYMCR(ISRT)
                FRVAL  = CRFREQ(ISRT)
                LABEL = CRLBL(ISRT)

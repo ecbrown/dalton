@@ -48,6 +48,16 @@ integer grid_gen_generate(const char* filename, integer atom_cnt,
                       const GridGenAtom* atom_arr, real threshold,
                       GridGeneratingFunc generating_function, void* data,
                       integer minang, integer maxang, real* work, integer *lwork);
+/* Normalized Becke weight at a fixed Cartesian point. derivative has 3*n
+ * atom-coordinate entries; the spatial derivative is minus their sum.
+ * corrected selects the fixed-Z radius correction and cubic partition. */
+int grid_becke_derivative(integer n,const GridGenAtom *atoms,integer owner,
+                          const real x[3],int corrected,real *partition,real *derivative);
+/* Complete first/second partition derivatives as the owner grid moves. */
+int grid_becke_hessian(integer n,const GridGenAtom *atoms,integer owner,
+    const real x[3],int corrected,real *partition,real *first,real *second);
+void grid_hessian_point(integer point,integer atoms,real weight,integer *owner,
+    real *first,real *second);
 void grid_gen_set_part_scheme(GridGenPartScheme scheme);
 
 typedef struct DftGridReader_ DftGridReader;

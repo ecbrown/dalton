@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+# Copyright (C) The Dalton Authors. SPDX-License-Identifier: LGPL-2.1-or-later
+"""Effective Libxc settings: equivalent methods, response, restart and errors."""
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+from runtest_dalton import TestRun
+
+test = TestRun(__file__, sys.argv)
+outputs = {}
+cases = ('pt2_half', 'pt2_half_explicit', 'pt2_same', 'pt2_zero',
+         'pbe_parameter', 'revpbe_reference', 'hybrid_parameter',
+         'hybrid_reference', 'range_parameter', 'range_split',
+         'meta_parameter', 'meta_split', 'default_pbe', 'threshold_only')
+for name in cases:
+    args = '-get SIRIUS.RST' if name == 'pbe_parameter' else ''
+    test.run([name + '.dal'], [name + '.mol'], args=args)
+    outputs[name] = Path(name + '.out').read_text()
+
+
+def number(output, pattern):
+    match = re.search(pattern, output)
+    if match is None:
+        raise RuntimeError('Missing output: ' + pattern)
+    return float(match.group(1).replace('D', 'E'))
+
+
+def energy(name):
+    return number(outputs[name], r'Final DFT energy:\s*([-+0-9.EeDd]+)')
+
+
+# Start parameterized meta-GGA cases directly in QC to exercise the
+# second-derivative kernels independently of DIIS convergence.
+for name in ('meta_parameter', 'meta_split'):
+    if 'QC-DFT converged' not in outputs[name]:
+        raise RuntimeError('Parameterized meta-GGA QC did not converge: ' + name)
+
+
+# These comparisons use different functional definitions, not newly frozen
+# output from the implementation under test. Static response also exercises
+# the parameterized second derivatives and both compact/polarized objects.
+for left, right in (('pbe_parameter', 'revpbe_reference'),
+                    ('hybrid_parameter', 'hybrid_reference'),
+                    ('range_parameter', 'range_split'),
+                    ('meta_parameter', 'meta_split')):
+    if abs(energy(left) - energy(right)) > 1e-10:
+        raise RuntimeError('Equivalent settings disagree: ' + left + '/' + right)
+    pattern = r'@.*DIPLEN.*DIPLEN.*?([-+]?\d+\.\d+(?:[EeDd][-+]?\d+)?)\s*$'
+    a = re.findall(pattern, outputs[left], re.MULTILINE)
+    b = re.findall(pattern, outputs[right], re.MULTILINE)
+    if not a or len(a) != len(b) or any(abs(float(x.replace('D', 'E')) - float(y.replace('D', 'E'))) > 1e-8 for x, y in zip(a, b)):
+        raise RuntimeError('Equivalent response disagrees: ' + left + '/' + right)
+
+for name, expected in (('pt2_half', .5), ('pt2_half_explicit', .5),
+                       ('pt2_same', .27), ('pt2_zero', 0)):
+    weight = number(outputs[name], r'Perturbative correlation: MP2 weight\s*(\S+)')
+    actual = number(outputs[name], r'scaled PT2 contribution\s*:.*?\*\s*(\S+)')
+    if abs(weight - expected) > 1e-14 or abs(actual - expected) > 1e-14:
+        raise RuntimeError('Reported/effective PT2 weight mismatch: ' + name)
+total = r'DH-DFT/KS-PT2 energy\s*:\s*(\S+)'
+if abs(number(outputs['pt2_half'], total) - number(outputs['pt2_half_explicit'], total)) > 1e-10:
+    raise RuntimeError('PT2 override and explicit MP2 mixture disagree')
+if 'parameters assigned for b2plyp' not in outputs['pt2_same']:
+    raise RuntimeError('Unchanged PT2 weight lost its canonical dispersion fit')
+if (not re.search(r'parameter _kappa=\S+ \(user input\)', outputs['pbe_parameter']) or
+        abs(number(outputs['pbe_parameter'], r'parameter _kappa=(\S+)') - 1.245) > 1e-14):
+    raise RuntimeError('External parameter was not reported')
+if abs(number(outputs['hybrid_parameter'], r'HFXFAC=(\S+)') - .5) > 1e-14:
+    raise RuntimeError('Hybrid parameter did not update exact exchange')
+if abs(number(outputs['range_parameter'], r'HFXMU=(\S+)') - .2) > 1e-14:
+    raise RuntimeError('Range parameter did not update exact exchange')
+for name in ('pbe_parameter', 'revpbe_reference', 'hybrid_parameter', 'range_parameter', 'meta_parameter'):
+    thresholds = re.findall(r'thresholds (?:rho|zeta)=(\S+) (?:sigma|tau)=(\S+)', outputs[name])
+    expected = (1e-18, 1e-24, 1e-14, 1e-24)
+    values = [float(v) for pair in thresholds for v in pair]
+    if not values or len(values) % 4 or any(abs(v - expected[i % 4]) > 1e-30 for i, v in enumerate(values)):
+        raise RuntimeError('Provider thresholds were not applied/reported: ' + name)
+if abs(energy('threshold_only') - energy('default_pbe')) < 1e-7:
+    raise RuntimeError('Changed density threshold had no measurable energy effect')
+
+shutil.copyfile('pbe_parameter.SIRIUS.RST', 'SIRIUS.RST')
+test.run(['settings_restart.dal'], ['settings_restart.mol'], args='-put SIRIUS.RST')
+outputs['settings_restart'] = Path('settings_restart.out').read_text()
+if 'Read MO coefficients from SIRIUS.RST' not in outputs['settings_restart'] or abs(energy('settings_restart') - energy('pbe_parameter')) > 1e-10:
+    raise RuntimeError('Restart did not reconstruct the effective Libxc settings')
+os.remove('SIRIUS.RST')
+
+# Rejections must be actual input failures carrying the intended diagnostic.
+# An unrelated crash or a successful run is never accepted as a rejection.
+for name, diagnostic in (
+        ('bad_component', 'invalid .XCPARM component index'),
+        ('bad_name', 'has no external parameter nonexistent'),
+        ('bad_number', 'finite value'),
+        ('bad_threshold', 'LIBXC settings rejected'),
+        ('bad_zeta', 'LIBXC settings rejected'),
+        ('bad_pt2_fit', 'DFT-D3 Func. Dep. Paras. Unknown'),
+        ('bad_parameter_fit', 'DFT-D3 Func. Dep. Paras. Unknown'),
+        ('bad_ranges', 'different nonzero range parameters'),
+        ('bad_omega', 'range parameter _omega must be nonnegative'),
+        ('bad_native', 'require a selected LIBXC functional')):
+    command = [str(Path(test.binary_dir) / 'dalton'), '-ow', '-noarch', '-nobackup', name]
+    result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    output = Path(name + '.out').read_text() if Path(name + '.out').exists() else ''
+    if result.returncode == 0 or diagnostic not in output + result.stdout + result.stderr:
+        raise RuntimeError('Expected settings rejection missing: ' + name)
+
+sys.exit(test.return_code)

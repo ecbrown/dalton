@@ -261,6 +261,8 @@ Specification of which wave function calculation is to be performed.
   etc. are specified in the \quotekw{*SCF INPUT} submodule shared with
   the \quotekw{.HF} option. The DFT specific input options are
   collected in the \quotekw{*DFT INPUT} input submodule.
+  To select a functional from Libxc, prefix its name with \verb|LIBXC|;
+  see Sec.~\ref{ref-libxc} for syntax and examples.
   Note: you can only specify one of the \quotekw{.HF}, \quotekw{.DFT}, and \quotekw{.HFsrDFT} keywords.
 
 \item[\quotekw{.FC MVO} in \quotekw{*SCF INPUT}]
@@ -694,9 +696,52 @@ calculation. One of them {\em must} be specified.
 
 {\bf Purpose:}
 
-To specify the parameters of the DFT integration and the optional use of empirical corrections.
+To specify functional parameters, DFT integration settings and optional empirical corrections.
 
 \begin{description}
+
+\item[\Key{XCPARM}] \ \\
+  \verb|component_index parameter_name value| \\
+  Overrides one external parameter of a selected \verb|LIBXC| functional.
+  The component index is one-based in the expanded component order printed
+  in the functional report; aliases can expand into several components.
+  Parameter names are the exact Libxc identifiers printed there (for example,
+  \verb|_kappa| or \verb|_omega|). Repeat the keyword for multiple parameters;
+  the last value for a repeated component/name pair is used. Values must be
+  finite and appropriate for the Libxc parameter; range parameters must be
+  nonnegative. Library defaults and alias presets are applied first. All
+  overrides in one \Sec{DFT INPUT} block are applied together, before deriving
+  exact-exchange coefficients and checking compatible range parameters.
+  At most 64 settings directives are accepted per block. For example:
+\begin{verbatim}
+.DFT
+LIBXC GGA_X_PBE GGA_C_PBE
+*DFT INPUT
+.XCPARM
+1 _kappa 1.245
+.XCPARM
+2 _beta 0.05
+\end{verbatim}
+  This sets the enhancement parameter \verb|_kappa| of \verb|GGA_X_PBE|
+  (component 1) to the revPBE value and the correlation parameter
+  \verb|_beta| of \verb|GGA_C_PBE| (component 2) to 0.05.
+  Changed functional parameters require explicit \Key{D2PAR}/\Key{D3PAR}
+  dispersion parameters; no canonical dispersion fit is inferred for the
+  modified functional.
+
+\item[\Key{XCTHR}] \ \\
+  \verb|density_threshold sigma_threshold zeta_threshold tau_threshold| \\
+  Sets the four Libxc evaluation thresholds for every selected component,
+  including the polarized and unpolarized evaluation objects. Values must be
+  finite and nonnegative, with \verb|zeta_threshold| less than one. These are
+  provider thresholds, distinct from Dalton's grid/screening \Key{DFTTHR}
+  values. Without this keyword, Libxc defaults are retained. Effective
+  parameters and thresholds are printed and reconstructed on each MPI rank.
+  Restarts require the same original input, including these directives.
+  Explicit \Key{KSPT2} input likewise replaces the effective Libxc MP2 weight
+  used by energy evaluation, reporting and dispersion identity checks.
+  \Key{HFXFAC} overrides remain rejected for Libxc; use weighted components
+  or a hybrid's external parameters to change exchange consistently.
 
 \item[\Key{DFTAC}] \ \\
   \kw{READ (LUINP,*) RTYPE} \\
@@ -805,6 +850,128 @@ To specify the parameters of the DFT integration and the optional use of empiric
   angular expansion order equal to $65$.
 
 \end{description}
+
+\subsection{\label{ref-libxc}DFT functionals from Libxc}
+\index{Libxc}\index{DFT!Libxc}
+
+The Libxc interface provides additional exchange--correlation
+functionals through the same \Key{DFT} keyword used for native functionals.
+Libxc support is disabled by default. \verb|setup --libxc| enables it and
+builds the bundled Libxc 7.1.2 library with derivatives through order two
+(requires CMake 3.21 or newer);
+\verb|setup --libxc 3| and \verb|setup --libxc 4| enable higher orders
+(CMake options \verb|-DENABLE_LIBXC=ON| and
+\verb|-DLIBXC_MAX_DERIVATIVE_ORDER=4| for order four).
+The higher derivative orders may take a long time to compile, but are 
+required for quadratic (derivative order 3) and cubic (derivative order 4) response.
+Use \verb|setup --external-libxc| (\verb|-DENABLE_LIBXC=ON| and
+\verb|-DENABLE_BUNDLED_LIBXC=OFF|)
+with \verb|CMAKE_PREFIX_PATH|, \verb|Libxc_DIR|, or \verb|PKG_CONFIG_PATH|
+to use an installed Libxc 7.x C library, whose derivative support is
+determined by that installation. \verb|-DENABLE_LIBXC=OFF| disables the interface.
+Prefix the functional specification
+with \verb|LIBXC| on the line immediately following \Key{DFT}, for example:
+\begin{verbatim}
+**DALTON INPUT
+.RUN WAVE FUNCTIONS
+**WAVE FUNCTIONS
+.DFT
+LIBXC PBE
+**END OF DALTON INPUT
+\end{verbatim}
+This selects PBE exchange and correlation from Libxc. Without the
+\verb|LIBXC| prefix, Dalton uses its native functional implementation,
+described in Sec.~\ref{ref-dft}.
+
+If any nonzero-weight ingredient is a meta-GGA (including hybrid
+meta-GGAs), the default integration grid is \Key{ULTRAF}: radial
+accuracy $2\times10^{-15}$ and angular expansion order 64. Explicit grid
+settings under \verb|*DFT INPUT| override these defaults.
+
+\subsubsection{Functional names and explicit components}
+
+Common names such as \verb|LDA|, \verb|PBE|, \verb|BLYP|, \verb|PBE0|,
+\verb|B3LYP|, \verb|CAM-B3LYP| and \verb|r2SCAN| select complete
+functionals. Common names are case insensitive and ignore hyphens and
+underscores. Availability depends on the linked library; an unknown or
+ambiguous name must be replaced by explicit Libxc component names or
+positive numerical functional IDs.
+
+Explicit components are separated by spaces. For example, the functional
+line
+\begin{verbatim}
+LIBXC GGA_X_PBE GGA_C_PBE
+\end{verbatim}
+also selects complete PBE. Explicit Libxc names are case insensitive.
+An exchange-only component such as \verb|GGA_X_PBE| does not implicitly
+add correlation. The prefixes \verb|LDA|, \verb|GGA|, \verb|MGGA| and
+\verb|HYB| in Libxc names identify the functional family; use the names
+provided by the installed library.
+
+The \verb|B3LYP| and \verb|B3LYP5| aliases select
+\verb|HYB_GGA_XC_B3LYP5|, retaining Dalton's VWN5 convention.
+The \verb|B3LYPG| and \verb|B3LYPGAUSS| aliases select
+\verb|HYB_GGA_XC_B3LYP| instead. The functional report lists the resolved
+names and IDs, component weights, exact-exchange and perturbative
+correlation coefficients, effective settings and available derivatives.
+Use this report to identify the precise functional definition, and cite
+Libxc and the constituent functional references printed in the output.
+
+\subsubsection{Weighted mixtures and hybrid functionals}
+
+The general syntax for the functional line is
+\begin{verbatim}
+LIBXC [weight*]name [weight*]name ...
+\end{verbatim}
+Each weight is optional and defaults to one. There must be no spaces
+within a \verb|weight*name| term. Weights are finite, additive coefficients
+and are not normalized. The entire line, including \verb|LIBXC|, must fit
+within 80 characters; continuation lines are not supported.
+
+\verb|HF| adds exact exchange and \verb|MP2| adds a post-SCF
+second-order correlation contribution. For example, a 25\% exact-exchange
+PBE hybrid can be specified as
+\begin{verbatim}
+LIBXC 0.75*GGA_X_PBE GGA_C_PBE 0.25*HF
+\end{verbatim}
+A named Libxc hybrid, such as \verb|LIBXC PBE0|, already includes its
+exact-exchange contribution. Weighting such a hybrid scales both its
+semilocal and exact-exchange contributions. Similarly, the double-hybrid
+alias \verb|LIBXC B2PLYP| is equivalent to
+\begin{verbatim}
+LIBXC 0.47*GGA_X_B88 0.73*GGA_C_LYP 0.53*HF 0.27*MP2
+\end{verbatim}
+Double-hybrid support is for energies. Compatible error-function
+range-separated hybrids are supported; all nonzero range-separated
+contributions in a mixture must share one range parameter.
+
+\subsubsection{Functional settings, dispersion and property calculations}
+
+Use \Key{XCPARM} under \Sec{DFT INPUT} to change external functional
+parameters, and \Key{XCTHR} to change Libxc evaluation thresholds;
+see Sec.~\ref{ref-dftinp} for the input format and an example.
+Parameter indices refer to the expanded component order in the report,
+which can differ from the order suggested by a common name.
+Dalton's \Key{DFTTHR} grid/screening settings remain separate.
+Use the same functional specification and settings when restarting.
+\Key{KSPT2} replaces the effective MP2 coefficient, including an alias's
+default. \Key{HFXFAC} is not accepted with Libxc; use weighted components
+or the hybrid's external parameters to change exchange consistently.
+
+Empirical dispersion corrections must be requested explicitly with
+\Key{DFTD2}, \Key{DFTD3} or \Key{DFD3BJ} under \Sec{DFT INPUT}.
+Canonical functionals use a known fit when one is available for the chosen
+dispersion model. Arbitrary mixtures and changed functional parameters or
+MP2 coefficients require explicit \Key{D2PAR}/\Key{D3PAR} values.
+
+Selecting a functional does not guarantee that every property calculation
+is available. Both Dalton's implementation of the requested property and
+the derivatives supplied by the linked Libxc build must support it.
+Linear, quadratic and cubic response require derivatives through orders
+two, three and four, respectively, from every component with nonzero weight.
+Higher derivatives are not enabled in every Libxc build. Unsupported
+functional ingredients, exchange kernels and property combinations are
+rejected with a diagnostic.
 
 \subsection{\label{ref-dft}Kohn--Sham DFT functionals}
 

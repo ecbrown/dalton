@@ -12,6 +12,9 @@
 
 #define __CVERSION__
 #include "general.h"
+#ifdef ENABLE_LIBXC
+#include "xc-backend.h"
+#endif
 #include "integrator.h"
 #include "functionals.h"
 
@@ -55,6 +58,87 @@ typedef struct {
     real *prefc2a;             /* precomputed prefactors for grip points*/
     real *prefc2b;             /* precomputed prefactors for grip points*/
 } Quad_Open_Data;
+
+#ifdef ENABLE_LIBXC
+/* Independent spin AO transitions, including the mixed orbital rotation.
+ * Subset jets retain all sigma geometry and tau/Laplacian cross terms. */
+static void quad_open_mgga_cb(DftIntegratorBl *grid, real *tmp,
+    integer bllen, integer start, integer end, Quad_Open_Data *d)
+{
+    enum { BLOCK=32 };
+    DaltonXCMGGAIngredients density[BLOCK];
+    DaltonXCMGGAHigher r[BLOCK];
+    real tr[2][3][DFT_BLLEN][4],tau[2][3][DFT_BLLEN];
+    real lapl[2][3][DFT_BLLEN]={{{0}}},coefficients[2][3][DFT_BLLEN][6];
+    const real *mat[2][3]={{d->rhoa_y,d->rhoa_z,d->rhoa_yzzy},
+                         {d->rhob_y,d->rhob_z,d->rhob_yzzy}};
+    real *out[2][3]={{d->res_omega_a,d->res_omY_a,d->res_omZ_a},
+                    {d->res_omega_b,d->res_omY_b,d->res_omZ_b}};
+    integer sym[3]={d->symY,d->symZ,d->symYZ};
+    integer output_sym[3]={d->symYZ,d->symZ,d->symY};
+    integer s,j,k,i,base,first=start+1,last=end;
+    const int mask[3]={1,2,3},potential_mask[3]={3,2,1};
+    const double sign[3]={d->spinY ? -1 : 1,d->spinZ ? -1 : 1,
+                         d->spinY==d->spinZ ? 1 : -1};
+    extern void FSYM(getexp_blocked_tau)(const integer *,const real *,const real *,
+        const integer *,const integer *,const integer *,real *,const integer *,real *);
+    extern void FSYM(getexp_blocked_lapl)(const integer *,const real *,const real *,
+        const integer *,const integer *,const integer *,real *,const integer *,real *);
+    extern void FSYM(distmggakernel)(const integer *,const integer *,const integer *,
+        const integer *,const integer *,const integer *,const integer *,const real *,const real *,real *);
+    for(s=0;s<2;++s)for(j=0;j<3;++j) {
+        FSYM2(getexp_blocked_gga)(sym+j,(real *)mat[s][j],grid->atv,grid->bas_bl_cnt,
+            grid->basblocks,&grid->shl_bl_cnt,tmp,&bllen,tr[s][j]);
+        FSYM(getexp_blocked_tau)(sym+j,mat[s][j],grid->atv,grid->bas_bl_cnt,
+            (const integer *)grid->basblocks,&grid->shl_bl_cnt,tmp,&bllen,tau[s][j]);
+        if(grid->needlap)FSYM(getexp_blocked_lapl)(sym+j,mat[s][j],grid->atv,grid->bas_bl_cnt,
+            (const integer *)grid->basblocks,&grid->shl_bl_cnt,tmp,&bllen,lapl[s][j]);
+    }
+    for(base=start;base<end;base+=BLOCK) {
+        integer n=end-base<BLOCK ? end-base : BLOCK;
+        for(i=0;i<n;++i) {
+            integer p=base+i;
+            const real *g[2]={grid->g.rad.a[p],grid->g.rad.b[p]};
+            density[i].rho[0]=grid->r.ho.a[p];density[i].rho[1]=grid->r.ho.b[p];
+            for(s=0;s<2;++s) {
+                density[i].tau[s]=grid->tau[p+s*DFT_BLLEN];
+                density[i].lapl[s]=grid->needlap ? grid->lapl[p+s*DFT_BLLEN] : 0;
+            }
+            density[i].sigma[0]=density[i].sigma[1]=density[i].sigma[2]=0;
+            for(k=0;k<3;++k) {
+                density[i].sigma[0]+=g[0][k]*g[0][k];
+                density[i].sigma[1]+=g[0][k]*g[1][k];
+                density[i].sigma[2]+=g[1][k]*g[1][k];
+            }
+        }
+        if(dalton_libxc_evaluate_mgga_higher(n,density,3,r)!=DALTON_XC_OK)
+            dalton_quit("LIBXC spin meta-GGA quadratic tensor evaluation failed.");
+        for(i=0;i<n;++i) {
+            integer p=base+i;
+            double u[8][2][6]={{{0}}},v[8][2][6];
+            double weight=.5*grid->weight[grid->curr_point+p];
+            for(s=0;s<2;++s) {
+                const real *g=s ? grid->g.rad.b[p] : grid->g.rad.a[p];
+                u[0][s][0]=density[i].rho[s];u[0][s][4]=density[i].tau[s];u[0][s][5]=density[i].lapl[s];
+                for(k=1;k<4;++k)u[0][s][k]=g[k-1];
+                for(j=0;j<3;++j) {
+                    for(k=0;k<4;++k)u[mask[j]][s][k]=(s ? sign[j] : 1)*tr[s][j][p][k];
+                    u[mask[j]][s][4]=(s ? sign[j] : 1)*tau[s][j][p];
+                    u[mask[j]][s][5]=(s ? sign[j] : 1)*lapl[s][j][p];
+                }
+            }
+            dalton_libxc_mgga_potential_jet(r+i,2,u,v);
+            for(s=0;s<2;++s)for(j=0;j<3;++j)for(k=0;k<6;++k) {
+                coefficients[s][j][p][k]=(j ? -1 : 1)*weight*v[potential_mask[j]][s][k];
+                if(k==4)coefficients[s][j][p][k]*=.5;
+            }
+        }
+    }
+    for(s=0;s<2;++s)for(j=0;j<3;++j)
+        FSYM(distmggakernel)(output_sym+j,&bllen,grid->bas_bl_cnt,(const integer *)grid->basblocks,
+            &grid->shl_bl_cnt,&first,&last,&coefficients[s][j][0][0],grid->atv,out[s][j]);
+}
+#endif
 
 static void
 quad_open_lda_cb(DftIntegratorBl* grid, real * RESTRICT tmp,
@@ -112,11 +196,21 @@ quad_open_lda_cb(DftIntegratorBl* grid, real * RESTRICT tmp,
       FSYM(dscal)(&mat_size,&MONER,data->rhowb_yzzy,&ONEI);      
    }
    /* compute derrivatives over grid points */
+
+#ifdef ENABLE_LIBXC
+    FunThirdFuncDrv batch_drv[DFT_BLLEN];
+    if (selected_func==&LibxcFunctional)
+        dft_block_functional(grid,blstart,blend,3,batch_drv,sizeof(batch_drv[0]),NULL);
+#endif
    for(i=blstart; i<blend; i++) {
      real weight = grid->weight[grid->curr_point+i];
      dp.rhoa = grid->r.ho.a[i];
      dp.rhob = grid->r.ho.b[i];
      drv3_clear(&vxc);
+     #ifdef ENABLE_LIBXC
+     if (selected_func==&LibxcFunctional) vxc=batch_drv[i-blstart];
+     else
+#endif
      selected_func->third(&vxc,weight,&dp);
      pref3a[i]  = vxc.df3000*data->rhowa_y[i]*data->rhowa_z[i]+
                   vxc.df2100*data->rhowb_y[i]*data->rhowa_z[i]+
@@ -303,6 +397,15 @@ quad_open_gga_cb(DftIntegratorBl* grid, real * RESTRICT tmp,
     real (*trYZZYa)[4]  = (real (*)[4])data->rhowa_yzzy;
     real (*trYZZYb)[4]  = (real (*)[4])data->rhowb_yzzy;
 
+
+#ifdef ENABLE_LIBXC
+    FunDensProp batch_density[DFT_BLLEN]; DaltonXCResult batch_r[DFT_BLLEN];
+    if (selected_func==&LibxcFunctional) {
+        dft_block_density(grid,blstart,blend,batch_density);
+        if (dalton_libxc_evaluate(blend-blstart,batch_density,3,batch_r)!=DALTON_XC_OK)
+            dalton_quit("LIBXC: quadratic ground block failed.");
+    }
+#endif
     for(i=blstart; i<blend; i++) {
      real weight = grid->weight[grid->curr_point+i];
      dp.rhoa = grid->r.ho.a[i];
@@ -316,6 +419,30 @@ quad_open_gga_cb(DftIntegratorBl* grid, real * RESTRICT tmp,
      dp.gradab = grid->g.rad.a [i][0]*grid->g.rad.b [i][0]+
                  grid->g.rad.a [i][1]*grid->g.rad.b [i][1]+
                  grid->g.rad.a [i][2]*grid->g.rad.b [i][2];
+#ifdef ENABLE_LIBXC
+     if (selected_func == &LibxcFunctional) {
+         double g[2][3], y[2][4], z[2][4], yz[2][4];
+         DaltonXCQuadratic xc[2];
+         int axis;
+         memcpy(g[0], grid->g.rad.a[i], sizeof(g[0]));
+         memcpy(g[1], grid->g.rad.b[i], sizeof(g[1]));
+         memcpy(y[0], trYa[i], sizeof(y[0])); memcpy(y[1], trYb[i], sizeof(y[1]));
+         memcpy(z[0], trZa[i], sizeof(z[0])); memcpy(z[1], trZb[i], sizeof(z[1]));
+         memcpy(yz[0], trYZZYa[i], sizeof(yz[0])); memcpy(yz[1], trYZZYb[i], sizeof(yz[1]));
+         dalton_libxc_quadratic_ab_apply(batch_r+i-blstart, weight, g, y, z, yz, xc);
+         for (axis = 0; axis < 4; ++axis) {
+             /* One AO gradient plus its symmetrized partner. */
+             double factor = axis ? 2 : 1;
+             pref3a[i][axis] = factor*xc[0].yz[axis];
+             pref3b[i][axis] = factor*xc[1].yz[axis];
+             prefb2a[i][axis] = factor*xc[0].y[axis];
+             prefb2b[i][axis] = factor*xc[1].y[axis];
+             prefc2a[i][axis] = factor*xc[0].z[axis];
+             prefc2b[i][axis] = factor*xc[1].z[axis];
+         }
+         continue;
+     }
+#endif
      if(dp.grada<1e-20) dp.grada = 1e-20;
      if(dp.gradb<1e-20) dp.gradb = 1e-20;
      /* Clear derrivatives and compute them for current point*/
@@ -1010,6 +1137,60 @@ transform_mat(real *cmo, real *matmo, integer symYZ, real *matao)
     free(tmp);
 }
 
+#ifdef VAR_MPI
+#include <mpi.h>
+#include <our_extra_mpi.h>
+
+void dft_qr_open_slave(real *work, integer *lwork, integer *iprint)
+{
+    real *fi = calloc(inforb_.n2orbx, sizeof(real));
+    real *fo = calloc(inforb_.n2orbx, sizeof(real));
+    real *cmo = dal_malloc(inforb_.norbt*inforb_.nbast*sizeof(real));
+    real *y = dal_malloc(inforb_.n2orbx*sizeof(real));
+    real *z = dal_malloc(inforb_.n2orbx*sizeof(real));
+    integer symY, symZ, spinY, spinZ, addfock;
+    FSYM2(dft_qr_ab)(fi, fo, cmo, y, &symY, &spinY, z, &symZ, &spinZ,
+                     &addfock, work, lwork, iprint);
+    free(z); free(y); free(cmo); free(fo); free(fi);
+}
+
+static void quad_open_sync(real *cmo, real *y, real *z,
+                           integer *symY, integer *symZ, integer *spinY,
+                           integer *spinZ, integer *addfock)
+{
+    const SyncData data[] = {
+        { inforb_.nocc, 8, fortran_MPI_INT },
+        { &inforb_.nocct, 1, fortran_MPI_INT },
+        { &inforb_.nvirt, 1, fortran_MPI_INT },
+        { cmo, inforb_.norbt*inforb_.nbast, MPI_DOUBLE },
+        { y, inforb_.n2orbx, MPI_DOUBLE }, { z, inforb_.n2orbx, MPI_DOUBLE },
+        { symY, 1, fortran_MPI_INT }, { symZ, 1, fortran_MPI_INT },
+        { spinY, 1, fortran_MPI_INT }, { spinZ, 1, fortran_MPI_INT },
+        { addfock, 1, fortran_MPI_INT }
+    };
+    mpi_sync_data(data, ELEMENTS(data));
+}
+
+static void quad_open_collect(Quad_Open_Data *data, real *work, integer lwork)
+{
+    real *matrices[] = {data->res_omega_a, data->res_omega_b,
+                        data->res_omY_a, data->res_omY_b,
+                        data->res_omZ_a, data->res_omZ_b};
+    int size, i;
+    MPI_Comm_size(MPI_COMM_WORLD, &size);
+    if (size <= 1) return;
+    CHECK_WRKMEM(inforb_.n2basx, lwork);
+    for (i = 0; i < ELEMENTS(matrices); ++i) {
+        FSYM(dcopy)(&inforb_.n2basx, matrices[i], &ONEI, work, &ONEI);
+        MPI_Reduce(work, matrices[i], inforb_.n2basx, MPI_DOUBLE, MPI_SUM,
+                   0, MPI_COMM_WORLD);
+    }
+}
+#else
+#define quad_open_sync(cmo,y,z,symY,symZ,spinY,spinZ,addfock)
+#define quad_open_collect(data,work,lwork)
+#endif
+
 /***********************************************************************/
 /*             Quadratic Response for High Spin Open-Shell             */
 /*                          Z. Rinkevicius                             */
@@ -1028,9 +1209,27 @@ FSYM2(dft_qr_ab)(real * fi, real * fo, real *cmo,
     struct tms starttm, endtm; clock_t utm;
     Quad_Open_Data qr_data; 
     real electrons, exp_el = 2.0*inforb_.nisht+inforb_.nasht;
-    real *tmp, *tmpa, *tmpb, *kappa_yz;    
+    real *tmp, *tmpa, *tmpb, *kappa_yz;
+    real beta_omega = DP5R, beta_omY = DP5R, beta_omZ = DP5R;
+    /* Synchronize before any worker reads the input arguments. */
+    dft_wake_slaves((DFTPropEvalMaster)FSYM2(dft_qr_ab));
+    quad_open_sync(cmo, kappaY, kappaZ, symY, symZ, spinY, spinZ, addfock);
     times(&starttm);
 
+#ifdef ENABLE_LIBXC
+    if (selected_func == &LibxcFunctional) {
+        dalton_libxc_require_response_order(3);
+        /* The beta projection carries the output operator's spin sign.
+         * In a commutator it also carries the generator's sign: A*Y=Z
+         * and A*Z=Y for an even-parity three-operator contraction. */
+        beta_omega = *spinY == *spinZ ? DP5R : -DP5R;
+        beta_omY = *spinZ ? -DP5R : DP5R;
+        beta_omZ = *spinY ? -DP5R : DP5R;
+        /* PBE spin variations can reach opposing-gradient boundaries even
+         * for singlet operators on an open-shell reference. */
+        if (!dft_needs_meta()) dalton_libxc_require_quadratic_spin(1, 0);
+    }
+#endif
     qr_data = quad_open_init(cmo,kappaY,kappaZ,symY,symZ,spinY,spinZ); 
    
     /* Get Density in AO basis */
@@ -1071,11 +1270,17 @@ FSYM2(dft_qr_ab)(real * fi, real * fo, real *cmo,
     free(tmp);
     free(kappa_yz);
     /* Integrate VXC[3] */
-    electrons = dft_integrate_ao_bl( 2, qr_data.dmata, work, lwork, iprint,  0,
-                                     (DftBlockCallback)(selected_func->is_gga() ? 
-                                      quad_open_gga_cb:quad_open_lda_cb),
-                                     &qr_data); 
-     
+    {
+        DftBlockCallback cb=(DftBlockCallback)(selected_func->is_gga() ?
+                            quad_open_gga_cb : quad_open_lda_cb);
+#ifdef ENABLE_LIBXC
+        if(dft_needs_meta())cb=(DftBlockCallback)quad_open_mgga_cb;
+#endif
+        electrons=dft_integrate_ao_bl(2,qr_data.dmata,work,lwork,iprint,0,cb,&qr_data);
+    }
+
+    quad_open_collect(&qr_data, work, *lwork);
+
     /* Symmetrize integrated contributions */
     for(i=0; i<inforb_.nbast; i++) {
         for(j=0; j<i; j++) {
@@ -1102,7 +1307,7 @@ FSYM2(dft_qr_ab)(real * fi, real * fo, real *cmo,
     FSYM(lrao2mo)(cmo, &qr_data.symYZ, qr_data.res_omega_b, tmpb, work, lwork);
     FSYM(daxpy)(&inforb_.n2orbx, &ONER, tmpa, &ONEI, fi, &ONEI);
     FSYM(daxpy)(&inforb_.n2orbx, &MDP5R, tmpa, &ONEI, fo, &ONEI);
-    FSYM(daxpy)(&inforb_.n2orbx, &DP5R, tmpb, &ONEI, fo, &ONEI);
+    FSYM(daxpy)(&inforb_.n2orbx, &beta_omega, tmpb, &ONEI, fo, &ONEI);
     /* [ky,Vxc(Z)] */
     FSYM(dzero)(tmpa, &inforb_.n2orbx);
     FSYM(dzero)(tmpb, &inforb_.n2orbx);
@@ -1114,7 +1319,7 @@ FSYM2(dft_qr_ab)(real * fi, real * fo, real *cmo,
     FSYM(dzero)(tmpb, &inforb_.n2orbx);
     FSYM(lrao2mo)(cmo, &qr_data.symZ, qr_data.res_omY_b, tmpa, work, lwork);
     commute_matrices(inforb_.norbt, tmpa, kappaY, tmpb, 1);
-    FSYM(daxpy)(&inforb_.n2orbx, &DP5R, tmpb, &ONEI, fo, &ONEI);
+    FSYM(daxpy)(&inforb_.n2orbx, &beta_omY, tmpb, &ONEI, fo, &ONEI);
     /* [kz,Vxc(Y)] */
     FSYM(dzero)(tmpa, &inforb_.n2orbx);
     FSYM(dzero)(tmpb, &inforb_.n2orbx);
@@ -1126,7 +1331,7 @@ FSYM2(dft_qr_ab)(real * fi, real * fo, real *cmo,
     FSYM(dzero)(tmpb, &inforb_.n2orbx);
     FSYM(lrao2mo)(cmo, &qr_data.symY, qr_data.res_omZ_b, tmpa, work, lwork);
     commute_matrices(inforb_.norbt, tmpa, kappaZ, tmpb, 1);
-    FSYM(daxpy)(&inforb_.n2orbx, &DP5R, tmpb, &ONEI, fo, &ONEI);
+    FSYM(daxpy)(&inforb_.n2orbx, &beta_omZ, tmpb, &ONEI, fo, &ONEI);
     /* clean up memory */
     free(tmpa);
     free(tmpb);

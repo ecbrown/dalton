@@ -125,9 +125,10 @@ C
             WF_TYPE = 'HF-srDFT'
             len_WF_TYPE = 8
          ELSE IF (DODFT) THEN
-            ! radovan: added block 2014-12-09
-            !          my information is that this is not fully implemented
-            call quit('QC-SCF not implemented/tested for DFT')
+C           Libxc supplies the second-order LDA/GGA or meta-GGA kernel.
+            CALL DFT_REQUIRE_QC()
+            IF (NASHT.GT.0 .AND. .NOT.HSROHF)
+     &         CALL QUIT('QC-DFT requires HSROHF orbitals')
             WF_TYPE = 'QC-DFT'
             len_WF_TYPE = 6
          ELSE IF (HSROHF) THEN

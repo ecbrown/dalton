@@ -1,0 +1,7 @@
+BASIS
+cc-pVDZ
+H2
+Laplacian
+Atomtypes=1 NoSymmetry
+Charge=3 Atoms=1
+Li 0 0 0

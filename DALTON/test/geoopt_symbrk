@@ -69,9 +69,9 @@ cat >>geoopt_symbrk.check <<'%EOF%'
 log=$1
 
 if [ `uname` = Linux ]; then
-   GREP="egrep -a -l"
+   GREP="grep -E -a -l"
 else
-   GREP="egrep -l"
+   GREP="grep -E -l"
 fi
 
 # Optimization setup

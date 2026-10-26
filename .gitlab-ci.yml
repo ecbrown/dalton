@@ -16,6 +16,7 @@ variables:
 include:
   - local: /.gitlab-ci/.functions.yml
   - local: /.gitlab-ci/.serial.yml
+  - local: /.gitlab-ci/.libxc.yml
   - local: /.gitlab-ci/.openmpi.yml
   - local: /.gitlab-ci/.mpich.yml
   - local: /.gitlab-ci/.intel.yml

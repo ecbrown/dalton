@@ -77,9 +77,9 @@ cat >>effgeom_fromE2.check <<'%EOF%'
 log=$1
 
 if [ `uname` = Linux ]; then
-   GREP="egrep -a"
+   GREP="grep -E -a"
 else
-   GREP="egrep"
+   GREP="grep -E"
 fi
 
 # Starting geometry and energy

@@ -160,20 +160,23 @@ c     but it does not use the simplification that the DMAT is symmetric.
       DIMENSION TMP(NVCLEN,NBAST)
 #include "priunit.h"
 c
+      IF (NVCLEN.LE.0) RETURN
       CALL zeroorbs(TMP,NBLOCKS,IBLOCKS,LDAIB,NVCLEN)
 c     CALL DZERO(TMP,NVCLEN*NBAST)
       DO ISYM = 1, NSYM
+      JSYM = MULD2H(ISYM,IDSYM)
       DO IBL=1, NBLOCKS(ISYM)
-      DO IDX=IBLOCKS(1,IBL,ISYM), IBLOCKS(2,IBL,ISYM)
-         JSYM = MULD2H(ISYM,IDSYM)
+         ISTART = IBLOCKS(1,IBL,ISYM)
+         ILEN = IBLOCKS(2,IBL,ISYM)-ISTART+1
          DO JBL=1, NBLOCKS(JSYM)
-         DO JDX=IBLOCKS(1,JBL,JSYM), IBLOCKS(2,JBL,JSYM)
-            DO K = 1, NVCLEN
-               TMP(K,JDX) = TMP(K,JDX) + GAO(K,IDX,1)*DMAT(IDX,JDX)
-            END DO
+            JSTART = IBLOCKS(1,JBL,JSYM)
+            JLEN = IBLOCKS(2,JBL,JSYM)-JSTART+1
+C           Arbitrary transition matrix: do not symmetrize or factor it.
+C           Accumulate each active AO block into the existing temporary.
+            CALL DGEMM('N','N',NVCLEN,JLEN,
+     &         ILEN,1D0,GAO(1,ISTART,1),NVCLEN,
+     &         DMAT(ISTART,JSTART),NBAST,1D0,TMP(1,JSTART),NVCLEN)
          END DO
-         END DO
-      END DO
       END DO
       END DO
       DO K = 1, NVCLEN
@@ -396,6 +399,7 @@ cdebug below
       DATA FACL /1D0,1.3333D0,1.6D0,1.83D0,2.03D0,
      &     2.22D0,2.39D0,2.55D0,2.70D0,2.84D0/
       DIMENSION RSHEL(KMAX)
+      LOGICAL DFT_NEED_META,DFT_NEED_LAPLACIAN
       THLOG = LOG(DFTHRI)
       DO ISHELA=1,KMAX
          JSTA = JSTRT(ISHELA)
@@ -410,6 +414,9 @@ cdebug below
       END DO
       DO ISHELA=1,KMAX
          RSHEL(ISHELA) = SQRT(RSHEL(ISHELA))*FACL(NHKT(ISHELA))
+         IF (DFT_NEED_META().OR.DFT_NEED_LAPLACIAN())
+     &      CALL TAUSHELL_EXTENT(ISHELA,
+     &                                          RSHEL(ISHELA))
       END DO
       END
 c
@@ -451,6 +458,237 @@ c     where given shell begins and ends in given symmetry.
                ORBBLOCK(1,INI,ISYM) = ILO
                ORBBLOCK(2,INI,ISYM) = IHI
             END IF
+         END DO
+      END DO
+      END
+
+C     Tau of the supplied (total or spin) AO density matrix. Reuse the
+C     symmetric screened density product for each AO derivative; an AO
+C     value can be zero while its derivative contributes to tau.
+      SUBROUTINE GETTAU_BLOCKED(DMAT,GAO,NBLOCKS,IBLOCKS,LDAIB,
+     &                          TMP,NVCLEN,TAU)
+#include "implicit.h"
+#include "inforb.h"
+      DIMENSION DMAT(NBAST,NBAST),GAO(NVCLEN,NBAST,4)
+      DIMENSION NBLOCKS(NSYM),IBLOCKS(2,LDAIB,NSYM)
+      DIMENSION TMP(NVCLEN,NBAST),TAU(NVCLEN),PART(NVCLEN)
+      CALL DZERO(TAU,NVCLEN)
+      DO IAX = 2,4
+         CALL GETRHO_BLOCKED_LDA(DMAT,GAO(1,1,IAX),NBLOCKS,
+     &                          IBLOCKS,LDAIB,TMP,NVCLEN,PART)
+         CALL DAXPY(NVCLEN,0.5D0,PART,1,TAU,1)
+      END DO
+      END
+
+C     Bound AO values AND first derivatives outside a shell radius. Use
+C     absolute primitive coefficients and the actual spherical row norm,
+C     so contractions and angular nodes cannot defeat derivative screening.
+      SUBROUTINE TAUSHELL_EXTENT(ISHEL,RADIUS)
+#include "implicit.h"
+#include "aovec.h"
+#include "maxorb.h"
+#include "maxaqn.h"
+#include "primit.h"
+#include "shells.h"
+#include "sphtrm.h"
+#include "dftcom.h"
+      L = NHKT(ISHEL)-1
+      CMAX = 1D0
+      IF (SPHR(ISHEL)) THEN
+         DO I = 1,KHKT(ISHEL)
+            CSUM = 0D0
+            DO J = 1,KCKT(ISHEL)
+               CSUM = CSUM + ABS(CSP(ISPADR(NHKT(ISHEL))
+     &                          +(J-1)*KHKT(ISHEL)+I-1))
+            END DO
+            CMAX = MAX(CMAX,CSUM)
+         END DO
+      END IF
+C     Envelopes through fourth order decrease beyond this peak.
+      RLO = MAX(1D0,RADIUS)
+      JFIRST = JSTRT(ISHEL)+1
+      JLAST = JSTRT(ISHEL)+NUCO(ISHEL)
+      DO J = JFIRST,JLAST
+         RLO = MAX(RLO,SQRT((L+4D0)/(2D0*PRIEXP(J))))
+      END DO
+      RHI = RLO
+  100 CALL TAUSHELL_BOUND(ISHEL,L,CMAX,RHI,BOUND)
+      IF (BOUND.GT.DFTHRI) THEN
+         RHI = RHI*1.5D0
+         GO TO 100
+      END IF
+      DO ITER = 1,40
+         RMID = .5D0*(RLO+RHI)
+         CALL TAUSHELL_BOUND(ISHEL,L,CMAX,RMID,BOUND)
+         IF (BOUND.GT.DFTHRI) THEN
+            RLO = RMID
+         ELSE
+            RHI = RMID
+         END IF
+      END DO
+      RADIUS = MAX(RADIUS,RHI)
+      END
+
+      SUBROUTINE TAUSHELL_BOUND(ISHEL,L,CMAX,R,BOUND)
+#include "implicit.h"
+#include "aovec.h"
+#include "maxorb.h"
+#include "primit.h"
+#include "shells.h"
+      LOGICAL DFT_NEED_LAPLACIAN
+      BOUND = 0D0
+      DO J = JSTRT(ISHEL)+1,JSTRT(ISHEL)+NUCO(ISHEL)
+         A = PRIEXP(J)
+         FAC = ABS(PRICCF(J,NUMCF(ISHEL)))*EXP(-A*R*R)
+         BOUND = BOUND + FAC*(R**L + L*R**MAX(0,L-1)
+     &                                      + 2D0*A*R**(L+1))
+         BOUND = BOUND + FAC*
+     &      (L*MAX(0,L-1)*R**MAX(0,L-2)
+     &       +2D0*A*(2*L+1)*R**L+4D0*A*A*R**(L+2))
+C        Conservative third-order envelope for Laplacian gradients.
+         IF (DFT_NEED_LAPLACIAN()) BOUND=BOUND+FAC*
+     &      (L*MAX(0,L-1)*MAX(0,L-2)*R**MAX(0,L-3)
+     &       +6D0*A*MAX(1,L*L)*R**MAX(0,L-1)
+     &       +12D0*A*A*(L+1)*R**(L+1)+8D0*A**3*R**(L+3))
+C        Fourth-order envelope; mixed derivatives obey the same radial bound.
+         IF (DFT_NEED_LAPLACIAN()) BOUND=BOUND+FAC*
+     &      (L*MAX(0,L-1)*MAX(0,L-2)*MAX(0,L-3)*R**MAX(0,L-4)
+     &       +4D0*A*MAX(1,L*(L-1)*(2*L-1))*R**MAX(0,L-2)
+     &       +12D0*A*A*(2*L*L+2*L+1)*R**L
+     &       +16D0*A**3*(2*L+3)*R**(L+2)+16D0*A**4*R**(L+4))
+      END DO
+      BOUND = CMAX*BOUND
+      END
+
+C     Stable positive-semidefinite factor of the physical SCF density.
+C     Form once per integration, never at a grid point/block. Zero occupied
+C     subspaces otherwise leave cancellation-sized spurious tau at orbital
+C     stationary points. Remove only roundoff eigenvalues of this SCF matrix;
+C     provider ingredients/thresholds and functional derivatives are unchanged.
+      SUBROUTINE DFTTAU_FACTOR(DMAT,FACTOR)
+#include "implicit.h"
+#include "inforb.h"
+      DIMENSION DMAT(NBAST,NBAST),FACTOR(NBAST,NBAST)
+      DIMENSION EVAL(NBAST),EWORK(3*NBAST)
+      CALL DZERO(FACTOR,NBAST*NBAST)
+      DO ISYM = 1,NSYM
+         ISTART = IBAS(ISYM)+1
+         N = NBAS(ISYM)
+         IF (N.EQ.0) CYCLE
+         DO J = ISTART,ISTART+N-1
+            DO I = ISTART,ISTART+N-1
+               FACTOR(I,J) = DMAT(I,J)
+            END DO
+         END DO
+         CALL DSYEV('V','U',N,FACTOR(ISTART,ISTART),NBAST,
+     &              EVAL,EWORK,3*NBAST,IERR)
+         IF (IERR.NE.0) CALL QUIT('SCF tau density factor failed')
+         TOL = 64D0*EPSILON(1D0)*N*MAX(ABS(EVAL(N)),1D0)
+         IF (EVAL(1).LT.-TOL) CALL QUIT(
+     &      'SCF tau density matrix is not positive semidefinite')
+         DO J = 1,N
+            SCALE = 0D0
+            IF (EVAL(J).GT.TOL) SCALE = SQRT(EVAL(J))
+            DO I = ISTART,ISTART+N-1
+               FACTOR(I,ISTART+J-1) = FACTOR(I,ISTART+J-1)*SCALE
+            END DO
+         END DO
+      END DO
+      END
+
+      SUBROUTINE GETTAU_BLOCKED_FACTORED(FACTOR,GAO,NBLOCKS,
+     &                              IBLOCKS,LDAIB,TMP,NVCLEN,TAU)
+#include "implicit.h"
+#include "inforb.h"
+      DIMENSION FACTOR(NBAST,NBAST),GAO(NVCLEN,NBAST,4)
+      DIMENSION NBLOCKS(NSYM),IBLOCKS(2,LDAIB,NSYM)
+      DIMENSION TMP(NVCLEN,NBAST),TAU(NVCLEN)
+      CALL DZERO(TAU,NVCLEN)
+      DO IAX = 2,4
+         CALL DZERO(TMP,NVCLEN*NBAST)
+         DO ISYM = 1,NSYM
+            ISTART = IBAS(ISYM)+1
+            N = NBAS(ISYM)
+            DO IBL = 1,NBLOCKS(ISYM)
+               IAO = IBLOCKS(1,IBL,ISYM)
+               NAO = IBLOCKS(2,IBL,ISYM)-IAO+1
+               CALL DGEMM('N','N',NVCLEN,N,NAO,1D0,
+     &              GAO(1,IAO,IAX),NVCLEN,FACTOR(IAO,ISTART),NBAST,
+     &              1D0,TMP(1,ISTART),NVCLEN)
+            END DO
+            DO J = ISTART,ISTART+N-1
+               DO K = 1,NVCLEN
+                  TAU(K) = TAU(K) + .5D0*TMP(K,J)**2
+               END DO
+            END DO
+         END DO
+      END DO
+      END
+
+C     Transition tau is linear in a possibly indefinite/nonsymmetric trial
+C     matrix. Use the requested operator symmetry, never PSD factorization.
+      SUBROUTINE GETEXP_BLOCKED_TAU(IDSYM,DMAT,GAO,NBLOCKS,
+     &                             IBLOCKS,LDAIB,TMP,NVCLEN,TAU)
+#include "implicit.h"
+#include "inforb.h"
+      DIMENSION DMAT(NBAST,NBAST),GAO(NVCLEN,NBAST,4)
+      DIMENSION NBLOCKS(NSYM),IBLOCKS(2,LDAIB,NSYM)
+      DIMENSION TMP(NVCLEN,NBAST),TAU(NVCLEN),PART(NVCLEN)
+      IF (NVCLEN.LE.0) RETURN
+      CALL DZERO(TAU,NVCLEN)
+      DO IAX = 2,4
+         CALL GETEXP_BLOCKED_LDA(IDSYM,DMAT,GAO(1,1,IAX),
+     &        NBLOCKS,IBLOCKS,LDAIB,TMP,NVCLEN,PART)
+         CALL DAXPY(NVCLEN,0.5D0,PART,1,TAU,1)
+      END DO
+      END
+
+C     Density Laplacian, linear in an arbitrary (also nonsymmetric) matrix.
+C     AO second derivatives are xx,xy,xz,yy,yz,zz in sets 5:10.
+C     Symmetrize by multiplying both P and P^T; no full-matrix temporary.
+      SUBROUTINE GETEXP_BLOCKED_LAPL(IDSYM,DMAT,GAO,NBLOCKS,
+     &                              IBLOCKS,LDAIB,TMP,NVCLEN,LAPL)
+#include "implicit.h"
+#include "inforb.h"
+      DIMENSION DMAT(NBAST,NBAST),GAO(NVCLEN,NBAST,10)
+      DIMENSION NBLOCKS(NSYM),IBLOCKS(2,LDAIB,NSYM)
+      REAL*8 LAPL
+      DIMENSION TMP(NVCLEN,NBAST),LAPL(NVCLEN)
+      CALL DZERO(LAPL,NVCLEN)
+      DO IAX = 1,4
+         CALL ZEROORBS(TMP,NBLOCKS,IBLOCKS,LDAIB,NVCLEN)
+         DO ISYM = 1,NSYM
+            JSYM = MULD2H(ISYM,IDSYM)
+            DO IBL = 1,NBLOCKS(ISYM)
+               ISTART = IBLOCKS(1,IBL,ISYM)
+               ILEN = IBLOCKS(2,IBL,ISYM)-ISTART+1
+               DO JBL = 1,NBLOCKS(JSYM)
+                  JSTART = IBLOCKS(1,JBL,JSYM)
+                  JLEN = IBLOCKS(2,JBL,JSYM)-JSTART+1
+                  CALL DGEMM('N','N',NVCLEN,JLEN,ILEN,1D0,
+     &                 GAO(1,ISTART,IAX),NVCLEN,
+     &                 DMAT(ISTART,JSTART),NBAST,1D0,
+     &                 TMP(1,JSTART),NVCLEN)
+                  CALL DGEMM('N','T',NVCLEN,JLEN,ILEN,1D0,
+     &                 GAO(1,ISTART,IAX),NVCLEN,
+     &                 DMAT(JSTART,ISTART),NBAST,1D0,
+     &                 TMP(1,JSTART),NVCLEN)
+               END DO
+            END DO
+         END DO
+         DO ISYM = 1,NSYM
+            DO IBL = 1,NBLOCKS(ISYM)
+               DO I = IBLOCKS(1,IBL,ISYM),IBLOCKS(2,IBL,ISYM)
+                  DO K = 1,NVCLEN
+                     IF (IAX.EQ.1) THEN
+                        LAPL(K) = LAPL(K) + TMP(K,I)*
+     &                     (GAO(K,I,5)+GAO(K,I,8)+GAO(K,I,10))
+                     ELSE
+                        LAPL(K) = LAPL(K)+TMP(K,I)*GAO(K,I,IAX)
+                     END IF
+                  END DO
+               END DO
+            END DO
          END DO
       END DO
       END

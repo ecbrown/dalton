@@ -12,6 +12,9 @@
 
 #include "general.h"
 #include "functionals.h"
+#ifdef ENABLE_LIBXC
+#include "xc-backend.h"
+#endif
 
 struct DftGrid_ {
     /* private to integrator */
@@ -37,18 +40,32 @@ struct DftGrid_ {
     real gradb[3];/* beta, used only in open-shell calculations. */ 
     real *mov;
     real *mog;
+    real *molapl; /* MO Laplacians for complete scalar meta-GGA response */
     integer  curr_point;  /* index of the current point */
     real curr_weight; /* the weight at current grid point */
+    integer needtau;
+    real lapl[2]; /* spin density Laplacians */
+    real tau[2]; /* spin kinetic-energy densities, distinct from dp */
     integer dogga;    /* whether the functional requires gradient correction*/
     integer needgrad;     /* the property evaluator requires orbital derivatives*/
     integer needlap;      /* whether second order orbital derivatives are needed*/
     integer needgb;
+#ifdef ENABLE_LIBXC
+    /* Current row of an explicitly prepared, integration-local block. */
+    const DaltonXCResult *xc_result[5];
+    const DaltonXCRestricted *xc_restricted[5];
+    const DaltonXCMGGAResult *xc_invariant;
+    const DaltonXCMGGAHigher *xc_higher;
+#endif
 };
 
 typedef void (*DftCallback)(DftGrid* grid, void* cb_data);
 struct DftCallbackData_ {
     DftCallback callback;
     void* cb_data;
+    unsigned xc_orders; /* mask of exact provider orders needed by callback */
+    void (*xc_prepare)(FunDensProp *, int); /* optional input convention */
+    unsigned xc_singlet_orders; /* explicitly total-density LDA/GGA tangents */
 };
 
 typedef struct DftCallbackData_ DftCallbackData;
@@ -62,6 +79,12 @@ real dft_integrate(real* cmo, real* work, integer* lwork, integer* iprint,
 real dft_integrate_ao(DftDensity* dens, real* work, integer* lwork, integer* iprint,
                       integer needgrad, integer needlap, integer needgb,
                       const DftCallbackData* cbarr, integer cbcount);
+
+void dft_grid_first(const DftGrid *, FunFirstFuncDrv *);
+void dft_grid_second(const DftGrid *, FunSecondFuncDrv *);
+void dft_grid_pot0(const DftGrid *, FirstDrv *);
+void dft_grid_pot1(const DftGrid *, SecondDrv *, const integer *);
+real dft_grid_energy(const DftGrid *);
 
 /* =================================================================== */
 /*                     BLOCKED INTEGRATORS                             */
@@ -113,8 +136,20 @@ typedef struct DftIntegratorBl_ {
     real tgrad[3];/* alpha, also used in closed-shell code */
     integer  curr_point;  /* index of the current point */
     real curr_weight; /* the weight at current grid point */
-    integer dogga, needlap, needgb;
+    integer dogga, needtau, needlap, needgb;
+    real *lapl; /* same spin/block layout as tau */
+    real *tau; /* total for ndmat=1, spin arrays for ndmat=2 */
 } DftIntegratorBl;
+
+/* Ground ingredients in callback-local point order. No evaluation here. */
+void dft_block_density(const DftIntegratorBl *, integer, integer, FunDensProp *);
+void dft_block_functional(const DftIntegratorBl *, integer, integer, int,
+                          void *, size_t, real *);
+#ifdef ENABLE_LIBXC
+#include "xc-backend.h"
+void dft_block_invariants(const DftIntegratorBl *, integer, integer,
+                           DaltonXCMGGAIngredients *);
+#endif
 
 /* dft_integrate_ao_bl:
    numerical integration in atomic orbitals, blocked scheme.

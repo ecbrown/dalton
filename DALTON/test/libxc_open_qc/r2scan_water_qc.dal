@@ -1,0 +1,18 @@
+**DALTON
+.RUN WAVE
+.DIRECT
+**INTEGRALS
+.DIPLEN
+**WAVE FUNCTIONS
+.DFT
+LIBXC MGGA_X_R2SCAN MGGA_C_R2SCAN
+*SCF INPUT
+.THRESHOLD
+1e-8
+.NODIIS
+*OPTIMIZATION
+.NR ALW
+*DFT INPUT
+! Retain the reference grid; automatic grids are tested in libxc_grid.
+.NORMAL
+**END OF

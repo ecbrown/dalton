@@ -166,11 +166,11 @@ rcamb3lyp_read(const char *conf_line)
 {
     real weights[ELEMENTS(rcam_keywords)];
 
-    weights[0] = CamAlpha;
-    weights[1] = CamBeta;
-    weights[2] = CamMuFactor;
-    weights[3] = CamVwnWeight;
-    weights[4] = CamLypWeight;
+    weights[0] = 0.18352;
+    weights[1] = 0.94979;
+    weights[2] = 0.33;
+    weights[3] = 0.0;
+    weights[4] = 1.0;
     if(!parse_table("RCAM-B3LYP", conf_line,
                     ELEMENTS(rcam_keywords), rcam_keywords, weights))
         return 0;
@@ -1191,5 +1191,4 @@ void dftsethf_(real* s) {}
 void dftsetcam_(real* s, real *b, real*alp) {}
 void fun_printf(const char *fmt, ...){}
 #endif
-
 

@@ -1,0 +1,15 @@
+**DALTON
+.RUN WAVE
+.DIRECT
+.PRINT
+1
+**WAVE FUNCTIONS
+.DFT
+LIBXC SCAN-L
+*SCF INPUT
+.THRESHOLD
+1e-8
+*DFT INPUT
+! Retain the reference grid; automatic grids are tested in libxc_grid.
+.NORMAL
+**END OF

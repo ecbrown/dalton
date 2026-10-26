@@ -98,15 +98,15 @@ intel-oneapi-mpi-32:
     - make -j $N_PROC
     - ldd dalton.x
     - export I_MPI_FABRICS=ofi
-    # Juan Aucar, May 2026, commit ba3c259ba1268: energy_lucita_gasci uses more HEAP_VSIZE than 3
-    # to give it more heap size, we run it alone (i.e. no "-j$M " )
-    - echo "Running energy_lucita_gasci test"
     - ctest -R energy_lucita_gasci
     # Juan Aucar, May 2026: ctest -j4 with mpirun -np 4 uses too much heap size for gitlab CI runners
     # therefore set to 3. See gitlab merge request dalton/dalton!446
     - export I_MPI_SHM_HEAP_VSIZE=3
     - echo "Running ctest with $M jobs"
     - ctest -j$M --output-on-failure -L dalton -LE "serial|long|verylong" -E "energy_lucita_gasci"
+    # Juan Aucar, May 2026, commit ba3c259ba1268: energy_lucita_gasci uses more HEAP_VSIZE than 3
+    # to give it more heap size, we run it alone (i.e. no "-j$M " )
+    - echo "Running energy_lucita_gasci test"
   artifacts:
     when: always
     paths:

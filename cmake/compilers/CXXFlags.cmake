@@ -10,8 +10,8 @@ if(CMAKE_CXX_COMPILER_ID MATCHES GNU)
             "${CMAKE_CXX_FLAGS} -m64"
             )
     endif()
-    set(CMAKE_CXX_FLAGS_DEBUG   "-O0 -g3")
-    set(CMAKE_CXX_FLAGS_RELEASE "-O3 -ffast-math -funroll-loops -ftree-vectorize -Wno-unused")
+    set(CMAKE_CXX_FLAGS_DEBUG   "-Og -g3")
+    set(CMAKE_CXX_FLAGS_RELEASE "-g1 -O3 -ffast-math -funroll-loops -ftree-vectorize -Wno-unused")
     set(CMAKE_CXX_FLAGS_PROFILE "${CMAKE_CXX_FLAGS_RELEASE} -g -pg")
     if(NOT ${CMAKE_SYSTEM_NAME} STREQUAL "Darwin")
         # radovan: vpotdamp code needs this
@@ -31,8 +31,8 @@ endif()
 
 if (CMAKE_CXX_COMPILER_ID MATCHES Intel)
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -g -fno-rtti -fno-exceptions -Wall")
-    set(CMAKE_CXX_FLAGS_DEBUG   "-O0")
-    set(CMAKE_CXX_FLAGS_RELEASE "-O3")
+    set(CMAKE_CXX_FLAGS_DEBUG   "-g -O0")
+    set(CMAKE_CXX_FLAGS_RELEASE "-g1 -O3")
     set(CMAKE_CXX_FLAGS_PROFILE "${CMAKE_CXX_FLAGS_RELEASE} -g -pg")
     set (CMAKE_CXX_LINK_FLAGS "${CMAKE_CXX_LINK_FLAGS} -shared-intel")
 

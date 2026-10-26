@@ -4,3 +4,6 @@
 [submodule "external/pelib"]
 	path = external/pelib
 	url = https://gitlab.com/pe-software/pelib.git
+[submodule "external/libxc"]
+	path = external/libxc
+	url = https://gitlab.com/libxc/libxc.git

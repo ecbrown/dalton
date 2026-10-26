@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+# Copyright (C) The Dalton Authors. SPDX-License-Identifier: LGPL-2.1-or-later
+"""Functional-dependent grids and explicit overrides on H2."""
+import os
+from pathlib import Path
+import re
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+from runtest_dalton import TestRun
+
+test = TestRun(__file__, sys.argv)
+Path('h2.mol').write_text('''BASIS
+cc-pVDZ
+H2
+DFT grid defaults
+Atomtypes=1 NoSymmetry
+Charge=1 Atoms=2
+H 0 0 -0.7
+H 0 0 0.7
+''')
+
+# Check resolved families, including a later MGGA ingredient, a Laplacian
+# functional, and an inactive MGGA component that must leave PBE unchanged.
+cases = (
+    ('native', 'PBE', '', 1e-13, 35),
+    ('lda', 'LIBXC LDA', '', 1e-13, 35),
+    ('gga', 'LIBXC PBE', '', 1e-13, 35),
+    ('alias', 'LIBXC r2SCAN', '', 2e-15, 64),
+    ('explicit', 'LIBXC MGGA_X_TPSS MGGA_C_TPSS', '', 2e-15, 64),
+    ('hybrid', 'LIBXC HYB_MGGA_XC_TPSSH', '', 2e-15, 64),
+    ('mixed', 'LIBXC GGA_X_PBE MGGA_C_TPSS', '', 2e-15, 64),
+    ('laplacian', 'LIBXC MGGA_X_BR89 LDA_C_VWN', '', 2e-15, 64),
+    ('inactive', 'LIBXC GGA_X_PBE GGA_C_PBE 0*MGGA_X_BR89', '', 1e-13, 35),
+    ('normal', 'LIBXC r2SCAN', '.NORMAL\n', 1e-13, 35),
+    ('fine', 'LIBXC r2SCAN', '.FINE\n', 1e-13, 42),
+    ('radial', 'LIBXC r2SCAN', '.RADINT\n1e-13\n', 1e-13, 64),
+    ('angular', 'LIBXC r2SCAN', '.ANGINT\n35\n', 2e-15, 35),
+    ('ultrafine', 'LIBXC r2SCAN', '.ULTRAF\n', 2e-15, 64),
+    # Exercise the minimal input without any *DFT INPUT block as well.
+    ('minimal', 'LIBXC r2SCAN', None, 2e-15, 64),
+)
+energies = {}
+for name, functional, settings, radial, angular in cases:
+    grid_input = '' if settings is None else '*DFT INPUT\n' + settings
+    Path(name + '.dal').write_text(
+        '**DALTON\n.RUN WAVE\n.DIRECT\n**WAVE FUNCTIONS\n.DFT\n' +
+        functional + '\n*SCF INPUT\n.THRESHOLD\n1e-8\n' +
+        grid_input + '**END OF\n')
+    test.run([name + '.dal'], ['h2.mol'])
+    output = Path(name + '_h2.out').read_text()
+    if settings is not None:
+        match = re.search(r'DFT radial quadrature accuracy and ang\. '
+                          r'expansion order:\s*(\S+)\s+(\d+)', output)
+        if match is None or (float(match[1].replace('D', 'E')), int(match[2])) != (radial, angular):
+            raise RuntimeError('Incorrect integration grid: ' + name)
+    match = re.search(r'Final DFT energy:\s*(\S+)', output)
+    if match is None:
+        raise RuntimeError('Missing converged energy: ' + name)
+    energies[name] = float(match[1].replace('D', 'E'))
+
+for name in ('alias', 'minimal'):
+    if abs(energies[name] - energies['ultrafine']) > 1e-10:
+        raise RuntimeError('Default and explicit ultrafine energies differ: ' + name)
+
+sys.exit(test.return_code)

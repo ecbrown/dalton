@@ -73,6 +73,17 @@ set(DALTON_C_SOURCES
     DALTON/dft/quad-strict.c
     DALTON/pdpack/scatter-io.c
     )
+if(ENABLE_LIBXC)
+    list(APPEND DALTON_C_SOURCES DALTON/dft/xc-libxc.c)
+    list(APPEND DALTON_C_SOURCES DALTON/dft/xc-mgga-hessian.c)
+    list(APPEND DALTON_C_SOURCES DALTON/dft/xc-magnetic.c)
+    if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        # Lifecycle argument validation must recognize NaN and infinity.
+        set_source_files_properties(DALTON/dft/xc-libxc.c PROPERTIES
+            COMPILE_FLAGS "-fno-finite-math-only")
+    endif()
+endif()
+
 set(DALTON_FIXED_FORTRAN_SOURCES
     DALTON/main/dalgnr.F
     DALTON/main/dalpar.F

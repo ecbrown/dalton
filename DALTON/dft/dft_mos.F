@@ -46,8 +46,8 @@ Ckr
 C     Kickstart for parallel calculations
 C
       CALL KICK_SLAVES_MOMO(NBAST,NORBT,WORK(KDMAT),WORK(KCMOS),IPRINT)
-      CALL DFTINT(WORK(KDMAT),1,0,.FALSE.,WORK(KLAST),LWRK,
-     &            DFTMO2,WORK(KCMOS),ELE)
+      CALL DFTMOINT(WORK(KDMAT),WORK(KLAST),LWRK,
+     &               WORK(KCMOS),ELE)
       CALL DFT_MOMO_COLLECT(WORK(KCMO2),N2ORBX,WORK(KLAST),LWRK)
       IF(IPRINT.GE.0) WRITE(LUPRI,'(A,F20.14)')
      &     ' Electrons in DFTMOMO:', ELE
@@ -209,8 +209,8 @@ C
       CALL MPI_BCAST(WORK(KCMOS),NBAST*NORBT,MPI_DOUBLE_PRECISION,
      &               MASTER,MPI_COMM_WORLD,IERR)
       CALL DZERO(WORK(KCMO2),2*N2ORBX)
-      CALL DFTINT(WORK(KDMAT),1,0,.FALSE.,WORK(KLAST),LWRK,
-     &            DFTMO2,WORK(KCMOS),ELE)
+      CALL DFTMOINT(WORK(KDMAT),WORK(KLAST),LWRK,
+     &               WORK(KCMOS),ELE)
       CALL DFT_MOMO_COLLECT(WORK(KCMO2),N2ORBX,WORK(KLAST),LWRK)
       RETURN
       END
@@ -230,4 +230,16 @@ C
       END
       SUBROUTINE KRDUMMY
       RETURN
+      END
+
+C     MO overlap diagnostics depend only on AO values and quadrature. They
+C     never evaluate a functional and can use the original callback ABI
+C     even when the selected backend requires additional density ingredients.
+      SUBROUTINE DFTMOINT(DMAT,WORK,LFREE,CMO,ELE)
+#include "implicit.h"
+#include "inforb.h"
+      DIMENSION DMAT(NBAST,NBAST),WORK(LFREE),CMO(*)
+      EXTERNAL DFTMO2
+      CALL DFTINT_DRIVER(DMAT,1,0,.FALSE.,WORK,LFREE,
+     &                   DFTMO2,CMO,ELE,.FALSE.,.FALSE.)
       END

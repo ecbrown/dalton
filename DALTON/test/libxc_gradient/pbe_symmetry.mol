@@ -1,0 +1,10 @@
+BASIS
+3-21G
+Water
+Gradient
+Atomtypes=2
+Charge=8 Atoms=1
+O 0 -0.2249 0
+Charge=1 Atoms=2
+H 1.4523 0.8996 0
+H -1.4523 0.8996 0

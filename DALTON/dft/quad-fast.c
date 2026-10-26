@@ -49,6 +49,10 @@
 #include <sys/times.h>
 #include <unistd.h>
 #include "general.h"
+#ifdef ENABLE_LIBXC
+#include "xc-backend.h"
+#include <string.h>
+#endif
 
 #if defined(VAR_MPI)
 #include <mpi.h>
@@ -456,6 +460,34 @@ add_dft_contribution(DftGrid* grid, QuadFastData* d)
     ThirdDrv drvs; /* the functional derivatives */
     integer sY = d->ispinY, sZ = d->ispinZ;
 
+#ifdef ENABLE_LIBXC
+    DaltonXCQuadratic xc;
+    int use_libxc = selected_func == &LibxcFunctional && grid->dogga;
+    if (use_libxc) {
+        real y[4] = {d->yy, d->trY[0], d->trY[1], d->trY[2]};
+        real z[4] = {d->zz, d->trZ[0], d->trZ[1], d->trZ[2]};
+        real yz[4] = {d->yzzy, d->trYZZY[0], d->trYZZY[1], d->trYZZY[2]};
+        if (grid->xc_restricted[3])
+            dalton_libxc_restricted_quadratic_apply(grid->xc_restricted[3],grid->curr_weight,
+                d->grada,y,z,yz,&xc);
+        else dalton_libxc_quadratic_apply(grid->xc_result[3], grid->curr_weight, d->grada,
+                               y, z, yz, sY, sZ, &xc);
+        memset(&drvs, 0, sizeof(drvs));
+    } else
+#endif
+#ifdef ENABLE_LIBXC
+    if(selected_func==&LibxcFunctional && grid->xc_restricted[3]) {
+        memset(&drvs,0,sizeof(drvs));
+        drvs.fR=grid->curr_weight*grid->xc_restricted[3]->first[0];
+        drvs.fRR[0]=2*grid->curr_weight*grid->xc_restricted[3]->second[0];
+        drvs.fRRR[0]=4*grid->curr_weight*grid->xc_restricted[3]->third[0];
+    } else if(selected_func==&LibxcFunctional) {
+        FunThirdFuncDrv d;drv3_clear(&d);
+        dalton_libxc_legacy_accumulate(&d,grid->curr_weight,&grid->dp,
+                                      grid->xc_result[3],3);
+        dftpot2_apply(&drvs,&d,&grid->dp,grid->dogga);
+    } else
+#endif
     dftpot2_(&drvs, grid->curr_weight, &grid->dp,
              grid->dogga, d->ispinY != d->ispinZ);
     /* and first order contribution */
@@ -476,6 +508,13 @@ add_dft_contribution(DftGrid* grid, QuadFastData* d)
              drvs.fRRG[sZ]*d->zz*d->trYsum*(1+sgn[sY])+
              0.5*drvs.fRG[0]*(1+sgn[sY]*sgn[sZ])*d->trYZZYsum +
   	     0.5*drvs.fRG[0]*(sgn[sY]+sgn[sZ])*d->trYtimesZ;
+
+#ifdef ENABLE_LIBXC
+    if (use_libxc) {
+        pref = 0.5*xc.fock[0];
+        pref2b = xc.y[0]; pref2c = xc.z[0]; pref3 = xc.yz[0];
+    }
+#endif
 
     /* #define OLD_CODE */
 #ifndef OLD_CODE
@@ -528,6 +567,9 @@ add_dft_contribution(DftGrid* grid, QuadFastData* d)
 	/* distribute two-index transformed densities */
         if(d->addfock) {
             pref = (drvs.fZ+0.5*drvs.fG)*d->grada[x];
+#ifdef ENABLE_LIBXC
+            if (use_libxc) pref = 0.5*xc.fock[x+1];
+#endif
             for(q=0; q<inforb_.norbt; q++) {
                 integer dq=q*inforb_.norbt;
                 for(p=0; p<inforb_.norbt; p++) {
@@ -579,6 +621,12 @@ add_dft_contribution(DftGrid* grid, QuadFastData* d)
         pref3 += 2*drvs.fZ*d->trYZZY[x];
 	/* gamma 3st term */
 	pref3 += sgn[sY]*sgn[sZ]*drvs.fG*d->trYZZY[x]; 
+
+#ifdef ENABLE_LIBXC
+        if (use_libxc) {
+            pref2b = xc.y[x+1]; pref2c = xc.z[x+1]; pref3 = xc.yz[x+1];
+        }
+#endif
 
         for(q=0; q<inforb_.norbt; q++) {
             integer dq=q*inforb_.norbt;
@@ -710,7 +758,7 @@ dftqrcf_(real* fi, real* cmo, real* kappaY, integer* symY, integer* spinY,
 {
     static integer msg_printed = 0;
     struct tms starttm, endtm; clock_t utm;
-    DftCallbackData cbdata[1];
+    DftCallbackData cbdata[1] = {{0}};
     real electrons;
     QuadFastData* data;
 
@@ -725,10 +773,16 @@ dftqrcf_(real* fi, real* cmo, real* kappaY, integer* symY, integer* spinY,
         msg_printed = 1;
     }
 
+#ifdef ENABLE_LIBXC
+    if (selected_func == &LibxcFunctional)
+        dalton_libxc_require_quadratic_spin(*spinY, *spinZ);
+#endif
     data = quadfast_data_new(kappaY, *symY, *spinY, kappaZ, *symZ, *spinZ,
                              *addfock); 
 
     cbdata[0].callback = (DftCallback)fast_callback;
+    cbdata[0].xc_orders = 8;
+    cbdata[0].xc_singlet_orders = !*spinY && !*spinZ && inforb_.nasht==0 ? 8 : 0;
     cbdata[0].cb_data  = data;
     times(&starttm);
 

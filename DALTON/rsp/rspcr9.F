@@ -46,6 +46,19 @@ C
 #include "wrkrsp.h"
 #include "infrsp.h"
 C
+      LOGICAL FUN_IS_LIBXC,DFT_NEED_META
+      EXTERNAL FUN_IS_LIBXC,DFT_NEED_META
+C     The high-spin driver supplies the complete alpha Fock and occupied
+C     density. Its active Fock output is unused when NISHT is zero.
+      IF (DODFT.AND.FUN_IS_LIBXC().AND.DFT_NEED_META()
+     &    .AND.NISHT.EQ.0.AND.NASHT.GT.0) THEN
+         IF (LWRK.LE.N2ORBX) CALL ERRWRK('C3POL',N2ORBX,LWRK)
+         CALL Q3FOCK(VECB,VECC,KZYVB,KZYVC,ISYMB,ISYMC,0,0,
+     &      CMO,MJWOP,FC,FC,FDTI,WRK,WRK(N2ORBX+1),
+     &      LWRK-N2ORBX)
+         RETURN
+      END IF
+C
       CALL QENTER('C3FOCK')
       IF (8*N2BASX .GT. LWRK) THEN
          WRITE (LUPRI,'(A)') ' Due to lack of available memory, I '//
@@ -495,10 +508,10 @@ C
       RETURN
       END
 C
-      SUBROUTINE C4FOCK(IBCDEQ,FTTI,VECB,VECC,VECD,
+      SUBROUTINE C4FOCK(IBCDEQ,FTTI,FTTO,VECB,VECC,VECD,
      *                 ZYMB,ZYMC,ZYMD,KZYVB,KZYVC,KZYVD,
      *                 ISYMA,ISYMB,ISYMC,ISYMD,
-     *                 CMO,FC,MJWOP,WRK,LWRK)
+     *                 CMO,FC,FV,MJWOP,WRK,LWRK)
 C
 C PURPOSE:
 C To calculate Fock matrix (FTTI) with triply one-index transformed
@@ -509,7 +522,7 @@ C                    memory
 C
 #include "implicit.h"
 C
-      DIMENSION FTTI(N2ORBX)
+      DIMENSION FTTI(N2ORBX),FTTO(N2ORBX),FV(*)
       DIMENSION VECB(*),VECC(*),VECD(*)
       DIMENSION ZYMB(NORBT,NORBT),ZYMC(NORBT,NORBT),ZYMD(NORBT,NORBT)
       DIMENSION CMO(*),FC(*),WRK(*)
@@ -526,6 +539,20 @@ C
       DIMENSION MJWOP(2,MAXWOP,8)
 #include "wrkrsp.h"
 #include "infrsp.h"
+#include "infspi.h"
+C
+      LOGICAL FUN_IS_LIBXC,DFT_NEED_META
+      EXTERNAL FUN_IS_LIBXC,DFT_NEED_META
+      IF (DODFT.AND.FUN_IS_LIBXC()
+     &    .AND.(NASHT.GT.0.OR.ISPINB+ISPINC+ISPIND.GT.0)) THEN
+         CALL GTZYMT(1,VECB,KZYVB,ISYMB,ZYMB,MJWOP)
+         CALL GTZYMT(1,VECC,KZYVC,ISYMC,ZYMC,MJWOP)
+         CALL GTZYMT(1,VECD,KZYVD,ISYMD,ZYMD,MJWOP)
+         CALL SPIN4FOCK(FTTI,FTTO,CMO,ZYMB,ZYMC,ZYMD,
+     &                 ISYMB,ISYMC,ISYMD,ISPINB,ISPINC,ISPIND,
+     &                 FC,FV,WRK,LWRK)
+         RETURN
+      END IF
 C
       IF (14*N2BASX .GT. LWRK) THEN
          WRITE (LUPRI,'(A)') ' Due to potential lack of available '//

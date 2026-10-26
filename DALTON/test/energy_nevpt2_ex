@@ -91,9 +91,9 @@ cat >>energy_nevpt2_ex.check <<'%EOF%'
 log=$1
 
 if [ `uname` = Linux ]; then
-   GREP="egrep -a -i"
+   GREP="grep -E -a -i"
 else
-   GREP="egrep -i"
+   GREP="grep -E -i"
 fi
 
 # Reading from basis set library:
