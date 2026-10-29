@@ -964,15 +964,18 @@ C             HFSRDFT call, we assume the HFSRDFT is done by now!)
 C
 C *** POPULATION ANALYSIS AND PROPERTIES
 C
-      IF (FLAG(6) .AND. NUMRUN .GT. 0) THEN
+!     IF (FLAG(6) .AND. NUMRUN .GT. 0) THEN
+      IF (NUMRUN .GT. 0) THEN ! hjaaj Oct 26: always do minimum popana
          KDV   = 1
          KWRK1 = KDV + NNASHX
          LWRK1 = LWORK - KWRK1
          CALL SIRPOP('FINAL',WORK(KDV),WORK(KWRK1),LWRK1)
-         CALL FLSHFO(LUW4)
-         IF (LUPRI.NE.LUW4) CALL FLSHFO(LUPRI)
-         IF (LUSTAT.NE.LUW4 .AND. LUSTAT.NE.LUPRI) CALL FLSHFO(LUSTAT)
+         flush(LUPRI)
+         IF (LUPRI.NE.LUW4) flush(LUW4)
+         IF (LUSTAT.NE.LUW4 .AND. LUSTAT.NE.LUPRI) flush(LUSTAT)
       END IF
+
+C *** Static Exchange calculation
 
       IF (DOSTEX) THEN
          CALL STXCTL(WORK,LWORK)

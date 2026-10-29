@@ -158,14 +158,14 @@
   Hans Agren,                  KTH Stockholm,             Sweden      (SIRIUS module, RESPONS, MC-SCRF solvation)
  --------------------------------------------------------------------------------
 
-     Date and time (Linux)  : Thu Oct 22 20:34:05 2026
+     Date and time (Linux)  : Thu Oct 29 12:20:14 2026
      Host name              : adm-110765.pc.sdu.dk                    
 
  * Work memory size             :    64000000 =  488.28 megabytes.
 
  * Directories for basis set searches:
-   1) /home/hjj/progs/gitDalton_hjaaj-apsg/build_master_intelmpi32/test/energy_nosymm
-   2) /home/hjj/progs/gitDalton_hjaaj-apsg/build_master_intelmpi32/basis
+   1) /home/hjj/progs/gitDalton_hjaaj-apsg/build_master_newintelmpi32/test/energy_nosymm
+   2) /home/hjj/progs/gitDalton_hjaaj-apsg/build_master_newintelmpi32/basis
 
 
 Compilation information
@@ -194,9 +194,9 @@ Compilation information
                           | pack95_lp64.a;/opt/intel/oneapi/mkl/2026.2/lib/int
                           | el64/libmkl_intel_lp64.so
  Static linking           | OFF
- Last Git revision        | 8c97db83673469ffbd81e0780ee7348f02eba0d0
+ Last Git revision        | a96222c43f3b0b7ceed760195feeec956d063e13
  Git branch               | hj-update-master
- Configuration time       | 2026-10-22 20:32:15.877085
+ Configuration time       | 2026-10-29 12:20:05.493210
 
  * Sequential calculation.
 
@@ -278,7 +278,7 @@ H2   -1.45235 0.899623 0.0
   Number of basis sets to read;    2
   The basis set is "cc-pVDZ" from the basis set library.
   Basis set file used for this atomic type with Z =   8 :
-     "/home/hjj/progs/gitDalton_hjaaj-apsg/build_master_intelmpi32/basis/cc-pVDZ"
+     "/home/hjj/progs/gitDalton_hjaaj-apsg/build_master_newintelmpi32/basis/cc-pVDZ"
 
   Atomic type no.    2
   --------------------
@@ -287,7 +287,7 @@ H2   -1.45235 0.899623 0.0
   Number of basis sets to read;    2
   The basis set is "cc-pVDZ" from the basis set library.
   Basis set file used for this atomic type with Z =   1 :
-     "/home/hjj/progs/gitDalton_hjaaj-apsg/build_master_intelmpi32/basis/cc-pVDZ"
+     "/home/hjj/progs/gitDalton_hjaaj-apsg/build_master_newintelmpi32/basis/cc-pVDZ"
 
 
                          SYMGRP: Point group information
@@ -479,7 +479,7 @@ Calculation of 2-electron integrals are postponed until they are needed.
  **********************************************************************
 
  
-     Date and time (Linux)  : Thu Oct 22 20:34:05 2026
+     Date and time (Linux)  : Thu Oct 29 12:20:14 2026
      Host name              : adm-110765.pc.sdu.dk                    
 
  Title lines from ".mol" input file:
@@ -644,7 +644,7 @@ Calculating AOSUPINT
 --------------------------------------------------------------------------------
 
 
- CPU and wall time for SCF :       0.019       0.019
+ CPU and wall time for SCF :       0.018       0.018
 
 
  ----- Output from SIRIUS MP2 module -----
@@ -688,15 +688,13 @@ Calculating AOSUPINT
  Natural orbital occupation numbers, symmetry 1 (irrep A  )
  Sum =    10.00000000; RHF =    10.00000000; Difference =     0.00000000
 
-         1.99990776     1.98688812     1.97395691     1.96991989     1.96784854
-         0.02381946     0.02159538     0.01750314     0.01037917     0.00548121
-         0.00514075     0.00467520     0.00408130     0.00397740     0.00094720
-         0.00089853     0.00061968     0.00053531     0.00047702     0.00045840
-         0.00041081     0.00039136     0.00004517     0.00004229
+    1:  1.99990776  1.98688812  1.97395691  1.96991989  1.96784854 /  0.02381946  0.02159538  0.01750314  0.01037917  0.00548121
+   11:  0.00514075  0.00467520  0.00408130  0.00397740  0.00094720 /  0.00089853  0.00061968  0.00053531  0.00047702  0.00045840
+   21:  0.00041081  0.00039136  0.00004517  0.00004229
 
- Time used for MP2 natural orbitals :       0.007 CPU seconds,       0.006 wall seconds.
+ Time used for MP2 natural orbitals :       0.007 CPU seconds,       0.007 wall seconds.
 
- CPU and wall time for MP2 :       0.007       0.006
+ CPU and wall time for MP2 :       0.007       0.007
 
 
         SIRIUS MCSCF optimization (SIROPT)
@@ -707,7 +705,7 @@ Calculating AOSUPINT
  ----- Output from SIRIUS CI module (CICTL) -----
 
 
- 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.003       0.003
+ 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.003       0.004
 
  (CIST1) 8 lowest diagonal elements:
 
@@ -774,7 +772,7 @@ Occupation numbers of the active natural orbitals:
  --- MACRO ITERATION  2 ---
  --------------------------
 
- 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.006       0.006
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.006       0.005
 
  Total MCSCF energy       :           -76.147480267157178  (MACRO    2)
 
@@ -847,8 +845,8 @@ Occupation numbers of the active natural orbitals:
  *** Optimization control: MCSCF converged ***
      Number of macro iterations used            4
      Number of micro iterations used           23
-     Total number of CPU seconds used         0.18
-     Total WALL time used (seconds)           0.18
+     Total number of CPU seconds used         0.17
+     Total WALL time used (seconds)           0.17
 
 --------------------------------------------------------------------------------
 
@@ -905,7 +903,7 @@ Occupation numbers of the active natural orbitals:
 --------------------------------------------------------------------------------
 
 
- CPU and wall time for MCSCF :       0.183       0.183
+ CPU and wall time for MCSCF :       0.173       0.173
 
 
                      .----------------------------------------.
@@ -914,7 +912,7 @@ Occupation numbers of the active natural orbitals:
 
 
  
-     Date and time (Linux)  : Thu Oct 22 20:34:05 2026
+     Date and time (Linux)  : Thu Oct 29 12:20:14 2026
      Host name              : adm-110765.pc.sdu.dk                    
 
 
@@ -937,9 +935,9 @@ Occupation numbers of the active natural orbitals:
   ITER ITMIC NCLIN NOLIN   TIMMAC    TIMITR    TIMMIC    TIMLIN    TIMMIC/ITMIC
  ------------------------------------------------------------------------------
 
-    1     6     4     3      0.04      0.01      0.03      0.03      0.01
-    2     7     5     3      0.05      0.01      0.04      0.04      0.01
-    3    10     7     4      0.06      0.01      0.05      0.05      0.01
+    1     6     4     3      0.04      0.01      0.03      0.03      0.00
+    2     7     5     3      0.05      0.01      0.03      0.03      0.00
+    3    10     7     4      0.06      0.01      0.05      0.05      0.00
     4     0     0     0      0.01      0.01      0.00      0.00
 
 
@@ -995,7 +993,7 @@ Occupation numbers of the active natural orbitals:
 @    Final gradient norm:           0.000008598640
 
  
-     Date and time (Linux)  : Thu Oct 22 20:34:05 2026
+     Date and time (Linux)  : Thu Oct 29 12:20:14 2026
      Host name              : adm-110765.pc.sdu.dk                    
 
  Occupancies of natural orbitals
@@ -1014,54 +1012,29 @@ Occupation numbers of the active natural orbitals:
  (Reference: M. Head-Gordon, Chemical Physics Letters 372 (2003) 508-511)
 
 
-      MO gross populations of atomic GTO shells >5.00D-04
+      MO gross populations of atomic GTO shells >5.00D-03
       Type:   HJPOP    
 
-MO number         1         2         3         4         5         6         7         8         9        10
-Occupation   2.000000  1.989081  1.981381  1.976437  1.974628  0.025215  0.024209  0.017799  0.011251  0.000000
-==========   ========  ========  ========  ========  ========  ========  ========  ========  ========  ========
-O      1s    1.000016  0.844238  0.000000 -0.014172  0.000000  0.000000  0.034690  0.000000  0.593823  0.000000
-O      2px   0.000000  0.000000  0.000000  0.000000  0.589718  0.495822  0.000000  0.000000  0.000000 -0.333711
-O      2py   0.000007  0.071894  0.000000  0.693544  0.000000  0.000000  0.457850  0.000000  0.297542  0.000000
-O      2pz   0.000000  0.000000  0.973681  0.000000  0.000000  0.000000  0.000000  0.920706  0.000000  0.000000
-O      3d2-  0.000000  0.000000  0.000000  0.000000  0.005293 -0.008896  0.000000  0.000000  0.000000  0.012644
-O      3d1-  0.000000  0.000000  0.000586  0.000000  0.000000  0.000000  0.000000  0.002060  0.000000  0.000000
-O      3d0   0.000000 -0.000076  0.000000  0.001306  0.000000  0.000000 -0.001684  0.000000 -0.000015  0.000000
-O      3d1+  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000
-O      3d2+ -0.000000  0.000138  0.000000 -0.000074  0.000000  0.000000 -0.000222  0.000000  0.002484  0.000000
-H1     1s    0.000002  0.028934  0.000000  0.147693  0.196972  0.266416  0.256871  0.000000  0.037242  0.695628
-H1     2px  -0.000008  0.005544  0.000000  0.011915 -0.000565 -0.006641 -0.006509  0.000000 -0.000160 -0.025955
-H1     2py  -0.000006  0.007426  0.000000  0.000091  0.006088 -0.003239  0.004321  0.000000  0.016001 -0.009139
-H1     2pz   0.000000  0.000000  0.012866  0.000000  0.000000  0.000000  0.000000  0.038617  0.000000  0.000000
-H2     1s    0.000002  0.028934  0.000000  0.147693  0.196972  0.266416  0.256871  0.000000  0.037242  0.695628
-H2     2px  -0.000008  0.005544  0.000000  0.011915 -0.000565 -0.006641 -0.006509  0.000000 -0.000160 -0.025955
-H2     2py  -0.000006  0.007426  0.000000  0.000091  0.006088 -0.003239  0.004321  0.000000  0.016001 -0.009139
-H2     2pz   0.000000  0.000000  0.012866  0.000000  0.000000  0.000000  0.000000  0.038617  0.000000  0.000000
-
-MO number        11        12        13        14
-Occupation   0.000000  0.000000  0.000000  0.000000
-==========   ========  ========  ========  ========
-O      1s   -0.642120  0.000000  0.371733  0.000000
-O      2px   0.000000  1.086426  0.000000  0.000000
-O      2py  -0.056336  0.000000  0.030368  0.000000
-O      2pz   0.000000  0.000000  0.000000  0.000000
-O      3d2-  0.000000  0.016488  0.000000  0.000000
-O      3d1-  0.000000  0.000000  0.000000  0.000000
-O      3d0   0.006725  0.000000  0.005126  0.000000
-O      3d1+  0.000000  0.000000  0.000000  0.073445
-O      3d2+  0.001981  0.000000  0.049496  0.000000
-H1     1s    0.871814 -0.043195 -0.026873  0.000000
-H1     2px  -0.013110  0.005880  0.192455  0.000000
-H1     2py  -0.013828 -0.014142  0.106056  0.000000
-H1     2pz   0.000000  0.000000  0.000000  0.463278
-H2     1s    0.871814 -0.043195 -0.026873  0.000000
-H2     2px  -0.013110  0.005880  0.192455  0.000000
-H2     2py  -0.013828 -0.014142  0.106056  0.000000
-H2     2pz   0.000000  0.000000  0.000000  0.463278
+MO number         1         2         3         4         5         6         7         8         9
+Occupation   2.000000  1.989081  1.981381  1.976437  1.974628  0.025215  0.024209  0.017799  0.011251
+==========   ========  ========  ========  ========  ========  ========  ========  ========  ========
+O      1s      1.0000    0.8442    0.0000   -0.0142    0.0000    0.0000    0.0347    0.0000    0.5938
+O      2px     0.0000    0.0000    0.0000    0.0000    0.5897    0.4958    0.0000    0.0000    0.0000
+O      2py     0.0000    0.0719    0.0000    0.6935    0.0000    0.0000    0.4579    0.0000    0.2975
+O      2pz     0.0000    0.0000    0.9737    0.0000    0.0000    0.0000    0.0000    0.9207    0.0000
+O      3d2-    0.0000    0.0000    0.0000    0.0000    0.0053   -0.0089    0.0000    0.0000    0.0000
+H1     1s      0.0000    0.0289    0.0000    0.1477    0.1970    0.2664    0.2569    0.0000    0.0372
+H1     2px    -0.0000    0.0055    0.0000    0.0119   -0.0006   -0.0066   -0.0065    0.0000   -0.0002
+H1     2py    -0.0000    0.0074    0.0000    0.0001    0.0061   -0.0032    0.0043    0.0000    0.0160
+H1     2pz     0.0000    0.0000    0.0129    0.0000    0.0000    0.0000    0.0000    0.0386    0.0000
+H2     1s      0.0000    0.0289    0.0000    0.1477    0.1970    0.2664    0.2569    0.0000    0.0372
+H2     2px    -0.0000    0.0055    0.0000    0.0119   -0.0006   -0.0066   -0.0065    0.0000   -0.0002
+H2     2py    -0.0000    0.0074    0.0000    0.0001    0.0061   -0.0032    0.0043    0.0000    0.0160
+H2     2pz     0.0000    0.0000    0.0129    0.0000    0.0000    0.0000    0.0000    0.0386    0.0000
 
       End of orbital population output
 
-File label for MO orbitals:  22Oct26   (CNOORB)
+File label for MO orbitals:  29Oct26   (CNOORB)
 
  (Only coefficients > 0.0100 are printed.)
 
@@ -1511,18 +1484,18 @@ Tot           0.363848           0.924809           3.084831
 
  Orbital     XX       YY       ZZ       XY       XZ       YZ       RR         <r2>
 
-    1      0.0354   0.1362   0.0354   0.0000   0.0000   0.0000   0.2070     0.1035
-    2      1.1675   1.5573   1.0052   0.0000   0.0000   0.0000   3.7300     1.8752
-    3      0.9049   0.9366   2.4987   0.0000   0.0000   0.0000   4.3402     2.1905
-    4      1.6009   2.4964   0.8314   0.0000   0.0000   0.0000   4.9287     2.4937
-    5      3.5137   1.2431   0.8472  -0.0000   0.0000   0.0000   5.6040     2.8380
-    6      0.0508   0.0218   0.0103   0.0000   0.0000   0.0000   0.0828     3.2853
-    7      0.0339   0.0336   0.0111  -0.0000   0.0000   0.0000   0.0786     3.2465
-    8      0.0153   0.0145   0.0384   0.0000   0.0000   0.0000   0.0682     3.8318
-    9      0.0130   0.0210   0.0102   0.0000   0.0000   0.0000   0.0441     3.9231
- Summed   -7.3353  -6.4605  -5.2879   0.0000   0.0000   0.0000    trace = -19.0836
- Nuclear   4.2186   2.0233   0.0000   0.0000   0.0000   0.0000    trace =   6.2419
- Total    -3.1166  -4.4372  -5.2879   0.0000   0.0000   0.0000    trace = -12.8417
+    1         0.0354   0.1362   0.0354   0.0000   0.0000   0.0000   0.2070     0.1035
+    2         1.1675   1.5573   1.0052   0.0000   0.0000   0.0000   3.7300     1.8752
+    3         0.9049   0.9366   2.4987   0.0000   0.0000   0.0000   4.3402     2.1905
+    4         1.6009   2.4964   0.8314   0.0000   0.0000   0.0000   4.9287     2.4937
+    5         3.5137   1.2431   0.8472  -0.0000   0.0000   0.0000   5.6040     2.8380
+    6         0.0508   0.0218   0.0103   0.0000   0.0000   0.0000   0.0828     3.2853
+    7         0.0339   0.0336   0.0111  -0.0000   0.0000   0.0000   0.0786     3.2465
+    8         0.0153   0.0145   0.0384   0.0000   0.0000   0.0000   0.0682     3.8318
+    9         0.0130   0.0210   0.0102   0.0000   0.0000   0.0000   0.0441     3.9231
+ Electronic  -7.3353  -6.4605  -5.2879   0.0000   0.0000   0.0000    trace = -19.0836
+ Nuclear      4.2186   2.0233   0.0000   0.0000   0.0000   0.0000    trace =   6.2419
+ Total       -3.1166  -4.4372  -5.2879   0.0000   0.0000   0.0000    trace = -12.8417
 
           Quadrupole moments relative to mass center  0.000000 -0.099054  0.000000
 
@@ -1558,11 +1531,11 @@ Tot           0.363848           0.924809           3.084831
 
       End of quadrupole moment analysis
 
-  Total CPU  time used in SIRIUS :   0.22 seconds
-  Total wall time used in SIRIUS :   0.22 seconds
+  Total CPU  time used in SIRIUS :   0.20 seconds
+  Total wall time used in SIRIUS :   0.20 seconds
 
  
-     Date and time (Linux)  : Thu Oct 22 20:34:05 2026
+     Date and time (Linux)  : Thu Oct 29 12:20:14 2026
      Host name              : adm-110765.pc.sdu.dk                    
 
 
@@ -1570,9 +1543,9 @@ Tot           0.363848           0.924809           3.084831
                      | End of Wave Function Section (SIRIUS) |
                      `---------------------------------------'
 
-  Total CPU  time used in DALTON:   0.24 seconds
-  Total wall time used in DALTON:   0.24 seconds
+  Total CPU  time used in DALTON:   0.22 seconds
+  Total wall time used in DALTON:   0.22 seconds
 
  
-     Date and time (Linux)  : Thu Oct 22 20:34:05 2026
+     Date and time (Linux)  : Thu Oct 29 12:20:14 2026
      Host name              : adm-110765.pc.sdu.dk                    
