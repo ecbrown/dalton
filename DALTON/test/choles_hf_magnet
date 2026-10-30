@@ -95,7 +95,7 @@ CTRL[1]=1
 ERROR[1]="HF ENERGY NOT CORRECT"
 
 # Dipole moment
-CRIT1=`$GREP  "( -|-0)\.15588" $log | wc -l`
+CRIT1=`$GREP -l "( -|-0)\.15588" $log | wc -l`
 TEST[2]=$CRIT1
 CTRL[2]=1
 ERROR[2]="DIPOLE MOMENT NOT CORRECT"

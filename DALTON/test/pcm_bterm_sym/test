@@ -17,7 +17,7 @@ f.add(string = 'Final DFT energy',
 f.add(string = 'Total number of tesserae',
       rel_tolerance = 1.0e-1)
 
-f.add(string = 'Nuclear repulsion energy',
+f.add(string = 'Nuclear repulsion energy :',
       rel_tolerance = 1.0e-10)
 
 f.add(string = 'Point group',

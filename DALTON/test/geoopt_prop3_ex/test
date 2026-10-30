@@ -23,7 +23,7 @@ from runtest_config import configure
 assert version_info.major == 2
 
 f = [
-    get_filter(string='@  Nuclear repulsion energy',
+    get_filter(string='Nuclear repulsion energy :',
                abs_tolerance=1.0e-8),
     get_filter(string='Number of coordinates in each symmetry',
                abs_tolerance=1.0e-8),
@@ -54,7 +54,7 @@ f = [
                num_lines=36,
                abs_tolerance=1.0e-5),
     get_filter(from_string='Dipole moment components',
-               num_lines=5,
+               num_lines=8,
                abs_tolerance=1.0e-5),
     get_filter(from_string='Next geometry (au)',
                num_lines=6,
