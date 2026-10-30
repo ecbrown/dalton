@@ -2171,6 +2171,14 @@ C
           CIRESPON = .TRUE.
       END IF
 
+      ! consistency checks
+      read (LUSIFC)
+      read (LUSIFC) MISHT,MASHT,MOCCT,MORBT,MBAST,MCONF
+      IF (NISHT.NE.MISHT .OR. NASHT.NE.MASHT .OR.
+     &    NOCCT.NE.MOCCT .OR. NBAST.NE.MBAST .OR. NCONF.NE.MCONF) THEN
+         GO TO 8888
+      END IF
+
       IF (KEY .EQ. 'CMO') THEN
          READ (LUSIFC)
          READ (LUSIFC)

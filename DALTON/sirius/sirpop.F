@@ -145,10 +145,10 @@ C
          ELSE IF (POPKEY(1:5) .EQ. 'FINAL') THEN
             CALL RD_SIRIFC('DV',FOUND,DV)
             IF (.NOT.FOUND) THEN
-               NWARN = NWARN + 1
+               NINFO = NINFO + 1
                WRITE (LUPRI,'(//A/)')
-     &        ' WARNING, occupation of active orbitals not available,'//
-     &        ' population analysis aborted. Use ".TRACI" option.'
+     &        ' INFO, occupation of active orbitals not available'//
+     &        ' on SIRIFC, population analysis aborted.'
                GO TO 9999
             END IF
          ELSE
