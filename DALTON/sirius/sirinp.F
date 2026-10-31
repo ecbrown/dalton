@@ -1940,7 +1940,7 @@ C 2  SIRCTL  MCSCF optimization (call SIROPT)              GEN : MCSCF
 C 3  SIROUT  Canonical and natural orbitals, if converged  PRI : CANONI
 C 4  SIRCTL  CI calculation (CALL SIRCI, no orbital opt.)  CIC : general
 C 5  SIRCTL  Optimization result summary (CALL SIROUT)     PRI : SUMMARY
-C 6  SIRCTL  Population analysis (CALL SIRPOP)             POP : general
+C 6
 C 7
 C 8          (was CALL RSPDRV, now controlled by DORSP variable)
 C 9          (was CALL MP2CTL, now controlled by DOMP2 variable)
@@ -2013,8 +2013,8 @@ C 69 SIRCI   force H2AC integrals on disk                  CIC : DISKH2
 C 70
 C 71 SIRPOP  Do (not) calculate dipole moment              POP : DIPMOM
 C 72 SIRPOP  Do (not) calculate quadrupole moments         POP : QUADRP
-C 73 SIRPOP  Do (not) perform Mulliken population analysis.POP : MULLIK
-C 74 SIRPOP  Do (not) perform Virial analysis.             POP : VIRIAL
+C 73
+C 74
 C 75
 C 76 CINEX   WERESD-energy weighted residuals              CIC : WEIGHT
 C 77 CINEX   zero small elements in CI trial vectors       CIC : ZEROEL
@@ -4538,15 +4538,9 @@ C
 #include "infpri.h"
 C
       DATA TABLE /'.ALL   ','.DIPMOM','.GROSSA','.GROSSM','.MULLIK',
-     *            '.NETALL','.NETMO ','.QUADRP','.VIRIAL','.PRINT ',
+     *            '.NETALL','.NETMO ','.QUADRP','xxxxxxx','.PRINT ',
      &            '.HJPOP '/
 C
-C External flags
-      FLAG( 6) = .TRUE.
-      FLAG(71) = .TRUE.
-      FLAG(72) = .TRUE.
-      FLAG(73) = .TRUE.
-      FLAG(74) = .TRUE.
 C
 C     ***** PROCESS INPUT FOR POPINP *****
 C
@@ -4584,48 +4578,41 @@ C
          CALL QUIT('Illegal keyword for "*POPULATION ANALYSIS"')
 C
 C *** Option 1 >ALL   <  Do all options
-  101 FLAG(71) = .FALSE.
-      FLAG(72) = .FALSE.
-      FLAG(73) = .FALSE.
-      FLAG(74) = .FALSE.
+  101 FLAG(71) = .TRUE. ! DIPOL
+      FLAG(72) = .TRUE. ! QUADROPOL
       IPRMUL = MAX(IPRMUL,5)
       GO TO 100
 C
 C *** Option 2 >DIPMOM<  Dipol moments
-  102 FLAG(71) = .FALSE.
+  102 FLAG(71) = .TRUE.
       GO TO 100
 C
 C *** Option 3 >GROSSA<  All gross population analysis
-  103 FLAG(73) = .FALSE.
-      IPRMUL = MAX(IPRMUL,2)
+  103 IPRMUL = MAX(IPRMUL,2)
       GO TO 100
 C
 C *** Option 4 >GROSSM<  Gross MO population analysis
-  104 FLAG(73) = .FALSE.
-      IPRMUL = MAX(IPRMUL,1)
+  104 IPRMUL = MAX(IPRMUL,1)
       GO TO 100
 C
 C *** Option 5 >MULLIK<  Mulliken population analysis
-  105 FLAG(73) = .FALSE.
-      IPOPTYP  = 1
+  105 IPOPTYP  = 1
       GO TO 100
 C
 C *** Option 6 >NETALL<  All net population analysis
-  106 FLAG(73) = .FALSE.
-      IPRMUL = MAX(IPRMUL,8)
+  106 IPRMUL = MAX(IPRMUL,8)
       GO TO 100
 C
 C *** Option 7 >NETMO <  Net MO population analysis
-  107 FLAG(73) = .FALSE.
-      IPRMUL = MAX(IPRMUL,5)
+  107 IPRMUL = MAX(IPRMUL,5)
       GO TO 100
 C
 C *** Option 8 >QUADRP<  Quadrupole moments
-  108 FLAG(72) = .FALSE.
+  108 FLAG(72) = .TRUE.
       GO TO 100
 C
-C *** Option 9 >VIRIAL<  Virial analysis
-  109 FLAG(74) = .FALSE.
+C *** Option 9 >xxxxxx<
+  109 CONTINUE
       GO TO 100
 C
 C *** Option 10 >PRINT <  Print level
@@ -4634,8 +4621,7 @@ C *** Option 10 >PRINT <  Print level
       GO TO 100
 C
 C *** Option 11 >HJPOP <  HJAaJ population analysis
-  111 FLAG(73) = .FALSE.
-      IPOPTYP = 3
+  111 IPOPTYP = 3
       GO TO 100
 C
       END

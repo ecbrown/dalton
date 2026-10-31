@@ -81,8 +81,7 @@ f.add(string = 'Energy at effective geometry:',
 f.add(from_string = 'Dipole moment components',
       num_lines = 8,
 #      ignore_below = 1.0e-4,
-      abs_tolerance = 1.0e-5,
-      mask = [3])
+      abs_tolerance = 1.0e-5)
 
 # Dipole moment at effective geometry 
 f.add(from_string = 'Dipole moment at effective geometry',

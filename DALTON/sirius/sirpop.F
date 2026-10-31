@@ -80,12 +80,13 @@ C IPOPTYP in infinp.h: select type of population analysis
          QUADRM = .false.
          MULLKM = .true.
       ELSE IF (POPKEY(1:5) .EQ. 'FINAL') THEN
+         IF (IPRMUL .LT. 0) GO TO 9999 ! suppress all popana output
          CALL TITLER('--- SIRIUS Population Analysis ---',' ',200)
-         DIPOLM = .NOT.FLAG(71)
-         QUADRM = .NOT.FLAG(72)
-         MULLKM = .NOT.FLAG(73)
+         DIPOLM = FLAG(71)
+         QUADRM = FLAG(72)
+         MULLKM = .true. ! Oct 26: now always make minimum popana
       ELSE
-         CALL QUIT('Unrecognized POPKEY : '//POPKEY)
+         CALL QUIT('Unrecognized POPKEY in SIRPOP: '//POPKEY)
       END IF
 
 #if SIRPOP_DEBUG > 1
@@ -144,10 +145,10 @@ C
          ELSE IF (POPKEY(1:5) .EQ. 'FINAL') THEN
             CALL RD_SIRIFC('DV',FOUND,DV)
             IF (.NOT.FOUND) THEN
-               NWARN = NWARN + 1
+               NINFO = NINFO + 1
                WRITE (LUPRI,'(//A/)')
-     &        ' WARNING, occupation of active orbitals not available,'//
-     &        ' population analysis aborted. Use ".TRACI" option.'
+     &        ' INFO, occupation of active orbitals not available'//
+     &        ' on SIRIFC, population analysis aborted.'
                GO TO 9999
             END IF
          ELSE
@@ -211,11 +212,12 @@ C
 C
 C     *****     Dipole moment analysis
 C
-      IF (DIPOLM .OR. QUADRM) THEN
+      IF (IPRMUL .ge. 0) then
          KDIPM  = KFREE
          KWRK3D = KDIPM  + N2BASX*3
-         CALL POP_DIPMOM (DIPOL,WRK(KCMO),OCCUP,WRK(KDIPM),WRK(KWRK3D))
-      END IF
+         CALL POP_DIPMOM (DIPOL,DIPOLM,WRK(KCMO),OCCUP, ! if DIPOLM true, then print more
+     &      WRK(KDIPM),WRK(KWRK3D))
+      end if
 C
 C     *****     Quadrupole moment analysis
 C
@@ -980,7 +982,7 @@ C
       RETURN
       END
 C  /* Deck pop_dipmom */
-      SUBROUTINE POP_DIPMOM (DIPOL,CMO,OCCUP,DIPMAT,WRK)
+      SUBROUTINE POP_DIPMOM (DIPOL,FULL_PRINT,CMO,OCCUP,DIPMAT,WRK)
 C
 C PURPOSE:
 C     Compute the electronic and total dipole moments
@@ -991,13 +993,12 @@ C
       REAL*8  DIPOL(3) ! out
       REAL*8  CMO(NCMOT), OCCUP(NORBT) ! in
       REAL*8  DIPMAT(NBAST,NBAST,3), WRK(*) ! scratch
+      LOGICAL FULL_PRINT
 C
 C inforb.h : NBAST,...
-C infpri.h : IPRMUL
 C nuclei.h : CHRN, COOO
 C
 #include "inforb.h"
-#include "infpri.h"
 #include "mxcent.h"
 #include "nuclei.h"
 C
@@ -1017,7 +1018,7 @@ C
 C
 C     *****     Compute the electronic contribution to dipole moment
 C
-      IF (IPRMUL .GE. 0) WRITE (LUPRI,1002)
+      IF (FULL_PRINT) WRITE (LUPRI,1002)
  1002 FORMAT(6X,'Orbital',4X,'Sym.',6X,'X',11X,'Y',11X,'Z',
      &   5X,'Occ.number')
 
@@ -1061,7 +1062,7 @@ C
             DIPOL(1) = DIPOL(1) - DX
             DIPOL(2) = DIPOL(2) - DY
             DIPOL(3) = DIPOL(3) - DZ
-            IF (IPRMUL .GE. 0) THEN
+            IF (FULL_PRINT) THEN
                IP = IORBI + ICC
                WRITE (LUPRI,1003) IP,ISYM,DX,DY,DZ,OCCUP_I
  1003          FORMAT(3X,2I8,4F12.6)
@@ -1089,11 +1090,9 @@ C
 C
 C     *****     Print out the total dipole moments
 C
-      IF (IPRMUL .GE. 0) THEN
-         WRITE(LUPRI,'()')
-         WRITE(LUPRI,1005) 'Electronic',(DIPOL(I),I=1,3)
-         WRITE(LUPRI,1005) 'Nuclear   ',(DIPNUC(I),I=1,3)
-      END IF
+      WRITE(LUPRI,'()')
+      WRITE(LUPRI,1005) 'Electronic',(DIPOL(I),I=1,3)
+      WRITE(LUPRI,1005) 'Nuclear   ',(DIPNUC(I),I=1,3)
       DIPOL(1:3) = DIPOL(1:3) + DIPNUC(1:3) ! add nuclear dipole moment
       WRITE(LUPRI,1005) 'Total     ',(DIPOL(I),I=1,3)
  1005 FORMAT(9X,A,3F12.6)
@@ -1229,11 +1228,11 @@ C
                ELQPOL(ICOMP) = ELQPOL(ICOMP) - QUPOL(ICOMP)
    70       CONTINUE
             RR = QUPOL(1) + QUPOL(2) + QUPOL(3)
-!           IF (IPRMUL .GE. 1) THEN
+            IF (IPRMUL .GE. 0) THEN
                IP = IORBI + ICC
                WRITE (LUPRI,1003) IP,(QUPOL(ICOMP),ICOMP=1,6),RR,R2
- 1003          FORMAT(I5,3X,7F9.4,F11.4)
-!           END IF
+ 1003          FORMAT(I5,6X,7F9.4,F11.4)
+            END IF
 C
    80    CONTINUE ! ICC = 1, NOCCI
 C
@@ -1260,9 +1259,9 @@ C
       SUM_n = QPOL_nuc(1) + QPOL_nuc(2) + QPOL_nuc(3)
       QPOL_tot(1:6) = QPOL_nuc(1:6) + ELQPOL(1:6)
       SUM_tot = QPOL_tot(1) + QPOL_tot(2) + QPOL_tot(3)
-      WRITE(LUPRI,1004) ' Summed ',ELQPOL,SUM_e
-      WRITE(LUPRI,1004) ' Nuclear',QPOL_nuc,SUM_n
-      WRITE(LUPRI,1004) ' Total  ',QPOL_tot,SUM_tot
+      WRITE(LUPRI,1004) ' Electronic',ELQPOL,SUM_e
+      WRITE(LUPRI,1004) ' Nuclear   ',QPOL_nuc,SUM_n
+      WRITE(LUPRI,1004) ' Total     ',QPOL_tot,SUM_tot
 C
 C
 C     *****     Quadrupole moments relative to mass center
@@ -1335,7 +1334,7 @@ C
       RETURN
       END
 
-      SUBROUTINE ORBPOP(CMO,A_OCC,MO_first,MO_last)
+      SUBROUTINE ORBPOP(CMO,A_OCC,MO_first,MO_last, print_threshold)
 !
 !  Hans Jørgen Aa. Jensen, Sep. 2026. Based on subroutine mulliken.
 !
@@ -1346,7 +1345,7 @@ C
 #include "priunit.h"
 
       INTEGER   :: MO_first,   MO_last
-      REAL*8    :: CMO(NCMOT), A_OCC(NASHT)
+      REAL*8    :: CMO(NCMOT), A_OCC(NASHT), print_threshold
 
 ! Used from common blocks:
 !   infinp.h : IPOPTYP
@@ -1370,7 +1369,6 @@ C
       INTEGER, parameter  :: NMO_perline = 10 ! number of MOs printed per line
       INTEGER             :: IPX(NMO_perline), IPX_sym(NMO_perline)
       REAL*8              :: OCCUP(NMO_perline)
-      REAL*8, parameter   :: POPTYP_threshold = 0.5d-3
       INTEGER             :: N_MOS, NAO_types
 
       CHARACTER*12 POPANA_TYPE ! MULPOP or HJPOP, set in POPTRA
@@ -1487,9 +1485,9 @@ C
       IF (IPOPTYP .GT. 10) THEN
          ! prepared for selection of net populations in popinp
          ! However, I am not sure that is useful for this? /hjaaj sep 26
-         WRITE (LUPRI,1008) 'net',POPTYP_threshold,POPANA_TYPE
+         WRITE (LUPRI,1008) 'net',print_threshold,POPANA_TYPE
       ELSE
-         WRITE (LUPRI,1008) 'gross',POPTYP_threshold,POPANA_TYPE
+         WRITE (LUPRI,1008) 'gross',print_threshold,POPANA_TYPE
       END IF
  1008 FORMAT(//6X,'MO ',A,' populations of atomic GTO shells >',1P,D8.2,
      &        /6X,'Type:',A)
@@ -1529,9 +1527,9 @@ C
          DO IA = 1,NAO_types
             POPTYP_max = MAXVAL(POPTYP_mo(IA,1:NMO_print))
             POPTYP_min = MINVAL(POPTYP_mo(IA,1:NMO_print))
-            IF (POPTYP_max .GT. POPTYP_threshold .OR.
-     &          POPTYP_min .lt. POPTYP_threshold) THEN
-               WRITE(LUPRI,'(A,10F10.6)')
+            IF (POPTYP_max .GT. print_threshold .OR.
+     &         -POPTYP_min .GT. print_threshold) THEN
+               WRITE(LUPRI,'(A,10F10.4)')
      &            NAMTYP_AO(IA),POPTYP_mo(IA,1:NMO_print)
             END IF
          END DO

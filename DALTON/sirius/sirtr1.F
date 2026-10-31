@@ -408,10 +408,6 @@ C
 #include "infvar.h"
 #include "dftcom.h"
 C
-#if defined (VAR_DEBUG)
-#include "idbg.h"
-#endif
-C
       CALL QENTER('TR1DEN')
 C
 C
@@ -826,13 +822,8 @@ C
 #include "infpri.h"
 #include "dftcom.h"
 #include "abainf.h"
-Cholesky
+C  ccdeco.h: Cholesky
 #include "ccdeco.h"
-Cholesky
-C
-#if defined (VAR_DEBUG)
-#include "idbg.h"
-#endif
 
 C
       LOGICAL NEEDFC

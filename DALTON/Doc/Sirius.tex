@@ -2313,10 +2313,8 @@ Requires a set of natural orbitals\index{natural orbitals!population analysis} a
 \item[\Key{ALL}]
   Do all options.
 
-%\item[\Key{DIPMOM}]
-%  Calculate dipole moments. Note that this requires that the dipole
-%  length integrals are available on the file \verb|AOONEINT|.\index{dipole moment}
-%Aug 04: not working as far as I know /hjaaj
+\item[\Key{DIPMOM}]
+  Calculate dipole moment contribution of each occupied orbital.
 
 \item[\Key{GROSSALL}]
   Do all gross population analysis. Note that this requires that the dipole
@@ -2339,25 +2337,19 @@ Requires a set of natural orbitals\index{natural orbitals!population analysis} a
   \kw{READ (LUINP,*) IPRMUL} \\
   Print level for population analysis.
 
-%\item[\Key{QUADRP}]
-%  Calculate quadrupole moments. Note that this requires that the quadrupole
-%  integrals are available on the file \verb|AOONEINT|\index{quadrupole moment}
-%Aug 04: not working as far as I know /hjaaj
-
-\item[\Key{VIRIAL}]\index{virial analysis} \ \\
-  Do virial analysis.
-\end{description}
+\item[\Key{QUADRP}]
+  Calculate quadrupole moments, inclusive orbital analysis.
 
 \pagebreak[3]
 \subsection{\label{ref-priinp}\Sec{PRINT LEVELS}}
 
 {\bf Purpose:}
 
-To control the printing of output.
+To control the printing of specific output.
 
 \begin{description}
 \item[\Key{CANONI}] \ \\
-  Generate canonical/natural orbitals if the wave function has
+  Generate and print canonical/natural orbitals if the wave function has
   converged\index{canonical orbital}\index{natural orbitals}.
 
 \item[\Key{IPRAVE}] \ \\

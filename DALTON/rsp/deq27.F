@@ -71,10 +71,6 @@ C
 #include "infrsp.h"
 #include "wrkrsp.h"
 C
-#if defined (VAR_DEBUG)
-#include "idbg.h"
-#endif
-C
       CALL QENTER('DEQ27')
 C
       KFRSAV = 1

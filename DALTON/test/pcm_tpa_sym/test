@@ -20,7 +20,7 @@ f.add(string = 'Surface area',
       rel_tolerance = 1.0e-7)
 
 # nuc
-f.add(string = 'Nuclear repulsion energy',
+f.add(string = 'Nuclear repulsion energy :',
       rel_tolerance = 1.0e-10)
 
 # nucchg

@@ -16,7 +16,7 @@ f.add(string = 'Final DFT energy',
       rel_tolerance = 1.0e-9)
 
 # nuc
-f.add(string = 'Nuclear repulsion energy',
+f.add(string = 'Nuclear repulsion energy :',
       rel_tolerance = 1.0e-10)
 
 # tes
@@ -28,10 +28,10 @@ f.add(string = 'Point group',
       rel_tolerance = 1.0e-5)
 
 # dipole
-f.add(from_string = 'Dipole moment',
-      num_lines = 5,
+f.add(from_string = 'Dipole moment components',
+      num_lines = 8,
       mask = [1],
-      rel_tolerance = 1.0e-5)
+      abs_tolerance = 1.0e-5)
 
 test.run(['dipole.dal'], ['NH3_6-31Gs.mol'], f={'out': f})
 

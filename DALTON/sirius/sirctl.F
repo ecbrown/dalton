@@ -134,9 +134,7 @@ C
          WRITE (LUSTAT,'(/A,2F12.3)')
      &      ' CPU and wall time for SIRINP :',TINP,WINP
       END IF
-      CALL FLSHFO(LUW4)
-      CALL FLSHFO(LUPRI)
-      CALL FLSHFO(LUSTAT)
+      flush(lupri); flush(luw4); flush(lustat)
 ! ************************************************************************
 ! *** Compute intermolecular part of two-electron Fock matrix and quit ***
 ! ************************************************************************
@@ -448,9 +446,7 @@ C
      &      ' CPU and wall time for SCF :',TUSED,WUSED
          IF (IPRSIR .GE. 0) WRITE (LUPRI,'(/A,2F12.3)')
      &      ' CPU and wall time for SCF :',TUSED,WUSED
-         CALL FLSHFO(LUW4)
-         CALL FLSHFO(LUPRI)
-         CALL FLSHFO(LUSTAT)
+         flush(lupri); flush(luw4); flush(lustat)
 
          IPRSIR = MPRSIR
          IPRI6  = MPRI6
@@ -476,7 +472,7 @@ C
          NUMRUN = NUMRUN + 1
          IF (DOSCF .AND. ICONV .LE. 0) THEN
             WRITE (LUPRI,7021)
-            WRITE (LUERR ,7021)
+            WRITE (LUERR,7021)
             GO TO 8000
          END IF
  7021    FORMAT(//' Selection of active orbitals aborted because',
@@ -525,9 +521,7 @@ C
      &      ' CPU and wall time for MP2CTL :',TUSED,WUSED
          IF (IPRSIR .GE. 0) WRITE (LUPRI,'(/A,2F12.3)')
      &      ' CPU and wall time for MP2 :',TUSED,WUSED
-         CALL FLSHFO(LUW4)
-         CALL FLSHFO(LUPRI)
-         CALL FLSHFO(LUSTAT)
+         flush(lupri); flush(luw4); flush(lustat)
          FLAG(14)   = .FALSE. ! integral transformation not needed
          FLAGSV(14) = .FALSE.
       END IF
@@ -678,9 +672,7 @@ C
      &      ' CPU and wall time for CIMAIN :',TUSED,WUSED
          IF (IPRSIR .GE. 0) WRITE (LUPRI,'(/A,2F12.3)')
      &      ' CPU and wall time for CI :',TUSED,WUSED
-         CALL FLSHFO(LUW4)
-         CALL FLSHFO(LUPRI)
-         CALL FLSHFO(LUSTAT)
+         flush(lupri); flush(luw4); flush(lustat)
 
          IF (DOCINO) THEN
             FLAG(14) = .FALSE. ! integral transformation not needed
@@ -759,9 +751,7 @@ C
      &      ' CPU and wall time for MCSCF :',TUSED,WUSED
          IF (IPRSIR .GE. 0) WRITE (LUPRI,'(/A,2F12.3)')
      &      ' CPU and wall time for MCSCF :',TUSED,WUSED
-         CALL FLSHFO(LUW4)
-         CALL FLSHFO(LUPRI)
-         CALL FLSHFO(LUSTAT)
+         flush(lupri); flush(luw4); flush(lustat)
       END IF
 C
       IF (ICONV .EQ. 0) THEN
@@ -783,9 +773,7 @@ C
 C *** ORBITAL OUTPUT
       IF (FLAG(5) .AND. NUMRUN .GT. 0) THEN
          CALL SIROUT(ICONV,WORK,LWORK)
-         CALL FLSHFO(LUW4)
-         IF (LUPRI.NE.LUW4) CALL FLSHFO(LUPRI)
-         IF (LUSTAT.NE.LUW4 .AND. LUSTAT.NE.LUPRI) CALL FLSHFO(LUSTAT)
+         flush(lupri); flush(luw4); flush(lustat)
       END IF
       IF (LUINF .GT.0) CALL GPCLOSE(LUINF,'DELETE')
 C
@@ -823,9 +811,7 @@ C            transformation  /hjaaj June 09
      &      ' CPU and wall time for NEVPT2 :',TUSED,WUSED
          IF (IPRSIR .GE. 0) WRITE (LUPRI,'(/A,2F12.3)')
      &      ' CPU and wall time for NEVPT2 :',TUSED,WUSED
-         CALL FLSHFO(LUW4)
-         CALL FLSHFO(LUPRI)
-         CALL FLSHFO(LUSTAT)
+         flush(lupri); flush(luw4); flush(lustat)
          USEDRC = USEDRC_save
 
        END IF
@@ -834,11 +820,11 @@ C
 C ***************************************************
 C     *** LUCITA ***
 C
-      IF (DOLUCITA) THEN
-       IF (ICONV .EQ. 0) THEN
+      IF (ICONV .EQ. 0 .AND. DOLUCITA) THEN
+         NWARN = NWARN + 1
          WRITE (LUPRI,'(//A)') '@ WARNING: '//
      &      'LUCITA skipped because requested HF/MCSCF not converged.'
-       ELSE
+      ELSE IF (DOLUCITA) THEN
          addsri_s      = addsri
          dftadd_s      = dftadd
          DOHFSRDFT     = .FALSE.
@@ -939,9 +925,9 @@ C             HFSRDFT call, we assume the HFSRDFT is done by now!)
 
            CALL MEMREL('lucita-ci.done',work,kfrsav,kfrsav,kfree,lfree)
          end if
-         CALL GETTIM(TEND,WEND)
 
 !        timing statistics
+         CALL GETTIM(TEND,WEND)
          TUSED = TEND - TSTART
          WUSED = WEND - WSTART
 
@@ -949,33 +935,36 @@ C             HFSRDFT call, we assume the HFSRDFT is done by now!)
      &      ' CPU and wall time for LUCITA CI :',TUSED,WUSED
          IF (IPRSIR .GE. 0) WRITE (LUPRI,'(/A,2F12.3)')
      &      ' CPU and wall time for LUCITA CI :',TUSED,WUSED
-         CALL FLSHFO(LUW4)
-         CALL FLSHFO(LUPRI)
-         CALL FLSHFO(LUSTAT)
-         USEDRC = USEDRC_save
+         flush(lupri); flush(luw4); flush(lustat)
 
          CALL SET_INFORB_LUCITA('RESET ')
-         addsri        = addsri_s
-         dftadd        = dftadd_s
-       END IF
-      END IF
-
-
+         addsri = addsri_s
+         dftadd = dftadd_s
+         USEDRC = USEDRC_save
+      END IF ! DOLUCITA
 C
 C *** POPULATION ANALYSIS AND PROPERTIES
 C
-      IF (FLAG(6) .AND. NUMRUN .GT. 0) THEN
+      ! hjaaj Oct 26: always do default popana if converged
+      ! (needed info on SIRIFC is not available if not converged)
+      IF (ICONV.GT.0 .AND. NUMRUN.GT.0) THEN
          KDV   = 1
          KWRK1 = KDV + NNASHX
          LWRK1 = LWORK - KWRK1
          CALL SIRPOP('FINAL',WORK(KDV),WORK(KWRK1),LWRK1)
-         CALL FLSHFO(LUW4)
-         IF (LUPRI.NE.LUW4) CALL FLSHFO(LUPRI)
-         IF (LUSTAT.NE.LUW4 .AND. LUSTAT.NE.LUPRI) CALL FLSHFO(LUSTAT)
+         flush(lupri); flush(luw4); flush(lustat)
       END IF
 
+C *** Static Exchange calculation
+
       IF (DOSTEX) THEN
-         CALL STXCTL(WORK,LWORK)
+         IF (ICONV .NE. 0) THEN ! >0 converged or <0, possible restart
+            CALL STXCTL(WORK,LWORK)
+         ELSE
+            NWARN = NWARN + 1
+            WRITE (LUPRI,'(//A)') '@ WARNING: '//
+     &      'STEX skipped because requested HF/MCSCF not converged.'
+         END IF
       END IF
 
 #if defined(BUILD_GEN1INT)
@@ -993,17 +982,19 @@ C
       CALL TIMTXT(' Total CPU  time used in SIRIUS :',TIMSIR,LUPRI)
       CALL TIMTXT(' Total wall time used in SIRIUS :',WALSIR,LUPRI)
       CALL TSTAMP(' ',LUPRI)
+      flush(lupri)
       IF (LUW4 .NE. LUPRI) THEN
          WRITE (LUW4,7100)  TIMSIR, WALSIR
          CALL TSTAMP(' ',LUW4)
+         flush(luw4)
       END IF
       IF (IPRSTAT .GT. 0)  THEN
          WRITE (LUSTAT,7100) TIMSIR, WALSIR
          CALL TSTAMP(' ',LUSTAT)
+         flush(lustat)
       END IF
- 7100 FORMAT(//
-     &   /' Total CPU  time used in SIRIUS :',F10.2,' seconds',
-     &   /' Total wall time used in SIRIUS :',F10.2,' seconds')
+ 7100 FORMAT(/' Total CPU  time used in SIRIUS :',F10.2,' seconds',
+     &       /' Total wall time used in SIRIUS :',F10.2,' seconds')
 C
       IF (LUPROP .GT. 0) CALL GPCLOSE(LUPROP,'KEEP') ! AOPROPER   - property integrals
       IF (LUSOL  .GT. 0) CALL GPCLOSE(LUSOL ,'KEEP') ! AOSOLINT   - multipole integrals for spherical cavity

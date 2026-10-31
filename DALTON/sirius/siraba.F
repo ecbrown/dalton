@@ -1451,10 +1451,6 @@ C
 #include "inforb.h"
 #include "infvar.h"
 C
-#if defined (VAR_DEBUG)
-#include "idbg.h"
-#endif
-C
       CALL QENTER('LFKDEN')
 C
 C

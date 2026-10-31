@@ -1974,6 +1974,8 @@ C
 C  /* Deck hr2inp */
       SUBROUTINE HR2INP(WORD)
 
+! *TWOINT input section
+
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"

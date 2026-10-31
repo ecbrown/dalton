@@ -2128,7 +2128,7 @@ C    (only other possibility, inactive, is already eliminated):
                END IF
   100       CONTINUE
             GORB(IG) = GORB(IG) + D2*(TEMP + TEMPS + FQ(L,NKW))
-#if SIRGRAD_DEBUG > 1
+#if SIRGRAD_DEBUG > 3
             write(lupri,*) 'K,L,G(KL)-1',K,L,GORB(IG)
             write(lupri,*) 'TEMP,TEMPS,FQ(L,NKW),F(L,K)',
      &      TEMP, TEMPS,FQ(L,NKW), TEMP+TEMPS+FQ(L,NKW)
@@ -2360,6 +2360,7 @@ C
 C   This version is directed by the gradient index.
 C
 #include "implicit.h"
+#include "priunit.h"
       DIMENSION DV(*),PV(*),FC(*),FV(*),FQ(NORBT,*),H2AC(*),
      &          DIAG(*)
       LOGICAL   AVEODG
@@ -2501,6 +2502,18 @@ C
          END IF
 C
   100 CONTINUE
+
+#if SIRGRAD_DEBUG > 2
+      write(lupri,'(/A/A)')
+     & 'ORBDIAG: Fock matrix contributions to Orbital Hessian Diagonal',
+     & '   K    L    orb. diag.'
+      do id = 1,nwopt
+         k = jwop(1,id)
+         l = jwop(2,id)
+         write(lupri,'(2I5,F15.8)') k,l,diag(id)
+      end do
+#endif
+
 C
 C
 C*******************************************************************
