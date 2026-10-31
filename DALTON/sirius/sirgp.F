@@ -2173,11 +2173,21 @@ C
 
       ! consistency checks
       read (LUSIFC)
-      read (LUSIFC) MISHT,MASHT,MOCCT,MORBT,MBAST,MCONF
+      read (LUSIFC) MISHT,MASHT,MOCCT,MORBT,MBAST
       IF (NISHT.NE.MISHT .OR. NASHT.NE.MASHT .OR.
-     &    NOCCT.NE.MOCCT .OR. NBAST.NE.MBAST .OR. NCONF.NE.MCONF) THEN
+     &    NOCCT.NE.MOCCT .OR. NBAST.NE.MBAST) THEN
+         write(lupri,'(//A/,(A,2I10))')
+     &   'RD_SIRIFC: failed consistency test. SIRIFC and common block',
+     &   'NISHT',MISHT,NISHT,
+     &   'NASHT',MASHT,NASHT,
+     &   'NOCCT',MOCCT,NOCCT,
+     &   'NORBT',MORBT,NORBT,
+     &   'NBAST',MBAST,NBAST
          GO TO 8888
       END IF
+
+      REWIND LUSIFC
+      READ (LUSIFC) ! skip label
 
       IF (KEY .EQ. 'CMO') THEN
          READ (LUSIFC)
