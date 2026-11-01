@@ -17,9 +17,8 @@ assert version_info.major == 2
 f = [
     get_filter(string='Final DFT energy',
                rel_tolerance=1.0e-8),
-    get_filter(from_string='Dipole moment',
-               num_lines=5,
-               mask=[1],
+    get_filter(from_string='Dipole moment components',
+               num_lines=8,
                abs_tolerance=1.0e-5),
 ]
 

@@ -15,7 +15,7 @@ test = TestRun(__file__, sys.argv)
 
 f = Filter()
 
-f.add(string = '@  Nuclear repulsion energy',
+f.add(string = 'Nuclear repulsion energy :',
       rel_tolerance = 1.0e-10)
 
 f.add(from_string = 'Wave function specification',

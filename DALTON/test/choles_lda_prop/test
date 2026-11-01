@@ -17,10 +17,9 @@ f = Filter()
 f.add(string = 'Final DFT energy',
       rel_tolerance = 1.0e-8)
 
-f.add(from_string = 'Dipole moment',
-      num_lines = 5,
-      mask = [1],
-      rel_tolerance = 1.0e-5)
+f.add(from_string = 'Dipole moment components',
+      num_lines = 8,
+      abs_tolerance = 1.0e-5)
 
 f.add(from_string = 'Static polarizabilities (au)',
        num_lines = 9,

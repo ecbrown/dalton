@@ -20,13 +20,13 @@ f.add(string = 'Final MCSCF',
       rel_tolerance = 1.0e-8)
 
 # dipole
-f.add(from_string = 'Dipole moment',
-      num_lines = 5,
+f.add(from_string = 'Dipole moment components',
       mask = [1],
-      rel_tolerance = 1.0e-5)
+      num_lines = 8,
+      abs_tolerance = 1.0e-5)
 
 # nuc
-f.add(string = 'Nuclear repulsion energy',
+f.add(string = 'Nuclear repulsion energy :',
       rel_tolerance = 1.0e-10)
 
 # tes

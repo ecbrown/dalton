@@ -220,7 +220,7 @@ CTRL[14]=12
 ERROR[14]="FINAL GEOMETRY NOT CORRECT"
 
 # Final SCF energy:
-CRIT1=`$GREP "Total energy * \-224\.51875696" $log | wc -l`
+CRIT1=`$GREP "Total energy * \-224\.51875696.* au" $log | wc -l`
 TEST[15]=`expr $CRIT1`
 CTRL[15]=1
 ERROR[15]="FINAL ENERGY NOT CORRECT"

@@ -19,10 +19,10 @@ f = Filter()
 f.add(string = 'Final HF energy',
       rel_tolerance = 1.0e-9)
 
-f.add(from_string = 'Dipole moment',
-      num_lines = 5,
+f.add(from_string = 'Dipole moment components',
+      num_lines = 8,
       mask = [1],
-      rel_tolerance = 1.0e-5)
+      abs_tolerance = 1.0e-5)
 
 # Optical Rotation and Electronic Circular Dichroism
 f.add(from_string = 'G tensor for frequency',

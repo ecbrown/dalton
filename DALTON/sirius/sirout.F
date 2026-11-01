@@ -62,7 +62,8 @@ C
 #include "implicit.h"
 C
 #include "litinfo.h"
-      DIMENSION IINFO(LIINFO,*),DINFO(LDINFO,*),WRK(LWRK)
+      INTEGER IINFO(LIINFO,*)
+      REAL*8  DINFO(LDINFO,*),WRK(LWRK)
 C
 C Used from common blocks:
 C   gnrinf : WFTYPE, CHIVAL, ?
@@ -101,7 +102,7 @@ C EXTERNAL FUNCTIONS
 C
       LOGICAL FNDLAB
 C
-      LOGICAL CICALC, MOISNO, LDUMP
+      LOGICAL CICALC, MOISNO, LDUMP, CIPRINT
       PARAMETER (D0 = 0.0D0)
 C
       CHARACTER   CONV_text*17
@@ -549,7 +550,7 @@ C
       END IF ! (MOLDEN)
 
 C
-C ***  Print final MCSCF orbitals ***
+C ***  Print orbital populations and final MCSCF orbitals ***
 C
       KA_occ = KFREE
       do i = 1, nasht
@@ -557,11 +558,13 @@ C
          WRK(KA_occ-1+i) = WRK(KOCCNO + j)
       end do
       MO_first = 1
-      MO_last  = MIN(NORBT,NOCCT+5)
-      CALL ORBPOP(WRK(KCMO),WRK(KA_occ),MO_first,MO_last)
+      MO_last  = NOCCT
+      print_threshold = 5.d-3
+      CALL ORBPOP(WRK(KCMO),WRK(KA_occ),MO_first,MO_last,
+     &   print_threshold)
 
-      IF (IPRI4 .GE. 5) P4FLAG(5) = .TRUE.
-      IF (P4FLAG(5)) THEN
+      IF (CMOPRI .OR. P4FLAG(5) .OR. (IPRI4.ge.5 .AND. NBAST.le.50))
+     &   THEN
          WRITE(LUPRI,'(/A,2X,A,2X,A)') 'File label for MO orbitals:',
      &      CMO_RTNLBL
          IF ((IPRI4 .GT. 10) .OR. CMOPRI) THEN
@@ -576,10 +579,10 @@ C *** Print out of wavefunction in MCSCF orbital basis ***
 C     (first work space allocation)
 C
 C
-      IF (IPRI4 .GE. 4) P4FLAG(4) = .TRUE.
+      CIPRINT = IPRI4.GE.4 .OR. P4FLAG(4)
 c      IF (P4FLAG(4) .AND. NCONF.GT.1 .AND. .NOT.DOCINO) THEN
 c--renzo modif
-      IF (P4FLAG(4) .AND.((NCONF.eq.1.and.DONEVPT).or.(NCONF.gt.1)).AND.
+      IF (CIPRINT .AND.((NCONF.eq.1.and.DONEVPT).or.(NCONF.gt.1)).AND.
      $     .NOT.(CICALC .AND. DOCINO)) THEN
          IF (LCINDX .GT. LFREE) THEN
             WRITE (LUPRI,1077) LCINDX-LFREE

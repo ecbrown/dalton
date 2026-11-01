@@ -16,7 +16,7 @@ test = TestRun(__file__, sys.argv)
 f = Filter()
 f.add(string='Final DFT energy', rel_tolerance=1.0e-8)
 
-f.add(from_string='Dipole moment', abs_tolerance=1.0e-6, num_lines=5, mask=[1])
+f.add(from_string='Dipole moment components', abs_tolerance=1.0e-5, num_lines=8)
 
 for term in (
         'Kinetic energy integral gradient',

@@ -42,12 +42,53 @@
 - New option \.MP2special for cheaper, approximate MP2 initial guess orbitals for MCSCF/MCsrDFT, without compromising MCSCF convergence. (H. J. Aa. Jensen)
 
 ### Basis set changes
-- Added aug-cc-pwCVQZ-DK3 for In-Xe, Cs, Ba
-- Added aug-cc-pVTZ-DK3 for In-Xe, Cs, Ba
-- Added aug-cc-pwCVTZ-DK3 for In-Xe, Cs, Ba
-- Added aug-cc-pVQZ-DK3 for In-Xe, Cs, Ba
-- Fixed a wrong p exponent for Boron in cc-pwCVDZ basis set
-- Added relativistic dyall.(vXz/cvXz/avXz/aeXz/acvXz/aaeXz) basis sets (X = 2, 3, 4)
+- Corrected exponents and/or coefficients in the following cases (thanks to AI):
+  - Fixed He in aug-pcH-2
+  - Fixed Li in Turbomole-SVP, Turbomole-TZP, Turbomole-QZV, Turbomole-QZVP, Turbomole-QZVP
+  - Fixed Be in Turbomole-SVP, Turbomole-DZP, Turbomole-TZV, Turbomole-TZP, Turbomole-TZVP, Turbomole-TZVPP, Turbomole-TZV2PP
+  - Fixed B  in STO-6G, cc-pwCVDZ, Turbomole-SVP, pcH-4
+  - Fixed C  in pcH-4
+  - Fixed N  in pcH-4
+  - Fixed O  in pcH-4, raf-r
+  - Fixed F  in pcH-4, 6-311++G(2d,2p), 6-311G(2df,2pd)
+  - Fixed Ne in TZ(Dunning), aug-cc-pVDZ-DK, aug-cc-pVTZ-DK, aug-cc-pVQZ-DK, aug-cc-pV5Z-DK, cc-pwCVTZ-DK, cc-pwCVQZ-DK, pcH-4
+  - Fixed Na in cc-pCVDZ, Turbomole-SVP, Turbomole-DZP, Turbomole-TZP, Turbomole-TZVP
+  - Fixed Mg in STO-6G
+  - Fixed Al in 6-31+G, aug-cc-pCVDZ, cc-pV(D+d)Z, McLean-Chandler-VTZ, Turbomole-SVP, aug-cc-pVDZ-DK, aug-cc-pVTZ-DK, aug-cc-pVQZ-DK, aug-cc-pV5Z-DK, cc-pwCVTZ-DK, cc-pwCVQZ-DK, Ahlrichs-VTZ
+  - Fixed Si in cc-pV(D+d)Z, aug-cc-pCV5Z
+  - Fixed P  in aug-cc-pCV5Z
+  - Fixed S  in cc-pV6Z, aug-cc-pV6Z, Turbomole-QZV, Turbomole-QZVP, Turbomole-QZVP, aug-pcH-2
+  - Fixed Cl in aug-pcH-3, aug-pcH-4
+  - Fixed K  in Turbomole-SVP, Turbomole-DZP, Turbomole-TZVP
+  - Fixed Ca in cc-pVDZ, cc-pVTZ, cc-pVQZ, cc-pV5Z, Turbomole-SVP, Turbomole-DZP, Turbomole-TZVP, Turbomole-QZV, Turbomole-QZVP, Turbomole-QZVP
+  - Fixed Sc in aug-cc-pVDZ, aug-cc-pVTZ, Turbomole-SVP, Turbomole-DZP
+  - Fixed Ti in aug-cc-pVTZ
+  - Fixed Cr in aug-cc-pVTZ-J
+  - Fixed Ni in aug-cc-pVTZ, ano-3
+  - Fixed Cu in 3-21G
+  - Fixed Zn in aug-cc-pVDZ, aug-cc-pVDZ-DK, aug-cc-pVTZ-DK, Turbomole-QZVPP
+  - Fixed Ga in aug-cc-pVDZ, aug-cc-pVTZ, Turbomole-QZV, Turbomole-QZVP, Turbomole-QZVP
+  - Fixed Ge in aug-cc-pVDZ, Turbomole-QZVP, Turbomole-QZVPP
+  - Fixed Y  in STO-3G
+  - Fixed Zr in STO-3G
+  - Fixed Nb in raf-r
+  - Fixed Mo in raf-r
+  - Fixed Rh in raf-r
+  - Fixed Pd in raf-r
+  - Fixed Sb in Sadlej-pVTZ
+  - Fixed Re in raf-r
+  - Fixed Ta in raf-r
+  - Fixed W  in raf-r
+  - Fixed Yb in ANO-RCC
+
+- Fixed aug-pcJ-1 (contained aug-pcJ-0)
+
+- Added basis sets:
+  - Added aug-cc-pwCVQZ-DK3 for In-Xe, Cs, Ba
+  - Added aug-cc-pVTZ-DK3 for In-Xe, Cs, Ba
+  - Added aug-cc-pwCVTZ-DK3 for In-Xe, Cs, Ba
+  - Added aug-cc-pVQZ-DK3 for In-Xe, Cs, Ba
+  - Added relativistic dyall.(vXz/cvXz/avXz/aeXz/acvXz/aaeXz) basis sets (X = 2, 3, 4)
 
 ### Fixed
 - Fixed sign error in VCD rotational strength output (H. J. Aa. Jensen)
@@ -61,7 +102,7 @@
 ### Changed
 - Select FCKTRA for MO transformation by default if > 255 basis functions and parallel. (H. J. Aa. Jensen)
 - Abort if molecular charge is -4 or lower (it is probably an input error). Can be overridden with new .MINCHA keyword. (H. J. Aa. Jensen)
-- Default is now to always write SIRIFC interface file in \*\*WAVE FUNCTION module
+- Default is now to always write SIRIFC interface file in \*\*WAVE FUNCTION module, except for .MP2 (for MP2 only write to SIRIFC if requested or if SOPPA or HIRPA is requested in \*\*RESPONSE module) (H. J. Aa. Jensen)
 
 
 ## [2020.1] (2022-01-20)

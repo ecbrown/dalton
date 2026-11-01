@@ -16,8 +16,8 @@ f.add(string = 'Final HF energy',
       rel_tolerance = 1.0e-9)
 
 # dipole
-f.add(from_string = 'Dipole moment',
-      num_lines = 5,
+f.add(from_string = 'Dipole moment components',
+      num_lines = 8,
       mask = [1],
       rel_tolerance = 1.0e-5)
 
@@ -28,7 +28,7 @@ f.add(from_string = 'Local-field corrected dipole moment',
       rel_tolerance = 1.0e-5)
 
 # nuc
-f.add(string = 'Nuclear repulsion energy',
+f.add(string = 'Nuclear repulsion energy :',
       rel_tolerance = 1.0e-10)
 
 # tes

@@ -635,11 +635,12 @@ C
                CALL OUTPUT(WRK(JUBO),1,NORBT,1,NORBT,NORBT,NORBT,
      &                     1,LUPRI)
             END IF
- 2110 FORMAT (/,' ORBSIG: Orbital trial vector unpacked to ',
-     *        'matrix form (no.',I3,' of',I3,')')
          END DO
          CALL UPKWOP(NWOPH,JWOP,GORB,WRK(KUGORB))
+ 2110 FORMAT (/,' ORBSIG: Orbital trial vector unpacked to ',
+     *        'matrix form (no.',I3,' of',I3,')')
       END IF
+
       CALL ORBSIG_2(NCSIM,NOSIM,SCVECS,SOVECS,
      *            DTV,FC,FTV,FTQ,DV,FXC,FXV,FXQ,
      *            WRK(KUBO),WRK(KUGORB),WRK(KUDV))

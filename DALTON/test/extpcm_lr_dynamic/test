@@ -9,7 +9,7 @@ from runtest_dalton import Filter, TestRun
 test = TestRun(__file__, sys.argv)
 
 f_hf = Filter()
-f_hf.add(string = 'Nuclear repulsion:',
+f_hf.add(string = 'Nuclear repulsion energy :',
       rel_tolerance = 1.0e-7)
 f_hf.add(string = 'Electronic energy:',
       rel_tolerance = 1.0e-7)
@@ -27,7 +27,7 @@ f_hf.add(re = 'ZDIPLEN  \; ZDIPLEN',
 test.run(['alpha_extpcm_hf.dal'], ['H2O_symm.mol', 'H2O.mol'], ['eq_pcmsolver.pcm', 'neq_pcmsolver.pcm'], f={'out': f_hf})
 
 f_dft = Filter()
-f_dft.add(string = 'Nuclear repulsion:',
+f_dft.add(string = '@  Nuclear repulsion:',
       rel_tolerance = 1.0e-7)
 f_dft.add(string = 'Electronic energy:',
       rel_tolerance = 1.0e-7)

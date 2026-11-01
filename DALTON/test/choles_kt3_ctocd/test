@@ -17,10 +17,10 @@ f = Filter()
 f.add(string = 'Final DFT energy',
       rel_tolerance = 1.0e-8)
 
-f.add(from_string = 'Dipole moment',
-      num_lines = 5,
+f.add(from_string = 'Dipole moment components',
+      num_lines = 8,
       mask = [1],
-      rel_tolerance = 1.0e-4)
+      abs_tolerance = 1.0e-4)
 
 f.add(from_string = 'Summary of chemical shieldings',
       num_lines = 14,

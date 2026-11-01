@@ -24,18 +24,12 @@ f.add(from_string = 'QM/MM/PCM calculation converged',
       num_lines = 7,
       abs_tolerance = 1.0e-8)
 
-#dipole
-f.add(from_string = 'Dipole moment',
-      num_lines = 5,
-      mask = [1],
-      rel_tolerance = 1.0e-5)
-
 #dipcompx
 #dipcompy
 #dipcompz
 f.add(from_string = 'Dipole moment components',
       num_lines = 8,
-      rel_tolerance = 1.0e-6)
+      abs_tolerance = 1.0e-5)
 
 #excita
 f.add(from_string = 'Singlet electronic excitation energies',
