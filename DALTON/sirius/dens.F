@@ -2019,6 +2019,7 @@ C
       SUBROUTINE GET_MXPST(MXPST,NSSOA,NSSOB,
      &   NOCTPA,NOCTPB,MAXSYM,NASHT)
       ! July 2026, hjaaj
+      ! MXPST : max number of strings needed in local arrays in CISIG9/DENSIT
       implicit none
       INTEGER MXPST, NOCTPA, NOCTPB, MAXSYM, NASHT
       INTEGER NSSOA(NOCTPA,MAXSYM), NSSOB(NOCTPB,MAXSYM)
