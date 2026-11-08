@@ -3340,9 +3340,8 @@ c
 c
 C --- allocations ---
 c. MXPST: Largest number of strings in a given SO class
-      IMXSOA = MAXVAL( NSSOA(1:NOCTPA,1:MAXSYM) )
-      IMXSOB = MAXVAL( NSSOB(1:NOCTPB,1:MAXSYM) )
-      MXPST  = MAX(IMXSOA,IMXSOB)
+      CALL GET_MXPST(MXPST,
+     &               NSSOA,NSSOB,NOCTPA,NOCTPB,MAXSYM,NORB)
       MXSTRIN = 2*MXPST
 !     write(lupri,*) 'CISIG9: MXSTRIN, MXSTAS, MXPST, NORB',
 !    &                        MXSTRIN, MXSTAS, MXPST, NORB
