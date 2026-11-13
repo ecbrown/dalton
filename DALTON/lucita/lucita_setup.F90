@@ -204,7 +204,6 @@ contains
 ! common block for parallel calculations
 #include "parluci.h"
 ! common blocks with orbital/energy information outside the LUCITA world (== within DALTON)
-#include "inforb.h"
 #include "maxorb.h"
 #include "infinp.h"
 !*******************************************************************************

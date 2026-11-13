@@ -9,7 +9,6 @@ C
 C     Calculate in place two coulomb minus exchange of t2 amplitudes.
 C
 #include "implicit.h"
-#include "priunit.h"
 C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
 C
@@ -17,7 +16,6 @@ C
       INTEGER    INDEX
 C
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J) - 3)/2 + I + J
@@ -314,7 +312,6 @@ C
       real(sop_dp)             :: so_doubles_length
 C
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       INTEGER :: ISYMAB, ISYMIJ, ISYMAI, ISYMAJ, ISYMBJ, ISYMBI,
@@ -535,7 +532,6 @@ C
       real(sop_dp)             :: so_doubles_product
 C
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       INTEGER :: ISYMAB, ISYMIJ, ISYMAI, ISYMAJ, ISYMBJ, ISYMBI,

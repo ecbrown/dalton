@@ -29,12 +29,9 @@ C     T. Helgaker sep 99
 C
       use dalton_mpi_interface
 #include "implicit.h"
-#include "priunit.h"
 #include "maxorb.h"
 #include "infpar.h"
 #include "mxcent.h"
-#include "pi.h"
-#include "dummy.h"
       PARAMETER (D0 = 0.0D0, D1 = 1.0D0, DP5 = 0.5D0)
       PARAMETER (THRSH = 1.0D-8, THRSH2 = 1.0D-9)
 C
@@ -43,8 +40,6 @@ C
 #include "dftinf.h"
 #include "dfterg.h"
 #include "energy.h"
-#include "dftcom.h"
-#include "orgcom.h"
 #include "maxaqn.h"
 #include "symmet.h"
 C defined parallel calculation types
@@ -146,7 +141,6 @@ C
 #include "implicit.h"
 #include "maxorb.h"
 #include "infpar.h"
-#include "priunit.h"
 #include "inforb.h"
 #include "mxcent.h"
 C
@@ -157,7 +151,6 @@ C
 #include "maxaqn.h"
 #include "symmet.h"
 #include "dftcom.h"
-#include "orgcom.h"
 
       PARAMETER (FACTHR = 1.0D-8)
 C
@@ -314,20 +307,16 @@ C
       use dalton_mpi_interface
 #include "implicit.h"
 #if defined (VAR_MPI)
-#include "priunit.h"
 #include "aovec.h"
 #include "maxorb.h"
 #include "maxaqn.h"
 #include "infpar.h"
 #include "mxcent.h"
-#include "pi.h"
-#include "dummy.h"
 #include "inforb.h"
 #include "nuclei.h"
 #include "dfterg.h"
 #include "energy.h"
 #include "dftcom.h"
-#include "orgcom.h"
 #include "onecom.h"
 #include "shells.h"
 #include "symmet.h"
@@ -564,7 +553,6 @@ C     Updates the different energies and the exchange mat:
 C
       use dalton_mpi_interface
 #include "implicit.h"
-#include "maxorb.h"
 #include "infpar.h"
 Ca
       DIMENSION EXCMAT(NBAST*NBAST*NXCMAT),WORK(LWORK)
@@ -609,11 +597,9 @@ C     Ach
 C
       use dalton_mpi_interface
 #include "implicit.h"
-#include "maxorb.h"
 #include "mxcent.h"
 #include "nuclei.h"
 #include "energy.h"
-#include "infpar.h"
       DIMENSION WORK(LWORK)
 C
 #if defined (VAR_MPI)

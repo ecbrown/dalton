@@ -331,7 +331,6 @@ hjaaj 19-Mar-2020:
       subroutine fde_dalton_data_interface
 !   ----------------------------------------------------------------------------
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -365,7 +364,6 @@ hjaaj 19-Mar-2020:
 !     original implementation of getsos: T. Helgaker feb 01
 !     adaptation to fde case: A. Gomes, apr 07, review nov 12
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "maxorb.h"
 #include "mxcent.h"
