@@ -25,7 +25,6 @@ cfrj  : the latter is apparently not used
 cfrj-end
       SUBROUTINE DFTEXPGRAD(WORK,LFREE,IPRINT)
 #include "implicit.h"
-#include "dummy.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
@@ -64,8 +63,6 @@ C
       use dalton_mpi_interface
 #if defined (VAR_MPI)
 #include "implicit.h"
-#include "maxorb.h"
-#include "priunit.h"
 #include "infpar.h"
 C
       DIMENSION DMAT(NBAST,NBAST,NDMAT)
@@ -89,14 +86,9 @@ c
       SUBROUTINE DFT_EXPG_SLAVE(WORK,LWORK,IPRINT)
       use dalton_mpi_interface
 #include "implicit.h"
-#include "priunit.h"
-#include "mxcent.h"
-#include "maxorb.h"
 #include "infpar.h"
 #include "inforb.h"
 #include "dftmolgrad.h"
-#include "energy.h"
-#include "expopt.h"
       DIMENSION WORK(LWORK)
       EXTERNAL DEXPGC
       LOGICAL DFT_ISGGA
@@ -123,7 +115,6 @@ c
       use dalton_mpi_interface
 #if defined (VAR_MPI)
 #include "implicit.h"
-#include "mxcent.h"
 #include "maxorb.h"
       DIMENSION GRADMOL(MXPRIM), WORK(LWORK)
       CALL DCOPY(MXPRIM,GRADMOL,1,WORK(1),1)
@@ -190,7 +181,6 @@ C
 C     T. Helgaker dec 02
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "maxorb.h"
 #include "mxcent.h"
@@ -215,9 +205,6 @@ C
 #include "nuclei.h"
 #include "primit.h"
 #include "sphtrm.h"
-#include "orgcom.h"
-#include "dftinf.h"
-#include "dftcom.h"
 #include "expopt.h"
 C
 

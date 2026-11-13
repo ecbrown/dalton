@@ -646,9 +646,7 @@ C IINDX4(1:4,i): The four indices of the integral no. i
 C H2LAO : H2LAO(r,s,pq), pq=(mpqoff+1:mpqoff+npq); dim (nbasr,nbass,npq)
 C
 #include "implicit.h"
-#include "iratdef.h"
 #include "priunit.h"
-#include "mxcent.h"
       DIMENSION H2LAO(MXNDAO,*), IINDX4(4,600), WRK(*)
       DIMENSION INDAO(NBAST,NBAST), INDDIS(NBAST,NBAST)
 C
@@ -658,9 +656,7 @@ C   INFIND : IROW(*),ISAO(*)
 C   INFTRL : MXNDAO
 C   ERIBUF : LBUF,NIBUF
 C
-#include "maxorb.h"
 #include "inforb.h"
-#include "infind.h"
 #include "inftrl.h"
 #include "eribuf.h"
 C

@@ -23,7 +23,6 @@ C     K.Ruud, April 1992
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
       LOGICAL NEWDEF
       PARAMETER (NTABLE = 14)
       CHARACTER PROMPT*1, WORD*7, TABLE(NTABLE)*7, WORD1*7
@@ -180,8 +179,6 @@ C
 C     Initialize MAGONE
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "mxcent.h"
 #include "abainf.h"
 #include "magone.h"
 COBL/AMT CAM magnetizabilities fix
@@ -218,7 +215,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "maxmom.h"
 #include "maxorb.h"
 #include "maxaqn.h"
       PARAMETER (D0 = 0.D0)
@@ -429,11 +425,9 @@ C
 C     K. Ruud, March 1992
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "maxaqn.h"
 #include "maxorb.h"
-#include "maxmom.h"
 #include "iratdef.h"
       LOGICAL NODC, NODV
       CHARACTER*7 WORD
@@ -479,8 +473,6 @@ C
 #include "mxcent.h"
 #include "maxaqn.h"
 #include "maxorb.h"
-#include "maxmom.h"
-#include "iratdef.h"
 #include "priunit.h"
       PARAMETER (D0 = 0.0D0, D1 = 1.0D0)
       INTEGER TMAT
@@ -498,7 +490,6 @@ C
 #include "cbisol.h"
 #include "magone.h"
 #include "infinp.h"
-#include "onecom.h"
 #include "orgcom.h"
 #include "nuclei.h"
 #include "symmet.h"
@@ -508,7 +499,6 @@ cDM added to pass vectors to MAGPCMSEC
 #include "pcm.h"
 #include "pcmlog.h"
 ! linaba.h : ABACI
-#include "linaba.h"
 cDM
 C
       SIGN = 1.0D0
@@ -688,7 +678,6 @@ C     Distribute calculated expectation values into proper arrays
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxmom.h"
 #include "maxorb.h"
 #include "maxaqn.h"
 #include "mxcent.h"
@@ -898,10 +887,8 @@ C
 #include "implicit.h"
 #include "iratdef.h"
 #include "dummy.h"
-#include "priunit.h"
 #include "inftap.h"
 #include "mxcent.h"
-#include "maxmom.h"
 #include "cbiher.h"
 #include "nuclei.h"
 C
@@ -957,17 +944,13 @@ C     MPQUAD: For shieldings and KPATOM=2: which nuclei for which shieldings
 C             are to be calculated
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "iratdef.h"
 #include "dummy.h"
 #include "mxcent.h"
-#include "maxmom.h"
 #include "nuclei.h"
 #include "cbiher.h"
 #include "dorps.h"
 #include "spnout.h"
 #include "inftap.h"
-#include "maxorb.h"
 #include "infpar.h"
 C
       LOGICAL TOFILE, TRIMAT, DOINT(2,2), EXP1VL
@@ -1042,7 +1025,6 @@ C  /* Deck spntra */
       SUBROUTINE SPNTRA(SPNDSO,EXPVAL,CSTRA,SCTRA,
      &                  NCOMP,LABINT,IPRINT)
 #include "implicit.h"
-#include "maxmom.h"
 #include "mxcent.h"
       LOGICAL SAME
       DIMENSION EXPVAL(NCOMP), CSTRA(*), SCTRA(*), SPNDSO(MXCOOR,MXCOOR)
@@ -1064,7 +1046,6 @@ C  /* Deck spntra */
 C  /* Deck efntra */
       SUBROUTINE EFNTRA(STAVEC,EXPVAL,CSTRA,SCTRA,NCOMP,LABINT,IPRINT)
 #include "implicit.h"
-#include "maxmom.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -1086,7 +1067,6 @@ C  /* Deck shitra */
       SUBROUTINE SHITRA(STAVEC,EXPVAL,CSTRA,SCTRA,NCOMP,NROW,LABINT,
      &                  INWORD,IPRINT)
 #include "implicit.h"
-#include "maxmom.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -1185,7 +1165,6 @@ C  /* Deck spninp */
 #include "priunit.h"
 #include "mxcent.h"
 #include "nuclei.h"
-#include "abainf.h"
       PARAMETER (NTABLE = 17, D0 = 0.0D0)
       LOGICAL NEWDEF
       CHARACTER PROMPT*1, WORD*7, TABLE(NTABLE)*7, WORD1*7
@@ -1408,7 +1387,6 @@ C  /* Deck trpinp */
       SUBROUTINE TRPINP(WORD)
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
       PARAMETER (NTABLE = 12)
       LOGICAL NEWDEF
       CHARACTER PROMPT*1, WORD*7, TABLE(NTABLE)*7, WORD1*7
@@ -1419,10 +1397,6 @@ C  gnrinf.h : THR_REDFAC
 C
 #include "gnrinf.h"
 #include "abainf.h"
-#include "anrinf.h"
-#include "dorps.h"
-#include "nuclei.h"
-#include "spnout.h"
       DATA TABLE /'.SKIP  ', '.PRINT ','.MAX IT','.THRESH',
      *            '.MAXRED', '.MAXPHP','.NORHS ','.NORSP ',
      *            '.OPTORB', '.INTPRI','.XXXXXX','.STOP  '/
@@ -1558,7 +1532,6 @@ C gnrinf.h : THR_REDFAC
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
 #include "gnrinf.h"
 #include "abainf.h"
 #include "cbitrp.h"
@@ -1593,26 +1566,20 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "iratdef.h"
-#include "maxmom.h"
 #include "mxcent.h"
 #include "maxaqn.h"
 #include "maxorb.h"
       LOGICAL PASS
       CHARACTER*8 SDLAB(9*MXCENT), FCLAB(MXCENT)
       DIMENSION WORK(LWORK)
-#include "gnrinf.h"
 #include "cbitrp.h"
 #include "spnout.h"
 #include "symmet.h"
 #include "nuclei.h"
 #include "infdim.h"
 #include "inforb.h"
-#include "inflin.h"
 #include "infrsp.h"
-#include "infvar.h"
-#include "wrkrsp.h"
 #include "abainf.h"
-#include "infsop.h"
 C
       IF (SKIP) RETURN
       IF (IPRTRP .GT. 0) CALL TIMER('START ',TIMEIN,TIMOUT)
@@ -1948,8 +1915,6 @@ C  /* Deck trprs1 */
 #include "dummy.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "maxorb.h"
-#include "maxaqn.h"
       LOGICAL   INTTRS, TRPCLC, ZERNRM, EXCLC, OLDDX
       PARAMETER (D10 = 10.0D0, DPM5 = -0.50D0)
       DIMENSION WORK(LWORK), NABATY(*), ZERNRM(*)
@@ -2106,7 +2071,6 @@ ckr               IDORCT(IREC) = 1
 C  /* Deck shires */
       SUBROUTINE SHIRES(WORK,LWORK,IPRINT)
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 cLig <> added include abainf.h
 #include "abainf.h"
@@ -2649,7 +2613,6 @@ C  /* Deck spires */
       SUBROUTINE SPIRES(SPNDSO,SPNPSO,SPNSD,SPNFC,SPSDFC,
      &                  WORK,LWORK)
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "nuclei.h"
       DIMENSION SPNDSO(MXCOOR,MXCOOR), SPNPSO(MXCOOR,MXCOOR),
@@ -2679,7 +2642,6 @@ C  /* Deck spire1 */
      &                  AVEISO,ANISO,ASYM,SPAR,APAR,CSTRA,SCTRA)
 #include "implicit.h"
 #include "priunit.h"
-#include "dummy.h"
 #include "codata.h"
       PARAMETER (D3 = 3.0D0, D0 = 0.0D0)
       PARAMETER (AUTOHZ = ALPHA2*ALPHA2/(4*XFAMU*XFAMU*PMASS*PMASS)
@@ -2691,7 +2653,6 @@ C  /* Deck spire1 */
 #include "nuclei.h"
 #include "symmet.h"
 #include "dorps.h"
-#include "cbisol.h"
 #include "spnout.h"
 #include "cbinum.h"
       DIMENSION SPNDSO(MXCOOR,MXCOOR), SPNPSO(MXCOOR,MXCOOR),
@@ -3229,7 +3190,6 @@ C
 C  /* Deck spiana */
       SUBROUTINE SPIANA(PRIBAS,AVEISO,ANISO,ASYM,SPAR,APAR)
 #include "implicit.h"
-#include "codata.h"
       PARAMETER (D0 = 0.0D0, D2 = 2.0D0, D3 = 3.0D0, D1 = 1.0D0)
 #include "mxcent.h"
 #include "nuclei.h"
@@ -4288,7 +4248,6 @@ C  /* Deck selinf */
 C        
 C 
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "cbiher.h"
 C    

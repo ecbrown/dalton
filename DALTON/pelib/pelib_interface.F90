@@ -862,7 +862,6 @@ subroutine pelib_ifc_lf()
 #include "priunit.h"
 #include "inforb.h"
 #include "inftap.h"
-#include "orgcom.h"
     real*8, dimension(nnbasx) :: dip
     real*8, dimension(:),allocatable :: fckmats
     integer :: i, j, k
@@ -969,7 +968,6 @@ end subroutine pelib_ifc_cube
 subroutine pelib_ifc_save_density(ao_denmat, mo_fckmat, mo_coefficients)
     use pde_utils, only: pde_save_density
 #include "iprtyp.h"
-#include "maxorb.h"
 #include "infpar.h"
 #include "inforb.h"
     real*8, dimension(:), intent(in) :: ao_denmat
@@ -1068,7 +1066,6 @@ subroutine pelib_ifc_lao_twoints(work, lwork)
     use pde_utils, only: pde_lao_twoints, pde_get_fragment_density
 #include "inforb.h"
 #include "dummy.h"
-#include "iratdef.h"
 #include "aovec.h"
 #include "maxorb.h"
 #include "mxcent.h"
@@ -1436,10 +1433,7 @@ subroutine pelib_ifc_lin(ncsim, nosim, bcvecs, bovecs, cref, cmo, cindx, dv, dtv
 !   Used from common blocks:
 !   INFLIN : NWOPPT,NVARPT
     implicit none
-#include "priunit.h"
 #include "inflin.h"
-#include "infvar.h"
-#include "inforb.h"
 
     logical :: orblin
     integer :: ncsim, nosim, nwrk
@@ -1485,12 +1479,10 @@ subroutine pelib_lnc(ncsim, bcvecs, cref, cmo, cindx, dv, dtv, scvecs, wrk, nwrk
 !
     use pelib_options, only: pelib_polar, pelib_gspol
     implicit none
-#include "priunit.h"
 #include "dummy.h"
 #include "inforb.h"
 #include "infvar.h"
 #include "inflin.h"
-#include "infdim.h"
 #include "dftcom.h"
 
     integer :: ncsim, nwrk
@@ -1610,7 +1602,6 @@ subroutine pelib_lno(nosim, bovecs, cref, cmo, cindx, dv, sovecs, nso,&
 !
     use pelib_options, only: pelib_polar, pelib_gspol
     implicit none
-#include "priunit.h"
 #include "dummy.h"
 #include "inforb.h"
 #include "infvar.h"
@@ -1750,11 +1741,7 @@ end subroutine pelib_lno
 subroutine pelib_ifc_lr(ncsim, nosim, bcvecs, bovecs, cref, cmo, cindx, udv,&
                         dv, udvtr, dvtr, dtv, dtvtr, scvecs, sovecs, wrk, nwrk)
     implicit none
-#include "priunit.h"
-#include "dummy.h"
-#include "wrkrsp.h"
 #include "infrsp.h"
-#include "inftap.h"
 
     integer :: ncsim, nosim, nwrk
     integer, dimension(*) :: cindx
@@ -1791,8 +1778,6 @@ subroutine pelib_rsplnc(ncsim, bcvecs, cref, cmo, cindx, udv, dv,&
 #include "inftap.h"
 #include "wrkrsp.h"
 #include "inforb.h"
-#include "qrinf.h"
-#include "infvar.h"
 #include "dftcom.h"
 
     integer :: i, j
@@ -2120,9 +2105,7 @@ subroutine pelib_ifc_qro(vecb, vecc, etrs, xindx, zymb, zymc, udv, wrk, nwrk,&
     implicit none
 #include "inforb.h"
 #include "infvar.h"
-#include "infrsp.h"
 #include "infdim.h"
-#include "qrinf.h"
 
     integer :: kzyva, kzyvb, kzyvc
     integer :: isyma, isymb, isymc
@@ -2229,9 +2212,7 @@ subroutine pelib_ifc_cro(vecb, vecc, vecd, etrs, xindx, zymb, zymc, zymd, udv,&
     implicit none
 #include "inforb.h"
 #include "infvar.h"
-#include "infrsp.h"
 #include "infdim.h"
-#include "qrinf.h"
 
     integer :: kzyva, kzyvb, kzyvc, kzyvd
     integer :: isyma, isymb, isymc, isymd
@@ -2666,7 +2647,6 @@ subroutine pelib_ifc_qrtransformer(rho1,rho2,isyres,listb,idlstb,isymtb, &
 
 #include "mxcent.h"
 #include "qmmm.h"
-#include "qm3.h"
 #include "ccorb.h"
 #include "ccsdinp.h"
 #include "ccslvinf.h"
@@ -3022,7 +3002,6 @@ subroutine pelib_ifc_start_slaves(runtyp)
     use pelib_interface, only: use_pelib
     integer :: runtyp
 #include "iprtyp.h"
-#include "maxorb.h"
 #include "infpar.h"
     integer, parameter :: iprtyp = POLARIZABLE_EMBEDDING
     call qenter('pelib_ifc_start_slaves')

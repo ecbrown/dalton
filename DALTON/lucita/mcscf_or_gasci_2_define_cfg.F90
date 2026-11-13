@@ -205,7 +205,6 @@ contains
 
   use lucita_mcscf_srdftci_cfg
 
-#include "priunit.h"
 !   ----------------------------------------------------------------------------
     integer             , intent(in) :: c_sym
     integer             , intent(in) :: hc_sym

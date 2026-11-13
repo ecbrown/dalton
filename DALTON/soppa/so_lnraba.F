@@ -34,24 +34,18 @@ C
 C
 #include "soppinf.h"
 #include "cbilnr.h"
-#include "cbiexc.h"
 #include "absorp.h"
 #include "ccsdsym.h"
 c#include "infdim.h"
 #include "inforb.h"
 C for irat
-#include "iratdef.h"
-#include "maxaqn.h"
 C for mxshel, mxprim
-#include "maxorb.h"
 C for mxcont
-#include "aovec.h"
 c#include "mxcent.h"
 c#include "nuclei.h"
 c#include "symmet.h"
 c#include "wrkrsp.h"
 C NEED DOCCSD parameter from gnring.h
-#include "gnrinf.h"
 c     PARAMETER (HALF = 0.5D0,ESUDIP = 64604.885D0,ESUECD = 471.44360D0)
 C
       DIMENSION POLDD(2,3,3,NFRVAL,*), POLDQ(2,3,3,3,NFRVAL,*)

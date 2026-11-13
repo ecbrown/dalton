@@ -34,7 +34,6 @@ C   INFORB : NSYM,MULD2H(8,8),NRHF(),NVIR(),...
 C   INFMP2 : ...,NFRMP2(),IFRMP2(NORBT),...
 C
 #include "maxorb.h"
-#include "infpri.h"
 #include "inforb.h"
 #include "infmp2.h"
 #include "infsop.h"
@@ -137,7 +136,6 @@ C  /* Deck set2soppa */
       INTEGER A,AA,B,BEND,ASYM,BSYM,ABSYM,ABSNDX,ABTNDX
       PARAMETER (IBIG = -100 000 000)
 #include "maxorb.h"
-#include "infpri.h"
 #include "inforb.h"
 #include "infsop.h"
 #include "infmp2.h"
@@ -272,9 +270,7 @@ C
 #include "implicit.h"
 C
 C
-#include "maxorb.h"
 #include "inforb.h"
-#include "infrsp.h"
 #include "wrkrsp.h"
 C
       DIMENSION FCONE(N2ORBX,*), ORBE(NORBT,NORBT), FC(*)
@@ -402,10 +398,7 @@ C
 #include "implicit.h"
 C
 C
-#include "maxorb.h"
 #include "inforb.h"
-#include "infind.h"
-#include "infrsp.h"
 C
       DIMENSION  DONEPT(NORBT,NORBT)
 C
@@ -439,8 +432,6 @@ C
 #include "infmp2.h"
       DIMENSION IADR1(NP,NH)
 #include "inforb.h"
-#include "orbtypdef.h"
-#include "infrsp.h"
 #include "wrkrsp.h"
 C
       DIMENSION H2(NORBT,NORBT), FCONE(N2ORBX,*), COEMP2(*)
@@ -818,10 +809,7 @@ C
 #include "implicit.h"
 C
 C
-#include "maxorb.h"
-#include "infmp2.h"
 #include "inforb.h"
-#include "infrsp.h"
 #include "infvar.h"
 #include "wrkrsp.h"
 C
@@ -900,8 +888,6 @@ C
       DIMENSION IADR1(NP,NH)
 #include "inforb.h"
 #include "infind.h"
-#include "infrsp.h"
-#include "wrkrsp.h"
 C
       DIMENSION COEMP2(*),H2(NORBT,NORBT),A2TEMP(NORBT,NORBT)
       DIMENSION COEUNP(NORBT,NORBT)
@@ -949,11 +935,7 @@ C written by Martin J. Packer.
 C
 #include "implicit.h"
 C
-#include "maxorb.h"
-#include "infmp2.h"
 #include "inforb.h"
-#include "infind.h"
-#include "infrsp.h"
 #include "wrkrsp.h"
 C
       DIMENSION FCONE(NORBT,NORBT,*)
@@ -1032,9 +1014,7 @@ C
 C
 C
 #include "maxorb.h"
-#include "infpri.h"
 #include "inforb.h"
-#include "infsop.h"
 #include "infmp2.h"
 #include "infrsp.h"
 #include "infind.h"
@@ -1175,7 +1155,6 @@ C
 C
 #include "maxorb.h"
 #include "wrkrsp.h"
-#include "infpri.h"
 #include "inforb.h"
 #include "infmp2.h"
 #include "infsop.h"
@@ -1263,9 +1242,7 @@ C
 C
 #include "maxorb.h"
 #include "wrkrsp.h"
-#include "infpri.h"
 #include "inforb.h"
-#include "infsop.h"
 #include "infmp2.h"
 #include "infind.h"
 #include "infrsp.h"
@@ -1414,9 +1391,7 @@ C
 C
 #include "maxorb.h"
 #include "wrkrsp.h"
-#include "infpri.h"
 #include "inforb.h"
-#include "infsop.h"
 #include "infmp2.h"
 #include "infind.h"
 #include "infrsp.h"
@@ -1647,7 +1622,6 @@ C
 C
 #include "wrkrsp.h"
 #include "inftap.h"
-#include "infrsp.h"
 C
       DIMENSION EVECS(KZYVAR,*),ZYCVEC(KZCONF,*),SOPCL(*)
 C
@@ -1685,7 +1659,6 @@ C
      &          IJSADR(NISHT,NISHT,NSYM), IJTADR(NISHT,NISHT,NSYM),
      &          IJ1ADR(NISHT,NISHT,NSYM), IJ2ADR(NISHT,NISHT,NSYM),
      &          IJ3ADR(NISHT,NISHT,NSYM)
-#include "infpri.h"
 #include "inforb.h"
 #include "infsop.h"
 #include "infmp2.h"
@@ -2030,7 +2003,6 @@ C
 #include "inforb.h"
 #include "infind.h"
 #include "infrsp.h"
-#include "wrkrsp.h"
 C
       INTEGER ASYM,BSYM,AST,AEND,BB1,B1,B1IOFF,AA,A,AIOFF1,BB
 C
@@ -2096,7 +2068,6 @@ C
 C
 #include "wrkrsp.h"
 #include "inftap.h"
-#include "infrsp.h"
 C
       DIMENSION GP(KZYVAR), DINVGP(KZYVAR), DIAG(*)
 C
@@ -2127,10 +2098,7 @@ C
 C
       DIMENSION PRPMO(NORBT,NORBT), DONEPT(NORBT,NORBT)
 C
-#include "maxorb.h"
 #include "inforb.h"
-#include "infdim.h"
-#include "infmp2.h"
 C
 C
          DO 50 IASYM = 1,NSYM
@@ -2163,12 +2131,7 @@ C
 #include "implicit.h"
 C
 C
-#include "maxorb.h"
-#include "infmp2.h"
-#include "infpri.h"
 #include "inforb.h"
-#include "infrsp.h"
-#include "infvar.h"
 #include "wrkrsp.h"
 C
       DIMENSION DONEPT(NORBT,NORBT), PRPMO(NORBT,NORBT)
@@ -2260,7 +2223,6 @@ C  INFVAR: JWOP()
 C  INFRSP: IPRRSP
 C  WRKRSP: KZYVAR
 C
-#include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infvar.h"
@@ -2315,9 +2277,7 @@ C  WRKRSP : KSYMOP,KZYVAR
 C
 #include "maxorb.h"
 #include "priunit.h"
-#include "infpri.h"
 #include "inforb.h"
-#include "infsop.h"
 #include "infmp2.h"
       DIMENSION IADR1(NP,NH)
 #include "infind.h"
@@ -2479,9 +2439,7 @@ C WRKRSP : KSYMOP,KZYVAR
 C
 #include "maxorb.h"
 #include "priunit.h"
-#include "infpri.h"
 #include "inforb.h"
-#include "infsop.h"
 #include "infmp2.h"
       DIMENSION IADR1(NP,NH)
 #include "infind.h"
@@ -2696,9 +2654,7 @@ C
 C
 C
 #include "maxorb.h"
-#include "infpri.h"
 #include "inforb.h"
-#include "infsop.h"
 #include "infmp2.h"
 #include "infind.h"
 #include "infrsp.h"

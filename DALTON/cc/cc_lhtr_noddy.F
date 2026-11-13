@@ -43,17 +43,9 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "dummy.h"
-#include "maxorb.h"
-#include "aovec.h"
 #include "inforb.h"
-#include "infind.h"
-#include "blocks.h"
 #include "inftap.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
-#include "mxcent.h"
-#include "eritap.h"
 #include "ccfield.h"
 #include "ccnoddy.h"
 C
@@ -225,9 +217,7 @@ C
 C
 *---------------------------------------------------------------------*
 #include "implicit.h"
-#include "priunit.h"
 #include "inforb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
       DIMENSION OMEGA1(NT1AMX), YIAJB(NT1AMX,NT1AMX)
       DIMENSION XIAJB(NT1AMX,NT1AMX)
@@ -278,9 +268,7 @@ C
 C
 *---------------------------------------------------------------------*
 #include "implicit.h"
-#include "priunit.h"
 #include "inforb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
       DIMENSION OMEGA1(NT1AMX), YIAJB(NT1AMX,NT1AMX)
       DIMENSION XIAJB(NT1AMX,NT1AMX)
@@ -332,9 +320,7 @@ C
 C
 *---------------------------------------------------------------------*
 #include "implicit.h"
-#include "priunit.h"
 #include "inforb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
       DIMENSION OMEGA1(NT1AMX), XIAJB(NT1AMX,NT1AMX)
       DIMENSION C2AM(NT1AMX,NT1AMX), T3AM(NT1AMX,NT1AMX,NT1AMX)
@@ -381,12 +367,8 @@ C  /* Deck ccsdt_l03am */
 *
 *---------------------------------------------------------------------*
       IMPLICIT NONE
-#include "priunit.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 #include "ccfield.h"
-#include "maxorb.h"
-#include "ccorb.h"
 
       DOUBLE PRECISION XINT1T(*), XINT2T(*), XIAJB(*), FOCK(*)
       DOUBLE PRECISION L3AM(*), L2AM(*), L1AM(*), L3AM2(*)
@@ -415,10 +397,7 @@ C  /* Deck ccsdt_l3am_r */
 *
 *---------------------------------------------------------------------*
       IMPLICIT NONE
-#include "priunit.h"
-#include "maxorb.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 #include "ccfield.h"
 C
@@ -561,11 +540,8 @@ C  /* Deck cc_lhpart_noddy */
 *---------------------------------------------------------------------*
       IMPLICIT NONE
 #include "dummy.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 #include "ccfield.h"
-#include "maxorb.h"
-#include "ccorb.h"
 
       DOUBLE PRECISION OMEGA1(*), OMEGA2(*), L3AM(*), FREQ, FOCKD(*)
       DOUBLE PRECISION FIELD(*), T2AM(*), XINT1S(*), XINT2S(*), WORK(*)
@@ -668,9 +644,7 @@ C
 C     Calculate the doubles of the L3 part of CC3 left hand side doubles
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "inforb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       INTEGER INDEX, NAI, NBJ, NBK, NAK, NCK, NCJ, NCI, NDJ, NDK, NDI
@@ -768,7 +742,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "inforb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 
       LOGICAL LOCDBG
@@ -929,9 +902,7 @@ C
 C
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "inforb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
       DIMENSION XINT1(NRHFT,NVIRT,NVIRT,NRHFT)
       DIMENSION XINT2(NRHFT,NRHFT,NVIRT,NVIRT)
@@ -1046,10 +1017,8 @@ C
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "dummy.h"
 #include "iratdef.h"
 #include "maxorb.h"
-#include "aovec.h"
       PARAMETER (ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0, TWO = 2.0D0)
 C
       DIMENSION INDEXA(MXCORB_CC)
@@ -1065,7 +1034,6 @@ CCN #include "infind.h" not compatible with R12!
 #include "ccisao.h"
 #include "r12int.h"
 #include "blocks.h"
-#include "inftap.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
 #include "ccsdio.h"

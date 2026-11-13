@@ -43,7 +43,6 @@ C
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 #include "r12int.h"
 #include "ccr12int.h"
 #include "ccrspprp.h"
@@ -812,9 +811,7 @@ C-----------------------------------------------------------------------
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 #include "r12int.h"
-#include "ccr12int.h"
 #include "ccrspprp.h"
 #include "second.h"
 
@@ -1356,8 +1353,6 @@ C----------------------------------------------------------------------
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "r12int.h"
-#include "dummy.h"
 
       logical locdbg 
       parameter(locdbg = .false.)
@@ -1452,8 +1447,6 @@ C----------------------------------------------------------------------
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "r12int.h"
-#include "dummy.h"
 
       logical locdbg 
       parameter(locdbg = .false.)
@@ -1907,9 +1900,7 @@ C     Christian Neiss,  Feb. 2005, based on CC_ONEP
 C----------------------------------------------------------------------
       implicit none
 #include "priunit.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
-#include "dummy.h"
 
       logical locdbg
       parameter(locdbg = .false.)
@@ -2115,7 +2106,6 @@ C----------------------------------------------------------------------
 #include "ccsdsym.h"
 #include "dummy.h"
 #include "r12int.h"
-#include "ccr12int.h"
 
       double precision zero,one,work(*)
       parameter (zero = 0.0d0, one = 1.0d0)
@@ -2223,9 +2213,7 @@ C-----------------------------------------------------------------------
 
       implicit none
 #include "priunit.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
-#include "r12int.h"
 #include "ccr12int.h"
 #include "dummy.h"
 
@@ -2309,7 +2297,6 @@ C-----------------------------------------------------------------------
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 #include "r12int.h"
 #include "ccr12int.h"
 #include "dummy.h"
@@ -2522,9 +2509,6 @@ C-----------------------------------------------------------------------
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
-#include "r12int.h"
-#include "ccr12int.h"
 #include "dummy.h"
 
       logical locdbg, lao
@@ -2799,7 +2783,6 @@ c
 c     C. Neiss, jan. 2006
 c----------------------------------------------------------------------
       implicit none
-#include "priunit.h"
 #include "ccorb.h"
 
       integer isymr,isymy,istartx,iendx,isymx,dimx(8),dimk(8),x,y

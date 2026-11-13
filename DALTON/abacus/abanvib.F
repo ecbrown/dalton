@@ -37,7 +37,6 @@ C     ************************************************
 #include "prpndr.h"
 #include "fcsym.h"
 #include "cbinum.h"
-#include "abainf.h"
 #include "cbiwlk.h"
 #include "cbirea.h"
 #include "molinp.h"
@@ -234,8 +233,6 @@ C
 C  /* Deck nvbini */
       SUBROUTINE NVBINI
 #include "implicit.h"
-#include "priunit.h"
-#include "mxcent.h"
 C
 #include "prpndr.h"
 #include "pvibav.h"
@@ -264,7 +261,6 @@ C     ************************************************
 #include "priunit.h"
 #include "mxcent.h"
 C
-#include "prpndr.h"
 #include "abainf.h"
 #include "magone.h"
 #include "spnout.h"
@@ -299,7 +295,6 @@ C     *** from numerical derivatives. Property    ***
 C     *** derivatives and frequencies.            ***
 C     ***********************************************
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 C
 #include "abainf.h"
@@ -355,8 +350,6 @@ C     *********************************************************
 C     *** Readying the third derivative matrix for analyses ***
 C     *********************************************************
 #include "implicit.h"
-#include "priunit.h"
-#include "codata.h"
 #include "mxcent.h"
       PARAMETER (D1 = 1.0D0)
 #include "trkoor.h"
@@ -833,9 +826,7 @@ C     /* Deck otrten */
      &                  IPRINT,T1,T2)
 #include "implicit.h"
       PARAMETER (D0 = 0.0D0, D1=1.0D0)
-#include "maxorb.h"
 C
-#include "infpar.h"
 #include "priunit.h"
       CHARACTER*1 T1, T2
       DIMENSION AMTRIX(NDIMA,NDIMA), TMPMAT(NDIMT1,NDIMT1),
@@ -868,7 +859,6 @@ C     *** properties and property derivatives for ***
 C     *** vibrational averaging.                  ***
 C     ***********************************************
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 C
 #include "trkoor.h"
@@ -908,7 +898,6 @@ C     *** (DERVAL) to file (i.e. the values needed for           ***
 C     *** vibrational averaging.                                 ***
 C     **************************************************************
 #include "implicit.h"
-#include "priunit.h"
       LOGICAL PRIVAL
       CHARACTER*9 PRPTXT
       DIMENSION FUNVAL(NDIM1,NDIM2,NDIM3       ),
@@ -962,7 +951,6 @@ C     *** This routine reads nessecary information from ***
 C     *** file, before doing the vibrational analysis.  ***
 C     *****************************************************
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 C
 #include "trkoor.h"
@@ -1062,10 +1050,8 @@ C     *** file PROPERTY.NDER, for the vibrational averaging.     ***
 C     **************************************************************
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
 C
 #include "numder.h"
-#include "trkoor.h"
       CHARACTER*9  PRPTXT
       CHARACTER*11 GRBG
       LOGICAL RDDVAL
@@ -1178,7 +1164,6 @@ C     /* Deck clcvba */
      &                  NDIM3,NPPDER,KTNRDR,LWORK,IPRINT,PRPTXT)
 #include "implicit.h"
 #include "priunit.h"
-#include "codata.h"
 #include "mxcent.h"
       PARAMETER (D0=0.0D0, D025 = 0.25D0)
 #include "trkoor.h"

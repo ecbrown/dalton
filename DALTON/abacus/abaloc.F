@@ -50,7 +50,6 @@ C  /* Deck locinp */
        SUBROUTINE LOCINP(WORD)
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
 C
        PARAMETER (NTABLE = 10, D0 = 0.0D0, NLAB = 20)
        PARAMETER (IZERO = 0)
@@ -400,18 +399,14 @@ C inforb for NBAST
 #include "iratdef.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "maxorb.h"
 #include "nuclei.h"
 C NBAST, NNBASX, N2BASX, NORBT, NSYM, NOCCT, NVIRT,
 C NRHF(8), NVIR(8), NBAS(8), NORB(8) used from COMMON /INFORB/
 C NWOPPT used from COMMON /INFLIN/
 C LUPROP used from COMMON /INFTAP/
 #include "inforb.h"
-#include "inflin.h"
 #include "inftap.h"
 #include "locinf.h"
-#include "infpri.h"
-#include "molde.h"
 C
       PARAMETER (D0 = 0.0D+00, D1 = 1.0D+00, D2 = 2.0D+00)
       PARAMETER (THRLOC = 1.0D-12)
@@ -1220,7 +1215,6 @@ C     CC     CENTROIDS
 C     DD     WORK ARRAY
 C
 #include "implicit.h"
-#include "maxorb.h"
 C
       PARAMETER (D4 = 4.0D+00)
 C
@@ -1270,7 +1264,6 @@ C      RM     DIPOLE LENGTH INTEGRALS TO BE UPDATED
 C      SS     TRANSFORMATION MATRIX TO BE UPDATED
 C
 #include "implicit.h"
-#include "maxorb.h"
 C
       DIMENSION   RM(NOCCT,NOCCT,3)
       DIMENSION   SS(NOCCT,NOCCT)
@@ -1278,8 +1271,6 @@ C
 C JTINAC, JTSEC, IOBTYP, ISW(MAXORB) used from COMMON /INFIND/
 C JWOP used from COMMON /INFVAR/
 C NOCCT used from COMMON /INFORB/
-#include "infind.h"
-#include "infvar.h"
 #include "inforb.h"
 C
       CALL QENTER('LOCROT')
@@ -1415,7 +1406,6 @@ C
 #include "implicit.h"
 C
 C MAXORB, MAXOCC used from include file maxorb.h
-#include "maxorb.h"
 C
 C JWOP used from COMMON /INFVAR/
 C NOCCT, NVIRT used from COMMON /INFORB/
@@ -1735,15 +1725,11 @@ C
 #include "implicit.h"
 C
 C MAXORB, MAXOCC used from include file maxorb.h
-#include "maxorb.h"
 C
 C JWOP used from COMMON /INFVAR/
 C NOCCT, NVIRT used from COMMON /INFORB/
 C NWOPPT used from COMMON /INFLIN/
 #include "priunit.h"
-#include "infvar.h"
-#include "inforb.h"
-#include "inflin.h"
 C
       PARAMETER ( D0 = 0.0D+00, D1 = 1.0D+00 )
       PARAMETER ( DCTE = 1.0D-02 )
@@ -1972,11 +1958,7 @@ C     The vector in CY-array is normalized.
 C
 #include "implicit.h"
 C
-#include "maxorb.h"
 #include "priunit.h"
-#include "infinp.h"
-#include "inforb.h"
-#include "infind.h"
 C
       DIMENSION CX(N,NVEC)
       DIMENSION CY(N)
@@ -2031,14 +2013,11 @@ C
 C
 C LUPRI used from include file priunit.h
 C MAXORB is needed in COMMON /INFIND/
-#include "maxorb.h"
 #include "mxcent.h"
 C
 C NSYM, NOCCT, NORBT, NRHF(8), NVIR(8) used from COMMON /INFORB/
 C ISX(MAXORB) used from COMMON /INFIND/
-#include "priunit.h"
 #include "inforb.h"
-#include "infind.h" 
 #include "nuclei.h"
 C
       PARAMETER (D0 = 0.0D+00, D1 = 1.0D+00, D2 = 2.0D+00)
@@ -2140,13 +2119,10 @@ C
 C     
 C     LUPRI used from include file priunit.h
 C     MAXORB is needed in COMMON /INFIND/
-#include "maxorb.h"
 #include "mxcent.h"
 C     NSYM, NOCCT, NORBT, NRHF(8), NVIR(8) used from COMMON /INFORB/
 C     ISX(MAXORB) used from COMMON /INFIND/
-#include "priunit.h"
 #include "inforb.h"
-#include "infind.h"
 #include "nuclei.h"
 C
       PARAMETER (D0 = 0.0D+00, D1 = 1.0D+00, D2 = 2.0D+00)
@@ -2198,15 +2174,10 @@ C
 C
 C LUPRI used from include file priunit.h
 C MAXORB is needed in COMMON /INFIND/
-#include "maxorb.h"
-#include "mxcent.h"
 C
 C NSYM, NOCCT, NORBT, NRHF(8), NVIR(8) used from COMMON /INFORB/
 C ISX(MAXORB) used from COMMON /INFIND/
-#include "priunit.h"
 #include "inforb.h"
-#include "infind.h" 
-#include "nuclei.h"
 C   
       DIMENSION   AIJ(NOCCT,NOCCT),BIJ(NOCCT,NOCCT)
 C
@@ -2236,14 +2207,11 @@ C
 C
 C LUPRI used from include file priunit.h
 C MAXORB is needed in COMMON /INFIND/
-#include "maxorb.h"
 #include "mxcent.h"
 C
 C NSYM, NOCCT, NORBT, NRHF(8), NVIR(8) used from COMMON /INFORB/
 C ISX(MAXORB) used from COMMON /INFIND/
-#include "priunit.h"
 #include "inforb.h"
-#include "infind.h" 
 #include "nuclei.h"
 C
       PARAMETER (D0 = 0.0D+00, D1 = 1.0D+00, D2 = 2.0D+00)
@@ -2308,7 +2276,6 @@ C
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "inforb.h"
 #include "inftap.h"
 #include "maxorb.h"
 #include "molde.h"
@@ -2430,11 +2397,8 @@ C itask  =  1 print everything to file
 C           2 save orbital energies in ORVAL
 C
 #include "implicit.h"
-#include "priunit.h"
 ckr#include "bassel.h"
-#include "cbieri.h"
 #include "inforb.h"
-#include "inftap.h"
 #include "maxorb.h"
 C
 #include "maxaqn.h"
@@ -2546,14 +2510,10 @@ C
       CHARACTER*4 NAME
       CHARACTER*4 WORD
 #include "molde.h"
-#include "priunit.h"
 #include "nuclei.h"
 #include "symmet.h"
 #include "pgroup.h"
-#include "cbirea.h"
-#include "inftap.h"
 #include "chrxyz.h"
-#include "chrsgn.h"
 #include "chrnos.h"
 
 #include "codata.h"

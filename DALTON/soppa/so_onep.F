@@ -17,7 +17,6 @@ C
 #include "inftap.h"
 #include "soppinf.h"
 CClark:7/1/2016
-#include "cbiexc.h"
 CClark:end
 C
       LOGICAL     FNDLB2

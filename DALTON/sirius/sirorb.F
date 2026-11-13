@@ -52,13 +52,11 @@ C
 #include "maxorb.h"
 #include "priunit.h"
 #include "infinp.h"
-#include "inftap.h"
 #include "infopt.h"
 #include "infvar.h"
 #include "inforb.h"
 #include "infdim.h"
 #include "infpri.h"
-#include "inftra.h"
 #include "dfterg.h"
 C
       LOGICAL GETWOP, ACTROT, RHFCLC, NEWLVL
@@ -392,7 +390,6 @@ C
 #include "maxorb.h"
 #include "priunit.h"
 #include "infinp.h"
-#include "infpri.h"
 #include "inforb.h"
 #include "infvar.h"
 #include "infopt.h"

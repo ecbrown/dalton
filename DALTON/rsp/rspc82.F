@@ -82,11 +82,7 @@ C
 C
 C  INFDIM : NASHDI
 C
-#include "inforb.h"
-#include "infdim.h"
-#include "inftap.h"
 #include "wrkrsp.h"
-#include "infrsp.h"
 C
 C ALLOCATE WORK SPACE FOR RSPLIN
 C
@@ -141,8 +137,6 @@ C
 #include "wrkrsp.h"
 #include "infrsp.h"
 #include "infind.h"
-#include "infpri.h"
-#include "infdim.h"
 C
       LOGICAL NOH2
 C
@@ -416,7 +410,6 @@ C
 #include "inforb.h"
 #include "infind.h"
 #include "infdim.h"
-#include "infpri.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
 C
@@ -581,14 +574,11 @@ C
 #include "priunit.h"
 #include "maxorb.h"
 #include "infinp.h"
-#include "pcmlog.h"
 #include "inforb.h"
 #include "infdim.h"
-#include "inftap.h"
 #include "wrkrsp.h"
 #include "infrsp.h"
 #include "gnrinf.h"
-#include "mxcent.h"
 C
       logical :: is_pcmsolver = .false.
 #ifdef HAS_PCMSOLVER
@@ -766,7 +756,6 @@ C
 #include "inforb.h"
 #include "infind.h"
 #include "infdim.h"
-#include "infpri.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
 C
@@ -1948,7 +1937,6 @@ C Scratch:
 C  OLDVEC(KZYVAR), scratch array for old b-vectors on LU3
 C
 #include "implicit.h"
-#include "dummy.h"
       DIMENSION BVECS(*), IBTYP(*), OLDVEC(*)
 C
 #include "ibndxdef.h"
@@ -2311,7 +2299,6 @@ C Used from common blocks:
 C   INFVAR : JWOPSY
 ! infrsp.h : TDHF
 C
-#include "maxorb.h"
 #include "infvar.h"
 #include "infrsp.h"
 C
@@ -2646,7 +2633,6 @@ C
 ! infrsp.h : RSPCI
 #include "implicit.h"
 #include "maxorb.h"
-#include "infdim.h"
 #include "infind.h"
 #include "infvar.h"
 #include "infrsp.h"
@@ -2761,7 +2747,6 @@ C  WRK, real scratch array dimension kzyvar
 C  BCVEC ( in second part) dimension 3*kzyred**2+2*kzyred
 C
 #include "implicit.h"
-#include "dummy.h"
       DIMENSION IBTYP(*),GP(*),REDGP(*),REDE(*),REDS(*),
      &          UDV(*),BOVEC(*),BCVEC(*),EVECS(KZYVAR,*)
       DIMENSION EIVEC(KZYRED,*),EIVAL(*),XINDX(*),WRK(*)
@@ -2781,7 +2766,6 @@ C
 #include "infrsp.h"
 #include "wrkrsp.h"
 #include "infind.h"
-#include "infpri.h"
 #include "absorp.h"
       INTEGER, ALLOCATABLE ::  IVENU(:)
 C
@@ -3220,7 +3204,6 @@ C PURPOSE: CREATE START VECTORS FOR SOLUTION OF GENERALIZED
 C          RSP EIGENVALUE PROBLEM
 C
 #include "implicit.h"
-#include "dummy.h"
 C
       DIMENSION IBTYP(*),WRK(*)
       LOGICAL BINMEM
@@ -3244,8 +3227,6 @@ C
 #include "infinp.h"
 #include "inftap.h"
 #include "infdim.h"
-#include "infpri.h"
-#include "infopt.h"
 #include "phpinf.h"
 #include "thrldp.h"
       LOGICAL DO_PHPVEC
@@ -3740,10 +3721,8 @@ C
 #include "priunit.h"
       DIMENSION ZYVEC(KZYWOP,*), ZYMAT(NORBT,NORBT,*)
 C
-#include "maxorb.h"
 #include "infvar.h"
 #include "inforb.h"
-#include "infind.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
 C
@@ -3789,7 +3768,6 @@ C   CALCULATION OF Z OR Y COMPONENT OF CONFIGUTATION PART OF AN
 C   EIGENVECTOR FROM REDUCED SPACE
 C
 #include "implicit.h"
-#include "dummy.h"
       DIMENSION BVECS(*),WRK(*)
       DIMENSION IBTYP(*),EIVAL(*),EIVEC(KZYRED,*)
 C
@@ -3799,7 +3777,6 @@ C
 #include "infrsp.h"
 #include "wrkrsp.h"
 #include "inftap.h"
-#include "infpri.h"
 C
       CALL QENTER('RSPCVE')
 C
@@ -3840,12 +3817,9 @@ C  PHPWRT = .TRUE.  write information
 C         = .false. read information
 C
 #include "implicit.h"
-#include "dummy.h"
       DIMENSION A(*)
 C
-#include "infrsp.h"
 #include "wrkrsp.h"
-#include "infpri.h"
 #include "inftap.h"
       LOGICAL PHPWRT
 C

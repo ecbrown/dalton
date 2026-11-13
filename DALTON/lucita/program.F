@@ -66,8 +66,6 @@
 #include "comjep.inc"
 #include "cc_exc.inc"
 #ifdef VAR_MPI
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) :: my_MPI_REAL8 = MPI_REAL8
       integer(kind=MPI_INTEGER_KIND) :: my_STATUS(MPI_STATUS_SIZE)
       INTEGER(KIND=MPI_OFFSET_KIND)  :: ITEST_OFF
@@ -908,7 +906,6 @@ C
 #ifdef VAR_MPI
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
 #endif
-#include "maxorb.h"
 #include "infpar.h"
 #include "parluci.h"
 #include "priunit.h"
@@ -989,8 +986,6 @@ C
       INTEGER*8 k_offset, KADD, KPROCLIST, KGROUPLIST,
      &          KGROUPLIST2, KPROCLENGTH, KVEC1, ktestme
 !               for addressing of WORK
-#include "maxorb.h"
-#include "infpar.h"
 #ifdef VAR_MPI
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
 #endif
@@ -1008,7 +1003,6 @@ C
 ! contains enviro
 #include "crun.inc"
 #include "cicisp.inc"
-#include "oper.inc"
 #include "cgas.inc"
 *.Memory
 #include "wrkspc.inc"
@@ -1502,8 +1496,6 @@ C
 #include "cgas.inc"
 #include "oper.inc"
 #ifdef VAR_MPI
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
 #endif
 #include "parluci.h"
@@ -5372,7 +5364,6 @@ C       WRITE(6,'(5X,A)')  ' No transformation of CI vectors'
 ***********************************************************************
 #include "implicit.h"
 #include "parluci.h"
-#include "maxorb.h"
 #include "infpar.h"
 C defined parallel calculation types
 #include "iprtyp.h"
@@ -5404,7 +5395,6 @@ C
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
       integer(kind=MPI_INTEGER_KIND) my_MPI_ANY_SOURCE
       integer(kind=MPI_INTEGER_KIND) ierr_mpi, IREQ_mpi
-#include "maxorb.h"
 #include "infpar.h"
 #include "parluci.h"
 !
@@ -5437,7 +5427,6 @@ C
       use dalton_mpi_interface
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
 #include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_luci_master
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)

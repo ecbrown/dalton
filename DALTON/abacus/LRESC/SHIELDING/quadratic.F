@@ -19,13 +19,9 @@ C  /* Deck QUADRATICLR */
 
       USE lrescinf_module
 #include "implicit.h"
-#include "dummy.h"
 #include "mxcent.h"
 #include "priunit.h"
 #include "inftap.h"
-#include "infrsp.h"
-#include "wrkrsp.h"
-#include "inforb.h"
 #include "nuclei.h"
 #include "chrnos.h"
 #include "chrxyz.h"
@@ -416,7 +412,6 @@ c     ij shielding tensor element
       CHARACTER*8, intent(in) :: operators(3)
       CHARACTER*1, intent(in) :: spin_rank(3)
 
-#include "priunit.h"
       namefile='DALTON.INP'
       fileID = -1
       CALL GPOPEN(fileID,namefile,'NEW',' ','FORMATTED',
@@ -456,7 +451,6 @@ c     ij shielding tensor element
       REAL*8, intent(out) :: QUAVAL
 c
 
-#include "priunit.h"
 
       match = .FALSE.
 

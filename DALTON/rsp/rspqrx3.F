@@ -50,10 +50,7 @@ C
 #include "rspprp.h"
 #include "infhyp.h"
 #include "infrsp.h"
-#include "wrkrsp.h"
-#include "infpri.h"
 #include "infspi.h"
-#include "gnrinf.h"
 C
       LOGICAL ATEST, TEST
       DATA TEST /.FALSE./
@@ -210,8 +207,6 @@ C  /* Deck dft3drv */
 #include "implicit.h"
 #include "infvar.h"
 #include "inforb.h"
-#include "maxorb.h"
-#include "infinp.h"
 #include "dftcom.h"
       DIMENSION VECB(*),VECC(*),ZYMB(*),ZYMC(*),WRK(*),CMO(*)
       DIMENSION FI(NORBT,NORBT),FA(NORBT,NORBT),MJWOP(2,MAXWOP,8)
@@ -257,7 +252,6 @@ C
 C
 C infinp.h : HSROHF, DODFT, ?
 C
-#include "infdim.h"
 #include "maxorb.h"
 #include "infinp.h"
 #include "inforb.h"
@@ -272,7 +266,6 @@ C
 #include "infsmo.h"
 #include "infhyp.h"
 #include "esg.h"
-#include "dftcom.h"
 #include "absorp.h"
 #include "abslrs.h"
 #include "abscrs.h"
@@ -540,13 +533,10 @@ C
 #include "priunit.h"
 #include "infdim.h"
 #include "inforb.h"
-#include "wrkrsp.h"
 #include "infrsp.h"
-#include "infpri.h"
 #include "infvar.h"
 #include "qrinf.h"
 #include "infspi.h"
-#include "infden.h"
 C
       DIMENSION ETRS(KZYVA), MJWOP(2,MAXWOP,8)
       DIMENSION XINDX(*)
@@ -1114,12 +1104,7 @@ C
 C
 #include "infdim.h"
 #include "inforb.h"
-#include "infvar.h"
 #include "infrsp.h"
-#include "wrkrsp.h"
-#include "qrinf.h"
-#include "infpri.h"
-#include "infspi.h"
 C
       DIMENSION WRK(*)
       DIMENSION ETRS(KZYVA)
@@ -1213,14 +1198,12 @@ C
 #include "dftcom.h"
 #include "maxorb.h"
 #include "priunit.h"
-#include "wrkrsp.h"
 #include "infrsp.h"
 #include "infvar.h"
 #include "qrinf.h"
 #include "inforb.h"
 #include "infind.h"
 #include "infdim.h"
-#include "infpri.h"
 #include "infspi.h"
 #include "infinp.h"
 C
@@ -1396,7 +1379,6 @@ C
 #include "inforb.h"
 #include "infind.h"
 #include "infdim.h"
-#include "infpri.h"
 C
 C
       DIMENSION FI(NORBT,NORBT),FA(NORBT,NORBT)
@@ -1582,12 +1564,7 @@ C
       PARAMETER ( D2= 2.0D0, DM1 = -1.0D0 )
 C
 #include "priunit.h"
-#include "wrkrsp.h"
-#include "rspprp.h"
-#include "infhyp.h"
-#include "infdim.h"
 #include "inforb.h"
-#include "infpri.h"
 C
       DIMENSION FI(NORBT,NORBT),H2X (NORBT,NORBT)
 C
@@ -1671,15 +1648,11 @@ C
 C
       PARAMETER ( D2= 2.0D0 )
 C
-#include "wrkrsp.h"
-#include "rspprp.h"
-#include "infhyp.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "infdim.h"
 #include "infind.h"
 #include "inforb.h"
-#include "infpri.h"
 C
       DIMENSION FA(NORBT,NORBT),H2X (NORBT,NORBT)
       DIMENSION DEN1(NASHDI,NASHDI)
@@ -1765,8 +1738,6 @@ C
 #include "inforb.h"
 #include "infdim.h"
 #include "infind.h"
-#include "wrkrsp.h"
-#include "infpri.h"
 C
       DIMENSION QA(NORBT,NASHDI),QB(NORBT,NASHDI)
       DIMENSION DEN2(N2ASHX,N2ASHX), PVDEN(NASHDI,NASHDI)
@@ -1857,11 +1828,8 @@ C
 #include "inforb.h"
 #include "infind.h"
 #include "infdim.h"
-#include "infpri.h"
 #include "infrsp.h"
-#include "wrkrsp.h"
 #include "qrinf.h"
-#include "infspi.h"
 C
       DIMENSION ETRS(KZYVA)
       DIMENSION FI(NORBT,NORBT),FA(NORBT,NORBT)
@@ -2040,8 +2008,6 @@ C
 #include "inforb.h"
 #include "infind.h"
 #include "infrsp.h"
-#include "wrkrsp.h"
-#include "infpri.h"
 C
       DIMENSION H2AX(NASHT,NASHT),H2X(NORBT,NORBT)
 C
@@ -2092,18 +2058,11 @@ C
 C
 #include "maxorb.h"
 #include "priunit.h"
-#include "wrkrsp.h"
 #include "infrsp.h"
-#include "infopt.h"
 #include "inforb.h"
 #include "infind.h"
-#include "infpri.h"
-#include "rspprp.h"
-#include "infhyp.h"
-#include "infvar.h"
 #include "qrinf.h"
 #include "cbgetdis.h"
-#include "infspi.h"
 #include "infdis.h"
 C
       DIMENSION FI(NORBT,NORBT)
@@ -2326,12 +2285,6 @@ C
 #include "infdim.h"
 #include "inforb.h"
 #include "infvar.h"
-#include "infrsp.h"
-#include "wrkrsp.h"
-#include "rspprp.h"
-#include "infhyp.h"
-#include "qrinf.h"
-#include "infpri.h"
 C
       LOGICAL   ATEST
       DIMENSION WRK(*)
@@ -2377,12 +2330,9 @@ C
 #include "maxorb.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
-#include "rspprp.h"
-#include "infhyp.h"
 #include "infvar.h"
 #include "infind.h"
 #include "qrinf.h"
-#include "infpri.h"
 #include "infspi.h"
 C
       PARAMETER(DM1=-1.0D0, DMH=-0.5D0, D0=0.0D0, D1=1.0D0, D2=2.0D0 )
@@ -2775,15 +2725,11 @@ C     This subroutine unpacks the ZY matrix from the vector. It uses
 C     the Z and the Y part of the vector.
 C
 #include "implicit.h"
-#include "maxorb.h"
 #include "priunit.h"
 #include "infvar.h"
 #include "inforb.h"
-#include "infind.h"
 #include "infrsp.h"
-#include "wrkrsp.h"
 #include "qrinf.h"
-#include "infpri.h"
 C
       DIMENSION VEC(KZYV)
       DIMENSION ZYMAT(NORBT,NORBT), MJWOP(2,MAXWOP,8)
@@ -2827,15 +2773,10 @@ C     This subroutine unpacks the ZY matrices from the two vectors and
 C     does the transformation
 C
 #include "implicit.h"
-#include "maxorb.h"
 #include "priunit.h"
 #include "infvar.h"
 #include "inforb.h"
-#include "infind.h"
 #include "infrsp.h"
-#include "wrkrsp.h"
-#include "qrinf.h"
-#include "infpri.h"
 C
       DIMENSION VEC1(KZYV1), VEC2(KZYV2)
       DIMENSION ZYMAT(NORBT,NORBT), MJWOP(2,MAXWOP,8)
@@ -2891,12 +2832,6 @@ C
 #include "priunit.h"
 #include "infvar.h"
 #include "infrsp.h"
-#include "wrkrsp.h"
-#include "rspprp.h"
-#include "infhyp.h"
-#include "qrinf.h"
-#include "infpri.h"
-#include "infspi.h"
 C
       CHARACTER*8 OPLBL
 C
@@ -2978,18 +2913,13 @@ C
 C
       PARAMETER (D0 = 0.0D0, D1 = 1.0D0, DM1 = -1.0D0 )
 C
-#include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
-#include "infind.h"
 #include "infvar.h"
 #include "infdim.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
-#include "rspprp.h"
-#include "infhyp.h"
 #include "qrinf.h"
-#include "infpri.h"
 #include "infspi.h"
 C
       CHARACTER*8 OPLBL
@@ -3259,9 +3189,6 @@ C
 #include "inforb.h"
 #include "infvar.h"
 #include "infrsp.h"
-#include "wrkrsp.h"
-#include "qrinf.h"
-#include "infpri.h"
 C
       CHARACTER*8 OPLBL
 C
@@ -3337,16 +3264,13 @@ C
 C
       PARAMETER( D0 = 0.0D0, D1 = 1.0D0, DH = 0.5D0 )
 C
-#include "maxorb.h"
 #include "priunit.h"
 #include "infdim.h"
 #include "inforb.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
 #include "infvar.h"
-#include "infind.h"
 #include "qrinf.h"
-#include "infpri.h"
 #include "infspi.h"
 C
       CHARACTER*8 OPLBL
@@ -3626,12 +3550,8 @@ C
 #include "inforb.h"
 #include "priunit.h"
 #include "infrsp.h"
-#include "wrkrsp.h"
-#include "rspprp.h"
-#include "infhyp.h"
 #include "infvar.h"
 #include "qrinf.h"
-#include "infpri.h"
 C
       LOGICAL LORB, LCON, LREFST
 C
@@ -3705,9 +3625,7 @@ C
 #include "inforb.h"
 #include "infind.h"
 #include "infdim.h"
-#include "infpri.h"
 #include "infrsp.h"
-#include "wrkrsp.h"
 #include "qrinf.h"
 C
       PARAMETER ( D0 = 0.0D0, D2 = 2.0D0, DM1 = -1.0D0 )
@@ -3863,17 +3781,10 @@ C
 C
 #include "maxorb.h"
 #include "priunit.h"
-#include "wrkrsp.h"
 #include "infrsp.h"
-#include "infopt.h"
 #include "inforb.h"
 #include "infind.h"
-#include "infpri.h"
-#include "rspprp.h"
-#include "infhyp.h"
-#include "infvar.h"
 #include "qrinf.h"
-#include "cbgetdis.h"
 C
       DIMENSION OPMAT(NORBT,NORBT), VEC(NZYVEC)
       DIMENSION WRK(*), OTRS(KZYVR), XINDX(*)
@@ -4108,7 +4019,6 @@ C
 #include "wrkrsp.h"
 #include "priunit.h"
 #include "qrinf.h"
-#include "inflin.h"
 #include "infrank.h"
       LOGICAL LREFST, LORB, LCON, TRPSAVE
       PARAMETER (D1     = 1.0D0)

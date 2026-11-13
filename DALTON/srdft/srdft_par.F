@@ -62,7 +62,6 @@ C*****************************************************************************
 #include "infinp.h"
 #include "infvar.h"
 #include "inforb.h"
-#include "inftap.h"
 #include "infpar.h"
 #include "dftcom.h"
 #include "iprtyp.h"

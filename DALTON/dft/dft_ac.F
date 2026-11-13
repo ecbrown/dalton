@@ -29,7 +29,6 @@ C
       LOGICAL INSIDE 
       DIMENSION DST(NATOMS)
 #include "inforb.h"
-#include "dfterg.h"
 #include "dftcom.h"
 #include "dftacb.h"
 #include "codata.h"

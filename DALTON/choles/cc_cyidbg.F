@@ -1008,7 +1008,6 @@ C
       DIMENSION WORK(LWORK)
 #include "maxorb.h"
 #include "ccdeco.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "dccsdsym.h"
@@ -1548,7 +1547,6 @@ C
       DIMENSION SIGMA1(*), X1AM(*), WORK(LWORK)
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "chocc2.h"
 #include "priunit.h"
 
       LOGICAL FALS, TRU

@@ -20,11 +20,9 @@ C  /* Deck eripro */
       SUBROUTINE ERIPRO(FMAT,DMAT,NDMT,ISYMDM,IFCTYP,DOGDER,DOBDER,
      &                  IPRFCK,CCFBT,INDXBT,WORK,LWORK)
 #include "implicit.h"
-#include "iratdef.h"
 #include "priunit.h"
 #include "mxcent.h"
 #include "dummy.h"
-#include "aovec.h"
 #include "maxaqn.h"
 #include "maxorb.h"
 C
@@ -37,7 +35,6 @@ C
 #include "erithr.h"
 #include "erimem.h"
 #include "aobtch.h"
-#include "odbtch.h"
 #include "symmet.h"
 #include "infpar.h"
 C

@@ -219,7 +219,6 @@ C  TRINP  : MMORBX
 C  INFTRA : IPRTRA
 C
 #include "trinp.h"
-#include "inftra.h"
 C
       CALL QENTER('N_TRACT2')
 C
@@ -378,7 +377,6 @@ C   INFDIM : NORBMA
 C
 #include "inforb.h"
 #include "infdim.h"
-#include "infpri.h"
 C
       SAVE KFRSAV, KNEXT, KIADRM, KICDTR
       DATA KNEXT /-1/
@@ -767,7 +765,6 @@ C   INFDIM : NORBMA
 C
 #include "inforb.h"
 #include "infdim.h"
-#include "infpri.h"
 C
       SAVE KFRSAV, KNEXT, KIADRM, KICDTR
       DATA KNEXT /-1/
@@ -2892,7 +2889,6 @@ C     JRDAO=2 : Spin-orbit integrals
 C     JRDAO=3 : from AOTWOINT
 C
 #include "implicit.h"
-#include "iratdef.h"
 C
 C Used from common blocks:
 C   INFORB : NSYM, ..., NBAS(), NNORBX,NCMOT
@@ -2905,7 +2901,6 @@ C
 #include "inforb.h"
 #include "trinp.h"
 #include "trinfo.h"
-#include "inftra.h"
 C
 C     Local variables
 C
@@ -2983,7 +2978,6 @@ C
 #include "implicit.h"
 C
 c#include "dacodes.h"
-#include "dalistgs.h"
 C
 C Used from common blocks:
 C  TRINP  : MSYM, MBAS(), INTSYM
@@ -3077,7 +3071,6 @@ C
 #include "infdim.h"
 #include "inftra.h"
 #include "trinp.h"
-#include "trhso.h"
 #include "trunit.h"
 C
       CALL QENTER('N_TRASET_3')
@@ -3126,9 +3119,7 @@ C H2_RSPQ : H2RSPQ(r,s,pq), pq=(mpqoff+1:mpqoff+npq); dim (nbasr,nbass,npq)
 C MPQOFF: Offset of last element returned to calling routine
 C
 #include "implicit.h"
-#include "iratdef.h"
 #include "priunit.h"
-#include "mxcent.h"
       DIMENSION H2_RSPQ(*), BUF(*), IINDX4(4,*)
 C
 C Used from common blocsk:
@@ -3137,7 +3128,6 @@ C   INFIND : IROW(*),ISAO(*)
 C   TRINFO : ISP,ISQ,ISR,ISS,NBQ,NPQ,NBRS
 C
 #include "maxorb.h"
-#include "nuclei.h"
 #include "inforb.h"
 #include "infind.h"
 #include "trinfo.h"
@@ -3289,7 +3279,6 @@ C
 #include "priunit.h"
 #include "trinp.h"
 #include "inftra.h"
-#include "maxorb.h"
 C
       CHARACTER*35 EXTPRM(3)
       DATA EXTPRM/'only active orbitals               ',
@@ -3521,7 +3510,6 @@ C 21-Dec-1989 hjaaj
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "inftra.h"
       WRITE(LUPRI,*)' ERROR, RDDER2 called but program is linked'
       WRITE(LUPRI,*)' with dummy RDDER2, not the correct one in Abacus'
       CALL QTRACE(LUPRI)

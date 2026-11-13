@@ -27,13 +27,11 @@ C
 #include "rspprp.h"
 #include "inflr.h"
 #include "infhyp.h"
-#include "infpri.h"
 #include "infspi.h"
 #include "maxorb.h"
 #include "infinp.h"
 #include "inftap.h"
 #include "infrank.h"
-#include "inforb.h"
 ! gnrinf.h: QM3, THR_REDFAC
 #include "gnrinf.h"
 #include "abainf.h"
@@ -625,13 +623,11 @@ C
 #include "infsmo.h"
 #include "inflr.h"
 #include "infpp.h"
-#include "infpri.h"
 #include "infspi.h"
 #include "inflin.h"
 #include "infhso.h"
 #include "maxorb.h"
 #include "infinp.h"
-#include "inftap.h"
 ! gnrinf.h: QM3, THR_REDFAC
 #include "gnrinf.h"
 C
@@ -1209,7 +1205,6 @@ C
 #include "rspprp.h"
 #include "indqr.h"
 #include "inforb.h"
-#include "infpri.h"
 #include "infsmo.h"
 C
       DIMENSION NEVAL(*)
@@ -1255,7 +1250,6 @@ C
 #include "infrsp.h"
 #include "rspprp.h"
 #include "indqr.h"
-#include "infpri.h"
 C
       DO 100 I=1,NEXLBL
          IF ( (ISYM .EQ. ISEXQR(I) ) .AND. ( IROOT.EQ.JEXQR(I))) THEN
@@ -1293,8 +1287,6 @@ C
 #include "rspprp.h"
 #include "infhyp.h"
 #include "inforb.h"
-#include "infrsp.h"
-#include "infpri.h"
 #include "infspi.h"
 C
       DO 300 ICSYM = 1,NSYM
@@ -1392,8 +1384,6 @@ C
 #include "infsmo.h"
 #include "indqr.h"
 #include "inforb.h"
-#include "infrsp.h"
-#include "infpri.h"
 #include "infspi.h"
 C
 C If two-photon calculation and .BFREQ is not specified
@@ -1485,9 +1475,7 @@ C
 #include "infsmo.h"
 #include "indqr.h"
 #include "inforb.h"
-#include "infpri.h"
 #include "infspi.h"
-#include "priunit.h"
 C
 C panor:
 C     If DOESA=.TRUE, then:
@@ -1597,7 +1585,6 @@ C
 #include "inforb.h"
 #include "rspprp.h"
 #include "indqr.h"
-#include "infpri.h"
 #include "infrsp.h"
 C
       IF (IPRRSP.GT.40) THEN
@@ -1673,7 +1660,6 @@ C
 #include "inforb.h"
 #include "rspprp.h"
 #include "indqr.h"
-#include "infpri.h"
 C
       IF (IPRRSP.GT.40) THEN
          WRITE(LUPRI,'(/A,I5,2X,A)')
@@ -1743,7 +1729,6 @@ C
 #include "infrsp.h"
 #include "rspprp.h"
 #include "indqr.h"
-#include "infpri.h"
 C
       PARAMETER ( DIFFR = 1.0D-8 )
       CHARACTER*8 NEWLBL
@@ -1788,7 +1773,6 @@ C
 #include "inforb.h"
 #include "rspprp.h"
 #include "indqr.h"
-#include "infpri.h"
 #include "infrsp.h"
 C
       IF (IPRRSP.GT.40) THEN

@@ -37,8 +37,6 @@
      &          KCONSPA, KCONSPB, KCBLTP, KCIOIO, KLLBT, KLLEBT, KLI1BT,
      &          KLIBT
 !               for addressing of WORK
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) :: my_STATUS(MPI_STATUS_SIZE)
 #include "parluci.h"
       DIMENSION IBLINF(NBLOCK),SCALFAC(NBLOCK),ICCTOS(NBLOCK,NBLOCK)
@@ -196,8 +194,6 @@
       use dalton_mpi_interface
       IMPLICIT REAL*8           (A-H,O-Z)
 #include "priunit.h"
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) :: my_STATUS(MPI_STATUS_SIZE)
 #include "parluci.h"
       DIMENSION ICCTOS(NBLOCK,NBLOCK)
@@ -310,7 +306,6 @@ C
 *
       use dalton_mpi_interface
       IMPLICIT DOUBLE PRECISION (A-H,O-Z)
-#include "maxorb.h"
 #include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) :: my_MPI_REAL8 = MPI_REAL8
       integer(kind=MPI_INTEGER_KIND) :: my_luci_master
@@ -563,8 +558,6 @@ C
       use par_mcci_io
       use dalton_mpi_interface
       IMPLICIT DOUBLE PRECISION (A-H,O-Z)
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) :: my_MPI_REAL8 = MPI_REAL8
       integer(kind=MPI_INTEGER_KIND) :: my_STATUS(MPI_STATUS_SIZE)
       integer(kind=MPI_INTEGER_KIND) :: mynew_comm_mpi, icomm_mpi

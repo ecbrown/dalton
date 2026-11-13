@@ -38,26 +38,19 @@ C---------------------------------------------------------------------
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
 #include "mxcent.h"
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, IZERO = 0 , TWO = 2.0D0)
 #include "codata.h"
 #include "dummy.h"
-#include "iratdef.h"
 #include "ccfop.h"
 #include "ccexgr.h"
 #include "ccexci.h"
 #include "cclr.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
 #include "ccsections.h"
-#include "ccfield.h"
 #include "ccroper.h"
 #include "ccfro.h"
-#include "exeinf.h"
-#include "infvar.h"
 #include "dipole.h"
 #include "quadru.h"
 #include "nqcc.h"
@@ -1057,23 +1050,11 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "dummy.h"
-#include "maxorb.h"
-#include "mxcent.h"
-#include "aovec.h"
-#include "iratdef.h"
       PARAMETER (ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION AODEN(*), WORK(LWORK)
-#include "ccorb.h"
-#include "infind.h"
-#include "blocks.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
 #include "ccexci.h"
-#include "ccsdio.h"
-#include "distcl.h"
-#include "cbieri.h"
-#include "eribuf.h"
-#include "cclr.h"
 C
       CHARACTER MODEL*10,MODDUM*10
       CHARACTER LLIST*(*),RLIST*(*)
@@ -1312,7 +1293,6 @@ C
 #include "implicit.h"
       PARAMETER(ZERO = 0.0D0, XMONE = -1.0D0, ONE = 1.0D00)
       DIMENSION DIJ(*), XL1AM(*), XR1AM(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -1359,7 +1339,6 @@ C
 #include "implicit.h"
       PARAMETER(ZERO = 0.0D0, XMONE = -1.0D0, ONE = 1.0D00)
       DIMENSION DAB(*), XL1AM(*), XR1AM(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -1407,7 +1386,6 @@ C              and the Dia block is stored transposed, i.e. like a t1-amplitude!
 C
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
       PARAMETER(ZERO = 0.0D0, XMONE = -1.0D0, ONE = 1.0D00)
@@ -1468,10 +1446,8 @@ C
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "dummy.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
       PARAMETER(ZERO = 0.0D0, XMONE = -1.0D0, ONE = 1.0D00)
       DIMENSION DIA(*), XL2AM(*), XR1AM(*), T2AM(*),WORK(LWORK)
       CHARACTER*10 MODEL
@@ -1571,7 +1547,6 @@ C
 #include "implicit.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0, XMONE = -1.0D0)
       DIMENSION DIA(*),DAB(*),DIJ(*),XR1AM(*),WORK(LWORK)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -1636,23 +1611,11 @@ C     Current models: CCS, CC2 and CCSD
 C
 #include "implicit.h"      
 #include "priunit.h"
-#include "maxorb.h"
-#include "mxcent.h"
-#include "aovec.h"
-#include "iratdef.h"
       PARAMETER (ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION AODEN(*), WORK(LWORK)
-#include "ccorb.h"
-#include "infind.h"
-#include "blocks.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
 #include "ccexci.h"
-#include "ccsdio.h"
-#include "distcl.h"
-#include "cbieri.h"
-#include "eribuf.h"
-#include "cclr.h"
 C
       CHARACTER MODEL*5,MODDUM*10
       CHARACTER LLIST*(*),RLIST*(*), L0LIST*(*)
@@ -1765,10 +1728,6 @@ C------------------------------------------------------------------------
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccorb.h"
-#include "iratdef.h"
-#include "ccsdinp.h"
 C
       PARAMETER (THR = 1.0D-08)
       DIMENSION TNSR(3,3),PVAL(3),PAXIS(3,3)
@@ -1807,7 +1766,6 @@ C
 #include "implicit.h"
       PARAMETER(ZERO = 0.0D0, XMONE = -1.0D0, ONE = 1.0D00)
       DIMENSION DIA(*), DIJ(*), XR1AM(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C

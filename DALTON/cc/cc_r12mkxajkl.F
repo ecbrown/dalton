@@ -219,7 +219,6 @@ C     Equations
 #include "cbirea.h"
 #include "r12int.h"
 #include "priunit.h"
-#include "ccfro.h"
       logical locdbg
       logical lauxd,ldum
       parameter (locdbg = .false.)
@@ -628,8 +627,6 @@ C  /* Deck r12gradap */
 #include "ccorb.h"
 #include "dummy.h"
 #include "r12int.h"
-#include "priunit.h"
-#include "ccfro.h"
 #include "ccsdinp.h"
       integer kccr12,krsing,krtrip,kctil,kend1,lwrk1,nrhftria,n2 
       integer lwork,lu43,idxkl,isymv,isymi,isymj,isymk,idxij
@@ -1075,8 +1072,6 @@ C  /* Deck r12gradaxd */
 #include "ccorb.h"
 #include "dummy.h"
 #include "r12int.h"
-#include "priunit.h"
-#include "ccfro.h"
       character*8 CCR12YIJ
       integer krsing,krtrip,kend1,lwrk1,nrhftria,n2
       integer lwork,lu43,idxkl,isymv,isymi,isymj,isymk,idxij
@@ -1421,7 +1416,6 @@ C  /* Deck r12gradb */
 #include "dummy.h"
 #include "r12int.h"
 #include "priunit.h"
-#include "ccfro.h"
       logical locdbg
       parameter (locdbg = .false.) 
       integer kqajkl,kqijal,kuijal,krajkl,kend1
@@ -1680,7 +1674,6 @@ C  /* Deck r12gradbd */
 #include "dummy.h"
 #include "r12int.h"
 #include "priunit.h"
-#include "ccfro.h"
 #include "ccsdinp.h"
       integer lxdmmu,nr1bast,isymak,isymk,isyma,nr1bas(8)
       integer lwork,kxmujkl,kxdmmu,kend1,nmum,luvajkl
@@ -2213,7 +2206,6 @@ C  /* Deck r12exdens*/
 #include "dummy.h"
 #include "r12int.h"
 #include "priunit.h"
-#include "ccfro.h"
 #include "inftap.h"
 #include "ccsdinp.h"
 ccc#include "inforb.h"

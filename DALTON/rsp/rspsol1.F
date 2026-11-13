@@ -27,14 +27,11 @@ C     to E[3] times two vectors.
 C
 #include "implicit.h"
 C
-#include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infdim.h"
-#include "infinp.h"
 #include "infvar.h"
 #include "infrsp.h"
-#include "infpri.h"
 #include "rspprp.h"
 #include "infcr.h"
 C
@@ -145,7 +142,6 @@ C
 #include "priunit.h"
 #include "infdim.h"
 #include "inforb.h"
-#include "infpri.h"
 #include "inftap.h"
 #include "infinp.h"
 #include "infrsp.h"
@@ -282,13 +278,9 @@ C
 #include "maxorb.h"
 #include "infdim.h"
 #include "inforb.h"
-#include "wrkrsp.h"
 #include "infrsp.h"
-#include "infpri.h"
 #include "infvar.h"
 #include "qrinf.h"
-#include "infspi.h"
-#include "infden.h"
 #include "infinp.h"
 C
       DIMENSION ETRS(KZYVR),XINDX(*),ISYRLM(2*LSOLMX+1)
@@ -384,13 +376,9 @@ C
 #include "maxorb.h"
 #include "infdim.h"
 #include "inforb.h"
-#include "wrkrsp.h"
 #include "infrsp.h"
-#include "infpri.h"
 #include "infvar.h"
 #include "qrinf.h"
-#include "infspi.h"
-#include "infden.h"
 #include "infinp.h"
 C
       DIMENSION ETRS(KZYVR),XINDX(*),ISYRLM(2*LSOLMX+1)
@@ -484,13 +472,9 @@ C
 #include "maxorb.h"
 #include "infdim.h"
 #include "inforb.h"
-#include "wrkrsp.h"
 #include "infrsp.h"
-#include "infpri.h"
 #include "infvar.h"
 #include "qrinf.h"
-#include "infspi.h"
-#include "infden.h"
 #include "infinp.h"
 C
       DIMENSION ETRS(KZYVR),XINDX(*),ISYRLM(2*LSOLMX+1)
@@ -579,13 +563,9 @@ C
 #include "maxorb.h"
 #include "infdim.h"
 #include "inforb.h"
-#include "wrkrsp.h"
 #include "infrsp.h"
-#include "infpri.h"
 #include "infvar.h"
 #include "qrinf.h"
-#include "infspi.h"
-#include "infden.h"
 #include "infinp.h"
 C
       DIMENSION ETRS(KZYVR),XINDX(*),ISYRLM(2*LSOLMX+1)
@@ -782,9 +762,6 @@ C
 #include "infinp.h"
 #include "infvar.h"
 #include "infrsp.h"
-#include "infpri.h"
-#include "rspprp.h"
-#include "infcr.h"
 #include "inftap.h"
 #include "qrinf.h"
 C

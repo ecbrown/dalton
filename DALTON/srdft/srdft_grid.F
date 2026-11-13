@@ -27,11 +27,9 @@ C
 C*****************************************************************************
 
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "infpar.h"
 #include "nuclei.h"
 #include "dftcom.h"
 #include "symmet.h"
@@ -514,7 +512,6 @@ C     T. Helgaker
 C
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION X(NPOINT),Y(NPOINT),Z(NPOINT),WT(NPOINT)
       READ(LUQUAD) X,Y,Z,WT
       RETURN

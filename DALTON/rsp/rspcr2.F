@@ -29,7 +29,6 @@ C
       SUBROUTINE CRLRV1(CMO,UDV,PV,FC,FV,FCAC,H2AC,XINDX,WRK,LWRK)
 C
 #include "implicit.h"
-#include "iratdef.h"
 #include "thrzer.h"
 C
 C     Purpose:
@@ -39,20 +38,14 @@ C
       DIMENSION XINDX(*),WRK(*)
 C
 #include "priunit.h"
-#include "infpri.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
 #include "rspprp.h"
 #include "inflr.h"
 #include "indqr.h"
-#include "maxorb.h"
-#include "infvar.h"
 #include "inftap.h"
-#include "qrinf.h"
-#include "inforb.h"
 #include "infcr.h"
 #include "indcr.h"
-#include "infdim.h"
 C
 C Local variables
 C
@@ -244,22 +237,15 @@ C
       DIMENSION CMO(*),UDV(*),PV(*),FOCK(*),FC(*),FCAC(*),H2AC(*)
       DIMENSION XINDX(*),WRK(*)
 C
-#include "maxorb.h"
-#include "inforb.h"
 #include "infvar.h"
 #include "infdim.h"
-#include "infrsp.h"
-#include "wrkrsp.h"
 #include "rspprp.h"
 #include "indqr.h"
-#include "qrinf.h"
       DIMENSION MJWOP(2,MAXWOP,8)
 #include "inftap.h"      
 #include "infsmo.h"
 #include "infhyp.h"
 #include "infpp.h"
-#include "infpri.h"
-#include "infspi.h"
 #include "infcr.h"
 #include "indcr.h"
 #include "inftmo.h"
@@ -309,21 +295,16 @@ C
 C
 #include "priunit.h"
 #include "infrsp.h"
-#include "maxorb.h"
 #include "infvar.h"
 #include "qrinf.h"
       DIMENSION MJWOP(2,MAXWOP,8)
 #include "rspprp.h"
 #include "indqr.h"
 #include "infhyp.h"
-#include "inforb.h"
-#include "infpri.h"
-#include "infspi.h"
 #include "inftap.h"
 #include "wrkrsp.h"
 #include "indcr.h"
 #include "infcr.h"
-#include "infdim.h"
 #include "inftpa.h"
 #include "inflr.h"
 C

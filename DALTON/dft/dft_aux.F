@@ -365,7 +365,6 @@ c
       SUBROUTINE DFTLRSYNC
       use dalton_mpi_interface
 #include "implicit.h"
-#include "maxorb.h"
 #include "infpar.h"
 #include "inforb.h"
 #include "infvar.h"
@@ -400,7 +399,6 @@ c
 c     RETURNS INFORMATION ABOUT SHELL ISHELL
 c
       DIMENSION COEFF(MXCONTR), ALPHA(MXCONTR)
-#include "inforb.h"
 #include "onecom.h"
 #include "lmns.h"
 #include "nuclei.h"
@@ -408,7 +406,6 @@ c
 #include "symmet.h"
 #include "primit.h"
 #include "sphtrm.h"
-#include "orgcom.h"
       NHKTA  = NHKT(ISHELL)
       KHKTA  = KHKT(ISHELL)
       KCKTA  = KCKT(ISHELL)

@@ -28,7 +28,6 @@ C
 #include "inforb.h"
 #include "dftbrhs.h"
       DIMENSION FD(N2BASX,3), WORK(LWORK)
-#include "dftcom.h"
 #include "mxcent.h"
 #include "nuclei.h"
 #include "dftacb.h"
@@ -103,7 +102,6 @@ C
       SUBROUTINE DFTBRHS1(NBLEN,NBLCNT,NBLOCKS,LDAIB,GAO,RHOA,GRADA,
      &                    DST,VFA,XCPOT,COORD,WGHT,FMAT)
 #include "implicit.h"
-#include "priunit.h"
 #include "inforb.h"
 #include "mxcent.h"
 #include "nuclei.h"
@@ -128,7 +126,6 @@ C     Exchange-correlation contribution to Kohn-Sham matrix
 C     differentiated with respect to magnetic field
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "maxaqn.h"
 #include "maxorb.h"
@@ -138,10 +135,7 @@ C
 #include "dftbrhs.h"
 #include "inforb.h"
 #include "nuclei.h"
-#include "dfterg.h"
 #include "energy.h"
-#include "dftcom.h"
-#include "dftinf.h"
 #include "orgcom.h"
 #include "symmet.h"
 C
@@ -267,7 +261,6 @@ C     Exchange-correlation contribution to Kohn-Sham matrix
 C     differentiated with respect to magnetic field
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "maxaqn.h"
 #include "maxorb.h"
@@ -276,10 +269,7 @@ C
 C
 #include "inforb.h"
 #include "nuclei.h"
-#include "dfterg.h"
 #include "energy.h"
-#include "dftcom.h"
-#include "dftinf.h"
 #include "orgcom.h"
 #include "symmet.h"
 C
@@ -395,7 +385,6 @@ C     D.J. Wilson, T. Helgaker  May 2004
 C
 #include "implicit.h"
       DIMENSION SUSCP(3,3)
-#include "priunit.h"
 #include "inforb.h"
       DIMENSION WORK(LWORK)
       PARAMETER (D0 = 0.0D0, D1 = 1.0D0, D2 = 2.0D0)
@@ -459,7 +448,6 @@ C
      &          NBLCNT(8), NBLOCKS(2,LDAIB,8),
      &          BDATA(9 + N2BASX), DST(NATOMS), VFA(NBLEN),
      &          XCPOT(NBLEN)
-#include "dftinf.h"
       KDMAT  = 1
       KSUSDF = KDMAT  + N2BASX
       KLAST  = KSUSDF + 9
@@ -473,7 +461,6 @@ C /* Deck dftbhes2 */
      &                    RHOA,GRADA,COORD,WGHT,DMAT,SUSDFT)
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "maxaqn.h"
 #include "maxorb.h"
@@ -482,8 +469,6 @@ C
 #include "orgcom.h"
 #include "symmet.h"
 #include "shells.h"
-#include "dftcom.h"
-#include "dftbrhs.h"
 C
       DIMENSION NBLOCKS(2,LDAIB,8), COORD(3,NBLEN), NBLCNT(8),
      &          WGHT(NBLEN), RHOA(NBLEN), GRADA(3,NBLEN),
@@ -616,8 +601,6 @@ C
       use dalton_mpi_interface
 #if defined (VAR_MPI)
 #include "implicit.h"
-#include "priunit.h"
-#include "maxorb.h"
 #include "infpar.h"
 C defined parallel calculation types
 #include "iprtyp.h"
@@ -646,15 +629,11 @@ C
       SUBROUTINE DFT_BRHS_SLAVE(WORK,LWORK,IPRINT)
       use dalton_mpi_interface
 #include "implicit.h"
-#include "priunit.h"
-#include "mxcent.h"
-#include "maxorb.h"
 #include "infpar.h"
 #include "inforb.h"
 #include "dftbrhs.h"
 C
       DIMENSION WORK(LWORK)
-#include "dftcom.h"
       EXTERNAL DFTBRHS1,DFTMGMAGRHS
       LOGICAL DFT_NEED_META
       EXTERNAL DFT_NEED_META
@@ -689,7 +668,6 @@ C
       use dalton_mpi_interface
 #if defined (VAR_MPI)
 #include "implicit.h"
-#include "mxcent.h"
       DIMENSION FMAT(3*N2BASX), WORK(LWORK)
       CALL DCOPY(3*N2BASX,FMAT,1,WORK,1)
       CALL MPI_REDUCE(WORK,FMAT,3*N2BASX,MPI_DOUBLE_PRECISION,
@@ -702,7 +680,6 @@ C
       use dalton_mpi_interface
 #if defined (VAR_MPI)
 #include "implicit.h"
-#include "maxorb.h"
 #include "infpar.h"
 C defined parallel calculation types
 #include "iprtyp.h"
@@ -724,9 +701,6 @@ C
 #if defined (VAR_MPI)
       SUBROUTINE DFT_SUSCEP_SLAVE(WORK,LWORK,IPRINT)
 #include "implicit.h"
-#include "mxcent.h"
-#include "maxorb.h"
-#include "infpar.h"
 #include "inforb.h"
 C
       DIMENSION WORK(LWORK)
@@ -793,10 +767,8 @@ C     AO centers. Only real AO values/gradients are needed at zero field.
       SUBROUTINE DFTMGMAGBLOCK(N,NBC,NBS,LDAIB,AO,RHO,GRAD,
      &                        TAU,COORD,W,DAT,MODE)
 #include "implicit.h"
-#include "mxcent.h"
 #include "maxorb.h"
 #include "inforb.h"
-#include "nuclei.h"
 #include "shells.h"
 #include "orgcom.h"
       DIMENSION NBC(8),NBS(2,LDAIB,8),AO(*),RHO(*),GRAD(*),

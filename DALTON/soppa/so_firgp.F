@@ -14,7 +14,6 @@ C
 #include "implicit.h"
 C
 #include "ccsdsym.h"
-#include "ccorb.h"
 #include "soppinf.h"
 C
       PARAMETER   (ONE = 1.0D0, TWO = 2.0D0, HALF = 0.5D0)
@@ -95,7 +94,6 @@ C
 
       use so_info, only: sop_dp
       implicit none
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 #include "soppinf.h"

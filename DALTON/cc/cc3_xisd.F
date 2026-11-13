@@ -109,7 +109,6 @@ C
 #include "ccinftap.h"
 #include "ccorb.h"
 #include "ccsdinp.h"
-#include "ccr1rsp.h"
 #include "ccrc1rsp.h"
 C
       PARAMETER(TWO = 2.0D0, CDUMMY = ' ')
@@ -1511,13 +1510,8 @@ C
       REAL*8  HALF, ONE
 C
 #include "priunit.h"
-#include "dummy.h"
-#include "iratdef.h"
 #include "ccsdsym.h"
-#include "inftap.h"
-#include "ccinftap.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 C
       PARAMETER (HALF = 0.5D0, ONE = 1.0D0)
 C
@@ -1615,13 +1609,8 @@ C
       REAL*8  MHALF, ONE 
 C
 #include "priunit.h"
-#include "dummy.h"
-#include "iratdef.h"
 #include "ccsdsym.h"
-#include "inftap.h"
-#include "ccinftap.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 C
       PARAMETER (MHALF = -0.5D0, ONE = 1.0D0)
 C
@@ -1736,7 +1725,6 @@ C  /* Deck wbd_t2 */
 *
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 C
       LOGICAL T2XNET2Z
@@ -1793,13 +1781,8 @@ C     Modified to handle two different symmetries of T2, 14-May-2003.
       IMPLICIT NONE
 C
 #include "priunit.h"
-#include "dummy.h"
-#include "iratdef.h"
 #include "ccsdsym.h"
-#include "inftap.h"
-#include "ccinftap.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 C
       INTEGER LENSQ
       INTEGER INDSQ(LENSQ,6)
@@ -2048,7 +2031,6 @@ C
 #include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
 C
@@ -2261,7 +2243,6 @@ C
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -2491,7 +2472,6 @@ C
 #include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
 C
@@ -2682,10 +2662,8 @@ C
       REAL*8  XI2(*), ABIJ(*)
       REAL*8  TWO
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 C
       PARAMETER (TWO = 2.0D0)
 C
@@ -3116,10 +3094,8 @@ C
       INTEGER KOFF1, KOFF2, KMAT, KEND0, LWRK0
       REAL*8  RMAT1(*), RMAT2(*)
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 
 C
       CALL QENTER('CC3_MAJI')
@@ -3194,10 +3170,8 @@ C
 C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 C
 C
 C      INDEX(I,J) = MAX(I,J)*(MAX(I,J) - 3)/2 + I + J
@@ -3431,10 +3405,8 @@ C
 C
       REAL*8  XI2(*), RBJIA(*)
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 
 C
       CALL QENTER('CC3_RBJIA')

@@ -29,10 +29,7 @@ C MATRICES ( FCOEX  = FCOCO  + FCOEX )
 C
 #include "implicit.h"
 C
-#include "maxorb.h"
-#include "infinp.h"
 #include "inforb.h"
-#include "infind.h"
 #include "dftcom.h"
 #include "wrkrsp.h"
 #include "infrsp.h"
@@ -112,7 +109,6 @@ C   INFIND : ISMO,IOBTYP
 #include "inforb.h"
 #include "infind.h"
 #include "wrkrsp.h"
-#include "infrsp.h"
 #include "orbtypdef.h"
 C
       DIMENSION H2(NORBT,*)
@@ -528,7 +524,6 @@ C   INFIND : ISMO,IOBTYP
 #include "maxorb.h"
 #include "inforb.h"
 #include "infind.h"
-#include "infrsp.h"
 #include "wrkrsp.h"
 #include "orbtypdef.h"
 C

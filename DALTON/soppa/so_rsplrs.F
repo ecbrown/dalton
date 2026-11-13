@@ -41,12 +41,8 @@ C
 C  nsym
 #include "inforb.h"
 C for irat
-#include "iratdef.h"
-#include "maxaqn.h"
 C for mxshel, mxprim
-#include "maxorb.h"
 C for mxcont
-#include "aovec.h"
 C REP <- Symbols of the ireducible representations.
 #include "pgroup.h"
 C

@@ -48,7 +48,6 @@ C
 #endif
 #include "priunit.h"
 #include "ccorb.h"
-#include "ccfro.h"
 #include "ccsdsym.h"
 
       LOGICAL LOCDBG

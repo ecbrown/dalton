@@ -143,7 +143,6 @@ C
 C  /* Deck eritra */
       SUBROUTINE ERITRA(RMAT,MLTPX,ISTBLX)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "mxcent.h"
       DIMENSION RMAT(64,0:7)

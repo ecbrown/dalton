@@ -28,21 +28,17 @@ C
 #include "implicit.h"
 C
       LOGICAL LDONE
-#include "iratdef.h"
 C
       CHARACTER*8 BLANK
       DIMENSION CMO(*),UDV(*),PV(*),FC(*),FV(*),FCAC(*),H2AC(*)
       DIMENSION XINDX(*),WRK(LWRK)
 C
 #include "priunit.h"
-#include "infpri.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
 #include "rspprp.h"
 #include "infc6.h"
 #include "inflr.h"
-#include "infdim.h"
-#include "inforb.h"
 C
       PARAMETER ( ZERO = 0.0D0  , DM1 = -1.0D0 , BIG = 1.0D10 )
       PARAMETER ( DLRTST = 1.0D-6, BLANK = '        ' )
@@ -261,11 +257,8 @@ C
 #include "implicit.h"
 C
 #include "priunit.h"
-#include "inforb.h"
-#include "infdim.h"
 #include "rspprp.h"
 #include "infc6.h"
-#include "infpri.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
 C
@@ -434,7 +427,6 @@ c
 #include "wrkrsp.h"
 C
 #include "inforb.h"
-#include "infpri.h"
 c
       DIMENSION EIVAL(*),XMOM(MAXRM,*)
       DIMENSION GRIDSQ(0:NGRDMX),ALPHA(1:NSYMOP,1:NSYMOP,0:NGRDMX)
@@ -656,7 +648,6 @@ c
 #include "rspprp.h"
 #include "infc6.h"
 #include "wrkrsp.h"
-#include "infpri.h"
 c
       DIMENSION EIVAL(*),XMOM(MAXRM,*)
       DIMENSION GRIDSQ(0:NGRDMX),ALPHA(1:NSYMOP,1:NSYMOP,0:NGRDMX)
@@ -805,7 +796,6 @@ C
       PARAMETER ( D0 = 0.0D0, D2 = 2.0D0 )
 C
 #include "priunit.h"
-#include "infpri.h"
 C
       IF (LDONE) THEN
          WRITE(LUPRI,'(//A)') ' Final pseudo-spectrum for'
@@ -867,7 +857,6 @@ C920722: Old C6 code by Patrick Fowler
       SUBROUTINE PADDY(NCAUCH,NI,CAUCHY,COMI,WRK )
 #include "implicit.h"
 #include "priunit.h"
-#include "infpri.h"
 #include "infrsp.h"
       PARAMETER ( D0 = 0.0D0 , D1 = 1.0D0 )
 C

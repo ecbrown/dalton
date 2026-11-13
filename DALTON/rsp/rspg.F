@@ -31,12 +31,6 @@ C /* Deck gdrv */
 #include "wrkrsp.h"
 #include "rspprp.h"
 #include "inflr.h" 
-#include "inflin.h"
-#include "dummy.h"
-#include "inftap.h"
-#include "maxorb.h"
-#include "infinp.h"
-#include "gtensor.h"
       INTEGER KFREE, LFREE, LWRK1, KWRK1
       INTEGER KINDX, KCMO, KUDV, KPVX, KFOCK, KFC, KFV, KFCAC, KH2AC
       INTEGER ISYM, KCREF, KTMP
@@ -141,8 +135,6 @@ C
       INTEGER INDPRP
       EXTERNAL INDPRP
 #include "gtensor.h"
-#include "qrinf.h"
-#include "inforb.h"
 #include "rspprp.h"
 #include "inflr.h"
 #include "dummy.h"
@@ -218,7 +210,6 @@ C /* Deck ginit */
 #include "rspprp.h"
 #include "inflr.h"
 #include "infave.h"
-#include "priunit.h"
 #include "infrank.h"
       LOGICAL FNDLB2
       EXTERNAL FNDLB2
@@ -328,10 +319,6 @@ C /* Deck gset */
 #include "implicit.h"
       DIMENSION CMO(*), UDV(*), XINDX(*), WRK(LWRK)
 #include "gtensor.h"
-#include "inftap.h"
-#include "mxcent.h"
-#include "cbihr1.h"
-#include "cbiher.h"
 #include "orgcom.h"
       LOGICAL FNDLAB,FNDLB2,PRINTF
       EXTERNAL FNDLAB,FNDLB2
@@ -377,7 +364,6 @@ C
       SUBROUTINE SETECC(WORK,KFREE,LFREE)
 #include "implicit.h"
 #include "inforb.h"
-#include "inftap.h"
 #include "gtensor.h"
 #include "priunit.h"
       DIMENSION WORK(*)
@@ -462,17 +448,13 @@ C
       DIMENSION CMO(*), UDV(*), WRK(LWRK)
 #include "maxorb.h"
 #include "priunit.h"
-#include "gtensor.h"
 #include "inforb.h"
 #include "infinp.h"
 #include "orgcom.h"
 #include "inftap.h"
-#include "infpri.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "symmet.h"
-#include "wrkrsp.h"
-#include "iratdef.h"
 #include "infrsp.h"
       LOGICAL FNDLB2
       CHARACTER*7 RTNLBL(2)
@@ -561,13 +543,6 @@ C
 C
 #include "implicit.h"
 C
-#include "infrsp.h"
-#include "wrkrsp.h"
-#include "infs0.h"
-#include "infpri.h"
-#include "infdim.h"
-#include "trhso.h"
-#include "infhso.h"
 #include "gtensor.h"
 #include "priunit.h"
 C
@@ -689,7 +664,6 @@ C
 #include "gtensor.h"
 #include "inforb.h"
 #include "inftap.h"
-#include "infpri.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
 #include "codata.h"
@@ -769,7 +743,6 @@ C
 #include "gtensor.h"
 #include "inforb.h"
 #include "inftap.h"
-#include "infpri.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
 #include "codata.h"
@@ -895,7 +868,6 @@ C Deck Scaled effective gauge correction
 #include "gtensor.h"
 #include "inforb.h"
 #include "inftap.h"
-#include "infpri.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
 #include "codata.h"
@@ -1061,9 +1033,7 @@ C  /* Deck gprint  */
       SUBROUTINE GPRINT(WORK,LWORK)
 #include "implicit.h"
       DIMENSION WORK(*)
-#include "infpri.h"
 #include "gtensor.h"
-#include "codata.h"
 #include "gfac.h"
 #include "orgcom.h"
 #include "priunit.h"
@@ -1328,12 +1298,7 @@ C
 #include "inforb.h"
 #include "infrsp.h"
 #include "infind.h"
-#include "wrkrsp.h"
-#include "rspprp.h"
-#include "infave.h"
-#include "infpri.h"
 #include "inftap.h"
-#include "iratdef.h"
 #include "aovec.h"
 #include "gtensor.h"
 #include "codata.h"
@@ -1574,7 +1539,6 @@ C
 #include "aovec.h"
 #include "primit.h" /* PRIEXP, PRICCF */
 #include "inftap.h" /* LUSIFC, FNSIFC, LBSIFC */
-#include "infpri.h" /* LUERR */
 #include "iratdef.h"/* IRAT */
 #include "infind.h" /* ISMO */
 #include "pgroup.h" /* REP */

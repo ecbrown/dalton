@@ -43,7 +43,6 @@ C&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "iratdef.h"
 #include "dummy.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0, XMONE= -1.0D0)
       DIMENSION XHPQ(*),XHCA(*),XHIK(*),WORK(LWORK)
@@ -54,7 +53,6 @@ C
       PARAMETER (LOCDBG = .FALSE.)
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 *
       IF (LOCDBG) THEN
          CALL AROUND('IN CC_HPQTA  ')

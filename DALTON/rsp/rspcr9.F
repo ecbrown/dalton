@@ -43,8 +43,6 @@ C
 #include "infinp.h"
 #include "infvar.h"
       DIMENSION MJWOP(2,MAXWOP,8)
-#include "wrkrsp.h"
-#include "infrsp.h"
 C
       LOGICAL FUN_IS_LIBXC,DFT_NEED_META
       EXTERNAL FUN_IS_LIBXC,DFT_NEED_META
@@ -108,7 +106,6 @@ C
       DIMENSION MJWOP(2,MAXWOP,8)
 #include "wrkrsp.h"
 #include "infrsp.h"
-#include "infpri.h"
 C
       PARAMETER ( D1 = 1.0D0, D2 = 2.0D0, D4 = 4.0D0 )
 C
@@ -313,7 +310,6 @@ C
       DIMENSION MJWOP(2,MAXWOP,8)
 #include "wrkrsp.h"
 #include "infrsp.h"
-#include "infpri.h"
 C
       PARAMETER ( D1 = 1.0D0, D2 = 2.0D0, D4 = 4.0D0 )
 C
@@ -537,8 +533,6 @@ C
 #include "infinp.h"
 #include "infvar.h"
       DIMENSION MJWOP(2,MAXWOP,8)
-#include "wrkrsp.h"
-#include "infrsp.h"
 #include "infspi.h"
 C
       LOGICAL FUN_IS_LIBXC,DFT_NEED_META
@@ -595,7 +589,6 @@ C
       DIMENSION MJWOP(2,MAXWOP,8)
 #include "wrkrsp.h"
 #include "infrsp.h"
-#include "infpri.h"
 C
       PARAMETER ( D1 = 1.0D0, D2 = 2.0D0, D6 = 6.0D0 , D8 = 8.0D0 ,
      &           D12 = 12.0D0)
@@ -887,7 +880,6 @@ C
       DIMENSION MJWOP(2,MAXWOP,8)
 #include "wrkrsp.h"
 #include "infrsp.h"
-#include "infpri.h"
 C
       PARAMETER ( D1 = 1.0D0, D2 = 2.0D0, D6 = 6.0D0, D3 = 3.0D0)
 C
@@ -1185,10 +1177,7 @@ C
 C
       DIMENSION FAO(N2BASX),FMO(N2ORBX),CMO(*),WRK(*)
 C
-#include "maxorb.h"
 #include "inforb.h"
-#include "infinp.h"
-#include "wrkrsp.h"
 C
       CALL DZERO(FMO,N2ORBX)
       DO 100 ISYM=1,NSYM

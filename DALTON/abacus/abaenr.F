@@ -54,7 +54,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "ibndxdef.h"
-#include "iratdef.h"
 #include "maxorb.h"
       PARAMETER (D0 = 0.0D0)
 C
@@ -69,10 +68,8 @@ C   INFDIM : LACIMX, LBCIMX,?
 C   INFLIN : NCONST,...
 C   INFPRI : NWARN, IPRKAP
 C
-#include "infvar.h"
 #include "anrinf.h"
 #include "inftap.h"
-#include "infdim.h"
 #include "inforb.h"
 #include "infind.h"
 #include "infpri.h"
@@ -487,17 +484,13 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "ibndxdef.h"
-#include "maxorb.h"
 C
       DIMENSION SOLEQ(NREDH,*),RD(NVARPT,*),IBNDX(*),WRK(*)
 C
 #include "inftap.h"
 #include "anrinf.h"
-#include "infind.h"
-#include "infvar.h"
 #include "inflin.h"
 #include "linaba.h"
-#include "infpri.h"
 C
       REWIND LUNR3
       IF (LOFFRD.EQ.1) READ (LUNR3)
@@ -553,7 +546,6 @@ C
 #include "priunit.h"
 #include "ibndxdef.h"
 #include "dummy.h"
-#include "maxorb.h"
       PARAMETER ( FKAPC = 0.4D0, FKAPO = 0.01D0, FKAPNR = 0.25D0)
       PARAMETER ( MAXTST=30, THRLDP = 1.D-20, DTEST=1.0D-4  )
       PARAMETER ( MAXGDM=15 ,D10=1.0D1 ,D1000=1.0D3 )
@@ -570,13 +562,10 @@ C
 C Used from common blocks:
 C   ANRINF : THRNR
 C
-#include "infvar.h"
 #include "anrinf.h"
 #include "inftap.h"
-#include "infind.h"
 #include "inflin.h"
 #include "linaba.h"
-#include "infpri.h"
 C
 C
 C Space for ANRNEX:
@@ -974,7 +963,6 @@ C
 #include "inftap.h"
 #include "infinp.h"
 #include "infind.h"
-#include "infvar.h"
 #include "inflin.h"
 #include "linaba.h"
 C
@@ -1104,14 +1092,12 @@ C
 #include "implicit.h"
 #include "dummy.h"
 #include "priunit.h"
-#include "maxorb.h"
       DIMENSION IBNDX(*), REDH(*)
 C
 C Used from common blocks:
 C  INFVAR: NCONST
 C  INFTAP: LUNR1, LUNR3, LUNR5
 C
-#include "infvar.h"
 #include "inftap.h"
 #include "inflin.h"
 #include "linaba.h"
@@ -1189,7 +1175,6 @@ C Purpose: save restart information in for ANRCTL module.
 C
 #include "implicit.h"
 #include "dummy.h"
-#include "priunit.h"
       DIMENSION IBNDX(*), REDH(*)
 C
 C Used from common blocks:
@@ -1227,8 +1212,6 @@ C     vectors
 C
 #include "inflin.h"
 #include "abainf.h"
-#include "linaba.h"
-#include "infpri.h"
 C
       PARAMETER ( D0 = 0.0D0 , D1 = 1.0D0 , DTOL = 1.0D-8 )
       DIMENSION REDH(*),REDGD(*),SOLEQ(*),CMO(*),CREF(*),GORB(*)

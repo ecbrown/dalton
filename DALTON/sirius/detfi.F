@@ -554,7 +554,6 @@ C April 1991 hjaaj: put single excitation info. last
 #include "mxpdim.h"
 #include "detbas.h"
 #include "strnum.h"
-#include "ciinfo.h"
 #include "priunit.h"
 C
       NORB = NORB1 + NORB2 + NORB3

@@ -135,7 +135,6 @@ C     Updates arrays containing steps and gradients from
 C     previous iterations.
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "optinf.h"
       DIMENSION GRDARR(MXRCRD,25), STPARR(MXRCRD,25)
@@ -474,8 +473,6 @@ C     Makes image function and sorts coordinates.
 C     It is also used to restore and resort coordinates.
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "mxcent.h"
 #include "dummy.h"
       DIMENSION EVAL(MCRD), GRDDIA(MCRD), STPDIA(MCRD)
       SAVE ENEG, GNEG, ISORT

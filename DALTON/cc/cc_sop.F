@@ -39,17 +39,12 @@ c /* deck CC_SOP */
 #endif
 #include "priunit.h"
 #include "ccsdinp.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "cclrinf.h"
 #include "ccr1rsp.h"
-#include "ccrc1rsp.h"
-#include "ccroper.h"
 #include "cclists.h"
 #include "second.h"
-#include "dummy.h"
 #include "ccsections.h"
-#include "ccslvinf.h"
 Cholesky
 #include "maxorb.h"
 #include "ccdeco.h"
@@ -62,7 +57,6 @@ CTOCD
 #include "symmet.h"
 #include "ctocdcc.h"
 #include "sigma.h"
-#include "suscpt.h"
 CTOCD
 
 * local parameters:
@@ -1875,9 +1869,7 @@ C
 #include "abainf.h"
 #include "mxcent.h"
 #include "nuclei.h"
-#include "ccorb.h"
 #include "cclrinf.h"
-#include "ccroper.h"
 #include "cbisol.h"
 
       DIMENSION SOPROP(NBLRFR,NLROP,2)
@@ -1994,7 +1986,6 @@ C  /* Deck cc_getdgr */
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "ccorb.h"
 #include "cclrinf.h"
 #include "ccroper.h"
 #include "mxcent.h"

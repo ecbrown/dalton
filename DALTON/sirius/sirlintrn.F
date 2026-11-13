@@ -88,7 +88,6 @@ C
       DIMENSION CREF(*), GORB(*), CMO(*), DV(NNASHX,*), PV(*)
       DIMENSION FC(*), FV(*), FCAC(NNASHX,*), H2AC(*)
       DIMENSION INDXCI(*),WRK(*)
-#include "iratdef.h"
 C
 C *** local constants
 C
@@ -116,7 +115,6 @@ C
 #include "inforb.h"
 #include "inflin.h"
 #include "infdim.h"
-#include "inftap.h"
 #include "infpri.h"
 #include "cbgetdis.h"
 #include "dftcom.h" 
@@ -718,7 +716,6 @@ C   UDV; dimension: NASHT*NASHT (if SRDFT_SPINDNS: NASHT*NASHT*2)
 C
 #include "implicit.h"
 !hj added priunit.h for debug
-#include "priunit.h"
 #include "infvar.h"
       DIMENSION SCVECS(NVAR,*), SOVECS(*)
       DIMENSION DTV(*), FC(NNORBT,*), FTV(NORBT,NORBT,*),
@@ -742,7 +739,6 @@ C
 #include "inforb.h"
 #include "infind.h"
 #include "infdim.h"
-#include "infpri.h"
 #include "dftcom.h"
 
 C

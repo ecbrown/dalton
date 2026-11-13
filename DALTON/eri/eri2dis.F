@@ -25,21 +25,15 @@ C  /* Deck eridi1 */
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "aovec.h"
 #include "maxaqn.h"
 #include "maxorb.h"
       DIMENSION CCFBT(*), INDXBT(*), WORK(LWORK)
 #include "ccom.h"
 #include "cbieri.h"
-#include "eribuf.h"
-#include "ericom.h"
 #include "erithr.h"
 #include "erimem.h"
 #include "aobtch.h"
-#include "odbtch.h"
 #include "symmet.h"
-#include "iratdef.h"
-#include "inftap.h"
 C
       IPRINT = IPRERI
       THRSH  = MAX(THRS,1.00D-15)
@@ -118,7 +112,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "aovec.h"
 #include "maxaqn.h"
 #include "maxorb.h"
 #include "eridst.h"
@@ -134,17 +127,14 @@ C
 #include "ccom.h" 
 #include "cbieri.h"
 #include "ericom.h"
-#include "erithr.h"
 #include "erimem.h"
 #include "eritap.h"
 #include "eribuf.h"
 #include "aobtch.h"
-#include "odbtch.h"
 #include "nuclei.h"
 #include "chrnos.h"
 #include "odclss.h"
 #include "symmet.h"
-#include "iratdef.h"
 #include "inftap.h"
 
 #include "lbuf_aotwoint.h"
@@ -266,11 +256,6 @@ C  /* Deck eridid */
      &                  CCFBT,INDXBT,WORK,LWORK,IPRINT)
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
-#include "aovec.h"
-#include "maxaqn.h"
-#include "maxorb.h"
-#include "eridst.h"
 #include "dummy.h"
       DIMENSION IODCL1(NODCL1,NITCL), IODCL2(NODCL2,NITCL),
      &          IODBC1(NODBC1,NITBC), IODBC2(NODBC2,NITBC),
@@ -279,17 +264,11 @@ C  /* Deck eridid */
      &          RODPP1(NODPP1,NRTPP), RODPP2(NODPP2,NRTPP),
      &          CCFBT(*), INDXBT(*), WORK(LWORK)
       DIMENSION D2MAT(*), ID2MAT(*)
-#include "ccom.h"
 #include "cbieri.h"
 #include "ericom.h"
-#include "erithr.h"
 #include "erimem.h"
-#include "aobtch.h"
-#include "odbtch.h"
 #include "odclss.h"
-#include "symmet.h"
 #include "eribuf.h"
-#include "iratdef.h"
 C
       IPRINT = IPRERI
 C
@@ -363,9 +342,7 @@ C  /* Deck eriact */
 #include "implicit.h"
 #include "priunit.h"
 #include "maxaqn.h"
-#include "mxcent.h"
 #include "maxorb.h"
-#include "aovec.h"
       PARAMETER (D0 = 0.0D0)
       LOGICAL ODTRI
       DIMENSION NACTOD(NODCLS), IODCLS(NODCLS),
@@ -432,8 +409,6 @@ C  /* Deck pickao */
 #include "priunit.h"
 #include "maxaqn.h"
 #include "maxorb.h"
-#include "aovec.h"
-#include "mxcent.h"
 #include "cbirea.h"
 #include "r12int.h"
 #include "shells.h"
@@ -622,7 +597,6 @@ C  /* Deck getdst */
 #include "maxaqn.h"
 #include "maxorb.h"
 #include "mxcent.h"
-#include "aovec.h"
 #include "eridst.h"
 C
       LOGICAL AOBTGT
@@ -833,23 +807,13 @@ C  /* Deck eriidx */
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "aovec.h"
 #include "maxaqn.h"
 #include "maxorb.h"
 #include "eridst.h"
-#include "dummy.h"
       DIMENSION INDEXA(*), INDXBT(*)
 #include "ccom.h"
-#include "cbieri.h"
-#include "ericom.h"
-#include "erithr.h"
-#include "erimem.h"
 #include "aobtch.h"
-#include "odbtch.h"
-#include "odclss.h"
 #include "symmet.h"
-#include "eribuf.h"
-#include "iratdef.h"
 C
       CALL GETDST(ICALL,0,IPRINT)
 C

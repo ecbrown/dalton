@@ -142,16 +142,10 @@ C
 C
 C Used from common blocks
 C
-#include "maxorb.h"
 #include "priunit.h"
-#include "infinp.h"
 #include "inftap.h"
-#include "infopt.h"
 #include "infpri.h"
 #include "inforb.h"
-#include "infvar.h"
-#include "infrsp.h"
-#include "wrkrsp.h"
 C
       PARAMETER ( DHALF = 0.50D0 )
 C
@@ -274,13 +268,8 @@ C  /* Deck rspcfa */
 C
       DIMENSION GRA(NORBT,NORBT,*), EVECS(KZYVAR,*)
 C
-#include "maxorb.h"
 #include "infvar.h"
 #include "inforb.h"
-#include "infind.h"
-#include "infdim.h"
-#include "infpri.h"
-#include "infrsp.h"
 #include "wrkrsp.h"
 C
       CALL QENTER('RSPCFA')

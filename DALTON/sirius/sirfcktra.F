@@ -58,11 +58,9 @@
 #include "dummy.h"
 #include "maxaqn.h"
 #include "thrzer.h"
-#include "gnrinf.h"
 #include "inforb.h"
 #include "inftra.h"
 #include "inftap.h"
-#include "cbihr2.h"
 #include "ccom.h"
 
       integer JTRSIR, NTRLVL, IOSVAL, MX_NDMAT
@@ -298,14 +296,11 @@ C           and subtract from input CMO matrix
 !  inftap.h : LUSUPM
 !  cbihr2.h : IFTHRS
 !  ccom.h   : THRS
-#include "iratdef.h"
-#include "maxaqn.h"
 #include "gnrinf.h"
 #include "inftra.h"
 #include "inforb.h"
 #include "inftap.h"
 #include "cbihr2.h"
-#include "ccom.h"
 
       integer MX_NDMAT, LUSUPM_save, IFTHRS_save
       integer KFREE, LFREE, KFRSAV, KUCMO, KDMAT, KFMAT, I, J

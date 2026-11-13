@@ -24,12 +24,7 @@ C     Written by Claire C.M. Samson (University of Karlsruhe, 28 April 2003).
 #include "implicit.h"
       PARAMETER (THRES = 1.0D-10)
 #include "priunit.h"
-#include "maxorb.h"
-#include "infinp.h"
 #include "inforb.h"
-#include "infind.h" 
-#include "infvar.h"
-#include "r12int.h"
       DIMENSION CMO(*), WORK(LWORK)
       LOGICAL ANTIS
  
@@ -189,7 +184,6 @@ C  /* Deck LOC_diapao  */
       SUBROUTINE LOC_DIAPAO(FCMO,FPAO,VEC,NTFMO,NB1T,NB1,NOC)
 C     Written by Claire C.M. Samson (University of Karlsruhe, 28 April 2003).
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION FCMO(NTFMO),FPAO(NB1T),VEC(NB1,NB1)
 
       NOBL = NOC + NB1
@@ -594,7 +588,6 @@ C  /* Deck wrlocmo  */
       SUBROUTINE WRLOCMO(CMO,FKMAT,NOC,NCO,NBA,NB1)
 C     Written by Claire C.M. Samson (University of Karlsruhe, 28 April 2003).
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION FKMAT(*), CMO(*)
 
       IJ = 0

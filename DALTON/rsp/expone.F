@@ -73,7 +73,6 @@ C infave.h: LBL1AV(:), AVE1VAL(:)
 C dipole.h: DIPMN(:)
 #include "rspprp.h"
 #include "infave.h"
-#include "infrsp.h"
 #include "mxcent.h"
 #include "dipole.h"
 
@@ -198,7 +197,6 @@ C Augus 2011, Hans Joergen Aa. Jensen.
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "dummy.h"
 C
       PARAMETER ( D0 = 0.0D0 )
 C
@@ -285,7 +283,6 @@ C
 #include "infrsp.h"
 #include "inforb.h"
 #include "infdim.h"
-#include "infpri.h"
 C
       PARAMETER ( D2 = 2.0D0 , D0 = 0.0D0 )
       PARAMETER ( BIGLIM = 100000.0D0, SMLLIM = 0.01D0 )
@@ -396,8 +393,6 @@ C
 C
 #include "priunit.h"
 #include "maxorb.h"
-#include "infpri.h"
-#include "wrkrsp.h"
 #include "infrsp.h"
 #include "inforb.h"
 #include "infind.h"
@@ -588,7 +583,6 @@ C
 #include "inforb.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
-#include "infpri.h"
 C
       DIMENSION CMO(*),UDV(*),WRK(*)
 C

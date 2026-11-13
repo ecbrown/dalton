@@ -243,12 +243,10 @@ C
       DIMENSION WRK(*), EOVAL(*)
 C
       PARAMETER (D0 = 0.0D0, D1 = 1.0D0, MINMIC = 2)
-#include "dummy.h"
 C
 C Used from common blocks:
 C   INFVAR : NWOPT
 C
-#include "maxorb.h"
 #include "priunit.h"
 #include "infpri.h"
 C
@@ -442,7 +440,6 @@ C
 C Used from common blocks:
 C  INFVAR: NWOPT,?
 C
-#include "maxorb.h"
 #include "priunit.h"
 #include "infpri.h"
 C
@@ -821,15 +818,12 @@ C
       LOGICAL   DONEO
 #include "thrldp.h"
       PARAMETER ( DTEST = 1.D-3, D0 = 0.0D0, D1=1.D0, DM8=1.0D-8 )
-#include "dummy.h"
 C
 #include "ibndxdef.h"
 C
 C Used from common blocks:
 C
-#include "maxorb.h"
 #include "priunit.h"
-#include "inforb.h"
 #include "infpri.h"
 C
       CALL QENTER('KAPST ')
@@ -1243,7 +1237,6 @@ C
 C     Used from common blocks:
 C
 #include "priunit.h"
-#include "infpri.h"
 C
       CALL QENTER('ORTVEC')
 C

@@ -29,8 +29,6 @@ C
 #include "infsmo.h"
 #include "indcr.h"
 #include "inforb.h"
-#include "infrsp.h"
-#include "infspi.h"
 #include "inftmo.h"
 #include "infcr.h"
 C
@@ -129,9 +127,6 @@ C
 #include "rspprp.h"
 #include "infcr.h"
 #include "inforb.h"
-#include "infrsp.h"
-#include "infpri.h"
-#include "infspi.h"
 #include "inftmo.h"
 #include "indcr.h"
 C

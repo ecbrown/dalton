@@ -33,9 +33,7 @@ C
       IMPLICIT NONE
 C
 #include "priunit.h"
-#include "ccr1rsp.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 #include "dummy.h"
 C
       INTEGER IDLSTX,ISYMX
@@ -114,7 +112,6 @@ C  /* Deck get_fock0 */
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "dummy.h"
 C
@@ -172,7 +169,6 @@ C
 C
 #include "priunit.h"
 #include "ccsdsym.h"
-#include "ccl1rsp.h"
 #include "ccorb.h"
 C
       INTEGER ISYMX,IRREP,ISYM
@@ -252,9 +248,7 @@ C
       IMPLICIT NONE
 C
 #include "priunit.h"
-#include "ccr1rsp.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 #include "dummy.h"
 C
       INTEGER IDLST0,ISYM0
@@ -323,9 +317,6 @@ C
       IMPLICIT NONE
 C
 #include "priunit.h"
-#include "ccr1rsp.h"
-#include "ccsdsym.h"
-#include "ccsdinp.h"
 #include "dummy.h"
 C
       INTEGER IDLST,ISYM,LWORK,IOPT
@@ -417,7 +408,6 @@ C  /* Deck sort_fockck */
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -772,7 +762,6 @@ C  /* Deck intocc_t3barx2 */
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 C
       INTEGER ISYMX,ISYINT,LWORK
 C
@@ -989,7 +978,6 @@ C  /* Deck intvir_t3bar0_d */
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -1311,7 +1299,6 @@ C  /* Deck intvir_t3barx_d2 */
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -2110,7 +2097,6 @@ C   XIJ^AB(ij) = t2tp(aijb)
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -2157,7 +2143,6 @@ C     t2tp(aijb) as I^I(AJI)
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C

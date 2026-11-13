@@ -90,17 +90,12 @@ C  /* Deck FIND_SYMMETRY */
 #include "maxaqn.h"
 #include "mxsymm.h"
 #include "mxcent.h"
-#include "maxorb.h"
 
 #include "nuclei.h"
-#include "r12int.h"
 #include "priunit.h"
 #include "cbirea.h"
-#include "cbisol.h"
-#include "cbihr1.h"
 #include "molinp.h"
 #include "numder.h"
-#include "pcmlog.h"
 #include "pcmdef.h"
 #include "pcm.h"
 
@@ -479,7 +474,6 @@ C ::       Add Vec to array       ::
 C ::                              ::
 C ::::::::::::::::::::::::::::::::::
 #include "implicit.h"
-#include "priunit.h"
 #include "mxsymm.h"
       DIMENSION ARR(6,0:MXM), VEC(3)
       IF (ABS(VEC(1)) .LT. TOLLRN) VEC(1) = 0.0D0
@@ -546,7 +540,6 @@ C ::       Deletes all duplicate axes (parallel) in array        ::
 C ::                                                             ::
 C :::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 #include "implicit.h"
-#include "priunit.h"
 #include "mxsymm.h"
          DIMENSION AXARR(6,0:MXM), V1(3), V2(3)
          N_ATOMS = NINT(AXARR(1,0))
@@ -983,7 +976,6 @@ C ::       Turns molecule to sensible orientation       ::
 C ::                                                    ::
 C ::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 #include "implicit.h"
-#include "priunit.h"
 #include "mxsymm.h"
       DIMENSION ATMARR(6,0:MXM), DRTAXS(6,0:MAXAXS)
       DIMENSION DIRAXS(6,0:MAXAXS), DMRPLN (6,0:MAXMIR)
@@ -1408,7 +1400,6 @@ C ::                     around the given vector                       ::
 C ::                                                                   ::
 C :::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 #include "implicit.h"
-#include "priunit.h"
 #include "pi.h"
 #include "mxcent.h"
 #include "mxsymm.h"
@@ -1540,7 +1531,6 @@ C ::       proper or improper rotations.                   ::
 C ::                                                       ::
 C :::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 #include "implicit.h"
-#include "priunit.h"
 #include "mxsymm.h"
 #include "mxcent.h"
          DIMENSION ATMARR(6,0:MXM), DRTAXS(6,0:MAXAXS)
@@ -2084,7 +2074,6 @@ C ::                                                              ::
 C ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 #include "implicit.h"
 #include "mxsymm.h"
-#include "priunit.h"
          DIMENSION ATMARR(6,0:MXM), DRTAXS(6,0:MAXAXS)
          DIMENSION DIRAXS(6,0:MAXAXS), DMRPLN(6,0:MAXMIR)
          DIMENSION TMPARR(7,0:MXM)
@@ -2284,7 +2273,6 @@ C ::       Removes symmetry-dependent atoms      ::
 C ::                                             ::
 C :::::::::::::::::::::::::::::::::::::::::::::::::
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "mxsymm.h"
 #include "molinp.h"
@@ -2453,7 +2441,6 @@ C       *** degenerate with respect to others.                      ***
 C       ***************************************************************
 C
 #include "implicit.h"
-#include "priunit.h"
 C
         PARAMETER (THRS = 1.0D-10)
         LOGICAL ONAXS, HAVAXS

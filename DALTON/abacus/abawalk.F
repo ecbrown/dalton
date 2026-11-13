@@ -1251,8 +1251,6 @@ C  /* Deck wlkdia */
      &                  NZEROG,DOREPW,NCRTOT,N2CRT,NTMAT,ISCTYP,IWKTYP,
      &                  PRJTRO,IPRINT)
 #include "implicit.h"
-#include "priunit.h"
-#include "mxcent.h"
 C
       LOGICAL PRJTRO, DOREPW(0:7)
 C
@@ -1261,7 +1259,6 @@ C
      *          SCAL(NCRTOT), WORK(LWORK), CNDHES(0:7),
      *          INDHES(0:7),  GRDDIA(NCRTOT), IZEROG(NZEROG)
 C
-#include "nuclei.h"
 C
       CALL QENTER('WLKDIA')
 C
@@ -2521,7 +2518,6 @@ C
 C  /* Deck wlkirw */
       SUBROUTINE WLKIRW(IPOINT,AACCUM,STPNRM,WORK,LWORK,IPRINT)
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
       DIMENSION WORK(LWORK)
 #include "nuclei.h"
@@ -2542,7 +2538,6 @@ C  /* Deck wlkir1 */
       SUBROUTINE WLKIR1(IPOINT,AACCUM,STPNRM,COOR,CGRAD,CHESS,
      &                  DMASS,CSTRA,SCTRA,IPRINT)
 #include "implicit.h"
-#include "priunit.h"
 #include "dummy.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -2609,7 +2604,6 @@ C
 C     Print of results
 C
 #include "implicit.h"
-#include "dummy.h"
 #include "priunit.h"
 #include "maxaqn.h"
 #include "mxcent.h"
@@ -4861,7 +4855,6 @@ C
 C  /* Deck wlkneg */
       SUBROUTINE WLKNEG(EVAL,GRDDIA,STPDIA,PMDIA,NINTER,IMODE,IPRINT)
 #include "implicit.h"
-#include "priunit.h"
 #include "dummy.h"
       LOGICAL FIRST
       DIMENSION EVAL(*), GRDDIA(*), STPDIA(*), PMDIA(*)
@@ -4892,7 +4885,6 @@ C
 C  /* Deck wlkcor */
       SUBROUTINE WLKCOR(STPSYM,STPCAR,NCART,NCRIND,IPRINT)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -5028,7 +5020,6 @@ C     Calculate second order prediction for energy change.
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
       DIMENSION GRDCAR(NCART), HESCAR(NCART,NCART), STPCAR(NCART)
       PARAMETER ( DP5 = 0.5D0 )
 C
@@ -5060,7 +5051,6 @@ C     is longer than the trust radius.
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
       PARAMETER ( D0 = 0.0D0 , DP5 = 0.5D0 )
 C
       DIMENSION EVAL(*), GRDDIA(*), STPDIA(*)
@@ -5265,7 +5255,6 @@ C     for walks towards saddle point (following mode NMODE).
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
 C
       DIMENSION EVAL(*), GRDDIA(*), STPDIA(*)
       PARAMETER ( D0 = 0.0D0 , D1 = 1.0D0 , D2 = 2.0D0 , D4 = 4.0D0)
@@ -5459,7 +5448,6 @@ C            > 2 : Walk to stationary point with unknown index
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
 C
       LOGICAL KEEPSY
       DIMENSION EVAL(*), GRDDIA(*), STPDIA(*)
@@ -5822,8 +5810,6 @@ C  /* Deck wlkirc */
       SUBROUTINE WLKIRC(Q,GRDDIA,EVAL,NCART,RADIUS,DONWTN,IPRINT)
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
-#include "codata.h"
       PARAMETER (TMAX = 10000.0D0)
       LOGICAL DONWTN
       DIMENSION GRDDIA(NCART), EVAL(NCART), Q(NCART)
@@ -5880,7 +5866,6 @@ C
 C  /* Deck wlkirm */
       SUBROUTINE WLKIRM(GRDDIA,EVAL,Q,NCART,RADIUS,DONWTN,IPRINT)
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
       PARAMETER (D0 = 0.0D0, SMALL = 1.0D-03, SMALL2 = 1.0D-10)
       LOGICAL DONWTN, INDXOK
@@ -6076,11 +6061,9 @@ C
 #include "cbiwlk.h"
 #include "inftap.h"
 #include "nuclei.h"
-#include "infdim.h"
 #include "infvar.h"
 #include "inforb.h"
 #include "infopt.h"
-#include "infpri.h"
 C
 C     kludge to avoid tranformation to natural orbitals
 C     I must talk to HJJ / tuh Jun 92
@@ -6283,7 +6266,6 @@ C  /* Deck wlkmc */
       SUBROUTINE WLKMC(REDFAC,STPCAR,WRK,LWRK,NCORD,MCOK,TEST,IPRINT)
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
       PARAMETER (D1=1.0D0, XMXO=0.5D0, DP8=0.8D0)
 C
       LOGICAL MCOK, TEST
@@ -6348,7 +6330,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "maxorb.h"
       DIMENSION STPCOO(*),STPMC(*),WRK(*)
       LOGICAL OLDGD, OLDRD, GDMOD, GDOK
 #include "iratdef.h"
@@ -6366,16 +6347,13 @@ C  INFVAR: NCONF,NWOPT,NVAR
 C  INFDIM: NVARMA
 C
 #include "abainf.h"
-#include "inflin.h"
 #include "cbiwlk.h"
-#include "taymol.h"
 #include "inftap.h"
 #include "nuclei.h"
 #include "dorps.h"
 #include "anrinf.h"
 #include "infvar.h"
 #include "infdim.h"
-#include "infpri.h"
 C
       CHARACTER*1 CXYZ(3)
       DATA CXYZ/'X','Y','Z'/
@@ -6566,7 +6544,6 @@ C  /* Deck wlkdan */
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "codata.h"
       PARAMETER (D0 = 0.D0, D1 = 1.D0)
 #include "mxcent.h"
 #include "maxaqn.h"
@@ -6870,7 +6847,6 @@ C  /* Deck wlkdfr */
 #include "dummy.h"
 #include "priunit.h"
       PARAMETER (D0 = 0.D0, DP5 = 0.5D0, D1 = 1.D0, D2 = 2.0D0)
-#include "mxcent.h"
       INTEGER X, Y, Z
       CHARACTER FRAG*1
       LOGICAL PLANAR, LINEAR
@@ -7747,7 +7723,6 @@ C
 C  /* Deck wlkcvt */
       SUBROUTINE WLKCVT(TMAT,IPTCOL,NCR,NPR,NTR,IREP,IPRINT)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "maxaqn.h"

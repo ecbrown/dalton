@@ -40,8 +40,6 @@ C
 C
       DOUBLE PRECISION WORK(LWORK), HALF, ONE, TWO, FACT
 C
-#include "priunit.h"
-#include "ccinftap.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C

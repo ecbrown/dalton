@@ -58,30 +58,22 @@ C  INFPP : EXMOM
 C  INFRSP: IPRRSP,SOPPA,???
 C
 C-- common blocks:
-#include "maxorb.h"
-#include "aovec.h"
 #include "priunit.h"
 #include "dummy.h"
 #include "inforb.h"
-#include "inftap.h"
-#include "infind.h"
 #include "infvar.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
-#include "infpri.h"
 #include "trhso.h"
 #include "rspprp.h"
 #include "infhso.h"
 #include "infhyp.h"
 #include "infsmo.h"
 #include "infpp.h"
-#include "iratdef.h"
 #include "codata.h"
 #include "inflr.h"
 #include "qrinf.h"
-#include "cbihr2.h"
 #include "infesr.h"
-#include "dftcom.h"
 #include "infrank.h"
 C
       CALL QENTER('HSOCTL')
@@ -346,11 +338,6 @@ C
 #include "implicit.h"
 C
 #include "priunit.h"
-#include "infrsp.h"
-#include "wrkrsp.h"
-#include "infs0.h"
-#include "infpri.h"
-#include "infdim.h"
 #include "trhso.h"
 #include "infhso.h"
 C
@@ -475,9 +462,7 @@ C
 #include "infind.h"
 #include "wrkrsp.h"
 #include "infrsp.h"
-#include "infpri.h"
 #include "orbtypdef.h"
-#include "trhso.h"
 #include "infhso.h"
 C
       DIMENSION H2(NORBT,NORBT)
@@ -805,10 +790,7 @@ C
 #include "inforb.h"
 #include "infind.h"
 #include "wrkrsp.h"
-#include "infrsp.h"
-#include "infpri.h"
 #include "orbtypdef.h"
-#include "trhso.h"
 #include "infhso.h"
 C
 C
@@ -1131,11 +1113,8 @@ C
 #include "priunit.h"
 #include "wrkrsp.h"
 #include "infrsp.h"
-#include "infopt.h"
 #include "inforb.h"
 #include "infind.h"
-#include "infpri.h"
-#include "infdim.h"
 #include "cbgetdis.h"
 #include "trhso.h"
 #include "infhso.h"
@@ -1797,7 +1776,6 @@ C
 #include "inforb.h"
 #include "infind.h"
 #include "infdim.h"
-#include "infpri.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
 C
@@ -2048,7 +2026,6 @@ C
 #include "qrinf.h"
       DIMENSION MJWOP(2,MAXWOP,8)
 #include "infhso.h"
-#include "trhso.h"
 #include "inftap.h"
 C
       CALL QENTER('HSOAL2')
@@ -2249,7 +2226,6 @@ C
 
 #include "infhso.h"
 #include "priunit.h"
-#include "iratdef.h"
 #include "eribuf.h"
 C
 C LOCAL

@@ -20,7 +20,6 @@ C  /* Deck troinp */
       SUBROUTINE TROINP(WORD)
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
       PARAMETER (NTABLE = 9)
       CHARACTER PROMPT*1, WORD*7, TABLE(NTABLE)*7, WORD1*7
 #include "abainf.h"
@@ -167,7 +166,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "maxorb.h"
 C
       DIMENSION WORK(LWORK)
 C
@@ -176,7 +174,6 @@ C
 #include "energy.h"
 #include "nuclei.h"
 #include "dorps.h"
-#include "infdim.h"
 #include "infvar.h"
 #include "exeinf.h"
 #include "trkoor.h"
@@ -299,7 +296,6 @@ C
 #include "maxorb.h"
       PARAMETER (D0 = 0.0D0)
 C
-#include "cbitrp.h"
 #include "spnout.h"
 #include "abainf.h"
 #include "nuclei.h"
@@ -566,7 +562,6 @@ C
       LOGICAL TRCORD(MXCENT,3)
       DIMENSION TMAT(6,NCOOR), WORK(LWORK)
 C
-#include "abainf.h"
 #include "cbitro.h"
 #include "nuclei.h"
 #include "dorps.h"
@@ -1720,7 +1715,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "maxorb.h"
 #include "iratdef.h"
       PARAMETER (ZERO = 0.D00)
 C
@@ -2009,7 +2003,6 @@ C
 C     Set DCORGD, indicating which GD vectors to calculate
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 C
 C Used from common blocks:

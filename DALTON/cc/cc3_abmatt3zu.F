@@ -22,7 +22,6 @@ C Deck /* cc3_abmatt3zu */
      *                                ISYRES,WORK,LWORK)
 C
       IMPLICIT NONE
-#include "priunit.h"
 C
       CHARACTER*3 LISTX,LISTZU
       INTEGER IDLSTX,IDLSTZU
@@ -57,10 +56,6 @@ C /* Deck cc3_amatt3zu */
      *                                ISYRES,WORK,LWORK)
 C
       IMPLICIT NONE
-#include "priunit.h"
-#include "ccsdsym.h"
-#include "ccorb.h"
-#include "ccsdinp.h"
 C
       INTEGER LUCKJD, LUDELD, LU3VI, LUTOC,LU3VI2, LUDKBC, LU3FOP
 C
@@ -183,12 +178,10 @@ C
 #include "ccsdsym.h"
 #include "dummy.h"
 #include "iratdef.h"
-#include "inftap.h"
 #include "ccinftap.h"
 #include "ccorb.h"
 #include "ccsdinp.h"
 #include "ccr1rsp.h"
-#include "ccexci.h"
 C
       CHARACTER*(*) FNCKJD,FNTOC,FNDELD,FNDKBC,FN3VI2,FN3VI
       INTEGER LUCKJD,LUTOC,LUDELD,LUDKBC,LU3VI2,LU3VI
@@ -1486,7 +1479,6 @@ C
       IMPLICIT NONE
 #include "priunit.h"
 #include "ccsdsym.h"
-#include "ccl1rsp.h"
 #include "ccr1rsp.h"
 #include "ccorb.h"
 #include "dummy.h"

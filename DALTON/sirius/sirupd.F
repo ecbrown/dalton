@@ -96,7 +96,6 @@ C
       LOGICAL BROYIT,BCKSTP
       PARAMETER ( D1 = 1.0D0, DM1 = -1.0D0 )
 C
-#include "infpri.h"
 #include "inftap.h"
 C
       IF (IPRSTAT .GE. 5)
@@ -285,7 +284,6 @@ C
 #include "infdim.h"
 #include "infpri.h"
 #include "inftap.h"
-#include "inftra.h"
 C
       LOGICAL BCKSTP, BROYIT, DOTRA, HESFIX, LSAVE
 C
@@ -688,7 +686,6 @@ C
 #include "inftap.h"
 #include "infvar.h"
 #include "inforb.h"
-#include "infpri.h"
 C
 C
       LOGICAL HESFIX
@@ -820,9 +817,7 @@ C
       DIMENSION IBNDX(*),REDINV(NREDL,*),VECK(*),VECG(*),VECT(*),VECQ(*)
       DIMENSION WRKX(*),WRK(*)
 C
-#include "maxorb.h"
 #include "ibndxdef.h"
-#include "infpri.h"
 #include "infopt.h"
 #include "infvar.h"
 #include "inftap.h"
@@ -944,7 +939,6 @@ C
 #include "infvar.h"
 #include "infopt.h"
 #include "inftap.h"
-#include "infpri.h"
 C
 C
       LOGICAL HESIVD

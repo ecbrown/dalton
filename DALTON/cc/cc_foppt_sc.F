@@ -2071,9 +2071,7 @@ C     IOPT = 2. Calculate the terms from T3BAR.
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       INTEGER ISYMIM, ISYMT2, LWORK, LENSQ, ISYMB, ISYMD, IOPT
@@ -2364,7 +2362,6 @@ C               densities d_{iajk} and d_{aijk} respectively.
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -2651,7 +2648,6 @@ C               where the densities have a constant C.
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C

@@ -1011,7 +1011,6 @@ C
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 C
       LOGICAL LOCDBG
       PARAMETER (LOCDBG = .FALSE.)
@@ -1235,7 +1234,6 @@ C
 * C. Haettig August 1998
 *---------------------------------------------------------------------*
 #include "implicit.h"
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
       PARAMETER(DMONE=-1.0D0)
@@ -1323,8 +1321,6 @@ c /* deck cc_iajb2 */
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "maxorb.h"
-#include "ccisao.h"
 #include "r12int.h"
 
 * local parameters:
@@ -1505,7 +1501,6 @@ c /* deck cc_iajb3 */
 #else
 #  include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "r12int.h"
@@ -2384,7 +2379,6 @@ c/* deck cc_cd */
 #  include "implicit.h"
 #endif
 #include "priunit.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 #include "r12int.h"
@@ -2676,7 +2670,6 @@ c           CALL CC_PRP(WORK(NI),WORK,ISYMBJ,1,0)
 #include "maxorb.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
-#include "iratdef.h"
 #include "priunit.h"
 #include "second.h"
 
@@ -3129,7 +3122,6 @@ C
       DIMENSION Z2AM(*)
 C
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J) - 3)/2 + I + J
@@ -3349,7 +3341,6 @@ C
 #include "maxorb.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
-#include "iratdef.h"
 #include "second.h"
 
       LOGICAL LOCDBG
@@ -4131,16 +4122,13 @@ C
 C     NOTE: Linear response options only valid and debugged for OMEGOR!
 C
 #include "implicit.h"
-#include "maxorb.h"
       PARAMETER (ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION RHO1(*), CTR2(*), OMEGA2(*), RHO2(*), GAMMA(*),
      *          XLAMPC(*), XLAMPB(*), WORK(*), GIMB(*), GIMC(*)
       LOGICAL LGAMMA, LO3BF, LBFZETA
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "symsq.h"
-#include "cclr.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J)-3)/2 + I + J
 C

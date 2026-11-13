@@ -29,8 +29,6 @@ C  /* Deck opinpu */
 #include "mxcent.h"
 #include "optinf.h"
 #include "cbiwlk.h"
-#include "maxorb.h"
-#include "infinp.h"
 #include "gnrinf.h"
 
       PARAMETER (NTABLE = 76, ITRMX = 25, MXREJ = 3, D0 = 0.0D0,
@@ -1378,9 +1376,6 @@ C  /* Deck optmin */
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "maxorb.h"
-#include "infpar.h"
-#include "inftap.h"
 #include "nuclei.h"
 #include "gnrinf.h"
 #include "cbirea.h"
@@ -1533,8 +1528,6 @@ C  /* Deck runopt */
 #include "cbiwlk.h"
 #include "gnrinf.h"
 #include "molde.h"
-#include "numder.h"
-#include "cbinum.h"
       LOGICAL EXHER, EXSIR, EXABA, MINEND, STATPO, ACTIVE
       LOGICAL REJGEO, TRU, FAL, TMPLOG, NEWSTP
       CHARACTER WRDRSP*7
@@ -2316,7 +2309,6 @@ C
       DIMENSION   CSTEP(MXCOOR), CORDNW(3,MXCENT), WORK(LWORK)
 
 #include "optinf.h"
-#include "gnrinf.h"
 #include "priunit.h"
 #include "trkoor.h"
 #include "maxaqn.h"
@@ -2697,9 +2689,7 @@ C
 #include "optinf.h"
 #include "gnrinf.h"
 #include "infinp.h"
-#include "inftap.h"
 #include "infpar.h"
-#include "pario.h"
 #include "pvibav.h"
 #include "rspprp.h"
 #include "esg.h"
@@ -3301,7 +3291,6 @@ C
 C     Controls Hessian updates
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "maxorb.h"
 #include "mxcent.h"
@@ -3683,7 +3672,6 @@ C     Updates the Hessian using BFGS method
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
       PARAMETER (D0 = 0.0D0)
       PARAMETER (IPRMIN = 1, IPRMED = 3, IPRMAX = 5, IPRDBG = 12)
 C
@@ -3801,7 +3789,6 @@ C     Updates the Hessian using DFP method
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
       PARAMETER (D0 = 0.0D0)
       PARAMETER (IPRMIN = 1, IPRMED = 3, IPRMAX = 5, IPRDBG = 12)
 C
@@ -3949,7 +3936,6 @@ C     Updates the Hessian using Powell-symmetric-Broyden
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
       PARAMETER (D0 = 0.0D0)
       PARAMETER (IPRMIN = 1, IPRMED = 3, IPRMAX = 5, IPRDBG = 12)
 C
@@ -4061,7 +4047,6 @@ C     Updates the Hessian using Bofills update
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
       PARAMETER (D0 = 0.0D0)
       PARAMETER (IPRMIN = 1, IPRMED = 3, IPRMAX = 5, IPRDBG = 12)
 C
@@ -4130,7 +4115,6 @@ C     Updates the Hessian using BFGS/rank one combination update (ala Bofill)
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
       PARAMETER (D0 = 0.0D0)
       PARAMETER (IPRMIN = 1, IPRMED = 3, IPRMAX = 5, IPRDBG = 12)
 C
@@ -4201,7 +4185,6 @@ C     Updates the Hessian using rank one method
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
       PARAMETER (D0 = 0.0D0)
       PARAMETER (IPRMIN = 1, IPRMED = 3, IPRMAX = 5, IPRDBG = 12)
 C
@@ -4301,7 +4284,6 @@ C     Updates the Hessian using Schlegel's updating scheme
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
       PARAMETER (D0 = 0.0D0)
       PARAMETER (IPRMIN = 1, IPRMED = 3, IPRMAX = 5, IPRDBG = 12)
 C
@@ -4584,7 +4566,6 @@ C  /* Deck upmult */
      &     MAXDIM,RESET,GNRM,IPRINT,ITYPE,SMART)
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
       PARAMETER (D0 = 0.0D0)
       PARAMETER (IPRMIN = 1, IPRMED = 3, IPRMAX = 5, IPRDBG = 12)
       DIMENSION DELTA(MXRCRD), STPMAT(25,MCRD)
@@ -4854,7 +4835,6 @@ C  /* Deck upcmbm */
      &     ITYPE,DELINT,IPRINT)
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
       PARAMETER (D0 = 0.0D0)
       PARAMETER (IPRMIN = 1, IPRMED = 3, IPRMAX = 5, IPRDBG = 12)
 C
@@ -4940,7 +4920,6 @@ C  /* Deck upmodh */
      &     ITYPE,DELINT,IPRINT)
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
       PARAMETER (D0 = 0.0D0)
       PARAMETER (IPRMIN = 1, IPRMED = 3, IPRMAX = 5, IPRDBG = 12)
 C
@@ -5003,7 +4982,6 @@ C  /* Deck upmodo */
      &     BMTRAN,MAXDIM,RESET,REJLST,GNRM,ITYPE,DELINT,IPRINT)
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
       PARAMETER (D0 = 0.0D0)
       PARAMETER (IPRMIN = 1, IPRMED = 3, IPRMAX = 5, IPRDBG = 12)
 C
@@ -5289,14 +5267,11 @@ C     Calls WLKCGH to do some transformations.
 C
       SUBROUTINE MINCGH(EGRAD,EHESS,ALLHES,WORK,LWORK)
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "maxaqn.h"
 #include "symmet.h"
 #include "nuclei.h"
-#include "abainf.h"
-#include "gnrinf.h"
 #include "optinf.h"
 #include "cbiwlk.h"
       LOGICAL TRU, FAL
@@ -5682,9 +5657,7 @@ C     Updates the trust radius and checks if step should be rejected.
 C
 #include "implicit.h"
 #include "mxcent.h"
-#include "maxorb.h"
 #include "priunit.h"
-#include "infinp.h"
 #include "gnrinf.h"
 #include "optinf.h"
 #include "infopt.h"
@@ -7165,10 +7138,7 @@ C
 C  /* Deck visulz */
       SUBROUTINE VISULZ(WORK,LWORK,WRKDLM)
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
-#include "gnrinf.h"
-#include "inftap.h"
       DIMENSION WORK(LWORK)
 C
 C     HERINP has to be run to process geometry input.
@@ -7202,9 +7172,7 @@ C  /* Deck inipre */
 #include "optinf.h"
 #include "cbirea.h"
 #include "molinp.h"
-#include "abainf.h"
 #include "gnrinf.h"
-#include "inftap.h"
       CHARACTER*(len_MLINE) TMPLIN
       DIMENSION WORK(LWORK)
 C
@@ -7430,9 +7398,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "maxorb.h"
-#include "maxaqn.h"
-#include "gnrinf.h"
 #include "optinf.h"
       DIMENSION SCLVEC(MXCOOR), BMTRAN(MXRCRD,MXRCRD)
       DIMENSION TMPVC1(MXRCRD), TMPVC2(MXRCRD)
@@ -7702,7 +7667,6 @@ C     is longer than the trust radius.
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
       PARAMETER ( D0 = 0.0D0 , DP5 = 0.5D0 )
 C
       DIMENSION EVAL(*), GRDDIA(*), STPDIA(*)
@@ -7987,15 +7951,12 @@ C     used to obtain initial Hessian (1st order methods) for restarts
 C     or other runs.
 C
 #include "implicit.h"
-#include "dummy.h"
-#include "priunit.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "maxaqn.h"
 #include "nuclei.h"
 #include "molinp.h"
 #include "optinf.h"
-#include "gnrinf.h"
 #include "symmet.h"
       DIMENSION HESINT(MXRCRD,MXRCRD)
       DIMENSION WILBMT(MXRCRD,MXCOOR), BMTRAN(MXRCRD,MXRCRD)
@@ -8067,14 +8028,12 @@ C     wrong dimensions.
 C
 #include "implicit.h"
 #include "dummy.h"
-#include "priunit.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "maxaqn.h"
 #include "nuclei.h"
 #include "molinp.h"
 #include "optinf.h"
-#include "gnrinf.h"
 #include "symmet.h"
       LOGICAL HESEXS
       DIMENSION HESINT(MXRCRD,MXRCRD), ATMARR(MXCENT,8)
@@ -8154,7 +8113,6 @@ C     variable ELMMX.
 C
 #include "implicit.h"
 #include "mxcent.h"
-#include "priunit.h"
       DIMENSION VEC(IDIM),SCLVEC(MXCOOR)
       LOGICAL SCALE
       ELMMX = ABS(VEC(1))
@@ -8222,7 +8180,6 @@ C
 #include "implicit.h"
 #include "dummy.h"
 #include "priunit.h"
-#include "inftap.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -8239,9 +8196,7 @@ C
 #include "nuclei.h"
 #include "pgroup.h"
 #include "fcsym.h"
-#include "gnrinf.h"
 #include "optinf.h"
-#include "infopt.h"
 
 #if defined (VAR_PARIO)
       SAVE FIRST

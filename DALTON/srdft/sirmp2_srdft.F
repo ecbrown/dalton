@@ -44,13 +44,7 @@ C     DOUBLE PRECISION D2LRNORMF, FOPNORMF0, FOPNORMF1, FOPNORMF
       DOUBLE PRECISION FACTOR, FOPNORMF   
 C
 #include "inforb.h"
-#include "dummy.h"
-#include "infpri.h"
 #include "priunit.h"
-#include "maxorb.h"
-#include "infinp.h"
-#include "scbrhf.h"
-#include "inftap.h"
 C
 C
 C     FACTOR = 0.0 ! equivalent to FNEUMANN 
@@ -113,13 +107,7 @@ C
       DOUBLE PRECISION FOPNORMF2  
 C
 #include "inforb.h"
-#include "dummy.h"
-#include "infpri.h"
 #include "priunit.h"
-#include "maxorb.h"
-#include "infinp.h"
-#include "scbrhf.h"
-#include "inftap.h"
 C
       KFRSAV = 1
       KFREE = KFRSAV
@@ -294,13 +282,7 @@ C
       DOUBLE PRECISION RFMOTOTNORMF, SUPRFMOTOT, SCOVERLR
 C
 #include "inforb.h"
-#include "dummy.h"
-#include "infpri.h"
 #include "priunit.h"
-#include "maxorb.h"
-#include "infinp.h"
-#include "scbrhf.h"
-#include "inftap.h"
 C
       KFRSAV = 1
       KFREE = KFRSAV
@@ -652,14 +634,6 @@ C
 C
       PARAMETER ( D1 = 1.0D0 , D2 = 2.0D0 )
 C
-#include "inforb.h"
-#include "dummy.h"
-#include "infpri.h"
-#include "priunit.h"
-#include "maxorb.h"
-#include "infinp.h"
-#include "scbrhf.h"
-#include "inftap.h"
 C
 C 
 C     If FACTOR is not zero then ...
@@ -748,9 +722,6 @@ C
 #include "dummy.h"
 #include "infpri.h"
 #include "priunit.h"
-#include "maxorb.h"
-#include "infinp.h"
-#include "scbrhf.h"
 #include "inftap.h"
 C
       KFRSAV = 1
@@ -974,7 +945,6 @@ C This routine is optimized with respect to vector operations.
 C
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
 C#include "inforb.h"
       DIMENSION HAO(NAOT,NAOT),HMO(NMOT,NMOT),U(*),WRK(*)
       DIMENSION NAO(8),NMO(8)
@@ -1186,7 +1156,6 @@ C This routine is optimized with respect to vector operations.
 C
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION RAO(NAOT,NAOT),RMO(*),U(*),WRK(*)
 C     DIMENSION NAO(NSYM),NMO(NSYM)
 C     DIMENSION NMOCC(NSYM),NFROZ(NSYM)
@@ -1295,7 +1264,6 @@ C r --> virtuals, i --> holes
 C 
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION RFMO(*),ORBEN(*),NFROZ(8)   
 C 
 #include "inforb.h"
@@ -1341,7 +1309,6 @@ C
       PARAMETER (D2 = 2.0D0)
 C
 #include "inforb.h"
-#include "priunit.h"
 C
       KFRSAV = 1
       KFREE = KFRSAV
@@ -1455,7 +1422,6 @@ C                                          T
 C        ||DONE||_F = sqrt [ tr (DONE * DONE) ]
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION DONE(N,N), WRK(*) 
 C
       XXX = 0.0D0

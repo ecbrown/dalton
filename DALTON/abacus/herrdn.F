@@ -97,7 +97,6 @@ C  /* Deck reainp */
       USE lrescinf_module
 #include "implicit.h"
 #include "priunit.h"
-#include "maxaqn.h"
 #include "mxcent.h"
       PARAMETER ( NTABLE = 15, D1 = 1.0D0)
       LOGICAL NEWDEF, RELCAL
@@ -109,7 +108,6 @@ C  /* Deck reainp */
 #include "cbirea.h"
 #include "nuclei.h"
 #include "numder.h"
-#include "r12int.h"
 #include "qm3.h"
 #include "cbiher.h"
 C
@@ -345,7 +343,6 @@ C     Initialize /CBIREA/, control variables in ecpinf.h,
 C     and parts of qm3.h
 C
 #include "implicit.h"
-#include "maxorb.h"
 #include "mxcent.h"
       LOGICAL RELCAL, TSTINP
 #include "infpar.h"
@@ -355,7 +352,6 @@ C
 #include "numder.h"
 #include "ecpinf.h"
 #include "qm3.h"
-#include "r12int.h"
 #include "nuclei.h"
 C
       LOGICAL FIRST_CALL
@@ -466,7 +462,6 @@ C******************************************************************************
 #include "aovec.h"
 #include "maxaqn.h"
 C
-#include "abainf.h"
 #ifdef PRG_DIRAC
 #include "dcbgen.h"
 #else
@@ -481,11 +476,9 @@ C
 #include "molinp.h"
 #include "ccom.h"
 #include "nuclei.h"
-#include "frame.h"
 #include "primit.h"
 #include "shells.h"
 #include "symmet.h"
-#include "chrsgn.h"
 #include "aosotr.h"
 #include "infpar.h"
 #include "huckel.h"
@@ -736,7 +729,6 @@ C
       CHARACTER*200 TTITLE(2)
       CHARACTER*2 SYMTXT
       CHARACTER*15 SYMGROUP
-#include "cbihr1.h"
       LOGICAL ANG, ADDSYM
 #include "molinp.h"
 #include "ccom.h"
@@ -756,7 +748,6 @@ C
 #endif
 #include "dgroup.h"
 
-#include "numder.h"
 #include "r12int.h"
 #include "qm3.h"
 #include "pcmlog.h"
@@ -1054,13 +1045,9 @@ C               NHKOFF(J) - offset for components in list of l-functions
 C               MAXOPR - maximum number of operations to loop over
 C***********************************************************************
 #include "implicit.h"
-#include "priunit.h"
-#include "pi.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "aovec.h"
 #include "maxaqn.h"
-#include "cbirea.h"
 C
 #include "ccom.h"
 #include "nuclei.h"
@@ -1119,7 +1106,6 @@ C***********************************************************************
 #include "priunit.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "aovec.h"
 #include "maxaqn.h"
       PARAMETER (D0 = 0.0D0)
       PARAMETER (DSM = 1.0D-30)
@@ -1151,7 +1137,6 @@ C...
 #include "ccom.h"
 #include "nuclei.h"
 #include "huckel.h"
-#include "cbisol.h"
 #include "aosotr.h"
 #include "ecpinf.h"
 #include "qm3.h"
@@ -1972,7 +1957,6 @@ C     include character ASYMB(0:NSYMB)*2 with atomic symbols
 #include "ccom.h"
 #include "nuclei.h"
 #include "symmet.h"
-#include "r12int.h"
 #include "pcmdef.h"
 #include "pcmlog.h"
 #include "pcm.h"
@@ -2472,7 +2456,6 @@ C*****************************************************************************
      &                           pelib_ifc_do_mep, pelib_ifc_do_savden
 #include "implicit.h"
 #include "priunit.h"
-#include "pi.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "aovec.h"
@@ -2503,7 +2486,6 @@ C*****************************************************************************
 #include "molde.h"
 #include "ccom.h"
 #include "nuclei.h"
-#include "frame.h"
 #include "infpar.h"
 #include "shells.h"
 #include "primit.h"
@@ -2905,8 +2887,6 @@ C  /* Deck gtoinp */
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "maxorb.h"
-#include "maxaqn.h"
       PARAMETER (DSM=1.0D-30)
       CHARACTER*1 FRMT
       CHARACTER*8 FMT1
@@ -2920,11 +2900,9 @@ C
 #ifdef PRG_DIRAC
 #include "dcbgen.h"
 #else
-#include "gnrinf.h"
 #endif
 #include "cbirea.h"
 #include "molinp.h"
-#include "ccom.h"
 C
       NBLOCK = 0
       DO 100 I = 1, IQM
@@ -3030,16 +3008,12 @@ C     J. Phys. B: At. Mol. Opt. Phys. 22 (1989) 2223-2240
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
-#include "maxaqn.h"
       LOGICAL   SEG
       DIMENSION JCO(IQM),NUC(KAOVEC),NRC(KAOVEC),SEG(KAOVEC),
      &          ALPHA(KPRIM,KAOVEC),
      &          CPRIM(KPRIM,KPRIM,KAOVEC),CPRIMU(KPRIM,KPRIM,KAOVEC),
      &          BASA(0:4), BASB(0:4)
 #include "cbirea.h"
-#include "molinp.h"
-#include "ccom.h"
       DATA BASA(0:4) /0.584342, 0.452615, 0.382362, 0.337027, 0.304679/
       DATA BASB(0:4) /0.424483, 0.309805, 0.251333, 0.215013, 0.189944/
 C
@@ -3108,16 +3082,12 @@ C     SONIA CORIANI, 2012
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
-#include "maxaqn.h"
       LOGICAL   SEG
       DIMENSION JCO(IQM),NUC(KAOVEC),NRC(KAOVEC),SEG(KAOVEC),
      &          ALPHA(KPRIM,KAOVEC),
      &          CPRIM(KPRIM,KPRIM,KAOVEC),CPRIMU(KPRIM,KPRIM,KAOVEC),
      &          BASA(0:4), BASB(0:4)
 #include "cbirea.h"
-#include "molinp.h"
-#include "ccom.h"
       DATA BASA(0:4) /0.584342, 0.452615, 0.382362, 0.337027, 0.304679/
       DATA BASB(0:4) /0.424483, 0.309805, 0.251333, 0.215013, 0.189944/
 C
@@ -3321,7 +3291,6 @@ C* SEGORB - A procedure that checks if the contraction   *
 C*          coefficients (for a given (angular quantum   *
 C*          number + 1)) are segmented or not.           *
 #include "implicit.h"
-#include "priunit.h"
       LOGICAL SEGIJ
       DIMENSION CPRIMU(KPRIM,KPRIM)
 C
@@ -3389,15 +3358,11 @@ C******************************************************************************
       use dalton_mpi_interface
 #include "implicit.h"
 #include "priunit.h"
-#include "pi.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "aovec.h"
 #include "maxaqn.h"
 
-#ifdef VAR_MPI
-#include "infpar.h"
-#endif
 
       PARAMETER (D0 = 0.0D0, D2 = 2.0D0, D4 = 4.0D0, DP5 = 0.50D0,
      &           DP75 = 0.75D0)
@@ -3413,7 +3378,6 @@ C
 #include "primit.h"
 #include "shells.h"
 #include "symmet.h"
-#include "r12int.h"
 #include "aosotr.h"
 #include "gnrinf.h"
 C
@@ -3598,7 +3562,6 @@ C  /* Deck orbout */
      &           IPCON,KATOM,KANG,KBLOCK,KPRIM,CPRIMU,NRMPRI)
 #include "implicit.h"
 #include "priunit.h"
-#include "pi.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "aovec.h"
@@ -3606,7 +3569,6 @@ C  /* Deck orbout */
       PARAMETER (D0 = 0.0D0)
 C
 #include "ccom.h"
-#include "cbirea.h"
 #include "nuclei.h"
 #include "primit.h"
       CHARACTER*10 CHRSEG
@@ -3805,7 +3767,6 @@ C
 C******************************************************************************
 #include "implicit.h"
 #include "priunit.h"
-#include "pi.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "aovec.h"
@@ -3820,12 +3781,10 @@ C orgcom.h : DIPORG(1:3)
 #include "ccom.h"
 #include "nuclei.h"
 #include "frame.h"
-#include "orgcom.h"
 #include "primit.h"
 #include "shells.h"
 #include "symmet.h"
 #include "aosotr.h"
-#include "pcmlog.h"
 #include "qm3.h"
 C
 C
@@ -4606,10 +4565,8 @@ C     ***** Calculate symmetry-adapted nuclear coordinates *****
 C     **********************************************************
 #include "implicit.h"
 #include "priunit.h"
-#include "aovec.h"
 #include "mxcent.h"
 #include "maxaqn.h"
-#include "maxmom.h"
 #include "maxorb.h"
 C
 #include "cbirea.h"
@@ -4950,7 +4907,6 @@ C
 C     Order primitive basis functions
 C
 #include "implicit.h"
-#include "maxorb.h"
       LOGICAL SEG
       DIMENSION ALPHA(KPRIM), CPRIMU(KPRIM,KPRIM)
 C
@@ -5039,7 +4995,6 @@ C     Conversion Factor Bohr/fm 52917.7249.
 C                                      T. Saue and J.K. Laerdahl 12.02.1996
 C.......................................................................
 #include "implicit.h"
-#include "priunit.h"
       PARAMETER (DP3=1.0D0/3.0D0)
       PARAMETER (FAC=1.5D10,AF=0.529177249D0,BF=0.836D0,CF=0.570D0)
       PARAMETER (FAC2=2.556D0)
@@ -5083,7 +5038,6 @@ C     include character ASYMB(0:NSYNB)*2 with atomic symbols
 C  /* Deck sphlab */
       SUBROUTINE SPHLAB(IORDER,LABINT)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       CHARACTER LABINT(MXQN**2)*4
       CHARACTER SPDCAR*1, SIGNJ*1
@@ -5120,7 +5074,6 @@ C
 C  /* Deck carlab */
       SUBROUTINE CARLAB(IORDER,LABINT)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       DIMENSION IX(MXAQN), IY(MXAQN), IZ(MXAQN)
       CHARACTER LABINT(MXQN*(MXQN+1)*(MXQN+2)/6)*4
@@ -5701,7 +5654,6 @@ C                    generate normalized s,p,d,f,g,h,i GTO's
 C  /* Deck rdcsp */
       SUBROUTINE RDCSP(LUINFO,CSP,GTOTYP,KHKI,KCKI)
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "molinp.h"
       CHARACTER*4 GTOTYP(*)
@@ -5728,7 +5680,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "maxorb.h"
 #include "molinp.h"
 #include "infpar.h"
 
@@ -5963,8 +5914,6 @@ C  /* Deck READIN_PRINT */
 #include "aovec.h"
 #include "maxaqn.h"
 C
-#include "abainf.h"
-#include "cbirea.h"
 C
 #include "molinp.h"
 #include "ccom.h"
@@ -5972,7 +5921,6 @@ C
 #include "primit.h"
 #include "shells.h"
 #include "symmet.h"
-#include "chrsgn.h"
 #include "aosotr.h"
 C
       CALL HEADER('Test output from READIN_PRINT',-1)
@@ -6618,9 +6566,7 @@ C     Now also dumps a file AMFI_MNF.INP for use for SO mean-field approximation
 C     Written by K.Ruud 160297
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "dummy.h"
-#include "pi.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "aovec.h"
@@ -6894,7 +6840,6 @@ C
 #include "implicit.h"
 #include "dummy.h"
 #include "priunit.h"
-#include "maxorb.h"
 #include "infpar.h"
 #include "gnrinf.h"
 ! molinp.h : len_MLINE
@@ -7200,8 +7145,6 @@ C
 #include "dummy.h"
 #include "priunit.h"
 #include "pcmlog.h"
-#include "mxcent.h"
-#include "maxorb.h"
       CHARACTER TMPLN*(*), BASNAM*80, BKPLIN*120, FRMT*5
       ! assuming len_MLINE=120 as molinp.h not included here
       LOGICAL   BASIS, ATOMBA, LMULBS, READ_BLOCKS

@@ -20,7 +20,6 @@ C  /* Deck fltinp */
       SUBROUTINE FLTINP(WORD)
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
       PARAMETER (NTABLE = 4)
       LOGICAL NEWDEF
       CHARACTER PROMPT*1, WORD*7, TABLE(NTABLE)*7, WORD1*7
@@ -101,7 +100,6 @@ C
 C     Initialize /CBIFLT/
 C
 #include "implicit.h"
-#include "mxcent.h"
 #include "abainf.h"
 #include "cbiflt.h"
 C
@@ -331,9 +329,7 @@ C  /* Deck foldin */
       SUBROUTINE FOLDIN(GRED,GII,GID,GDI,GDD,KPVT,NIND,NDEP)
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
 #include "cbiflt.h"
-#include "abainf.h"
       DIMENSION GII(NIND,NIND), GID(NIND,NDEP), GDI(NDEP,NIND),
      *          GDD(NDEP,NDEP), KPVT(NDEP),GRED(NIND,NIND)
 C
@@ -376,7 +372,6 @@ C
 C  /* Deck flthdp */
       SUBROUTINE FLTHDP(GRED,NIND)
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "cbiflt.h"
 #include "abainf.h"

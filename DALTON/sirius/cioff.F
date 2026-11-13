@@ -58,7 +58,6 @@ c
 #include "detbas.h"
 #include "strnum.h"
 #include "inforb.h"
-#include "ciinfo.h"
 c
       DIMENSION XNDXCI(*)
       DIMENSION IOFF(*),ISO(*),IOOS(NOCTPB,NOCTPA,MAXSYM),NDTAS(*)

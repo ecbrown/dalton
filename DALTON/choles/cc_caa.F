@@ -78,17 +78,13 @@ C
       INTEGER NCHP12(8,NUMP12)
       INTEGER ISYMU(NUMUV), ISYMV(NUMUV)
       LOGICAL DELP1(NUMP12), DELP2(NUMP12)
-#include "maxorb.h"
-#include "ccisvi.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "dccsdsym.h"
 #include "ccsdinp.h"
-#include "ccdeco.h"
 #include "ciarc.h"
 #include "chocc2.h"
 #include "priunit.h"
-#include "dummy.h"
 
       CHARACTER*6 SECNAM
       PARAMETER (SECNAM = 'CC_CAA')

@@ -42,8 +42,6 @@ c     adapted for CABS, Christian Neiss, winter 2005/2006
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "r12int.h"
-#include "ccr12int.h"
-#include "dummy.h"
 
       logical locdbg
       parameter(locdbg=.false.)
@@ -1148,9 +1146,7 @@ c     H. Fliegl, C. Haettig spring 2003
 c--------------------------------------------------------------------
       implicit none 
 #include "priunit.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
-#include "r12int.h"
 
       integer ij,kl,nrhftria,nr12t
       double precision vijkl(nr12t,nr12t,nr12t,nr12t),ff
@@ -1460,10 +1456,6 @@ c
 c     H. Fliegl, C. Haettig spring 2003
 c---------------------------------------------------------------------
       implicit none
-#include "priunit.h"
-#include "ccorb.h"
-#include "ccsdsym.h"
-#include "r12int.h"
       double precision zero,one
       double precision vijkl(*)
       parameter (zero = 0.0d0, one = 1.0d0)
@@ -1791,11 +1783,7 @@ c---------------------------------------------------------------------
       implicit none
 #include "priunit.h"
 #include "dummy.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h" 
-#include "r12int.h" 
-#include "ccr12int.h" 
 
       integer lwork, kend1, kpck, lwrk1, lu43, idum, 
      &        ifile, lufc12, isymc, iopt
@@ -1873,10 +1861,8 @@ c     H. Fliegl, C. Haettig, spring 2004
 c---------------------------------------------------------------------
       implicit none
 #include "priunit.h"
-#include "dummy.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "r12int.h"
 
       integer lwork,isyomg,isymc,isymkl,isymaj,isymmuj,isyma,
      &        isymmu,isymj,isymi,isymij,kvint,kend1,kend2,
@@ -2009,10 +1995,8 @@ c     Christian Neiss  Feb. 2005
 c---------------------------------------------------------------------
       implicit none
 #include "priunit.h"
-#include "dummy.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 
       logical locdbg,linv
       parameter(locdbg = .false.)
@@ -2376,8 +2360,6 @@ c---------------------------------------------------------------------
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "r12int.h"
-#include "dummy.h"
-#include "priunit.h"
 
       double precision vxykl(*),work(*),ddot,one,zero,cmo(*)
       parameter (one = 1.0d0, zero = 0.0d0)

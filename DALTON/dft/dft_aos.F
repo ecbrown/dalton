@@ -21,7 +21,6 @@ C
 C     T. Helgaker feb 01
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "maxorb.h"
 #include "mxcent.h"
@@ -83,7 +82,6 @@ C
 #include "symmet.h"
 #include "primit.h"
 #include "sphtrm.h"
-#include "orgcom.h"
 #include "dftinf.h"
 C
 
@@ -175,7 +173,6 @@ C
 C     T. Helgaker Sep 99
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "aovec.h"
 #include "maxorb.h"
 #include "maxaqn.h"
@@ -261,7 +258,6 @@ C
 C     T. Helgaker Sep 99
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "aovec.h"
 #include "maxorb.h"
 #include "maxaqn.h"
@@ -409,7 +405,6 @@ C
 C     T. Helgaker Sep 99
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "aovec.h"
 #include "maxorb.h"
 #include "maxaqn.h"
@@ -529,17 +524,11 @@ C
 C     T. Helgaker Oct 99
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "aovec.h"
-#include "maxorb.h"
-#include "maxaqn.h"
 C
       PARAMETER (DP5 = 0.5D0)
       DIMENSION GAOX(KHKTA), GAOY(KHKTA), GAOZ(KHKTA), GAO(KHKTA)
 C
 #include "onecom.h"
-#include "primit.h"
-#include "orgcom.h"
 C
       FCX = DP5*PAX
       FCY = DP5*PAY
@@ -555,7 +544,6 @@ C
 C /* Deck dftsph */
       SUBROUTINE DFTSPH(CARINT,SPHINT,CSP,KHKTA,KCKTA)
 #include "implicit.h"
-#include "priunit.h"
       PARAMETER (D0 = 0.0D0)
       DIMENSION CARINT(KCKTA), SPHINT(KHKTA)
       DIMENSION CSP(KHKTA,KCKTA)
@@ -636,7 +624,6 @@ C
 C     T. Helgaker feb 01, P. Salek 03
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "maxorb.h"
 #include "mxcent.h"
@@ -674,7 +661,6 @@ C
 C     T. Helgaker sep 99, P. Salek 03
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "maxaqn.h"
@@ -696,7 +682,6 @@ c     grid point.
 #include "symmet.h"
 #include "primit.h"
 #include "sphtrm.h"
-#include "orgcom.h"
 #include "dftinf.h"
 C
 
@@ -805,11 +790,9 @@ C
 C     T. Helgaker Sep 99, P. Salek 03
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "aovec.h"
 #include "maxorb.h"
 #include "maxaqn.h"
-#include "dftinf.h"
       PARAMETER (D0 = 0.0D0, D1 = 1.0D0)
 C
       DIMENSION GAO(NVCLEN,KCKTA)
@@ -922,7 +905,6 @@ C
 C     T. Helgaker Sep 99, P. Salek 03
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "aovec.h"
 #include "maxorb.h"
 #include "maxaqn.h"
@@ -1136,7 +1118,6 @@ C
 c     routine sets GAO__(1:NVCLEN, 1:KCKTA)
 c
 #include "implicit.h"
-#include "priunit.h"
 #include "aovec.h"
 #include "maxorb.h"
 #include "maxaqn.h"
@@ -1294,7 +1275,6 @@ C     O. Lutnaes, D. Wilson Feb 04
 C
 c     routine sets GAO___(1:NVCLEN, 1:KCKTA)
 #include "implicit.h"
-#include "priunit.h"
 #include "aovec.h"
 #include "maxorb.h"
 #include "maxaqn.h"
@@ -1604,11 +1584,6 @@ C     T. Helgaker Oct 99
 c     vectorized by Pawel Salek, Apr 03
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "aovec.h"
-#include "maxorb.h"
-#include "maxaqn.h"
-#include "dftinf.h"
 C
       PARAMETER (DP5 = 0.5D0)
       DIMENSION GAO (NVCLEN,NBAST), GABX(NVCLEN,NBAST),
@@ -1617,8 +1592,6 @@ C
       
 C
 #include "onecom.h"
-#include "primit.h"
-#include "orgcom.h"
 C
       DO ICOMPA = 1,KHKTA
          DO K = 1, NVCLEN
@@ -1634,7 +1607,6 @@ C  /* Deck bldftsos */
       SUBROUTINE BLDFTSOS(NVCLEN,GAO,GSO,NBAST,NVEC,IPRINT)
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "maxorb.h"
 #include "mxcent.h"

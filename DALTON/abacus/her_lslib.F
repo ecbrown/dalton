@@ -37,11 +37,8 @@ C  DFTCOM: HFXFAC
 C  INFORB: N2BASX,NBAST,?
 C  GNRINF: PARCAL
 C
-#include "gnrinf.h"
-#include "dftcom.h"
 #include "inforb.h"
 C defined parallel calculation types  
-#include "iprtyp.h"
       IF (NDMAT .LE. 0) RETURN  
       CALL QENTER('DALTON_LSLIB_FCK')
 #ifdef BUILD_LSLIB

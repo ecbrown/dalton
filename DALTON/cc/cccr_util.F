@@ -31,7 +31,6 @@ c/* Deck CC_GATHEROO */
 #else
 # include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 
@@ -69,7 +68,6 @@ c/* Deck CC_GATHEROV */
 #else
 # include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 
@@ -107,7 +105,6 @@ c/* Deck CC_GATHERVV */
 #else
 # include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 
@@ -151,7 +148,6 @@ c/* Deck CC_XBAR */
 #else
 # include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 
@@ -213,7 +209,6 @@ c/* Deck CC_YBAR */
 #else
 # include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 

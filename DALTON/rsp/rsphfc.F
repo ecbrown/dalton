@@ -122,19 +122,13 @@ C
 C
       DIMENSION CMO(*), UDV(*), PVX(*), FOCK(*),FC(*), FV(*),
      *          FCAC(*), H2AC(*), XINDX(*), WORK(*)
-#include "iratdef.h"
 #include "maxorb.h"
-#include "priunit.h"
 #include "inforb.h"
-#include "infpri.h"
 #include "infmp2.h"
 #include "wrkrsp.h"
 #include "infrsp.h"
-#include "infdim.h"
-#include "inftra.h"
 #include "inftap.h"
 #include "rspprp.h"
-#include "gnrinf.h"
 #include "infinp.h"
 #include "inflr.h"
 #include "mxcent.h"
@@ -145,8 +139,6 @@ C
 #include "chrnos.h"
 #include "chrxyz.h"
 
-#include "codata.h"
-#include "gfac.h"
 #include "cbiher.h"
 C
       LOGICAL TRPSAVE, OLDDX, FNDLB2
@@ -299,13 +291,11 @@ C  /* Deck afcave */
 #include "dummy.h"
 #include "inftap.h"
 #include "inforb.h"
-#include "priunit.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
 #include "maxorb.h"
 #include "infinp.h"
 #include "maxaqn.h"
-#include "maxmom.h"
 #include "mxcent.h"
 #include "nuclei.h"
 #include "symmet.h"
@@ -371,13 +361,11 @@ C  /* Deck asdave */
 #include "dummy.h"
 #include "inftap.h"
 #include "inforb.h"
-#include "priunit.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
 #include "maxorb.h"
 #include "infinp.h"
 #include "maxaqn.h"
-#include "maxmom.h"
 #include "mxcent.h"
 #include "nuclei.h"
 #include "symmet.h"
@@ -457,8 +445,6 @@ C Deck /* asocomp */
 #include"implicit.h"
       DOUBLE PRECISION CMO(*), UDV(*), PV(*), XINDX(*), WORK(*)
       INTEGER LWORK
-#include "qrinf.h"
-#include "inforb.h"
 #include "rspprp.h"
 #include "inflr.h"
 #include "dummy.h"
@@ -470,7 +456,6 @@ C Deck /* asocomp */
 #include "nuclei.h"
 #include "chrnos.h"
 #include "esrhfc.h"
-#include "priunit.h"
 C
       INTEGER KFREE, LFREE
       LOGICAL LDUMMY, FOUND, CONV, OPENED
@@ -549,12 +534,10 @@ C  /* Deck hfccon */
       SUBROUTINE HFCCON(WORK,LWORK)
 #include "implicit.h"
       DIMENSION WORK(LWORK)
-#include "iratdef.h"
 #include "maxorb.h"
 #include "infinp.h"
 #include "mxcent.h"
 #include "esrhfc.h"
-#include "maxaqn.h"
 #include "nuclei.h"
 #include "codata.h"
 #include "gfac.h"
@@ -609,7 +592,6 @@ C  /* Deck hfcres */
       SUBROUTINE HFCRES(WORK,LWORK)
 #include "implicit.h"
       DIMENSION WORK(LWORK)
-#include "priunit.h"
 #include "mxcent.h"
 #include "cbiwlk.h"
 #include "esrhfc.h"
@@ -660,7 +642,6 @@ C  /* Deck afcprt */
       PARAMETER(GNTHR = 1.0D-5)
 #include "priunit.h"
 #include "mxcent.h"
-#include "maxaqn.h"
 #include "nuclei.h"
 C
       DIMENSION XEXP(*), XPOL(*)
@@ -690,7 +671,6 @@ C
       PARAMETER(GNTHR = 1.0D-5)
 #include "priunit.h"
 #include "mxcent.h"
-#include "maxaqn.h"
 #include "nuclei.h"
       DIMENSION XEXP(MXCENT,3,3), XPOL(MXCENT,3,3)
 C
@@ -740,7 +720,6 @@ C  /* Deck asoprt */
       PARAMETER(GNTHR = 1.0D-5)
 #include "priunit.h"
 #include "mxcent.h"
-#include "maxaqn.h"
 #include "nuclei.h"
       DIMENSION  XVAL(MXCENT,3,3)
 C
@@ -782,7 +761,6 @@ C  /* Deck atotprt */
       PARAMETER(GNTHR = 1.0D-5, DP5 = 0.5D0, D3 = 3.0D0)
 #include "priunit.h"
 #include "mxcent.h"
-#include "maxaqn.h"
 #include "nuclei.h"
       DIMENSION XFCEXP(MXCENT), XFCPOL(MXCENT), XSDEXP(MXCENT,3,3)
       DIMENSION XSDPOL(MXCENT,3,3), XSOVAL(MXCENT,3,3)
@@ -861,12 +839,7 @@ C
 C  /* Deck ahfcsum */
       SUBROUTINE AHFCSUM(ATOT,AEXP,APOL,BEXP,BPOL,CVAL)
 #include "implicit.h"
-#include "inforb.h"
-#include "maxorb.h"
-#include "infinp.h"
-#include "priunit.h"
 #include "mxcent.h"
-#include "maxaqn.h"
 #include "nuclei.h"
 #include "esrhfc.h"
       DIMENSION ATOT(MXCENT,3,3), AEXP(MXCENT), APOL(MXCENT)
@@ -903,7 +876,6 @@ C  /* Deck hfcpval */
 #include "implicit.h"
        PARAMETER(DP5 = 0.5D0, GNTHR = 1.0D-5)
 #include "mxcent.h"
-#include "maxaqn.h"
 #include "nuclei.h"
 C
        DOUBLE PRECISION ATEN, APVAL, PAXIS

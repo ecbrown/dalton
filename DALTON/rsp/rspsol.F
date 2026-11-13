@@ -26,9 +26,6 @@ C
 C
 #include "priunit.h"
 #include "infslv.h"
-#include "rspprp.h"
-#include "infpri.h"
-#include "infrsp.h"
 C
       LOGICAL NEWDEF
       PARAMETER ( NTABLE = 2 )
@@ -107,7 +104,6 @@ C
 #include "maxorb.h"
 C
 #include "priunit.h"
-#include "infpri.h"
 #include "infinp.h"
 #include "pcmlog.h"
 #include "infrsp.h"
@@ -424,7 +420,6 @@ C   INFINP : LSOLMX,NLMSOL, EPSOL, INERSF
 C
 #include "maxorb.h"
 #include "priunit.h"
-#include "infpri.h"
 #include "infinp.h"
 #include "infrsp.h"
 #include "inftap.h"
@@ -512,7 +507,6 @@ C
       DIMENSION SVEC(KZYVAR,*),     WRK(*)
       DIMENSION UDVTR(*),DVTR(*),DTVTR(N2ASHX,*)
 C
-#include "iratdef.h"
 C
       PARAMETER ( D0 = 0.0D0 , D2 = 2.0D0 , THRZER = 1.0D-14 )
 C
@@ -529,7 +523,6 @@ C
 #include "infrsp.h"
 #include "wrkrsp.h"
 #include "inftap.h"
-#include "infpri.h"
 
 C
 C     Statement functions
@@ -742,7 +735,6 @@ C
       DIMENSION SVEC(KZYVAR,*),    WRK(*)
       DIMENSION UDVTR(*),DVTR(*)
 C
-#include "iratdef.h"
 C
       PARAMETER ( D0 = 0.0D0 , D2 = 2.0D0 , THRZER = 1.0D-14 )
 #include "dummy.h"
@@ -761,11 +753,9 @@ C
 #include "priunit.h"
 #include "infinp.h"
 #include "inforb.h"
-#include "infvar.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
 #include "inftap.h"
-#include "infpri.h"
 C
 C
 C     Statement functions
@@ -1156,7 +1146,6 @@ C   INFRSP : IREFSY,KSYMST,KSYMOP,NCREF,KZCONF
 C
 #include "priunit.h"
 #include "inforb.h"
-#include "infpri.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
 C
@@ -1553,9 +1542,7 @@ C Used from common blocks:
 C  INFORB: NISHT,NASHT
 C  INFIND: IROW(*), ISX(*)
 C
-#include "maxorb.h"
 #include "inforb.h"
-#include "infind.h"
 C
       IF (NASHT .GT. 0) THEN
          TELM = DDOT(N2ASHX,DV,1,RLMAC,1)
@@ -1729,7 +1716,6 @@ C
 #include "inforb.h"
 #include "infind.h"
 #include "infdim.h"
-#include "infpri.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
 C

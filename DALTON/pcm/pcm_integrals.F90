@@ -233,7 +233,6 @@ contains
    real(8)      :: xdiporg, ydiporg, zdiporg
    logical      :: trimat, vcheck
 
-#include "iprtyp.h"
 
    nbastold  = nbast
    nnbasxold = nnbasx
@@ -532,23 +531,18 @@ contains
 
    subroutine vectorized_integration_pcm(nr_points, centers, vector, matrix, ksymp, work, lwork, do_matrix)
 
-#include "dummy.h"
 #include "mxcent.h"
 #include "nuclei.h"
 #include "inforb.h"
-#include "orgcom.h"
 #include "maxorb.h"
 #include "maxaqn.h"
 #include "symmet.h"
-#include "infpar.h"
-#include "inftap.h"
 #include "aovec.h"
 #include "ccom.h"
 #include "shells.h"
 #include "onecom.h"
 #include "primit.h"
 #include "lmns.h"
-#include "priunit.h"
 
    ! Parameters
    real(8), parameter :: pi = acos(-1.0d0)
@@ -708,8 +702,6 @@ contains
    ! RDR 090312 Clean-up.
    !
 
-#include "mxcent.h"
-#include "maxaqn.h"
 #include "aovec.h"
 #include "maxorb.h"
 #include "onecom.h"
@@ -1075,7 +1067,6 @@ contains
    subroutine pot_int_tess(potint, tessera, trimat, work, lwork)
 
 #include "dummy.h"
-#include "maxorb.h"
 #include "mxcent.h"
 #include "priunit.h"
 #include "orgcom.h"

@@ -22,11 +22,9 @@ C  /* Deck pr1int */
 #include "implicit.h"
 #include "priunit.h"
 #include "dummy.h"
-#include "maxmom.h"
 #include "maxorb.h"
 #include "maxaqn.h"
 #include "mxcent.h"
-#include "iratdef.h"
 C
 #include "huckel.h"
 #include "nuclei.h"
@@ -189,7 +187,6 @@ C
 #include "maxmom.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "iratdef.h"
 #include "efield.h"
 #include "ccom.h"
 #include "qm3.h"
@@ -220,7 +217,6 @@ C
 #include <codata.h>
 #include <orgcom.h>
 #include <gtensor.h>
-#include <chrnos.h>
 #include <pcmdef.h>
 #include <pcm.h>
 #include <pcmlog.h>
@@ -3003,7 +2999,6 @@ c  /* Deck SCALE_CHRG */
 #include "nuclei.h"
 #include "priunit.h"
 #include "elements.h"
-#include "ecpinf.h"
       DIMENSION SVCHRG(*)
       LOGICAL ISECP
 C      
@@ -3248,9 +3243,7 @@ C
 C  /* Deck cmtyp */
       SUBROUTINE CMTYP(IORDER,NOPTYP,INTREP,LABINT)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
-#include "maxmom.h"
 #include "mxcent.h"
 #include "maxorb.h"
       DIMENSION INTREP((IORDER + 1)*(IORDER + 2)/2)
@@ -3285,9 +3278,7 @@ C
 C  /* Deck sl1typ */
       SUBROUTINE SL1TYP(IORDER,NOPTYP,INTREP,LABINT)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
-#include "maxmom.h"
 #include "mxcent.h"
 #include "maxorb.h"
       DIMENSION INTREP((IORDER + 1)*(IORDER + 2)*3/2)
@@ -3363,9 +3354,7 @@ C
 C  /* Deck sl2typ */
       SUBROUTINE SL2TYP(IORDER,NOPTYP,INTREP,LABINT)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
-#include "maxmom.h"
 #include "mxcent.h"
 #include "maxorb.h"
       DIMENSION INTREP((IORDER + 1)*(IORDER + 2)*6/2)
@@ -3473,9 +3462,7 @@ C
 C     Calculates labels and symmetries for Spherical Moments
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
-#include "maxmom.h"
 #include "mxcent.h"
 #include "maxorb.h"
       DIMENSION INTREP(2*IORDER + 1)
@@ -3506,9 +3493,7 @@ C
 C  /* Deck frmtyp */
       SUBROUTINE FRMTYP(INTTYP,NOPTYP,INTREP,LABINT,DOATOM,NATOM)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
-#include "maxmom.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "nuclei.h"
@@ -3554,9 +3539,7 @@ C  /* Deck nsttyp */
       SUBROUTINE NSTTYP(NOPTYP,INTREP,LABINT,DOATOM,NATOM,LABEL,INTADR)
 C    MI/HJaJ - extended for LAO integral
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
-#include "maxmom.h"
 #include "mxcent.h"
 #include "maxorb.h"
       DIMENSION INTREP(9*MXCENT), INTADR(9*MXCENT)
@@ -3606,9 +3589,7 @@ cLig
 C  /* Deck psotyp */
       SUBROUTINE PSOTYP(NOPTYP,INTREP,LABINT,DOATOM,INTADR,NATOM,INTTYP)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
-#include "maxmom.h"
 #include "mxcent.h"
 #include "maxorb.h"
       DIMENSION INTREP(9*MXCENT), INTADR(9*MXCENT)
@@ -3650,9 +3631,7 @@ C  /* Deck psotyp */
 C  /* Deck sdtyp */
       SUBROUTINE SDTYP(INTTYP,NOPTYP,INTREP,LABINT,INTADR,DOATOM,NATOM)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
-#include "maxmom.h"
 #include "mxcent.h"
 #include "maxorb.h"
       DIMENSION INTREP(9*MXCENT), INTADR(9*MXCENT)
@@ -3724,9 +3703,7 @@ C           (Gaussian quadrature) of field integrals according to
 C           O. Matsuoka and T. Aoyama, JCP 73 , 5718 (1980).
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
-#include "maxmom.h"
 #include "mxcent.h"
 #include "maxorb.h"
       PARAMETER (D1 = 1.0D0)
@@ -3805,9 +3782,7 @@ C
 C  /* Deck hdbtyp */
       SUBROUTINE HDBTYP(NOPTYP,INTREP,INTADR,LABINT,DOATOM,NATOM)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
-#include "maxmom.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "nuclei.h"
@@ -3846,9 +3821,7 @@ C  /* Deck hdbtyp */
 C  /* Deck dpgtyp */
       SUBROUTINE DPGTYP(NOPTYP,INTREP,INTADR,LABINT,DOATOM,NATOM)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
-#include "maxmom.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "nuclei.h"
@@ -3895,9 +3868,7 @@ CCH
 C  /* Deck qugtyp */
       SUBROUTINE QUGTYP(NOPTYP,INTREP,INTADR,LABINT,DOATOM,NATOM)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
-#include "maxmom.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "nuclei.h"
@@ -3945,9 +3916,7 @@ C     NOPTYP = 18*NATOM
 C  /* Deck ocgtyp */
       SUBROUTINE OCGTYP(NOPTYP,INTREP,INTADR,LABINT,DOATOM,NATOM)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
-#include "maxmom.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "nuclei.h"
@@ -4000,9 +3969,7 @@ CCH
 C  /* Deck hdotyp */
       SUBROUTINE HDOTYP(NOPTYP,INTREP,LABINT,DOATOM,NATOM,ANTISY,INTTYP)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
-#include "maxmom.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "nuclei.h"
@@ -4058,9 +4025,7 @@ C  /* Deck npetyp */
       SUBROUTINE NPETYP(NOPTYP,INTREP,NPETBL,LABINT,DOATOM,NATOM)
 !     Property labels for potential energy at the nuclei (NUCPOT)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
-#include "maxmom.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "nuclei.h"
@@ -4119,10 +4084,7 @@ c              LABINT(ITYP) = 'POT.E '//NAME
 C  /* Deck testyp */
       SUBROUTINE TESTYP(NOPTYP,INTREP,LABINT)
 #include "implicit.h"
-#include "priunit.h"
-#include "pcmdef.h"
 #include "maxaqn.h"
-#include "maxmom.h"
 #include "mxcent.h"
 #include "maxorb.h"
       DIMENSION INTREP(9*MXCENT)
@@ -4164,9 +4126,7 @@ C
 C  /* Deck efntyp */
       SUBROUTINE EFNTYP(NOPTYP,INTREP,LABINT,DOATOM,NATOM,INTADR,INTTYP)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
-#include "maxmom.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "nuclei.h"
@@ -4180,7 +4140,6 @@ C  /* Deck efntyp */
 #ifdef PRG_DIRAC
 #include "dcbgen.h"
 #else
-#include "gnrinf.h"
 #endif
 
       CALL QENTER('EFNTYP')
@@ -4262,9 +4221,7 @@ C     ... FORQM3
 C  /* Deck efgtyp */
       SUBROUTINE EFGTYP(NOPTYP,INTREP,IFGTBL,LABINT,DOATOM,NATOM)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
-#include "maxmom.h"
 #include "mxcent.h"
 #include "maxorb.h"
 !
@@ -4280,7 +4237,6 @@ C  /* Deck efgtyp */
 #ifdef PRG_DIRAC
 #include "dcbgen.h"
 #else
-#include "gnrinf.h"
 #endif
 C
       NOPTYP = 6*NATOM
@@ -4364,7 +4320,6 @@ C  /* Deck efgsph */
      &                  NATOM,IPRINT)
 #include "implicit.h"
 #include "priunit.h"
-#include "maxmom.h"
 #include "mxcent.h"
 #include "maxaqn.h"
 #include "maxorb.h"
@@ -4397,7 +4352,6 @@ C  /* Deck efgsp1 */
      &                  NLM,NELMNT,NATOM,DOATOM,NOPTYP,IPRINT)
 #include "implicit.h"
 #include "priunit.h"
-#include "maxmom.h"
 #include "mxcent.h"
 #include "maxaqn.h"
 #include "maxorb.h"
@@ -4456,9 +4410,7 @@ C
 C     K.Ruud, June 1991
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
-#include "maxmom.h"
 #include "mxcent.h"
 #include "maxorb.h"
 !
@@ -4521,7 +4473,6 @@ C
 C
 #include "implicit.h"
       DIMENSION X(N),W(N)
-#include "pi.h"
 C
 C  Roots and abscissas from "Handbook of Mathematical Functions"
 C  ed. M.Abramowitz and I.A.Stegun (Dover)
@@ -5027,7 +4978,6 @@ C  /* Deck dsotst */
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxmom.h"
 #include "mxcent.h"
 #include "maxaqn.h"
 #include "maxorb.h"
@@ -5095,9 +5045,7 @@ C
 C  /* Deck alftyp */
       SUBROUTINE ALFTYP(INTTYP,NOPTYP,INTREP,LABINT,INTADR,DOATOM,NATOM)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
-#include "maxmom.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "nuclei.h"

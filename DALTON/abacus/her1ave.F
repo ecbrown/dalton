@@ -22,7 +22,6 @@ C     tuh 1984
 C     modified for symmetry Jul 5 1988 tuh
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "maxaqn.h"
@@ -496,7 +495,6 @@ C     tuh 1984
 C     modified for symmetry tuh Jul 5 1988
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "maxaqn.h"
@@ -1057,7 +1055,6 @@ C     tuh 1985
 C     symmetry 081288 tuh
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "maxaqn.h"
@@ -1225,7 +1222,6 @@ C
 C     K.Ruud, spring 2003
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "maxaqn.h"
@@ -1234,7 +1230,6 @@ C
 #include "onecom.h"
 #include "symmet.h"
 #include "dorps.h"
-#include "cbiqpg.h"
 #include "difsec.h"
 C
 
@@ -1500,7 +1495,6 @@ C
 #include "symmet.h"
 #include "pcmdef.h"
 #include "pcm.h"
-#include "pcmlog.h"
 #include "taysol.h"
 C
       LOGICAL DOAX, DOAY, DOAZ, DOBX, DOBY, DOBZ

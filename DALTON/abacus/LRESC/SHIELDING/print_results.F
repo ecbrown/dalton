@@ -25,9 +25,7 @@ C Author:
 C     J. J. Aucar 2022
       USE lrescinf_module
 #include "implicit.h"
-#include "dummy.h"
 #include "priunit.h"
-#include "wrkrsp.h"
 #include "mxcent.h"
 #include "nuclei.h"
 
@@ -342,9 +340,7 @@ C Author:
 C     J. J. Aucar 2022
       USE lrescinf_module
 #include "implicit.h"
-#include "dummy.h"
 #include "priunit.h"
-#include "wrkrsp.h"
 
       REAL*8, intent(in)       :: tensor(3,3)
       REAL*8                   :: iso
@@ -401,9 +397,7 @@ C Author:
 C     J. J. Aucar 2022
       USE lrescinf_module
 #include "implicit.h"
-#include "dummy.h"
 #include "priunit.h"
-#include "wrkrsp.h"
 
       REAL*8, intent(in)       :: tensor(3,3)
       REAL*8                   :: iso
@@ -447,9 +441,7 @@ C Author:
 C     J. J. Aucar 2022
       USE lrescinf_module
 #include "implicit.h"
-#include "dummy.h"
 #include "priunit.h"
-#include "wrkrsp.h"
 
       CHARACTER*4, intent(in)  :: elements
       REAL*8, intent(in)        :: tensor(3,3)
@@ -503,9 +495,7 @@ C Author:
 C     J. J. Aucar 2025
       USE lrescinf_module
 #include "implicit.h"
-#include "dummy.h"
 #include "priunit.h"
-#include "wrkrsp.h"
 
       REAL*8, intent(in)  :: tensor(3,3)
       DOUBLE PRECISION    :: parameters(4)
@@ -567,9 +557,7 @@ C Author:
 C     J. J. Aucar 2025
       USE lrescinf_module
 #include "implicit.h"
-#include "dummy.h"
 #include "priunit.h"
-#include "wrkrsp.h"
 
       REAL*8, intent(in)  :: tensordia(3,3)
       REAL*8, intent(in)  :: tensorpara(3,3)

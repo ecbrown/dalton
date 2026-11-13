@@ -33,7 +33,6 @@
 #include "ccorb.h"     
 #include "ccsdsym.h"     
 #include "r12int.h"     
-#include "ccr12int.h"     
 
       logical locdbg
       parameter (locdbg = .FALSE.)

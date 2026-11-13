@@ -56,7 +56,6 @@ C
       DIMENSION FC(*),FV(*), FCAC(*),H2AC(*)
       DIMENSION INDXCI(*),IBNDX(*),WRK(*)
 C
-#include "iratdef.h"
 #include "ibndxdef.h"
 C
 C -- local variables and constants:
@@ -81,7 +80,6 @@ C
 #include "priunit.h"
 #include "infinp.h"
 #include "infvar.h"
-#include "inforb.h"
 #include "infdim.h"
 #include "infopt.h"
 #include "itinfo.h"
@@ -466,7 +464,6 @@ C
 #include "infpri.h"
 #include "infinp.h"
 #include "infvar.h"
-#include "infopt.h"
 #include "inftap.h"
 C
 C
@@ -1004,7 +1001,6 @@ C
 #include "infinp.h"
 #include "infind.h"
 #include "inftap.h"
-#include "infpri.h"
 C
       CALL QENTER('SNRRED')
 C

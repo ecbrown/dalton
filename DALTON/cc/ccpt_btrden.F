@@ -31,11 +31,7 @@ C-----------------------------------------------------------------------------
 C
       IMPLICIT NONE
 #include "priunit.h"
-#include "dummy.h"
-#include "iratdef.h"
 #include "ccsdsym.h"
-#include "inftap.h"
-#include "ccinftap.h"
 #include "ccorb.h"
 #include "ccsdinp.h"
 
@@ -185,13 +181,8 @@ C-----------------------------------------------------------------------------
 C
       IMPLICIT NONE
 #include "priunit.h"
-#include "dummy.h"
-#include "iratdef.h"
 #include "ccsdsym.h"
-#include "inftap.h"
-#include "ccinftap.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 
 
       INTEGER LWORK
@@ -342,13 +333,8 @@ C-----------------------------------------------------------------------------
 C
       IMPLICIT NONE
 #include "priunit.h"
-#include "dummy.h"
-#include "iratdef.h"
 #include "ccsdsym.h"
-#include "inftap.h"
-#include "ccinftap.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 
       INTEGER LWORK
       INTEGER ISYRES, KSTART, ISYDEN
@@ -462,13 +448,8 @@ C-----------------------------------------------------------------------------
 C
       IMPLICIT NONE
 #include "priunit.h"
-#include "dummy.h"
-#include "iratdef.h"
 #include "ccsdsym.h"
-#include "inftap.h"
-#include "ccinftap.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 
       INTEGER LWORK, IOPT
       INTEGER ISYRES, KSTART, ISYDEN
@@ -608,11 +589,7 @@ C-----------------------------------------------------------------------------
 C
       IMPLICIT NONE
 #include "priunit.h"
-#include "dummy.h"
-#include "iratdef.h"
 #include "ccsdsym.h"
-#include "inftap.h"
-#include "ccinftap.h"
 #include "ccorb.h"
 #include "ccsdinp.h"
 

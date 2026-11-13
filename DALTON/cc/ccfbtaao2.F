@@ -63,7 +63,6 @@ C
 #else
 #  include "implicit.h"
 #endif     
-#include "priunit.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
 #include "maxorb.h"

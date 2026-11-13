@@ -34,7 +34,6 @@ C  /* Deck cc_sortz2 */
 #  include "implicit.h"
 #endif
 #include "ccorb.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
       INTEGER ISYZA2, IOPT
       DOUBLE PRECISION ZKJAI(*), ZJKIA(*)

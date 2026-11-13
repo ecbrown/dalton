@@ -165,24 +165,12 @@ contains
 
       use qmcmm, only: getdim_relmat, read_relmat
 
-#include "maxorb.h"
 #include "inforb.h"
 #include "infdim.h"
-#include "infinp.h"
 #include "infvar.h"
 #include "infrsp.h"
-#include "infpri.h"
-#include "rspprp.h"
-#include "infcr.h"
-#include "inftap.h"
 #include "qrinf.h"
-#include "mxcent.h"
 #include "priunit.h"
-#include "wrkrsp.h"
-#include "orgcom.h"
-#include "ccinftap.h"
-#include "nuclei.h"
-#include "infpar.h"
 #include "qmnpmm.h"
 
       integer :: kzyvr
@@ -395,7 +383,6 @@ contains
 #include "inforb.h"
 #include "infdim.h"
 #include "mxcent.h"
-#include "iratdef.h"
 #include "nuclei.h"
 #include "orgcom.h"
 #include "qm3.h"
@@ -671,13 +658,10 @@ contains
 #include "dummy.h"
 #include "qmnpmm.h"
 #include "inforb.h"
-#include "infdim.h"
 #include "mxcent.h"
-#include "iratdef.h"
 #include "nuclei.h"
 #include "orgcom.h"
 #include "qm3.h"
-#include "infrsp.h"
 
       logical :: tofile
       logical :: trimat

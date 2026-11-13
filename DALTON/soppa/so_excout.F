@@ -27,9 +27,7 @@ C
 #include "ccorb.h"
 #include "cbiexc.h"
 #include "soppinf.h"
-#include "maxorb.h"
 C#include "secmom.h"
-#include "codata.h"
 C
 CRF: Defer the last dimension (useful, so we need only allocate the
 C    actual amount of space, that we use)

@@ -12,7 +12,6 @@ C     PURPOSE: Calculate the forth contributions to RES1E and RES1D
 C              in eqs. (34) and (35).
 C
 #include "implicit.h"
-#include "priunit.h"
       PARAMETER (ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0, TWO = 2.0D0)
 C
       double precision, intent(in) :: FACTOR
@@ -20,7 +19,6 @@ C
       DIMENSION CMO(LCMO)
 C
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
 C------------------

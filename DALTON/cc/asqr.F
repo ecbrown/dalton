@@ -24,7 +24,6 @@ C     Modified for [T1+T2,r12]-Integrals (Elena Vollmer, September 2003)
 #include "implicit.h"
       DIMENSION DISTAB(*), SCR(*)
       PARAMETER (ONE = 1.0D0)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C

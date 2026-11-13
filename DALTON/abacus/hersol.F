@@ -485,7 +485,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "maxaqn.h"
       PARAMETER (D0 = 0.0D0, D1 = 1.0D0, DMP5 = -0.5D0)
 C
       DIMENSION DX0(-2:LCAVMX), DY0(-2:LCAVMX), DZ0(-2:LCAVMX)
@@ -499,7 +498,6 @@ C  LMNS   : [LMN]VALU[AB](MXAQN)
 C  TAYSOL : GSOLNN(), HSOLNN()
 C
 #include "cbisol.h"
-#include "lmns.h"
 #include "taysol.h"
 C
 C     Statement functions
@@ -1581,7 +1579,6 @@ C
 #include "mxcent.h"
 #include "maxorb.h"
 #include "maxaqn.h"
-#include "iratdef.h"
       PARAMETER (MORDER = 1, MINTEG=0, D2 = 2.0D0)
       DIMENSION GLM(LMTOT), TLM(LMTOT),
      &          AOMAT1(NNBASX,NCOMP,(LCAVMX + 1)*(LCAVMX + 2)/2),
@@ -1590,7 +1587,6 @@ C
      &          WORK(LWORK)
 #include "symmet.h"
 #include "cbisol.h"
-#include "orgcom.h"
 #include "mgsolt.h"
 #include "inforb.h"
 #include "infinp.h"
@@ -1744,7 +1740,6 @@ C
 #include "mxcent.h"
 #include "maxorb.h"
 #include "maxaqn.h"
-#include "iratdef.h"
 #include "priunit.h"
       PARAMETER (MORDER = 1, MINTEG=0, D2 = 2.0D0)
       CHARACTER*2 LBL3(3), LBL6(6), LABXY
@@ -1760,7 +1755,6 @@ C
 #include "symmet.h"
 #include "cbisol.h"
 #include "mgsolt.h"
-#include "orgcom.h"
 #include "inforb.h"
 #include "infinp.h"
 #include "inftap.h"
@@ -1965,7 +1959,6 @@ C
 #include "mxcent.h"
 #include "maxorb.h"
 #include "maxaqn.h"
-#include "iratdef.h"
       PARAMETER (MORDER = 1, MINTEG=0, D2 = 2.0D0)
       LOGICAL EXP1VL
       DIMENSION GLM(LMTOT), TLM(LMTOT),
@@ -1977,9 +1970,7 @@ C
       CHARACTER*8 LABINT(*)
 #include "symmet.h"
 #include "cbisol.h"
-#include "orgcom.h"
 #include "mgsolt.h"
-#include "inforb.h"
 #include "infinp.h"
 #include "inftap.h"
 C

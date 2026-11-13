@@ -38,13 +38,10 @@ C
       LOGICAL, INTENT(OUT) :: IMAGPROP
       LOGICAL   DOUBLES
 C
-#include "codata.h"
 #include "wrkrsp.h"
 CSPAS:15/03-2006: merge with Dalton-2.0
 C#include "infpp.h"
 CKeinSPASmehr
-#include "inforb.h"
-#include "infpri.h"
 #include "ccsdsym.h"
 #include "soppinf.h"
 C cbilrs seem to be only for freq independent

@@ -16,7 +16,6 @@ C
       DIMENSION FCONS(MXVEC,NFTRAN), WORK(LWORK)
 #include "maxorb.h"
 #include "ccdeco.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
 #include "priunit.h"
@@ -1857,14 +1856,10 @@ C
       INTEGER IFTRAN(3,NFTRAN), IFDOTS(MXVEC,NFTRAN)
       CHARACTER*(*) LISTR, FILFMA
       DIMENSION FCONS(MXVEC,NFTRAN), WORK(LWORK)
-#include "maxorb.h"
-#include "ccdeco.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
 #include "priunit.h"
 #include "dummy.h"
-#include "chocc2.h"
 #include "ccr1rsp.h"
 
       CHARACTER*10 SECNAM

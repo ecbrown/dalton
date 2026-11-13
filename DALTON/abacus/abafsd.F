@@ -29,7 +29,6 @@ C
      *          NOORBI, DOREAL
       DIMENSION CMO(*), DV(*), FCD(N2BASX,3), FVD(N2ORBX,3),
      *          EMYD(3), FDFTD(N2BASX,3), WORK(LWORK)
-#include "priunit.h"
 #include "iratdef.h"
 C
 C Used from common blocks:
@@ -87,8 +86,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "maxorb.h"
-#include "maxaqn.h"
 #include "iratdef.h"
       PARAMETER (D0 = 0.00 D00, D1 = 1.0D0, DP5 = 0.50D00)
       LOGICAL TWOH1, NOH1, NOH2, NODC, NODV, DERIV(3), DERX, DERY, DERZ,
@@ -100,7 +97,6 @@ C
      *          FVSOX(NNBASX), FVSOY(NNBASX), FVSOZ(NNBASX),
      *          DCSO(NNBASX),  DVSO(NNBASX),
      *          EMYD(3), DCFOLD(*), WORK(LWORK)
-#include "ccom.h"
 #include "abainf.h"
 #include "dftcom.h"
 #include "nuclei.h"
@@ -432,7 +428,6 @@ C     tuh 310888
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
       PARAMETER (D0 = 0.0D0)
       LOGICAL NODC, NODV
       INTEGER R, S, U, V, UV, UR, US, VR, VS, RS
@@ -878,9 +873,6 @@ C     ================================================================
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "iratdef.h"
-#include "maxorb.h"
-#include "mxcent.h"
       PARAMETER (DP5 = 0.50D00, IBIT08 = 255)
       LOGICAL SYMMET
       INTEGER P, Q, R, S, X
@@ -889,7 +881,6 @@ C
      &          DCSQ(NBAST,NBAST), DVSQ(NBAST,NBAST),
      &          IINDX4(4,600), WORK(*)
 #include "dftcom.h"
-#include "nuclei.h"
 #include "inftap.h"
 #include "eribuf.h"
 #include "inforb.h"
@@ -1056,9 +1047,7 @@ C  /* Deck traoso */
       SUBROUTINE TRAOSO(FCAO,WORK,LWORK,IDIM,IATOM,IPRINT)
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
       DIMENSION FCAO(*), WORK(LWORK)
-#include "aosotr.h"
 C
       IF (IPRINT .GT. 2) CALL TITLER('Subroutine TRAOSO','*',103)
 C
@@ -1256,7 +1245,6 @@ C
 #include "maxaqn.h"
 #include "maxorb.h"
 #include "mxcent.h"
-#include "iratdef.h"
       PARAMETER (D0 = 0.D00, D1 = 1.D00, TWO = 2.D00)
       PARAMETER (HALF = 0.5D00)
       INTEGER T, U, V, X, TU, VX
@@ -1352,7 +1340,6 @@ C
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "iratdef.h"
       PARAMETER (D0 = 0.D00, TWO = 2.D00)
       LOGICAL DERIV(3)
       DIMENSION TD(NNORBX,3), FT(*), TRACE(3)
@@ -1423,7 +1410,6 @@ C
 #include "maxorb.h"
 #include "symmet.h"
 #include "inforb.h"
-#include "infdim.h"
       DIMENSION CMO(NCMOT), WORK(LWORK),
      *          SQMO(NORBT,NORBT), SQSO(N2BASX)
       LOGICAL   NONSYM
@@ -1561,11 +1547,9 @@ C     tuh 051088
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
       LOGICAL DERIV(3), DIAGTD, DIVIDE, DOTD
       PARAMETER (D1 = 1.0D0)
       CHARACTER*4 KEY
-#include "abainf.h"
 #include "inforb.h"
       DIMENSION CMO(*), TD(N2BASX,3), WORK(LWORK)
       CALL QENTER('GETSD')
@@ -1985,7 +1969,6 @@ C
 C  /* Deck gettd */
       SUBROUTINE GETTD(TD,NORBT,DIAGTD,DIVIDE,IPRINT)
 #include "implicit.h"
-#include "priunit.h"
       PARAMETER (D1 = 1.0D0, DP5 = 0.5D00, DP25 = 0.25D00)
       LOGICAL DIAGTD, DIVIDE
       DIMENSION TD(NORBT,NORBT)
@@ -2011,9 +1994,6 @@ C
 #include "implicit.h"
 #include "dummy.h"
 #include "priunit.h"
-#include "iratdef.h"
-#include "maxorb.h"
-#include "mxcent.h"
       PARAMETER (D1 = 1.0D0)
       CHARACTER*8 LABEL
       DIMENSION WORK(N2BASX), ONEMAT(N2BASX)

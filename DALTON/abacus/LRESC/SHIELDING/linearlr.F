@@ -19,13 +19,8 @@ C  /* Deck get_lr */
 
       USE lrescinf_module
 #include "implicit.h"
-#include "dummy.h"
 #include "mxcent.h"
 #include "priunit.h"
-#include "inftap.h"
-#include "infrsp.h"
-#include "wrkrsp.h"
-#include "inforb.h"
 #include "nuclei.h"
 #include "chrnos.h"
 #include "chrxyz.h"
@@ -553,11 +548,6 @@ C  /* Deck newlrinput_all */
 #include "implicit.h"
 #include "dummy.h"
 #include "mxcent.h"
-#include "priunit.h"
-#include "inftap.h"
-#include "infrsp.h"
-#include "wrkrsp.h"
-#include "inforb.h"
 #include "nuclei.h"
 #include "chrnos.h"
 #include "chrxyz.h"
@@ -780,8 +770,6 @@ c     &            ' LR_addopnames:',WALHER,LUPRI)
 
 c
 
-#include "priunit.h"
-#include "chrnos.h"      
 
 C Based on get_QRvalue
       IF (TRIPLETE) THEN

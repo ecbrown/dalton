@@ -33,7 +33,6 @@ C
 C
       DIMENSION INDXCI(*),WRK(*)
 C
-#include "dummy.h"
       PARAMETER ( D2 = 2.0D0 )
 C
 #include "maxorb.h"

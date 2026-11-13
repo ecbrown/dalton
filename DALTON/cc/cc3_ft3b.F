@@ -84,7 +84,6 @@ C
 #include "dummy.h"
 #include "iratdef.h"
 #include "ccsdsym.h"
-#include "inftap.h"
 #include "ccinftap.h"
 #include "ccorb.h"
 #include "ccsdinp.h"
@@ -761,7 +760,6 @@ C     XIAJB contains g and YIAJB contains L
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -1227,7 +1225,6 @@ C     XIAJB contains g and YIAJB contains L
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -1718,7 +1715,6 @@ C     Note : XIAJB is coming in as L and not g.
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
