@@ -98,7 +98,6 @@ C
 #include "inforb.h"
 #include "infvar.h"
 #include "infpri.h"
-#include "gnrinf.h"
 C dftcom.h : SRDFT_SPINDNS
 #include "dftcom.h"
 C
@@ -348,7 +347,6 @@ C
 #include "incore.h"
 #include "qmmm.h"
 #include "mmtimes.h"
-#include "infpar.h"
 C
 Cholesky
 #include "ccdeco.h"
@@ -1898,14 +1896,11 @@ C  INFINP : LNOROT,NOROT(), HSROHF
 C  INFORB : N2BAST, NNBAST, NCMOT, NSYM, ..., NFROT, ...
 C  INFDIM : N2BASM
 C
-#include "gnrinf.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "infinp.h"
 #include "inforb.h"
 #include "infdim.h"
-#include "infpri.h"
-#include "scbrhf.h"
 C
       PARAMETER (D0 = 0.0D0, D1 = 1.0D0, DM1 = -1.0D0)
 C
@@ -2309,7 +2304,6 @@ c
 #include "dfterg.h"
 #include "maxorb.h"
 #include "infinp.h"
-#include "priunit.h"
 c
       PARAMETER (DP5 = 0.5D0, D1 = 1.0D0)
 c
@@ -2454,9 +2448,7 @@ C
 #include "scbrhf.h"
 #include "infind.h"
 #include "infpri.h"
-#include "mxcent.h"
 #include "dftcom.h"
-#include "dftacb.h"
 #include "dummy.h"
 C
       LOGICAL LSAVE4,LSAVE6
@@ -2714,7 +2706,6 @@ C
       INTEGER NVEC, MXERRV, KFREE, LFREE
       REAL*8 W(NVEC)
 #include "inforb.h"
-#include "priunit.h"
 C     REAL*8 DAO(NNBAST,MXERRV,2), FAO(NNBAST,MXERRV,2), F(NNBAST)
       REAL*8 DAO(NNBAST,1,2),      FAO(NNBAST,MXERRV,2), F(NNBAST)
       REAL*8 WRK(*)
@@ -2804,13 +2795,9 @@ C
 #include "priunit.h"
       REAL*8  FD(norbt)
 
-#include "maxorb.h"
 #include "mxcent.h"
 #include "inforb.h"
-#include "infinp.h"
-#include "infind.h"
 #include "dftacb.h"
-#include "dftcom.h"
 
       logical   exchanged
       real*8  :: scra(norbt) ! automatic array

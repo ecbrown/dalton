@@ -17,7 +17,6 @@ C  /* Deck cc_t2sq3a */
       INTEGER, INTENT(IN) :: ISYM
       INTEGER KOFF1, KOFF2, ISYMBJ, KOFF, ISYMAI, NAMP, NAI
       INTEGER NBJ
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 !
@@ -150,11 +149,8 @@ C
       DOUBLE PRECISION, INTENT(OUT) :: WORK(LWORK)
       CHARACTER, INTENT(IN) :: O3FIL*(*)
       INTEGER, INTENT(IN) :: ISYMV, ISYMH, ISINT, LWORK, LUO3
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
-#include "cclr.h"
 C
       INTEGER :: ISYMA, ISYMB, ISYMD, ISYMI, ISYMJ, ISYMK,
      &           ISYMAI, ISYMBJ, ISYMIK, ISYIKJ,
@@ -284,7 +280,6 @@ C
 C#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       ISYMXD = MULD2H(ISYMLH,ISYMX)
 C
@@ -511,9 +506,7 @@ C
 C
       DIMENSION T2AM(*)
 C
-#include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J) - 3)/2 + I + J
@@ -648,10 +641,8 @@ C
 #include "implicit.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0)
       DIMENSION ZINT(*), CTR2(*), TINT(*), WORK(LWORK)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
 C-----------------------------
 C     Initialize result array.
@@ -701,8 +692,6 @@ C     of non-symmetric T2AM
 C&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 C
       implicit none
-#include "priunit.h"
-#include "iratdef.h"
       DOUBLE PRECISION, PARAMETER :: ZERO = 0.0D0, ONE = 1.0D0
       CHARACTER(LEN=*), PARAMETER :: myname = 'CC_T2AO3'
 C
@@ -776,8 +765,6 @@ C
 C
       implicit none
 C
-#include "priunit.h"
-#include "maxorb.h"
       CHARACTER(len=*), PARAMETER :: myname = "CC_T2MOT"
       DOUBLE PRECISION, PARAMETER :: ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0
       DOUBLE PRECISION, PARAMETER :: FOURTH = 0.25D0
@@ -1111,10 +1098,8 @@ C
       INTENT(INOUT) :: XMINT
       INTENT(OUT) :: RHO2, WORK
       INTEGER, INTENT(IN) :: ISYMIM, LWORK
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       INTEGER :: INDEX
       INTEGER :: ISYMJ, ISYMB, ISYMA, ISYMI, ISYMM, ISYMN,
@@ -1376,7 +1361,6 @@ C
       DOUBLE PRECISION, INTENT(IN) :: T2AM(*), GAMMA(*)
       DOUBLE PRECISION, INTENT(OUT) :: WORK(LWORK)
       INTEGER, INTENT(IN) :: LWORK, ISYGAM, ISYVEC, IOPT
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -1558,10 +1542,8 @@ C
       DOUBLE PRECISION, INTENT(IN) :: T2AM(*), XMAT(*), YMAT(*)
       DOUBLE PRECISION, INTENT(OUT) :: WORK(LWORK)
       INTEGER, INTENT(IN) :: LWORK, ISYMXY
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       INTEGER :: INDEX
       INTEGER :: ISYMB, ISYMJ, ISYMAI, ISYMAN, ISYMAT, ISYMAX, ISYMAY,
@@ -1707,10 +1689,8 @@ C
       CHARACTER, INTENT(IN) :: FIL*(*)
       INTEGER, INTENT(IN) :: ISYVEC, LWORK, ISYDIM, LUF, IV, IOPT
 C
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 #include "maxorb.h"
 #include "ccsdio.h"
 C
@@ -1840,10 +1820,8 @@ C
       DOUBLE PRECISION, INTENT(INOUT) :: RHO2(*), WORK(LWORK)
       DOUBLE PRECISION, INTENT(IN) :: C1AM(*), FCKMO(*)
       INTEGER, INTENT(IN) :: ISYMV, ISYMF, LWORK
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
       INTEGER :: ISYMC, ISYMK, ISYMAI, ISYMBJ, ISYRES
       INTEGER :: KOFF1, KOFF2, KOFF3, NTOTAI
 C
@@ -1914,10 +1892,8 @@ C
       DOUBLE PRECISION, INTENT(INOUT) :: RHO2(*)
       DOUBLE PRECISION, INTENT(IN) :: C1AM(*), FCKMO(*)
       INTEGER, INTENT(IN) :: ISYMV, ISYMF
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
       INTEGER :: ISYMAI, ISYMBJ, ISYRES
       INTEGER :: NAI, NBJ
       INTEGER :: KP, KM, KRHOP, KRHOM

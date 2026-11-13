@@ -11,8 +11,6 @@ C               wavefunction on a grid.
 C
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
-#include "maxorb.h"
 #include "inforb.h"
 #include "infvar.h"
 #include "dftinf.h"
@@ -104,8 +102,6 @@ C
 C*****************************************************************************
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
-#include "pi.h"
 #include "dummy.h"
       PARAMETER (D0 = 0.0D0, DP5 = 0.5D0)
 #include "maxorb.h"
@@ -114,7 +110,6 @@ C*****************************************************************************
 #include "infvar.h"
 #include "inftap.h"
 #include "infpar.h"
-#include "nuclei.h"
 #include "dftinf.h"
 #include "dftcom.h"
       LOGICAL   DOLND,DOGGA,DODCAO

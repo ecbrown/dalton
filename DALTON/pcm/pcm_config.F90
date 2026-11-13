@@ -359,7 +359,6 @@ subroutine getacord(coora)
 #include "maxaqn.h"
 #include "nuclei.h"
 #include "symmet.h"
-#include "pgroup.h"
   real(8), intent(out) :: coora(3,*)
 
   integer              :: jatom, icent, mulcnt, isymop

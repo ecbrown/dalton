@@ -471,15 +471,10 @@ C
       PARAMETER ( D0 = 0.0D0, D1 = 1.0D0 ,
      *            THRLDP = 1.0D-20 , THRDIA = 1.0D-6 )
 #include "priunit.h"
-#include "ibndxdef.h"
-#include "ccorb.h"
 #include "cclr.h"
-#include "ccinf.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
 #include "leinf.h"
-#include "ccinf.h"
-#include "ccexci.h"
 #include "dummy.h"
 #include "r12int.h"
 C
@@ -835,9 +830,7 @@ C  Calculate converged solutions to the LED sets of linear
 C  equations in RD starting with equation number LEDST
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "cclr.h"
-#include "leinf.h"
 C
       CHARACTER*(*) C1FIL,C2FIL,C12FIL
       LOGICAL TRIPLET,CCR12
@@ -886,7 +879,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "ccsdinp.h"
-#include "ccexci.h"
 #include "ccsdsym.h"
 #include "cclr.h"
 #include "ccfro.h"
@@ -2646,7 +2638,6 @@ C Calculate inverse diagonal,
 C for generalized conjugate gradient algorithm.
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION DIAG(NDIAG)
       PARAMETER ( D1 = 1.0D0 )
 C
@@ -2666,10 +2657,6 @@ C     Ove Christiansen 14-11-1996
 C     Write vec to file based on list and list number.
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "cclr.h"
-#include "ccorb.h"
-#include "leinf.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
 Cholesky
@@ -2736,7 +2723,6 @@ C
 #include "priunit.h"
 #include "ccsdinp.h"
 #include "leinf.h"
-#include "ccexci.h"
 #include "ccsdsym.h"
 #include "cbirea.h"
 *
@@ -2848,7 +2834,6 @@ ccs          CHECKL = DDOT(NDIMV,VECT,1,WORK(KLEVT1),1)
 *================================================================*
 #include "implicit.h"
 #include "priunit.h"
-#include "ccsdinp.h"
 *
       DIMENSION VECT(NDIMVPR),CVECT(NDIMVPR),SVECT(NDIMVPR)
       LOGICAL LOCDBG
@@ -2876,12 +2861,9 @@ ccs          CHECKL = DDOT(NDIMV,VECT,1,WORK(KLEVT1),1)
       SUBROUTINE CC_PRECOND(VECTORS,EIVAL,NVEC,NCCVAR,ISYMTR,TRIPLET,
      &                      WORK,LWORK)
       IMPLICIT NONE
-#include "priunit.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
 #include "dummy.h"
-#include "r12int.h"
 
       LOGICAL TRIPLET, LCCEQ
       INTEGER NVEC, NCCVAR, ISYMTR, LWORK

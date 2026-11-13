@@ -21,8 +21,6 @@ C#include "cbilrs.h"
 #include "cbiexc.h"
 CKeinSPASmehr
 #include "ccorb.h"
-#include "mxcent.h"
-#include "nuclei.h"
 C
       CHARACTER*8 LABEL
 C
