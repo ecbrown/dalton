@@ -845,9 +845,7 @@ C     K. Hald, Jan. 2001 : Adapted to triplet.
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       INTEGER ISYMIM, ISYINT, LENSQ, LWORK, ISYMIB, IB, ISYMID, ID
@@ -1221,7 +1219,6 @@ C     K. Hald, Jan 2001 : Adapted to triplet.
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -1703,9 +1700,7 @@ C     K. Hald, Jan 2001, Adapted to triplet.
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       INTEGER ISYMIM, ISYINT, LWORK, LENSQ, ISYMB, ISYMD
@@ -4143,9 +4138,7 @@ C     Sort virtual integrals for perturbative triples.
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccorb.h"
-#include "ccinftap.h"
 #include "ccsdsym.h"
 !
       INTEGER LWORK, ISYINT, MAXCK, ISYMCK, ISYMD, ISYCKB, LENMIN
@@ -4936,9 +4929,7 @@ C
 C     Sort virtual integrals for perturbative triples.
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "ccorb.h"
-#include "ccinftap.h"
 #include "ccsdsym.h"
       DIMENSION WORK(LWORK)
 C
@@ -5251,10 +5242,8 @@ C     KH April 2001: Adapted to triplet.
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 C
       INTEGER ISYINT, LWORK, KOFF1, KOFF2, ISYMC, ISYKLJ, ISYMJ
       INTEGER ISYCKL, ISYCJL, ISYMKL
@@ -5325,7 +5314,6 @@ C     to a sorting of (ljcb) for a given b and c.
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -5845,7 +5833,6 @@ C     Sort the cc3 result vector ai,j to aj,i
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -5902,10 +5889,8 @@ C     Transform the integrals from (ai|del c) to (ai|bc)
 C     and store them on file.
 C
       IMPLICIT NONE
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "ccinftap.h"
 C
       INTEGER LWRK, ISINT1, ISINT2, ISYMD, ISYCKB, ISCKB1
       INTEGER ISCKB2, KENDLO, LWRKLO, IOFF, KTRVI, KINTVI
@@ -6585,7 +6570,6 @@ C     K. Hald, April 2001.
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -6673,7 +6657,6 @@ C     K. Hald, April 2001.
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C

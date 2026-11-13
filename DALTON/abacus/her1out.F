@@ -368,7 +368,6 @@ C              otherwise .FALSE.
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
 #include "mxcent.h"
 #include "iratdef.h"
 #include "nuclei.h"

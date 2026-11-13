@@ -13,7 +13,6 @@ C     PURPOSE: Calculate the overlap result vector, as expressed
 C              in eq. (67).
 C
 #include "implicit.h"
-#include "priunit.h"
 C
       PARAMETER (ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0, TWO = 2.0D0)
 C
@@ -22,7 +21,6 @@ C
       DIMENSION DENSIJ(LDENSIJ), DENSAB(LDENSAB)
 C
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 #include "soppinf.h"
 C

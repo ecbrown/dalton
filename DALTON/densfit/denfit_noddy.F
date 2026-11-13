@@ -45,24 +45,19 @@ C
 C     IMPLICIT NONE
 #include "implicit.h"
 #include "priunit.h"
-#include "dummy.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "aovec.h"
 #include "maxaqn.h"
 C
-#include "abainf.h"
-#include "cbirea.h"
 C
 #include "molinp.h"
 #include "ccom.h"
 #include "nuclei.h"
-#include "frame.h"
 #include "primit.h"
 #include "shells.h"
 #include "symmet.h"
 #include "aosotr.h"
-#include "chrsgn.h"
 #include "inforb.h"
 
 C
@@ -155,24 +150,19 @@ C
 C     IMPLICIT NONE
 #include "implicit.h"
 #include "priunit.h"
-#include "dummy.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "aovec.h"
 #include "maxaqn.h"
 C
-#include "abainf.h"
-#include "cbirea.h"
 C
 #include "molinp.h"
 #include "ccom.h"
 #include "nuclei.h"
-#include "frame.h"
 #include "primit.h"
 #include "shells.h"
 #include "symmet.h"
 #include "aosotr.h"
-#include "chrsgn.h"
 #include "hertop.h"
 
 C
@@ -401,24 +391,20 @@ C
 C     IMPLICIT NONE
 #include "implicit.h"
 #include "priunit.h"
-#include "dummy.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "aovec.h"
 #include "maxaqn.h"
 C
-#include "abainf.h"
 #include "cbirea.h"
 C
 #include "molinp.h"
 #include "ccom.h"
 #include "nuclei.h"
-#include "frame.h"
 #include "primit.h"
 #include "shells.h"
 #include "symmet.h"
 #include "aosotr.h"
-#include "chrsgn.h"
 #include "hertop.h"
 
 C
@@ -650,24 +636,20 @@ C
 C     IMPLICIT NONE
 #include "implicit.h"
 #include "priunit.h"
-#include "dummy.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "aovec.h"
 #include "maxaqn.h"
 C
-#include "abainf.h"
 #include "cbirea.h"
 C
 #include "molinp.h"
 #include "ccom.h"
 #include "nuclei.h"
-#include "frame.h"
 #include "primit.h"
 #include "shells.h"
 #include "symmet.h"
 #include "aosotr.h"
-#include "chrsgn.h"
 #include "hertop.h"
 
 C
@@ -968,7 +950,6 @@ C  /* Deck get_factor */
 *
 C     IMPLICIT NONE
 #include "implicit.h"
-#include "priunit.h"
 C
 !#if defined (SYS_CRAY)
 !      REAL P,Q,FAC
@@ -1005,7 +986,6 @@ C  /* Deck get_ikm */
 *
 C     IMPLICIT NONE
 #include "implicit.h"
-#include "priunit.h"
 #include "hertop.h"
 C
          DIMENSION IKM((JTOP+1)*(JTOP+2)*(JTOP+3)/6,3)
@@ -1767,24 +1747,20 @@ C
 C     IMPLICIT NONE
 #include "implicit.h"
 #include "priunit.h"
-#include "dummy.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "aovec.h"
 #include "maxaqn.h"
 C
-#include "abainf.h"
 #include "cbirea.h"
 C
 #include "molinp.h"
 #include "ccom.h"
 #include "nuclei.h"
-#include "frame.h"
 #include "primit.h"
 #include "shells.h"
 #include "symmet.h"
 #include "aosotr.h"
-#include "chrsgn.h"
 #include "hertop.h"
 
 C

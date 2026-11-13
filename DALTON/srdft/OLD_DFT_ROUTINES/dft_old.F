@@ -36,8 +36,6 @@ C
 C     T. Helgaker sep 99 / feb 01
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "dummy.h"
 #include "mxcent.h"
 C 
       PARAMETER (FACTHR = 1.0D-8) 
@@ -120,7 +118,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "pi.h"
 #include "dummy.h"
       PARAMETER (D0 = 0.0D0, D2 = 2.0D0, DP5 = 0.5D0, DP3 = 1D0/3D0)
 c      PARAMETER (DFTHR0 = 1.0D-11, DFTHRL = 1.0D-14, DFTHRI = 1.0D-15)
@@ -131,10 +128,8 @@ C
 #include "energy.h"
 #include "dftcom.h"
 #include "dftinf.h"
-#include "orgcom.h"
 #include "functionals.h"
 #include "maxorb.h"
-#include "infpar.h"
 #include "expopt.h"
 C
       INTEGER A, B
@@ -408,15 +403,12 @@ C     T. Helgaker Sep 99 / Feb 01
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "iratdef.h"
 #include "dummy.h"
       PARAMETER (D2 = 2.0D0)
 C
       DIMENSION CMO(*),ZYMAT(NORBT,NORBT),FMAT(NORBT,NORBT),WORK(LWORK)
       LOGICAL DOPRNT, TRPLET
 C
-#include "maxorb.h"
-#include "infinp.h"
 #include "inforb.h"
 #include "infvar.h"
 C
@@ -506,7 +498,6 @@ C     T. Helgaker Sep 99
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "iratdef.h"
 #include "dummy.h"
       PARAMETER (D0 = 0.0D0, D2 = 2.0D0)
       PARAMETER (NOC = 7, NVT = 1)
@@ -518,10 +509,7 @@ C
       SAVE FIRST, HES
       DATA FIRST/.TRUE./
 C
-#include "maxorb.h"
-#include "infinp.h"
 #include "inforb.h"
-#include "infvar.h"
 C
       DOPRNT = .FALSE.
       IPRINT = 2
@@ -604,7 +592,6 @@ C
 C     T. Helgaker oct 99
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "dummy.h"
       DIMENSION FX(N2BASX), FY(N2BASX), FZ(N2BASX), WORK(LWORK)
 #include "inforb.h"
@@ -633,11 +620,8 @@ C
 C  /* Deck dftsol */
       SUBROUTINE DFTSOL(WORK,LWORK)
 #include "implicit.h"
-#include "priunit.h"
-#include "maxorb.h"
       DIMENSION WORK(*)
 #include "inforb.h"
-#include "infvar.h"
 #include "inflin.h"
 C
       KVEC = 1
@@ -652,7 +636,6 @@ C  /* Deck dftso1 */
 #include "implicit.h"
 #include "priunit.h"
 #include "iratdef.h"
-#include "maxorb.h"
       PARAMETER (FAC = -1.0D0/4.0D0)
       DIMENSION VEC(*), FCK(*)
 #include "inftap.h"
@@ -693,13 +676,10 @@ C     T. Helgaker sep 99/oct 00
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
 C
       PARAMETER (D0 = 0.0D0, D1 = 1.0D0, DP5 = 0.5D0)
 C
 #include "inforb.h"
-#include "nuclei.h"
-#include "dftinf.h"
 #include "dftcom.h"
 #include "wrkrsp.h"
 #include "functionals.h"
@@ -916,13 +896,10 @@ C
 C     T. Helgaker sep 99
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "mxcent.h"
 C 
       DIMENSION WORK(LWORK)
 C
 #include "inforb.h"
-#include "nuclei.h"
 C
       KX    = 1
       KY    = KX   + NBUF
@@ -947,7 +924,6 @@ C     T. Helgaker sep 99
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
       PARAMETER (D0 = 0.0D0)
 C
 #include "inforb.h"

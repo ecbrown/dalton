@@ -32,13 +32,8 @@ C      Outer driver routine for E[4] times three vectors.
 C
 #include "implicit.h"
 C
-#include "maxorb.h"
-#include "infdim.h"
-#include "inforb.h"
-#include "infpri.h"
 #include "infrsp.h"
 #include "infvar.h"
-#include "wrkrsp.h"
 C
       PARAMETER ( DM1 = -1.0D0 , D2 = 2.0D0 , D6 = 6.0D0 )
 C
@@ -201,16 +196,12 @@ C
       PARAMETER ( D2 = 2.0D0, D3 = 3.0D0, D6 = 6.0D0 )
 C
 #include "maxorb.h"
-#include "infdim.h"
 #include "inforb.h"
-#include "wrkrsp.h"
 #include "infrsp.h"
-#include "infpri.h"
 #include "infvar.h"
 #include "qrinf.h"
 #include "infinp.h"
 #include "infopt.h"
-#include "infden.h"
 C
 C
       DIMENSION VECA(KZYVR),VEC1(KZYV1),VEC2(KZYV2),VEC3(KZYV3)
@@ -365,16 +356,10 @@ C
 C
       PARAMETER ( DH= 0.5D0, D0 = 0.0D0, D1 = 1.0D0 )
 C
-#include "maxorb.h"
-#include "infdim.h"
 #include "inforb.h"
-#include "wrkrsp.h"
 #include "infrsp.h"
-#include "infpri.h"
 #include "infvar.h"
 #include "qrinf.h"
-#include "infspi.h"
-#include "infden.h"
 C
       DIMENSION VECA(KZYVR),VEC1(KZYV1),VEC2(KZYV2),VEC3(KZYV3)
       DIMENSION E4TRS(KZYVR),MJWOP(2,MAXWOP,8),XINDX(*),H1(*)
@@ -627,16 +612,10 @@ C
 C
       PARAMETER ( D0 = 0.0D0, D1 = 1.0D0, DH = 0.5D0 )
 C
-#include "maxorb.h"
-#include "infdim.h"
 #include "inforb.h"
-#include "wrkrsp.h"
 #include "infrsp.h"
-#include "infpri.h"
 #include "infvar.h"
 #include "qrinf.h"
-#include "infspi.h"
-#include "infden.h"
 C
       DIMENSION VECA(KZYVR),VEC1(KZYV1),VEC2(KZYV2),VEC3(KZYV3)
       DIMENSION E4TRS(KZYVR),MJWOP(2,MAXWOP,8),XINDX(*),H1(*)
@@ -778,16 +757,10 @@ C
 C
       PARAMETER ( D0 = 0.0D0, D1 = 1.0D0, D6 = 6.0D0 )
 C
-#include "maxorb.h"
-#include "infdim.h"
 #include "inforb.h"
-#include "wrkrsp.h"
 #include "infrsp.h"
-#include "infpri.h"
 #include "infvar.h"
 #include "qrinf.h"
-#include "infspi.h"
-#include "infden.h"
 C
       DIMENSION VECA(KZYVR),VEC1(KZYV1),VEC2(KZYV2),VEC3(KZYV3)
       DIMENSION E4TRS(KZYVR),MJWOP(2,MAXWOP,8),XINDX(*),H1(*)

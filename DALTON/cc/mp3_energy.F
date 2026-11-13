@@ -67,8 +67,6 @@
 #include "ccsdsym.h"
 #include "ccinftap.h"
 #include "inftap.h"
-#include "ccnoddy.h"
-#include "ccfield.h"
 C
       REAL*8  WORK(LWORK), ECPSD2, ECPSD3
       PARAMETER(ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0, TWO = 2.0D0)

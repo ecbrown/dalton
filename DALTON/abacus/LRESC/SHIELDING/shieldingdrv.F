@@ -36,7 +36,6 @@ c#include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
 #include "nuclei.h"
-#include "abainf.h"
       PARAMETER (NTABLE = 16, D0 = 0.0D0)
       LOGICAL NEWDEF
       CHARACTER PROMPT*1, WORD*7, TABLE(NTABLE)*7, WORD1*7
@@ -187,7 +186,6 @@ C     J. J. Aucar. 2021
 C
       USE lrescinf_module
 #include "implicit.h"
-#include "mxcent.h"
 #include "cbiqr.h"
 #include "abainf.h"
 C
@@ -285,11 +283,7 @@ C     J. J. Aucar 2021
 #include "priunit.h"
 #include "inftap.h"
 #include "infrsp.h"
-#include "wrkrsp.h"
-#include "inforb.h"
 #include "nuclei.h"
-#include "chrnos.h"              
-#include "gnrinf.h"
 #include "cbiher.h"
 C
 C

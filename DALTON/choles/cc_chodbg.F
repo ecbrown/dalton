@@ -10,8 +10,6 @@ C
 #include "maxorb.h"
 #include "ccdeco.h"
 #include "chodbg.h"
-#include "ccsdinp.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "priunit.h"
 
@@ -140,7 +138,6 @@ C
 #include "ccorb.h"
 #include "ccisao.h"
 #include "blocks.h"
-#include "ccfield.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
 #include "ccsdio.h"
@@ -149,7 +146,6 @@ C
 #include "mxcent.h"
 #include "eritap.h"
 #include "ccdeco.h"
-#include "chodbg.h"
 #include "priunit.h"
 
       DIMENSION INDEXA(MXCORB_CC)
@@ -499,7 +495,6 @@ C
       DIMENSION XINT(*)
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "priunit.h"
 
       INTEGER AB, ABG
 
@@ -546,12 +541,10 @@ C
 C     Calculate  Sum (ab>=gd) (ab|gd) with Cholesky and standard integrals.
 C
 #include "implicit.h"
-#include "maxorb.h"
       DIMENSION XDIR(*),XCHO(*)
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "symsq.h"
-#include "priunit.h"
 C
       PARAMETER (ZERO = 0.00D0)
 C
@@ -1124,7 +1117,6 @@ C
 #include "ccisao.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "priunit.h"
 
       IDIS = IDIS1 - 1
       MEM  = 0
@@ -1171,10 +1163,7 @@ C     IOPT = 4 : Close file, delete it.
 C
 #include "implicit.h"
       DIMENSION XINT(*)
-#include "maxorb.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccisao.h"
 #include "priunit.h"
 
       CHARACTER*7 FCHODIS

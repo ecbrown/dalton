@@ -26,7 +26,6 @@ C
 C     Written by Wim Klopper (University of Karlsruhe, 14 November 2002).
 C
 #include "implicit.h"
-#include "priunit.h"
       PARAMETER (DM2 = -2.0D0)
       DIMENSION Q(*), R(*), W(*), A(*), EXP12(NUC12), EXP34(NUC34),
      &          IODDHR(*), INDHER(*), PQX(*), PQY(*), PQZ(*)
@@ -50,7 +49,6 @@ C  /* Deck r00G */
      &               SIGNT,FACINT,HEXPP,HEXPQ)
 C     Copy of R0001 for use with R12EIN (WK/UniKA/20-11-2002).
 #include "implicit.h"
-#include "priunit.h"
 #include "subdir.h"
       PARAMETER (D0 = 0.D0, D1 = 1.D0, D2 = 2.D0, DP25 = 0.25D0)
       LOGICAL ONECEN, NOINT
@@ -128,17 +126,9 @@ C  /* Deck r12wrt */
       SUBROUTINE R12WRT(BUF,LBUF,ICOUNT,ITYPE,INDA,IPRINT)
 #include "implicit.h"
 #include "priunit.h"
-#include "iratdef.h"
-#include "dummy.h"
-#include "maxorb.h"
-#include "mxcent.h"
-#include "maxaqn.h"
       DIMENSION BUF(LBUF,5)
-#include "twosta.h"
 #include "r12int.h"
 #include "inftap.h"
-#include "nuclei.h"
-#include "symmet.h"
 
 C
        IF (ITYPE .EQ. -1) THEN
@@ -199,11 +189,9 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "r12int.h"
-#include "iratdef.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "maxaqn.h"
-#include "aovec.h"
       PARAMETER (LBUF_alloc = 600)
       LOGICAL DCMPAB, DCMPCD, DCMPAC, DRALTB, DRCLTD, FIRST, LAST,
      &        DRABAB, DCABAB, IAEQIC, IALTIC, IPNTLG(3,*), NOTEST,
@@ -350,8 +338,6 @@ C  /* Deck us2out */
      &                  THRESH,NINDAB,NINDCD,IORBSH,IPRINT)
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "iratdef.h"
       LOGICAL FIRST, LAST, IPNTLG(*)
       DIMENSION SO(NSOINT,*), WRKBUF(*), IPNTNO(*), IPNTRP(*),
      &          NINDAB(*), NINDCD(*), IORBSH(*) 
@@ -379,11 +365,9 @@ C     Write out blocks of symmetry integrals, eliminating duplicates
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "iratdef.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "maxaqn.h"
-#include "aovec.h"
 #include "eribuf.h"
 #include "nuclei.h"
       LOGICAL DCMPCD, DRCLTD, FIRST, LAST, IPNTLG(3,*), NOTEST,
@@ -396,7 +380,6 @@ C
 #include "twocom.h"
 #include "symmet.h"
 #include "drw2el.h"
-#include "r12int.h"
 C
       INTEGER*8 NWRIT
 C
@@ -655,7 +638,6 @@ C  /* Deck un2wru */
 #include "eribuf.h"
       DIMENSION BUF(LBUF), CUF(LBUF)
       INTEGER*4 IBUF4(LBUF*NIBUF), ICOUNT4
-#include "drw2el.h"
 #include "r12int.h"
 #include "twosta.h"
 #include "inftap.h"

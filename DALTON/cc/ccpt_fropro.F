@@ -35,12 +35,8 @@ C  /* Deck ccpt_fckd1 */
 *     
 ******************************************************************
 #include "implicit.h"
-#include "priunit.h"
-#include "iratdef.h"
-#include "dummy.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0, HALF= 0.5D0)
       DIMENSION FOCK(*),DEN1E(*),WORK(LWORK)
       DIMENSION ETAB(*),ETIJ(*),ETAI(*)
@@ -238,9 +234,6 @@ C              integrals and densities. Densities and integrals refer
 C              d_pq and g_pq for given gamma and delta
 C
 #include "implicit.h"
-#include "priunit.h"      
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -319,9 +312,6 @@ C              eta^(T)_iJ-0. ISYM is the symmetry of the
 C              integrals and densities 
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -396,8 +386,6 @@ C
 
       IMPLICIT NONE
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -560,8 +548,6 @@ C
 #include "implicit.h"
 #include "dummy.h"
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -722,8 +708,6 @@ C     AO integrals are assumed totally symmetric.
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -1242,7 +1226,6 @@ C     Purpose: To calculate the contributions to d(T)(pq,gam;del) where
 C              gamma has been backtransformed from a frozen index.
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
@@ -1285,9 +1268,6 @@ C              IOPT controls the one
 C              and two electron contributions.
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"

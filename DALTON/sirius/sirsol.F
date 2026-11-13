@@ -170,8 +170,6 @@ C
 #include "maxorb.h"
 #include "inforb.h"
 #include "infind.h"
-#include "gnrinf.h"
-#include "priunit.h"
 C
       IF (NASHT .GT. 0) THEN
          TELM = D2*DDOT(NNASHX,DV,1,RLMAC,1)
@@ -256,7 +254,6 @@ C
 #include "infinp.h"
 #include "inforb.h"
 #include "inftap.h"
-#include "infpri.h"
 C
       DIMENSION MBAS(8)
       LOGICAL FIRST
@@ -620,7 +617,6 @@ C
       DIMENSION DV(*),   G(*),   ERLM(NLMSOL,2),  WRK(*)
       PARAMETER ( D0 = 0.0D0, D2 = 2.0D0, DCVAL = D2 )
 #include "thrzer.h"
-#include "iratdef.h"
 C
 C Used from common blocks:
 C   INFINP: NLMSOL, LSOLMX, EPSOL, RSOL(3)
@@ -1038,8 +1034,6 @@ C
 C
       DIMENSION FSOL(*),CMO(*),TLM(NLMSOL,2),DCAO(*),DVAO(*),WRK(LFREE)
       PARAMETER ( D0 = 0.0D0, D2 = 2.0D0)
-#include "thrzer.h"
-#include "iratdef.h"
 C
 C Used from common blocks:
 C   INFINP: NLMSOL, LSOLMX, EPSOL, RSOL(3)
@@ -1051,8 +1045,6 @@ C
 #include "infinp.h"
 #include "inforb.h"
 #include "inftap.h"
-#include "infpri.h"
-#include "scbrhf.h"
 C
       LOGICAL     FIRST, MOBAS
       PARAMETER  (MXLMAX = 50)
@@ -1389,7 +1381,6 @@ C
       DIMENSION INDXCI(*), DV(*),   DTV(NNASHX,*)
       DIMENSION SVEC(NVARPT,*),     WRK(*)
 C
-#include "iratdef.h"
 C
       PARAMETER ( D0 = 0.0D0 , D2 = 2.0D0 )
 #include "thrzer.h"
@@ -1633,7 +1624,6 @@ C
       DIMENSION FLVEC(NLMSOL), FLINR(NLMSOL), TLMSI(NLMSOL)
       DIMENSION SVEC(NSVEC,*),    WRK(*)
 C
-#include "iratdef.h"
 C
       PARAMETER ( D0 = 0.0D0 , D2 = 2.0D0 )
 #include "thrzer.h"

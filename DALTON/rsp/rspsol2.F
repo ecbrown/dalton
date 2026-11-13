@@ -154,13 +154,8 @@ C
 #include "maxorb.h"
 #include "infdim.h"
 #include "inforb.h"
-#include "wrkrsp.h"
 #include "infrsp.h"
-#include "infpri.h"
-#include "infvar.h"
 #include "qrinf.h"
-#include "infspi.h"
-#include "infden.h"
 #include "infinp.h"
 #include "dummy.h"
 C
@@ -486,17 +481,10 @@ C
       PARAMETER ( D0 = 0.0D0, D1 = 1.0D0, D2 = 2.0D0, D3 = 3.0D0,
      *            D4 = 4.0D0, DH = 0.5D0 )
 C
-#include "maxorb.h"
 #include "infdim.h"
 #include "inforb.h"
-#include "wrkrsp.h"
 #include "infrsp.h"
-#include "infpri.h"
-#include "infvar.h"
 #include "qrinf.h"
-#include "infspi.h"
-#include "infden.h"
-#include "infinp.h"
 #include "dummy.h"
 C
       DIMENSION UDV(NASHDI,NASHDI),DEN1(NASHDI,NASHDI)
@@ -703,17 +691,10 @@ C
       PARAMETER ( D0 = 0.0D0, D1 = 1.0D0, D2 = 2.0D0, D3 = 3.0D0,
      *            D4 = 4.0D0, DH = 0.5D0 )
 C
-#include "maxorb.h"
 #include "infdim.h"
 #include "inforb.h"
-#include "wrkrsp.h"
 #include "infrsp.h"
-#include "infpri.h"
-#include "infvar.h"
 #include "qrinf.h"
-#include "infspi.h"
-#include "infden.h"
-#include "infinp.h"
 C
       DIMENSION UDV(NASHDI,NASHDI),DEN1(NASHDI,NASHDI)
       DIMENSION ZYM1(*),ZYM2(*)
@@ -870,17 +851,10 @@ C
       PARAMETER ( D0 = 0.0D0, D1 = 1.0D0, D2 = 2.0D0, D3 = 3.0D0,
      *            D4 = 4.0D0, DH = 0.5D0 )
 C
-#include "maxorb.h"
 #include "infdim.h"
 #include "inforb.h"
-#include "wrkrsp.h"
 #include "infrsp.h"
-#include "infpri.h"
-#include "infvar.h"
 #include "qrinf.h"
-#include "infspi.h"
-#include "infden.h"
-#include "infinp.h"
 #include "dummy.h"
 C
       DIMENSION UDV(NASHDI,NASHDI),DEN1(NASHDI,NASHDI)
@@ -951,18 +925,10 @@ C
       PARAMETER ( D0 = 0.0D0, D1 = 1.0D0, D2 = 2.0D0, D3 = 3.0D0,
      *            D4 = 4.0D0, D6 = 6.0D0, DH = 0.5D0 )
 C
-#include "maxorb.h"
 #include "infdim.h"
 #include "inforb.h"
-#include "wrkrsp.h"
 #include "infrsp.h"
-#include "infpri.h"
-#include "infvar.h"
 #include "qrinf.h"
-#include "infspi.h"
-#include "infden.h"
-#include "infinp.h"
-#include "dummy.h"
 C
       DIMENSION UDV(NASHDI,NASHDI),DEN1(NASHDI,NASHDI)
       DIMENSION ZYM1(*),ZYM2(*),ZYM3(*)
@@ -1087,9 +1053,6 @@ C
 #include "infinp.h"
 #include "infvar.h"
 #include "infrsp.h"
-#include "infpri.h"
-#include "rspprp.h"
-#include "infcr.h"
 #include "inftap.h"
 #include "qrinf.h"
 C

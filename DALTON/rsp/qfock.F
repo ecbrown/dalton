@@ -67,7 +67,6 @@ C
 #include "inforb.h"
 #include "infinp.h"
 #include "wrkrsp.h"
-#include "infpri.h"
 C
 C -- local constants
 C
@@ -319,7 +318,6 @@ C
 #include "infinp.h"
 #include "thrzer.h"
 #include "priunit.h"
-#include "infvar.h"
 C
 C External procedures
 C
@@ -804,7 +802,6 @@ C
       DIMENSION S(NBAST,NBAST)
       CHARACTER*(*) KEY
       DIMENSION WRK(LWRK)
-#include "priunit.h"
 C
 C Local (automatic)
 C
@@ -884,7 +881,6 @@ C     Unit alpha occupations and all mixed density/potential rotations.
 C     Subset masks enumerate the three perturbations; each nested rotation
 C     is the average over its permutations, as in the closed-shell driver.
 #include "implicit.h"
-#include "maxorb.h"
 #include "inforb.h"
       DIMENSION FRES(NORBT,NORBT),CMO(*),FC(*),WRK(*)
       REAL*8 K1(NORBT,NORBT),K2(NORBT,NORBT),K3(NORBT,NORBT)

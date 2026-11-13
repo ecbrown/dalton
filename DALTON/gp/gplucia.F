@@ -2755,7 +2755,6 @@ C 100     CONTINUE
 * Jeppe Olsen, April 1997
 *
       IMPLICIT REAL*8(A-H,O-Z)
-#include "priunit.h"
 *. General input
       INTEGER ISPGPAN(NGAS,*),ISPGPCR(NGAS,*)
 *. Specific input

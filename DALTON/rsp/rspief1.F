@@ -37,14 +37,11 @@ C        for the memory efficent SCF calculations
 C
 #include "implicit.h"
 C
-#include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infdim.h"
-#include "infinp.h"
 #include "infvar.h"
 #include "infrsp.h"
-#include "infpri.h"
 #include "rspprp.h"
 #include "infcr.h"
 C
@@ -171,17 +168,13 @@ C
 #include "implicit.h"
 #include "dummy.h"
 C
-#include "maxorb.h"
 #include "mxcent.h"
 #include "pcmdef.h"
 #include "priunit.h"
 #include "infdim.h"
 #include "orgcom.h"
 #include "inforb.h"
-#include "infpri.h"
 #include "infpar.h"
-#include "inftap.h"
-#include "infinp.h"
 #include "infrsp.h"
 #include "pcm.h"
 #include "pcmlog.h"
@@ -375,18 +368,12 @@ C
       PARAMETER ( D1 = 1.0D0, DM1 = -1.0D0, D2 = 2.0D0, DM2 = -2.0D0,
      $            DP5= 0.5D0)
 C
-#include "maxorb.h"
 C#include "pcmdef.h"
 #include "infdim.h"
 #include "inforb.h"
-#include "wrkrsp.h"
 #include "infrsp.h"
-#include "infpri.h"
 #include "infvar.h"
 #include "qrinf.h"
-#include "infspi.h"
-#include "infden.h"
-#include "infinp.h"
 C
       DIMENSION ETRS(KZYVR),XINDX(*)
       DIMENSION UDV(NASHDI,NASHDI),DEN1(NASHDI,NASHDI)
@@ -495,17 +482,11 @@ C=============================================================================
 C
       PARAMETER ( D1 = 1.0D0, D2 = 2.0D0 , DM1 = -1.0D0 )
 C
-#include "maxorb.h"
 #include "infdim.h"
 #include "inforb.h"
-#include "wrkrsp.h"
 #include "infrsp.h"
-#include "infpri.h"
 #include "infvar.h"
 #include "qrinf.h"
-#include "infspi.h"
-#include "infden.h"
-#include "infinp.h"
 C
       DIMENSION ETRS(KZYVR),XINDX(*)
       DIMENSION UDV(NASHDI,NASHDI),DEN1(NASHDI,NASHDI)
@@ -609,17 +590,11 @@ C=============================================================================
 C
       PARAMETER ( D1 = 1.0D0 )
 C
-#include "maxorb.h"
 #include "infdim.h"
 #include "inforb.h"
-#include "wrkrsp.h"
 #include "infrsp.h"
-#include "infpri.h"
 #include "infvar.h"
 #include "qrinf.h"
-#include "infspi.h"
-#include "infden.h"
-#include "infinp.h"
 C
       DIMENSION ETRS(KZYVR),XINDX(*)
       DIMENSION UDV(NASHDI,NASHDI),DEN1(NASHDI,NASHDI)
@@ -712,18 +687,11 @@ C
       PARAMETER ( D1 = 1.0D0, D2 = 2.0D0, DH = 0.5D0 , DMP5 = -0.5D0,
      $     DM1 = -1.0D0)
 C
-#include "maxorb.h"
 #include "infdim.h"
 #include "inforb.h"
-#include "wrkrsp.h"
 #include "infrsp.h"
-#include "infpri.h"
 #include "infvar.h"
 #include "qrinf.h"
-#include "infspi.h"
-#include "infden.h"
-#include "infinp.h"
-#include "priunit.h"
 C
       DIMENSION ETRS(KZYVR),XINDX(*)
       DIMENSION UDV(NASHDI,NASHDI),DEN1(NASHDI,NASHDI)

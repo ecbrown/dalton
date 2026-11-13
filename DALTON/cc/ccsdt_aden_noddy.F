@@ -915,7 +915,6 @@ C       ---------------------------------------
 *     Written by Christof Haettig, Jan 2003, Friedrichstal            *
 *---------------------------------------------------------------------*
       IMPLICIT NONE  
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 
@@ -1601,7 +1600,6 @@ c     2) remove forbidden elements
 *     Written by Christof Haettig, Jan 2003, Friedrichstal            *
 *---------------------------------------------------------------------*
       IMPLICIT NONE  
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 
@@ -2479,9 +2477,7 @@ C
 #include "ccsdinp.h"
 #include "ccinftap.h"
 #include "inftap.h"
-#include "cc3t3d.h"
 #include "ccl1rsp.h"
-#include "ccr1rsp.h"
 
 C
       LOGICAL LOCDBG
@@ -3383,7 +3379,6 @@ C
 #include "ccorb.h"
 #include "ccsdinp.h"
 #include "ccr1rsp.h"
-#include "ccinftap.h"
 #include "inftap.h"
 C
       LOGICAL LOCDBG, TOT_T3Y, HAVET3Y, PRINT_T3

@@ -37,7 +37,6 @@ C
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 C
 C Locally define density file names for easier debug
 C
@@ -285,7 +284,6 @@ C
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 C
 C Locally define density file names
 C

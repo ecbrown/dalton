@@ -51,7 +51,6 @@ C
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 C
       LOGICAL LOCDBG
       PARAMETER (LOCDBG = .FALSE.)

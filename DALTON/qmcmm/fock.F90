@@ -155,7 +155,6 @@ contains
 !
 ! Last updated: 22/03/2013 by Z. Rinkevicius.
 !
-#include "priunit.h"
 #include "qmnpmm.h"
 #include "mxcent.h"
 #include "nuclei.h"
@@ -223,11 +222,9 @@ contains
 ! Last updated: 22/03/2013 by Z. Rinkevicius.
 !
 #include "dummy.h"
-#include "priunit.h"
 #include "qmnpmm.h"
 #include "inforb.h"
 #include "mxcent.h"
-#include "iratdef.h"
 #include "nuclei.h"
 #include "orgcom.h"
 #include "qm3.h"
@@ -372,7 +369,6 @@ contains
 !
 ! Last updated: 22/03/2013 by Z. Rinkevicius.
 !
-#include "priunit.h"
 #include "qmnpmm.h"
 !
       integer, intent(in)    :: idimension
@@ -446,7 +442,6 @@ contains
 #include "qmnpmm.h"
 #include "inforb.h"
 #include "mxcent.h"
-#include "iratdef.h"
 #include "nuclei.h"
 #include "orgcom.h"
 #include "qm3.h"
@@ -682,11 +677,9 @@ contains
 ! Last updated: 22/03/2013 by Z. Rinkevicius.
 !
 #include "dummy.h"
-#include "priunit.h"
 #include "qmnpmm.h"
 #include "inforb.h"
 #include "mxcent.h"
-#include "iratdef.h"
 #include "nuclei.h"
 #include "orgcom.h"
 #include "qm3.h"

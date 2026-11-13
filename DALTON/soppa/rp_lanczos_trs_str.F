@@ -36,7 +36,6 @@ C
 #include "priunit.h"
 C
 #include "ccsdsym.h"
-#include "ccorb.h"
 #include "soppinf.h"
 C
 C----------------

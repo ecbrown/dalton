@@ -656,9 +656,7 @@ C                        or long-range 2-el integrals for srDFT
 C KEY = 'AO2MGSRI' label for short-range integrals for srDFT
 C 
 #include "implicit.h"
-#include "iratdef.h"
 #include "priunit.h"
-#include "mxcent.h"
       CHARACTER*8 KEY
       INTEGER     LULONA, LBUF_MG2INT, IBXYZ
       INTEGER     IINDX4(4,LBUF_MG2INT)
@@ -671,9 +669,7 @@ C   INFIND : IROW(*),ISAO(*)
 C   INFTRL : MXNDAO
 C   ERIBUF : LBUF,NIBUF
 C
-#include "maxorb.h"
 #include "inforb.h"
-#include "infind.h"
 #include "inftrl.h"
 #include "eribuf.h"
 C

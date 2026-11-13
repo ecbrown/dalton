@@ -30,7 +30,6 @@ C
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0)
       DIMENSION XINT(*),WORK(LWORK)
       DIMENSION XLAMDP(*),XLAMDH(*),C1AM(*)
-#include "ccinftap.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C

@@ -27,14 +27,12 @@ C  /* Deck rhsinp */
       SUBROUTINE RHSINP(WORD)
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
       LOGICAL NEWDEF
       PARAMETER (NTABLE = 42)
       CHARACTER PROMPT*1, WORD*7, TABLE(NTABLE)*7, WORD1*7
       DIMENSION NATOM(10)
 #include "abainf.h"
 #include "cbirhs.h"
-#include "inftap.h"
       DATA TABLE /'.SKIP  ', '.PRINT ', 'XXXXXXX',
      &            '.INTSKI', '.INTPRI', '.RETURN',
      &            '.FCKSKI', '.FCKPRI', 'XXXXXXX',
@@ -339,7 +337,6 @@ C
 C     Initialize /CBIRHS/
 C
 #include "implicit.h"
-#include "mxcent.h"
 #include "abainf.h"
 #include "cbirhs.h"
 C
@@ -421,7 +418,6 @@ C
 #include "iratdef.h"
 #include "mxcent.h"
 #include "maxaqn.h"
-#include "maxmom.h"
 #include "maxorb.h"
 #include "aovec.h"
       PARAMETER (D0 = 0.D0, D2 = 2.D0, DP5=0.50D0)
@@ -452,7 +448,6 @@ C
 #include "suscpt.h"
 #include "inforb.h"
 #include "inftap.h"
-#include "inflin.h"
 #include "infpar.h"
 #include "cbieri.h"
 #include "dftcom.h"
@@ -1173,7 +1168,6 @@ C
 #include "maxorb.h"
 #include "mxcent.h"
 #include "iratdef.h"
-#include "dummy.h"
       PARAMETER (D1 = 1.0D0, DP5 = 0.5D0, DM1 = -1.D0, D0 = 0.D0,
      &           D2 = 2.0D0)
 C
@@ -1193,7 +1187,6 @@ C
 #include "dorps.h"
 #include "gdvec.h"
 #include "inforb.h"
-#include "infvar.h"
 #include "inftap.h"
 #include "infdim.h"
 #include "nodint.h"
@@ -1860,7 +1853,6 @@ C       rec i.2) FD    (NOCCT,NORBT,icrd)
 C       rec i.3) H2DAC (NNASHX,NNASHX,icrd)
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxorb.h"
       PARAMETER ( D0 = 0.0D0, DP5 = 0.5D0, D2 = 2.0D0 )
       DIMENSION FDC(NNORBT), FDV(NNORBT), QD(NASHT,NORBT),
@@ -1953,7 +1945,6 @@ C     molecular gradient (double weight on two-electron terms).
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
       PARAMETER (D0 = 0.0D0, DP5 = 0.5D0, D2 = 2.0D0)
 C
       INTEGER P, Q, T, U, TU, QU
@@ -1964,9 +1955,7 @@ C
 C Used from common blocks:
 C  INFDIM : NASHDI,?
 C
-#include "inftap.h"
 #include "inforb.h"
-#include "infind.h"
 #include "infdim.h"
 C
       ITRI(I) = I*(I - 1)/2
@@ -2076,7 +2065,6 @@ C     Making Y-mat and TD square, jan.-94, K.Ruud
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
 #include "maxorb.h"
 #include "abainf.h"
       PARAMETER(D0=0.0D0, DP5=0.5D0, D1 = 1.0D0, D2 = 2.0D0)
@@ -2251,9 +2239,7 @@ C
      *          CMO(*), WRK(LWRK)
 #include "abainf.h"
 #include "inforb.h"
-#include "infdim.h"
 #include "infind.h"
-#include "inftap.h"
 #include "energy.h"
 C
       IF (IPRINT .GE. 5) THEN
@@ -2372,7 +2358,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "dummy.h"
 C
       LOGICAL RUNSDR, NOH1, NOH2, NOORTH
       DIMENSION WORK(LWORK)
@@ -2933,7 +2918,6 @@ C
 C  /* Deck ofabmo */
       SUBROUTINE OFABMO(CMO,DV,FMAT,WORK,LWORK)
 #include "implicit.h"
-#include "priunit.h"
 #include "inforb.h"
       DIMENSION CMO(NCMOT), DV(NASHT,NASHT), FMAT(N2ORBT), WORK(LWORK)
       LOGICAL FOUND
@@ -2990,7 +2974,6 @@ C  /* Deck ofabh1 */
       SUBROUTINE OFABH1(UMOG,IINDX4,AOBUF,
      &                  LUINTA,LBUF,NIBUF,NBITS,LENINT4)
 #include "implicit.h"
-#include "dummy.h"
 #include "priunit.h"
 #include "inforb.h"
       INTEGER   IINDX4(4,LBUF)
@@ -3028,7 +3011,6 @@ C
 C  /* Deck rumoga */
       SUBROUTINE RUMOGA(UMOGA,NORBT,NOH2,NOLOND,WORK,LWORK,X)
 #include "implicit.h"
-#include "priunit.h"
 #include "iratdef.h"
       INTEGER X
       LOGICAL NOH2, NOLOND
@@ -3050,8 +3032,6 @@ C  /* Deck rumog1 */
       LOGICAL NOH2, NOLOND
       INTEGER P,Q,R,S,X
       DIMENSION UMOGA(NORBT,NORBT,NORBT,NORBT), IINDX4(4,600), WORK(*)
-#include "mxcent.h"
-#include "nuclei.h"
 #include "inftap.h"
 #include "eribuf.h"
 C
@@ -3099,7 +3079,6 @@ C
 C  /* Deck getdns */
       SUBROUTINE GETDNS(DDENS,PDENS)
 #include "implicit.h"
-#include "priunit.h"
       PARAMETER (D1 = 1.0D0, D2 = 2.D0)
 #include "inforb.h"
       DIMENSION DDENS(NORBT,NORBT), PDENS(NORBT,NORBT,NORBT,NORBT)
@@ -3129,7 +3108,6 @@ C     FOR MAGNETIC RESPONSE EQUATIONS (Eq. 51b JCP 84, 6266 (1986))
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "dummy.h"
 C
       DIMENSION  WORK(LWORK),
      &           UMOG(NORBT,NORBT,NORBT,NORBT),
@@ -3497,7 +3475,6 @@ C  /* Deck psorh1 */
 #include "dummy.h"
 #include "iratdef.h"
 #include "maxorb.h"
-#include "maxmom.h"
 #include "maxaqn.h"
 #include "mxcent.h"
       PARAMETER (DM2 = -2.D0)
@@ -3511,7 +3488,6 @@ C  /* Deck psorh1 */
 #include "nuclei.h"
 #include "inforb.h"
 #include "infvar.h"
-#include "infpri.h"
 #include "inflin.h"
 #include "infdim.h"
 #include "infrsp.h"
@@ -3731,7 +3707,6 @@ C
 C  /* Deck psoort */
       SUBROUTINE PSOORT(LABEL,ISCOOR,KSYMPSO,WMAT,CMO,WORK,LWORK,IPRINT)
 #include "implicit.h"
-#include "priunit.h"
       CHARACTER LABEL*8
       DIMENSION WORK(LWORK), CMO(*), WMAT(*)
 #include "inforb.h"
@@ -3786,7 +3761,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "dummy.h"
 C
       LOGICAL NODV
       DIMENSION WORK(LWORK)
@@ -3838,7 +3812,6 @@ C  /* Deck psono1 */
      &           FOCK(NORBT,NORBT),
      &           CMO  (NBAST,NORBT),
      &           GRAD(NORBT,NORBT), WORK(LWORK)
-#include "abainf.h"
 #include "inforb.h"
 C
 C     Read in MO's
@@ -3921,7 +3894,6 @@ C
 C     tuh 210992 - apres Oui!
 C
 #include "implicit.h"
-#include "priunit.h"
       LOGICAL ANTI
       DIMENSION TD(*), DV(*), WMAT(*), CMO(*), WORK(LWORK)
 #include "inforb.h"
@@ -4024,7 +3996,6 @@ C  /* Deck solrhs */
       SUBROUTINE SOLRHS(CMO,TD,DV,UMAT,WORK,LWORK,ICOOR,ISCOOR,
      &                  ISYM,IPRMAX)
 #include "implicit.h"
-#include "priunit.h"
 #include "iratdef.h"
       DIMENSION CMO(*), TD(*), DV(*), UMAT(*), WORK(LWORK)
 #include "cbisol.h"
@@ -4181,7 +4152,6 @@ C
 C  /* Deck traone */
       SUBROUTINE TRAONE(CMO,TRSO,SQMO,WORK,LWORK,ANTI,ISYMOP,IPRINT)
 #include "implicit.h"
-#include "priunit.h"
       LOGICAL ANTI
       DIMENSION CMO(*), TRSO(*), SQMO(*), WORK(LWORK)
 #include "inforb.h"
@@ -4199,12 +4169,7 @@ C  /* Deck traon1 */
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxaqn.h"
-#include "mxcent.h"
-#include "maxorb.h"
-#include "symmet.h"
 #include "inforb.h"
-#include "infdim.h"
       DIMENSION CMO(NCMOT), WORK(LWORK),
      *          SQMO(NORBT,NORBT), TRSO(NNBASX), SQSO(N2BASX)
       LOGICAL   NONSYM, ANTI
@@ -4423,7 +4388,6 @@ C   GP     = right hand side for ABACUS response calculation
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
 C
       DIMENSION FDC(N2ORBX)
       DIMENSION GP(2*NVARPT)

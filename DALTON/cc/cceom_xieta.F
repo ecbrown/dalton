@@ -38,15 +38,10 @@ C
 #  include "implicit.h"
 #endif
 #include "priunit.h"
-#include "maxorb.h"
 #include "cclists.h"
-#include "ccsdinp.h"
-#include "ccnoddy.h"
 Cholesky
-#include "ccdeco.h"
 Cholesky
 !sonia
-#include "second.h"
 
       LOGICAL LOCDBG
       PARAMETER (LOCDBG=.false.)
@@ -241,39 +236,16 @@ c /* deck ccEOM_xieta1 */
 #  include "implicit.h"
 #endif
 #include "priunit.h"
-#include "aovec.h"
-#include "maxorb.h"
-#include "blocks.h"
-#include "mxcent.h"
-#include "maxaqn.h"
-#include "nuclei.h"
-#include "symmet.h"
-#include "inftap.h"
 #include "ccorb.h"
-#include "ccfield.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
-#include "iratdef.h"
-#include "distcl.h"
-#include "eribuf.h"
-#include "ccisao.h"
 #include "ccroper.h"
-#include "ccfro.h"
-#include "cco1rsp.h"
-#include "ccx1rsp.h"
-#include "ccr1rsp.h"
 #include "cclists.h"
 #include "chrxyz.h"
 #include "dummy.h"
-#include "ccsections.h"
-#include "qm3.h"
 !#include "qmmm.h"
 #include "ccexci.h"
-#include "ccnoddy.h"
-#include "cch2d.h"
-#include "ccrc1rsp.h"
 #include "r12int.h"
-#include "ccr12int.h"
 
 * local parameters:
       LOGICAL LOCDBG
@@ -745,17 +717,11 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "dummy.h"
-#include "maxorb.h"
 #include "ccorb.h"
-#include "iratdef.h"
-#include "cclr.h"
-#include "ccexci.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
 C
 !Sonia & Filip: find a better place
-#include "ccsections.h"
 !
       PARAMETER( TWO = 2.0D00, XHALF = 0.5D00 )
       DIMENSION ETAC(*),WORK(LWORK),XINT(*)
@@ -1210,18 +1176,11 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "dummy.h"
-#include "maxorb.h"
 #include "ccorb.h"
-#include "iratdef.h"
-#include "cclr.h"
-#include "ccexci.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
 C
 !Sonia & Filip: find a better place
-#include "ccsections.h"
-#include "fdeom.h"
 !
       PARAMETER( TWO = 2.0D00, XHALF = 0.5D00 )
       DIMENSION ETAC(*),WORK(LWORK),XINT(*), Xl0(*)
@@ -1807,7 +1766,6 @@ C
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       ISYRES = MULD2H(ISYMLV,ISYMRV)
 C

@@ -50,7 +50,6 @@ C MXQN for symmet
 C MXCENT for symmet
 #include "symmet.h"
 C ISYMAX
-#include "infvar.h"
 C NCONF
 #include "abslrs.h"
 #include "absorp.h"
@@ -822,7 +821,6 @@ C   inforb.h : NSYM
 C   iradef.h : IRAT
 #include "implicit.h"
 #include "dummy.h"
-#include "priunit.h"
 #include "iratdef.h"
 #include "abslrs.h"
 #include "abscrs.h"
@@ -1083,11 +1081,6 @@ C   inforb.h : NSYM
 c
 #include "infrsp.h"
 #include "wrkrsp.h"
-#include "infdim.h"
-#include "qrinf.h"
-#include "maxorb.h"
-#include "infind.h"
-#include "infpri.h"
 c
       DIMENSION UDV(*),FOCK(*),FC(*),FV(*),FCAC(*),H2AC(*)
       DIMENSION XINDX(*),MJWOP(2,MAXWOP,8),WRK(LWRK)
@@ -1138,11 +1131,6 @@ C
 c
 #include "infrsp.h"
 #include "wrkrsp.h"
-#include "infdim.h"
-#include "qrinf.h"
-#include "maxorb.h"
-#include "infind.h"
-#include "infpri.h"
 c
       DIMENSION MJWOP(2,MAXWOP,8)
       INTEGER ABS_KZVAR,ISYM
@@ -1198,8 +1186,6 @@ C   maxorb.h: MXCORB (needed for inforb)
 #include "inforb.h"
 #include "infinp.h"
 #include "dftcom.h"
-#include "pcmlog.h"
-#include "gnrinf.h"
 C
       INTEGER   NNMAX,KZVAR
       DIMENSION XTMP(2*KZVAR,NNMAX)
@@ -1432,7 +1418,6 @@ C
       use pelib_interface, only: use_pelib
 #include "implicit.h"
 #include "abslrs.h"
-#include "thrzer.h"
 #include "dummy.h"
 #include "priunit.h"
 C Used from
@@ -1442,11 +1427,7 @@ C   dftcom.h: DFT
 C   thrzer.h: THZER
 C   maxorb.h: MXCORB (needed for inforb)
 #include "inforb.h"
-#include "maxorb.h"
-#include "infinp.h"
-#include "dftcom.h"
 c
-#include "pcmlog.h"
 #include "gnrinf.h"
 C
       INTEGER   NLT,NNMAX,KZVAR
@@ -2528,7 +2509,6 @@ C
      &     FC,FV,CMO,UDV,PV,XINDX,RESLRF,KZVAR,
      &     WRK,LWRK)
 #include "implicit.h"
-#include "priunit.h"
 #include "abslrs.h"
 C
       CHARACTER*8 LABEL,LABGD, BLANK
@@ -2604,9 +2584,6 @@ C
 #include "priunit.h"
 #include "absorp.h"
 #include "abslrs.h"
-#include "inftap.h"
-#include "rspprp.h"
-#include "inflr.h"
 #include "qrinf.h"
 C
       LOGICAL FOUND, CONV

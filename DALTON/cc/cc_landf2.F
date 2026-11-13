@@ -41,7 +41,6 @@ C
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J)-3)/2 + I + J
 C
@@ -194,7 +193,6 @@ C
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J)-3)/2 + I + J
 C
@@ -340,10 +338,8 @@ C
 #include "implicit.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0)
       DIMENSION RHO1(*),FCKMO(*),XMAT(*),YMAT(*),WORK(LWORK)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       IF (LWORK .LT. NT1AM(ISYFCK)) THEN
          CALL QUIT('Insufficient work-space-area in CC_12EMF')
@@ -437,10 +433,8 @@ C
 #include "implicit.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION RHO2(*), T2AM(*), XMAT(*), YMAT(*), WORK(LWORK)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J) - 3)/2 + I + J
 C
@@ -592,10 +586,8 @@ C
 #include "implicit.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION RHO2(*), T2AM(*), XMAT(*), YMAT(*), WORK(LWORK)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J) - 3)/2 + I + J
 C
@@ -796,10 +788,8 @@ C
       PARAMETER(ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION RHO2(*), CTR2(*), XLAMDH(*), WORK(LWORK)
       CHARACTER CFIL*(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 #include "maxorb.h"
 #include "ccsdio.h"
 C
@@ -972,10 +962,8 @@ C
       PARAMETER(ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION RHO2(*), CTR2(*), XLAMDH(*), WORK(LWORK)
       CHARACTER DFIL*(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 #include "maxorb.h"
 #include "ccsdio.h"
 C
@@ -1148,10 +1136,8 @@ C
 #include "implicit.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0)
       DIMENSION XMINT(*),CTR2(*),T2AM(*),WORK(LWORK)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J)-3)/2 + I + J
 C
@@ -1298,10 +1284,8 @@ C
 #include "implicit.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION RHO2(*), XIAJB(*), XMINT(*), WORK(LWORK)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J) - 3)/2 + I + J
 C

@@ -37,7 +37,6 @@ c /* deck cc_cauchy */
 #endif
 #include "priunit.h"
 #include "ccsdinp.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "cclrinf.h"
 #include "ccroper.h"
@@ -565,7 +564,6 @@ c /* deck cccm_setup */
 #  include "implicit.h"
 #endif
 #include "priunit.h"
-#include "ccorb.h"
 #include "cclrinf.h"
 #include "ccroper.h"
 #include "ccrc1rsp.h"
@@ -803,10 +801,8 @@ c /* deck CCCM_VEC */
 #  include "implicit.h"
 #endif
 #include "priunit.h"
-#include "ccorb.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
-#include "ccroper.h"
 #include "cclrinf.h"
 #include "ccrc1rsp.h"
 #include "cclc1rsp.h"

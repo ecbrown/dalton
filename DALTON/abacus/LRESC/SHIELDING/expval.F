@@ -29,14 +29,11 @@ C...  This subroutine was written by Juan Ignacio Melo using
 C...  the subroutine ABACTOCD  as a model (2012)
       USE lrescinf_module
 #include "implicit.h"
-#include "dummy.h"
 #include "mxcent.h"
 #include "trkoor.h"
 #include "maxorb.h"
-#include "iratdef.h"
 #include "priunit.h"
 #include "cbilnr.h"
-#include "infpri.h"
       integer indice
       LOGICAL FOUND
       DIMENSION WORK(LWORK)
@@ -59,25 +56,17 @@ C...  the subroutine ABACTOCD  as a model (2012)
       CHARACTER*8 RTNLBL(2)
 
 C
-#include "cbiexc.h"
 #include "inflin.h"
-#include "infvar.h"
 #include "infdim.h"
 #include "inforb.h"
 #include "nuclei.h"
-#include "inftap.h"
 #include "infrsp.h"
-#include "wrkrsp.h"
-#include "maxmom.h"
 #include "maxaqn.h"
 #include "symmet.h"
-#include "abainf.h"
-#include "gnrinf.h"
 
 C
 #include "chrxyz.h"
 #include "chrnos.h"
-#include "orgcom.h"
 C
       IPRLNR = JIMPRT
       IPRRSP = -1
@@ -603,8 +592,6 @@ C  /* Deck Regenerate_integrals */
       SUBROUTINE REGENERATE_INTEGRALS(COORDENADAS)
       USE lrescinf_module
 #include "implicit.h"
-#include "priunit.h"
-#include "chrnos.h"
 #include "chrxyz.h"
 
       real(8) :: COORDENADAS(3)

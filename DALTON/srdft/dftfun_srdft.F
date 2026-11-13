@@ -998,7 +998,6 @@ C*****************************************************************************
       SUBROUTINE GCSLYP(TERM1,U,RHO,RHO13,GMOD)
 C*****************************************************************************
       IMPLICIT DOUBLE PRECISION(A-H,O-Z)
-#include "pi.h"
       COMMON/DFTCON/BCX,CVX,AL,BL,CL,DL,CF,C3,CRS,PRE,THIRD,CINF,FF,AA
      &,BB,GG,DD,AK1,AK2,AK3,PP,FT,QQ,BETAP,CV,AI,BI,CI,X0I,AII,BII,CII
      &,X0II,AIII,BIII,CIII,X0III,FPPZ,FTT,FTTT,QQQI,QQQII,QQQIII,XF0I
@@ -1043,7 +1042,6 @@ C*****************************************************************************
      &,RHOA83,RHOB83,RHO13,RHO23,RHO43
      &,RHO113,RHO143,AMASQ,AMBSQ,AMA,AMB,AMAAMB)
       IMPLICIT DOUBLE PRECISION(A-H,O-Z)
-#include "pi.h"
       COMMON/DFTCON/BCX,CVX,AL,BL,CL,DL,CF,C3,CRS,PRE,THIRD,CINF,FF,AA
      &,BB,GG,DD,AK1,AK2,AK3,PP,FT,QQ,BETAP,CV,AI,BI,CI,X0I,AII,BII,CII
      &,X0II,AIII,BIII,CIII,X0III,FPPZ,FTT,FTTT,QQQI,QQQII,QQQIII,XF0I
@@ -1145,7 +1143,6 @@ C*****************************************************************************
      & Q1,Q2,Q1DA,Q2DA,XDA,XDB,ZADA,ZBDA,
      & AMASQ,AMBSQ)
       IMPLICIT DOUBLE PRECISION(A-H,O-Z)
-#include "pi.h"
       COMMON/DFTCON/BCX,CVX,AL,BL,CL,DL,CF,C3,CRS,PRE,THIRD,CINF,FF,AA
      &,BB,GG,DD,AK1,AK2,AK3,PP,FT,QQ,BETAP,CV,AI,BI,CI,X0I,AII,BII,CII
      &,X0II,AIII,BIII,CIII,X0III,FPPZ,FTT,FTTT,QQQI,QQQII,QQQIII,XF0I
@@ -1548,7 +1545,6 @@ C*****************************************************************************
 C*****************************************************************************
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "pi.h"
       PARAMETER (D0 = 0.0D0, DP25=0.25D0, DP5 = 0.5D0, D1 = 1.0D0,
      &           D2 = 2.0D0, D3 = 3.0D0, D4 = 4.0D0 , D5 = 5.0D0,

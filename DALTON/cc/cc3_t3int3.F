@@ -46,7 +46,6 @@ C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, XMONE = -1.0D0)
 !
 #include "priunit.h"
-#include "ccinftap.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"

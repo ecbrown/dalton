@@ -46,9 +46,6 @@ c/* Deck CC_GMATRIX */
 #  include "implicit.h"
 #endif
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccslvinf.h"
-#include "qm3.h"
 
       LOGICAL LOCDBG
       PARAMETER (LOCDBG = .FALSE.)
@@ -244,7 +241,6 @@ c/* Deck CC_GMAT */
 #include "r12int.h"
 #include "ccr12int.h"
 #include "ccsections.h"
-#include "ccslvinf.h"
 #include "qm3.h"
 
 * local parameters:
@@ -1989,7 +1985,6 @@ c/* Deck CCG_1ITROO */
 #else
 # include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
    
@@ -2062,7 +2057,6 @@ c/* Deck CCG_1ITRVO */
 #else
 # include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
    
@@ -2162,7 +2156,6 @@ c/* Deck CCG_1ITRVV */
 #else
 # include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
    
@@ -2253,7 +2246,6 @@ c/* Deck CCG_21CCSD */
 #  include "implicit.h"
 #endif
 #include "priunit.h"
-#include "maxorb.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
@@ -2934,7 +2926,6 @@ c/* Deck CCG_21CD */
 # include "implicit.h"
 #endif
 #include "dummy.h"
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
  
@@ -3264,7 +3255,6 @@ c/* Deck CCG_22CD */
 #else
 # include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
  
@@ -3886,7 +3876,6 @@ c/*  Deck CCG_OOVV */
 #else
 # include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
  
@@ -4096,8 +4085,6 @@ c/* Deck CCG_RDIAJB */
 #else
 # include "implicit.h"
 #endif
-#include "priunit.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 #include "iratdef.h"
 #include "ccinftap.h"
@@ -4153,7 +4140,6 @@ c/* Deck CCG_TI */
 #else
 # include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
  
@@ -4355,7 +4341,6 @@ c/* Deck CCG_TRANS2 */
 #else
 # include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
  
@@ -4491,7 +4476,6 @@ c/* Deck CCG_TRANS4 */
 #else
 # include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
  
@@ -4583,7 +4567,6 @@ c/* Deck CCG_SORT1 */
 #else
 # include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
  
@@ -4792,7 +4775,6 @@ c/* Deck CCG_LXD */
 #else
 # include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccorb.h"     
 #include "ccsdsym.h"
 
@@ -4886,7 +4868,6 @@ c/* Deck CCG_LXD */
 #include "dummy.h"
 #include "priunit.h"
 #include "ccsdinp.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
 #include "ccfield.h"
 #include "ccorb.h"

@@ -39,9 +39,7 @@ C=====================================================================*
 #endif
 #include "priunit.h"
 #include "ccsdinp.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
-#include "maxaqn.h"
 #include "mxcent.h"
 #include "nuclei.h"
 #include "energy.h"

@@ -369,11 +369,9 @@ C  /* Deck cc_bf3_1 */
 !
       IMPLICIT NONE
 !
-#include "priunit.h"
 #include "iratdef.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 !
       INTEGER LWORK, INDEX, ISYDIS, ISYMD, ISYRES, ISYMGD, ISYCH
       INTEGER ISYML2, ISYML1, ISYMIJ, ISYMAB, ISYMG, IDEL, KSCRAB
@@ -894,7 +892,6 @@ C  /* Deck ccrhs_d3 */
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 !
       CALL QENTER('CCRHS_D3')
 !
@@ -990,10 +987,8 @@ C
 !
       IMPLICIT NONE
 !
-#include "priunit.h"
 #include "maxorb.h"
 #include "ccorb.h"
-#include "symsq.h"
 #include "ccsdsym.h"
 #include "ccsdio.h"
 !
@@ -1721,10 +1716,8 @@ C&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 C
       IMPLICIT NONE
 !
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 !
       INTEGER LWORK, INDEX, ISYAIBJ, ISYMTR, ISYMIM, ISYMAI, ISYMCJ
       INTEGER ISYMBJ, NAI, ISYMJ, ISYMC, ISYMB, NVIRB, NVIRC
@@ -1975,13 +1968,10 @@ C
 C     Purpose: Calculate C-term.
 C
       IMPLICIT NONE
-#include "priunit.h"
 #include "maxorb.h"
 #include "ccorb.h"
-#include "symsq.h"
 #include "ccsdsym.h"
 #include "ccsdio.h"
-#include "ccsdinp.h"
 !
       INTEGER LWORK, ISYDIS, ISYMD, ISYAIK, ISYMPC, KSCR1, KSCR2
       INTEGER KSCR3, ICON, KEND1, LWRK1, ISYMT2, ISYMHC, IDEL, LUC
@@ -2112,10 +2102,8 @@ C         icon=3,fact=1.0, NB - not implemented several vectors yet.
 C     Purpose: Calculate C-term intermediate.
 C
       IMPLICIT NONE
-#include "priunit.h"
 #include "maxorb.h"
 #include "ccorb.h"
-#include "symsq.h"
 #include "ccsdsym.h"
 #include "ccsdio.h"
 !
@@ -3094,11 +3082,8 @@ C      INDEX(I,J) = MAX(I,J)*(MAX(I,J)-3)/2 + I + J
 !
       IMPLICIT NONE
 !
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "maxorb.h"
-#include "ccsdio.h"
 !
       INTEGER INDEX, ISYMAI, ISYMBJ, ISYMB, NBJ, ISYMJ, KOFF9, NAI
       INTEGER IFSTAI, NAIBJ, ISYMAJ, ISYMBI, NBI, NAJBI, ISYMI, NAJ
@@ -3660,11 +3645,7 @@ C
 !                            ANTISYM and FACD.
       IMPLICIT NONE
 !
-#include "priunit.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
-#include "maxorb.h"
-#include "ccsdio.h"
 !
       INTEGER INDEX, ISYMAI, ISYMBJ, NBJ, KOFF9, NAI, IFSTAI, NAIBJ
 !
@@ -3786,9 +3767,6 @@ C&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 C
       IMPLICIT NONE
 !
-#include "priunit.h"
-#include "ccorb.h"
-#include "ccsdsym.h"
 !
       INTEGER LWORK, ISYDIS, ISYDEL, ISYMTR
 !
@@ -4334,7 +4312,6 @@ C  /* Deck ccrhs3_cd */
 !
       IMPLICIT NONE
 !
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "maxorb.h"
 #include "ccorb.h"
@@ -4487,7 +4464,6 @@ C
 !
       PARAMETER (ONE = 1.0D00, TWO = 2.0D00)
 #include "priunit.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
 !
       CALL QENTER('CCRHS3_EI')
@@ -4536,7 +4512,6 @@ C     Purpose: Calculate E-intermediates.
 C&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 C
       IMPLICIT NONE
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 !
@@ -4734,13 +4709,10 @@ C
       INTEGER ISYDIS, ISYMD, ISYMG, ISYMAB, NDISTG, NBATCH
       INTEGER IBATCH, NUMG, IG1, IG2, KOFF2, IG, KOFF1, ISYMA
       INTEGER ISYDEN, ISYMB, KAD, IDEL, KGB, NTOTA, NTOTG, LWORK
-#include "priunit.h"
-#include "maxorb.h"
       DOUBLE PRECISION ZERO, ONE, TWO
       DOUBLE PRECISION XINT(*), DENSIT(*), FOCK(*), WORK(LWORK)
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
 #include "ccorb.h"
-#include "symsq.h"
 #include "ccsdsym.h"
 C
       CALL QENTER('CC_AOFOCK3')
@@ -4832,14 +4804,12 @@ C          not be used directly for calculations with London-orbitals!!!
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
       PARAMETER(ZERO = 0.0D0,ONE = 1.0D0,XMONE=-1.0D0,TWO = 2.0D0)
       DIMENSION XINT(*),OMEGA2(*)
       DIMENSION XLAMPC(*),XLAMHC(*),XLAMDH(*),XLAMDP(*)
       DIMENSION WORK(LWORK)
       LOGICAL ANTISYM
 #include "ccorb.h"
-#include "symsq.h"
 #include "ccsdsym.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J) - 3)/2 + I + J
@@ -5335,13 +5305,8 @@ C  /* Deck ccrhs3_ij */
 !
       IMPLICIT NONE
 !
-#include "priunit.h"
-#include "maxorb.h"
 #include "ccorb.h"
-#include "symsq.h"
 #include "ccsdsym.h"
-#include "cclr.h"
-#include "ccsdio.h"
 !
       INTEGER LWORK, LWRK1, KEND1, KSCR1, ISYMJ, ISYMI, ISYMA
       INTEGER ISYMB, ISYMAI, ISYMAJ, ISYMBI, ISYMBJ
@@ -5498,13 +5463,8 @@ C  /* Deck ccrhs3_r2ij */
 !
       IMPLICIT NONE
 !
-#include "priunit.h"
-#include "maxorb.h"
 #include "ccorb.h"
-#include "symsq.h"
 #include "ccsdsym.h"
-#include "cclr.h"
-#include "ccsdio.h"
 !
       INTEGER LWORK, LWRK1, KEND1, KSCR1, ISYMJ, ISYMI, ISYMA
       INTEGER ISYMB, ISYMAI, ISYMAJ, ISYMBI, ISYMBJ, ISYVEC
@@ -5666,7 +5626,6 @@ C
 C     Purpose: Calculate A-term.
 C
       IMPLICIT NONE
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 !
@@ -5870,7 +5829,6 @@ C  /* Deck cc_t2sq3 */
       DOUBLE PRECISION T2AM(*), T2SQ(*)
       INTEGER ISYM, KOFF1, KOFF2, ISYMBJ, KOFF, ISYMAI, NAMP, NAI
       INTEGER NBJ
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 !
@@ -5934,7 +5892,6 @@ C  /* Deck cc_t2sq3 */
 !---------------------------------------------------------------
 !
       IMPLICIT NONE
-#include "priunit.h"
 !
       INTEGER LDA, LDB, M, N, I
       DOUBLE PRECISION A(LDA,*), B(LDB,*)
@@ -5968,7 +5925,6 @@ C  /* Deck sqmatr3 */
 !-----------------------------------------------------
 !
       IMPLICIT NONE
-#include "priunit.h"
       INTEGER I, J, NDIM, IJ
       DOUBLE PRECISION PKMAT(*), SQMAT(NDIM,NDIM)
       DOUBLE PRECISION ZERO,XMONE
@@ -6053,12 +6009,9 @@ C
 C     NOTE: Linear response options only valid and debugged for OMEGOR!
 C
       IMPLICIT NONE
-#include "priunit.h"
-#include "maxorb.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "symsq.h"
-#include "cclr.h"
 !
       INTEGER INDEX, ISYMBF, ISYMPC, ISYMO1, ISYMO2, ISYMC2, ICON
       INTEGER ISYMJ, ISYMI, ISYMIJ, ISALBE, ISYMAB, ISYBE, ISYAL

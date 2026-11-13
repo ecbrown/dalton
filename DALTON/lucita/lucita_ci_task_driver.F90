@@ -68,10 +68,8 @@
 #ifdef VAR_MPI
       integer(MPI_INTEGER_KIND):: my_STATUS(MPI_STATUS_SIZE)
 #endif
-#include "maxorb.h"
 #include "infpar.h"
 #include "parluci.h"
-#include "priunit.h"
 
       integer :: k1, k_resolution_mat, kfree, kfrsav, lfree
 !------------------------------------------------------------------------------
@@ -159,14 +157,10 @@
 
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
-#include "infpar.h"
 #include "parluci.h"
-#include "files.inc"
 ! parameters for dimensioning
 #include "mxpdim.inc"
 ! file numbers
-#include "clunit.inc"
 ! print flags
 #include "cprnt.inc"
 #include "lucinp.inc"
@@ -174,7 +168,6 @@
 ! contains enviro
 #include "crun.inc"
 #include "cicisp.inc"
-#include "oper.inc"
 #include "cgas.inc"
 #include "cands.inc"
 #include "glbbas.inc"
@@ -370,7 +363,6 @@
       use vector_xc_file_type
       implicit none
 #include "priunit.h"
-#include "maxorb.h"
 #include "infpar.h"
 #include "parluci.h"
 !----------------------------------------------------------------------

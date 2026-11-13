@@ -39,11 +39,9 @@ C
       IMPLICIT NONE  
 #include "priunit.h"
 #include "ccsdinp.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
 #include "ccfield.h"
 #include "ccorb.h"
-#include "inftap.h"
 #include "dummy.h"
 #include "ccnoddy.h"
 
@@ -733,11 +731,7 @@ c       -------------------------------------------
 #else
 #  include "implicit.h"
 #endif
-#include "priunit.h"
-#include "ccsdinp.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
-#include "ccfield.h"
 #include "ccorb.h"
 
       DOUBLE PRECISION AIBJCK
@@ -839,8 +833,6 @@ C------------------------------------------------------
 #  include "implicit.h"
 #endif
 #include "priunit.h"
-#include "ccsdinp.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 
@@ -1017,7 +1009,6 @@ C------------------------------------------------------
       IMPLICIT NONE  
 #include "priunit.h"
 #include "ccsdinp.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 #include "ccl1rsp.h"
@@ -1481,14 +1472,10 @@ c       -------------------------------
 #endif
 #include "priunit.h"
 #include "ccsdinp.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
 #include "ccfield.h"
 #include "ccorb.h"
-#include "ccr1rsp.h"
-#include "ccexci.h"
 #include "dummy.h"
-#include "inftap.h"
 
       LOGICAL LOCDBG, XI_ONLY
       PARAMETER (LOCDBG=.FALSE., XI_ONLY=.FALSE.)

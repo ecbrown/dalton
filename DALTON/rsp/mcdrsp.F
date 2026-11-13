@@ -40,9 +40,7 @@
 #include "wrkrsp.h"
 #include "infrsp.h"
 #include "infdim.h"
-#include "infpri.h"
 #include "inftap.h"
-#include "infsop.h"
 !
       LOGICAL BINMEM, LINEQ, OPTSAV, LMAXIT
       CHARACTER*8 LAB123(3),RESTAR, LAB1, LAB2
@@ -563,7 +561,6 @@ C     ^-----------------
 !          IF NTYPE.EQ.1 USE OLD TRIAL VECTORS
 !
 #include "implicit.h"
-#include "dummy.h"
       CHARACTER*8 LAB1, LAB2
       DIMENSION IBTYP(*),EIVAL(*),EIVEC(*),GD(*),REDGD(*)
       DIMENSION REDS(*),REDE(*),UDV(*),FCAC(*),H2AC(*),XINDX(*),WRK(*)
@@ -582,10 +579,7 @@ C
 #include "wrkrsp.h"
 #include "infrsp.h"
 #include "inftap.h"
-#include "infpri.h"
 #include "infdim.h"
-#include "infopt.h"
-#include "phpinf.h"
 C
       LOGICAL BinMem   !is output in this context
       LOGICAL FNDLAB, FOUND, CONV
@@ -946,7 +940,6 @@ C
 !  OLDVEC(KZYVAR), scratch array for old b-vectors on LU3
 !
 #include "implicit.h"
-#include "dummy.h"
       DIMENSION BVECS(*), IBTYP(*), OLDVEC(*)
 C
 #include "ibndxdef.h"
@@ -1331,7 +1324,6 @@ C--
 !  OLDVEC(KZYVAR), scratch array for old b-vectors on LU3
 !
 #include "implicit.h"
-#include "dummy.h"
       DIMENSION BVECS(*), IBTYP(*), OLDVEC(*), Xf(*), S2Xf(*)
 C
 #include "ibndxdef.h"
@@ -2394,7 +2386,6 @@ C
 !  WRK, real scratch array dimension kzyvar
 !  bcvec ( in second part) dimension 3*kzyred**2+2*kzyred
 #include "implicit.h"
-#include "dummy.h"
       DIMENSION IBTYP(*),GD(*),REDGD(*),REDE(*),REDS(*),
      *          UDV(*),BOVEC(*),BCVEC(*),EVECS(KZYVAR,*)
       DIMENSION EIVEC(KZYRED,*),EIVAL(*),XINDX(*),WRK(*)
@@ -2415,7 +2406,6 @@ C
 #include "inftap.h"
 #include "wrkrsp.h"
 #include "infind.h"
-#include "infpri.h"
 #include "absorp.h"
       DIMENSION IVENU(MAXNVE)
 !

@@ -1178,7 +1178,6 @@ C
 #include "maxorb.h"
 #include "ccdeco.h"
 #include "ccsdsym.h"
-#include "ccorb.h"
 
       INTEGER BJ
 

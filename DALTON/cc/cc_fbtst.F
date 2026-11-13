@@ -36,8 +36,6 @@ c/* Deck CC_FBTST */
 #include "priunit.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
-#include "ccorb.h"
-#include "maxorb.h"
 #include "ccroper.h"
 #include "ccr1rsp.h"
 #include "cco1rsp.h"

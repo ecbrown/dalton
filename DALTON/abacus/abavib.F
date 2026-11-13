@@ -847,7 +847,6 @@ C
 C
 #include "molde.h"
 #include "abainf.h"
-#include "cbilnr.h"
 #include "nuclei.h"
 #include "symmet.h"
 #include "pgroup.h"
@@ -1279,7 +1278,6 @@ C
      &          EVAL(NCORD), EVEC(NCORD,NCORD), EVECS(NCORD,NCORD),
      &          WRK(LWRK)
 C
-#include "abainf.h"
 #include "symmet.h"
 C
 C     *******************************************
@@ -1606,7 +1604,6 @@ C
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
       PARAMETER (THRLDP = 1.0D-4, D0 = 0.D0, DM1 = -1.0D0, D1 = 1.0D0)
       DIMENSION COORD(*), GRDPRJ(*), HESPRJ(NCORD,*), TRROVE(NCORD,*),
      &          NATTYP(*), WRK(*)
@@ -2400,7 +2397,6 @@ C  /* Deck vibv3 */
 C
 #include "symmet.h"
 #include "nuclei.h"
-#include "abainf.h"
 #include "inftap.h"
 #include "cbivib.h"
 #include "cbinum.h"
@@ -2717,9 +2713,7 @@ C  /* Deck vibroa */
       SUBROUTINE VIBROA(EVEC,FREQ,ROAAFQ,ROAGNQ,ROAGLQ,ROAAQ,WORK,LWORK,
      &                  NCORD,NUMMOD)
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
-#include "maxorb.h"
       DIMENSION EVEC(NCORD,NCORD), FREQ(NCORD),
      &          ROAAFQ(3,3,NFRVAL,NCORD), ROAGNQ(3,3,NFRVAL,NCORD),
      &          ROAGLQ(3,3,NFRVAL,NCORD), ROAAQ(3,3,3,NFRVAL,NCORD)
@@ -2794,7 +2788,6 @@ C     by G.Hangartner 20.11.1996
 C
 #include "priunit.h"
 #include "mxcent.h"
-#include "maxorb.h"
 #include "codata.h"
 #include "cbilnr.h"
 C
@@ -3094,7 +3087,6 @@ C     Determines the irep of a given normal coordinate, by comparing
 C     the results of symmetry operations with the character table.
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "maxaqn.h"
@@ -3318,7 +3310,6 @@ C
 #include "symmet.h"
 #include "cbiwlk.h"
 #include "abainf.h"
-#include "orgcom.h"
 
 C
       PREFAC = D1/(D4*XFAMU)

@@ -21,7 +21,6 @@ C     P. Salek and T. Helgaker October 2003
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
 #include "infpar.h"
 #include "inforb.h"
 #include "dftcom.h"
@@ -237,7 +236,6 @@ C
      &            RHOA,GRADA,HESA,DST,VFA,XCPOT,
      &            COORD,WGHT,FKSM)
 #include "implicit.h"
-#include "priunit.h"
 #include "inforb.h"
 #include "dftcom.h"
 #include "mxcent.h"
@@ -249,7 +247,6 @@ C
      &     FKSM(*),HESA(6,NBLEN),DST(NATOMS),VFA(NBLEN),XCPOT(NBLEN)
       EXTERNAL DFTENE
       COMMON /DKSMPRIV/ ENERGY_DFTKSM
-#include "dftinf.h"
 c
       DIMENSION BGRAD(NBLEN),BVX(2,NBLEN),BENERGY(NBLEN)
       DIMENSION VXC(NBLEN),VX(5)
@@ -570,7 +567,6 @@ c     do nothing when running serial code.
       DIMENSION DMAT(NBAST,NBAST)
 C
 #ifdef VAR_MPI
-#include "maxorb.h"
 #include "infpar.h"
 C defined parallel calculation types
 #include "iprtyp.h"
@@ -590,8 +586,6 @@ c
 #ifdef VAR_MPI
       SUBROUTINE DFT_KSMSLAVE(WRK,LWRK,IPRINT)
 #include "implicit.h"
-#include "maxorb.h"
-#include "infpar.h"
 #include "inforb.h"
       DIMENSION WRK(LWRK)
       CALL QENTER('DFT_KSMSLAVE')
@@ -612,7 +606,6 @@ c
       SUBROUTINE KSMSYNC(DMAT)
       use dalton_mpi_interface
 #include "implicit.h"
-#include "priunit.h"
 #include "inforb.h"
 #include "mxcent.h"
 #include "dftacb.h"
@@ -629,8 +622,6 @@ c
       DIMENSION FMAT(*), WRK(LFREE)
 #ifdef VAR_MPI
 c
-#include "maxorb.h"
-#include "infpar.h"
 #include "inforb.h"
       IF(LFREE.LE.N2BASX) CALL STOPIT('KSMCOLLECT',' ',LFREE,N2BASX)
       ETMP = ENERGY

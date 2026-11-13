@@ -132,7 +132,6 @@ c /* deck cc_iabj */
 #else
 #  include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "maxorb.h"
@@ -393,7 +392,6 @@ c /* deck cc_iabj0 */
 #else
 #  include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "maxorb.h"
@@ -857,8 +855,6 @@ c /* deck cc_iajb1 */
 #endif
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "maxorb.h"
-#include "ccisao.h"
 
       DOUBLE PRECISION XIAG(*), XIABJ(*), XLAMDA(*)
 
@@ -902,8 +898,6 @@ c /* deck cc_ijba1 */
 #endif
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "maxorb.h"
-#include "ccisao.h"
 
       DOUBLE PRECISION XIJG(*), XIJBA(*), XLAMDA(*)
 

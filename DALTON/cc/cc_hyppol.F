@@ -49,7 +49,6 @@ c /* deck cc_hyppol */
 #include "second.h"
 #include "dummy.h"
 #include "ccsections.h"
-#include "ccslvinf.h"
 
 * local parameters:
       CHARACTER*(19) MSGDBG

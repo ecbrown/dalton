@@ -25,7 +25,6 @@ C       Michael J. G. Peach, Peter Benfield, Trygve Helgaker, and David J. Tozer
 C       J.  Chem. Phys. 128, 044118 (2008), DOI:10.1063/1.2831900
 C
 #include "implicit.h"
-#include "dummy.h"
 #include "inforb.h"
 #include "priunit.h"
       PARAMETER (D1 = 1.0D0)
@@ -79,7 +78,6 @@ C     T. Helgaker
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
 #include "inforb.h"
 #include "inftap.h"
 C
@@ -159,7 +157,6 @@ C
       use dalton_mpi_interface
 #if defined (VAR_MPI)
 #include "implicit.h"
-#include "maxorb.h"
 #include "infpar.h"
 C defined parallel calculation types
 #include "iprtyp.h"
@@ -186,13 +183,10 @@ C
       SUBROUTINE DFT_MOMO_SLAVE(WORK,LWORK,IPRINT)
       use dalton_mpi_interface
 #include "implicit.h"
-#include "mxcent.h"
-#include "maxorb.h"
 #include "infpar.h"
 #include "inforb.h"
 C
       DIMENSION WORK(LWORK)
-#include "dftcom.h"
       EXTERNAL DFTMO2
       LOGICAL DFT_ISGGA
       EXTERNAL DFT_ISGGA
@@ -220,7 +214,6 @@ C
       use dalton_mpi_interface
 #if defined (VAR_MPI)
 #include "implicit.h"
-#include "mxcent.h"
       DIMENSION CMO2(IDIM,2), WORK(LWORK)
       CALL DCOPY(2*IDIM,CMO2,1,WORK,1)
       CALL MPI_REDUCE(WORK,CMO2,2*IDIM,MPI_DOUBLE_PRECISION,

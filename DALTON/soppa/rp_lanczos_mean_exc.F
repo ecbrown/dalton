@@ -35,11 +35,8 @@ C
 C          
       IMPLICIT NONE
 C            
-#include "priunit.h"
 C
 #include "ccsdsym.h"
-#include "ccorb.h"
-#include "soppinf.h"      
 C codata.h has the constant, XTEV, to convert from Hartree to eV      
 #include "codata.h"
 C

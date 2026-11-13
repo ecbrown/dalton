@@ -31,15 +31,11 @@ C---------------------------------------------------------------------
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
 #include "iratdef.h"
 #include "ccorb.h"
-#include "aovec.h"
 #include "ccsdinp.h"
 #include "cclr.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
-#include "leinf.h"
 #include "ccinftap.h"
 #include "dummy.h"
 C
@@ -302,18 +298,9 @@ C---------------------------------------------------------------------
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
-#include "iratdef.h"
-#include "ccorb.h"
-#include "aovec.h"
 #include "ccsdinp.h"
-#include "cclr.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
-#include "leinf.h"
-#include "dummy.h"
 #include "ccfro.h"
-#include "ccroper.h"
 #include "cclists.h"
 C
 C------------------------------------------------------------
@@ -591,17 +578,9 @@ C---------------------------------------------------------------------
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
-#include "iratdef.h"
-#include "ccorb.h"
-#include "aovec.h"
 #include "ccsdinp.h"
-#include "cclr.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
-#include "leinf.h"
 #include "ccfro.h"
-#include "ccroper.h"
 #include "cclists.h"
 C
       DIMENSION WORK(LWORK)

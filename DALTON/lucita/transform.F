@@ -51,7 +51,6 @@
 #include "intform.inc"
 #include "orbinp.inc"
 #include "cicisp.inc"
-#include "cstate.inc"
       COMMON/CANDS/ICSM,ISSM,ICSPC,ISSPC
       REAL*8 INPRDD
 *. Input
@@ -571,8 +570,6 @@
 #else
       IMPLICIT REAL*8(A-H,O-Z)
 #endif
-#include "maxorb.h"
-#include "infpar.h"
 #include "parluci.h"
 #include "priunit.h"
 *. General input

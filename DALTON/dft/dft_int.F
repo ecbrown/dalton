@@ -74,13 +74,11 @@ C
 C Used
 C  dftcom.h : IPRDFT, ?
 C
-#include "priunit.h"
 #include "inforb.h"
 #include "mxcent.h"
 #include "dftcom.h"
 #include "nuclei.h"
 #include "dftacb.h"
-#include "maxorb.h"
       DIMENSION DMAT(NBAST,NBAST,NDMAT), WORK(LWORK), CBDATA(*)
       EXTERNAL CB
       LOGICAL DOLND, DOTAU, DOMGH, DFT_NEED_LAPLACIAN
@@ -161,7 +159,6 @@ C
 #include "dftacb.h"
 #include "dftcom.h"
 #include "dftbrhs.h"
-#include "abainf.h"
 #include "nuclei.h"
 #include "infpar.h"
 C     choose reasonably large. Exceeding this limit means that boxes are
@@ -400,7 +397,6 @@ c
 c     NORBT, N2ORBX,NOCCT, NVIRT are needed for....?
       use dalton_mpi_interface
 #include "implicit.h"
-#include "priunit.h"
 #include "aovec.h"
 #include "maxaqn.h"
 #include "maxmom.h"
@@ -542,8 +538,6 @@ c
 #include "implicit.h"
 #ifdef VAR_MPI
 c
-#include "maxorb.h"
-#include "infpar.h"
       A = ELECTRONS
 !     print *, 'A is for mynum',mynum
       CALL MPI_Reduce(A,ELECTRONS,1,MPI_DOUBLE_PRECISION,MPI_SUM,
@@ -563,7 +557,6 @@ c
       DIMENSION RHO(NVCLEN), GRAD(3,NVCLEN),TMP(NVCLEN,NBAST)
       DIMENSION TMPx(NVCLEN,NBAST),TMPy(NVCLEN,NBAST)
       DIMENSION TMPz(NVCLEN,NBAST),HES(6,NVCLEN)
-#include "priunit.h"
 c
       CALL zeroorbs(TMP,NBLOCKS,IBLOCKS,LDAIB,NVCLEN)
       CALL zeroorbs(TMPx,NBLOCKS,IBLOCKS,LDAIB,NVCLEN)

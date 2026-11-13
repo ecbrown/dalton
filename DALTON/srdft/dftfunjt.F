@@ -1814,7 +1814,6 @@ C     Date  : 16-02-05
 C     Revision: Introduce d1E and d2E arrays (17-02-16), E. D. Hedegaard
 C*****************************************************************************
       implicit none
-#include "priunit.h"
       external ESR
 
       integer, intent(in) :: norder
@@ -4481,7 +4480,6 @@ C
 C     Created: 18-08-09, J. Toulouse
 C*****************************************************************************
       implicit none
-#include "pi.h"
       logical, intent(in) :: dospin
       real*8, intent(in) :: rhoc, rhos, mu
       real*8, intent(out) :: e

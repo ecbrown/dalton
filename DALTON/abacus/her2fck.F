@@ -50,8 +50,6 @@ C*****************************************************************************
       use rma_windows
 
 #include "implicit.h"
-#include "priunit.h"
-#include "maxorb.h"
 #include "infpar.h"
 #include "mxcent.h"
 #include "nuclei.h"
@@ -64,7 +62,6 @@ C*****************************************************************************
      &          DMAT(NBASIS,NBASIS,NDMAT), IFCTYP(NDMAT),
      &          DNSBUF(2,NDMAT),DINTSKP(2,4),WORK(LWORK)
 #include "twocom.h"
-#include "expcom.h"
 C
       CALL QENTER('INTFCK')
 #include "memint.h"
@@ -140,7 +137,6 @@ C*****************************************************************************
 #include "implicit.h"
 
 #include "maxaqn.h"
-#include "aovec.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "infpar.h"
@@ -166,7 +162,6 @@ C*****************************************************************************
        integer, parameter  :: my_MPI_LOCK_SHARED = MPI_LOCK_SHARED ! fix any int32/int64 incompability
 #endif
 #include "twocom.h"
-#include "expcom.h"
 #include "dftcom.h"
 #include "symmet.h"
 #include "priunit.h"
@@ -574,7 +569,6 @@ C  /* Deck sklfck */
      &                  EXPECT,PERTUR,NODV,MAXDER,LONDON,NDMAT,ISYMDM,
      &                  IFCTYP,IATOME,SPNORB)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "maxorb.h"
 #include "dummy.h"

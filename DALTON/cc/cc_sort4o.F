@@ -34,7 +34,6 @@ C  /* Deck cc_sort4o */
 #  include "implicit.h"
 #endif
 #include "ccorb.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
       INTEGER ISYM4O, IOPT
       DOUBLE PRECISION XKJIL(*), XJKLI(*)
@@ -112,7 +111,6 @@ C  /* Deck cc_sort4o2 */
 #  include "implicit.h"
 #endif
 #include "ccorb.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
       LOGICAL LINV
       INTEGER ISYM4O, IOPT

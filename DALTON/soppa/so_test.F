@@ -14,7 +14,6 @@ C              which are generated as linear combinations of
 C              previously calculated linear transformed vectors.
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "soppinf.h"
 #include "ccsdsym.h"
 C

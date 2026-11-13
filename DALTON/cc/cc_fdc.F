@@ -28,16 +28,10 @@ C---------------------------------------------------------------------
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
-#include "iratdef.h"
 #include "dummy.h"
-#include "ccorb.h"
-#include "aovec.h"
 #include "ccsdinp.h"
 #include "cclr.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
-#include "leinf.h"
 C
       DIMENSION WORK(LWORK),ITADR(2),RESULT(*)
       PARAMETER (XHALF = 0.5D00,XMTWO = -2.0D00, DELTA = 1.0D-07)

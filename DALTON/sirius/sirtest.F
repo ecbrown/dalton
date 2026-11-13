@@ -32,7 +32,6 @@ C
 C Used from common blocks:
 C   INFVAR : NCONF,NWOPT,JWOPSY
 C
-#include "maxorb.h"
 #include "priunit.h"
 #include "infvar.h"
 #include "infpri.h"

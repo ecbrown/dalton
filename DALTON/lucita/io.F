@@ -25,7 +25,6 @@ C
       subroutine set_file_handles(irefsm)
 *
 #include "implicit.h"
-#include "priunit.h"
 #include "parluci.h"
 #include "files.inc"
 #include "clunit.inc"

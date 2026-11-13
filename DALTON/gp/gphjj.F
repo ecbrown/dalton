@@ -511,7 +511,6 @@ C  30-oct-1992 hjaaj  zero f(ab) to avoid round-off errors
 C                     absolute conv.threshold SD=C1
 C  18-aug-2005 wmk    Changed C1 to 1.D-15
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION F(*),V(NROWV,*)
       DIMENSION BIG(*) ,JBIG(*)
       PARAMETER (D0 = 0.0D0, D1 = 1.0D0, ROOT2 = 0.707106781186548D0)
@@ -1142,7 +1141,6 @@ C
 #include "priunit.h"
       DIMENSION INTX(N)
       CHARACTER*80 FNNAME, FNNM2
-#include "inftap.h"
 #include "chrnos.h"
 C
       IF ((JBUF + N) .GT. I2GB) THEN
@@ -1190,7 +1188,6 @@ C
 #include "priunit.h"
       DIMENSION X(N)
       CHARACTER*80 FNNAME, FNNM2
-#include "inftap.h"
 #include "chrnos.h"
 C
       WRITE (IT) N
@@ -1240,7 +1237,6 @@ C
 #include "priunit.h"
       DIMENSION INTX(N)
       CHARACTER*80 FNNAME, FNNM2
-#include "inftap.h"
 #include "chrnos.h"
 C
       IF ((JBUF + N) .GT. I2GB) THEN
@@ -1293,7 +1289,6 @@ C
       DIMENSION X(*)
       LOGICAL READ
       CHARACTER*80 FNNAME, FNNM2
-#include "inftap.h"
 #include "chrnos.h"
 C
       READ (IT, END=30) N

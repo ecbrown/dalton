@@ -49,15 +49,11 @@
 *. Input
       use lucita_mcscf_srdftci_cfg
       IMPLICIT REAL*8(A-H,O-Z)
-#include "priunit.h"
 #include "mxpdim.inc"
 #include "wrkspc.inc"
 #include "lucinp.inc"
 #include "orbinp.inc"
-#include "cstate.inc"
-#include "csm.inc"
 #include "crun.inc"
-#include "cprnt.inc"
 *.CSMPRD
       INTEGER ADASX,ASXAD,ADSXA,SXSXDX,SXDXSX
       COMMON/CSMPRD/ADASX(MXPOBS,MXPOBS),ASXAD(MXPOBS,2*MXPOBS),

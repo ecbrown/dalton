@@ -27,8 +27,6 @@ C     identify the position of ECP atoms.
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "gnrinf.h"
-#include "maxorb.h"
 #include "infpar.h"
 #include "ecpinf.h"
 C

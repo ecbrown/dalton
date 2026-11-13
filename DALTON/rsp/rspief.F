@@ -15,9 +15,7 @@ C
       DIMENSION UDVTR(*),DVTR(*),DTVTR(*)
 C
 C
-#include "maxorb.h"
 #include "priunit.h"
-#include "infpri.h"
 #include "infrsp.h"
 #include "inftap.h"
 #include "wrkrsp.h"
@@ -78,7 +76,6 @@ C
       DIMENSION SVEC(KZYVAR,*),     WRK(*)
       DIMENSION UDVTR(*),DVTR(*),DTVTR(N2ASHX,*)
 C
-#include "iratdef.h"
 C
       PARAMETER ( D0 = 0.0D0 , D2 = 2.0D0 , THRZER = 1.0D-14 )
       LOGICAL FNDLAB
@@ -89,17 +86,12 @@ C    INFINP : ?
 C    INFORB : NNASHX, NNORBX, NNBASX, etc.
 C    INFTAP : LUSOL, LBSYMB
 C
-#include "maxorb.h"
 #include "mxcent.h"
 #include "pcmdef.h"
 #include "priunit.h"
-#include "orgcom.h"
-#include "infinp.h"
 #include "inforb.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
-#include "inftap.h"
-#include "infpri.h"
 #include "pcm.h"
 #include "pcmlog.h"
 
@@ -380,7 +372,6 @@ C    WRKRSP :
 C    INFTAP : LUSOL,  LBSYMB
 C
 #include "pcmdef.h"
-#include "maxorb.h"
 #include "mxcent.h"
 Ckr     VTEX and QTEX should be brought into this subroutine through
 Ckr     the call
@@ -389,7 +380,6 @@ Ckr     the call
       LOGICAL FILE_EXIST
 #include "orgcom.h"
 #include "priunit.h"
-#include "infinp.h"
 #include "pcm.h"
 #include "pcmlog.h"
 #include "inforb.h"
@@ -397,7 +387,6 @@ Ckr     the call
 #include "infrsp.h"
 #include "wrkrsp.h"
 #include "inftap.h"
-#include "infpri.h"
 #include "infpar.h"
 #include "qm3.h"
 C
@@ -812,19 +801,10 @@ C  /* Deck pcm_comp_pot */
       SUBROUTINE PCM_COMP_POT(MOCOEF, DENMAT, DENTRP, BOVECS, 
      &                        XJSQ, XJSQT, NOSIM, KSYMP, WORK, LWORK)
 #include "implicit.h"
-#include "priunit.h"
-#include "dummy.h"
-#include "thrzer.h"
-#include "iratdef.h"
 #include "mxcent.h"
 #include "pcmdef.h"
 #include "pcm.h"
-#include "pcmlog.h"
-#include "qm3.h"
-#include "orgcom.h"
-#include "dftcom.h"
 #include "inforb.h"
-#include "infrsp.h"
 #include "infvar.h"
 
       DIMENSION MOCOEF(*), DENMAT(*), DENTRP(*), BOVECS(*),
@@ -895,7 +875,6 @@ C /* Deck pcm_comp_el_pot1 */
 #include "inforb.h"
 #include "priunit.h"
 #include "infrsp.h"
-#include "maxorb.h"
 #include "infpar.h"
 #include "qm3.h"
 

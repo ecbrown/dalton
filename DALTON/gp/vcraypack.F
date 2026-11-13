@@ -23,7 +23,6 @@ C    this one is cheaper.
 C
 #include "implicit.h"
       PARAMETER(D0=0.0D0)
-#include "priunit.h"
       DIMENSION A(*),B(*),C(*)
       DO 100 IROW=0,NROW-1
       DO 100 ICOL=0,NCOL-1

@@ -45,12 +45,8 @@ C
 #include "infind.h"
 #include "infdim.h"
 #include "infrsp.h"
-#include "infpri.h"
 #include "orbtypdef.h"
-#include "rspprp.h"
-#include "infhyp.h"
 #include "infspi.h"
-#include "cbgetdis.h"
 #include "infdis.h"
 C
  
@@ -557,17 +553,8 @@ C Olav Vahtras
 C Dec 9 1991
 C
 #include "implicit.h"
-#include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
-#include "infind.h"
-#include "infdim.h"
-#include "infrsp.h"
-#include "infpri.h"
-#include "orbtypdef.h"
-#include "rspprp.h"
-#include "infhyp.h"
-#include "infspi.h"
       LOGICAL LORB,LCON
       DIMENSION FI(*),FA(*),QA(*),QB(*),H2X(*),H2XAC(*),H2ACAC(*)
       DIMENSION DEN1(*),DEN2A(*),DEN2B(*),PVDEN(*)
@@ -635,13 +622,6 @@ C
 #include "priunit.h"
 #include "inforb.h"
 #include "infind.h"
-#include "infdim.h"
-#include "infrsp.h"
-#include "infpri.h"
-#include "orbtypdef.h"
-#include "rspprp.h"
-#include "infhyp.h"
-#include "infspi.h"
       LOGICAL LORB,LCON
       DIMENSION FI(*),FA(*),QA(*),QB(*)
       DIMENSION H2X(*),H2XAC(*),H2ACAC(*),ZYMAT(*)
@@ -743,15 +723,9 @@ C
 #include "dftcom.h"
 #include "maxorb.h"
 #include "priunit.h"
-#include "wrkrsp.h"
 #include "infrsp.h"
-#include "rspprp.h"
-#include "infhyp.h"
-#include "infdim.h"
 #include "infind.h"
 #include "inforb.h"
-#include "infpri.h"
-#include "infspi.h"
 C
       DIMENSION FI(NORBT,NORBT), H2X(NORBT,NORBT)
       CALL QENTER('FIXAD1')
@@ -934,15 +908,9 @@ C
 C
 #include "maxorb.h"
 #include "priunit.h"
-#include "wrkrsp.h"
 #include "infrsp.h"
-#include "rspprp.h"
-#include "infhyp.h"
-#include "infdim.h"
 #include "infind.h"
 #include "inforb.h"
-#include "infpri.h"
-#include "infspi.h"
 #include "dftcom.h"
 C
       DIMENSION FI(NORBT,NORBT), H2X(NORBT,NORBT)
@@ -1178,14 +1146,9 @@ C
 C
 #include "maxorb.h"
 #include "priunit.h"
-#include "wrkrsp.h"
 #include "infrsp.h"
-#include "rspprp.h"
-#include "infhyp.h"
-#include "infdim.h"
 #include "infind.h"
 #include "inforb.h"
-#include "infpri.h"
 #include "infspi.h"
 C
       DIMENSION DEN1(NASHT,NASHT),FA(NORBT,NORBT), H2X(NORBT,NORBT)
@@ -1395,14 +1358,9 @@ C
 C
 #include "maxorb.h"
 #include "priunit.h"
-#include "wrkrsp.h"
-#include "rspprp.h"
-#include "infhyp.h"
 #include "infrsp.h"
-#include "infdim.h"
 #include "infind.h"
 #include "inforb.h"
-#include "infpri.h"
 #include "infspi.h"
 C
       DIMENSION FA(NORBT,NORBT), H2X(NORBT,NORBT)
@@ -1708,10 +1666,6 @@ C
 #include "inforb.h"
 #include "infdim.h"
 #include "infind.h"
-#include "wrkrsp.h"
-#include "infpri.h"
-#include "rspprp.h"
-#include "infhyp.h"
 C
       DIMENSION QA(NORBT,NASHDI),QB(NORBT,NASHDI)
       DIMENSION DEN2A(NASHT,NASHT,NASHT,NASHT)
@@ -1914,10 +1868,6 @@ C
 #include "inforb.h"
 #include "infdim.h"
 #include "infind.h"
-#include "wrkrsp.h"
-#include "infpri.h"
-#include "rspprp.h"
-#include "infhyp.h"
 C
       DIMENSION QA(NORBT,NASHDI),QB(NORBT,NASHDI)
       DIMENSION DEN2A(NASHT,NASHT,NASHT,NASHT)
@@ -2223,9 +2173,6 @@ C  /* Deck disac2 */
 #include "inforb.h"
 #include "infrsp.h"
 #include "infind.h"
-#include "rspprp.h"
-#include "infhyp.h"
-#include "infpri.h"
       DIMENSION H2XAC(N2ASHX)
       DIMENSION H2ACAC(N2ASHX,NASHT,NASHT)
       DIMENSION ZYMAT(NORBT,NORBT)

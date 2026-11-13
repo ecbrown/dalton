@@ -32,13 +32,9 @@ C
       USE lrescinf_module
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
-#include "nuclei.h"
-#include "abainf.h"
       PARAMETER (NTABLE = 6, D0 = 0.0D0)
       LOGICAL NEWDEF
       CHARACTER PROMPT*1, WORD*7, TABLE(NTABLE)*7, WORD1*7
-#include "spnout.h"
 C                      1         2         3         4
       DATA TABLE /'.PRINT ','.PRTALL','.ORBCON','.PQPKIN',
 C                      5         6
@@ -125,10 +121,8 @@ C     Juan J. Aucar       April 2021 (EFG)
 C
       USE lrescinf_module
 #include "implicit.h"
-#include "mxcent.h"
 #include "cbiqr.h"
 #include "abainf.h"
-#include "inforb.h"              
 C
       PARAMETER(D0 = 0.0D+0)
 
@@ -171,11 +165,7 @@ C Author:
 C     Juan J. Aucar, 2021. Revisited in 2024
       USE lrescinf_module
 #include "implicit.h"
-#include "dummy.h"
 #include "mxcent.h"
-#include "priunit.h"
-#include "wrkrsp.h"
-#include "inforb.h"
 #include "nuclei.h"
 C
 C

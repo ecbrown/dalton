@@ -69,7 +69,6 @@ C
 #include "dummy.h"
 #include "r12int.h"
 #include "maxorb.h"
-#include "mxcent.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
@@ -78,23 +77,16 @@ C
 #include "ccfield.h"
 #include "cclr.h"
 #include "ccfop.h"
-#include "leinf.h"
 #include "gnrinf.h"
-#include "ccrspprp.h"
 #include "ccpack.h"
 #include "eribuf.h"
-#include "cbieri.h"
 #include "ccroper.h"
-#include "cch2d.h"
-#include "soppinf.h" 
 Cholesky
-#include "cc_cho.h"
 #include "ccdeco.h"
 #include "chodbg.h"
 #include "chomp2.h"
 #include "chocc2.h"
 C
-#include "center.h"
 Cholesky  
 C
       PARAMETER (NTABLE = 129)
@@ -864,7 +856,6 @@ C
 #include "ccsdinp.h"
 #include "ccsections.h"
 #include "cclres.h"
-#include "ccqr2r.h"
 #include "ccfield.h"
 #include "ccsdsym.h"
 C
@@ -1022,14 +1013,12 @@ C
 C     ASM & JCh  February 1996
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "nuclei.h"
 #include "symmet.h"
 #include "ccfield.h"
-#include "ccorb.h"
 C
       PARAMETER (ZERO = 0.0D0)
 C
@@ -1212,8 +1201,6 @@ C=====================================================================*
 #include "cclr.h"
 #include "cclres.h"
 #include "leinf.h"
-#include "cclrinf.h"
-#include "ccrspprp.h"
 #include "ccexci.h"
 !SONIA: CVS and IONISATION
 #include "ccexcicvs.h"
@@ -1844,10 +1831,6 @@ C=====================================================================*
 #include "ccsections.h"
 #include "ccsdsym.h"
 #include "cclr.h"
-#include "leinf.h"
-#include "cclrinf.h"
-#include "ccrspprp.h"
-#include "ccexci.h"
 #include "cclres.h"
 
 * local parameters:
@@ -2476,7 +2459,6 @@ C=====================================================================*
       IMPLICIT NONE
 #include "priunit.h"
 #include "ccsections.h"
-#include "ccrspprp.h"
 #include "ccopainf.h"
 #include "cctpainf.h"
 #include "ccxopainf.h"
@@ -3473,11 +3455,6 @@ C=====================================================================*
 #include "ccsections.h"
 #include "ccsdsym.h"
 #include "cclr.h"
-#include "cclres.h"
-#include "leinf.h"
-#include "cclrinf.h"
-#include "ccrspprp.h"
-#include "ccexci.h"
 #include "ccqr2r.h"
 
 * local parameters:
@@ -3720,12 +3697,7 @@ C=====================================================================*
 #include "ccsections.h"
 #include "ccsdsym.h"
 #include "cclr.h"
-#include "leinf.h"
-#include "cclrinf.h"
-#include "ccrspprp.h"
-#include "ccexci.h"
 #include "ccgr.h"
-#include "ccfdgeo.h"
 
 * local parameters:
       CHARACTER SECNAM*(7)
@@ -3864,10 +3836,6 @@ C=====================================================================*
 #include "ccsections.h"
 #include "ccsdsym.h"
 #include "cclr.h"
-#include "leinf.h"
-#include "cclrinf.h"
-#include "ccrspprp.h"
-#include "ccexci.h"
 #include "ccexgr.h"
 
 * local parameters:
@@ -4129,8 +4097,6 @@ C=====================================================================*
 #include "ccsdsym.h"
 #include "cclr.h"
 #include "ccfop.h"
-#include "cclrinf.h"
-#include "ccrspprp.h"
 
 * local parameters:
       CHARACTER SECNAM*(9)
@@ -4437,7 +4403,6 @@ C#endif
 #include "ccsections.h"
 #include "ccsdsym.h"
 #include "cclrinf.h"
-#include "ccrspprp.h"
 #include "mxcent.h"
 #include "nuclei.h"
 #include "codata.h"
@@ -9868,7 +9833,6 @@ C     Purpose: Set up operator list for CTOCD calculations
 C
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "cclrinf.h"
 #include "ctocdcc.h"
 C
@@ -10551,7 +10515,6 @@ C=====================================================================*
       IMPLICIT NONE
 #include "priunit.h"
 #include "ccsdinp.h"
-#include "ccsections.h"
 #include "ccsdsym.h"
 #include "ccfield.h"
 #include "ccslvinf.h"

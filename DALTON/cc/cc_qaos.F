@@ -41,8 +41,6 @@ C
 #else
 #  include "implicit.h"
 #endif
-#include "priunit.h"
-#include "dummy.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 

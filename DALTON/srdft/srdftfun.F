@@ -136,7 +136,6 @@ C*****************************************************************************
       implicit none
 !#include "pi.h" --" pi, pi2
 #include "pi.h" 
-#include "priunit.h" 
       integer, intent(in) :: diff_order
       real*8, intent(in) :: rho(4), mu
       real*8, intent(out) :: E, d1E(9), d2E(45)
@@ -270,7 +269,6 @@ C*****************************************************************************
       implicit none
 !#include "pi.h" --" pi, pi2
 #include "pi.h" 
-#include "priunit.h" 
       integer, intent(in) :: diff_order
       real*8, intent(in) :: rho(4), gamma_vec(6), mu
       real*8, intent(out) :: E, d1E(9), d2E(45)
@@ -457,7 +455,6 @@ C*****************************************************************************
       implicit none
 !#include "pi.h" --" pi, pi2
 #include "pi.h" 
-#include "priunit.h" 
       integer, intent(in) :: diff_order
       real*8, intent(in) :: rho(4), gamma_vec(6), tau(4), mu
       real*8, intent(out) :: E, d1E(9), d2E(45)
@@ -654,7 +651,6 @@ C            d1E, vector of first derivatives of energy
 C            d2E, vector of second derivatives of energy
 C*****************************************************************************
       implicit none
-#include "priunit.h" 
       integer, intent(in) :: diff_order, special_case
       real*8, intent(in) :: rho(2), mu
       real*8, intent(out) :: E, d1E(9), d2E(45)
@@ -728,7 +724,6 @@ C            d1E, vector of first derivatives of energy
 C            d2E, vector of second derivatives of energy
 C*****************************************************************************
       implicit none
-#include "priunit.h" 
       integer, intent(in) :: diff_order, special_case
       real*8, intent(in) :: rho(2), mu
       real*8, intent(out) :: E, d1E(9), d2E(45)
@@ -806,7 +801,6 @@ C            d1E, vector of first derivatives of energy
 C            d2E, vector of second derivatives of energy
 C*****************************************************************************
       implicit none
-#include "priunit.h" 
       integer, intent(in) :: diff_order, special_case
       real*8, intent(in) :: rho(2), gamma_xx(3), mu
       real*8, intent(out) :: E, d1E(9), d2E(45)
@@ -882,7 +876,6 @@ C            d1E, vector of first derivatives of energy
 C            d2E, vector of second derivatives of energy
 C*****************************************************************************
       implicit none
-#include "priunit.h" 
       integer, intent(in) :: diff_order, special_case
       real*8, intent(in) :: rho(2), gamma_xx(3), tau(2), mu
       real*8, intent(out) :: E, d1E(9), d2E(45)
@@ -967,7 +960,6 @@ C            d1E, vector of first derivatives of energy
 C            d2E, vector of second derivatives of energy
 C*****************************************************************************
       implicit none
-#include "priunit.h" 
       integer, intent(in) :: diff_order, special_case
       real*8, intent(in) :: rho(2), gamma_xx(3)
       real*8, intent(out) :: E, d1E(9), d2E(45)
@@ -1044,8 +1036,6 @@ C            d2E, vector of second derivatives of energy
 C*****************************************************************************
       implicit none
 !#include "pi.h" --" pi, pi2
-#include "pi.h" 
-#include "priunit.h" 
       integer, intent(in) :: diff_order
       real*8, intent(in) :: rho(4), gamma_vec(6), mu
       real*8, intent(out) :: E, d1E(9), d2E(45)
@@ -1140,7 +1130,6 @@ C            d1E, vector of first derivatives of energy
 C            d2E, vector of second derivatives of energy
 C*****************************************************************************
       implicit none
-#include "priunit.h" 
       integer, intent(in) :: diff_order, special_case
       real*8, intent(in) :: rho(2)
       real*8, intent(out) :: E, d1E(9), d2E(45)

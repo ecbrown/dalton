@@ -508,7 +508,6 @@ C     Analyze for errors.
 C
 #include "implicit.h"
       DIMENSION XINT(*), XCIA(*)
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 #include "ciarc.h"
@@ -650,7 +649,6 @@ C
 #include "implicit.h"
 #include "ccsdsym.h"
 #include "dccsdsym.h"
-#include "ccorb.h"
 
       PARAMETER (XMONE = -1.0D0, ZERO = 0.0D0, ONE = 1.0D0)
       PARAMETER (BIG = 1.0D10)
@@ -692,7 +690,6 @@ C
 #include "implicit.h"
 #include "maxorb.h"
 #include "ccdeco.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 #include "ciarc.h"
@@ -757,12 +754,10 @@ C
 #include "maxorb.h"
 #include "ccisvi.h"
 #include "ccdeco.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 #include "dccsdsym.h"
 #include "ccorb.h"
 #include "ciarc.h"
-#include "chomp2.h"
 
       CHARACTER*10 SECNAM
       PARAMETER (SECNAM = 'CC_CIADBG2')

@@ -20,9 +20,7 @@
       PARAMETER(D0 = 0D0, D1 = 1D0,D2 = 2D0, D3 = 3D0)
 #include "dummy.h"
 #include "maxaqn.h"
-#include "mxcent.h"
 #include "ccom.h"
-#include "nuclei.h"
 #include "priunit.h"
       DIMENSION NUCORB(NHTYP,2),AA(2,NHTYP,2)
       DIMENSION RADWT(NRADPT), RADNDE(NRADPT)

@@ -37,14 +37,11 @@ C
 #include "priunit.h"
 #include "ccexgr.h"
 #include "ccgr.h"
-#include "maxorb.h"
 #include "cclists.h"
 #include "mxcent.h"
 #include "nuclei.h"
 #include "energy.h"
 #include "ccroper.h"
-#include "ccr1rsp.h"
-#include "cco1rsp.h"
 #include "ccsdinp.h"
 
       LOGICAL LOCDBG

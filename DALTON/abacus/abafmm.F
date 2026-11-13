@@ -20,7 +20,6 @@ C  /* Deck fmminp */
       SUBROUTINE FMMINP(WORD)
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
       PARAMETER (NTABLE = 4)
       LOGICAL NEWDEF
       CHARACTER PROMPT*1, WORD*7, TABLE(NTABLE)*7, WORD1*7
@@ -104,7 +103,6 @@ C  /* Deck fmmini */
 C     Initialize /CBIFMM/
 C
 #include "implicit.h"
-#include "mxcent.h"
 #include "abainf.h"
 #include "cbifmm.h"
 C     CHARACTER OUTCEN*60                          !maw
@@ -131,12 +129,6 @@ C     M. Watson & T. Helgaker
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "dummy.h"
-#include "mxcent.h"
-#include "maxaqn.h"
-#include "maxorb.h"
-#include "maxmom.h"
-#include "iratdef.h"
 #include "inforb.h"
 #include "cbifmm.h"
       DIMENSION WORK(LWORK)
@@ -175,25 +167,12 @@ C
 C     M. Watson & T. Helgaker
 C
 #include "implicit.h"
-#include "dummy.h"
-#include "iratdef.h"
-#include "priunit.h"
-#include "mxcent.h"
-#include "maxmom.h"
-#include "maxorb.h"
-#include "aovec.h"
 C
       DIMENSION SPHINT(NNBASX,NCOMP), DENMAT(NNBASX),
      &          AOCOOR(NBAST,3), AOEXP(NBAST),
      &          WORK(LWORK)
 C
 #include "inforb.h"
-#include "inftap.h"
-#include "infinp.h"
-#include "nuclei.h"
-#include "cbiher.h"
-#include "cbieri.h"
-#include "clsfmm.h"
 C
       IF (IPRINT .GT. 2) CALL TITLER('Output from FMMDR1','*',103)
 C
@@ -234,10 +213,7 @@ C     T. Helgaker
 C
 #include "implicit.h"
 #include "dummy.h"
-#include "iratdef.h"
 #include "priunit.h"
-#include "mxcent.h"
-#include "maxmom.h"
 #include "maxorb.h"
 #include "aovec.h"
 C
@@ -247,10 +223,7 @@ C
 #include "inforb.h"
 #include "inftap.h"
 #include "infinp.h"
-#include "nuclei.h"
-#include "cbiher.h"
 #include "cbieri.h"
-#include "clsfmm.h"
 C
       IF (IPRINT .GT. 2) CALL TITLER('Output from FMMNCL','*',103)
 C
@@ -368,8 +341,6 @@ C
 C     T. Helgaker
 C
 #include "implicit.h"
-#include "dummy.h"
-#include "iratdef.h"
 #include "priunit.h"
       LOGICAL NODC, NODV
       DIMENSION DENMAT(NNBASX), WORK(LWORK)
@@ -401,16 +372,13 @@ C
 #include "implicit.h"
 #include "dummy.h"
 #include "iratdef.h"
-#include "priunit.h"
 #include "mxcent.h"
-#include "maxmom.h"
       LOGICAL      TOFILE, TRIMAT, DOINT(2,2)
       DIMENSION    SPHINT(NNBASX,*), WORK(LWORK)
       CHARACTER*10 LABINT(2*LMAX+1)
 #include "inforb.h"
 #include "nuclei.h"
 #include "cbiher.h"
-#include "orgcom.h"
 C
       IF (IPRINT .GT. 2) CALL TITLER('Output from FMMINT','*',103)
 C
@@ -453,7 +421,6 @@ C
 C     T. Helgaker
 C
 #include "implicit.h"
-#include "dummy.h"
 #include "priunit.h"
       CHARACTER LABINT(*)*8
       DIMENSION SPHINT(NNBASX,*), INTREP(*)
@@ -473,7 +440,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "dummy.h"
-#include "maxmom.h"
 #include "maxorb.h"
 #include "maxaqn.h"
 #include "mxcent.h"
@@ -565,7 +531,6 @@ C  /* Deck fmmorb */
       SUBROUTINE FMMORB(AOCOOR,AOEXP,IPRINT)
 #include "implicit.h"
 #include "priunit.h"
-#include "dummy.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "aovec.h"
@@ -611,15 +576,11 @@ C
 C     T. Helgaker
 C
 #include "implicit.h"
-#include "iratdef.h"
       PARAMETER (D0 = 0.0D0, D4 = 4.0D0)
       DIMENSION DMAT(N2BASX), WORK(LWORK), MBAS(8)
-#include "maxorb.h"
 #include "priunit.h"
-#include "infinp.h"
 #include "inforb.h"
 #include "inftap.h"
-#include "infpri.h"
 C
 #include "memint.h"
 C
@@ -661,7 +622,6 @@ C  /* Deck adderg */
       SUBROUTINE ADDERG(ERGTOT,ERGCOU,DMAT,BUF,IBUF,LENGTH)
 C
 #include "implicit.h"
-#include "priunit.h"
       PARAMETER (DP5 = 0.50D00, DP25 = 0.25D0)
       INTEGER P, Q, R, S
 #include "inforb.h"
@@ -689,7 +649,6 @@ C  /* Deck get1el */
       SUBROUTINE GET1EL(ERGONE,DMAT,HMAT,IPRINT)
 C
 #include "implicit.h"
-#include "priunit.h"
       PARAMETER (D0 = 0.D0, D2 = 2.0D0)
       DIMENSION DMAT(NBAST,NBAST), HMAT(NNBAST)
 #include "inforb.h"

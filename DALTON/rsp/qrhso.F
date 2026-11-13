@@ -60,18 +60,13 @@ C
 C
       PARAMETER (D0 = 0.0D0, D1 = 1.0D0, DM1 = -1.0D0 )
 C
-#include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
-#include "infind.h"
 #include "infvar.h"
 #include "infdim.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
-#include "rspprp.h"
-#include "infhyp.h"
 #include "qrinf.h"
-#include "infpri.h"
 #include "inftap.h"
 #include "infspi.h"
 #include "infhso.h"
@@ -404,7 +399,6 @@ C
       PARAMETER( D0 = 0.0D0, D1 = 1.0D0, DH = 0.5D0, DM1 = -1.0D0)
       PARAMETER (D2 = 2.0D0)
 C
-#include "maxorb.h"
 #include "priunit.h"
 #include "infdim.h"
 #include "inftap.h"
@@ -412,9 +406,7 @@ C
 #include "infrsp.h"
 #include "wrkrsp.h"
 #include "infvar.h"
-#include "infind.h"
 #include "qrinf.h"
-#include "infpri.h"
 #include "infspi.h"
 #include "trhso.h"
 #include "infhso.h"
@@ -727,15 +719,10 @@ C     Layout the core for RSP2GR
 C
 #include "implicit.h"
 C
-#include "maxorb.h"
 #include "infdim.h"
 #include "inforb.h"
 #include "infvar.h"
 #include "infrsp.h"
-#include "wrkrsp.h"
-#include "qrinf.h"
-#include "infpri.h"
-#include "infspi.h"
 C
       DIMENSION WRK(*)
       DIMENSION ETRS(KZYVA), MJWOP(2,MAXWOP,8)
@@ -825,15 +812,9 @@ C
 #include "inforb.h"
 #include "infind.h"
 #include "infdim.h"
-#include "infrsp.h"
-#include "infpri.h"
 #include "orbtypdef.h"
 #include "inftap.h"
-#include "rspprp.h"
-#include "infhyp.h"
 #include "infspi.h"
-#include "trhso.h"
-#include "cbgetdis.h"
 #include "infhso.h"
 #include "infdis.h"
 C

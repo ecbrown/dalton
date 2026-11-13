@@ -29,16 +29,13 @@ C...  This subroutine was written by Juan Ignacio Melo using
 C...  the subroutine ABACTOCD  as a model (2012)
       USE lrescinf_module
 #include "implicit.h"
-#include "dummy.h"
 #include "mxcent.h"
 #include "trkoor.h"
 c#include "sigma.h"
 #include "maxorb.h"
-#include "iratdef.h"
 #include "priunit.h"
 #include "cbilnr.h"
 c#include "suscpt.h"
-#include "infpri.h"
       double precision cmos(NORBT,NBAST)
       double precision OVERLP(NBAST,NBAST)
       LOGICAL FOUND
@@ -50,20 +47,13 @@ c#include "suscpt.h"
       DIMENSION SIGMAMV(9),SIGMADW(9)
       PARAMETER (D05=0.5D0,D025=0.25)
 C
-#include "cbiexc.h"
 #include "inflin.h"
-#include "infvar.h"
 #include "infdim.h"
 #include "inforb.h"
 #include "nuclei.h"
-#include "inftap.h"
 #include "infrsp.h"
-#include "wrkrsp.h"
-#include "maxmom.h"
 #include "maxaqn.h"
 #include "symmet.h"
-#include "abainf.h"
-#include "gnrinf.h"
 c#include "infsop.h"
 
 C

@@ -41,7 +41,6 @@ C
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccexpfck.h"
-#include "cc1dxfck.h"
 #include "ccr1rsp.h"
 #include "ccfro.h"
 #include "ccroper.h"

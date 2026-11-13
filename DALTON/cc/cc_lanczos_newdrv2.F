@@ -20,23 +20,17 @@ C--------------------------------------------------------------------
 #include "ccsdinp.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "maxorb.h"
 #include "ccroper.h"
-#include "ccr1rsp.h"
 #include "cco1rsp.h"
 #include "ccx1rsp.h"
 #include "ccqlrlcz.h"
-#include "ccfro.h"
 #include "cclists.h"
 #include "dummy.h"
-#include "codata.h"
 #include "ccexcinf.h"
 #include "ccexci.h"
 !try intro sym...
 #include "cclrinf.h"
 !solvent info
-#include "ccslvinf.h"
-#include "qm3.h"
 !mlcc multi_level
 #include "ccpert.h"
 !cvs: core-valence separation

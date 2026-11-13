@@ -17,7 +17,6 @@
 !
       SUBROUTINE D0FCDIAG(D0DIAG,FCDIAG,FC)
 #include "implicit.h"
-#include "priunit.h" 
 #include "infrsp.h"
 #include "inforb.h"
 
@@ -50,7 +49,6 @@ C
 
       SUBROUTINE GETH1MO(H1MO,CMO,WRK,LWRK)
 #include "implicit.h"
-#include "priunit.h" 
 #include "infrsp.h"
 #include "inforb.h"
 
@@ -99,7 +97,6 @@ C     Transform the integrals to MO basis
 #include "implicit.h"
 #include "rspprp.h"
 #include "esg.h"
-#include "dummy.h"
 #include "priunit.h"
 
       DIMENSION D(NNBAST), F(NNBAST)
@@ -119,12 +116,10 @@ C     Transform the integrals to MO basis
 
       SUBROUTINE GETESG_DENMAT(DMAT,NDMAT,WRK,LWRK)
 #include "implicit.h"
-#include "mxcent.h"
 #include "rspprp.h"
 #include "esg.h"
 #include "dummy.h"
 #include "inforb.h"
-#include "abainf.h"
 #include "priunit.h"
 
       DIMENSION DMAT(NBAST,NBAST,NDMAT),WRK(*)
@@ -171,20 +166,12 @@ C
 C CALCULATES INV( E2 ) * VECTOR 
 C
 #include "implicit.h"
-#include "dummy.h"
-#include "codata.h"
 #include "priunit.h"
-#include "infopt.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
 #include "rspprp.h"
 #include "infpp.h"
 #include "inflr.h"
-#include "inforb.h"
-#include "infdim.h"
-#include "infpri.h"
-#include "inftap.h"
-#include "infsop.h"
 
       DIMENSION CMO(*),UDV(*),PV(*),FC(*),FV(*),FCAC(*),H2AC(*)
       DIMENSION XINDX(*),WRK(*)
@@ -268,7 +255,6 @@ C  This subroutine folds the square matrix AIN into the triangular
 C   matrix AOUT 
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION AIN(N,N), AOUT(*)
 
       IJ = 0
@@ -286,14 +272,10 @@ C
 
       SUBROUTINE FMAT2VEC(NSIM,ZYVEC,ZYMAT)
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION ZYVEC(KZYWOP,*), ZYMAT(NORBT,NORBT,*)
 C
-#include "maxorb.h"
 #include "infvar.h"
 #include "inforb.h"
-#include "infind.h"
-#include "infrsp.h"
 #include "wrkrsp.h"
 C
       PARAMETER ( D1 = 1.0D0 )
@@ -312,7 +294,6 @@ C
 
       SUBROUTINE SYMMETRIZE(MINP,MOUT,NSIM,NORBT)
 #include "implicit.h"
-#include "priunit.h" 
 
       DIMENSION MINP(NORBT,NORBT,*),MOUT(NORBT,NORBT,*)
       DOUBLE PRECISION MINP, MOUT
@@ -364,7 +345,6 @@ C
 
       SUBROUTINE AO2MO(AAO,BMO,CMO,WRK,LWRK)
 #include "implicit.h"
-#include "priunit.h" 
 #include "inforb.h"
 
 C
@@ -424,7 +404,6 @@ C     End of AO2MO
 C
       SUBROUTINE MO2AO(AMO,AAO,CMO,WRK,LWRK)
 #include "implicit.h"
-#include "priunit.h" 
 #include "inforb.h"
 
 C

@@ -94,7 +94,6 @@ C
 C     dy(i) = da*dx(i)
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION DX(N), DY(N)
 C
       DO I = 1, N
@@ -109,7 +108,6 @@ C
 C     dy(i) = da*dx1(i)*dx2(i)
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION DX1(N), DX2(N), DY(N)
 C
       DO I = 1, N
@@ -124,7 +122,6 @@ C
 C     dy(i) = dy(i) + da*dx1(i)*dx2(i)
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION DX1(N), DX2(N), DY(N)
 C
       DO I = 1, N

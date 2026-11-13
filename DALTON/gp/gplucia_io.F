@@ -37,7 +37,6 @@ C        .le. 0 : LBL (length of next record) is read from LUIN
 *
 *
       IMPLICIT REAL*8(A-H,O-Z)
-#include "priunit.h"
       DIMENSION SEGMNT(*)
 C
       IF( IREW .NE. 0 ) THEN
@@ -89,7 +88,6 @@ C        .le. 0 : LBL (length of next record) is read from LUIN
 *
 *
       IMPLICIT REAL*8(A-H,O-Z)
-#include "priunit.h"
       DIMENSION SEGMNT(*)
       integer :: ioff
 C
@@ -464,8 +462,6 @@ C    &     I_BLK_TO_CLS(IBLK)
       IMPLICIT REAL*8           ( A-H,O-Z)
 #include "priunit.h"
 #ifdef VAR_MPI
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
 #endif
 

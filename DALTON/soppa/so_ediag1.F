@@ -12,7 +12,6 @@ C              SOPPA E[2] matrix excluding the second order
 C              contributions.
 C
 #include "implicit.h"
-#include "priunit.h"
 C
       PARAMETER (ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0, TWO = 2.0D0)
 C

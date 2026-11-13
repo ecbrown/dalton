@@ -98,7 +98,6 @@ C
 #include "dummy.h"
 #include "iratdef.h"
 #include "ccsdsym.h"
-#include "inftap.h"
 #include "ccinftap.h"
 #include "ccorb.h"
 #include "ccsdinp.h"

@@ -205,7 +205,6 @@ c     END IF
 #include "distcl.h"
 #include "cbieri.h"
 #include "eritap.h"
-#include "ccroper.h"
 #include "ccinftap.h"
 #include "r12int.h"
 #include "second.h"
@@ -2608,10 +2607,7 @@ C&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
-#include "iratdef.h"
 #include "ccorb.h"
-#include "aovec.h"
 C
       DIMENSION WORK(LWORK)
       CHARACTER*(2) LLIST
@@ -2619,7 +2615,6 @@ C
 #include "ccsdinp.h"
 #include "cclr.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "leinf.h"
 C
       CALL QENTER('CCLR_FTST')
@@ -2714,15 +2709,8 @@ C     Ove Christiansen April 1996
 C----------------------------------------------------------------------
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
-#include "iratdef.h"
-#include "ccorb.h"
-#include "aovec.h"
 #include "ccsdinp.h"
-#include "cclr.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
-#include "leinf.h"
 C
       DIMENSION WORK(LWORK),ITADR(2)
       PARAMETER (XHALF = 0.5D00,XMTWO = -2.0D00 )
@@ -2843,15 +2831,9 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "dummy.h"
-#include "maxorb.h"
-#include "iratdef.h"
-#include "ccorb.h"
-#include "aovec.h"
 #include "ccsdinp.h"
 #include "cclr.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
-#include "leinf.h"
 C
       DIMENSION WORK(LWORK),ITADR(2)
       PARAMETER (XHALF = 0.5D00,XMTWO = -2.0D00, DELTA = 1.0D-07)
@@ -3607,7 +3589,6 @@ C
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "iratdef.h"
 #include "dummy.h"
 
       INTEGER LUXYM

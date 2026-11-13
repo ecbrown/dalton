@@ -33,7 +33,6 @@ C
       DIMENSION CMO(*),WRK(KWORK)
 C
 #include "dummy.h"
-#include "maxorb.h"
 C
 C Used from common blocks:
 C   INFTRA : IPRTRA
@@ -43,8 +42,6 @@ C
 #include "priunit.h"
 #include "inftra.h"
 #include "inftap.h"
-#include "trhso.h"
-#include "trunit.h"
 C
 C
       LOGICAL NOCOUL,NOEXCH,NOTUVX,MCOPT, FOPEN
@@ -193,9 +190,7 @@ C HSOPQ : HSOPQ(r,s,pq), pq=(mpqoff+1:mpqoff+npq); dim (nbasr,nbass,npq)
 C MPQOFF: Offset of last element returned to calling routine
 C
 #include "implicit.h"
-#include "iratdef.h"
 #include "priunit.h"
-#include "mxcent.h"
       DIMENSION HSOPQ(*), BUF(*), IINDX4(4,600)
 C
 C Used from common blocsk:
@@ -205,7 +200,6 @@ C   TRHSO  : ILXYZ
 C   TRINFO : ISP,ISQ,ISR,ISS,NBQ,NPQ,NBRS
 C
 #include "maxorb.h"
-#include "nuclei.h"
 #include "inforb.h"
 #include "infind.h"
 #include "trhso.h"
@@ -445,7 +439,6 @@ C
 #include "inforb.h"
 #include "infind.h"
 #include "infpri.h"
-#include "trhso.h"
 C
 #include "orbtypdef.h"
 C

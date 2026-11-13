@@ -19,12 +19,8 @@ contains
     ! Originally written by Luca Frediani, Benedetta Mennucci and Roberto Cammi (24.10.01)
     ! RDR (10.11.14) remove everything configurational from this subroutine
 
-#include "dummy.h"
-#include "inforb.h"
 #include "infrsp.h"
-#include "inftap.h"
 #include "wrkrsp.h"
-#include "infvar.h"
 
     integer(4) :: nosim, indxci(*), lwrk
     real(8) :: bovecs(*), cmo(*)
@@ -81,20 +77,14 @@ contains
     !    WRKRSP :
     !    INFTAP : LUSOL,  LBSYMB
     !
-#include "maxorb.h"
 #include "mxcent.h"
     integer(4) :: intrep(9*mxcent), intadr(9*mxcent)
     character*8 :: labint(9*mxcent)
     logical :: file_exist
 #include "orgcom.h"
-#include "infinp.h"
 #include "inforb.h"
-#include "infvar.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
-#include "inftap.h"
-#include "infpri.h"
-#include "infpar.h"
     real(8) :: sovecs(kzyvar, *)
 
     ! Local variables

@@ -159,7 +159,6 @@ C  /* Deck cc_bfden */
 #  include "implicit.h"
 #endif
 #include "priunit.h"
-#include "ccinftap.h"
 #include "ccorb.h"
 #include "maxorb.h"
 #include "ccsdsym.h"
@@ -473,7 +472,6 @@ C  /* Deck cc_bfao */
 #else
 #  include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -627,7 +625,6 @@ C  /* Deck cc_bfmiao */
 #else
 #  include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -714,7 +711,6 @@ C  /* Deck cc_bfmo */
 * Christof Haettig, 04.07.1998
 *---------------------------------------------------------------------*
 #include "implicit.h"
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -821,7 +817,6 @@ C  /* Deck cc_bfmimo */
 #else
 #  include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -889,11 +884,9 @@ C  /* Deck cc_bfi */
 *
 *======================================================================
 #include "implicit.h"
-#include "priunit.h"
 #include "iratdef.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
       LOGICAL LO3BF, SQRINT
       INTEGER IOPT, LWORK, ISYDIS, ISYMGD, ISYMD, IOPTSQ
       DIMENSION XINT(*), BFI(*), XMGD(*), WORK(LWORK)
@@ -1045,9 +1038,7 @@ C  /* Deck cc_bfib */
 #else
 #  include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccorb.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
 
       INTEGER LWORK, ISYMGD, ISYRHF
@@ -1156,9 +1147,7 @@ C  /* Deck cc_bfbsort */
 #else
 #  include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccorb.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
 #include "symsq.h"
 
@@ -1232,7 +1221,6 @@ C  /* Deck ccrhs_tpm */
 *
 *---------------------------------------------------------------------*
 #include "implicit.h"
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
@@ -1316,7 +1304,6 @@ C  /* Deck cc_bfmf */
 *
 *---------------------------------------------------------------------*
 #include "implicit.h"
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C

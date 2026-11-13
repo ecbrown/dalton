@@ -44,7 +44,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "dummy.h"
-#include "ccinftap.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "aovec.h"
@@ -57,7 +56,6 @@ CCN !#include "infind.h" not compatible with R12!
 #include "ccisao.h"
 #include "r12int.h"
 #include "blocks.h"
-#include "ccfield.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
 #include "ccsdio.h"
@@ -919,7 +917,6 @@ C
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       CALL QENTER('CC2_ETIJ')
 C
@@ -1129,7 +1126,6 @@ C
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       CALL QENTER('CC2_ETAB')
 C

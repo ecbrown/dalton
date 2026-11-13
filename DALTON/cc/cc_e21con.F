@@ -44,7 +44,6 @@ C  /* Deck cc_e21con */
 #endif
 #include "priunit.h"
 #include "ccorb.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
 
       LOGICAL LOCDBG

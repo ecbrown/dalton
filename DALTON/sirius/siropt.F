@@ -1335,7 +1335,6 @@ C
 #include "inforb.h"
 #include "scbrhf.h"
 #include "infind.h"
-#include "mxcent.h"
 C
       CALL QENTER('RHFENR')
 C
@@ -1580,7 +1579,6 @@ C
       DIMENSION INDXCI(*),WRK(LFREE)
 C
       PARAMETER ( D0=0.0D0, DP5=0.5D0, D1=1.0D0 )
-#include "dummy.h"
 C
 C Used from common blocks:
 C   exeinf.h : NEWCMO
@@ -1601,9 +1599,7 @@ C
 #include "infind.h"
 #include "inforb.h"
 #include "infopt.h"
-#include "infdim.h"
 #include "inftap.h"
-#include "infpri.h"
 #include "gnrinf.h"
 #include "dftcom.h"
 C

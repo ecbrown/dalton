@@ -30,11 +30,9 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "iratdef.h"
-#include "ccorb.h"
 #include "ccsdinp.h"
 #include "ccinftap.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION RHO1(*),C1AM(*),WORK(LWORK)
@@ -116,11 +114,9 @@ C
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION XLAMDH(*),XLAMDP(*),XLMPC(*),XLMHC(*)
       DIMENSION C1T2C(*),VLTR1(*),RTR2(*),WORK(LWORK)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J)-3)/2 + I + J
 C
@@ -538,10 +534,8 @@ C
 #include "implicit.h"
       PARAMETER(ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION RHO2(*),C1AM(*),FCKMO(*),WORK(LWORK)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J) - 3)/2 + I + J
 C
@@ -758,7 +752,6 @@ C
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
-#include "cclr.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J) - 3)/2 + I + J
 C
@@ -976,11 +969,9 @@ C
       DIMENSION X3OINT(*),DSRHF(*),WORK(LWORK)
       DIMENSION XLAMDH(*),XLAMDP(*)
       CHARACTER O3FIL*(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
-#include "cclr.h"
       LOGICAL LWTD
 C
       CALL QENTER('CC_INT3O')
@@ -1102,10 +1093,8 @@ C
 #include "implicit.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0)
       DIMENSION CTR1(*),XLAMDP(*),CT1AO(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       CALL QENTER('CCLL_LAMTRA')
 C
@@ -1183,11 +1172,8 @@ C        rho1(b,j) = -sum(del)[t(dl,ej)*(eb|dl-bar)]
 C                             (calculate by making (alf, beta|l-bar delta))
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
-#include "cclr.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION RHO1(*),CTR2(*),SCRM(*),SCRCM(*),XINT(*), 
      *          XLMH1(*),XLMP1(*),XLMH2(*),XLMP2(*),
@@ -1794,10 +1780,8 @@ C
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0)
       DIMENSION RHO1(*),FOCKG(*)
       DIMENSION XLAMDH(*),XLAMDP(*),WORK(LWORK)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       CALL QENTER('CC_11A')
 C
@@ -1873,10 +1857,8 @@ C
 #include "implicit.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION RHO2(*), DSRHF(*), C1AO(*), XLAMDH(*), WORK(LWORK)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J) - 3)/2 + I + J
 C
@@ -2135,7 +2117,6 @@ C
 C
 C#include "implicit.h"
       IMPLICIT NONE
-#include "priunit.h"
 #include "ccorb.h"
 C#include "ccsdsym.h"
 
@@ -2199,7 +2180,6 @@ C
 #include "implicit.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0)
       DIMENSION CTR1(*),XLAMDP(*),CT1AO(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "cclr.h"
@@ -2248,10 +2228,8 @@ C
 #include "implicit.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION XINTS(*), XINT1(*), XINT2(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       CALL QENTER('CCLT_S21I')
 C
@@ -2312,10 +2290,8 @@ C
 #include "implicit.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION X3OTR(*), X3OINT(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       CALL QENTER('CCLT_PI3O')
 C
@@ -2372,10 +2348,8 @@ C
 #include "implicit.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION RES(*), SUB(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       CALL QENTER('CCPINAJE')
 C
@@ -2410,10 +2384,8 @@ C
 #include "implicit.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION RES(*), SUB(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       CALL QENTER('CCRINAEJ')
 C
@@ -2449,7 +2421,6 @@ C
       DIMENSION RHO1(*),CTR1(*),FCKMO(*)
       DIMENSION WORK(LWORK)
 C
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "cclr.h"
@@ -2544,10 +2515,8 @@ C
 #include "implicit.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION E1INT(*), E2INT(*), WORK(LWORK)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       CALL QENTER('CC_EITR')
 C
@@ -2629,7 +2598,6 @@ C
 #include "qm3.h"
 !#include "qmmm.h"
 #include "ccfield.h"
-#include "leinf.h"
       REAL*8, ALLOCATABLE :: FOCKMAT(:), FOCKTEMP(:)
 C
 C      INDEX(I,J) = MAX(I,J)*(MAX(I,J) - 3)/2 + I + J
@@ -2765,7 +2733,6 @@ C
 #include "ccsdinp.h"
 #include "ccsections.h"
 #include "ccfield.h"
-#include "leinf.h"
 #include "qm3.h"
       REAL*8, ALLOCATABLE :: FOCKMAT(:), FOCKTEMP(:)
 !#include "qmmm.h"
@@ -2881,7 +2848,6 @@ C
 #include "ccsdinp.h"
 #include "ccsections.h"
 #include "ccfield.h"
-#include "leinf.h"
 #include "qm3.h"
       REAL*8, ALLOCATABLE :: FOCKMAT(:), FOCKTEMP(:)
 !#include "qmmm.h"

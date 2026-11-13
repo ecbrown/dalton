@@ -25,16 +25,11 @@ C  /* Deck aqrinp */
 cs
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
       PARAMETER (NTABLE = 12)
       LOGICAL NEWDEF
       CHARACTER PROMPT*1, WORD*7, TABLE(NTABLE)*7, WORD1*7
-#include "inforb.h"
 #include "cbiqr.h"
 C
-#include "abainf.h"
-#include "dorps.h"
-#include "nuclei.h"
       DATA TABLE /'.SKIP  ', '.IPRINT','.MAXITE','.THRESH',
      *            '.MAXRED', '.MAXPHP','.XXXXXX',
      *            '.OPTORB', '.PRINT ', '.STOP  ', '.B FREQ',
@@ -195,7 +190,6 @@ C
 C     Initialize /QRSRES/
 C
 #include "implicit.h"
-#include "mxcent.h"
 #include "cbiqr.h"
 #include "abainf.h"
 C
@@ -227,7 +221,6 @@ cs    driver vero e proprio della risposta quadratica in abacus
 cs    chiamata quando .MCD, .HYPER e .VERDET = .TRUE.
 cs
 #include "implicit.h"
-#include "iratdef.h"
 #include "dummy.h"
 #include "priunit.h"
 #include "mxcent.h"
@@ -242,7 +235,6 @@ cs
 #include "infhyp.h"
 #include "infsmo.h"
 #include "infdim.h"
-#include "inftap.h"
 #include "nuclei.h"
 #include "symmet.h"
       LOGICAL PASS, TRIPLE, EXECLC, FOUND

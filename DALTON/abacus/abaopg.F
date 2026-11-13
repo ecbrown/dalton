@@ -56,7 +56,6 @@ C
 C     December 1989, tuh
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "nuclei.h"
 C
@@ -104,7 +103,6 @@ C     tuh 131289
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
       PARAMETER(D2=2.0D0)
 C
       INTEGER Q, U, U1, U2
@@ -188,7 +186,6 @@ C      (2)  contracting these matrices with the differentiated overlap
 C           matrices (SO basis)
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "nuclei.h"
       DIMENSION CMO(NCMOT), FOCKMO(NORBT,NORBT), WORK(LWORK),
@@ -279,15 +276,12 @@ C
       use lucita_mcscf_ci_cfg
 #include "implicit.h"
 #include "priunit.h"
-#include "iratdef.h"
-#include "mxcent.h"
 #include "maxorb.h"
       PARAMETER (D0 = 0.0D0, D2 = 2.0D0)
 C
       DIMENSION RHSOPG(NVARPT), FOCKMO(NORBT,NORBT),
      &          DMOINT(NORBT,NORBT), WORK(LWORK)
 C
-#include "inftap.h"
 #include "infinp.h"
 #include "inforb.h"
 #include "infdim.h"
@@ -423,8 +417,6 @@ C Output:
 C   Property orbital gradients in ORBGRD
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "maxorb.h"
 #include "infvar.h"
       PARAMETER (D2 = 2.0D0)
       DIMENSION FOCKMO(NORBT,NORBT), ORBGRD(NWOPT)
@@ -451,7 +443,6 @@ C     tuh 010190
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
 #include "inforb.h"
       DIMENSION CMO(NCMOT), WORK(LWORK), SQMO(NORBT,NORBT), SQSO(N2BASX)
       PARAMETER (D1 =1.0D0)

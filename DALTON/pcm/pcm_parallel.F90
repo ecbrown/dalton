@@ -18,9 +18,6 @@ contains
    !     Master routine for distributing tesseraes to slaves
    !     K.Ruud, June 10 2005, Pisa
    !
-#include "maxorb.h"
-#include "mxcent.h"
-#include "priunit.h"
 #include "mtags.h"
 #include "infpar.h"
       use dalton_mpi_interface
@@ -104,7 +101,6 @@ contains
 #include "maxaqn.h"
 #include "maxorb.h"
 #include "iratdef.h"
-#include "priunit.h"
 #include "orgcom.h"
 #include "symmet.h"
 #include "infpar.h"

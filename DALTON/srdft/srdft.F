@@ -555,11 +555,9 @@ C*****************************************************************************
 ! energy.h : GRADFT(:)
 #include "mxcent.h"
 #include "maxorb.h"
-#include "gnrinf.h"
 #include "infpar.h"
 #include "infinp.h"
 #include "inforb.h"
-#include "infvar.h"
 #include "dftinf.h"
 #include "dftcom.h"
 #include "energy.h"
@@ -1002,8 +1000,6 @@ C*****************************************************************************
       integer(mpi_integer_kind) :: ierr_mpi
 #endif
 
-#include "mxcent.h"
-#include "dummy.h"
 ! infpar.h : MYNUM, MASTER, NODTOT
 #include "maxorb.h"
 #include "gnrinf.h"
@@ -1011,11 +1007,8 @@ C*****************************************************************************
 #include "infinp.h"
 #include "inforb.h"
 #include "infvar.h"
-#include "inftap.h"
-#include "nuclei.h"
 #include "dftinf.h"
 #include "dftcom.h"
-#include "chrnos.h"
 
       REAL*8, PARAMETER :: D0 = 0.0D0, DP5 = 0.5D0, D1 = 1.0D0,
      &                     D2 = 2.0D0, DP3 = 1.0D0/3.0D0
@@ -1407,12 +1400,8 @@ C               contributions to energy and potential.
 C
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
-#include "mxcent.h"
 #include "maxorb.h"
-#include "inforb.h"
 #include "infinp.h"
-#include "dftinf.h"
 #include "dftcom.h"
       real*8   VLAMBDA
       LOGICAL ERFEXP(0:2),LSRLDA,ldebug
@@ -1585,7 +1574,6 @@ C
 C*****************************************************************************
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
 #include "pi.h"
       PARAMETER (D0 = 0.0D0, D1 = 1.0D0, D2 = 2.0D0, DP5 = 0.5D0,
      &           D13=1.0D0/3.0D0,
@@ -1595,8 +1583,6 @@ C               RSFAC = (D3/(D4*PI))**THIRD
 #include "maxorb.h"
 #include "inforb.h"
 #include "infinp.h"
-#include "nuclei.h"
-#include "dftinf.h"
 #include "dftcom.h"
       DIMENSION DTRMAT(NBAST,NBAST),GAO(NBAST),GAO1(NBAST,3),
      &          VxcMAT(NBAST,NBAST),RHG(3),DTGAO(NBAST),
@@ -1948,10 +1934,7 @@ C*****************************************************************************
 
 #include "dummy.h"
 #include "maxorb.h"
-#include "mxcent.h"
 #include "priunit.h"
-#include "gnrinf.h"
-#include "infvar.h"
 #include "inftap.h"
 #include "inforb.h"
 #include "infinp.h"
@@ -2123,10 +2106,7 @@ C*****************************************************************************
 
 #include "dummy.h"
 #include "maxorb.h"
-#include "mxcent.h"
 #include "priunit.h"
-#include "gnrinf.h"
-#include "infvar.h"
 #include "inftap.h"
 #include "inforb.h"
 #include "infinp.h"
@@ -2334,7 +2314,6 @@ C  Purpose: Add V2C_SR orbital sigma vector contribution to EOVEC.
 C
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION UDV(NASHT,*), V2C_SR(NORBT,*), EOVEC(*)
 C  Used from common blocks:
 C    INFORB: NISHT,NASHT
@@ -2344,7 +2323,6 @@ C    INFIND: IOBTYP(*),ISX(*)
 #include "inforb.h"
 #include "infvar.h"
 #include "infind.h"
-#include "dftcom.h"
       PARAMETER ( D0 = 0.0D0, D2 = 2.0D0 )
 
       CALL QENTER('SRDFTSO ')
@@ -2419,7 +2397,6 @@ C    INFIND: IOBTYP(*),ISX(*)
 #include "infvar.h"
 #include "infind.h"
 #include "infdim.h"
-#include "dftcom.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
       PARAMETER ( D0 = 0.0D0, D2 = 2.0D0 )

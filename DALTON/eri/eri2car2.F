@@ -27,8 +27,6 @@ C     A. Halkier & T. Helgaker 4/2 1999. Modified to do
 C     derivative integrals as well, as determined by MAXDER.
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "maxaqn.h"
       DIMENSION AOINT(NCCT,KHKTAB,KHKTCD,NDIMD),
      &          HCINT(NCCPP,NTUV34,KHKT12),
      &          INDHER(0:JTOP,0:JTOP,0:JTOP),
@@ -197,7 +195,6 @@ C     tuh
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxaqn.h"
       LOGICAL FLEVEL, FRSTUV(KHKT12),
      &        FAOINT(KHKT12,KHKT34), FCSINT(KHKT12,KHKT4),
      &        BDER3, BDER4
@@ -411,7 +408,6 @@ C     Based on old ERI/HERMIT routines
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxaqn.h"
       INTEGER T, U, V
       LOGICAL FRSTUV(KHKT12)
       DIMENSION HCINT(NCTF12,NPP34,NTUV34,KHKT12),
@@ -618,7 +614,6 @@ C  /* Deck cont34 */
       DIMENSION PPINT(NCC12*NPRF4,NPRF3)
       DIMENSION CCINT(NCTF4,NCC12*NCTF3)
       DIMENSION CPINT(NCTF3,NCC12,NPRF4)
-#include "ericom.h"
 #include "eriao.h"
       CALL DZERO(CPINT,NCTF3*NCC12*NPRF4)
       DO 200 K = 1, NPRF3

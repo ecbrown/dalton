@@ -38,7 +38,6 @@ C*****************************************************************************
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "infpar.h"
 #include "nuclei.h"
 #include "dftcom.h"
 #include "symmet.h"

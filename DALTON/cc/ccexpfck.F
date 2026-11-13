@@ -41,7 +41,6 @@ C
 #include "ccfield.h"
 #include "ccfro.h"
 #include "ccroper.h"
-#include "ccropr2.h"
 #include "ccexpfck.h"
 #include "cc1dxfck.h"
 #include "ccr1rsp.h"
@@ -429,12 +428,8 @@ c            CALL CC_PRONELAO(WORK(K1INT),ISYFCK)
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccfro.h"
-#include "ccroper.h"
-#include "ccropr2.h"
 #include "ccexpfck.h"
 #include "cc1dxfck.h"
-#include "ccr1rsp.h"
 
       LOGICAL LOCDBG
       PARAMETER (LOCDBG = .FALSE.)
@@ -1669,12 +1664,9 @@ C  /* Deck ccefffockhlp3 */
       IMPLICIT NONE
 #include "priunit.h"
 #include "ccexpfck.h"
-#include "cc1dxfck.h"
 #include "ccroper.h"
 #include "ccropr2.h"
 #include "ccsdsym.h"
-#include "ccfro.h"
-#include "ccr1rsp.h"
 #include "chrxyz.h"
 #include "maxorb.h"
 #include "mxcent.h"

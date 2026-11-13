@@ -43,7 +43,6 @@ C  /* Deck cc3_triplet */
 #include "dummy.h"
 #include "maxorb.h"
 #include "mxcent.h"
-#include "aovec.h"
 #include "iratdef.h"
 #include "eritap.h"
 #include "ccorb.h"
@@ -614,9 +613,7 @@ C  /* Deck cc3_c3am */
 !
       IMPLICIT NONE
 !
-#include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 !
       INTEGER NAI, NCK, NCJ, NBK, NBJ, NDI, NDJ, NDK
@@ -736,7 +733,6 @@ C  /* Deck cc3_omega1c3 */
       IMPLICIT NONE
 !
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 !
       INTEGER NAI, NAJ, NBJ, NBK, NCK, NCI
@@ -805,9 +801,7 @@ C  /* Deck cc33_omega2t3 */
 !
       IMPLICIT NONE
 !
-#include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 !
       INTEGER NBK, NAK, NAI, NBJ, NCK, NCJ, NCI, NDJ
@@ -973,7 +967,6 @@ C  /* Deck cc33_omega2c3 */
       IMPLICIT NONE
 !
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 !
       INTEGER NAI,NAJ,NBI,NBJ,NBK,NCK,NCI,NDJ,NDK,NDI
@@ -1137,9 +1130,7 @@ C  /* Deck ccsdt_t3am */
 !
       IMPLICIT NONE
 !
-#include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 !
       INTEGER NAI, NCK, NBJ, NDJ, NBL
@@ -1208,9 +1199,7 @@ C  /* Deck cc3exci_int2 */
 !
       IMPLICIT NONE
 !
-#include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 !
       INTEGER IB, INDEX, IDEL, NAB
@@ -1305,9 +1294,6 @@ C  /* Deck cc33_transtemp */
       IMPLICIT NONE
 !
 #include "priunit.h"
-#include "maxorb.h"
-#include "mxcent.h"
-#include "aovec.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 !
@@ -1929,9 +1915,7 @@ C  /* Deck cc3exci_int1 */
 !
       IMPLICIT NONE
 !
-#include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h" 
       INTEGER INDEX, NAB, NDL, NCK, IDEL
 !

@@ -81,8 +81,6 @@ C
 #include "priunit.h"
 #include "infinp.h"
 #include "inforb.h"
-#include "inftap.h"
-#include "infpri.h"
 C
       CALL QENTER('SIRINP')
 C
@@ -2042,7 +2040,6 @@ C needed for lucita: nsym, norb
       DIMENSION NORB(*)
 C
 #include "priunit.h"
-#include "gnrinf.h"
 C
       CALL QENTER('SIR_NEWINP')
 C
@@ -2245,7 +2242,6 @@ C
 #include "inftap.h"
 #include "gnrinf.h"
 #include "infmp2.h"
-#include "inftra.h"
 #include "dftcom.h"
 #include "stex.h"
 C
@@ -3091,7 +3087,6 @@ C INFTAP : LUSUPM
 C INFPRI : IPRSIR,IPRRHF
 C
 #include "priunit.h"
-#include "mxcent.h"
 #include "maxorb.h"
 C
 #include "gnrinf.h"
@@ -3100,8 +3095,6 @@ C
 #include "inforb.h"
 #include "inftap.h"
 #include "infpri.h"
-#include "dftcom.h"
-#include "dfterg.h"
 C
       LOGICAL NODIIS,SET,ELECTR
       SAVE SET,ELECTR
@@ -3424,7 +3417,6 @@ C
 #include "infinp.h"
 #include "infvar.h"
 #include "infdim.h"
-#include "inftap.h"
 #include "infopt.h"
 #include "inforb.h"
 C
@@ -4541,7 +4533,6 @@ C INFPRI : IPRMUL
 C
 #include "priunit.h"
 #include "maxorb.h"
-#include "mxcent.h"
 #include "infinp.h"
 #include "infpri.h"
 C
@@ -4976,7 +4967,6 @@ C
 #include "priunit.h"
 #include "infinp.h"
 #include "infpri.h"
-#include "inftra.h"
 C
       DATA TABLE /'.CMOPRI','.IPRKAP','.IPRDIA','.IPRSIG','.IPRDNS',
      *            '.IPRSOL','.RESFIL','.PRINTL','.PRINTF','.IPRCIX',
@@ -5174,9 +5164,6 @@ C
 #include "infinp.h"
 #include "infvar.h"
 #include "inforb.h"
-#include "infdim.h"
-#include "inftap.h"
-#include "infpri.h"
 C
 C
       INPERR = INPERR + 1
@@ -5280,7 +5267,6 @@ C   pgroup : GROUP, REP
 C   pcmlog : PCM
 C
 #include "priunit.h"
-#include "mxcent.h"
 #include "maxorb.h"
 C
 #include "gnrinf.h"
@@ -5291,11 +5277,9 @@ C
 #include "infdim.h"
 #include "scbrhf.h"
 #include "infmp2.h"
-#include "inftap.h"
 #include "infpri.h"
 #include "huckel.h"
 #include "dftcom.h"
-#include "dfterg.h"
 #include "infpar.h"
 #include "pgroup.h"
 #include "pcmlog.h"
@@ -6064,11 +6048,9 @@ C INFORB : NSYM
 C INFMP2 : NFRMP2(*)
 C INFPRI : IPRMP2
 C
-#include "maxorb.h"
 #include "priunit.h"
 #include "gnrinf.h"
 #include "inforb.h"
-#include "infpri.h"
 #include "infpt2.h"
 C
       DATA TABLE /'.FROZEN','.THRESH','.STATE '/

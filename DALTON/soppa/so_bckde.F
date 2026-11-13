@@ -14,7 +14,6 @@ C     PURPOSE: Back transform one index of the one-particle density
 C              matrices
 C
 #include "implicit.h"
-#include "priunit.h"
 C
       PARAMETER (ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0, TWO = 2.0D0)
       PARAMETER (FOUR = 4.0D0)
@@ -27,7 +26,6 @@ C
       DIMENSION CMO(LCMO)
 C
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 #include "soppinf.h"
 C

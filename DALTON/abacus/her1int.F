@@ -825,7 +825,6 @@ C  /* Deck pr1sop */
      &                  DONUC1,DOMOM1,MULTA,MULTB,EXP1EL,IDENB0)
 !
 #include "implicit.h"
-#include "priunit.h"
 #include "iratdef.h"
 #include "mxcent.h"
 #include "qm3.h"
@@ -897,7 +896,6 @@ C
 #include "huckel.h"
 #include "symmet.h"
 #include "qm3.h"
-#include "gnrinf.h"
 #include "elweak.h"
 C
 
@@ -1354,7 +1352,6 @@ C  /* Deck pr1prm */
      &                  GEXP,TRIANG,KAB,DONUC1,DOMOM1,HUCFAC,
      &                  NCENTC,NSHINT)
 #include "implicit.h"
-#include "priunit.h"
 C
       LOGICAL DOATOM(*), TRIANG, DONUC1, DOMOM1, HUCORB
       CHARACTER LABINT(NOPTYP)*8
@@ -1429,7 +1426,6 @@ C
 #include "huckel.h"
 #include "nuclei.h"
 #include "primit.h"
-#include "elweak.h"
 C
 #include "onecom.h"
 #include "orgcom.h"
@@ -2573,7 +2569,6 @@ C     tuh 23 Nov 1989
 C
 #include "implicit.h"
 #include "maxaqn.h"
-#include "mxcent.h"
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
      &          AHGTF(*), SHLINT(KCKTAB,3)
 #include "onecom.h"
@@ -2631,7 +2626,6 @@ C     tuh 1989
 C     revised Jan 2005 hjaaj for NOPTYP=2 for HUCKEL
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
      &          SHLINT(KCKTAB,2)
@@ -2670,7 +2664,6 @@ C     Mar 2006 hjaaj -- POPOVLP type for population analysis
 C     Based on subr. OVLINT
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
      &          SHLINT(KCKTAB,2)
@@ -2704,7 +2697,6 @@ C
 C     tuh 1989
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
      &          SHLINT(KCKTAB,3), ORIGIN(3)
@@ -2749,7 +2741,6 @@ C
 C     (WK/UniKA/10-03-2004)
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       PARAMETER (D25 = 0.25D0)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
@@ -2800,7 +2791,6 @@ C
 C     (WK/UniKA/09-03-2004)
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       PARAMETER (D25 = 0.25D0)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
@@ -2851,7 +2841,6 @@ C     K.Ruud, Nov. 1991. Based on TUH's subroutine CINT0, but modified
 C     for use in HERPRO.
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       PARAMETER (DP5 = 0.5 D00)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
@@ -2890,7 +2879,6 @@ C
 C     Sheela Kirpekar  jan. 93 (based on KININT)
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
      &          SHLINT(KCKTAB)
@@ -2935,7 +2923,6 @@ C
 C     K.Ruud, Aug. 1992
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       PARAMETER (DP5 = 0.5D0)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
@@ -2993,7 +2980,6 @@ C
 C     K.Ruud, July-97
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
      &          SHLINT(KCKTAB,9)
@@ -3042,7 +3028,6 @@ C
 C     K.Ruud, July-07
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
      &          SHLINT(KCKTAB,18)
@@ -3106,7 +3091,6 @@ C
 C     K.Ruud, October/November-97
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
      &          SHLINT(KCKTAB,18)
@@ -3169,7 +3153,6 @@ C
 C     K.Ruud, November-97
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
      &          SHLINT(KCKTAB,30)
@@ -3251,7 +3234,6 @@ C
 C     Kenneth Ruud's first subroutine. Modified Dec. 1991, KR
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       PARAMETER (D2I = 0.5D00)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
@@ -3295,7 +3277,6 @@ C
 C     dj oct 08, based on SM2INT
 C
 #include <implicit.h>
-#include <priunit.h>
 #include <maxaqn.h>
       PARAMETER (D0 = 0.0D0, D2 = 2.0D0, D4INV = 0.25D0)
       DIMENSION SHLINT(KCKTAB,9)
@@ -3370,7 +3351,6 @@ C
 C     K. Ruud, Oct. 1991
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       PARAMETER (D0 = 0.0D0, D2 = 2.0D0, D4INV = 0.25D0)
       DIMENSION SHLINT(KCKTAB,6)
@@ -3431,7 +3411,6 @@ C     K. Ruud, Aug.-93.
 C     Rewritten in order to separate dipole origin, aug.-94 KR
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "efield.h"
       PARAMETER (D0 = 0.0D0, D2 = 2.0D0, D2I = 1.0D0/D2)
@@ -3505,7 +3484,6 @@ C
 C     K. Ruud, Aug.-93
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "efield.h"
       PARAMETER (D0 = 0.0D0, D2 = 2.0D0, D4INV = 0.25D0)
@@ -3613,7 +3591,6 @@ C     K. Ruud, February.-02.
 C     Based on CM1INT
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "efield.h"
       PARAMETER (D0 = 0.0D0, D2 = 2.0D0, D2I = 1.0D0/D2, D1P5 = 1.5D0,
@@ -3732,7 +3709,6 @@ C
 C     K.Ruud, Oct 1991, Modified Dec. 1991, KR
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
      &          SHLINT(KCKTAB,3)
@@ -3773,7 +3749,6 @@ C
 C     K.Ruud, Pisa July 2007
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
      &          SHLINT(KCKTAB,18)
@@ -3826,7 +3801,6 @@ C
 C     K.Ruud and J.Vaara, Sep.01, based on AM1INT
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       PARAMETER (DP25 = 0.25D0)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
@@ -3886,7 +3860,6 @@ C     INTTYP decides whether to calculate only the potential contribution
 C     or also the kinetic energy contribution
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       PARAMETER (D4INV = 0.250D0, D2INV = 0.50D0)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
@@ -3977,7 +3950,6 @@ C
 C     K.Ruud, September 2000
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
      &          SHLINT(KCKTAB), AHGTF(*)
@@ -4044,7 +4016,6 @@ C
 C     K.Ruud, Feb. 1992
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       PARAMETER (D2INV = 0.50D0, D4INV = 0.25D0)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
@@ -4134,7 +4105,6 @@ C
 C     K.Ruud, Feb. 1992
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       PARAMETER (D3INV = 1.0D0/3.0D0)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
@@ -4189,7 +4159,6 @@ C     K.Ruud, Feb. 1992
 C
 
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       PARAMETER (D4INV = 0.250D0, D8INV = 0.1250D0, D2 = 2.0D0)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
@@ -4344,7 +4313,6 @@ C     K. Ruud, June 1997
 C
 #include "implicit.h"
 #include "maxaqn.h"
-#include "mxcent.h"
       PARAMETER (D2INV = 0.50D0)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
      &          SHLINT(KCKTAB,NOPTYP), AHGTF(*)
@@ -4412,7 +4380,6 @@ C     K. Ruud, March 1992
 C
 #include "implicit.h"
 #include "maxaqn.h"
-#include "mxcent.h"
       PARAMETER (D2INV = 0.50D0)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
      &          SHLINT(KCKTAB,NOPTYP), AHGTF(*)
@@ -4493,7 +4460,6 @@ C     K. Ruud, Sep.2001
 C
 #include "implicit.h"
 #include "maxaqn.h"
-#include "mxcent.h"
       PARAMETER (DP75 = 0.75D0)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
      &          SHLINT(KCKTAB,NOPTYP), AHGTF(*)
@@ -4606,7 +4572,6 @@ C     K. Ruud, January 1998
 C
 #include "implicit.h"
 #include "maxaqn.h"
-#include "mxcent.h"
       PARAMETER (D2INV = 0.50D0)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
      &          SHLINT(KCKTAB,NOPTYP), AHGTF(*)
@@ -4674,7 +4639,6 @@ C     K. Ruud, March 1992
 C
 #include "implicit.h"
 #include "maxaqn.h"
-#include "mxcent.h"
       PARAMETER (D2INV = 0.50D0)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
      &          SHLINT(KCKTAB,NOPTYP), AHGTF(*)
@@ -4784,7 +4748,6 @@ C     K.Ruud, July 1992
 C
 #include "implicit.h"
 #include "maxaqn.h"
-#include "mxcent.h"
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
      &              SHLINT(KCKTAB,NOPTYP), AHGTF(*)
 #include "onecom.h"
@@ -4837,7 +4800,6 @@ C     K.Ruud, September 2000
 C
 #include "implicit.h"
 #include "maxaqn.h"
-#include "mxcent.h"
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
      &              SHLINT(KCKTAB), AHGTF(*)
 #include "onecom.h"
@@ -4887,7 +4849,6 @@ C
 #include "implicit.h"
 #include "maxaqn.h"
 #include "mxcent.h"
-#include "maxmom.h"
 #include "maxorb.h"
       PARAMETER (D1 = 1.0D0, D3 = 3.0D0, D3INV = D1/D3,
      &           THRESH = 1.0D-10)
@@ -4972,7 +4933,6 @@ C     K.Ruud, March 1992
 C
 #include "implicit.h"
 #include "maxaqn.h"
-#include "mxcent.h"
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
      &          SHLINT(KCKTAB,NOPTYP), AHGTF(*)
 #include "onecom.h"
@@ -5034,7 +4994,6 @@ C     J. Aucar, November 2020
 C
 #include "implicit.h"
 #include "maxaqn.h"
-#include "mxcent.h"
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
      &          SHLINT(KCKTAB,NOPTYP), AHGTF(*)
 #include "onecom.h"
@@ -5107,7 +5066,6 @@ C     J. Aucar, April 2021
 C
 #include "implicit.h"
 #include "maxaqn.h"
-#include "mxcent.h"
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
      &          SHLINT(KCKTAB,NOPTYP), AHGTF(*)
 #include "onecom.h"
@@ -5189,7 +5147,6 @@ C     K.Ruud, Copenhagen January 2006
 C
 #include "implicit.h"
 #include "maxaqn.h"
-#include "mxcent.h"
       PARAMETER (DP5 = 0.50D0)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
      &          SHLINT(KCKTAB,9), AHGTF(*)
@@ -5267,7 +5224,6 @@ C     K.Ruud, Copenhagen January 2006
 C
 #include "implicit.h"
 #include "maxaqn.h"
-#include "mxcent.h"
       PARAMETER (DP25 = 0.25D0, D2 = 2.0D0)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
      &          SHLINT(KCKTAB,18), AHGTF(*)
@@ -5402,7 +5358,6 @@ C
 C     tuh 1989
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       PARAMETER (D0 = 0.0D0, D2 = 2.0D0, D1P5 = 1.5D0, D4 = 4.0D0)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
@@ -5472,7 +5427,6 @@ C
 C     K.Ruud, Nov-97
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
      &          SHLINT(KCKTAB,10)
@@ -5523,7 +5477,6 @@ C
 C     tuh 1989
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "iratdef.h"
       DIMENSION WORK(LWORK)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
@@ -5553,7 +5506,6 @@ C
 C     tuh 1989
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       PARAMETER (D0 = 0.0D0, DP5 = 0.5D0)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
@@ -5646,7 +5598,6 @@ C
 C     tuh 1989
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "iratdef.h"
       DIMENSION WORK(LWORK)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
@@ -5676,7 +5627,6 @@ C
 C     tuh 1989
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       PARAMETER (D0 = 0.0D0, DP5 = 0.5D0)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
@@ -5779,7 +5729,6 @@ C
 C     tuh Jan. 17 1990
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
      &          SHLINT(KCKTAB,3)
@@ -5816,7 +5765,6 @@ C     H.J.Aa.Jensen, Oct. 2004. Based on KININT and DPVINT.
 C     For use with SQH2DO.
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       PARAMETER (DP5 = 0.5 D00)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
@@ -5856,7 +5804,6 @@ C
 C     K.Ruud, October-97
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       PARAMETER (D2 = 2.0D0)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
@@ -5901,7 +5848,6 @@ C
 C     tuh Feb 91
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "pi.h"
 #include "gfac.h"
 #include "maxaqn.h"
@@ -5964,7 +5910,6 @@ C
 C     K.Ruud, sep 2001
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "pi.h"
 #include "gfac.h"
 #include "maxaqn.h"
@@ -6096,7 +6041,6 @@ C        (DWNINT based on FRMINT)
 C
 
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -6155,7 +6099,6 @@ C     tuh 8 Feb 1991
 C
 #include "implicit.h"
 #include "maxaqn.h"
-#include "mxcent.h"
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
      &          SHLINT(KCKTAB,NOPTYP), AHGTF(*)
 #include "onecom.h"
@@ -6222,7 +6165,6 @@ C     K.Ruud, Sep.2001, based on PSOINT
 C
 #include "implicit.h"
 #include "maxaqn.h"
-#include "mxcent.h"
       PARAMETER (DP5 = 0.50D0)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
      &          SHLINT(KCKTAB,NOPTYP), AHGTF(*)
@@ -6323,7 +6265,6 @@ C     K. Ruud and P. Manninen, February 2004
 C
 #include "implicit.h"
 #include "maxaqn.h"
-#include "mxcent.h"
       PARAMETER (D2INV = 0.50D0)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
      &          SHLINT(KCKTAB,NOPTYP), AHGTF(*)
@@ -6442,15 +6383,12 @@ C     K.Ruud, May 1998
 C     Rewritten for symmetry tuh 00
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "mxcent.h"
 #include "maxaqn.h"
       PARAMETER (D2INV = 0.50D0)
       INTEGER XA, YA, ZA, XB, YB, ZB, XC, YC, ZC
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
      &          SHLINT(KCKTAB,NOPTYP,3), AHGTF(*), NCENTC(*)
 #include "onecom.h"
-#include "nuclei.h"
 #include "lmns.h"
 C
       XA = 3*(ICENTA - 1) + 1
@@ -6562,7 +6500,6 @@ C  /* Deck nsttra */
      &                  NBAST,INTTYP,IPRINT,INTADR,EXPVAL,DMAT,EXP1EL)
 C
 #include "implicit.h"
-#include "dummy.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -6630,7 +6567,6 @@ C  /* Deck psotra */
      &                  NELMNT,NOPTYP,ANTI,IORBA,IORBB,NBAST,INTTYP,
      &                  INTADR,IPRINT)
 #include "implicit.h"
-#include "dummy.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -6681,7 +6617,6 @@ C  /* Deck hdbtra */
      &                  NBAST,INTADR,IPRINT)
 #include "implicit.h"
 #include "maxaqn.h"
-#include "maxmom.h"
 #include "mxcent.h"
 #include "maxorb.h"
       INTEGER B, X
@@ -6712,9 +6647,7 @@ C  /* Deck dpgtra */
        SUBROUTINE DPGTRA(SHLINT,SOINT,ISYMOP,NELMNT,NOPTYP,ANTI,
      &                  INTADR,EXP1EL,DMAT,MULTA,MULTB,IPRINT)
 #include <implicit.h>
-#include <dummy.h>
 #include <maxaqn.h>
-#include <maxmom.h>
 #include <mxcent.h>
 #include <maxorb.h>
       INTEGER B, X
@@ -6796,9 +6729,7 @@ C  /* Deck dphtra */
       SUBROUTINE DPHTRA(SHLINT,SOINT,ISYMOP,NELMNT,NOPTYP,ANTI,
      &                  INTADR,IPRINT)
 #include "implicit.h"
-#include "dummy.h"
 #include "maxaqn.h"
-#include "maxmom.h"
 #include "mxcent.h"
 #include "maxorb.h"
       INTEGER B, X, Y
@@ -6891,9 +6822,7 @@ C  /* Deck qugtra */
       SUBROUTINE QUGTRA(SHLINT,SOINT,ISYMOP,NELMNT,NOPTYP,ANTI,
      &                  INTADR,IPRINT)
 #include "implicit.h"
-#include "dummy.h"
 #include "maxaqn.h"
-#include "maxmom.h"
 #include "mxcent.h"
 #include "maxorb.h"
       INTEGER B, X, C
@@ -6960,9 +6889,7 @@ C  /* Deck ocgtra */
       SUBROUTINE OCGTRA(SHLINT,SOINT,ISYMOP,NELMNT,NOPTYP,ANTI,
      &                  INTADR,IPRINT)
 #include "implicit.h"
-#include "dummy.h"
 #include "maxaqn.h"
-#include "maxmom.h"
 #include "mxcent.h"
 #include "maxorb.h"
       INTEGER B, X, C, D
@@ -7059,7 +6986,6 @@ C  /* Deck symsqr */
      &                  IPRINT)
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "maxorb.h"
 #include "mxcent.h"
@@ -7091,8 +7017,6 @@ C
 C     tuh
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "dummy.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -7152,9 +7076,7 @@ C  /* Deck amdtra */
       SUBROUTINE AMDTRA(SHLINT,SOINT,ISYMOP,NELMNT,NOPTYP,ANTI,
      &                  INTADR,IPRINT)
 #include "implicit.h"
-#include "dummy.h"
 #include "maxaqn.h"
-#include "maxmom.h"
 #include "mxcent.h"
 #include "maxorb.h"
       INTEGER B, X
@@ -7299,8 +7221,6 @@ C
 C     tuh
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "dummy.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -7390,7 +7310,6 @@ C     tuh Feb 09 91 (use g_e factor 930726-hjaaj)
 C
 #include "implicit.h"
 #include "maxaqn.h"
-#include "mxcent.h"
 #include "pi.h"
 #include "gfac.h"
       PARAMETER (D2 = 2.0D0, D3 = 3.0D0)
@@ -7497,7 +7416,6 @@ C     K.Ruud, sep.2001
 C
 #include "implicit.h"
 #include "maxaqn.h"
-#include "mxcent.h"
 #include "pi.h"
 #include "gfac.h"
       PARAMETER (D1 = 1.0D0, D2 = 2.0D0, D4 = 4.0D0, D3 = 3.0D0)
@@ -7665,7 +7583,6 @@ C  /* Deck sdtra */
      &                 NELMNT,NOPTYP,ANTI,IORBA,IORBB,NBAST,INTTYP,
      &                 INTADR,IPRINT)
 #include "implicit.h"
-#include "dummy.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -7726,7 +7643,6 @@ C     K.Ruud, July 92
 C     Symmetry finally introduced Aug-01, kr
 C
 #include "implicit.h"
-#include "dummy.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -7769,7 +7685,6 @@ C
 C     K.Ruud, June 2001
 C
 #include "implicit.h"
-#include "dummy.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -7824,7 +7739,6 @@ C  KR, March 92
 C     Symmetry properly treated october-95 (sic!)
 C
 #include "implicit.h"
-#include "dummy.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -7874,7 +7788,6 @@ C  /* Deck efgtra */
      &                  NELMNT,NOPTYP,ANTI,IFGTBL,EXP1EL,DMAT,
      &                  MULTA,MULTB,IPRINT)
 #include "implicit.h"
-#include "dummy.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -7930,7 +7843,6 @@ C  /* Deck dsotra */
      &                  KAB,TRIANG,NATOM,INTADR,NSHINT,INTTYP,EXP1EL,
      &                  DMAT,MULTA,MULTB,IPRINT)
 #include "implicit.h"
-#include "dummy.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -8049,7 +7961,6 @@ C     TUH Feb 19 1991
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxaqn.h"
       PARAMETER (D0 = 0.D0)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3)
 
@@ -8148,11 +8059,9 @@ C     tuh & ov Feb 09 91
 C
 #include "implicit.h"
 #include "maxaqn.h"
-#include "mxcent.h"
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),AHGTF(*),
      &          SHLINT(KCKTAB,*)
 #include "onecom.h"
-#include "nuclei.h"
 #include "lmns.h"
       INT = 0
       DO 100 ICOMPA = 1,KCKTA
@@ -8228,11 +8137,9 @@ C     K.Ruud, Sep. 2001. Based on DSOINT
 C
 #include "implicit.h"
 #include "maxaqn.h"
-#include "mxcent.h"
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),AHGTF(*),
      &          SHLINT(KCKTAB,*)
 #include "onecom.h"
-#include "nuclei.h"
 #include "lmns.h"
       INT = 0
       DO 100 ICOMPA = 1,KCKTA
@@ -8382,7 +8289,6 @@ C     hjaaj 1995 -- modified to cos(kr)/k and sin(kr)/k
 C                   (if k .ne. 0)
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       PARAMETER (D0 = 0.0D0, DP25 = 0.25D0, D1 = 1.0D0)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
@@ -8507,7 +8413,6 @@ C
 C     K.Ruud, 1994
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "iratdef.h"
       DIMENSION WORK(LWORK)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
@@ -8540,7 +8445,6 @@ C
 C     K.Ruud-94
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       PARAMETER (D0 = 0.0D0, DP5 = 0.5D0)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
@@ -8624,7 +8528,6 @@ C
 C     K.Ruud, 1994
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "iratdef.h"
       DIMENSION WORK(LWORK)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
@@ -8661,7 +8564,6 @@ C
 C     K.Ruud-94
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       PARAMETER (D0 = 0.0D0, DP25 = 0.25D0, D2=2.0D0)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
@@ -8789,7 +8691,6 @@ C
 C     H. Heiberg, -95
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
      &          SHLINT(KCKTAB,3)
@@ -8833,7 +8734,6 @@ C
 C        H. Heiberg, -95
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
      &          SHLINT(KCKTAB,3)
@@ -8881,7 +8781,6 @@ C  /* Deck h1eint */
      $           SHLINT,AHGTF,NATOMC)
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       PARAMETER (D4INV = 0.250D0, D2INV = 0.50D0)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
@@ -8935,7 +8834,6 @@ C     a. chr. hennum's  1. subroutine.
 C
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       PARAMETER (D25=0.25D0)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
@@ -9006,7 +8904,6 @@ C
 C     a. chr. hennum's  2. subroutine.
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       PARAMETER (D25=0.25D0)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
@@ -9122,7 +9019,6 @@ C     a. chr. hennum's  3. subroutine.
 C     Anti-symmetric
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       PARAMETER (D25=0.25D0)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
@@ -9226,8 +9122,6 @@ C     ACh 2.3.98
 C
 #include "implicit.h"
 #include "maxaqn.h"
-#include "mxcent.h"
-#include "priunit.h"
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
      &          SHLINT(KCKTAB,NOPTYP), AHGTF(*)
 #include "onecom.h"
@@ -9318,7 +9212,6 @@ C     Wim Klopper, Utrecht University, October 18, 1999
 C
 #include "implicit.h"
 #include "maxaqn.h"
-#include "mxcent.h"
       PARAMETER (D1 = 1D0, D2 = 2.D0, D16 = 16D0)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
      &          AHGTF(*), SHLINT(KCKTAB,3)
@@ -9392,7 +9285,6 @@ C
 C     A. Ligabue Nov. 1999
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
      &          SHLINT(KCKTAB,9)
@@ -9452,7 +9344,6 @@ C     A. Ligabue, Nov. 1999
 C
 #include "implicit.h"
 #include "maxaqn.h"
-#include "mxcent.h"
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3),
      &          SHLINT(KCKTAB,NOPTYP), AHGTF(*)
 #include "onecom.h"

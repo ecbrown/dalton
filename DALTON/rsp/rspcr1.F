@@ -26,10 +26,8 @@ C
 #include "rspprp.h"
 #include "inflr.h"
 #include "infhyp.h"
-#include "infpri.h"
 #include "infspi.h"
 #include "infcr.h"
-#include "inftap.h"
 C
       LOGICAL NEWDEF, BCDFRQ, STATIC, GAMALL_TMP
       PARAMETER ( NTABLE = 25 , ZERO = 0.0D0 , THRFRQ = 1.0D-14 )
@@ -399,8 +397,6 @@ C
 #include "rspprp.h"
 #include "infcr.h"
 #include "inforb.h"
-#include "infrsp.h"
-#include "infpri.h"
 #include "infspi.h"
 C
       PARAMETER ( ZERO = 0.0D0 )
@@ -509,8 +505,6 @@ C
 #include "rspprp.h"
 #include "infcr.h"
 #include "inforb.h"
-#include "infrsp.h"
-#include "infpri.h"
 #include "infspi.h"
 C
       PARAMETER ( ZERO = 0.0D0 )
@@ -636,7 +630,6 @@ C
 #include "priunit.h"
 #include "inforb.h"
 #include "infrsp.h"
-#include "infpri.h"
 C
 C THIS ROUTINE ANALYZE IF OPERATORS THAT ARE SPECIFIED IN CUBIC
 C RESPONSE CALCULATIONS HAVE NO MATCHING PARTNERS DUE TO SYMMETRY.
@@ -747,7 +740,6 @@ C
 #include "rspprp.h"
 #include "indcr.h"
 #include "indqr.h"
-#include "infpri.h"
 C
       PARAMETER ( DIFFR = 1.0D-8 )
       CHARACTER*8 NEWLBL
@@ -839,7 +831,6 @@ C
 #include "rspprp.h"
 #include "indcr.h"
 #include "indqr.h"
-#include "infpri.h"
 #include "inforb.h"
 C
       PARAMETER ( DIFFR = 1.0D-8 )
@@ -934,7 +925,6 @@ C
 #include "rspprp.h"
 #include "qrinf.h"
 #include "infpp.h"
-#include "infpri.h"
 #include "infinp.h"
 #include "inforb.h"
 #include "infsmo.h"
@@ -942,7 +932,6 @@ C
 #include "infcr.h"
 #include "inftap.h"
 #include "indcr.h"
-#include "infdim.h"
 #include "inftmo.h"
 #include "inftpa.h"
 C
@@ -1043,7 +1032,6 @@ C  CUBIC RESPONSE
 C  SOLUTION OF LINEAR EQUATIONS ARE DETERMINED IN CRLRV1.
 C
 #include "implicit.h"
-#include "iratdef.h"
 C
       CHARACTER*8 BLANK
       PARAMETER (BLANK = '        ', D1 = 1.0D0, D0 = 0.0D0)
@@ -1051,7 +1039,6 @@ C
       DIMENSION CMO(*),UDV(*),PV(*),FOCK(*),FC(*),FCAC(*),H2AC(*)
       DIMENSION XINDX(*),WRK(*)
 C
-#include "maxorb.h"
 #include "priunit.h"
 #include "pgroup.h"
 #include "inforb.h"
@@ -1067,8 +1054,6 @@ C
 #include "infhyp.h"
 #include "infpp.h"
 #include "inftap.h"
-#include "infpri.h"
-#include "infspi.h"
 #include "infcr.h"
 #include "indcr.h"
 #include "inftmo.h"
@@ -1229,7 +1214,6 @@ C
 #include "rspprp.h"
 #include "indqr.h"
 #include "indcr.h"
-#include "infpri.h"
 #include "infrsp.h"
 C
       IF (IPRRSP.GT.40) THEN

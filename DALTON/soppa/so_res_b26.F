@@ -12,7 +12,6 @@ C              x1 transformed two-electron integrals and the
 C              partially transformed T2 amplitudes
 C
 #include "implicit.h"
-#include "priunit.h"
       PARAMETER (ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0, TWO = 2.0D0)
 C
       DIMENSION RES1(LRES1), DSRHF(*)
@@ -20,7 +19,6 @@ C
       DIMENSION WORK(LWORK)
 C
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
 C------------------

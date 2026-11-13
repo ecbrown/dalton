@@ -86,7 +86,6 @@ end subroutine qfitlib_ifc_information
 subroutine qfitlib_ifc_fit(dens)
   use qfit, only : qfit_fit
 #include "iprtyp.h"
-#include "maxorb.h"
 #include "inforb.h"
 #include "infpar.h"
   integer, parameter :: iprtyp = QFIT_WORK
@@ -307,7 +306,6 @@ end subroutine qfitlib_ifc_results
 #if defined(VAR_MPI)
 subroutine qfitlib_ifc_slave(lupri, iprint)
   use qfit, only : qfit_fit
-#include "maxorb.h"
 #include "infpar.h"
 ! parameter values
   integer :: lupri, iprint

@@ -50,7 +50,6 @@ C
 #include "maxorb.h"
 #include "infinp.h"
 #include "infvar.h"
-#include "infpri.h"
 C
       CALL QENTER('AVERAG')
       IF (.NOT. SUPSYM) GO TO 9999
@@ -1717,9 +1716,7 @@ C     Purpose : write supersymmetry information
 C
 #include "implicit.h"
 C
-#include "maxorb.h"
 #include "inforb.h"
-#include "infind.h"
 C
       PARAMETER ( ISTEP = 10 )
 C
@@ -1826,7 +1823,6 @@ C
 #include "infinp.h"
 #include "infind.h"
 #include "inforb.h"
-#include "infpri.h"
 #include "orbtypdef.h"
 C
       PARAMETER (MAXDEG = 20, D1 = 1.0D0)

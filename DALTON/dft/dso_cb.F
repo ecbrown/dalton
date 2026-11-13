@@ -116,9 +116,7 @@ c      CALL OUTPUT(SPNDSO,1,NUCIND*3,1,NUCIND*3,MXCOOR,MXCOOR,1,2)
       SUBROUTINE dsosyncslaves(dmat,nind,work,lwork)
       use dalton_mpi_interface
 #include "implicit.h"
-#include "codata.h"
 #include "mxcent.h"
-#include "maxorb.h"
 #include "nuclei.h"
 #include "spnout.h"
 #include "inforb.h"

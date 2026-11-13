@@ -64,12 +64,7 @@ C
 #include "cbieri.h"
 #include "cclr.h"
 #include "eritap.h"
-#include "ccslvinf.h"
-#include "qm3.h"
 !#include "qmmm.h"
-#include "ccnoddy.h"
-#include "r12int.h"
-#include "ccr12int.h"
 C
       CHARACTER(LEN=*), PARAMETER :: myname = 'CC_LHTR3'
 C

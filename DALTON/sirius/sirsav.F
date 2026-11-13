@@ -800,9 +800,7 @@ C   INFORB : NSYM,NCMOT,...
 C   INFDIM : NORBMA
 C   INFPRI : P6FLAG()
 C
-#include "maxorb.h"
 #include "priunit.h"
-#include "infinp.h"
 #include "infvar.h"
 #include "inforb.h"
 #include "infdim.h"

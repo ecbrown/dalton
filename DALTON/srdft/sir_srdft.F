@@ -285,7 +285,6 @@ C     Utility routine called by FCK_MAKE_FCEFF_LOCALSPIN
 C     to setup P =  2-DV  
 C
 #include "implicit.h"
-#include "priunit.h"
 C
 #include "inforb.h"
       dimension udv(norbt,norbt), tmp(norbt,norbt)
@@ -308,7 +307,6 @@ C     Utility routine to calculate UDT(NORBT,NORBT)
 C
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
 C
 #include "inforb.h"
       dimension UDT(norbt,norbt), udv(nasht,nasht)
@@ -342,7 +340,6 @@ C     to calculate "- sum_r ( Dtot(p,r) FS(r,q) )" into tmp(p,q)
 C
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
 C
 #include "inforb.h"
       dimension UFS(norbt,norbt), udv(nasht,nasht), tmp(norbt,norbt)

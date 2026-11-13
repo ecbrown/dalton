@@ -468,7 +468,6 @@ c----------------------------------------------------------------------
       implicit none
 #include "priunit.h"
 #include "ccorb.h"
-#include "dummy.h"
 
       logical lidxtf1,locdbg
       parameter (locdbg = .false.)

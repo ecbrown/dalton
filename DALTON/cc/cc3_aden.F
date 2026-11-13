@@ -31,7 +31,6 @@ C
 #include "priunit.h"
 #include "dummy.h"
 #include "ccsdsym.h"
-#include "ccorb.h"
 #include "ccsdinp.h"
 C
       LOGICAL DO_YMMAT, DO_DIA
@@ -972,7 +971,6 @@ C
       IMPLICIT NONE
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "priunit.h"
 C
       INTEGER ISYINT, LUDELD, LWORK
       INTEGER ISYMD, ISYCKA, KINTVI, KTRVI1, KEND1, LWRK1, IOFF
@@ -1055,7 +1053,6 @@ C
       IMPLICIT NONE
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "priunit.h"
 C
       INTEGER ISYINT, ISYLAMP, LU3VI, LU3FOP, LWORK
       INTEGER ISYMD, ISYCKA, KINTVI, KTRVI1, KEND1, LWRK1, IOFF
@@ -1180,7 +1177,6 @@ C
       IMPLICIT NONE
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "priunit.h"
 C
       INTEGER ISYMD,ISYCKA,LWORK
       INTEGER ISYMA,ISYMCK,ISYAD,ISYMC,ISYMK,ISYADC
@@ -2431,7 +2427,6 @@ C
       IMPLICIT NONE
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "priunit.h"
 C
       INTEGER ISYMT,ISYMI,ISYABC,ISYBAC,ISYMC,ISYAB,ISYBA,ISYMB,ISYMA
       INTEGER KOFF1,KOFF2
@@ -2491,7 +2486,6 @@ C
       IMPLICIT NONE
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "priunit.h"
 C
       INTEGER ISYMT,ISYMI,ISYABC,ISYBCA,ISYMC,ISYAB,ISYMB,ISYMA,ISYBC
       INTEGER KOFF1,KOFF2
@@ -2551,7 +2545,6 @@ C
       IMPLICIT NONE
 #include "ccsdsym.h"  
 #include "ccorb.h"
-#include "priunit.h"
 C
       INTEGER ISYMT,ISYMI,ISYABC,ISYACB,ISYMC,ISYAB,ISYMB,ISYAC,ISYMA
       INTEGER KOFF1,KOFF2 
@@ -2611,7 +2604,6 @@ C
       IMPLICIT NONE
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "priunit.h"
 C
       INTEGER ISYMT,ISYMI,ISYABC,ISYCAB,ISYMC,ISYAB,ISYMB,ISYCA,ISYMA
       INTEGER KOFF1,KOFF2
@@ -2671,7 +2663,6 @@ C
       IMPLICIT NONE
 #include "ccsdsym.h"  
 #include "ccorb.h"
-#include "priunit.h"
 C
       INTEGER ISYMT,ISYMI,ISYABC,ISYCBA,ISYMC,ISYAB,ISYMB,ISYMA,ISYCB
       INTEGER KOFF1,KOFF2
@@ -2890,7 +2881,6 @@ C
       IMPLICIT NONE
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "priunit.h"
 C
       INTEGER ISYINT,ISYMI,ISYMK,ISYAKI,ISYMJ,ISYAK,ISYMA
       INTEGER KOFF1,KOFF2
@@ -2939,7 +2929,6 @@ C
       IMPLICIT NONE
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "priunit.h"
 C
       INTEGER ISYINT,ISYMI,ISYAKI,ISYMJ,ISYAK,ISYMK,ISYMA,ISYJA
       INTEGER KOFF1,KOFF2,NAK
@@ -2993,7 +2982,6 @@ C
       IMPLICIT NONE
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "priunit.h"
 C
       INTEGER ISYINT,ISYMK,ISYMI,ISYAKI,ISYMJ,ISYAK,ISYMA,ISYAI
       INTEGER KOFF1,KOFF2,NAI
@@ -3043,7 +3031,6 @@ C I^K(BAC) = T3VIJG1(abck)
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -3096,7 +3083,6 @@ C I^K(CAB) = T3VIJG1(abck)
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -3148,7 +3134,6 @@ C I^K(cba) = T3VIJG1(abck)
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -3200,7 +3185,6 @@ C I^K(ABC) = T3VIJG1(abck)
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -3250,7 +3234,6 @@ C I^K(BCA) = T3VIJG1(abck)
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -3302,7 +3285,6 @@ C I^K(acb) = T3VIJG1(abck)
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -3359,7 +3341,6 @@ C
       IMPLICIT NONE
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "priunit.h"
 C
       INTEGER ISYMT2,ISYMB,ISYAIJ,ISYMJ,ISYAI,ISYIA,ISYIAB,ISYMI,ISYMA
       INTEGER KOFF1,KOFF2
@@ -3421,7 +3402,6 @@ C
       IMPLICIT NONE
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "priunit.h"
 C
       INTEGER ISYMT2,ISYMB,ISYAIJ,ISYMJ,ISYAI,ISYMI,ISYMA,ISYAB,ISYABJ
       INTEGER KOFF1,KOFF2,NABJ
@@ -3479,7 +3459,6 @@ C     t2tp(aijb) as I^I(abj)
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -3532,7 +3511,6 @@ C     t2tp(aijb) as I^J(abi)
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -3585,7 +3563,6 @@ C     t2tp(aijb) as I^I(baj)
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -3639,7 +3616,6 @@ C   XAB^IJ(ab) = t2tp(aijb)
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -3686,10 +3662,8 @@ C  T3^abc_iJK = T3^JK(bcai) = TBCAI/(F(A)+F(B)+F(C)-F(I)-F(J)-F(K))
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       INTEGER ISYMBCAI,ISYMJ,ISYMK
       INTEGER NJ, NK, ISYMI, ISYMBCA, ISYMC, ISYMBC, ISYMB,ISYMA
@@ -3903,10 +3877,8 @@ C  W3^abc_iJK = W3^JK(bcai) = WBCAI/(F(A)+F(B)+F(C)-F(I)-F(J)-F(K) - FREQ)
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       INTEGER ISYMBCAI,ISYMJ,ISYMK
       INTEGER NJ, NK, ISYMI, ISYMBCA, ISYMC, ISYMBC, ISYMB,ISYMA
@@ -3968,7 +3940,6 @@ C
 C
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "priunit.h"
 C
       INTEGER ISYMIM,ISYMJ,ISYMK,ISYABC,ISYMC,ISYMAB,ISYMB
       INTEGER ISYMA,KOFF1,ISYMAA,ISYMJK,ISYMAI,ISYMI
@@ -5623,7 +5594,6 @@ C
       IMPLICIT NONE
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "priunit.h"
 C
       INTEGER ISYMD,ISYCKA,LWORK
       INTEGER ISYMA,ISYMCK,ISYAD,ISYMC,ISYMK,ISYADC
@@ -6737,7 +6707,6 @@ C
 #include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 C
       CALL QENTER('WBX_JK_ETA')
 
@@ -7023,7 +6992,6 @@ C
 C
       PARAMETER (TWO = 2.0D0)
 C
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -8307,7 +8275,6 @@ C
 C
       PARAMETER (TWO = 2.0D0)
 C
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -8422,7 +8389,6 @@ C
 #include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 C
       CALL QENTER('TETAX_JK_BC')
 
@@ -8565,7 +8531,6 @@ C
 #include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 C
       CALL QENTER('TETAX_JK_A')
 
@@ -8633,8 +8598,6 @@ C  /* Deck aden_dij_jk */
       SUBROUTINE ADEN_DIJ_JK(DIJ,THLM,ISYMTHLM,WLM,ISYMWLM)
 C
       IMPLICIT NONE
-#include "priunit.h"
-#include "dummy.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -8677,7 +8640,6 @@ C  /* Deck aden_dab_lm */
 C
       IMPLICIT NONE
 #include "priunit.h"
-#include "dummy.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -8800,7 +8762,6 @@ C                    I^LM(de)         I^LM(deai)
 C
       IMPLICIT NONE
 #include "priunit.h"
-#include "dummy.h"
 #include "ccsdsym.h" 
 #include "ccorb.h"
 C
@@ -8907,10 +8868,7 @@ C
 #include "iratdef.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccinftap.h"
-#include "inftap.h"
-#include "cc3t3d.h"
 #include "ccl1rsp.h"
 #include "ccr1rsp.h"
 #include "cclrmrsp.h"
@@ -10244,13 +10202,8 @@ C
       DOUBLE PRECISION XNORMVAL,DDOT
 C
 #include "priunit.h"
-#include "dummy.h"
-#include "iratdef.h"
 #include "ccsdsym.h"
-#include "inftap.h"
-#include "ccinftap.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 C
       PARAMETER (HALF = 0.5D0, ONE = 1.0D0)
 C
@@ -10453,13 +10406,8 @@ C
       DOUBLE PRECISION HALF, ONE, ZERO
 C
 #include "priunit.h"
-#include "dummy.h"
-#include "iratdef.h"
 #include "ccsdsym.h"
-#include "inftap.h"
-#include "ccinftap.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 C
       PARAMETER (HALF = 0.5D0, ONE = 1.0D0, ZERO = 0.0D0)
 C
@@ -11933,7 +11881,6 @@ C
 C
 #include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
 C
@@ -11993,9 +11940,6 @@ C                    - tbarZ^(dbc)_(jlk) t^y(db)_(ji) t^x(ca)_(kl)
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
-#include "ccsdsym.h"
-#include "ccorb.h"
 C
       LOGICAL T2XNET2Y
       INTEGER ISWMAT,ISYMT2X,ISYMT2Y,IB,ISYMIB,ID,ISYMID,LWORK
@@ -12965,13 +12909,8 @@ C  /* Deck wxdl_v */
       IMPLICIT NONE
 C
 #include "priunit.h"
-#include "dummy.h"
-#include "iratdef.h"
 #include "ccsdsym.h"
-#include "inftap.h"
-#include "ccinftap.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 C
       INTEGER IOPT,ISTMAT,ISYFKY,ISWMAT,LWRK
       INTEGER KFCFD,KEND0,LWRK0
@@ -13123,10 +13062,8 @@ C  W3^DL(em,fi) = W3^DL(em,fi) / (F(D)+F(E)+F(F)-F(L)-F(M)-F(I) - FREQ)
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       INTEGER ISYMEMFI,ISYML,ISYMD
       INTEGER ISYMI,ISYMEMF,ISYMF,ISYMEM,ISYMFI,ISYMM,ISYME
@@ -13197,7 +13134,6 @@ C
 C
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "priunit.h"
 C
       INTEGER ISYMIM,ISYMD,ISYML
       INTEGER ISYMM,ISYDEF,ISYMF,ISYDE,ISYME,ISYMEM,ISYMFI
@@ -13296,7 +13232,6 @@ C  /* Deck read_t3_aibl */
 
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "cc3t3d.h"
 #include "ccorb.h"
@@ -13423,7 +13358,6 @@ C     Calculate: XIJMJI = FAIBJ*XAIBJ(aibj) + FAJBI*XAIBJ(ajbi)
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -13631,7 +13565,6 @@ C  /* Deck mmatx */
 #include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "cc3t3d.h"
 C
       CHARACTER LISTL*3
@@ -13794,7 +13727,6 @@ C  /* Deck mmatxl1 */
 #include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "cc3t3d.h"
 #include "ccr1rsp.h"
 #include "dummy.h"

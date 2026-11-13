@@ -22,20 +22,14 @@ CAMT----------------------------------------------------------------------
 
       SUBROUTINE DFT_D_DAL_IFC(EDISP,NDERIV,WORK,LWORK)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "cbinuc.h"
 #include "nuclei.h"
 #include "symmet.h"
 #include "energy.h"
-#include "dftcom.h"
 #include "dftd.h"
-#include "pgroup.h"
 #include "chrxyz.h"
-#include "chrsgn.h"
-#include "chrnos.h"
 
       DIMENSION WORK(LWORK)
 CAMT----------------------------------------------------------------------
@@ -114,7 +108,6 @@ CAMT Perform the memory allocations... (all in one go!)
 #include "maxaqn.h" 
 #include "mxcent.h" 
 #include "maxorb.h" 
-#include "cbinuc.h" 
 #include "nuclei.h" 
 #include "symmet.h" 
 #include "energy.h" 
@@ -122,8 +115,6 @@ CAMT Perform the memory allocations... (all in one go!)
 #include "dftd.h" 
 #include "pgroup.h"
 #include "chrxyz.h"
-#include "chrsgn.h"
-#include "chrnos.h"
 
       DIMENSION WORK(LWORK)
 !C6AB has dimensions of No. elements x No. elements x Coord No. Refs x Coord No. Refs. x 3
@@ -352,15 +343,12 @@ CAMT ------------------------------ DFT-D2 ENERGY ------------------------------
      &                        RS6,N_ELEM,N_ELEM_D2,MX_CORD,
      &                        R0,C6)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "cbinuc.h"
 #include "nuclei.h"
 #include "symmet.h"
 #include "energy.h"
-#include "dftcom.h"
 #include "dftd.h"
       DIMENSION R0(N_ELEM_D2),C6(N_ELEM_D2)         
       DIMENSION FCOORD2(NATOMS,3)     
@@ -442,15 +430,12 @@ CAMT ------------------------------ DFT-D2 GRAD --------------------------------
      &                      N_ELEM,N_ELEM_D2,MX_CORD,
      &                      R0,C6)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "cbinuc.h"
 #include "nuclei.h"
 #include "symmet.h"
 #include "energy.h"
-#include "dftcom.h"
 #include "dftd.h"
       DIMENSION R0(N_ELEM_D2),C6(N_ELEM_D2)       
       DIMENSION FCOORD2(NATOMS,3)   
@@ -558,7 +543,6 @@ CAMT ------------------------------ DFT-D3 ENERGY ------------------------------
 #include "nuclei.h"
 #include "symmet.h"
 #include "energy.h"
-#include "dftcom.h"
 #include "dftd.h"
       DIMENSION RCOV(N_ELEM)     
       DIMENSION R2R4(N_ELEM)     
@@ -763,15 +747,12 @@ CAMT ------------------------------ DFT-D3 GRAD --------------------------------
      &                      N_ELEM,N_ELEM_D2,MX_CORD,
      &                      RCOV,R2R4)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "cbinuc.h"
 #include "nuclei.h"
 #include "symmet.h"
 #include "energy.h"
-#include "dftcom.h"
 #include "dftd.h"
       LOGICAL SKIPDFD(NATOMS*(NATOMS+1)/2) !To allocate
       DIMENSION C6AB(N_ELEM,N_ELEM,MX_CORD,MX_CORD,3)   
@@ -995,15 +976,12 @@ CAMT ------------------------------ DFT-D3 GRAD with Becke-Johnson damping------
      &                         N_ELEM,N_ELEM_D2,MX_CORD,
      &                         RCOV,R2R4)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "cbinuc.h"
 #include "nuclei.h"
 #include "symmet.h"
 #include "energy.h"
-#include "dftcom.h"
 #include "dftd.h"
       LOGICAL SKIPDFD(NATOMS*(NATOMS+1)/2)    
       DIMENSION C6AB(N_ELEM,N_ELEM,MX_CORD,MX_CORD,3)             
@@ -1219,15 +1197,12 @@ C GRADFTD is in energy.h (dimension MXCOOR)
 
       SUBROUTINE SET_COORD_NOS(FCOORD2,CHARGE2,RCOV,N_ELEM)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "cbinuc.h"
 #include "nuclei.h"
 #include "symmet.h"
 #include "energy.h"
-#include "dftcom.h"
 #include "dftd.h"
       dimension RCOV(N_ELEM)
       DIMENSION FCOORD2(NATOMS,3)
@@ -1270,15 +1245,12 @@ C Coord-No Damping Function
       SUBROUTINE SET_C6_COEFF(CHARGE2,MXC,C6AB,NCENTA,NCENTB,C6,
      &                        N_ELEM,MX_CORD)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "cbinuc.h"
 #include "nuclei.h"
 #include "symmet.h"
 #include "energy.h"
-#include "dftcom.h"
 #include "dftd.h"
       DOUBLE PRECISION C6AB(N_ELEM,N_ELEM,MX_CORD,MX_CORD,3)
       DIMENSION CHARGE2(NATOMS)
@@ -2460,16 +2432,12 @@ C          91          92          93          94
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "cbinuc.h"
 #include "nuclei.h"
 #include "symmet.h"
 #include "energy.h"
-#include "dftcom.h"
 #include "dftd.h"
 #include "pgroup.h"
 #include "chrxyz.h"
-#include "chrsgn.h"
-#include "chrnos.h"
 
       DIMENSION FCOORD(NATOMS*3)
       DIMENSION FCOORD2(NATOMS,3)
@@ -2544,11 +2512,9 @@ C
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "cbinuc.h"
 #include "nuclei.h"
 #include "symmet.h"
 #include "energy.h"
-#include "dftcom.h"
 #include "dftd.h"
 #include "pgroup.h"
 #include "chrxyz.h"

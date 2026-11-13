@@ -30,13 +30,11 @@ C
 *=====================================================================*
       implicit none  
 #include "priunit.h"
-#include "maxorb.h"
 #include "ccsdinp.h"
 #include "ccexci.h"
 #include "ccexcinf.h"
 #include "codata.h"
 #include "dummy.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccnoddy.h"
 
@@ -527,9 +525,7 @@ C FIX OF CCSDR(3) BUG. SAVE UNIT NORM IN APPROPRIATE VECTOR
 *=====================================================================*
       implicit none  
 #include "priunit.h"
-#include "maxorb.h"
 #include "ccsdinp.h"
-#include "ccfield.h"
 #include "ccorb.h"
 #include "inftap.h" 
 #include "dummy.h" 
@@ -1953,7 +1949,6 @@ C     Construct TMAT^AC(bjik) = WE^AC(bkji) + WE^AC(bjki)
 C-----------------------------------------------------------------------
 C
       IMPLICIT NONE
-#include "priunit.h"
 C
       INTEGER ISWEMAT,LENSQ,INDSQ(LENSQ,6)
       INTEGER I

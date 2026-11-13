@@ -40,7 +40,6 @@ C
 #include "priunit.h"
 #include "dummy.h"
 #include "maxorb.h"
-#include "aovec.h"
       PARAMETER (ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0, TWO = 2.0D0)
 C
       DIMENSION INDEXA(MXCORB_CC)
@@ -721,7 +720,6 @@ COMMENT COMMENT COMMENT
 C#include "inforb.h"
 #include "ccorb.h"
 COMMENT COMMENT COMMENT
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J)-3)/2 + I + J
@@ -786,12 +784,10 @@ C
       DIMENSION XIAJB(NT1AMX,NT1AMX), AOINT(NNBAST,NBAST)
       DIMENSION YIAJB(NT1AMX,NT1AMX)
       DIMENSION CMO(NBAST,NORBT)
-#include "priunit.h"
 COMMENT COMMENT COMMENT
 C#include "inforb.h"
 #include "ccorb.h"
 COMMENT COMMENT COMMENT
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J)-3)/2 + I + J
@@ -847,9 +843,7 @@ COMMENT COMMENT COMMENT
 C#include "inforb.h"
 #include "ccorb.h"
 COMMENT COMMENT COMMENT
-#include "ccsdinp.h"
 #include "ccsdsym.h"
-#include "ccfield.h"
 C
       PARAMETER(ONE = 1.0D0, HALF = 0.5D0)
 C
@@ -1066,12 +1060,10 @@ C
       PARAMETER (TWO = 2.0D0)
       DIMENSION OMEGA1(NT1AMX),T2AM(NT1AMX,NT1AMX)
       DIMENSION T3AM(NT1AMX,NT1AMX,NT1AMX)
-#include "priunit.h"
 COMMENT COMMENT COMMENT
 C#include "inforb.h"
 #include "ccorb.h"
 COMMENT COMMENT COMMENT
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J)-3)/2 + I + J
@@ -1141,7 +1133,6 @@ COMMENT COMMENT COMMENT
 C#include "inforb.h"
 #include "ccorb.h"
 COMMENT COMMENT COMMENT
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       LOGICAL LDEBUG
@@ -1223,12 +1214,10 @@ C
 C
 C
 #include "implicit.h"
-#include "priunit.h"
 COMMENT COMMENT COMMENT
 C#include "inforb.h"
 #include "ccorb.h"
 COMMENT COMMENT COMMENT
-#include "ccsdinp.h"
 #include "ccsdsym.h"
       DIMENSION XINT1(NT1AMX,NVIRT,NVIRT), XINT2(NT1AMX,NRHFT,NRHFT)
       DIMENSION CMO(NBAST,NORBT)
@@ -1295,12 +1284,10 @@ C
       DIMENSION T3BAR(NT1AMX, NT1AMX,NT1AMX), SCR1(NT1AMX), FOCKD(*)
       DIMENSION T1AM(NT1AMX), T2AM(NT1AMX,NT1AMX)
       LOGICAL LDBG1, LDBG2
-#include "priunit.h"
 COMMENT COMMENT COMMENT
 C#include "inforb.h"
 #include "ccorb.h"
 COMMENT COMMENT COMMENT
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J)-3)/2 + I + J
@@ -1688,12 +1675,10 @@ C
       DIMENSION DENAB(NVIRT,NVIRT), DENIJ(NRHFT,NRHFT)
       DIMENSION T3AM(NT1AMX,NT1AMX,NT1AMX)
       DIMENSION T3BAR(NT1AMX,NT1AMX,NT1AMX)
-#include "priunit.h"
 COMMENT COMMENT COMMENT
 C#include "inforb.h"
 #include "ccorb.h"
 COMMENT COMMENT COMMENT
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J)-3)/2 + I + J
@@ -1757,7 +1742,6 @@ COMMENT COMMENT COMMENT
 C#include "inforb.h"
 #include "ccorb.h"
 COMMENT COMMENT COMMENT
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J)-3)/2 + I + J
@@ -1795,12 +1779,10 @@ C
       DIMENSION OMEGA2(NT1AMX,NT1AMX)
       DIMENSION FOCK(NORBT,NORBT)
       DIMENSION T3AM(NT1AMX,NT1AMX,NT1AMX)
-#include "priunit.h"
 COMMENT COMMENT COMMENT
 C#include "inforb.h"
 #include "ccorb.h"
 COMMENT COMMENT COMMENT
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J)-3)/2 + I + J
@@ -1879,12 +1861,10 @@ C
       PARAMETER (TWO = 2.0D0)
       DIMENSION OMEGA1(NT1AMX),XIAJB(NT1AMX,NT1AMX)
       DIMENSION T3AM(NT1AMX,NT1AMX,NT1AMX)
-#include "priunit.h"
 COMMENT COMMENT COMMENT
 C#include "inforb.h"
 #include "ccorb.h"
 COMMENT COMMENT COMMENT
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J)-3)/2 + I + J
@@ -1937,10 +1917,8 @@ C
       DOUBLE PRECISION ONE, TWO, XAIBJ
       PARAMETER (ONE = 1.0D0, TWO = 2.0D0)
 C
-#include "priunit.h"
 C#include "inforb.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J)-3)/2 + I + J
@@ -2183,7 +2161,6 @@ C
 #include "priunit.h"
 C#include "inforb.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J)-3)/2 + I + J
@@ -2544,7 +2521,6 @@ C  /* Deck debug_kappadiag */
 C
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -2606,7 +2582,6 @@ C
 C
 #include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       LDEBUG = .FALSE.

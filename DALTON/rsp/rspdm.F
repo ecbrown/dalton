@@ -53,7 +53,6 @@ C
 #include "priunit.h"
 #include "infinp.h"
 #include "inforb.h"
-#include "infvar.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
 C
@@ -195,7 +194,6 @@ C
 #include "priunit.h"
 #include "wrkrsp.h"
 #include "infdim.h"
-#include "infpri.h"
 #include "infrsp.h"
 #include "inforb.h"
 C
@@ -266,12 +264,9 @@ C
       DIMENSION RHO2(NASHDI*NASHDI,NASHDI*NASHDI,*)
       DIMENSION XINDX(*),WRK(*)
 C
-#include "maxorb.h"
 #include "priunit.h"
-#include "infvar.h"
 #include "inforb.h"
 #include "infrsp.h"
-#include "wrkrsp.h"
 #include "infdim.h"
 #include "qrinf.h"
 C

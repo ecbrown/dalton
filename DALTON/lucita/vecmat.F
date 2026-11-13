@@ -630,7 +630,6 @@ C       CALL WRTMT_LU(VECIN,1,NCOMBIN,1,NCOMBIN)
 #include "orbinp.inc"
 #include "strbas.inc"
 #include "cicisp.inc"
-#include "cstate.inc"
 #include "strinp.inc"
 #include "stinf.inc"
 #include "csm.inc"
@@ -1539,8 +1538,6 @@ CSEPT29 CALL COPVCD(LUSCR1,LUHC,VEC1,1,LBLK)
       IMPLICIT REAL*8(A-H,O-Z)
       DIMENSION VEC1(*),VEC2(*)
 *
-#include "mxpdim.inc"
-#include "wrkspc.inc"
 #include "clunit.inc"
 C
 *. Transfer of zero order energy
@@ -2064,7 +2061,6 @@ C     KLL = KFLREE
       IMPLICIT REAL*8(A-H,O-Z)
 #include "priunit.h"
 #include "mxpdim.inc"
-#include "wrkspc.inc"
 #include "lucinp.inc"
 #include "orbinp.inc"
 *.

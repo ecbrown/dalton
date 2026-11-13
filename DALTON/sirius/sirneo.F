@@ -65,7 +65,6 @@ C
       DIMENSION FC(*),FV(*),FCAC(*),H2AC(*)
       DIMENSION INDXCI(*),IBNDX(*),WRK(*)
 C
-#include "iratdef.h"
 #include "ibndxdef.h"
 C
 C -- local variables and constants:
@@ -92,7 +91,6 @@ C
 #include "priunit.h"
 #include "infinp.h"
 #include "infvar.h"
-#include "inforb.h"
 #include "infdim.h"
 #include "infopt.h"
 #include "itinfo.h"
@@ -1695,7 +1693,6 @@ C         and for the reduced L-matrix (section 2)
 C         dimension: NVAR and NREDL*(NREDL+1)/2+2*NREDL, rsp.
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "infvar.h"
       DIMENSION BVECS(*),SVECS(NVAR,*), REDL(*),IBNDX(*),G(*)
       DIMENSION EVEC(NREDL,*),EVAL(*)
@@ -1880,7 +1877,6 @@ C
 #include "infinp.h"
 #include "infvar.h"
 #include "infopt.h"
-#include "infdim.h"
 #include "inftap.h"
 #include "infpri.h"
 C
@@ -2194,7 +2190,6 @@ C
       PARAMETER (D1 = 1.0D0)
 C
 #include "priunit.h"
-#include "infpri.h"
 C
       CALL QENTER('ORTBVC')
 C
@@ -2716,7 +2711,6 @@ C   INFVAR : NCONF,NWOPT,NVAR
 C   INFOPT : NREDL
 C   INFTAP : LUIT3, LUIT5
 C
-#include "maxorb.h"
 #include "priunit.h"
 #include "infvar.h"
 #include "infopt.h"

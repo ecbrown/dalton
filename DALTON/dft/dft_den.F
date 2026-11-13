@@ -24,7 +24,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "dummy.h"
-#include "mxcent.h"
 #include "iratdef.h"
 #include "inforb.h"
 C 
@@ -32,8 +31,6 @@ C
 C
 #include "inftap.h"
 #include "infvar.h"
-#include "nuclei.h"
-#include "dftcom.h"
 C
       IF (NASHT .GT. 0)
      &   CALL QUIT('DFTDNS ERROR: open-shell DFT not implemented')
@@ -97,7 +94,6 @@ C
 C  /* Deck qdrdso */
       SUBROUTINE QDRDSO(DSO,WORK,LWORK,IPRINT,NODC,NODV)
 #include "implicit.h"
-#include "priunit.h"
 #include "inforb.h"
       LOGICAL NODC, NODV
       DIMENSION DSO(NNBAST), WORK(LWORK)
@@ -114,15 +110,12 @@ C  /* Deck qdrds1 */
 C
 #include "implicit.h"
       PARAMETER (D0 = 0.0D0, TWO = 2.0D0, HALF = 0.5D0)
-#include "maxorb.h"
 #include "inforb.h"
       LOGICAL NODC, NODV
       DIMENSION CMO(*), DV(*), DSO(NNBAST)
 #include "iratdef.h"
-#include "mxcent.h"
 #include "priunit.h"
 C
-#include "abainf.h"
 #include "inftap.h"
       INTEGER R, S, RS, U, V, UV
 C

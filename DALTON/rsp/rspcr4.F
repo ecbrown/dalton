@@ -34,21 +34,16 @@ C
       PARAMETER (D0 = 0.0D0)
 C
 #include "priunit.h"
-#include "infpri.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
 #include "rspprp.h"
 #include "inflr.h"
 #include "indqr.h"
-#include "maxorb.h"
 #include "infvar.h"
-#include "qrinf.h"
       DIMENSION MJWOP(2,MAXWOP,8)
 #include "inftap.h"
-#include "inforb.h"
 #include "infcr.h"
 #include "indcr.h"
-#include "infdim.h"
 C
       ICRKEY=0
       IF (CRCAL) ICRKEY=16
@@ -210,7 +205,6 @@ C   Purpose: use RSPCTL and RSPEVE to solve the eigenvalue problem
 C            to get the two-index response vectors
 C
 #include "implicit.h"
-#include "iratdef.h"
 C
       CHARACTER*8 LABB,LABC
       DIMENSION CMO(*),UDV(*),PV(*),FC(*),FV(*),FCAC(*),H2AC(*)
@@ -222,21 +216,16 @@ C
 
 C
 #include "priunit.h"
-#include "infpri.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
 #include "rspprp.h"
 #include "inflr.h"
 #include "indqr.h"
-#include "maxorb.h"
 #include "infvar.h"
-#include "qrinf.h"
       DIMENSION MJWOP(2,MAXWOP,8)
 #include "inftap.h"
-#include "inforb.h"
 #include "infcr.h"
 #include "indcr.h"
-#include "infdim.h"
 C
 
       CALL QENTER('CRLRV3')

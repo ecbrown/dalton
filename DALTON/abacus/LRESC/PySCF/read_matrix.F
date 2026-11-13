@@ -23,13 +23,7 @@ C
 C Check include files              
       USE lrescinf_module
 #include "implicit.h"
-#include "dummy.h"
-#include "mxcent.h"
-#include "priunit.h"
 #include "inforb.h"
-#include "nuclei.h"
-#include "inftap.h"
-#include "chrnos.h"
 
       CHARACTER*8 RTNLBL(2)
       integer :: noperators

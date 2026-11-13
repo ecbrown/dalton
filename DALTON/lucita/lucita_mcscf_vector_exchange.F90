@@ -577,7 +577,6 @@ contains
 
   subroutine exchange_f_init(A)
 
-#include "maxorb.h"
 #include "infpar.h"
 !   ----------------------------------------------------------------------------
     type(exchange_files) :: A

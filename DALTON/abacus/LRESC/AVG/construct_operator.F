@@ -23,15 +23,9 @@ C     least two known ones.
 C     Author: Juan J. Aucar         2024
       USE lrescinf_module
 #include "implicit.h"
-#include "dummy.h"
-#include "mxcent.h"
-#include "priunit.h"
 #include "inforb.h"
-#include "nuclei.h"
-#include "wrkrsp.h"
 #include "chrxyz.h"
 #include "chrnos.h"
-#include "orgcom.h"
       LOGICAL FOUND
       CHARACTER*4 KEY
       character*3, dimension(3) :: nuc_coord

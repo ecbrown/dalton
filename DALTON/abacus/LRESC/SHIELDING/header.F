@@ -26,12 +26,7 @@ C Author:
 C     J. J. Aucar 2022 (moved from workplace)
       USE lrescinf_module
 #include "implicit.h"
-#include "dummy.h"
-#include "mxcent.h"
 #include "priunit.h"
-#include "wrkrsp.h"
-#include "inforb.h"
-#include "nuclei.h"
 #include "orgcom.h"
 
       CALL QENTER('LRSCDRV_SHI')

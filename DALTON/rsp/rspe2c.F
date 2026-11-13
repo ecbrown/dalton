@@ -72,7 +72,6 @@ C
 #include "wrkrsp.h"
 #include "inftap.h"
 #include "infrsp.h"
-#include "infpri.h"
 C
       PARAMETER ( D0 = 0.0D0 , DM1=-1.0D0 , D1 = 1.0D0 , DTOL = 1.0D-6 )
       PARAMETER ( DUMMY = 1.0D20 )
@@ -566,7 +565,6 @@ C
 #include "inforb.h"
 #include "infind.h"
 #include "infdim.h"
-#include "infpri.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
 C
@@ -767,7 +765,6 @@ C
 #include "priunit.h"
 #include "inforb.h"
 #include "infind.h"
-#include "infpri.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
 #include "dftcom.h"
@@ -894,7 +891,6 @@ C
 #include "inforb.h"
 #include "infind.h"
 #include "infdim.h"
-#include "infpri.h"
 #include "wrkrsp.h"
 #include "infrsp.h"
 C
@@ -1006,11 +1002,8 @@ C
 #include "priunit.h"
 #include "wrkrsp.h"
 #include "infrsp.h"
-#include "infopt.h"
 #include "inforb.h"
 #include "infind.h"
-#include "infpri.h"
-#include "infdim.h"
 #include "cbgetdis.h"
 C
       LOGICAL NOH2
@@ -1163,10 +1156,7 @@ C
 #include "wrkrsp.h"
 #include "infrsp.h"
 #include "inftap.h"
-#include "infpri.h"
 #include "infdim.h"
-#include "infopt.h"
-#include "phpinf.h"
 C
       LOGICAL BINMEM
       LOGICAL FNDLAB, FOUND, CONV
@@ -1567,8 +1557,6 @@ C
 #include "inflr.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
-#include "infpri.h"
-#include "mxcent.h"
 #include "gtensor.h"
 #include "elweak.h"
 #include "dummy.h"
@@ -1761,7 +1749,6 @@ C
 #include "inforb.h"
 #include "infind.h"
 #include "infdim.h"
-#include "infpri.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
 C
@@ -2147,7 +2134,6 @@ C
 #include "infind.h"
 #include "wrkrsp.h"
 #include "infrsp.h"
-#include "infpri.h"
 C
       DIMENSION QAONE(NORBT,NASHT,*),QBONE(NORBT,NASHT,*)
       DIMENSION ZYMAT(NORBT,NORBT,*),PVX(*),PVCD(NASHT,*),H2(NORBT,*)
@@ -2356,8 +2342,6 @@ C
 #include "infinp.h"
 #include "infopt.h"
 #include "inforb.h"
-#include "infpri.h"
-#include "infdim.h"
 #include "cbgetdis.h"
 C
       LOGICAL NOH2, IH8SM
@@ -2530,9 +2514,7 @@ C
 #include "wrkrsp.h"
 #include "infrsp.h"
 #include "infdim.h"
-#include "infpri.h"
 #include "inftap.h"
-#include "infsop.h"
 #include "qm3.h"
 C
       LOGICAL BINMEM, LINEQ, OPTSAV, LMAXIT
@@ -3096,9 +3078,7 @@ C
 #include "wrkrsp.h"
 #include "infrsp.h"
 #include "infdim.h"
-#include "infpri.h"
 #include "inftap.h"
-#include "infsop.h"
 #include "qm3.h"
 C
       LOGICAL BINMEM, LINEQ, OPTSAV, LMAXIT
@@ -3574,10 +3554,8 @@ C
       PARAMETER ( DMP5 = -0.5D0, D1 = 1.0D0 , DM2=-2.0D0 )
       PARAMETER ( D0 = 0.0D0 )
 C
-#include "infrsp.h"
 #include "wrkrsp.h"
 #include "inftap.h"
-#include "infpri.h"
 C
       REWIND (LURSP4)
 C
@@ -3623,10 +3601,8 @@ C
 #include "implicit.h"
       DIMENSION A(*)
 C
-#include "infrsp.h"
 #include "wrkrsp.h"
 #include "inftap.h"
-#include "infpri.h"
 C
       REWIND (LURSP4)
 C
@@ -3649,13 +3625,10 @@ C
 C READ DIAGONAL OF ORBITAL PART OF S(2)
 C
 #include "implicit.h"
-#include "dummy.h"
       DIMENSION A(*)
 C
-#include "infrsp.h"
 #include "wrkrsp.h"
 #include "inftap.h"
-#include "infpri.h"
 C
       REWIND (LURSP4)
       JRSP4 = 0
@@ -3729,11 +3702,9 @@ C
 #include "rspprp.h"
 #include "infpp.h"
 #include "inflr.h"
-#include "inflin.h"
 #include "inforb.h"
 #include "infdim.h"
 #include "infinp.h"
-#include "infpri.h"
 #include "inftap.h"
 #include "esg.h"
 
@@ -4660,10 +4631,8 @@ C
 C
 #include "priunit.h"
 #include "pgroup.h"
-#include "infpri.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
-#include "infvar.h"
 #include "inftap.h"
 #include "rspprp.h"
 #include "inflr.h"
@@ -5196,7 +5165,6 @@ C PURPOSE:
 C   CALCULATION OF EIGENVECTORS FROM REDUCED SPACE
 C
 #include "implicit.h"
-#include "dummy.h"
       DIMENSION BVECS(KZYVAR,*),WRK(*)
       DIMENSION IBTYP(*),EIVAL(*),EIVEC(KZYRED,*)
 C
@@ -5206,7 +5174,6 @@ C
 #include "infrsp.h"
 #include "inftap.h"
 #include "wrkrsp.h"
-#include "infpri.h"
 C
       NTOT= NBX*KZYVAR
       CALL DZERO(BVECS,NTOT)
@@ -5269,7 +5236,6 @@ C
 #include "priunit.h"
 #include "wrkrsp.h"
 #include "infrsp.h"
-#include "infpri.h"
 C
       PARAMETER ( D0 = 0.0D0 , D1 = 1.0D0 , DTOL = 1.0D-8 )
       DIMENSION GP(*),REDGP(*),REDE(*),REDS(*),EIVAL(*),EIVEC(*)
@@ -5716,7 +5682,6 @@ C
 #include "priunit.h"
 #include "wrkrsp.h"
 #include "infrsp.h"
-#include "infpri.h"
 C
       PARAMETER ( D0 = 0.0D0 , D1 = 1.0D0 , DTOL = 1.0D-6 )
       DIMENSION OBVEC(KZYWOP,*),OEVEC(KZYWOP,*),OSVEC(KZYWOP,*)
@@ -6070,7 +6035,6 @@ C
 #include "priunit.h"
 #include "wrkrsp.h"
 #include "infrsp.h"
-#include "infpri.h"
 C
       PARAMETER ( D0 = 0.0D0 , D1 = 1.0D0 , DTOL = 1.0D-6 )
       DIMENSION OBVEC(KZYWOP,*),OEVEC(KZYWOP,*),OSVEC(KZYWOP,*)
@@ -6435,13 +6399,9 @@ C
 #include "priunit.h"
 #include "pgroup.h"
 #include "infrsp.h"
-#include "maxorb.h"
-#include "infvar.h"
 #include "inftap.h"
 #include "rspprp.h"
 #include "inflr.h"
-#include "inforb.h"
-#include "infpri.h"
 #include "wrkrsp.h"
 C
 C
@@ -6500,7 +6460,6 @@ C
 #include "mxcent.h"
 #include "elweak.h"
 #include "nuclei.h"
-#include "chrnos.h"
 
       dimension sopr(1,nop,nop),pvodd(mxcent)
       character*8 lab1, lab2
@@ -6636,8 +6595,6 @@ C
       DIMENSION WOP(*)
       DIMENSION CMO2(NORBT,NORBT,2)
 C
-#include "maxorb.h"
-#include "infind.h"
 #include "inforb.h"
 #include "infvar.h"
 
@@ -6698,10 +6655,7 @@ C
       LOGICAL LOCDEB, ANTSYM
 C
 #include "codata.h"
-#include "maxorb.h"
-#include "infind.h"
 #include "inforb.h"
-#include "infvar.h"
 #include "inflin.h"
 
       ! RSPMO2 not implemented for open shells,

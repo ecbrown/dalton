@@ -40,10 +40,8 @@ C
       DIMENSION ETAIJ(*), ETAAB(*)
       DIMENSION XINTIJ(*), XINTAI(*), XINTIA(*), XINTAB(*)
       DIMENSION DIA(*), WORK(LWORK)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       CALL QENTER('CCPT_ETARS_1E')
 C
@@ -130,7 +128,6 @@ C
       DIMENSION ETAKA(*), XINTIJ(*), XINTAI(*), XINTIA(*), XINTAB(*)
       DIMENSION DIA(*)
       DIMENSION WORK(LWORK)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -196,10 +193,8 @@ C
       DIMENSION ETAIJ(*), ETAAB(*)
       DIMENSION XINTIJ(*), XINTAI(*), XINTIA(*), XINTAB(*)
       DIMENSION DIA(*),DAI(*),DSIJ(*),DSAB(*),WORK(LWORK)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       CALL QENTER('CCPT_ETARS_2E')
 C
@@ -362,7 +357,6 @@ C
       DIMENSION ETAKA(*), XINTIJ(*), XINTAI(*), XINTIA(*), XINTAB(*)
       DIMENSION DAI(*), DIA(*), DSIJ(*), DSAB(*)
       DIMENSION WORK(LWORK)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C

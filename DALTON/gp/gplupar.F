@@ -210,7 +210,6 @@ C
 ************************************************************************
       use dalton_mpi_interface
 #include "implicit.h"
-#include "maxorb.h"
 #include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
       integer(kind=MPI_INTEGER_KIND) ierr
@@ -591,7 +590,6 @@ C
 ************************************************************************
       use dalton_mpi_interface
 #include "implicit.h"
-#include "maxorb.h"
 #include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
       integer(kind=MPI_INTEGER_KIND) ierr
@@ -900,7 +898,6 @@ C
 ************************************************************************
       use dalton_mpi_interface
       implicit none
-#include "maxorb.h"
 #include "infpar.h"
       integer(MPI_INTEGER_KIND) :: my_STATUS(MPI_STATUS_SIZE)
       integer(kind=MPI_INTEGER_KIND) ierr
@@ -1078,7 +1075,6 @@ C
 C**********************************************************************
       use dalton_mpi_interface
       IMPLICIT REAL*8(A-H,O-Z)
-#include "maxorb.h"
 #include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
       integer(kind=MPI_INTEGER_KIND) jcomm_mpi
@@ -1381,8 +1377,6 @@ C
 C**********************************************************************
       use dalton_mpi_interface
 #include "implicit.h"
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
       integer(kind=MPI_INTEGER_KIND) ierr
 #include "parluci.h"
@@ -1537,8 +1531,6 @@ C
 ************************************************************************
       use dalton_mpi_interface
       IMPLICIT REAL*8 ( A-H,O-Z)
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
       integer(kind=MPI_INTEGER_KIND) ierr
 #include "parluci.h"
@@ -1655,8 +1647,6 @@ C
 ************************************************************************
       use dalton_mpi_interface
       IMPLICIT REAL*8 ( A-H,O-Z)
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
       integer(kind=MPI_INTEGER_KIND) ierr
 #include "parluci.h"
@@ -1734,8 +1724,6 @@ C
 ************************************************************************
       use dalton_mpi_interface
       IMPLICIT REAL*8 ( A-H,O-Z)
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
       integer(kind=MPI_INTEGER_KIND) ierr
 #include "parluci.h"
@@ -1799,8 +1787,6 @@ C
 *
       use dalton_mpi_interface
       IMPLICIT REAL*8(A-H,O-Z)
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
       integer(kind=MPI_INTEGER_KIND) ierr
 #include "parluci.h"
@@ -2200,8 +2186,6 @@ CSK   END IF
 *
       use dalton_mpi_interface
       IMPLICIT REAL*8(A-H,O-Z)
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
       integer(kind=MPI_INTEGER_KIND) ierr
 #include "parluci.h"
@@ -2460,8 +2444,6 @@ C
 *
       use dalton_mpi_interface
       IMPLICIT REAL*8           ( A-H,O-Z)
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
       integer(kind=MPI_INTEGER_KIND) ierr
 #include "parluci.h"
@@ -2564,8 +2546,6 @@ C
 ************************************************************************
       use dalton_mpi_interface
       IMPLICIT REAL*8 ( A-H,O-Z)
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
       integer(kind=MPI_INTEGER_KIND) ierr
 #include "parluci.h"
@@ -2760,8 +2740,6 @@ C
 ************************************************************************
       use dalton_mpi_interface
       IMPLICIT REAL*8 ( A-H,O-Z)
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
       integer(kind=MPI_INTEGER_KIND) ierr
 #include "parluci.h"
@@ -2853,8 +2831,6 @@ C
 ************************************************************************
       use dalton_mpi_interface
       IMPLICIT REAL*8 ( A-H,O-Z)
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
       integer(kind=MPI_INTEGER_KIND) ierr
 #include "parluci.h"
@@ -3014,8 +2990,6 @@ C
 ************************************************************************
       use dalton_mpi_interface
       IMPLICIT REAL*8 ( A-H,O-Z)
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
       integer(kind=MPI_INTEGER_KIND) ierr
 #include "parluci.h"
@@ -3079,8 +3053,6 @@ C
 ************************************************************************
       use dalton_mpi_interface
       IMPLICIT REAL*8 ( A-H,O-Z)
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
       integer(kind=MPI_INTEGER_KIND) ierr
 #include "parluci.h"
@@ -3138,8 +3110,6 @@ C
 ************************************************************************
       use dalton_mpi_interface
       IMPLICIT REAL*8 ( A-H,O-Z)
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
       integer(kind=MPI_INTEGER_KIND) ierr
 #include "parluci.h"
@@ -3202,8 +3172,6 @@ C
 ************************************************************************
       use dalton_mpi_interface
       IMPLICIT REAL*8 ( A-H,O-Z)
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
       integer(kind=MPI_INTEGER_KIND) ierr
 #include "parluci.h"
@@ -3266,8 +3234,6 @@ C
 ************************************************************************
       use dalton_mpi_interface
       IMPLICIT REAL*8 ( A-H,O-Z)
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
       integer(kind=MPI_INTEGER_KIND) ierr
 #include "parluci.h"
@@ -3323,8 +3289,6 @@ C
 ************************************************************************
       use dalton_mpi_interface
       IMPLICIT REAL*8 ( A-H,O-Z)
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
       integer(kind=MPI_INTEGER_KIND) ierr
 #include "parluci.h"
@@ -3378,8 +3342,6 @@ C
 ************************************************************************
       use dalton_mpi_interface
       IMPLICIT REAL*8 ( A-H,O-Z)
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
       integer(kind=MPI_INTEGER_KIND) ierr
 #include "parluci.h"
@@ -3513,8 +3475,6 @@ C
 ************************************************************************
       use dalton_mpi_interface
       IMPLICIT REAL*8 ( A-H,O-Z)
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
       integer(kind=MPI_INTEGER_KIND) ierr
 #include "parluci.h"
@@ -3710,8 +3670,6 @@ C
 ************************************************************************
       use dalton_mpi_interface
       IMPLICIT REAL*8 ( A-H,O-Z)
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
       integer(kind=MPI_INTEGER_KIND) ierr
 #include "parluci.h"
@@ -3977,8 +3935,6 @@ C
 ************************************************************************
       use dalton_mpi_interface
       IMPLICIT REAL*8 ( A-H,O-Z)
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
       integer(kind=MPI_INTEGER_KIND) ierr
 #include "parluci.h"
@@ -4155,8 +4111,6 @@ C
 ************************************************************************
       use dalton_mpi_interface
       IMPLICIT REAL*8 ( A-H,O-Z)
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
       integer(kind=MPI_INTEGER_KIND) ierr
 #include "parluci.h"
@@ -4350,8 +4304,6 @@ C
 ************************************************************************
       use dalton_mpi_interface
       IMPLICIT REAL*8(A-H,O-Z)
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
       integer(kind=MPI_INTEGER_KIND) ierr
 #include "parluci.h"
@@ -4520,8 +4472,6 @@ C
 *
       use dalton_mpi_interface
       IMPLICIT REAL*8(A-H,O-Z)
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
       integer(kind=MPI_INTEGER_KIND) ierr
 #include "parluci.h"
@@ -4611,7 +4561,6 @@ C THE LOWER HALF OF THE MATRIX IS SUPPOSED TO BE IN VECTOR A.
 *
       use dalton_mpi_interface
       IMPLICIT REAL*8 (A-H,O-Z)
-#include "maxorb.h"
 #include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
       integer(kind=MPI_INTEGER_KIND) ncomm_mpi
@@ -4659,7 +4608,6 @@ CSK        DATATYPE = MPI_REAL8
 *
       use dalton_mpi_interface
       IMPLICIT REAL*8 (A-H,O-Z)
-#include "maxorb.h"
 #include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
       integer(kind=MPI_INTEGER_KIND) ncomm_mpi
@@ -4767,8 +4715,6 @@ C
 *
       use dalton_mpi_interface
       IMPLICIT REAL*8 (A-H,O-Z)
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
       integer(kind=MPI_INTEGER_KIND) ierr
 #include "parluci.h"
@@ -4896,8 +4842,6 @@ C
 ************************************************************************
       use dalton_mpi_interface
       IMPLICIT REAL*8 ( A-H,O-Z)
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
       integer(kind=MPI_INTEGER_KIND) ierr
 #include "parluci.h"
@@ -5005,8 +4949,6 @@ C     active blocks on the MPI-files are flagged by a nonzero list entry
 ************************************************************************
       use dalton_mpi_interface
       IMPLICIT REAL*8 ( A-H,O-Z)
-#include "maxorb.h"
-#include "infpar.h"
       DIMENSION my_STATUS(MPI_STATUS_SIZE)
 #include "parluci.h"
       DIMENSION VEC1(*), VEC2(*)

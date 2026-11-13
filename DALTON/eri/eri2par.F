@@ -40,7 +40,6 @@ C      80 - Receive overall timings
 C
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "iratdef.h"
 C
       LOGICAL FIRST
@@ -153,7 +152,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "mtags.h"
 C
       LOGICAL FIRST
       DIMENSION DMAT(*), ISYMDM(NDMT), IFCTYP(NDMT)
@@ -252,8 +250,6 @@ C  /* Deck eri_pardr1 */
      &                      MXCLS2,FIRST,IPRINT)
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "mtags.h"
 C
 Cef Dimension of array INDEX changed from INDEX(NINDEX) to INDEX(3,NINDEX)
       LOGICAL FIRST
@@ -651,7 +647,6 @@ C  /* Deck eri_nodstr */
       SUBROUTINE ERI_NODSTR(WORK,LWORK,IPRINT)
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "iratdef.h"
 #include "aovec.h"
 #include "maxorb.h"
@@ -737,7 +732,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "mtags.h"
 C
       LOGICAL FIRST, TSTINP
       DIMENSION JSTRSH(*), NPRIMS(*), NCONTS(*), IORBSH(*),
@@ -853,10 +847,8 @@ C  /* Deck eri_noddrv */
 #include "iratdef.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "aovec.h"
 #include "maxaqn.h"
 #include "eribuf.h"
-#include "dummy.h"
 #include "mtags.h"
 #include "cbieri.h"
 #include "erithr.h"

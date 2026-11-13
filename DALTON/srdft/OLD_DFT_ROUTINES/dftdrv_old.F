@@ -24,7 +24,6 @@ C     T. Helgaker sep 99 / feb 01
 C
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 C 
       PARAMETER (FACTHR = 1.0D-8) 
@@ -137,7 +136,6 @@ C*****************************************************************************
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "pi.h"
 #include "dummy.h"
       PARAMETER (D0 = 0.0D0, D2 = 2.0D0, DP5 = 0.5D0)
 C     PARAMETER (DFTHR0 = 1.0D-8, DFTHRL = 1.0D-10, DFTHRI = 1.0D-13) 
@@ -149,8 +147,6 @@ C
 #include "energy.h"
 #include "dftcom.h"
 #include "dftinf.h"
-#include "orgcom.h"
-#include "maxorb.h"
 #include "infpar.h"
 C
       INTEGER A, B
@@ -164,7 +160,6 @@ C
      &          RHG(3), WORK(LWORK), COR(3)
       CHARACTER*16 QUADNAME
 C
-#include "chrnos.h"
 C
       CALL TIMER('START ',TIMSTR,TIMEND)
       QUADNAME='                '
@@ -496,7 +491,6 @@ C
 C*****************************************************************************
 #include "implicit.h"
 #include "priunit.h"
-#include "iratdef.h"
 #include "dummy.h"
       PARAMETER (D1 = 1.0D0, D2 = 2.0D0)
 C
@@ -507,7 +501,6 @@ C
 #include "infinp.h"
 #include "inforb.h"
 #include "infvar.h"
-#include "dftcom.h"
 C
       DOPRNT = .FALSE.
       IPRINT = 6
@@ -619,7 +612,6 @@ C
 C*****************************************************************************
 #include "implicit.h"
 #include "priunit.h"
-#include "iratdef.h"
 #include "dummy.h"
       PARAMETER (D0 = 0.0D0, D2 = 2.0D0)
       PARAMETER (NOC = 7, NVT = 1)
@@ -631,10 +623,7 @@ C
       SAVE FIRST, HES
       DATA FIRST/.TRUE./
 C
-#include "maxorb.h"
-#include "infinp.h"
 #include "inforb.h"
-#include "infvar.h"
 C
       DOPRNT = .FALSE.
       IPRINT = 2
@@ -721,7 +710,6 @@ C     T. Helgaker oct 99
 C
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
 #include "dummy.h"
       DIMENSION FX(N2BASX), FY(N2BASX), FZ(N2BASX), WORK(LWORK)
 #include "inforb.h"
@@ -753,10 +741,7 @@ C*****************************************************************************
       SUBROUTINE DFTSOL(WORK,LWORK)
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
-#include "maxorb.h"
       DIMENSION WORK(*)
-#include "infvar.h"
 #include "inflin.h"
 #include "inforb.h"
 C
@@ -775,7 +760,6 @@ C*****************************************************************************
 #include "implicit.h"
 #include "priunit.h"
 #include "iratdef.h"
-#include "maxorb.h"
       PARAMETER (FAC = -1.0D0/4.0D0)
       DIMENSION VEC(*), FCK(*)
 #include "inftap.h"

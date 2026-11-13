@@ -75,8 +75,6 @@ c /* deck cc_ijcb */
 #else
 #  include "implicit.h"
 #endif
-#include "priunit.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "maxorb.h"
 #include "ccisao.h"
@@ -208,7 +206,6 @@ c /* deck ccijcb */
 #else
 #  include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "maxorb.h"
@@ -900,8 +897,6 @@ c /* deck cc_ijcb2 */
 #endif
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "maxorb.h"
-#include "ccisao.h"
 
       DOUBLE PRECISION XIJG(*), XIJCB(*), XLAMDA(*)
 

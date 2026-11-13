@@ -402,7 +402,6 @@ C     were in fact converged, obviously).
 C
 #include "implicit.h"
       DIMENSION FOCKD(*), T1AM(*), OMEGA1(*), WORK(LWORK)
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
 #include "priunit.h"
@@ -947,9 +946,6 @@ C              TRACE(J) = sum(ai) L(ia,J) * T1AM(ai).
 C
 #include "implicit.h"
       DIMENSION T1AM(*), XLAMDP(*), XLAMDH(*), TRACE(*), WORK(LWORK)
-#include "maxorb.h"
-#include "ccdeco.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "priunit.h"
 
@@ -1023,7 +1019,6 @@ C
 #include "ccdeco.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "chocc2.h"
 #include "priunit.h"
 
       CHARACTER*8 SECNAM
@@ -1942,7 +1937,6 @@ C
 #include "chocc2.h"
 #include "priunit.h"
 #include "iratdef.h"
-#include "dummy.h"
 
       CHARACTER*9 SECNAM
       PARAMETER (SECNAM = 'CHOCC2_YI')
@@ -2059,8 +2053,6 @@ C
 #include "ccdeco.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
-#include "priunit.h"
 #include "chocc2.h"
 
       INTEGER NCHP12(8)
@@ -4389,13 +4381,7 @@ C
 C     asm September 2005
 C
 #include "implicit.h"
-#include "maxorb.h"
-#include "priunit.h"
 #include "dummy.h"
-#include "inftap.h"
-#include "ccorb.h"
-#include "ccdeco.h"
-#include "chocc2.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
 #include "ccfield.h"

@@ -22,20 +22,10 @@ C
 C     October 2004 tuh
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "iratdef.h"
-#include "maxaqn.h"
-#include "mxcent.h"
-#include "maxorb.h"
-#include "eridst.h"
-#include "eribuf.h"
       DIMENSION SO(NAOINT,*), CSMAT(*), IPNTCR(MAXBCH,4), INDXBT(*),
      &          WORK(LWORK) 
-#include "cbieri.h"
 #include "ericom.h"
-#include "symmet.h"
-#include "hertop.h"
-#include "inftap.h"
 C
 C     Allocation for ERIOUT
 C
@@ -53,7 +43,6 @@ C     October 2004 tuh
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "iratdef.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -65,11 +54,8 @@ C
      &          INDORB(NCCS,2), IPNTCR(MAXBCH,4),
      &          IPNRST(0:7,3), INDXBT(MXSHEL*MXCONT,0:7),
      &          IADCMP(MXAQN,MXAQN,2), CSMAT(NBAST,NBAST)
-#include "cbieri.h"
 #include "ericom.h"
-#include "erithr.h"
 #include "aobtch.h"
-#include "hertop.h"
 #include "inforb.h"
 #include "symmet.h"
 C
@@ -220,7 +206,6 @@ C     October 2004 tuh
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "iratdef.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -235,7 +220,6 @@ C
      &          BIN(LBIN), IBIN(LBIN,NIBUF),
      &          IPNRST(0:7,3), INDXBT(MXSHEL*MXCONT,0:7),
      &          IADCMP(MXAQN,MXAQN,2)
-#include "cbieri.h"
 #include "ericom.h"
 #include "erithr.h"
 #include "aobtch.h"
@@ -399,10 +383,7 @@ C
 #include "implicit.h"
 #include "priunit.h"
       PARAMETER (D0 = 0.D0)
-#include "maxaqn.h"
-#include "mxcent.h"
 #include "maxorb.h"
-#include "aovec.h"
       DIMENSION CSMAT(NBAST,NBAST), CSMSHL(KMAX,KMAX)
 #include "inforb.h"
 #include "shells.h"

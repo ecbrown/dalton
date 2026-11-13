@@ -51,7 +51,6 @@ C
 #include "inftap.h"
 #include "nuclei.h"
 #include "gdvec.h"
-#include "infpri.h"
 #include "inflin.h"
 #include "infdim.h"
 #include "inforb.h"
@@ -251,11 +250,9 @@ C  INFTAP: LUNR5
 C  LINABA: LOFFRD
 C
 #include "linaba.h"
-#include "infpri.h"
 #include "inflin.h"
 #include "inftap.h"
 C
-#include "ibndxdef.h"
 C
 C ADD  L[2]*X(I) to GD
 C
@@ -292,8 +289,6 @@ C  970815sps+hjaaj: added TRPCLC, JPRINT parameters and soppa code
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
-#include "mxcent.h"
 C
       LOGICAL TRPCLC
       DIMENSION WRK(LWRK)
@@ -310,7 +305,6 @@ C  INFSOP : N2P2HS, N2P2HT, NS2P2H, NT2P2H, N12P2H, N22P2H, N32P2H
 C
 #include "inforb.h"
 #include "infdim.h"
-#include "inftap.h"
 #include "infvar.h"
 #include "inflin.h"
 #include "linaba.h"
@@ -420,7 +414,6 @@ C Calculate diagonal of MCSCF Hessian
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
       LOGICAL NOH2
       PARAMETER (NOH2 = .FALSE.)
 C
@@ -550,7 +543,6 @@ C
       DIMENSION EODIA(*)
 C
 #include "maxorb.h"
-#include "mxcent.h"
       PARAMETER (D0 = 0.0D0, D2 =2.0D0)
       PARAMETER (ORBSFT = 1.0D-6)
 C  ABAINF : NWNABA
@@ -561,7 +553,6 @@ C
 #include "inforb.h"
 #include "infind.h"
 #include "infdim.h"
-#include "infpri.h"
 #include "inflin.h"
 #include "linaba.h"
 C

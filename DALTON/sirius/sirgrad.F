@@ -50,13 +50,9 @@ C Used from common blocks:
 C   INFVAR : NCONF
 C CBGETDIS : DISTYP,IADINT,IADH2
 C
-#include "maxorb.h"
 #include "infvar.h"
 #include "cbgetdis.h"
 
-#if SIRGRAD_DEBUG > 0
-#include "priunit.h"
-#endif
 C
       CALL QENTER('CIGRAD')
 C
@@ -387,7 +383,6 @@ C
 #include "infpri.h"
       PARAMETER( D1 = 1.0D0 )
 #include "dftcom.h"
-#include "dfterg.h"
 C
       CALL QENTER('FCKMAT')
       NOFV   = ( (NASHT .EQ. 0) .OR. ONLYFC )
@@ -559,7 +554,6 @@ C
 #include "infinp.h"
 #include "inforb.h"
 #include "infind.h"
-#include "infdim.h"
 #include "infpri.h"
 #include "dfterg.h"
 #include "dftcom.h"
@@ -775,12 +769,9 @@ C
 #include "inforb.h"
 #include "infind.h"
 #include "inftap.h"
-#include "infdim.h"
 #include "infpri.h"
 #include "dftcom.h"
-#include "gnrinf.h"
 #include "priunit.h"
-#include "scbrhf.h"
 C
       DIMENSION ISYMDM(3), IFCTYP(3)    ! 3 matrices: DC, DV, DS
 C
@@ -1530,7 +1521,6 @@ C
       REAL*8  FCAC(NNASHX,*),H2AC(*)
       REAL*8  G(*), WRK(LFREE)
       INTEGER INDXCI(*)
-#include "iratdef.h"
 C
 C -- local constants
 C
@@ -1553,7 +1543,6 @@ C
 #include "infvar.h"
 #include "infind.h"
 #include "inforb.h"
-#include "infdim.h"
 #include "infopt.h"
 #include "inftap.h"
 #include "infpri.h"
@@ -1973,7 +1962,6 @@ C Used from common blocks:
 C   INFVAR : NCONF, NWOPT, NVAR
 C   ITINFO : DINFO(*), IINFO(*)
 C
-#include "maxorb.h"
 #include "itinfo.h"
 C
       CALL QENTER('GRDINF')
@@ -2721,7 +2709,6 @@ C
 #include "priunit.h"
       DIMENSION CREF(*),CMO(*),DV(*),PV(*), G(*),
      *          FC(*),FV(*),FQ(*), DIAOR(*), INDXCI(*), WRK(LFREE)
-#include "iratdef.h"
 C
 C -- local variables and constants
 C
@@ -2744,11 +2731,8 @@ C
 #include "infinp.h"
 #include "infvar.h"
 #include "inforb.h"
-#include "infdim.h"
-#include "infopt.h"
 #include "inftap.h"
 #include "infpri.h"
-#include "itinfo.h"
 #include "dftcom.h"
 C ---
       PARAMETER (IDTIM = 3)
@@ -3073,7 +3057,6 @@ C
 #include "priunit.h"
 #include "inforb.h"
 #include "infind.h"
-#include "dftcom.h"
 !
       EV_ACT = 2.0D0 * DDOT(NNASHX,DV,1,FCAC,1)
 !     diagonal elements counted twice now.
@@ -3298,7 +3281,6 @@ C  INFVAR : JWOPSY
 C  INFPRI : P6FLAG()
 C  DFTCOM : SRDFT_SPINDNS
 C
-#include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infvar.h"
@@ -3463,7 +3445,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "inforb.h"
-#include "infpri.h"
 #include "dftcom.h"
       DIMENSION DT(NASHT,NASHT),DS(NASHT,NASHT), WORK(LWORK)
 C

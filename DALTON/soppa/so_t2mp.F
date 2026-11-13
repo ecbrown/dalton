@@ -22,10 +22,8 @@ C
       DIMENSION T2AM(LT2AMH)
 C
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 CPi-160316 include Triplet flag
-#include "soppinf.h"
 Cend-Pi
 C
 C------------------------------

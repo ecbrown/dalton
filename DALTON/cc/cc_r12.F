@@ -2614,10 +2614,8 @@ C
 C  /* Deck iq */
       INTEGER FUNCTION IQ(I)
 #include "implicit.h"
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "r12int.h" 
       J = 0
       K = 0
       DO 100 ISYM = 1, NSYM
@@ -2643,12 +2641,9 @@ C
 C     Written by Wim Klopper (University of Karlsruhe, 31 October 2002).
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION U2AM(*), R2AM(*)
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
-#include "r12int.h"
       DO 101 ISYMIA = 1, NSYM
          ISYMJB = ISYMIA
          NAIBJ = IT2AM(ISYMIA,ISYMJB)
@@ -2994,7 +2989,6 @@ C
 C     Written by Wim Klopper (University of Karlsruhe, 31 October 2002).
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION QQ(*),X1(*),Y1(*),Z1(*),X2(*),Y2(*),Z2(*),
      *          UU(*),ZZ(*),WORK(LWORK),S0(*)
       LOGICAL FOUND
@@ -3030,7 +3024,6 @@ C
 C     Written by Wim Klopper (University of Karlsruhe, 31 October 2002).
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION AA(*),UU(NBAST,NOCCT),ZZ(NBAST,NOCCT),
      *          WORK(NBAST,NOCCT),BB(NOCCT,NOCCT,2)
       INDEX(I,J) = MAX(I,J)*(MAX(I,J) - 3)/2 + I + J    
@@ -3063,7 +3056,6 @@ C     Written by Wim Klopper (University of Karlsruhe, 31 October 2002).
 C
 #include "implicit.h"
       PARAMETER (D2 = 2D0)
-#include "priunit.h"
       DIMENSION X1(NOCCT,NOCCT,2),Y1(NOCCT,NOCCT,2),
      *          Z1(NOCCT,NOCCT,2),X2(NOCCT,NOCCT,2),
      *          Y2(NOCCT,NOCCT,2),Z2(NOCCT,NOCCT,2),
@@ -3094,10 +3086,8 @@ C
 C     Written by Wim Klopper (University of Karlsruhe, 31 October 2002).
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "r12int.h"
       DIMENSION R2AM(*), U2AM(*), WORK(*), QQ(*)
 C
       NOCDIM = NRHFT
@@ -3464,16 +3454,11 @@ C
 C     Written by Wim Klopper (University of Karlsruhe, 31 October 2002).
 C
 #include "implicit.h"
-#include "maxorb.h"
 #include "priunit.h"
 #include "ccorb.h"
-#include "iratdef.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
-#include "ccsdio.h"
-#include "cclr.h"
-#include "ccfdgeo.h"
 #include "cbirea.h"
 #include "r12int.h"
 #include "ccr12int.h"
@@ -4545,7 +4530,6 @@ C
 C     Written by Wim Klopper (University of Karlsruhe, 31 October 2002).
 C
 #include "implicit.h"
-#include "priunit.h"
       PARAMETER (D0 = 0D0)
       DIMENSION A(N,N)
       DO 100 I = 1, N
@@ -4793,7 +4777,6 @@ C  /* Deck r12fcl */
      &                                       II,JJ,NOCDIM,NSPAIR,DELTA)
 C     Written by Claire C.M. Samson (University of Karlsruhe, 28 April 2003).
 #include "implicit.h"
-#include "priunit.h"
       PARAMETER ( D0 = 0.0D0, D1 = 1.0D0, D1M = -1.0D0 , D2 = 2D0 )
       DIMENSION FLM(*)
       DIMENSION II(NSPAIR), JJ(NSPAIR), NIND(NOCDIM,NOCDIM)
@@ -5182,7 +5165,6 @@ C
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "r12int.h"  
       DIMENSION R2AM(*), V2AM(*), EV(*), WRK(*)
       NOCDIM = NRHFT 
       NICDIM = NRHFTS
@@ -5208,7 +5190,6 @@ C  /* Deck prfevr */
       SUBROUTINE PRFEVR(V2AM,R2AM,VS,VT,NICDIM,NOCDIM,NSPAIR,NTPAIR)
 C     Written by Wim Klopper (University of Karlsruhe, 31 October 2002).
 #include "implicit.h"
-#include "priunit.h"
       PARAMETER (D0 = 0D0, D1 = 1D0, D2 = 2D0, D3 = 3D0, D1P5 = 1.5D0, 
      *           DP5 = 0.5D0, DP25 = 0.25D0, DP75 = 0.75D0)
       DIMENSION R2AM(*), V2AM(*)

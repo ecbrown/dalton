@@ -63,7 +63,6 @@ C
 #include "blocks.h"
 #include "ccfield.h"
 #include "ccsdinp.h"
-#include "ccinftap.h"
 #include "ccsdsym.h"
 #include "ccsdio.h"
 #include "distcl.h"
@@ -1768,7 +1767,6 @@ C
 #else
 #  include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 
@@ -1928,7 +1926,6 @@ C
 #include "implicit.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0)
       DIMENSION D2IAB(*), DAI(*), T2TIN(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -2103,7 +2100,6 @@ C
 #include "implicit.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0)
       DIMENSION D2IAC(*), YMAT(*), XLAMDH(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -3225,7 +3221,6 @@ C
 #include "implicit.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0)
       DIMENSION XMIRES(*), XMINT(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -4019,7 +4014,6 @@ C
 #include "implicit.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION AODEN(*), ZKABAO(*), DHFAO(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -4571,12 +4565,9 @@ C
       PARAMETER (EPSN = 1.0D-12, EPSD=1.0d-12)
       DIMENSION ZKDIA(*), WORK(LWORK)
 #include "priunit.h"
-#include "maxorb.h"
 #include "ccorb.h"
-#include "iratdef.h"
 #include "inftap.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
 C
       CALL QENTER('CCSD_ZKBLO')
@@ -4679,7 +4670,6 @@ C
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION D2GIJ(*), D2GAB(*), D2GAI(*), D2GIA(*)
       DIMENSION DIJ(*), DAB(*), DAI(*), DIA(*), CMO(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -5287,7 +5277,6 @@ C
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION D2IJG(*), CMO(*), WORK(LWORK)
 #include "priunit.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
 C
@@ -5335,7 +5324,6 @@ C
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION D2IAG(*), T2AMM(*), CMO(*), WORK(LWORK)
 #include "priunit.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
 C
       CALL QENTER('MP2_DEN2')
@@ -5494,7 +5482,6 @@ C
 #include "implicit.h"
       PARAMETER(FOUR = 4.0D0)
       DIMENSION D2IJK(*), CMO(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -5542,7 +5529,6 @@ C
 #include "implicit.h"
       PARAMETER(TWO = 2.0D0)
       DIMENSION D2IJK(*), CMO(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -5591,7 +5577,6 @@ C
 #include "implicit.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0)
       DIMENSION D2IJG(*), D2IJK(*), CMO(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -5642,7 +5627,6 @@ C
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 #include "ccfro.h"
       CALL QENTER('CC_D2HFAO')
 C

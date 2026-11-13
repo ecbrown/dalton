@@ -99,7 +99,6 @@ C
 #include "inforb.h"
 #include "infvar.h"
 #include "infpri.h"
-#include "ciinfo.h"
 #include "dummy.h"
 C
       integer :: xctype1, xctype2
@@ -270,8 +269,6 @@ C
 ! -0.07355010     2   2   1  -1   1  -1
 C
 #include "implicit.h"
-#include "mxpdim.h"
-#include "strnum.h"
 #include "spinfo.h"
 #include "ciinfo.h"
       INTEGER   ICONF(*),IPROCS(*),ILTSOB(*),IOUT

@@ -52,7 +52,6 @@ C
 #include "wrkrsp.h"
 #include "inftap.h"
 #include "infrsp.h"
-#include "infpri.h"
 #include "inforb.h"
 C
       LOGICAL FNDLAB
@@ -249,10 +248,7 @@ C
 #include "wrkrsp.h"
 #include "infrsp.h"
 #include "infinp.h"
-#include "infopt.h"
 #include "inforb.h"
-#include "infpri.h"
-#include "infdim.h"
 C
       LOGICAL NOH2, IH8SM
 C
@@ -453,12 +449,10 @@ C PURPOSE
 C  CALCULATE GP VECTOR AND RETURN AS FIRST ELEMENTS IN WRK
 C
 #include "implicit.h"
-#include "maxorb.h"
 C
       DIMENSION FC(*),CMO(*),UDV(*),PV(*),XINDX(*),WRK(LWRK)
       CHARACTER*8 WORD
 C
-#include "infvar.h"
 #include "wrkrsp.h"
 #include "rspprp.h"
 #include "infrank.h"
@@ -502,11 +496,9 @@ C
       CHARACTER*8 WORD
 C-- common blocks:
 #include "priunit.h"
-#include "infdim.h"
 #include "inforb.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
-#include "infpri.h"
 #include "infsop.h"
 C
       CALL QENTER('PRPCTL')
@@ -781,7 +773,6 @@ C
 #include "inforb.h"
 #include "infind.h"
 #include "infdim.h"
-#include "infpri.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
 C
@@ -890,10 +881,7 @@ C
       DIMENSION U(NBASI,*), V(NBASJ,*)
       DIMENSION PRPAO(NBAST,*),PRPMO(NORBT,*),WRK(*)
 C
-#include "maxorb.h"
 #include "inforb.h"
-#include "infind.h"
-#include "infpri.h"
 C
       PARAMETER (D0 = 0.0D0)
 C

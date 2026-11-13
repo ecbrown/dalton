@@ -40,7 +40,6 @@ C
       DIMENSION FIMAT(*)
 *
 #include "mxpdim.inc"
-#include "wrkspc.inc"
 #include "orbinp.inc"
 #include "glbbas.inc"
 #include "lucinp.inc"
@@ -470,8 +469,6 @@ C?   &                      IFOFF-1+(J+IJ-1-1)*NIJS + I+II-1
 #include "wrkspc.inc"
 #include "orbinp.inc"
 #include "clunit.inc"
-#include "csm.inc"
-#include "cstate.inc"
 #include "crun.inc"
 #include "strinp.inc"
 #include "stinf.inc"

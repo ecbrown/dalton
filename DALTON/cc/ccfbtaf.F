@@ -62,8 +62,6 @@ c /* deck ccfbtaf */
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
-#include "maxorb.h"
-#include "ccisao.h"
 
 * local parameters:
       LOGICAL LOCDBG

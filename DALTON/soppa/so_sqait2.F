@@ -19,7 +19,6 @@ C
       DIMENSION T2SQ(LT2SQ), T2MP(LT2MP)
 C
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
 C------------------------------

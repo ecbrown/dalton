@@ -26,7 +26,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
       DIMENSION WORK(LWORK)
-#include "dummy.h"
 C
       PARAMETER (MXCIDFT = 20)
 C
@@ -37,7 +36,6 @@ C   INFDIM: LCINDX
 C   dftcom: DFTADD
 C
 #include "maxorb.h"
-#include "gnrinf.h"
 #include "infpri.h"
 #include "infinp.h"
 #include "inforb.h"
@@ -233,8 +231,6 @@ C
 #include "implicit.h"
       DIMENSION CMO(*), INDXCI(*), ECI(*), ICROOT(*), WRK(*)
 C
-#include "iratdef.h"
-#include "thrldp.h"
       PARAMETER ( D0 = 0.0D0 , DP5 = 0.5D0, D1 = 1.0D0 )
 #include "dummy.h"
       LOGICAL CINMEM
@@ -1255,7 +1251,6 @@ C Used from common blocks:
 C   INFVAR : NCONF
 C CBGETDIS : DISTYP,IADINT,IADH2
 C
-#include "maxorb.h"
 #include "cbgetdis.h"
 C
       CALL QENTER('CILIN ')
@@ -1846,9 +1841,7 @@ C
 C Used from common blocks:
 C   INFVAR : NCONF
 C
-#include "maxorb.h"
 #include "priunit.h"
-#include "infpri.h"
 C
 C
       CALL QENTER('CIORT ')
@@ -1980,7 +1973,6 @@ C   INFVAR : NCONF
 C   CICB01 : NCIRED
 C   INFTAP : LUIT3, LUIT5
 C
-#include "maxorb.h"
 #include "priunit.h"
 #include "infvar.h"
 #include "cicb01.h"
@@ -2124,7 +2116,6 @@ C
 #include "infinp.h"
 #include "infind.h"
 #include "inftap.h"
-#include "infpri.h"
 C
 C
       CALL QENTER('CIRED ')
@@ -2218,7 +2209,6 @@ C
 #include "infinp.h"
 #include "infopt.h"
 #include "inftap.h"
-#include "infpri.h"
 C
       CHARACTER*8 LABENR(4), LABEOD(4)
       DATA LABENR/'********','********','********','ENERGIES'/
@@ -2733,7 +2723,6 @@ C
 #include "inforb.h"
 #include "infvar.h"
 #include "inftap.h"
-#include "infpri.h"
 #include "cbgetdis.h"
 #include "spinfo.h"
 C
@@ -2994,8 +2983,6 @@ C  infvar: NCONF
 C  inftap: LUIT1
 C
 #include "infvar.h"
-#include "inftap.h"
-#include "priunit.h"
       integer, parameter :: luci_cvec = 99
 C
 C

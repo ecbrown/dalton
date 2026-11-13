@@ -34,10 +34,7 @@ C
 #include "priunit.h"
 #include "gnrinf.h"
 #include "mxcent.h"
-#include "maxaqn.h"
-#include "mxsymm.h"
 #include "qm3.h"
-#include "maxorb.h"
 #include "infpar.h"
 C
       PARAMETER ( NTABLE = 20, D1 = 1.0D0)
@@ -45,8 +42,6 @@ C
       CHARACTER PROMPT*1, WORD*7, TABLE(NTABLE)*7, WORD1*7
       CHARACTER TSTCHA*1,WORD2*6,WORD3*6
       CHARACTER*80 INLINE
-#include "cbirea.h"
-#include "ccom.h"
 C
       DATA TABLE /'.QM3   ', '.THRDIP', '.MAXDIP', '.FIXMOM',
      *            '.OLDTG ', '.PRINT ', '.ATMVDW', '.CLONLY',
@@ -383,7 +378,6 @@ C
 C     Moved setup of MM info to this new subroutine.
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "nuclei.h"
 #include "qm3.h"
@@ -421,8 +415,6 @@ C
 #include "implicit.h"
 #include "dummy.h"
 #include "priunit.h"
-#include "mxcent.h"
-#include "abainf.h"
 #include "inftap.h"
 #include "qm3.h"
 C
@@ -2925,11 +2917,8 @@ C  /* Deck qm3_put3*/
 C*******************************************************
 C
 #include "implicit.h"
-#include "mxcent.h"
 #include "qm3.h"
 #include "dummy.h"
-#include "priunit.h"
-#include "inftap.h"
 C
       CHARACTER FLNAME*8
       INTEGER   NMBU,NULOOP
@@ -2954,11 +2943,8 @@ C  /* Deck qm3_get3*/
 C*******************************************************
 C
 #include "implicit.h"
-#include "mxcent.h"
 #include "qm3.h"
 #include "dummy.h"
-#include "priunit.h"
-#include "inftap.h"
 C
       CHARACTER FLNAME*8
       INTEGER   NMBU,NULOOP
@@ -2998,10 +2984,7 @@ C     files.
 C
 C*******************************************************
 #include "implicit.h"
-#include "priunit.h"
 #include "qm3.h"
-#include "mxcent.h"
-#include "nuclei.h"
 #include "inftap.h"
 C
       REAL*8     EIND(3,MXQM3),ESITE(3,MXQM3)
@@ -3085,10 +3068,7 @@ C     QM/MM interaction energy.
 C***************************************************
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "qm3.h"
-#include "mxcent.h"
-#include "nuclei.h"
 #include "inftap.h"
 C
       REAL*8     EIND(3,MXQM3),ESITE(3,MXQM3)
@@ -3162,11 +3142,7 @@ C     14.05.03 JK. Modified also to include overlap inegrals.
 C**************************************************************
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "iratdef.h"
-#include "dummy.h"
 #include "inftap.h"
-#include "gnrinf.h"
 #include "qm3.h"
 C
       DIMENSION AINT(*)
@@ -3202,10 +3178,7 @@ C  /* Deck qm3_emmmm */
 C*************************************************************
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "qm3.h"
-#include "mxcent.h"
-#include "nuclei.h"
 #include "inftap.h"
 C
       REAL*8     PIND(3,MXQM3),MYIND(3,MXQM3)
@@ -3275,7 +3248,6 @@ C
 C**************************************************************
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "qm3.h"
 #include "nuclei.h"
@@ -3422,7 +3394,6 @@ C
 C**************************************************************
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "qm3.h"
 #include "nuclei.h"
@@ -3909,7 +3880,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "qm3.h"
 #include "nuclei.h"
 C
       PARAMETER  (D0 = 0.0D0)
@@ -3951,13 +3921,8 @@ C  /* Deck rdqm3 */
 C**************************************************************
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "iratdef.h"
-#include "dummy.h"
 #include "inftap.h"
 #include "inforb.h"
-#include "gnrinf.h"
-#include "qm3.h"
 C
       DIMENSION AINT(*)
       LOGICAL LOFRST
@@ -3988,11 +3953,9 @@ C  /* Deck mumatinv */
      &                    EIND,DIPCON)
 C**************************************************************
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "qm3.h"
 #include "nuclei.h"
-#include "inftap.h"
 
       INTEGER    IMODE, KTEMP2  
 
@@ -4360,14 +4323,10 @@ C     Calculates the electric field from the PCM charges at the
 C     polarizable points
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "qm3.h"
 #include "mxcent.h"
-#include "inftap.h"
 #include "pcmdef.h"
-#include "orgcom.h"
 #include "pcm.h"
-#include "pcmlog.h"
 #include "nuclei.h"
  
       PARAMETER  (D0 = 0.0D0)
@@ -4431,14 +4390,10 @@ C
 C     Transfer the induced dipole moments to pcm
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "qm3.h"
 #include "mxcent.h"
-#include "inftap.h"
 #include "pcmdef.h"
-#include "orgcom.h"
 #include "pcm.h"
-#include "pcmlog.h"
 #include "nuclei.h"
  
       PARAMETER  (D0 = 0.0D0)
@@ -4503,10 +4458,7 @@ C  /* Deck MMPCM_FIXMOM */
 C*************************************************************
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "qm3.h"
-#include "mxcent.h"
-#include "nuclei.h"
 #include "inftap.h"
 C
 C
@@ -4528,8 +4480,6 @@ C
 #include "priunit.h"
 #include "gnrinf.h"
 #include "mxcent.h"
-#include "maxaqn.h"
-#include "mxsymm.h"
 #include "qm3.h"
 #include "qmmm.h"
 #include "codata.h"
@@ -4540,8 +4490,6 @@ C
       CHARACTER TSTCHA*1,WORD2*6,WORD3*6
       CHARACTER*80 INLINE
       CHARACTER*2 UNITS
-#include "cbirea.h"
-#include "ccom.h"
 C
 !                  1          2          3          4
       DATA TABLE /'.QMMM  ', '.SPLDIP', '.FIXDIP', '.MMDAMP',
@@ -4921,8 +4869,6 @@ C
 #include "dummy.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "abainf.h"
-#include "inftap.h"
 #include "nuclei.h"
 #include "qmmm.h"
 #include "codata.h"
@@ -5697,14 +5643,10 @@ C     IF IOPT = 1 all information is printed
 C     otherwise only the sites changed are printed
 C
 #include "implicit.h"
-#include "dummy.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "abainf.h"
-#include "inftap.h"
 #include "nuclei.h"
 #include "qmmm.h"
-#include "codata.h"
 C
       INTEGER IOPT
 

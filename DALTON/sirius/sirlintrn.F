@@ -89,7 +89,6 @@ C
       DIMENSION CREF(*), GORB(*), CMO(*), DV(NNASHX,*), PV(*)
       DIMENSION FC(*), FV(*), FCAC(NNASHX,*), H2AC(*)
       DIMENSION INDXCI(*),WRK(*)
-#include "iratdef.h"
 C
 C *** local constants
 C
@@ -117,7 +116,6 @@ C
 #include "inforb.h"
 #include "inflin.h"
 #include "infdim.h"
-#include "inftap.h"
 #include "infpri.h"
 #include "cbgetdis.h"
 #include "dftcom.h" 
@@ -745,7 +743,6 @@ C
 #include "inforb.h"
 #include "infind.h"
 #include "infdim.h"
-#include "infpri.h"
 #include "dftcom.h"
 
 C

@@ -158,7 +158,6 @@ C     Driver routine for the computation of response properties including
 C     absorption
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "iratdef.h"
 #include "absorp.h"
 #include "infvar.h"
@@ -218,7 +217,6 @@ C     Solve the linear response equations and store response vectors on
 C     disk.
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "absorp.h"
 #include "infrsp.h"
 #include "inforb.h"
@@ -329,13 +327,11 @@ C
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "dummy.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
 #include "absorp.h"
 #include "inftap.h"
 #include "ibndxdef.h"
-#include "qrinf.h"
 C
 C PURPOSE:
 C     Create start vectors from the reduced eigenvalue problem
@@ -1205,7 +1201,6 @@ C
 #include "wrkrsp.h"
 #include "absorp.h"
 #include "inftap.h"
-#include "ibndxdef.h"
 C
 C PURPOSE:
 C
@@ -1459,7 +1454,6 @@ C
       END
       SUBROUTINE CHKONFILE(LU,FOUND,LABEL,ISYM,NFREQ_ABS,FREQ_ABS,
      &     THD,FLAGS)
-#include "priunit.h"
 C
       LOGICAL     FOUND,FLAGS(NFREQ_ABS)
       CHARACTER*8 LABEL,LAB1,LAB2
@@ -1505,7 +1499,6 @@ C
 #include "absorp.h"
 #include "inftap.h"
 #include "inforb.h"
-#include "ibndxdef.h"
 C
       CHARACTER*8 LABEL
       LOGICAL FOUND,CONV,READFLAG
@@ -1890,15 +1883,7 @@ C
 #include "priunit.h"
 #include "absorp.h"
 #include "abslrs.h"
-#include "wrkrsp.h"
 #include "infvar.h"
-#include "maxaqn.h"
-#include "maxorb.h"
-#include "mxcent.h"
-#include "symmet.h"
-#include "cbilrs.h"
-#include "infrsp.h"
-#include "inforb.h"
 #include "qrinf.h"
 #include "infdim.h"
 C
@@ -2412,9 +2397,7 @@ C
 C     Na*R[3]*Nb*Nc
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "infvar.h"
-#include "wrkrsp.h"
 #include "infrsp.h"
 #include "inforb.h"
 #include "infdim.h"
@@ -2539,13 +2522,9 @@ C Calculate <0|nCnB + nC(+)nB(+)|0A> given the one- and two-electron
 C transition densities.
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "infvar.h"
-#include "wrkrsp.h"
-#include "infrsp.h"
 #include "inforb.h"
 #include "infdim.h"
-#include "qrinf.h"
 C
       DIMENSION WRK(LWRK),MJWOP(2,MAXWOP,8)
       DIMENSION DEN1(NASHDI,NASHDI),DEN2(N2ASHX,N2ASHX)
@@ -2561,7 +2540,6 @@ C
      &                  FREQC,ALAB,BLAB,CLAB,HYPVAL)
 C
 #include "implicit.h"
-#include "iratdef.h"
 #include "absorp.h"
 C
 C PURPOSE:

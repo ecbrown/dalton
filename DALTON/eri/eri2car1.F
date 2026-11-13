@@ -26,8 +26,6 @@ C
 C     HERR12 integrals have been added (WK/UniKA/04-11-2002).
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "iratdef.h"
 C
       LOGICAL DOREC, FRSTAO, CONTRA
       DIMENSION HERINT(*), HCINT(*), HERR12(*),
@@ -37,7 +35,6 @@ C
      &          WORK(LWORK)
 C     Call to subroutine CR1UND or CR1U12 in CR1TWO (WK/UniKA/04-11-2002).
       EXTERNAL CR1UND, CR1U12
-#include "cbieri.h"
 #include "ericom.h"
 #include "eriao.h"
 #include "r12int.h"
@@ -172,8 +169,6 @@ C  /* Deck cr1two */
 C     TEXPA,TEXPB,AOVERP,BOVERP and CR1SUB have been added (WK/UniKA/04-11-2002).
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "maxaqn.h"
 C
       EXTERNAL CR1SUB
       INTEGER TUV
@@ -437,7 +432,6 @@ C     T. Helgaker
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxaqn.h"
 C
       INTEGER T, U, V, TUV
       LOGICAL FRSTUV(NTUV34)
@@ -670,8 +664,6 @@ c     Part for [T1,r12] integral derivatives, based on subroutine CR1DRV
      &                  LMNPWR,IPNTUV,COOR12,EXP12,CSQ,CCFBT,
      &                  WORK,LWORK,IPRINT)
 #include "implicit.h"
-#include "priunit.h"
-#include "iratdef.h"
       LOGICAL DOREC, FRSTAO, CONTRA
       DIMENSION HERINT(*), HCINT(*), HERR12(*),
      &          INDHER(*), INDHSQ(*), IODDHH(*), IODDHC(*),
@@ -679,10 +671,8 @@ c     Part for [T1,r12] integral derivatives, based on subroutine CR1DRV
      &          COOR12(NPP12,3), EXP12(NPP12,3), CSQ(*), CCFBT(*),
      &          WORK(LWORK)
       EXTERNAL  CMIASB
-#include "cbieri.h"
 #include "ericom.h"
 #include "eriao.h"
-#include "r12int.h"
 
 C
       IF (IPRINT .GT. 5) CALL TITLER('Output from CR1DRV','*',103)
@@ -818,7 +808,6 @@ C     Written by Cristian Villani (University of Karlsruhe, winter 2004).
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxaqn.h"
 C
       PARAMETER (DP5 = 0.5D0)
       INTEGER T, U, V, TUV

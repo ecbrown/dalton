@@ -47,20 +47,11 @@ CPi for NEXCIT() which is nr of excitations requested in .dal input
 #include "cbiexc.h"
 CPi for NT2AMX, NT1AM(), NT2AM()
 #include "ccsdsym.h"
-#include "infdim.h"
 #include "inforb.h"
 C for irat
-#include "iratdef.h"
-#include "maxaqn.h"
 C for mxshel, mxprim
-#include "maxorb.h"
 C for mxcont
-#include "aovec.h"
-#include "mxcent.h"
-#include "nuclei.h"
 #include "soppinf.h"
-#include "symmet.h"
-#include "wrkrsp.h"
 C
       PARAMETER (HALF = 0.5D0,ESUDIP = 64604.885D0,ESUECD = 471.44360D0)
 C

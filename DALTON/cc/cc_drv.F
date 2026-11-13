@@ -95,7 +95,6 @@ C
 #include "ccsections.h"
 #include "ccinftap.h"
 #include "inftap.h"
-#include "ccgr.h"
 #include "cclrinf.h"
 #include "cclr.h"
 #include "ccsdsym.h"
@@ -104,7 +103,6 @@ C
 #include "ccexci.h"
 #include "prpc.h"
 #include "ccfop.h"
-#include "ccfro.h"
 #include "eritap.h"
 #include "cbirea.h"
 #include "r12int.h"
@@ -1295,8 +1293,6 @@ C
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
-#include "iratdef.h"
 #include "dummy.h"
       DIMENSION WORK(LWORK)
       CHARACTER*80  STR
@@ -1304,14 +1300,12 @@ C
       CHARACTER LABEL*10, LABEL1*8
       
 #include "codata.h"
-#include "ccorb.h"
 #include "maxorb.h"
 #include "ccsdinp.h"
 #include "ccsections.h"
 #include "cclr.h"
 #include "prpc.h"
 #include "ccpack.h"
-#include "inftap.h"
 #include "ccinftap.h"
 #include "numder.h"
 C
@@ -1575,7 +1569,6 @@ C
 *
 *=====================================================================*
 #include "implicit.h"
-#include "mxcent.h"
 #include "abainf.h"
 
       LOGICAL MOLGRDCC
@@ -1621,7 +1614,6 @@ C
 C     Purpose: Write out operators.
 C
 #include "implicit.h"
-#include "ccsdinp.h"
 #include "ccroper.h"
 #include "dummy.h"
 C
@@ -1651,7 +1643,6 @@ C              Property list for numerical differentiation.
 C
 #include "implicit.h"
 #include "prpc.h"
-#include "priunit.h"
 #include "ccinftap.h"
       CHARACTER LABELI*10, LABXI*8, LABYI*8, LABZI*8, LABUI*8
       CHARACTER LABELJ*10, LABXJ*8, LABYJ*8, LABZJ*8, LABUJ*8
@@ -1771,7 +1762,6 @@ C                 labels etc. comming from the prpc list.
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "prpc.h"
       CHARACTER STHELP*10
       CHARACTER LABEL*10, LABX*8, LABY*8, LABZ*8, LABU*8
       DIMENSION PROPIN(*)

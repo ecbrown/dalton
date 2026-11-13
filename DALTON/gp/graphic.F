@@ -37,7 +37,6 @@ C
       DIMENSION KINDS(MXCENT), KOLOR(MXCENT), WORK(LWORK)
       CHARACTER*(*) TITMOL(2)
 C
-#include "abainf.h"
 #include "nuclei.h"
 #include "symmet.h"
 

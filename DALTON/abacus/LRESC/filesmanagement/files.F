@@ -22,7 +22,6 @@
       character(100) :: line
       INTEGER        :: oldID,newID
       
-#include "priunit.h"
       
 c     new file management
       inquire(file = new_file, exist = file_exists,
@@ -68,7 +67,6 @@ c     old file management
       character(100) :: line
       INTEGER :: oldID,newID
       
-#include "priunit.h"
       
 c     new file management
       inquire(file = new_file, exist = file_exists,

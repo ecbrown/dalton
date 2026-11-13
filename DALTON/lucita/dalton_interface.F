@@ -503,7 +503,6 @@ C            PRHONE(H,NFUNC,IHSM,NSM,IPACK)
 #include "lucinp.inc"
 #include "orbinp.inc"
 #include "crun.inc"
-#include "wrkspc.inc"
 C     CHARACTER*1 XYZ(3)
 C     DATA XYZ/'X','Y','Z'/
       CHARACTER*8 LABEL, LABEL2, LABELX
@@ -605,8 +604,6 @@ C            PRHONE(H,NFUNC,IHSM,NSM,IPACK)
 #endif
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
-#include "infpar.h"
 #ifdef VAR_MPI
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
 #endif
@@ -789,7 +786,6 @@ C?    WRITE(lupri,*) ' GET_PROP : NELMNT= ', NELMNT
 #include "priunit.h"
 *
 #include "mxpdim.inc"
-#include "wrkspc.inc"
 *.Global pointers
 #include "glbbas.inc"
 #include "lucinp.inc"
@@ -1219,7 +1215,6 @@ C                     ilkj=il+(kj-1)*ilPairs-kjOff
 #include "mxpdim.inc"
 #include "lucinp.inc"
 #include "orbinp.inc"
-#include "csm.inc"
 #include "cc_exc.inc"
 #include "crun.inc"
 #include "wrkspc.inc"
@@ -1364,7 +1359,6 @@ C
 * Type ordering
 *
       IMPLICIT REAL*8(A-H,O-Z)
-#include "priunit.h"
 #include "mxpdim.inc"
 C     COMMON/BIGGY/WORK(MXPWRD)
 #include "wrkspc.inc"
@@ -1617,7 +1611,6 @@ C    &            NOCSF,IDIAG
 * from complete integral list stored in core
 *
       IMPLICIT REAL*8           (A-H,O-Z)
-#include "priunit.h"
       REAL*8           J(NORB,NORB),K(NORB,NORB)
 *
       DO 200 IORB = 1, NORB
@@ -1891,9 +1884,7 @@ C?    print *,' ijPairs,klPairs',ijPairs,klPairs
 #include "wrkspc.inc"
 #include "crun.inc"
 #include "glbbas.inc"
-#include "clunit.inc"
 #include "lucinp.inc"
-#include "csm.inc"
 #include "orbinp.inc"
 #include "parluci.h"
 #include "oper.inc"
@@ -2185,8 +2176,6 @@ C
       use lucita_cfg
 #include "implicit.h"
       COMMON/CECORE/ECORE,ECORE_ORIG,ECORE_H,ECORE_HEX
-#include "maxorb.h"
-#include "infinp.h"
 
       DIMENSION CMO(*), WORK(LWORK)
 
@@ -2291,7 +2280,6 @@ C  orbinp: ntoobs
 C  cgas: ngas
 #include "priunit.h"
 #include "inforb.h"
-#include "inftap.h"
 #include "mxpdim.inc"
 #include "orbinp.inc"
 #include "cgas.inc"
@@ -2399,9 +2387,7 @@ C  inftap: LUINTM, FNINTM
 C  mxpdim: MXPOBS
 C  orbinp: ntoobs
 C  cgas: ngas
-#include "priunit.h"
 #include "inforb.h"
-#include "inftap.h"
 #include "mxpdim.inc"
 #include "orbinp.inc"
 #include "cgas.inc"
@@ -2475,7 +2461,6 @@ C
 
 #include "priunit.h"
 #include "inforb.h"
-#include "inftap.h"
 #include "mxpdim.inc"
 #include "orbinp.inc"
 #include "cgas.inc"
@@ -2587,7 +2572,6 @@ C
 
 #include "priunit.h"
 #include "inforb.h"
-#include "inftap.h"
 #include "mxpdim.inc"
 #include "orbinp.inc"
 #include "cgas.inc"
@@ -2681,9 +2665,7 @@ C
 !  mxpdim: MXPOBS
 !  orbinp: ntoobs
 
-#include "priunit.h"
 #include "inforb.h"
-#include "inftap.h"
 #include "mxpdim.inc"
 #include "orbinp.inc"
 #include "cgas.inc"
@@ -3331,8 +3313,6 @@ C
 #include "infinp.h"
 #include "priunit.h"
 #include "inforb.h"
-#include "inftap.h"
-#include "clunit.inc"
 !#include "orbinp.inc"
 
       character(len=30) :: form1

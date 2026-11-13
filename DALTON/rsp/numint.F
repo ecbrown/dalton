@@ -269,7 +269,6 @@
 #include "maxaqn.h"
 #include "inforb.h"
 
-#include "dftinf.h"
 #include "energy.h"
 #include "symmet.h"
 #include "shells.h"
@@ -507,8 +506,6 @@
 #include "mxcent.h"
 #include "nuclei.h"
 #include "priunit.h"
-#include "infrsp.h"
-#include "inforb.h"
 #include "inftap.h"
 ! Used from include:
 ! mxcent.h:       MXCENT, needed for nuclei.h
@@ -874,9 +871,7 @@
 !     the iterative MBIS procedure in mbis_pop.
 !*****************************************************************************
 #include "implicit.h"
-#include "mxcent.h"
       parameter(d0=0.0d0)
-#include "nuclei.h"
 ! Used from include:
 ! mxcent.h:       MXCENT, needed for nuclei.h
 ! nuclei.h:       (no variables used directly; included for implicit sizing)
@@ -1065,8 +1060,6 @@
 !     Write each resulting AO integral matrix to AOPROPER via wrtpro.
 !*****************************************************************************
 #include "implicit.h"
-#include "mxcent.h"
-#include "nuclei.h"
 #include "inforb.h"
 #include "priunit.h"
 #include "rspprp.h"
@@ -1221,7 +1214,6 @@
 #include "mxcent.h"
 #include "nuclei.h"
 #include "inforb.h"
-#include "priunit.h"
 #include "inftap.h"
 #include "dftcom.h"
 ! Used from include:

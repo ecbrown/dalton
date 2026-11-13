@@ -53,7 +53,6 @@ C
 #include "distcl.h"
 #include "cbieri.h"
 #include "eritap.h"
-#include "ccroper.h"
 #include "ccinftap.h"
 #include "r12int.h"
 C

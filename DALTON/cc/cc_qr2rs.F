@@ -32,20 +32,14 @@ C-----------------------------------------------------------------------------
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "dummy.h"
-#include "maxorb.h"
       PARAMETER (TOLFRQ=1.0D-08,ONE=1.0D0,XMONE=-1.0D0,THR=1.0D-08)
 C
-#include "iratdef.h"
 #include "cclr.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccinftap.h"
 #include "ccsdinp.h"
-#include "cclrinf.h"
 #include "ccexci.h"
-#include "cclres.h"
 #include "ccroper.h"
 #include "ccqr2r.h"
 C
@@ -54,11 +48,7 @@ C
       CHARACTER MODEL*10,MODELP*10,MODEL1*10,CHSYM*2,FILEX*10,FILOLD*10
       CHARACTER LABELA*8,LABELB*8
 C
-#include "leinf.h"
 C
-#include "mxcent.h"
-#include "maxaqn.h"
-#include "symmet.h"
 C
 C------------------------------------
 C     Header of Property calculation.
@@ -509,12 +499,8 @@ C------------------------------------------------------------------------
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
 #include "ccorb.h"
-#include "iratdef.h"
-#include "cclr.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
 #include "ccexci.h"
 #include "ccqr2r.h"
@@ -654,15 +640,9 @@ C------------------------------------------------------------------------------
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "dummy.h"
-#include "maxorb.h"
       PARAMETER (TOLFRQ = 1.0D-08,ONE= 1.0D0,THR = 1.0D-08)
 C
-#include "iratdef.h"
-#include "cclr.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
 #include "ccqr2r.h"
 C

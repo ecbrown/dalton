@@ -983,10 +983,7 @@ contains
 ! Last updated: 16/08/2013 by Z. Rinkevicius.
 !
 
-#include "qmnpmm.h"
 #include "dummy.h"
-#include "iratdef.h"
-#include "inftap.h"
 !
       real(8) :: fmat(*)
       integer :: idimension
@@ -1014,10 +1011,7 @@ contains
 ! Last updated: 16/08/2013 by Z. Rinkevicius.
 !
 
-#include "qmnpmm.h"
 #include "dummy.h"
-#include "iratdef.h"
-#include "inftap.h"
 !
       real(8) :: fmat(*)
       integer :: idimension

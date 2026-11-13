@@ -38,7 +38,6 @@ C  /* Deck cc_e22con */
 #  include "implicit.h"
 #endif
 #include "ccorb.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
 
       INTEGER ISYCTR,ISYTAM,ISYGAM,ISYRHO,LWORK

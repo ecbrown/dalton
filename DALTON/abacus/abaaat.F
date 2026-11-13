@@ -22,7 +22,6 @@ C***********************************************************************
 C***********************************************************************
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
       PARAMETER (NTABLE = 10)
       LOGICAL NEWDEF
       CHARACTER PROMPT*1, WORD*7, TABLE(NTABLE)*7, WORD1*7
@@ -138,7 +137,6 @@ C
 C     Initialize CBIAAT
 C
 #include "implicit.h"
-#include "mxcent.h"
 #include "abainf.h"
 #include "cbiaat.h"
 C
@@ -198,11 +196,9 @@ C***********************************************************************
 C***********************************************************************
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
       DIMENSION WORK(LWORK), CSTRA(*), SCTRA(*)
 #include "nuclei.h"
-#include "inforb.h"
 #include "aatens.h"
 #include "cbiaat.h"
 C
@@ -236,7 +232,6 @@ C***********************************************************************
 C***********************************************************************
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "maxaqn.h"
 #include "maxorb.h"
@@ -271,7 +266,6 @@ C***********************************************************************
       SUBROUTINE AATELC(CSTRA,SCTRA,WORK,LWORK)
 C***********************************************************************
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION CSTRA(*), SCTRA(*), WORK(LWORK)
 #include "inforb.h"
 C
@@ -289,14 +283,12 @@ C***********************************************************************
 C***********************************************************************
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "iratdef.h"
 #include "mxcent.h"
       LOGICAL OLDDX, FOUND
       CHARACTER*8 LABINT(3*MXCOOR)
       DIMENSION CMO(*), DTOT(*), CSTRA(*), SCTRA(*), WORK(LWORK)
 #include "nuclei.h"
-#include "inftap.h"
 #include "inforb.h"
 #include "cbiaat.h"
 #include "abainf.h"
@@ -347,7 +339,6 @@ C***********************************************************************
 C***********************************************************************
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "iratdef.h"
 #include "mxcent.h"
       CHARACTER LABINT(*)*8
@@ -449,7 +440,6 @@ C***********************************************************************
       SUBROUTINE MKDENS(DTOT,WORK,LWORK,IPRINT)
 C***********************************************************************
 #include "implicit.h"
-#include "priunit.h"
 #include "inforb.h"
       DIMENSION DTOT(NORBT,NORBT), WORK(LWORK)
 C
@@ -468,10 +458,8 @@ C
 #include "priunit.h"
 #include "maxorb.h"
 C
-#include "inftap.h"
 #include "inforb.h"
 #include "infind.h"
-#include "iratdef.h"
 C
       PARAMETER (D2 = 2.D0)
       INTEGER   U, U1, U2, V, V1, V2, UV
@@ -530,7 +518,6 @@ C***********************************************************************
      &                  INTPRI,IPRINT)
 C***********************************************************************
 #include "implicit.h"
-#include "priunit.h"
 #include "iratdef.h"
 #include "mxcent.h"
       CHARACTER*8 LABINT(*)
@@ -556,7 +543,6 @@ C***********************************************************************
 C***********************************************************************
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "dummy.h"
 #include "mxcent.h"
 #include "maxaqn.h"
@@ -680,7 +666,6 @@ C
 #include "implicit.h"
       LOGICAL ANTI
 #include "inforb.h"
-#include "maxorb.h"
 #include "infvar.h"
 #include "inflin.h"
       DIMENSION UNPACK(NORBT,NORBT),PACKED(NWOPT)
@@ -725,7 +710,6 @@ C***********************************************************************
      &                  INTPRI,IPRINT)
 C***********************************************************************
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "iratdef.h"
 
@@ -777,7 +761,6 @@ C***********************************************************************
 C***********************************************************************
 #include "implicit.h"
 #include "dummy.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "iratdef.h"
 
@@ -962,7 +945,6 @@ C***********************************************************************
       SUBROUTINE AATOPC(DTOT,LUAAT,CSTRA,SCTRA,WORK,LWORK,IPRINT)
 C***********************************************************************
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION WORK(LWORK), DTOT(*)
 #include "inforb.h"
 #include "infdim.h"

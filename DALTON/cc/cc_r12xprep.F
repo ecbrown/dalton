@@ -23,8 +23,6 @@ C
 C     This subroutine computes the integrals (ak|r12**2|jl).
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "ccfro.h"
       DIMENSION QQ(*),X1(*),Y1(*),Z1(*),X2(*),Y2(*),Z2(*),
      *          UU(*),ZZ(*),WORK(LWORK),S0(*)
       LOGICAL FROS,FOUND,FEL,IFEL
@@ -73,7 +71,6 @@ C     This subroutine computes the integrals (ak|r12**2|jl).
 C
 #include "implicit.h"
       PARAMETER (D2 = 2D0)
-#include "priunit.h"
       DIMENSION X1(NORBT,NORBT,2),Y1(NORBT,NORBT,2),
      *          Z1(NORBT,NORBT,2),X2(NORBT,NORBT,2),
      *          Y2(NORBT,NORBT,2),Z2(NORBT,NORBT,2),
@@ -106,7 +103,6 @@ C     This subroutine computes the integrals (ak|r12**2|jl).
 C
 #include "implicit.h"
       PARAMETER (D2 = 2D0)
-#include "priunit.h"
       DIMENSION X1(NORBT,NORBT,2),Y1(NORBT,NORBT,2),
      *          Z1(NORBT,NORBT,2),X2(NORBT,NORBT,2),
      *          Y2(NORBT,NORBT,2),Z2(NORBT,NORBT,2),
@@ -140,7 +136,6 @@ C     This subroutine computes the integrals (ak|r12**2|jl).
 C
 #include "implicit.h"
       PARAMETER (D2 = 2D0)
-#include "priunit.h"
       DIMENSION X1(NORBT,NORBT,2),Y1(NORBT,NORBT,2),
      *          Z1(NORBT,NORBT,2),X2(NORBT,NORBT,2),
      *          Y2(NORBT,NORBT,2),Z2(NORBT,NORBT,2),
@@ -172,7 +167,6 @@ C     This subroutine computes the integrals (ak|r12**2|jl).
 C
 #include "implicit.h"
       PARAMETER (D2 = 2D0)
-#include "priunit.h"
       DIMENSION X1(NORBT,NORBT,2),Y1(NORBT,NORBT,2),
      *          Z1(NORBT,NORBT,2),X2(NORBT,NORBT,2),
      *          Y2(NORBT,NORBT,2),Z2(NORBT,NORBT,2),
@@ -205,7 +199,6 @@ C     This subroutine computes the integrals (ak|r12**2|jl).
 C
 #include "implicit.h"
       PARAMETER (D2 = 2D0)
-#include "priunit.h"
       DIMENSION X1(NORBT,NORBT,2),Y1(NORBT,NORBT,2),
      *          Z1(NORBT,NORBT,2),X2(NORBT,NORBT,2),
      *          Y2(NORBT,NORBT,2),Z2(NORBT,NORBT,2),
@@ -240,7 +233,6 @@ C     This subroutine computes the integrals (ak|r12**2|jl).
 C
 #include "implicit.h"
       PARAMETER (D2 = 2D0)
-#include "priunit.h"
       DIMENSION X1(NORBT,NORBT,2),Y1(NORBT,NORBT,2),
      *          Z1(NORBT,NORBT,2),X2(NORBT,NORBT,2),
      *          Y2(NORBT,NORBT,2),Z2(NORBT,NORBT,2),
@@ -275,7 +267,6 @@ C     This subroutine computes the integrals (ak|r12**2|jl).
 C
 #include "implicit.h"
       PARAMETER (D2 = 2D0)
-#include "priunit.h"
       DIMENSION X1(NORBT,NORBT,2),Y1(NORBT,NORBT,2),
      *          Z1(NORBT,NORBT,2),X2(NORBT,NORBT,2),
      *          Y2(NORBT,NORBT,2),Z2(NORBT,NORBT,2),
@@ -309,7 +300,6 @@ c---------------------------------------------------------------------
       implicit none
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "r12int.h"
 #include "ccfro.h"
       integer isymkl,isymij,isyml,isymk,isymaj
       integer isymj,isyma,idxkl,isym,nvir0(8)
@@ -446,7 +436,6 @@ C     square matrix.
 C
 c     Modified UTHZ
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION AA(*),UU(NBAST,NOCCT),ZZ(NBAST,NOCCT),
      *          WORK(NBAST,NOCCT),BB(NOCCT,NOCCT,2)
       INDEX(I,J) = MAX(I,J)*(MAX(I,J) - 3)/2 + I + J
@@ -486,7 +475,6 @@ C     Written by Wim Klopper (University of Karlsruhe, 31 October 2002).
 C
 #include "implicit.h"
       PARAMETER (D2 = 2D0)
-#include "priunit.h"
       DIMENSION X1(NORBT,NORBT,2),Y1(NORBT,NORBT,2),
      *          Z1(NORBT,NORBT,2),X2(NORBT,NORBT,2),
      *          Y2(NORBT,NORBT,2),Z2(NORBT,NORBT,2),
@@ -519,7 +507,6 @@ c---------------------------------------------------------------------
       implicit none
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "r12int.h"
       integer isymkl,isymij,isyml,isymk,isymaj
       integer isymj,isyma,idxkl,isym
       integer nvir0(8),kt,idx,koffj,koffa,koffk,koffl
@@ -586,8 +573,6 @@ c---------------------------------------------------------------------
       implicit none
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "r12int.h"
-#include "ccfro.h"
       integer isymkl,isymij,isyml,isymk,isymaj
       integer isymj,isyma,idxkl,isym,nvir0(8)
       integer kt,idx,nvir0t,koffj,koffa,koffk,koffl
@@ -714,7 +699,6 @@ c---------------------------------------------------------------------
       implicit none
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "r12int.h"
       integer isymkl,isymij,isyml,isymk,isymaj
       integer isymj,isyma,idxkl,isym
       integer kt,idx,koffj,koffa,koffk,koffl
@@ -1105,8 +1089,6 @@ c---------------------------------------------------------------------
       implicit none
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "r12int.h"
-#include "ccfro.h"
       integer isymkl,isymij,isyml,isymk,isymaj
       integer isymj,isyma,idxkl,isym,nvir0(8)
       integer kt,idx,nvir0t,koffj,koffa,koffk,koffl
@@ -1168,8 +1150,6 @@ c---------------------------------------------------------------------
       implicit none
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "r12int.h"
-#include "ccfro.h"
       integer isymkl,isymij,isyml,isymk,isymaj
       integer isymj,isyma,idxkl,isym,nvir0(8)
       integer kt,idx,nvir0t,koffj,koffa,koffk,koffl

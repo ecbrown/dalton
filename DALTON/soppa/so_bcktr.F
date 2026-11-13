@@ -12,7 +12,6 @@ C
 C     PURPOSE: Calculate one-index backtransformed trial-vectors
 C
 #include "implicit.h"
-#include "priunit.h"
 C
       PARAMETER (ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0, TWO = 2.0D0)
 C
@@ -21,7 +20,6 @@ C
       DIMENSION BTJ1D(LBTJ1D), CMO(LCMO)
 C
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
 C------------------

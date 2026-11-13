@@ -213,7 +213,6 @@ C  INFSPI   : ISGN1,ISGN2
 C
 #include "inforb.h"
 #include "inftap.h"
-#include "infpri.h"
 #include "cbgetdis.h"
 #include "cbreor.h"
 #include "infspi.h"

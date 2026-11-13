@@ -58,7 +58,6 @@ C  IRAT in order to assign space for load-balancing
 #include "priunit.h"
 C
 #include "soppinf.h"
-#include "codata.h"
 #include "ccsdsym.h"
 C
 C-----------------

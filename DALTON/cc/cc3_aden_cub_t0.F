@@ -31,7 +31,6 @@ C
 #include "priunit.h"
 #include "dummy.h"
 #include "ccsdsym.h"
-#include "ccorb.h"
 #include "ccsdinp.h"
 C
       LOGICAL DO_YMMAT
@@ -1372,14 +1371,9 @@ C
 #include "iratdef.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccinftap.h"
-#include "inftap.h"
-#include "cc3t3d.h"
 #include "ccl1rsp.h"
 #include "ccr1rsp.h"
-#include "cclrmrsp.h"
-#include "ccexci.h"
 #include "ccr2rsp.h"
 
 C
@@ -3655,7 +3649,6 @@ C=========================================================================
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 #include "cc3t3d.h"
@@ -4299,8 +4292,6 @@ C  /* Deck aden_dij_jk_t0 */
       SUBROUTINE ADEN_DIJ_JK_t0(DIJ,THLM,ISYMTHLM,WLM,ISYMWLM)
 C
       IMPLICIT NONE
-#include "priunit.h"
-#include "dummy.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -4345,7 +4336,6 @@ C  /* Deck aden_dab_lm_cub_t0 */
 C
       IMPLICIT NONE
 #include "priunit.h"
-#include "dummy.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C

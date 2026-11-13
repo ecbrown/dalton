@@ -342,9 +342,7 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "cclr.h"
-#include "ccfro.h"
 #include "leinf.h"
-#include "ccrc1rsp.h"
 C
       PARAMETER (D1 = 1.0D0 , D0 = 0.0D0 , THRZER = 1.0D-99)
 C
@@ -513,11 +511,9 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "ccsdinp.h"
-#include "ccexci.h"
 #include "ccsdsym.h"
 #include "cclr.h"
 #include "ccorb.h"
-#include "ccfro.h"
 #include "leinf.h"
 #include "inftap.h"
       PARAMETER (  THRLDP = 1.D-20 )
@@ -730,7 +726,6 @@ C     CPERT : Perturbative estimate for the R amplitudes.
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 C
       INTEGER NCCVAR, NITER, MXDIIS, LWORK

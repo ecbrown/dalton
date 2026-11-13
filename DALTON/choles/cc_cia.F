@@ -378,7 +378,6 @@ C
 #include "ccsdsym.h"
 #include "ccorb.h"
 #include "ciarc.h"
-#include "priunit.h"
 
       INTEGER A1, B1, AI, BJ
 
@@ -1201,9 +1200,7 @@ C     detailed info.
 C
 #include "implicit.h"
       DIMENSION XINT(*), WORK(LWORK)
-#include "priunit.h"
 #include "ccsdsym.h"
-#include "ccorb.h"
 #include "ciarc.h"
 
       CHARACTER*7 SECNAM
@@ -1504,10 +1501,7 @@ C     detailed info.
 C
 #include "implicit.h"
       DIMENSION XINT(*), WORK(LWORK)
-#include "priunit.h"
 #include "ccsdsym.h"
-#include "ccorb.h"
-#include "ciarc.h"
 
       CHARACTER*9 SECNAM
       PARAMETER (SECNAM = 'CC_CIA4_2')
@@ -1906,7 +1900,6 @@ C
 C     Purpose: Swap L1 and L2 information in ciarc.h
 C
 #include "implicit.h"
-#include "ccorb.h"
 #include "ciarc.h"
 
 C     Swap symmetry info.

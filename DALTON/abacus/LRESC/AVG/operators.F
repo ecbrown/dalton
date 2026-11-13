@@ -16,7 +16,6 @@
 !
 !
         SUBROUTINE READAOP(A, naos, LABEL)
-#include "priunit.h"
 C
 C Linux version, Melo, Azua, Giribet, Alejandrito, Aucar(x2), Danian, Romero, Homero,
 C  Bart y Lisa
@@ -198,7 +197,6 @@ C -----------------------------------------------------------------
       SUBROUTINE WRITEAOPJUAN(A, naos, LABEL,RTNLBL)
 #include "priunit.h"
 #include "iratdef.h"
-#include "inforb.h"
 C
 C J. Aucar - 2021
 C

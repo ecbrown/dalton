@@ -22,7 +22,6 @@ C
 C
 #include "soppinf.h"
 #include "ccsdsym.h"
-#include "cbiexc.h"
 C
       PARAMETER   (ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0, TWO = 2.0D0)
       PARAMETER   (THRNM = 1.0D-10, THRNM2 = 1.0D-12, THREX = 1.0D-5)

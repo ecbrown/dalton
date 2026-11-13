@@ -123,7 +123,6 @@ C
       DIMENSION DSRHF(*),GAMMA(*),SCRM(*),XLAM(*),XLAMC(*)
       DIMENSION SCR1(*),SCR2(*),SCR3(*),SCR4(*),SCR5(*),WORK(*)
       DIMENSION XLAMDP(*),XLAMDH(*),XLAMPC(*),XLAMHC(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -309,10 +308,8 @@ C
 #include "implicit.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0)
       DIMENSION ZINT(*), CTR2(*), TINT(*), WORK(LWORK)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
 C-----------------------------
 C     Initialize result array.
@@ -389,7 +386,6 @@ C
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J)-3)/2 + I + J
 C
@@ -528,7 +524,6 @@ C
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       ISYRES = MULD2H(ISYMYD,ISYMOP)
       IF (MULD2H(ISYMY,ISYMLP).NE.ISYRES) THEN
@@ -717,10 +712,8 @@ C
 #include "implicit.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION YMAT(*), YDEN(*), XLAMDH(*), XLAMDP(*), WORK(LWORK)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       ISYMYD = MULD2H(ISYMLP,ISYMY)
 C
@@ -784,10 +777,8 @@ C
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION RHO1(*), VINT(*), WINT(*), ZINT(*), X3OINT(*),
      &          WORK(LWORK)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       ISYJLI = MULD2H(ISYINT,ISYMD)
       ISYRES = MULD2H(ISYJLI,ISYVWZ)
@@ -899,10 +890,8 @@ C
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0)
       DIMENSION RHO1(*), XMINT(*), XLAMDH(*), WORK(LWORK)
       CHARACTER O3FIL*(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       ISYRES = MULD2H(ISYMM,ISYINT)
 C

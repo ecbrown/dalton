@@ -41,7 +41,6 @@ C NVARPT used from COMMON /INFLIN/
 #include "spnout.h"
 #include "inflin.h"
 C
-#include "maxorb.h"
 #include "locinf.h"
       LOGICAL PASS
       DIMENSION WORK(LWORK)
@@ -656,8 +655,6 @@ C
 #include "magone.h"
 #include "nuclei.h"
 #include "spnout.h"
-#include "inflin.h"
-#include "inftap.h"
 C
 C==========================
 C     Get the DSO integrals
@@ -929,7 +926,6 @@ C MAXORB, MAXOCC used from include file maxorb.h
 C MXCOOR used from include file mxcent.h
 C LUPRI used from include file priunit.h
 #include "iratdef.h"
-#include "maxorb.h"
 #include "mxcent.h"
 #include "priunit.h"
 #include "dummy.h"
@@ -963,7 +959,6 @@ C
 #include "cbilrs.h"
 #include "gdvec.h"
 #include "infdim.h"
-#include "infind.h"
 #include "inflin.h"
 #include "inforb.h"
 #include "infvar.h"
@@ -1501,7 +1496,6 @@ C MAXORB, MAXOCC used from include file maxorb.h
 C MXCOOR used from include file mxcent.h
 C LUPRI used from include file priunit.h
 #include "iratdef.h"
-#include "maxorb.h"
 #include "mxcent.h"
 #include "priunit.h"
 #include "dummy.h"
@@ -1540,7 +1534,6 @@ C
 #include "cbitrp.h"
 #include "gdvec.h"
 #include "infdim.h"
-#include "infind.h"
 #include "inflin.h"
 #include "inforb.h"
 #include "infvar.h"
@@ -2117,14 +2110,11 @@ C MAXORB, MAXOCC used from include file maxorb.h
 C MXCOOR used from include file mxcent.h
 C LUPRI used from include file priunit.h
 #include "iratdef.h"
-#include "maxorb.h"
 #include "mxcent.h"
 #include "priunit.h"
-#include "dummy.h"
 C
       PARAMETER (ZERO = 0.0D+00, D05 = 0.5D+00)
 C
-#include "codata.h"
 C
       DIMENSION CLOCO(NOCCT,NLOCC),CLOCV(NVIRT,NLVIR)
       DIMENSION SD(NLOCCS*NLVIRS,9*NUCDEP,9*NUCDEP)
@@ -2155,7 +2145,6 @@ C
 #include "cbitrp.h"
 #include "gdvec.h"
 #include "infdim.h"
-#include "infind.h"
 #include "inflin.h"
 #include "inforb.h"
 #include "infvar.h"
@@ -2499,15 +2488,12 @@ C MAXORB, MAXOCC used from include file maxorb.h
 C MXCOOR used from include file mxcent.h
 C LUPRI used from include file priunit.h
 #include "iratdef.h"
-#include "maxorb.h"
 #include "mxcent.h"
 #include "priunit.h"
-#include "dummy.h"
 C
       PARAMETER (ZERO = 0.0D+00, D05 = 0.5D+00, D1 = 1.0D+00)
       PARAMETER (M1 = -1)
 C
-#include "codata.h"
 C
       DIMENSION CLOCO(NOCCT,NLOCC),CLOCV(NVIRT,NLVIR)
       DIMENSION SPNPSO(NLOCCS*NLVIRS,3*NUCDEP,3*NUCDEP)
@@ -2533,7 +2519,6 @@ C
 #include "cbilrs.h"
 #include "gdvec.h"
 #include "infdim.h"
-#include "infind.h"
 #include "inflin.h"
 #include "inforb.h"
 #include "infvar.h"
@@ -2841,7 +2826,6 @@ C      of the spin-dipolar, Fermi contact and Fermi contact spin-dipolar
 C      cross term tensors
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "maxaqn.h"
 CPFP
@@ -2859,7 +2843,6 @@ C
 C      DIMENSION TJ(3,3)
 C
 #include "nuclei.h"
-#include "cbitrp.h"
 #include "spnout.h"
 #include "symmet.h"
 
@@ -3075,7 +3058,6 @@ C      cross term tensors. This is only for one pair of occupied and
 C      virtual orbital contributions.
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "maxaqn.h"
 CPFP
@@ -3092,7 +3074,6 @@ C
       DIMENSION SPSDFC(NLOCCS*NLVIRS,3*NUCDEP,3*NUCDEP)
 C
 #include "nuclei.h"
-#include "cbitrp.h"
 #include "spnout.h"
 #include "symmet.h"
 

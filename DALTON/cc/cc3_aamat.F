@@ -23,9 +23,6 @@
 C
       IMPLICIT NONE
 #include "priunit.h"
-#include "ccsdsym.h"
-#include "ccorb.h"
-#include "ccsdinp.h"
 C
       INTEGER LUCKJD, LUDELD, LU3VI, LUTOC,LU3VI2, LUDKBC, LU3FOP
 C
@@ -163,7 +160,6 @@ C
 #include "ccsdsym.h"
 #include "dummy.h"
 #include "iratdef.h"
-#include "inftap.h"
 #include "ccinftap.h"
 #include "ccorb.h"
 #include "ccsdinp.h"
@@ -1470,7 +1466,6 @@ C
 #include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 C
       CALL QENTER('TETJKI')
 
@@ -1555,7 +1550,6 @@ C
       IMPLICIT NONE
 #include "priunit.h"
 #include "ccsdsym.h"
-#include "ccl1rsp.h"
 #include "ccr1rsp.h"
 #include "ccorb.h"
 #include "dummy.h"
@@ -2174,7 +2168,6 @@ C
 #include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 C
       PARAMETER ( ONE = 1.0D0)
 C
@@ -2456,7 +2449,6 @@ C
 #include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
 C
@@ -2768,7 +2760,6 @@ C
 #include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 C
       PARAMETER ( ONE = 1.0D0, TWO = 2.0D0)
 C
@@ -3073,7 +3064,6 @@ C                   (ac|kd) = g(acdk)
 #include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 C
       INTEGER ISYRES, ISWMAT, ISYINT , LWORK
       INTEGER ISYMIJ, IJ, ISYMIK, IK
@@ -3371,7 +3361,6 @@ C     Sort from L2 integral stored as X(aI,bJ) to X^IJ(a,b)
 C-------------------------------
 C
       IMPLICIT NONE
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -3425,7 +3414,6 @@ C     Sort from L2 integral stored as X(ai,bJ) to X^J(bai)
 C-------------------------------
 C
       IMPLICIT NONE
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -3492,10 +3480,8 @@ C
       DOUBLE PRECISION OMEGA2(*), XAB(*)
       DOUBLE PRECISION TWO
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 C
       PARAMETER (TWO = 2.0D0)
 C
@@ -3567,7 +3553,6 @@ C
 C
       PARAMETER (TWO = 2.0D0)
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -3688,10 +3673,8 @@ C
       INTEGER KOFF1, KOFF2 
       DOUBLE PRECISION RMAT1(*), RMAT2(*)
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 
 C
       CALL QENTER('CC3_MABI')

@@ -1847,7 +1847,6 @@ C     Calculate 2*C-E from the occupied integrals
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -2393,9 +2392,7 @@ C                       ISYRES = ISYMIM*ISYINT
 C
 #include "implicit.h"
 C
-#include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
@@ -4805,9 +4802,7 @@ C                       ISYRES = ISYMIM*ISYINT
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       INTEGER ISYMIM, ISYINT, LENSQ, LWORK, ISYMIB, IB, ISYMID, ID
@@ -5016,9 +5011,7 @@ C     IOPT = 2. Calculate the terms from T3BAR.
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       INTEGER ISYMIM, ISYMT2, LWORK, LENSQ, ISYMB, ISYMD, IOPT
@@ -5308,7 +5301,6 @@ C               where the densities have a constant C.
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -5377,7 +5369,6 @@ C               Store the total density on file.
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -5450,7 +5441,6 @@ C               densities d_{iajk} and d_{aijk} respectively.
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -5666,9 +5656,7 @@ C
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       INTEGER ISYMT2, ISYMIM, LENSQ, LWORK, ISYMIB, IB, ISYMID, ID
@@ -6487,7 +6475,6 @@ C               density with a delta function.
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -7287,7 +7274,6 @@ C     IOPT = 2 : Sort FROM akjl TO ljka
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -7487,7 +7473,6 @@ C     Written by K. Hald, Fall 2001.
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -7554,7 +7539,6 @@ C     Written by K. Hald, Winter 2001/2002.
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C

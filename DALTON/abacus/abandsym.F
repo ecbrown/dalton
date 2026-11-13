@@ -111,7 +111,6 @@ C     /*Deck grpchr*/
 C
 #include "implicit.h"
 #include "mxcent.h"
-#include "priunit.h"
 #include "nuclei.h"
 #include "trkoor.h"
 #include "fcsym.h"
@@ -497,7 +496,6 @@ C
 C     /*Deck calchr*/
       SUBROUTINE CALCHR(GRIREP,CHRCTR)
 #include "implicit.h"
-#include "priunit.h"
 C
 #include "fcsym.h"
 C
@@ -740,7 +738,6 @@ C
 C
 #include "nuclei.h"
 #include "trkoor.h"
-#include "fcsym.h"
       CHARACTER*(*) TEXT
       LOGICAL FOUND
       DIMENSION AMAT(NUCDEP,NUCDEP), ATMCOR(NCOOR), TRAMAT(3,3),
@@ -1280,7 +1277,6 @@ C     /*Deck fcscrn*/
      &                  CLNRGY,PRTNR,ALRCAL,SCND)
 #include "implicit.h"
 #include "mxcent.h"
-#include "priunit.h"
 C
 #include "trkoor.h"
 #include "numder.h"
@@ -1543,7 +1539,6 @@ C     /*Deck symmlt*/
      &                  CLNRGY)
 #include "implicit.h"
 #include "mxcent.h"
-#include "priunit.h"
       PARAMETER (D0 = 0.0D0, DTHR = 1.0D-12)
 #include "trkoor.h"
 #include "fcsym.h"
@@ -1680,7 +1675,6 @@ C     *** returns the starting point of the irrep that   ***
 C     *** span that irrep in GRIREP.                     ***
 C     ******************************************************
 #include "implicit.h"
-#include "priunit.h"
 C
 #include "fcsym.h"
       DIMENSION GRIREP(NGORDR,NGVERT)
@@ -1716,7 +1710,6 @@ C     *** assigned a value according to the symmetry prop.***
 C     *** of the analytical derivative.                   ***
 C     *******************************************************
 #include "implicit.h"
-#include "priunit.h"
       PARAMETER (D1 = 1.0D0, D0 = 0.0D0)
 #include "numder.h"
 #include "fcsym.h"
@@ -1755,7 +1748,6 @@ C     *** totally symmetric in the distorted geometry. The  ***
 C     *** distortions is done along the INDSTP coordinates. ***
 C     *********************************************************
 #include "implicit.h"
-#include "priunit.h"
       PARAMETER (D1=1.0D0, DTHRS=1.0D-12)
 #include "fcsym.h"
 #include "numder.h"
@@ -1798,7 +1790,6 @@ C     /* Deck ffcdep */
 #include "implicit.h"
 Chjaaj DEBUG priunit.h
 #include "priunit.h"
-#include "mxcent.h"
       PARAMETER (D0 = 0.0D0, D1 = 1.0D0, DTHR = 1.0D-12)
 #include "fcsym.h"
 #include "numder.h"
@@ -2026,7 +2017,6 @@ C     /*Deck fsdcst*/
       SUBROUTINE FSDCST(SYMCOR,GRIREP,DCOEFF,WORK,KDPMTX,NMIDPC,ICRIRP,
      &                  LDPMTX,IFRSTD,NLDPMX,LWORK,IPRINT)
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 C
 #include "trkoor.h"
@@ -2803,7 +2793,6 @@ C     **** This assigns values to the dependent force-constants from ****
 C     **** the independent.                                          ****
 C     *******************************************************************
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
       PARAMETER (D0 = 0.0D0)
 #include "numder.h"
@@ -3159,7 +3148,6 @@ C     **********************************************************************
 #include "mxcent.h"
       PARAMETER (D1 = 1.0D0, DTHR = 1.0D-6)
 #include "trkoor.h"
-#include "numder.h"
 #include "fcsym.h"
       LOGICAL INCMNT, FOUND
       DIMENSION DCOEFF(LDPMTX,IFRSTD)
@@ -3593,7 +3581,6 @@ C     /* Deck prtnrp */
      &                  IORDR,IRSRDR,NMPRTN,IDXTMP,INDTMP,LWORK,CLNRGY,
      &                  PRTNR,ALRCAL)
 #include "implicit.h"
-#include "priunit.h"
       PARAMETER (D0 = 0.0D0, DTHRSH = 1.0D-6, MXIDCR=5)
 #include "fcsym.h"
 #include "numder.h"
@@ -3674,7 +3661,6 @@ C     *** is that all possible F_{x_1,x_2,x_3} in taylor   ***
 C     *** expansion is zero.                               ***
 C     ********************************************************
 #include "implicit.h"
-#include "priunit.h"
       PARAMETER (MXIDCR=5)
 #include "fcsym.h"
 #include "numder.h"

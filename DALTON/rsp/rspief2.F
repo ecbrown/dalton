@@ -33,19 +33,11 @@ C now we build the V[3] term of the gradient
 #include "implicit.h"
 #include "dummy.h"
 C
-#include "maxorb.h"
 #include "mxcent.h"
 #include "priunit.h"
-#include "inforb.h"
 #include "infdim.h"
-#include "infinp.h"
 #include "infvar.h"
-#include "infrsp.h"
-#include "infpri.h"
-#include "rspprp.h"
-#include "infcr.h"
 #include "infspi.h"
-#include "infden.h"
 #include "pcmdef.h"
 #include "pcm.h"
       PARAMETER ( D1 = 1.0D0, DM1 = -1.0D0, D2 = 2.0D0, DM2 = -2.0D0,
@@ -220,7 +212,6 @@ C
 #include "implicit.h"
 #include "inforb.h"
 #include "infvar.h"
-#include "inftap.h"
 #include "priunit.h"
 #include "infrsp.h"
 #include "dummy.h"
@@ -365,9 +356,7 @@ C
 #include "implicit.h"
 #include "mxcent.h"
 #include "inforb.h"
-#include "inftap.h"
 #include "infrsp.h"
-#include "priunit.h"
 #include "orgcom.h"
 C
 C     Makes the charge part of the PCM solvent contribution of the
@@ -519,12 +508,8 @@ C
 #include "inforb.h"
 #include "priunit.h"
 #include "infrsp.h"
-#include "wrkrsp.h"
-#include "rspprp.h"
-#include "infhyp.h"
 #include "infvar.h"
 #include "qrinf.h"
-#include "infpri.h"
 C
       LOGICAL LORB, LCON, LREFST
 C
@@ -575,7 +560,6 @@ C    /* Deck DENGET */
 C=============================================================================
       SUBROUTINE DENGET(NCASE,DEN1)
 #include "implicit.h"
-#include "dummy.h"
       LOGICAL LREF
 C
 C     L. Frediani, Nov 2005. Purpose: initialization of parameters for

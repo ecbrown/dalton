@@ -34,7 +34,6 @@ C
 #include "infinp.h"
 #include "infind.h"
 #include "ccsdsym.h"
-#include "ccfro.h"
 #include "center.h"
 #include "nuclei.h"
 #include "molde.h"
@@ -1561,7 +1560,6 @@ C
 C     Henrik Koch   3-may-2008
 C
 #include <implicit.h>
-#include <infpri.h>
 #include <priunit.h>
 C
       DIMENSION XMAT(NDIM,NDIM),XORB(NDIM,*)
@@ -2017,7 +2015,6 @@ C
 C      Symmetry packed totally symmetric Fock matrix
 C  
 #include "implicit.h"
-#include "priunit.h"
 #include "ccorb.h"
 C
       DIMENSION FCKSQ(*), FCKAO(*)
@@ -2206,7 +2203,6 @@ C
 #include "infinp.h"
 #include "infind.h"
 #include "ccsdsym.h"
-#include "ccfro.h"
 #include "center.h"
 #include "nuclei.h"
 #include "molde.h"
@@ -3966,7 +3962,6 @@ C
 C     Henrik Koch   3-may-2008
 C
 #include <implicit.h>
-#include <infpri.h>
 #include <priunit.h>
 C
       LOGICAL MINSPR

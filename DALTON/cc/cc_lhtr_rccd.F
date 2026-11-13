@@ -22,7 +22,6 @@ C
 #include "blocks.h"
 #include "ccsdinp.h"
 #include "ccsections.h"
-#include "ccfield.h"
 #include "ccsdsym.h"
 #include "ccsdio.h"
 #include "ccinftap.h"
@@ -30,9 +29,6 @@ C
 #include "cbieri.h"
 #include "cclr.h"
 #include "eritap.h"
-#include "ccslvinf.h"
-#include "qm3.h"
-#include "ccnoddy.h"
 #include "r12int.h"
 C
       CHARACTER*10 MODEL

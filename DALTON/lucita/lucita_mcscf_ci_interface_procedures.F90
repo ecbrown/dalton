@@ -40,7 +40,6 @@ contains
 !              
 !
 !*******************************************************************************
-#include "priunit.h"
       integer,   intent(in)    :: lwork
       integer,   intent(in)    :: print_lvl
       real(8),   intent(inout) :: work(lwork)
@@ -108,7 +107,6 @@ contains
 !              
 !
 !*******************************************************************************
-#include "priunit.h"
       integer,   intent(inout) :: lwork
       integer,   intent(in)    :: print_lvl
       real(8),   intent(inout) :: work(lwork)
@@ -172,7 +170,6 @@ contains
 !              
 !
 !*******************************************************************************
-#include "priunit.h"
       integer,   intent(inout) :: lwork
       integer,   intent(in)    :: print_lvl
       real(8),   intent(inout) :: work(lwork)
@@ -235,7 +232,6 @@ contains
 !              
 !
 !*******************************************************************************
-#include "priunit.h"
 ! hjaaj Apr 2016: intent(inout) does not work with paramter vdummy in parameter list
 !     real(8),   intent(inout) :: c_or_cr(*)
 !     real(8),   intent(inout) :: hc_or_cl(*)
@@ -467,7 +463,6 @@ contains
   use lucita_cfg
   use parallel_task_distribution_type_module
   use parallel_models_mpi, only: lucita_models_enabled
-#include "priunit.h"
 ! sirius
       integer,   intent(in)    :: print_lvl
 !
@@ -551,7 +546,6 @@ contains
 ! sirius
 #include "cicb01.h"
 #include "priunit.h"
-#include "dfterg.h"
       real(8),   intent(out)   :: c_or_cr(*)
       integer,   intent(in)    :: print_lvl
 !

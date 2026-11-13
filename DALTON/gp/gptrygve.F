@@ -267,7 +267,6 @@ C  /* Deck quit */
       use dalton_mpi_interface
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
 C INFPAR: MYNUM
 #include "infpar.h"
       CHARACTER TEXT*(*)
@@ -333,7 +332,6 @@ C
       use dalton_mpi_interface
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
 C INFPAR: MYNUM
 #include "infpar.h"
       CHARACTER TEXT*(*)
@@ -556,11 +554,9 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "2gbdef.h"
-#include "dummy.h"
       LOGICAL OLDDX
       CHARACTER*80 FNNAME, FNNM2
       INTEGER IVEC(LEN)
-#include "inftap.h"
 #include "chrnos.h"
 C
       IF (LEN .EQ. 0) RETURN
@@ -634,13 +630,11 @@ C
 C 30-Apr-1985 Hans Jorgen Aa. Jensen
 C
 #include "implicit.h"
-#include "dummy.h"
 #include "2gbdef.h"
 #include "priunit.h"
       LOGICAL OLDDX
       CHARACTER*80 FNNAME, FNNM2
       INTEGER IVEC(LEN)
-#include "inftap.h"
 #include "chrnos.h"
 C
 #if defined (VAR_SPLITFILES)
@@ -903,8 +897,6 @@ C
       INTEGER FILELN, STATLN, ACCELN, FORMLN
       LOGICAL OLDDX, FEXST, FIRST
       COMMON /UNITAR/ IUNTAB(1:99)
-#include "gnrinf.h"
-#include "maxorb.h"
 #include "infpar.h"
       DATA FIRST /.TRUE./
       SAVE FIRST
@@ -1484,7 +1476,6 @@ C
       INTEGER FILELN
       LOGICAL VALUE
 #include "chrnos.h"
-#include "maxorb.h"
 #include "infpar.h"
 C
       FILELN = LEN_TRIM(FILENM)

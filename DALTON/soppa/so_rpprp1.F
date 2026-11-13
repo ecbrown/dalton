@@ -11,7 +11,6 @@ C              an occupied-occupied matirx (PR1IJ) and a virtual-virtual
 C              matrix (PR1AB).
 C
 #include "implicit.h"
-#include "priunit.h"
 C
 #include "ccsdsym.h"
 #include "ccorb.h"

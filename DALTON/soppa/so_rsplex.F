@@ -33,7 +33,6 @@ C
 #include "codata.h"
 #include "wrkrsp.h"
 #include "inforb.h"
-#include "infpri.h"
 #include "ccsdsym.h"
 #include "soppinf.h"
 #include "cbiexc.h"

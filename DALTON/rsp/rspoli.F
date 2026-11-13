@@ -75,24 +75,20 @@ C
 #include "thrzer.h"
 #include "dummy.h"
 
-#include "cbihr2.h"
 C
 C  INFDIM : NASHDI
 C  INFINP : DIRFCK, HSROHF, DODFT, ?
 C  INFRSP : ?
 C  INFSOP : A2EXIST,KABSAD,KABTAD,...
 C
-#include "gnrinf.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infind.h"
 #include "infinp.h"
 #include "infdim.h"
-#include "infpri.h"
 #include "infrsp.h"
 #include "infvar.h"
-#include "inftra.h"
 #include "orbtypdef.h"
 #include "wrkrsp.h"
 #include "infsop.h"

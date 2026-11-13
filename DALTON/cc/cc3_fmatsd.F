@@ -1650,7 +1650,6 @@ C----------------------------------------------------------------------
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C

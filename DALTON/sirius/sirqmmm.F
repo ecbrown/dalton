@@ -24,22 +24,13 @@ C  /* Deck qmmmfck */
       SUBROUTINE QMMMFCK(DCAO,DVAO,FSOL,EQMMM,WRK,LWRK,IPRINT)
 
 #include "implicit.h"
-#include "dummy.h"
-#include "inftap.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "qmmm.h"
-#include "thrzer.h"
-#include "iratdef.h"
-#include "codata.h"
 #include "maxorb.h"
 #include "infinp.h"
 #include "inforb.h"
-#include "infpri.h"
-#include "scbrhf.h"
 #include "maxaqn.h"
 #include "symmet.h"
-#include "orgcom.h"
 
       DIMENSION DCAO(*), DVAO(*)
       DIMENSION FSOL(*), WRK(LWRK)
@@ -80,24 +71,17 @@ C  /* Deck qmmm_fck_ao */
 
 #include "implicit.h"
 #include "priunit.h"
-#include "dummy.h"
 #include "mxcent.h"
-#include "iratdef.h"
 #include "maxorb.h"
 
 #include "qmmm.h"
 #include "mmtimes.h"
-#include "qm3.h"
 #include "inforb.h"
-#include "inftap.h"
-#include "infpri.h"
-#include "scbrhf.h"
 #include "maxaqn.h"
 #include "symmet.h"
 #include "orgcom.h"
 #include "infinp.h"
 #include "nuclei.h"
-#include "codata.h"
 #include "infpar.h"
 
       DIMENSION WRK(LWRK)
@@ -207,22 +191,15 @@ C  /* Deck qmmm_charge */
 #include "priunit.h"
 #include "dummy.h"
 #include "mxcent.h"
-#include "iratdef.h"
 #include "maxorb.h"
 
 #include "qmmm.h"
 #include "qm3.h"
 #include "inforb.h"
-#include "inftap.h"
-#include "infpri.h"
-#include "scbrhf.h"
 #include "maxaqn.h"
 #include "symmet.h"
-#include "orgcom.h"
 #include "infinp.h"
 #include "nuclei.h"
-#include "codata.h"
-#include "infpar.h"
 
       DIMENSION WRK(LWRK), TAO(NNBASX), DCAO(*)
       LOGICAL LOCDEB, FIRST
@@ -314,22 +291,15 @@ C  /* Deck qmmm_dipole */
 #include "priunit.h"
 #include "dummy.h"
 #include "mxcent.h"
-#include "iratdef.h"
 #include "maxorb.h"
 
 #include "qmmm.h"
 #include "qm3.h"
 #include "inforb.h"
-#include "inftap.h"
-#include "infpri.h"
-#include "scbrhf.h"
 #include "maxaqn.h"
 #include "symmet.h"
-#include "orgcom.h"
 #include "infinp.h"
 #include "nuclei.h"
-#include "codata.h"
-#include "infpar.h"
 
       DIMENSION WRK(LWRK), TAO(NNBASX), DCAO(*)
       LOGICAL LOCDEB, FIRST
@@ -420,22 +390,15 @@ C  /* Deck qmmm_quadpole */
 #include "priunit.h"
 #include "dummy.h"
 #include "mxcent.h"
-#include "iratdef.h"
 #include "maxorb.h"
 
 #include "qmmm.h"
 #include "qm3.h"
 #include "inforb.h"
-#include "inftap.h"
-#include "infpri.h"
-#include "scbrhf.h"
 #include "maxaqn.h"
 #include "symmet.h"
-#include "orgcom.h"
 #include "infinp.h"
 #include "nuclei.h"
-#include "codata.h"
-#include "infpar.h"
 
       DIMENSION WRK(LWRK), TAO(NNBASX), DCAO(*)
       LOGICAL LOCDEB, FIRST
@@ -524,23 +487,15 @@ C  /* Deck qmmm_polari */
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "dummy.h"
 #include "mxcent.h"
-#include "iratdef.h"
 #include "maxorb.h"
 #include "qmmm.h"
 #include "mmtimes.h"
-#include "qm3.h"
 #include "inforb.h"
-#include "inftap.h"
-#include "infpri.h"
-#include "scbrhf.h"
 #include "maxaqn.h"
 #include "symmet.h"
-#include "orgcom.h"
 #include "infinp.h"
 #include "nuclei.h"
-#include "codata.h"
 #include "infpar.h"
 
       DIMENSION WRK(LWRK), TAO(NNBASX), DCAO(*)
@@ -759,10 +714,7 @@ C
 C     Construct the QMMM contribution to the Fock-matrix in MO basis
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "dummy.h"
-#include "mxcent.h"
-#include "qmmm.h"
 #include "inforb.h"
 #include "infopt.h"
 C
@@ -841,20 +793,13 @@ C   Construct the classical response matrix using packed storage.
 #include "priunit.h"
 #include "dummy.h"
 #include "mxcent.h"
-#include "iratdef.h"
 #include "maxorb.h"
 #include "qmmm.h"
-#include "qm3.h"
 #include "inforb.h"
-#include "inftap.h"
-#include "infpri.h"
-#include "scbrhf.h"
 #include "maxaqn.h"
 #include "symmet.h"
-#include "orgcom.h"
 #include "infinp.h"
 #include "nuclei.h"
-#include "codata.h"
 #include "infpar.h"
 
       CHARACTER LLAB
@@ -1230,23 +1175,6 @@ C
 C KA, 2008 Oct. 22
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "dummy.h"
-#include "mxcent.h"
-#include "qmmm.h"
-#include "qm3.h"
-#include "iratdef.h"
-#include "maxorb.h"
-#include "inforb.h"
-#include "inftap.h"
-#include "infpri.h"
-#include "scbrhf.h"
-#include "maxaqn.h"
-#include "symmet.h"
-#include "orgcom.h"
-#include "infinp.h"
-#include "nuclei.h"
-#include "codata.h"
 C
 
       DOUBLE PRECISION Q,XORI,YORI,ZORI
@@ -1299,23 +1227,6 @@ C
 C KA, 2008 Oct. 22
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "dummy.h"
-#include "mxcent.h"
-#include "qmmm.h"
-#include "qm3.h"
-#include "iratdef.h"
-#include "maxorb.h"
-#include "inforb.h"
-#include "inftap.h"
-#include "infpri.h"
-#include "scbrhf.h"
-#include "maxaqn.h"
-#include "symmet.h"
-#include "orgcom.h"
-#include "infinp.h"
-#include "nuclei.h"
-#include "codata.h"
 C
       DOUBLE PRECISION MJUX,MJUY,MJUZ
       DOUBLE PRECISION XORI,YORI,ZORI
@@ -1382,23 +1293,6 @@ C
 C KA, 2008 Oct. 22
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "dummy.h"
-#include "mxcent.h"
-#include "qmmm.h"
-#include "qm3.h"
-#include "iratdef.h"
-#include "maxorb.h"
-#include "inforb.h"
-#include "inftap.h"
-#include "infpri.h"
-#include "scbrhf.h"
-#include "maxaqn.h"
-#include "symmet.h"
-#include "orgcom.h"
-#include "infinp.h"
-#include "nuclei.h"
-#include "codata.h"
 C
       DOUBLE PRECISION QXX,QXY,QXZ,QYY,QYZ,QZZ
       DOUBLE PRECISION XORI,YORI,ZORI
@@ -1544,9 +1438,7 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "qm3.h"
 #include "qmmm.h"
-#include "infpri.h"
 
       PARAMETER ( D2 = 2.0D0, D0 = 0.0D0, D1 = 1.0D0 )
       PARAMETER ( D3I = 1.0D0/3.0D0, D6I = 1.0D0/6.0D0)
@@ -1605,10 +1497,8 @@ C  polarizabilities
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "infpri.h"
 #include "mxcent.h"
 #include "qmmm.h"
-#include "qm3.h"
 
       LOGICAL FNDLAB,LOCDEB
       DOUBLE PRECISION INVMAT,FULLMAT,BMATS,POLMAT
@@ -1743,10 +1633,8 @@ C     Calculates the MM total charge and dipole moment
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "infpri.h"
 #include "mxcent.h"
 #include "qmmm.h"
-#include "qm3.h"
 
       PARAMETER ( D2 = 2.0D0, D0 = 0.0D0, D1 = 1.0D0 )
       PARAMETER ( D3I = 1.0D0/3.0D0, D6I = 1.0D0/6.0D0)
@@ -1872,10 +1760,8 @@ C  Contracts the Relay matrix to the molecular optical rotation (beta)
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "infpri.h"
 #include "mxcent.h"
 #include "qmmm.h"
-#include "qm3.h"
 
       LOGICAL FNDLAB,LOCDEB
       DOUBLE PRECISION INVMAT,FULLMAT,BMAT,TEMP
@@ -2011,24 +1897,16 @@ C Started sharing of DFT/MM and CC/MM field routines
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "dummy.h"
 #include "mxcent.h"
-#include "iratdef.h"
 #include "maxorb.h"
 
 #include "qmmm.h"
 #include "mmtimes.h"
-#include "qm3.h"
 #include "inforb.h"
-#include "inftap.h"
-#include "infpri.h"
-#include "scbrhf.h"
 #include "maxaqn.h"
 #include "symmet.h"
-#include "orgcom.h"
 #include "infinp.h"
 #include "nuclei.h"
-#include "codata.h"
 #include "infpar.h"
 
       LOGICAL EXCENT,LOCDEB,DIPCON, LSKIP
@@ -2181,24 +2059,15 @@ C JK
 
 #include "implicit.h"
 #include "priunit.h"
-#include "dummy.h"
 #include "mxcent.h"
 #include "qmmm.h"
 #include "mmtimes.h"
-#include "qm3.h"
-#include "iratdef.h"
 #include "maxorb.h"
-#include "inforb.h"
-#include "inftap.h"
-#include "infpri.h"
 #include "infpar.h"
-#include "scbrhf.h"
 #include "maxaqn.h"
 #include "symmet.h"
-#include "orgcom.h"
 #include "infinp.h"
 #include "nuclei.h"
-#include "codata.h"
 
 
       LOGICAL EXCENT,LOCDEB,DIPCON
@@ -2458,22 +2327,13 @@ C JK
 
 #include "implicit.h"
 #include "priunit.h"
-#include "dummy.h"
 #include "mxcent.h"
 #include "qmmm.h"
-#include "qm3.h"
-#include "iratdef.h"
 #include "maxorb.h"
-#include "inforb.h"
-#include "inftap.h"
-#include "infpri.h"
-#include "scbrhf.h"
 #include "maxaqn.h"
 #include "symmet.h"
-#include "orgcom.h"
 #include "infinp.h"
 #include "nuclei.h"
-#include "codata.h"
 
       LOGICAL LOCDEB
 
@@ -2610,22 +2470,13 @@ C  /* Deck MAKE_QMMM_INVERSE_RESPONSE_MATRIX */
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "dummy.h"
 #include "mxcent.h"
 #include "qmmm.h"
-#include "qm3.h"
-#include "iratdef.h"
 #include "maxorb.h"
-#include "inforb.h"
-#include "inftap.h"
-#include "infpri.h"
-#include "scbrhf.h"
 #include "maxaqn.h"
 #include "symmet.h"
-#include "orgcom.h"
 #include "infinp.h"
 #include "nuclei.h"
-#include "codata.h"
 C
       DOUBLE PRECISION AMATS
       DIMENSION AMATS(6)
@@ -2843,7 +2694,6 @@ C
 #include "nuclei.h"
 #include "qm3.h"
 #include "qmmm.h"
-#include "gnrinf.h"
 #include "orgcom.h"
 #include "priunit.h"
 
@@ -2965,7 +2815,6 @@ C  /* Deck dipole_iter */
 #include "nuclei.h"
 #include "qm3.h"
 #include "qmmm.h"
-#include "gnrinf.h"
 #include "orgcom.h"
 #include "priunit.h"
 
@@ -3151,7 +3000,6 @@ C  /* Deck quadpole_iter */
 #include "nuclei.h"
 #include "qm3.h"
 #include "qmmm.h"
-#include "gnrinf.h"
 #include "orgcom.h"
 #include "priunit.h"
 
@@ -3302,10 +3150,7 @@ C  /* Deck get_field */
 #include "mxcent.h"
 #include "inforb.h"
 #include "nuclei.h"
-#include "qm3.h"
 #include "qmmm.h"
-#include "gnrinf.h"
-#include "orgcom.h"
 #include "priunit.h"
 
       INTEGER LWRK, I, LRI
@@ -3381,9 +3226,6 @@ C  /* Deck get_pol_contr */
 #include "nuclei.h"
 #include "qm3.h"
 #include "qmmm.h"
-#include "gnrinf.h"
-#include "orgcom.h"
-#include "priunit.h"
 
       DIMENSION WRK(LWRK), DCAO(NNBASX), TAO(NNBASX)
       DIMENSION DINDMOM(3),EDALL(6)
@@ -3830,7 +3672,6 @@ C  /* Deck parqmmm_m */
 !  nctot, cord, charge, nucind, nucdep
 #include "nuclei.h"
 ! luprop
-#include "inftap.h"
 ! npatom, ipatom
 #include "cbiher.h"
 ! qmcom, isytp, qmdamp
@@ -3841,7 +3682,6 @@ C  /* Deck parqmmm_m */
 !               exlist
 #include "qmmm.h"
 C ----
-#include "maxorb.h"
 ! MXSHEL
 #include "infpar.h"
 #include "mtags.h"
@@ -3979,7 +3819,6 @@ C  /* Deck parqmmm_s */
 !  nctot, cord, charge, nucind, nucdep
 #include "nuclei.h"
 ! luprop
-#include "inftap.h"
 ! npatom, ipatom
 #include "cbiher.h"
 ! qmcom, isytp, qmdamp
@@ -3989,7 +3828,6 @@ C  /* Deck parqmmm_s */
 ! From potfile: mmcent, nmult, ipoltp, nexlst, neleme
 !               exlist
 #include "qmmm.h"
-#include "maxorb.h"
 ! MXSHEL
 #include "infpar.h"
 #include "mtags.h"
@@ -3997,7 +3835,6 @@ C  /* Deck parqmmm_s */
 #include "gnrinf.h"
 ! diporg
 #include "orgcom.h"
-#include "priunit.h"
 
       DIMENSION WRK(LWRK)
       LOGICAL LOCDEB
@@ -4138,29 +3975,20 @@ C  /* Deck mm_field_m1 */
 
       use dalton_mpi_interface
 #include "implicit.h"
-#include "priunit.h"
-#include "dummy.h"
 #include "mxcent.h"
-#include "iratdef.h"
 #include "maxorb.h"
 
 #include "qmmm.h"
 #include "qm3.h"
 #include "inforb.h"
-#include "inftap.h"
-#include "infpri.h"
-#include "scbrhf.h"
 #include "maxaqn.h"
 #include "symmet.h"
-#include "orgcom.h"
 #include "infinp.h"
 #include "nuclei.h"
-#include "codata.h"
 C ----
 #include "infpar.h"
 #include "mtags.h"
 #include "cbiher.h"
-#include "gnrinf.h"
 C defined parallel calculation types
 #include "iprtyp.h"
 
@@ -4269,24 +4097,17 @@ C  /* Deck mm_field_s1 */
 
       use dalton_mpi_interface
 #include "implicit.h"
-#include "priunit.h"
-#include "dummy.h"
 #include "mxcent.h"
-#include "iratdef.h"
 #include "maxorb.h"
 
 #include "qmmm.h"
 #include "qm3.h"
 #include "inforb.h"
-#include "inftap.h"
-#include "infpri.h"
-#include "scbrhf.h"
 #include "maxaqn.h"
 #include "symmet.h"
 #include "orgcom.h"
 #include "infinp.h"
 #include "nuclei.h"
-#include "codata.h"
 C ----
 #include "infpar.h"
 #include "mtags.h"
@@ -4395,29 +4216,20 @@ C  /* Deck mm_field_m2 */
 
       use dalton_mpi_interface
 #include "implicit.h"
-#include "priunit.h"
-#include "dummy.h"
 #include "mxcent.h"
-#include "iratdef.h"
 #include "maxorb.h"
 
 #include "qmmm.h"
 #include "qm3.h"
 #include "inforb.h"
-#include "inftap.h"
-#include "infpri.h"
-#include "scbrhf.h"
 #include "maxaqn.h"
 #include "symmet.h"
-#include "orgcom.h"
 #include "infinp.h"
 #include "nuclei.h"
-#include "codata.h"
 C ----
 #include "infpar.h"
 #include "mtags.h"
 #include "cbiher.h"
-#include "gnrinf.h"
 C defined parallel calculation types
 #include "iprtyp.h"
 
@@ -4505,24 +4317,17 @@ C  /* Deck mm_field_s2 */
 
       use dalton_mpi_interface
 #include "implicit.h"
-#include "priunit.h"
-#include "dummy.h"
 #include "mxcent.h"
-#include "iratdef.h"
 #include "maxorb.h"
 
 #include "qmmm.h"
 #include "qm3.h"
 #include "inforb.h"
-#include "inftap.h"
-#include "infpri.h"
-#include "scbrhf.h"
 #include "maxaqn.h"
 #include "symmet.h"
 #include "orgcom.h"
 #include "infinp.h"
 #include "nuclei.h"
-#include "codata.h"
 C ----
 #include "infpar.h"
 #include "mtags.h"
@@ -4610,29 +4415,20 @@ C  /* Deck mm_polar_contr_m */
 
       use dalton_mpi_interface
 #include "implicit.h"
-#include "priunit.h"
-#include "dummy.h"
 #include "mxcent.h"
-#include "iratdef.h"
 #include "maxorb.h"
 
 #include "qmmm.h"
 #include "qm3.h"
 #include "inforb.h"
-#include "inftap.h"
-#include "infpri.h"
-#include "scbrhf.h"
 #include "maxaqn.h"
 #include "symmet.h"
-#include "orgcom.h"
 #include "infinp.h"
 #include "nuclei.h"
-#include "codata.h"
 C ----
 #include "infpar.h"
 #include "mtags.h"
 #include "cbiher.h"
-#include "gnrinf.h"
 C defined parallel calculation types
 #include "iprtyp.h"
 
@@ -4753,24 +4549,17 @@ C  /* Deck mm_polar_contr_s */
 
       use dalton_mpi_interface
 #include "implicit.h"
-#include "priunit.h"
-#include "dummy.h"
 #include "mxcent.h"
-#include "iratdef.h"
 #include "maxorb.h"
 
 #include "qmmm.h"
 #include "qm3.h"
 #include "inforb.h"
-#include "inftap.h"
-#include "infpri.h"
-#include "scbrhf.h"
 #include "maxaqn.h"
 #include "symmet.h"
 #include "orgcom.h"
 #include "infinp.h"
 #include "nuclei.h"
-#include "codata.h"
 C ----
 #include "infpar.h"
 #include "mtags.h"
@@ -4896,7 +4685,6 @@ C      IMPLICIT NONE
 #include "priunit.h"
 #include "mxcent.h"
 #include "qmmm.h"
-#include "maxorb.h"
 #include "infpar.h"
 #include "mtags.h"
 C defined parallel calculation types
@@ -5036,7 +4824,6 @@ C  /* Deck mmiter_inddip_s */
 
       use dalton_mpi_interface
 #include "implicit.h"
-#include "maxorb.h"
 #include "infpar.h"
 #include "mxcent.h"
 #include "qmmm.h"
@@ -5152,18 +4939,13 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "pi.h"
-#include "maxorb.h"
 #include "mxcent.h"
 #include "qmmm.h"
 #include "nuclei.h"
-#include "orgcom.h"
 #include "infvar.h"
 #include "inforb.h"
-#include "infind.h"
 #include "inftap.h"
-#include "infpri.h"
 C edh 09/11 2011
-#include "gnrinf.h"
 #include "dftcom.h"
 
       DIMENSION CREF(*), CMO(*), INDXCI(*)
@@ -5450,17 +5232,10 @@ C   INFTAP: LUSOL,  LUIT2
 C   INFPRI: IPRSOL
 C
 
-#include "maxorb.h"
 #include "mxcent.h"
 #include "qmmm.h"
 #include "nuclei.h"
-#include "orgcom.h"
-#include "infvar.h"
 #include "inforb.h"
-#include "infind.h"
-#include "inftap.h"
-#include "infpri.h"
-#include "gnrinf.h"
 
       DIMENSION CMO(*), FSOL(*)
       DIMENSION DV(*), WRK(*)
@@ -5542,14 +5317,12 @@ C after original code by  Hans Joergen Aa. Jensen
 C Common driver for PELNC and PELNO
 C
 #include "implicit.h"
-#include "maxorb.h"
 #include "mxcent.h"
 #include "priunit.h"
 #include "inflin.h"
 #include "infvar.h"
 C edh 13/12 2011
 #include "qmmm.h"
-#include "gnrinf.h"
 
 C   Used from common blocks:
 C   INFLIN : NWOPPT,NVARPT
@@ -5620,9 +5393,6 @@ C
 #include "priunit.h"
 #include "mxcent.h"
 #include "dummy.h"
-#include "iratdef.h"
-#include "thrzer.h"
-#include "maxorb.h"
 C
 C  Used from common blocks:
 C    INFORB : NNASHX, NNORBX, NNBASX, etc.
@@ -5630,15 +5400,11 @@ C    INFVAR : NWOPH
 C    INFLIN : NCONST, NVARPT, NWOPPT
 C    dftcom.h : SRDFT_SPINDNS
 C
-#include "infinp.h"
 #include "inforb.h"
 #include "infvar.h"
 #include "inflin.h"
-#include "inftap.h"
-#include "infpri.h"
 #include "qmmm.h"
 #include "qm3.h"
-#include "gnrinf.h"
 #include "orgcom.h"
 #include "dftcom.h"
 
@@ -6002,19 +5768,14 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "dummy.h"
-#include "iratdef.h"
-#include "maxorb.h"
 #include "mxcent.h"
-#include "infinp.h"
 #include "orgcom.h"
 #include "inforb.h"
 #include "infvar.h"
 #include "inflin.h"
-#include "inftap.h"
 #include "qmmm.h"
 #include "qm3.h"
 #include "dftcom.h"
-#include "gnrinf.h"
 C
 C  Used from common blocks:
 C    INFORB : NNASHX, NNORBX, NNBASX, etc.

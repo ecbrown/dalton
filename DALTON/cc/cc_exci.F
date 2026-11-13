@@ -57,7 +57,6 @@ C
 #include "priunit.h"
 #include "maxorb.h"
 #include "ccorb.h"
-#include "iratdef.h"
 #include "codata.h"
 #include "ccsections.h"
 #include "cclr.h"
@@ -65,7 +64,6 @@ C
 #include "ccsdio.h"
 #include "ccsdinp.h"
 #include "ccexci.h" 
-#include "ccexgr.h"
 #include "ccfdgeo.h"
 #include "ccgr.h"
 #include "ccfro.h"
@@ -1806,12 +1804,8 @@ C&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccorb.h"
-#include "iratdef.h"
 #include "cclr.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
 #include "ccexci.h"
 C
@@ -1829,7 +1823,6 @@ C
       PARAMETER (FC1AM='CCR_C1AM',FC2AM='CCR_C2AM')
       PARAMETER (FRHO1='CCR_RHO1',FRHO2='CCR_RHO2')
 C
-#include "leinf.h"
 C
       CALL QENTER('CC_PCEXCI')
 C
@@ -2527,12 +2520,8 @@ C----------------------------------------------------------------------
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccorb.h"
-#include "iratdef.h"
 #include "cclr.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
 #include "r12int.h"
 C
@@ -2713,14 +2702,17 @@ C     Zero rho vector.
 C---------------------
 C
       NRHO2 = MAX(NT2AM(ISYMTR),2*NT2ORT(ISYMTR))
-      IF (TRIPLET.AND.ISIZE.EQ.-1)
+      IF (TRIPLET.AND.ISIDE.EQ.-1)
      &        NRHO2 = MAX(NT2SQ(ISYMTR),NT2ORT(ISYMTR)+NT2ORT3(ISYMTR))
       IF ( CC2 ) NRHO2 = NT2AM(ISYMTR)
       IF ( CCS ) NRHO2 = 2
       CALL DZERO(WORK(KRHO1),NRHO1)
       CALL DZERO(WORK(KRHO2),NRHO2)
-      NRHO2 = NT2AM(ISYMTR)
-      IF(TRIPLET) NRHO2 = 2*NRHO2
+C     hjaaj Nov 2026: for singlet, the zeroed rho2 record must have the
+C     length CC_RHTR and CC_LHTR read, MAX(NT2AM,2*NT2ORT), as in CC_TRDRV.
+C     (Writing only NT2AM caused GETWA2 I/O error with .DIRECT, where
+C      MINSCR is false and CC_RHTR reads the record.)
+      IF (TRIPLET) NRHO2 = 2*NT2AM(ISYMTR)
       DO 80 IV = 1, NSIMTR
          NR1 = IV + K1 - 1
          IF (.NOT. (CCS.OR.CC2)) THEN
@@ -2930,7 +2922,6 @@ C-----------------------------------------------------------------------------
 #include "ccsdinp.h"
 #include "ccsections.h" 
 #include "ccexci.h" 
-#include "ccexgr.h"
 #include "ccfdgeo.h"
 #include "ccgr.h"
 #include "cclres.h"

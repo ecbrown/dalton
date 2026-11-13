@@ -248,8 +248,6 @@ contains
       integer, intent(in)      :: par_dist_block_list(num_blocks)
 !-------------------------------------------------------------------------------
 #ifdef VAR_MPI
-#include "maxorb.h"
-#include "infpar.h"
       integer(MPI_INTEGER_KIND):: my_STATUS(MPI_STATUS_SIZE)
       integer(MPI_OFFSET_KIND) :: offset
       integer                  :: block_length
@@ -394,7 +392,6 @@ contains
 #endif
 
 
-#include "priunit.h"
 #include "parluci.h"
 #include "mxpdim.inc"
 #include "crun.inc"
@@ -854,7 +851,6 @@ contains
 #include "crun.inc"
 #include "cstate.inc"
 #include "clunit.inc"
-#include "oper.inc"
 #include "orbinp.inc"
 #include "lucinp.inc"
 #include "cicisp.inc"

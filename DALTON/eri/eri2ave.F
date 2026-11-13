@@ -23,7 +23,6 @@ C
 C     tuh march 99 - april 01
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "iratdef.h"
 C
       DIMENSION SO(*), PMAT(*), DMAT(*), D2MAT(*), ID2MAT(*),
@@ -45,7 +44,6 @@ C  /* Deck eriav1 */
      &                  INDXBT,IPOINT,IPRINT)
 #include "implicit.h"
 #include "priunit.h"
-#include "iratdef.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -64,8 +62,6 @@ C  /* Deck eriav1 */
      &          ID2MAT(MXCORB,2)
 #include "cbieri.h"
 #include "ericom.h"
-#include "erithr.h"
-#include "eribuf.h"
 #include "aobtch.h"
 #include "hertop.h"
 #include "symmet.h"
@@ -185,11 +181,9 @@ C  /* Deck erifrc */
       SUBROUTINE ERIFRC(IA,IB,IC,ID,SO,IPOINT,DMAT,D2MAT,ID2MAT,
      &                  DFAC,IODDCD,IODXYZ,DAB,DCD)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "aovec.h"
       PARAMETER (D4=4.0D0, D2=2.0D0, D1=1.0D0, DP5=0.5D0, DP25=0.25D0)
       LOGICAL DAB, DCD, NOTRAS
       DIMENSION SO(NAOINT,3,4), IPOINT(NCCS,5), DMAT(NBASE,NBASE), 
@@ -197,9 +191,7 @@ C  /* Deck erifrc */
      &          IODXYZ(3)
 #include "cbieri.h"
 #include "ericom.h"
-#include "eribuf.h"
 #include "aobtch.h"
-#include "hertop.h"
 #include "nuclei.h"
 #include "symmet.h"
 #include "energy.h"

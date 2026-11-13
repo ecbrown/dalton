@@ -15,7 +15,6 @@ C              in eqs. (34) and (35).
 C
 C#include "implicit.h"
       implicit none
-#include "priunit.h"
 
       double precision, PARAMETER :: ZERO = 0.0D0, HALF = 0.5D0,
      &                               ONE = 1.0D0, TWO = 2.0D0
@@ -28,7 +27,6 @@ C
       integer :: ISALFA, ISYMA, ISYMI, KOFF1, KOFF2, KOFF3
       integer :: NTOTAL, NTOTA, NTOTI
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
 C------------------

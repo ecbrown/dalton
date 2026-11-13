@@ -33,16 +33,13 @@ C
 #include "implicit.h"
 #include "molde.h"
 
-#include "priunit.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "aovec.h"
 #include "maxaqn.h"
-#include "codata.h"
       PARAMETER (D0 = 0.0D0)
 C
 #include "ccom.h"
-#include "cbirea.h"
 #include "nuclei.h"
 #include "primit.h"
 #include "maxorb.h"

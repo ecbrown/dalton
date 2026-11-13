@@ -24,7 +24,6 @@ C
 #include "nuclei.h"
 #include "pcmdef.h"
 #include "pcm.h"
-#include "pcmlog.h"
 C
       INTEGER ALGE(63),CASCA(10)
       DIMENSION INTSPH(MXTS,10), NEWSPH(MXSP,2)
@@ -194,7 +193,6 @@ C
 #include "nuclei.h"
 #include "pcmdef.h"
 #include "pcm.h"
-#include "pcmlog.h"
       DIMENSION COORDJ(3), COORDK(3)
       DIMENSION INTSPH(MXTS,10), NEWSPH(MXSP,2)
       PARAMETER (D0=0.D0)
@@ -251,7 +249,6 @@ C
 #include "nuclei.h"
 #include "pcmdef.h"
 #include "pcm.h"
-#include "pcmlog.h"
       DIMENSION COORDJ(3), COORDK(3)
       DIMENSION NEWSPH(MXSP,2)
       PARAMETER (D0=0.D0)
@@ -315,7 +312,6 @@ C
 #include "nuclei.h"
 #include "pcmdef.h"
 #include "pcm.h"
-#include "pcmlog.h"
       DIMENSION NEWSPH(MXSP,2)
       PARAMETER (D0=0.D0)
 C
@@ -376,7 +372,6 @@ C
 #include "nuclei.h"
 #include "pcmdef.h"
 #include "pcm.h"
-#include "pcmlog.h"
       DIMENSION NEWSPH(MXSP,2)
       DIMENSION COORDJ(3),COORDK(3)
       PARAMETER (D0=0.D0)

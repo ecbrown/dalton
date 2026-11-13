@@ -26,7 +26,6 @@ contains
   use ttss_block_module
   use parallel_setup
   use parallel_task_distribution_type_module
-#include "maxorb.h"
 #include "infpar.h"
 #include "priunit.h"
 !*******************************************************************************

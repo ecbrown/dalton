@@ -41,7 +41,6 @@ C
 #include "iratdef.h"
 #include "nuclei.h"
 #include "symmet.h"
-#include "chrnos.h"
 #include "eridst.h"
       PARAMETER (ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0, TWO = 2.0D0)
       PARAMETER (FOUR = 4.0D0)
@@ -59,7 +58,6 @@ C
 #include "ccorb.h"
 #include "infind.h"
 #include "blocks.h"
-#include "ccfield.h"
 #include "ccfop.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"

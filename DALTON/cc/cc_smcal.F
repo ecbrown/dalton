@@ -37,8 +37,6 @@ c /* deck cc_smcal */
 #include "ccsdsym.h"
 #include "ccsdinp.h"
 #include "ccsm.h"
-#include "ccsminf.h"
-#include "ccrspprp.h"
 #include "ccexci.h"
 #include "ccroper.h"
 

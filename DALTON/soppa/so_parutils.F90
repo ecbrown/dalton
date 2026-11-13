@@ -91,7 +91,6 @@ contains
 #include "eritap.h"
 
 ! The rest...
-#include "inftap.h"
 !#include "ccorb.h"
 #include "infind.h"
 #include "blocks.h"
@@ -552,7 +551,6 @@ contains
 !    -----------------------------------------------------------
       implicit none
 #include "iprtyp.h"
-#include "distcl.h"
 !
 ! Arguments
       logical, intent(in)        :: update_common_blocks

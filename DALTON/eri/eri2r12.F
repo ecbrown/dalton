@@ -24,7 +24,6 @@ C
 C     Written by Wim Klopper (University of Karlsruhe, 19 November 2002).
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "ericom.h"
       NPPX = NNPPX
       NTUV = NNTUV
@@ -685,7 +684,6 @@ C  /* Deck wker12 */
 C     Written by Claire C.M. Samson and Wim Klopper 
 C     (University of Oslo, 29 October 2001).
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION RES(NPPX,NTUV), A(NPPX,NTUV), B(NPPX,NTUV),
      &          C(NPPX,NTUV), P1(NPPX), P2(NPPX), P3(NPPX)
 #include "r12int.h"
@@ -733,7 +731,6 @@ C     Written by Wim Klopper (University of Karlsruhe, 31 October 2002).
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxaqn.h"
 C
       PARAMETER (DP5 = 0.5D0)
       INTEGER T, U, V, TUV
@@ -1171,7 +1168,6 @@ C  /* Deck tester */
 C     Written by Claire C.M. Samson (University of Oslo, 29 October 2001).
 #include "implicit.h"
       PARAMETER ( D1=1.0D0, D2=2.0D0, D2M= -2.0D0 ) 
-#include "pi.h"
 #include "r12int.h"
 #include "ericom.h"
 C

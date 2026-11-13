@@ -31,18 +31,10 @@ C
 C-----------------------------------------------------------------------------
 C
 #include "implicit.h"
-#include "maxorb.h"
-#include "mxcent.h"
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, IZERO = 0 , TWO = 2.0D0)
-#include "dummy.h"
-#include "iratdef.h"
 #include "priunit.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
-#include "ccfield.h"
-#include "exeinf.h"
 #include "ccfdgeo.h"
 #include "ccslvinf.h"
 #include "ccinftap.h"
@@ -226,19 +218,12 @@ C
 C-----------------------------------------------------------------------------
 C
 #include "implicit.h"
-#include "maxorb.h"
-#include "mxcent.h"
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, IZERO = 0 , TWO = 2.0D0)
 #include "dummy.h"
-#include "iratdef.h"
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
-#include "ccfield.h"
-#include "exeinf.h"
-#include "ccfdgeo.h"
 #include "ccslvinf.h"
 #include "ccinftap.h"
 #include "thrzer.h"
@@ -490,10 +475,6 @@ C
 C-----------------------------------------------------------------------------
 C
 #include "implicit.h"
-#include "maxorb.h"
-#include "mxcent.h"
-#include "dummy.h"
-#include "iratdef.h"
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdinp.h"
@@ -534,20 +515,11 @@ C
 C-----------------------------------------------------------------------------
 C
 #include "implicit.h"
-#include "maxorb.h"
-#include "mxcent.h"
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, IZERO = 0 , TWO = 2.0D0)
-#include "dummy.h"
-#include "iratdef.h"
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
-#include "ccfield.h"
-#include "exeinf.h"
-#include "ccfdgeo.h"
-#include "ccslvinf.h"
 #include "ccinftap.h"
 C
       DIMENSION WORK(LWORK),TLMAO(*)
@@ -586,19 +558,12 @@ C
 C-----------------------------------------------------------------------------
 C
 #include "implicit.h"
-#include "maxorb.h"
-#include "mxcent.h"
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, IZERO = 0 , TWO = 2.0D0)
 #include "dummy.h"
-#include "iratdef.h"
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
-#include "ccfield.h"
-#include "exeinf.h"
-#include "ccfdgeo.h"
 #include "ccslvinf.h"
 #include "ccinftap.h"
 C
@@ -755,20 +720,12 @@ C
 C-----------------------------------------------------------------------------
 C
 #include "implicit.h"
-#include "maxorb.h"
-#include "mxcent.h"
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, IZERO = 0 , TWO = 2.0D0)
       PARAMETER (HALF = 0.5D0)
 #include "dummy.h"
-#include "iratdef.h"
 #include "priunit.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
-#include "ccfield.h"
-#include "exeinf.h"
-#include "ccfdgeo.h"
 #include "ccslvinf.h"
 #include "ccinftap.h"
 C
@@ -1058,15 +1015,10 @@ C
 C  /* Deck ccsl_tlmget*/
       SUBROUTINE CCSL_TLMGET
 #include "implicit.h"
-#include "maxorb.h"
-#include "mxcent.h"
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, IZERO = 0 , TWO = 2.0D0)
       PARAMETER (HALF = 0.5D0)
 #include "dummy.h"
-#include "iratdef.h"
-#include "priunit.h"
 #include "ccslvinf.h"
-#include "ccinftap.h"
 C
       LUCTLM = -1
       CALL GPOPEN(LUCTLM,'CC_TL','UNKNOWN',' ','FORMATTED',IDUMMY,
@@ -1091,15 +1043,10 @@ C
 C  /* Deck ccsl_tlmput*/
       SUBROUTINE CCSL_TLMPUT
 #include "implicit.h"
-#include "maxorb.h"
-#include "mxcent.h"
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, IZERO = 0 , TWO = 2.0D0)
       PARAMETER (HALF = 0.5D0)
 #include "dummy.h"
-#include "iratdef.h"
-#include "priunit.h"
 #include "ccslvinf.h"
-#include "ccinftap.h"
 C
       LUCTLM = -1
       CALL GPOPEN(LUCTLM,'CC_TL','UNKNOWN',' ','FORMATTED',IDUMMY,
@@ -1130,22 +1077,12 @@ C JK+OC, 03
 C---------------------------------------------------------------
 C
 #include "implicit.h"
-#include "maxorb.h"
-#include "mxcent.h"
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, IZERO = 0 , TWO = 2.0D0)
       PARAMETER (HALF = 0.5D0)
-#include "dummy.h"
-#include "iratdef.h"
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
-#include "ccfield.h"
-#include "exeinf.h"
-#include "ccfdgeo.h"
-#include "ccslvinf.h"
-#include "ccinftap.h"
 C
       DIMENSION WORK(LWORK),RHO1(*),RHO2(*),CTR1(*),BTR1(*)
 C
@@ -1335,20 +1272,13 @@ C
 C-----------------------------------------------------------------------------
 C
 #include "implicit.h"
-#include "maxorb.h"
-#include "mxcent.h"
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, IZERO = 0 , TWO = 2.0D0)
       PARAMETER (HALF = 0.5D0)
 #include "dummy.h"
-#include "iratdef.h"
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
-#include "ccfield.h"
-#include "exeinf.h"
-#include "ccfdgeo.h"
 #include "ccslvinf.h"
 #include "ccinftap.h"
 C
@@ -1546,20 +1476,12 @@ C
 C-----------------------------------------------------------------------------
 C
 #include "implicit.h"
-#include "maxorb.h"
-#include "mxcent.h"
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, IZERO = 0 , TWO = 2.0D0)
       PARAMETER (HALF = 0.5D0)
 #include "dummy.h"
-#include "iratdef.h"
 #include "priunit.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
-#include "ccfield.h"
-#include "exeinf.h"
-#include "ccfdgeo.h"
 #include "ccslvinf.h"
 #include "ccinftap.h"
 C
@@ -1789,22 +1711,12 @@ C       The permutation creates 3 different contributions.
 C
 C------------------------------------------------------------------
 #include "implicit.h"
-#include "maxorb.h"
-#include "mxcent.h"
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, IZERO = 0 , TWO = 2.0D0)
       PARAMETER (HALF = 0.5D0)
-#include "dummy.h"
-#include "iratdef.h"
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
-#include "ccfield.h"
-#include "exeinf.h"
-#include "ccfdgeo.h"
-#include "ccslvinf.h"
-#include "ccinftap.h"
 C
       DIMENSION WORK(LWORK),RHO1(*),RHO2(*)
 C
@@ -1967,20 +1879,13 @@ C    JK+OC, 03
 C-----------------------------------------------------------------------------
 C
 #include "implicit.h"
-#include "maxorb.h"
-#include "mxcent.h"
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, IZERO = 0 , TWO = 2.0D0)
       PARAMETER (HALF = 0.5D0)
 #include "dummy.h"
-#include "iratdef.h"
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
-#include "ccfield.h"
-#include "exeinf.h"
-#include "ccfdgeo.h"
 #include "ccslvinf.h"
 #include "ccinftap.h"
 C
@@ -2148,22 +2053,11 @@ C     JK+OC, 03
 C---------------------------------------------------------------
 C
 #include "implicit.h"
-#include "maxorb.h"
-#include "mxcent.h"
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, IZERO = 0 , TWO = 2.0D0)
       PARAMETER (HALF = 0.5D0)
-#include "dummy.h"
-#include "iratdef.h"
 #include "priunit.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
-#include "ccfield.h"
-#include "exeinf.h"
-#include "ccfdgeo.h"
-#include "ccslvinf.h"
-#include "ccinftap.h"
 C
       DIMENSION WORK(LWORK),RHO1(*),RHO2(*)
 C
@@ -2319,20 +2213,12 @@ C
 C-----------------------------------------------------------------------------
 C
 #include "implicit.h"
-#include "maxorb.h"
-#include "mxcent.h"
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, IZERO = 0 , TWO = 2.0D0)
       PARAMETER (HALF = 0.5D0)
 #include "dummy.h"
-#include "iratdef.h"
 #include "priunit.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
-#include "ccfield.h"
-#include "exeinf.h"
-#include "ccfdgeo.h"
 #include "ccslvinf.h"
 #include "ccinftap.h"
 C

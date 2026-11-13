@@ -664,7 +664,6 @@ C     call iwrtma(icls,ngas,ncls,ngas,ncls)
       IMPLICIT REAL*8 (A-H,O-Z)
 *. General input
 #include "mxpdim.inc"
-#include "wrkspc.inc"
 #include "strbas.inc"
 #include "stinf.inc"
 #include "cgas.inc"
@@ -820,7 +819,6 @@ C    &            NMXOCCLS,IPHGAS(MXPNGAS),IHPVGAS(MXPNGAS)
 *
       IMPLICIT REAL*8(A-H,O-Z)
 *
-#include "priunit.h"
 * =====
 *.Input
 * =====
@@ -1177,8 +1175,6 @@ C    &              NCNASM(MXPCSM)
 #include "strbas.inc"
 #include "cgas.inc"
 #include "gasstr.inc"
-#include "csm.inc"
-#include "wrkspc.inc"
 *. Input
       DIMENSION IGRP(NIGRP)
 *.Output
@@ -1240,7 +1236,6 @@ C    &              NCNASM(MXPCSM)
      &              MXMLDX,MNMLDX,NMLDX
 *./CSM/
 C     COMMON/CSM/NSMSX,NSMDX,NSMST,NSMCI,ITSSX,ITSDX
-#include "csm.inc"
 *
 *.(Tired of warnings from 3090 Compiler so )
       NML = 0
@@ -1441,7 +1436,6 @@ C
 *. Input
       INTEGER ITPOP(*),IACOP(*)
 *. Number of active spaces  (NGAS )
-#include "priunit.h"
 #include "mxpdim.inc"
 #include "cgas.inc"
 #include "strbas.inc"
@@ -3098,7 +3092,6 @@ C    &              INTXCI,NDELSH(MXPIRR),MNRS10,MXRS30
 * ITSSX : Total symmetrix single excitation
 * ITSDX : Total symmetrix double excitation
 C     COMMON/CSM/NSMSX,NSMDX,NSMST,NSMCI,ITSSX,ITSDX
-#include "csm.inc"
 *
       INTEGER ADASX,ASXAD,ADSXA,SXSXDX,SXDXSX
       COMMON/CSMPRD/ADASX(MXPOBS,MXPOBS),ASXAD(MXPOBS,2*MXPOBS),
@@ -3176,7 +3169,6 @@ C            ZNONAB(INVCEN,MAXMLO,NSMOB)
 #include "strbas.inc"
 #include "crun.inc"
 #include "spinfo.inc"
-#include "oper.inc"
 #include "gasstr.inc"
 #include "strinp.inc"
 #include "parluci.h"
@@ -3418,7 +3410,6 @@ C            ZNONAB(INVCEN,MAXMLO,NSMOB)
 #include "strbas.inc"
 #include "crun.inc"
 #include "spinfo.inc"
-#include "oper.inc"
 #include "gasstr.inc"
 #include "strinp.inc"
 #include "orbinp.inc"
@@ -3609,7 +3600,6 @@ C            ZNONAB(INVCEN,MAXMLO,NSMOB)
       IMPLICIT REAL*8(A-H,O-Z)
 *. input
 #include "mxpdim.inc"
-#include "wrkspc.inc"
 #include "strbas.inc"
 #include "cgas.inc"
 *. Input and Output ( NELFSPGP(MXPNGAS,MXPSTT) )

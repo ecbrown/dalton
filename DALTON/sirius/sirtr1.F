@@ -334,13 +334,7 @@ C   INFVAR : JWOPSY
 C   INFLIN : IPRLIN
 C   INFPRI : P6FLAG(11)
 C
-#include "maxorb.h"
-#include "priunit.h"
 #include "inforb.h"
-#include "infind.h"
-#include "infvar.h"
-#include "inflin.h"
-#include "infpri.h"
 C
       DO 300 IOSIM = 1,NOSIM
          EMYX(IOSIM) = 0.0D0
@@ -392,7 +386,6 @@ C  INFORB : NSYM,NASHT,...
 C  INFVAR : JWOPSY
 C  DFTCOM : SRDFT_SPINDNS
 C
-#include "maxorb.h"
 #include "inforb.h"
 #include "infvar.h"
 #include "dftcom.h"
@@ -556,8 +549,6 @@ C
 #include "maxorb.h"
 #include "infinp.h"
 #include "inforb.h"
-#include "infvar.h"
-#include "infpri.h"
 #include "dftcom.h"
 C
 C
@@ -806,11 +797,9 @@ C
 #include "infinp.h"
 #include "infvar.h"
 #include "inflin.h"
-#include "infdim.h"
 #include "inftap.h"
 #include "infpri.h"
 #include "dftcom.h"
-#include "abainf.h"
 C  ccdeco.h: Cholesky
 #include "ccdeco.h"
 
@@ -1376,7 +1365,6 @@ C Used from common blocks:
 C  INFORB : NSYM, MULD2H, NORBT, ...
 C  INFVAR : JWOPSY
 C
-#include "maxorb.h"
 #include "inforb.h"
 #include "infvar.h"
 C
@@ -1576,11 +1564,9 @@ C
       DIMENSION FCOCO(NORBT,NORBT,*),FVOCO(NORBT,NORBT,*)
       DIMENSION FCOEX(NORBT,NORBT,*),FVOEX(NORBT,NORBT,*)
 C
-#include "maxorb.h"
 #include "priunit.h"
 #include "inflin.h"
 #include "inforb.h"
-#include "infind.h"
 #include "infvar.h"
 C
       IF(NISHT.GT.0) CALL DSCAL(NORBT*NORBT*NSIM, 4.0D0,FCOCO,1)
@@ -1683,7 +1669,6 @@ C   INFORB :
 C   INFIND : ISMO,IOBTYP
 C
 #include "maxorb.h"
-#include "inflin.h"
 #include "inforb.h"
 #include "infind.h"
 #include "infvar.h"
@@ -1812,7 +1797,6 @@ C   INFORB :
 C   INFIND : ISMO,IOBTYP
 C
 #include "maxorb.h"
-#include "inflin.h"
 #include "inforb.h"
 #include "infind.h"
 #include "infvar.h"
@@ -2025,7 +2009,6 @@ C   INFORB :
 C   INFIND : ISMO,IOBTYP
 C
 #include "maxorb.h"
-#include "inflin.h"
 #include "inforb.h"
 #include "infind.h"
 #include "infvar.h"
@@ -2096,7 +2079,6 @@ C   INFORB :
 C   INFIND : ISMO,IOBTYP
 C
 #include "maxorb.h"
-#include "inflin.h"
 #include "inforb.h"
 #include "infind.h"
 #include "infvar.h"
@@ -2165,7 +2147,6 @@ C   INFVAR : JWOPSY
 C   INFIND : ISW, NSM
 C
 #include "maxorb.h"
-#include "inflin.h"
 #include "inforb.h"
 #include "infvar.h"
 #include "infind.h"
@@ -2628,7 +2609,6 @@ C   If (DOFCFV) calculate FTV(:,1:NCSIM), FXC(:,1:NOSIM),
 C      and FXV(:,1:NOSIM)
 C
 #include "implicit.h"
-#include "dummy.h"
       DIMENSION DTV(NNASHX,*), DV(*),PV(NNASHX,*)
       DIMENSION UBO(N2ORBX,*), FXQ(NASHT*NORBT,*)
       DIMENSION FTV(N2ORBX,*), FXC(N2ORBX,*), FXV(N2ORBX,*)
@@ -2646,7 +2626,6 @@ C
 #include "inforb.h"
 #include "infind.h"
 #include "inflin.h"
-#include "inftra.h"
 #include "infpri.h"
 C
 C     Local variables

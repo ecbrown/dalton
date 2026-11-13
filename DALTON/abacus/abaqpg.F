@@ -20,7 +20,6 @@ C  /* Deck qpginp */
       SUBROUTINE QPGINP(WORD)
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
       PARAMETER (NTABLE = 7)
       LOGICAL NEWDEF
       CHARACTER PROMPT*1, WORD*7, TABLE(NTABLE)*7, WORD1*7
@@ -110,7 +109,6 @@ C
 C     Initialize /CBIQPG/
 C
 #include "implicit.h"
-#include "mxcent.h"
 #include "abainf.h"
 #include "cbiqpg.h"
       IPRINT = IPRDEF
@@ -193,10 +191,8 @@ C
 #include "symmet.h"
 #include "dorps.h"
 #include "abainf.h"
-#include "linaba.h"
 #include "nuclei.h"
 #include "inftap.h"
-#include "infvar.h"
 #include "inforb.h"
 #include "infdim.h"
 #include "infinp.h"
@@ -367,7 +363,6 @@ C
       PARAMETER (THIRD = 1.0D0/3.0D0)
       DIMENSION CSEC(3,3,MXCOOR), CDIP(3,MXCOOR)
       DIMENSION CSTRA(*), SCTRA(*)
-#include "abainf.h"
 #include "nuclei.h"
 #include "symmet.h"
 #include "chrxyz.h"
@@ -498,18 +493,15 @@ C
 C Molecular multipole moments from atomic charges and dipole moments
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "abainf.h"
 #include "nuclei.h"
 #include "symmet.h"
 #include "chrxyz.h"
 #include "difsec.h"
 #include "moldip.h"
 #include "dipole.h"
-#include "inforb.h"
 #include "infinp.h"
       DIMENSION DIPA(3), SECA(3,3), THIRDA(3,3,3)
       DIMENSION DIPATM(3,NUCDEP), DIPEAT(3,NUCDEP), GEOM(3*NATOMS)

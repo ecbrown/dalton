@@ -99,7 +99,6 @@ C
 C*****************************************************************************
         implicit none
 ! inforb.h -> NBAST
-#include "priunit.h"
 #include "maxaqn.h"
 #include "maxorb.h"
 #include "mxcent.h"

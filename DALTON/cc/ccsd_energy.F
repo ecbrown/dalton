@@ -55,13 +55,11 @@ C
 #include "r12int.h"
 #include "ccr12int.h"
 !Sonia
-#include "ccfop.h"
 #include "ccnoddy.h"
 Cholesky
 #include "ccdeco.h"
 #include "chodbg.h"
 #include "cc_cho.h"
-#include "chocc2.h"
 C
       LOGICAL CPTDBG
 Cholesky
@@ -1876,7 +1874,6 @@ C
       DIMENSION T1AM(*),T2AM(*), T2AM2(*)
       DIMENSION OMEGA1(*),OMEGA2(*), OMEGA22(*)
       DIMENSION FCDIAG(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 Cholesky
@@ -2335,7 +2332,6 @@ C
       END
       SUBROUTINE CCSD_MODEL(MODELR12,LENMR12,LMAX,MODEL,LENM,APROXR12)
       IMPLICIT NONE
-#include "r12int.h"
 #include "ccsdinp.h"
 
       INTEGER LENM,LENMR12,LMAX,I
@@ -2412,7 +2408,6 @@ C
 #include "eritap.h"
 #include "ccfro.h"
 #include "ccfop.h"
-#include "ccsections.h"
 #include "ccfield.h"
 #include "r12int.h"
       DIMENSION XAIBJ(*),T1AM(*),WORK(*),INDEXA(MXCORB)
@@ -3364,13 +3359,10 @@ C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION XINT(*),XAIBJ(*), SCR1(*),SCR2(*)
       DIMENSION XLAMDP(*),XLAMDH(*)
-#include "priunit.h"
-#include "ccinftap.h"
 #include "ccorb.h"
 #include "r12int.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
-#include "ccfop.h"
 C
       LOGICAL ANTISYM,LHTF,CCR12RSP
       CHARACTER*(*) FNFILE,FILER12,FILER12_2
@@ -3541,11 +3533,8 @@ C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION XINT(*),XINT3(*),XINT4(*),SCR1(*),SCR2(*),SCR3(*)
       DIMENSION XLAMDP(*),XLAMDH(*)
-#include "priunit.h"
-#include "ccinftap.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 C
       CHARACTER*(*) FNFILE
 C
@@ -5301,7 +5290,6 @@ C     Squareup the integral distribution.
 C
 #include "implicit.h"
       DIMENSION DISTAB(*), SCR(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -5362,9 +5350,6 @@ C
 
 #include "implicit.h"
       DIMENSION DISTAB(*), SCR(*)
-#include "priunit.h"
-#include "maxorb.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "symsq.h"
 C
@@ -5397,9 +5382,6 @@ C
 
 #include "implicit.h"
       DIMENSION DISTAB1(*), SCR(*)
-#include "priunit.h"
-#include "maxorb.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "symsq.h"
 C
@@ -5431,11 +5413,8 @@ C     Sort virtual integrals for perturbative triples.
 C
 #include "implicit.h"
       DIMENSION WORK(LWORK)
-#include "priunit.h"
 #include "ccorb.h"
-#include "ccinftap.h"
 #include "ccsdsym.h"
-#include "ccfop.h"
 #include "ccsdinp.h"
 #include "ccsections.h"
 C
@@ -6102,8 +6081,6 @@ C
       LOGICAL LEXIST
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
-#include "ccfield.h"
 #include "ccinftap.h"
       INDEX(I,J) = MAX(I,J)*(MAX(I,J) - 3)/2 + I + J
       N12 = NRHFT * (NRHFT + 1)/2
@@ -6314,7 +6291,6 @@ C
 #include "ccinftap.h"
 #include "r12int.h"
 #include "ccr12int.h"
-#include "dftcom.h"
 
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J) - 3)/2 + I + J

@@ -43,17 +43,11 @@ C
       character(len=*), parameter :: myname = 'CC_ETAC13'
 #include "priunit.h"
 #include "dummy.h"
-#include "maxorb.h"
 #include "ccorb.h"
-#include "iratdef.h"
-#include "cclr.h"
-#include "ccexci.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
 C
 !Sonia & Filip: find a better place
-#include "ccsections.h"
 !sonia
 #include "second.h"
 
@@ -449,17 +443,11 @@ C
       character(len=*), parameter :: myname = 'CC_XI13'
 #include "priunit.h"
 #include "dummy.h"
-#include "maxorb.h"
 #include "ccorb.h"
-#include "iratdef.h"
-#include "cclr.h"
-#include "ccexci.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
 C
 !Sonia & Filip: find a better place
-#include "ccsections.h"
 #include "second.h"
 
       DOUBLE PRECISION, PARAMETER :: TWO  = 2.0D0, HALF = 0.5D0,

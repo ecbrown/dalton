@@ -22,11 +22,7 @@ C
 C  /* Deck sochk2 */
       SUBROUTINE SOCHK2(WORK,LWORK,IPRINT)
 #include "implicit.h"
-#include "priunit.h"
-#include "iratdef.h"
-#include "mxcent.h"
 #include "maxorb.h"
-#include "aovec.h"
 #include "maxaqn.h"
 C
       DIMENSION WORK(LWORK)
@@ -78,9 +74,7 @@ C
 #include "maxorb.h"
 #include "aovec.h"
 #include "maxaqn.h"
-#include "mxcent.h"
 #include "shells.h"
-#include "nuclei.h"
 #include "primit.h"
 #include "inftap.h"
 #include "sotabs.h"
@@ -354,11 +348,9 @@ C
 #include "maxorb.h"
 #include "aovec.h"
 #include "maxaqn.h"
-#include "mxcent.h"
 C
 #include "inftap.h"
 #include "shells.h"
-#include "nuclei.h"
 #include "primit.h"
 #include "sotabs.h"
 #include "cotabs.h"
@@ -397,12 +389,10 @@ C index and a component index and vice versa
 C
 #include "implicit.h"
 C
-#include "priunit.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "maxaqn.h"
 C
-#include "aovec.h"
 #include "shells.h"
 #include "nuclei.h"
 #include "sotabs.h"
@@ -501,7 +491,6 @@ C
       DIMENSION BUF(600)
       DIMENSION IBUF(600)
 C
-#include "inftap.h"
 
       REWIND LUINP
       CALL MOLLAB(KEY,LUINP,LUPRI)
@@ -763,11 +752,7 @@ C  /* Deck mg1tst */
 #include "implicit.h"
 #include "iratdef.h"
 #include "mxcent.h"
-#include "maxorb.h"
-#include "aovec.h"
-#include "maxaqn.h"
 #include "nuclei.h"
-#include "inforb.h"
 C
       DIMENSION WORK(LWORK), ORIGIN(3)
       CHARACTER*8 LABEL, LABELT(3)
@@ -804,7 +789,6 @@ C  /* Deck mg1ts1 */
 #include "mxcent.h"
 #include "maxorb.h"
 #include "aovec.h"
-#include "maxaqn.h"
 #include "primit.h"
 #include "nuclei.h"
       PARAMETER (D0 = 0.D0)
@@ -1034,11 +1018,8 @@ C  /* Deck mgtst2 */
 #include "implicit.h"
 #include "iratdef.h"
 #include "mxcent.h"
-#include "maxorb.h"
-#include "aovec.h"
 #include "maxaqn.h"
 #include "nuclei.h"
-#include "inforb.h"
 C
       DIMENSION WORK(LWORK)
       CHARACTER*8 LABEL, LABELT(3)
@@ -1278,13 +1259,8 @@ C  /* Deck hdbtst */
 #include "implicit.h"
 #include "iratdef.h"
 #include "dummy.h"
-#include "maxmom.h"
 #include "mxcent.h"
-#include "maxorb.h"
-#include "aovec.h"
-#include "maxaqn.h"
 #include "nuclei.h"
-#include "inforb.h"
 C
       DIMENSION WORK(LWORK), INTREP(9*MXCENT), INTRE2(9*MXCENT),
      &          ORIGIN(3)
@@ -1320,7 +1296,6 @@ C  /* Deck hdbts1 */
 #include "mxcent.h"
 #include "maxorb.h"
 #include "aovec.h"
-#include "maxaqn.h"
 #include "primit.h"
 #include "nuclei.h"
       PARAMETER (D0 = 0.D0)
@@ -1493,11 +1468,7 @@ C  /* Deck sustst */
 #include "implicit.h"
 #include "iratdef.h"
 #include "mxcent.h"
-#include "maxorb.h"
-#include "aovec.h"
-#include "maxaqn.h"
 #include "nuclei.h"
-#include "inforb.h"
 C
       DIMENSION WORK(LWORK)
       CHARACTER*8 LABEL(3), LABELT(6)
@@ -1533,7 +1504,6 @@ C  /* Deck susts1 */
 #include "mxcent.h"
 #include "maxorb.h"
 #include "aovec.h"
-#include "maxaqn.h"
 #include "primit.h"
 #include "nuclei.h"
       PARAMETER (D0 = 0.D0, DP25 = 0.25D0)
@@ -1709,12 +1679,7 @@ C  /* Deck ns1tst */
 #include "implicit.h"
 #include "iratdef.h"
 #include "mxcent.h"
-#include "maxmom.h"
-#include "maxorb.h"
-#include "aovec.h"
-#include "maxaqn.h"
 #include "nuclei.h"
-#include "inforb.h"
 C
       DIMENSION WORK(LWORK), INTREP(9*MXCENT), INTRE2(9*MXCENT)
       CHARACTER*8 LABEL(9*MXCENT), LABELT(9*MXCENT)
@@ -1759,7 +1724,6 @@ C  /* Deck ns1ts1 */
 #include "mxcent.h"
 #include "maxorb.h"
 #include "aovec.h"
-#include "maxaqn.h"
 #include "primit.h"
 #include "nuclei.h"
       PARAMETER (D0 = 0.D0, DP5 = 0.5D0)
@@ -1950,12 +1914,7 @@ C  /* Deck nstst2 */
 #include "implicit.h"
 #include "iratdef.h"
 #include "mxcent.h"
-#include "maxmom.h"
-#include "maxorb.h"
-#include "aovec.h"
-#include "maxaqn.h"
 #include "nuclei.h"
-#include "inforb.h"
 C
       DIMENSION WORK(LWORK), INTREP(9*MXCENT), INTRE2(9*MXCENT)
       CHARACTER*8 LABEL(9*MXCENT), LABELT(9*MXCENT)
@@ -1994,7 +1953,6 @@ C  /* Deck ns1ts2 */
 #include "mxcent.h"
 #include "maxorb.h"
 #include "aovec.h"
-#include "maxaqn.h"
 #include "primit.h"
 #include "nuclei.h"
       PARAMETER (DP5 = 0.5D0)
@@ -2175,14 +2133,8 @@ C
 C  /* Deck nstst3 */
       SUBROUTINE NSTST3(WORK,LWORK,IPRINT,DOATOM,NATOM)
 #include "implicit.h"
-#include "iratdef.h"
 #include "mxcent.h"
-#include "maxmom.h"
-#include "maxorb.h"
-#include "aovec.h"
-#include "maxaqn.h"
 #include "nuclei.h"
-#include "inforb.h"
 C
       DIMENSION WORK(LWORK), INTREP(9*MXCENT), INTRE2(9*MXCENT)
       CHARACTER*8 LABEL(9*MXCENT), LABELT(9*MXCENT), LABELS(9*MXCENT)
@@ -2216,10 +2168,6 @@ C  /* Deck ns1ts3 */
 #include "priunit.h"
 #include "iratdef.h"
 #include "mxcent.h"
-#include "maxorb.h"
-#include "aovec.h"
-#include "maxaqn.h"
-#include "primit.h"
 #include "nuclei.h"
       PARAMETER (D0 = 0.D0, DP5 = 0.5D0)
       PARAMETER (PRTHRS = 1D-13)
@@ -2235,7 +2183,6 @@ C
      &          DIFVEC(NBASIS*(NBASIS + 1)/2,NOPTYP)
 C
 #include "inftap.h"
-#include "shells.h"
 C
       ICOUN2 = NBASIS*(NBASIS + 1)/2
 C
@@ -2315,14 +2262,9 @@ C
 #include "iratdef.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "maxmom.h"
-#include "maxorb.h"
-#include "aovec.h"
-#include "maxaqn.h"
       PARAMETER (PRTHRS = 1D-13)
 #include "inftap.h"
 #include "nuclei.h"
-#include "inforb.h"
 C
       LOGICAL DIFFER, FNDLAB
       DIMENSION WORK(LWORK)
@@ -2391,12 +2333,7 @@ C
 #include "implicit.h"
 #include "iratdef.h"
 #include "mxcent.h"
-#include "maxorb.h"
-#include "aovec.h"
-#include "maxaqn.h"
 #include "nuclei.h"
-#include "inforb.h"
-#include "cotabs.h"
 C
       DIMENSION WORK(LWORK)
 C
@@ -2444,11 +2381,9 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "dummy.h"
-#include "iratdef.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "aovec.h"
-#include "maxmom.h"
 #include "primit.h"
 #include "nuclei.h"
       PARAMETER (D0 = 0.D0, D2 = 2.D0, DP5 = 0.5D0)

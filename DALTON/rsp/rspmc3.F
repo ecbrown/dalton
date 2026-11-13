@@ -33,11 +33,9 @@ C
       DIMENSION PRPMO(NORBT,*),DEN1(NASHDI,*)
 C
 #include "priunit.h"
-#include "wrkrsp.h"
 #include "infrsp.h"
 #include "inforb.h"
 #include "infdim.h"
-#include "infpri.h"
 C
       PARAMETER ( D2 = 2.0D0 , D0 = 0.0D0 )
       PARAMETER ( BIGLIM = 100000.0D0, SMLLIM = 0.01D0 )
@@ -98,13 +96,9 @@ C
 #include "implicit.h"
 C
 #include "priunit.h"
-#include "wrkrsp.h"
 #include "infrsp.h"
 #include "inforb.h"
 #include "infdim.h"
-#include "infpri.h"
-#include "maxorb.h"
-#include "infind.h"
 C
       PARAMETER (D1=1.0D0, D2=2.0D0)
       DIMENSION WRK(*)
@@ -223,13 +217,9 @@ C
 #include "implicit.h"
 C
 #include "priunit.h"
-#include "wrkrsp.h"
 #include "infrsp.h"
 #include "inforb.h"
 #include "infdim.h"
-#include "infpri.h"
-#include "maxorb.h"
-#include "infind.h"
 C
       PARAMETER ( D0 = 0.0D0, DH = 0.5D0 )
 C
@@ -303,14 +293,8 @@ C
 #include "implicit.h"
 #include "infdim.h"
 #include "inforb.h"
-#include "maxorb.h"
 #include "infrsp.h"
-#include "wrkrsp.h"
-#include "rspprp.h"
-#include "infhyp.h"
 #include "infvar.h"
-#include "infind.h"
-#include "infpri.h"
 #include "qrinf.h"
 C
       PARAMETER( D1= 1.0D0, D6=6.0D0, DH=0.5D0 )
@@ -509,12 +493,8 @@ C
 #include "inforb.h"
 #include "maxorb.h"
 #include "infrsp.h"
-#include "wrkrsp.h"
-#include "rspprp.h"
-#include "infhyp.h"
 #include "infvar.h"
 #include "infind.h"
-#include "infpri.h"
 #include "qrinf.h"
 C
       PARAMETER( D2=2.0D0, D3=3.0D0 )
@@ -598,14 +578,8 @@ C
 #include "implicit.h"
 #include "infdim.h"
 #include "inforb.h"
-#include "maxorb.h"
 #include "infrsp.h"
-#include "wrkrsp.h"
-#include "rspprp.h"
-#include "infhyp.h"
 #include "infvar.h"
-#include "infind.h"
-#include "infpri.h"
 #include "qrinf.h"
 C
       PARAMETER( DH=0.5D0, D0=0.0D0, D1=1.0D0, D6=6.0D0 )
@@ -744,14 +718,8 @@ C
 #include "implicit.h"
 #include "infdim.h"
 #include "inforb.h"
-#include "maxorb.h"
 #include "infrsp.h"
-#include "wrkrsp.h"
-#include "rspprp.h"
-#include "infhyp.h"
 #include "infvar.h"
-#include "infind.h"
-#include "infpri.h"
 #include "qrinf.h"
 C
       PARAMETER( DH=0.5D0 )

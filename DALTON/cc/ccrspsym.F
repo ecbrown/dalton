@@ -78,7 +78,6 @@ c /* deck ccrspsym */
 #include "cccx2rsp.h"
 #include "ccexgr.h"  
 #include "ccn2rsp.h"  
-#include "cclres.h"  
 #include "ccpl1rsp.h"
 #include "ccexci.h"
 Cholesky
@@ -1375,7 +1374,6 @@ c /* deck cc_exgrind */
 #include "implicit.h"
 #include "priunit.h"
 #include "ccorb.h"
-#include "cclrinf.h"
 #include "ccrspprp.h"
 #include "ccexci.h"  
 #include "ccexgr.h"  
@@ -1792,7 +1790,6 @@ c /* deck cc_lrsind */
 #include "implicit.h"
 #include "priunit.h"
 #include "ccorb.h"
-#include "cclrinf.h"
 #include "ccrspprp.h"
 #include "ccexci.h"  
 #include "cclres.h"  
@@ -1949,12 +1946,9 @@ c /* deck cc_qr2ind */
 #include "implicit.h"
 #include "priunit.h"
 #include "ccorb.h"
-#include "cclrinf.h"
 #include "ccrspprp.h"
 #include "ccexci.h"  
-#include "cclres.h"  
 #include "ccqr2r.h"  
-#include "ccn2rsp.h"
 #include "ccsdinp.h"  
 #include "ccsdsym.h"  
 #include "cclr.h"  
@@ -3767,7 +3761,6 @@ c /* deck cc_tpaind */
 #include "ccroper.h"
 #include "ccsdinp.h"
 #include "ccsections.h"
-#include "ccslvinf.h"
 
 * local parameters:
       LOGICAL LOCDBG
@@ -3969,7 +3962,6 @@ c /* deck cc_tmind */
 #include "priunit.h"
 #include "ccorb.h"
 #include "cctm.h"
-#include "cctminf.h"
 #include "ccrspprp.h"
 #include "ccexci.h"
 #include "ccroper.h"
@@ -5735,7 +5727,6 @@ C  /* Deck cclstswap */
 * Sonia Coriani: PL1 and LORX for EL1
 *=====================================================================*
       IMPLICIT NONE
-#include "priunit.h"
 #include "ccroper.h"
 
       LOGICAL LOCDBG
@@ -6153,7 +6144,6 @@ C  /* Deck freqlst */
 *---------------------------------------------------------------------*
       IMPLICIT NONE
 #include "priunit.h"
-#include "ccorb.h"
 #include "ccroper.h"
 #include "cclrmrsp.h"
 #include "ccer1rsp.h"
@@ -6341,8 +6331,6 @@ C  /* Deck idxsym */
 * Lanczos QL vectors, Sonia 2010
 *=====================================================================*
       IMPLICIT NONE
-#include "ccorb.h"
-#include "ccroper.h"
 #include "ccer1rsp.h"
 #include "ccer2rsp.h"
 #include "ccel1rsp.h"

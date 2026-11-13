@@ -21,10 +21,7 @@ C     T. Helgaker and P. Salek, October 2003
 C
 #include "implicit.h"
 #include "mxcent.h"
-#include "maxorb.h"
-#include "maxaqn.h"
 #include "inforb.h"
-#include "priunit.h"
 #include "dftmolgrad.h"
 #include "dftcom.h"
       DIMENSION WORK(LWORK)
@@ -116,7 +113,6 @@ C
      &          DMAT(NBAST,NBAST), DST(NATOMS), VFA(NBLEN),
      &          XCPOT(NBLEN)
 C
-#include "dftinf.h"
 #include "energy.h"
 #include "symmet.h"
 #include "shells.h"
@@ -243,7 +239,6 @@ C
      &          NBLCNT(8),NBLOCKS(2,LDAIB,8),
      &          DMAT(NBAST,NBAST,2)
 C
-#include "dftinf.h"
 #include "energy.h"
 #include "symmet.h"
 #include "shells.h"
@@ -400,8 +395,6 @@ C
       use dalton_mpi_interface
 #if defined (VAR_MPI)
 #include "implicit.h"
-#include "maxorb.h"
-#include "priunit.h"
 #include "infpar.h"
 C defined parallel calculation types
 #include "iprtyp.h"
@@ -425,9 +418,7 @@ C
       SUBROUTINE DFT_GRAD_SLAVE(WORK,LWORK,IPRINT)
       use dalton_mpi_interface
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
-#include "maxorb.h"
 #include "infpar.h"
 #include "inforb.h"
 #include "dftmolgrad.h"
@@ -494,15 +485,8 @@ C     analytic partition derivative with each quadrature point's owner.
      &                RHOA,RHOB,GRADA,GRADB,TAUA,TAUB,LAPLA,LAPLB,
      &                COORD,WGHT,DMAT)
 #include "implicit.h"
-#include "mxcent.h"
-#include "maxorb.h"
-#include "maxaqn.h"
 #include "inforb.h"
-#include "symmet.h"
-#include "shells.h"
-#include "dftmolgrad.h"
 #include "dftcom.h"
-#include "energy.h"
       REAL*8 LAPLA,LAPLB
       DIMENSION GAO(NBLEN,NBAST,*),RHOA(NBLEN),RHOB(NBLEN),
      & GRADA(3,NBLEN),GRADB(3,NBLEN),TAUA(NBLEN),TAUB(NBLEN),
@@ -534,7 +518,6 @@ C     Common complete basis/spatial contraction for one density matrix.
 #include "inforb.h"
 #include "symmet.h"
 #include "shells.h"
-#include "dftmolgrad.h"
 #include "dftcom.h"
 #include "energy.h"
       DIMENSION GAO(NBLEN,NBAST,*),DMAT(NBAST,NBAST),
@@ -640,15 +623,8 @@ C     cross-spin sigma term and remains defined at zero gradient/density.
       SUBROUTINE DFTMOLGRDMG(NBLEN,NBLCNT,NBLOCKS,LDAIB,GAO,
      &                RHO,GRAD,TAU,LAPL,COORD,WGHT,DMAT)
 #include "implicit.h"
-#include "mxcent.h"
-#include "maxorb.h"
-#include "maxaqn.h"
 #include "inforb.h"
-#include "symmet.h"
-#include "shells.h"
-#include "dftmolgrad.h"
 #include "dftcom.h"
-#include "energy.h"
       REAL*8 LAPL
       DIMENSION GAO(NBLEN,NBAST,*),RHO(NBLEN),GRAD(3,NBLEN),
      & TAU(NBLEN),LAPL(NBLEN),COORD(3,NBLEN),WGHT(NBLEN),
@@ -680,7 +656,6 @@ C     contraction used for each independent spin density above.
 #include "mxcent.h"
 #include "dftcom.h"
 #include "energy.h"
-#include "dftmolgrad.h"
       COMMON /DFTMGGRID/ EG(MXBLLEN),SG(3,MXBLLEN),WG(MXBLLEN)
       CALL DFTGRID_GRADIENT(ISTART,N,EG,SG,WG,GRADFT)
       END

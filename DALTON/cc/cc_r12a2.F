@@ -46,7 +46,6 @@ c----------------------------------------------------------------------
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "r12int.h"
-#include "dummy.h"
        
       logical locdbg,lauxbeta
       parameter (locdbg = .false.)
@@ -253,7 +252,6 @@ c----------------------------------------------------------------------
 #include "ccsdsym.h"
 #include "r12int.h"
 #include "ccr12int.h"
-#include "dummy.h"
 
       logical ldum,lauxd,locdbg
       parameter (locdbg = .false.)
@@ -868,7 +866,6 @@ c     added transformation to Sbbp, Christof Haettig, spring 2005
 c     adapted for CABS, Christian Neiss, winter 2006
 *----------------------------------------------------------------------*
       implicit none
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "r12int.h"
@@ -1194,7 +1191,6 @@ c     adapted for ansatz 3, Christof Haettig, spring 2005
 *----------------------------------------------------------------------*
       implicit none
 #include "priunit.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "r12int.h"
 #include "ccr12int.h"
@@ -1347,7 +1343,6 @@ c---------------------------------------------------------------------
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 #include "inftap.h"
       integer lwork, kscr1,kend1,lwrk1,isymkl,isymij,keij,kekl,
      &        idxijkl,isymr,ij,kl,idummy,norbtsx
@@ -1904,7 +1899,6 @@ c     adapted for ansatz 3, Christof Haettig, spring 2005
 *----------------------------------------------------------------------*
       implicit none
 #include "priunit.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "dummy.h"
 #include "r12int.h"
@@ -2455,7 +2449,6 @@ c---------------------------------------------------------------------
 #include "ccsdsym.h"
 #include "r12int.h"
 #include "ccr12int.h"
-#include "dummy.h"
       logical locdbg, lauxd
       parameter (locdbg = .false.) 
       integer isymv, isymc, lwork, lwrk1, lwrk2, kend1, kend2 
@@ -3145,7 +3138,6 @@ c
 c     H. Fliegl, C. Haettig, spring 2004
 *----------------------------------------------------------------------*
       implicit none
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "r12int.h"
@@ -3394,7 +3386,6 @@ c----------------------------------------------------------------------
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "r12int.h"
-#include "dummy.h"
        
       logical locdbg
       parameter (locdbg = .false.)
@@ -3603,15 +3594,12 @@ c
 c      H. Fliegl, C. Haettig, winter 2004
 c-----------------------------------------------------------------------
       implicit none
-#include "maxorb.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "priunit.h"
 #include "dummy.h"
-#include "second.h"
 #include "ccsdinp.h"
 #include "cclr.h"
-#include "r12int.h"
 #include "ccr12int.h"
       logical omegorsv, testvajtkl, testvbar, testrbar 
       parameter (testvajtkl = .false., testvbar = .false., 
@@ -3881,7 +3869,6 @@ c     ndim2 --> nmatij / nmatijm
 c      
 c---------------------------------------------------------------------
       implicit none
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
     

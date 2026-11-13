@@ -17,7 +17,6 @@ C
 #include "ccsdsym.h"
 #include "priunit.h"
 #include "ccfop.h"
-#include "chocc2.h"
 #include "dummy.h"
 #include "cclr.h"
 
@@ -185,21 +184,14 @@ C
       DIMENSION DENAO(*), WORK(LWORK)
       CHARACTER*10 MODEL
 #include "mxcent.h"
-#include "maxorb.h"
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
 #include "ccfop.h"
-#include "cclr.h"
-#include "ccrspprp.h"
-#include "ccsections.h"
-#include "ccroper.h"
-#include "ccfield.h"
 #include "dipole.h"
 #include "quadru.h"
 #include "nqcc.h"
-#include "ccfdgeo.h"
 
       DIMENSION ELSEMO(3,3), SKODE(3,3), SKODN(3,3)
 
@@ -554,7 +546,6 @@ C              The AO density is stored on disk (list 'd00')
 C
 #include "implicit.h"
       DIMENSION TBAR(*), DENAO(*), WORK(LWORK)
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
 #include "priunit.h"
@@ -962,8 +953,6 @@ C
       LOGICAL DELP1, DELP2
 #include "maxorb.h"
 #include "ccdeco.h"
-#include "priunit.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "chocc2.h"
 #include "dummy.h"
@@ -1071,7 +1060,6 @@ C              effective equation (for debugging purposes).
 C
 #include "implicit.h"
       DIMENSION TBAR(*), WORK(LWORK)
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "priunit.h"
 
@@ -1166,7 +1154,6 @@ C
       LOGICAL SAFTST
 #include "maxorb.h"
 #include "ccdeco.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "chocc2.h"
 #include "priunit.h"
@@ -1829,7 +1816,6 @@ C
 #include "ccfop.h"
 #include "ccrspprp.h"
 #include "priunit.h"
-#include "dummy.h"
 
       CHARACTER*9 SECNAM 
       PARAMETER (SECNAM = 'CC_FOPVAL')

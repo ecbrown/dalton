@@ -515,11 +515,9 @@ C Get LUPRI, output unit (probably 6)
 C From codata we need varius conversion factors, XT*. 
 #include "codata.h"
 C inflr.h below requires MAXLBL from rspprp.h
-#include "rspprp.h"
 C We need 
 C LBLLR <- Label of operators 
 C NGPLR <- Number of operators of each symmetry
-#include "inflr.h"
 C TRIPLET <- Triplet property flag
 #include "soppinf.h"
 

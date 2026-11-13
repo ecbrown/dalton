@@ -39,9 +39,7 @@ C  /* Deck cc_bfif1 */
 #  include "implicit.h"
 #endif
 #include "priunit.h"
-#include "dummy.h"
 #include "ccorb.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
 
       CHARACTER*(*) FNBFI

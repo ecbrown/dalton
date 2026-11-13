@@ -508,7 +508,6 @@ c----------------------------------------------------------------------
       allocatable h2m(:,:),tint(:,:)
       dimension fmpb(*),zgel(*)
 cele
-#include "dummy.h"
 cele
 
       
@@ -657,7 +656,6 @@ c----------------------------------------------------------------
       dimension fmpb(*),zgel(*)
       allocatable h2m(:,:),tintar(:,:),tintra(:,:)
       allocatable s(:,:),coef(:,:),w(:),work(:),caux(:,:),vct(:,:)
-#include "dummy.h"
       
       ncoat=ncore+nact
       nvirt=norb-ncoat

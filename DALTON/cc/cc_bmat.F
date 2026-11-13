@@ -178,7 +178,6 @@ c/* Deck CC_BMAT */
 #include "ccr1rsp.h"
 #include "r12int.h"
 #include "ccsections.h"
-#include "ccslvinf.h"
 #include "qm3.h"
 !#include "qmmm.h"
 
@@ -2450,7 +2449,6 @@ c/* Deck CCBMAT2 */
 #include "ccfield.h"
 #include "second.h"
 #include "ccsections.h"
-#include "ccslvinf.h"
 #include "qm3.h"
 !#include "qmmm.h"
 
@@ -3046,7 +3044,6 @@ c/* Deck CCBPRE1 */
 #include "priunit.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
-#include "ccorb.h"
 #include "cciccset.h"
 
 * local parameters:
@@ -3201,7 +3198,6 @@ c/* Deck CCBPRE2 */
 #else
 #  include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
@@ -3662,7 +3658,6 @@ c/* Deck CCBINT3 */
 #include "priunit.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
-#include "ccorb.h"
 #include "second.h"
 
 * local parameters:
@@ -3816,7 +3811,6 @@ c/* Deck CCBOPEN*/
 #else
 #  include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
@@ -4111,7 +4105,6 @@ c/* Deck CCB_22CD */
 #else
 # include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
  
@@ -4287,7 +4280,6 @@ c/* Deck CCB_CDBAR */
 #  include "implicit.h"
 #endif
 #include "priunit.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 
@@ -4454,15 +4446,9 @@ c/* Deck CCB_CDBAR */
 #include "implicit.h"
 #include "priunit.h"
 #include "dummy.h"
-#include "maxorb.h"
-#include "iratdef.h"
-#include "ccorb.h"
-#include "aovec.h"
 #include "ccsdinp.h"
 #include "cclr.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
-#include "leinf.h"
 #include "r12int.h"
 #include "ccr12int.h"
 C
@@ -5247,7 +5233,6 @@ c /* deck CCDOTRSP */
 *=====================================================================*
       IMPLICIT NONE  
 #include "priunit.h"
-#include "ccorb.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
 
@@ -5398,8 +5383,6 @@ c/* Deck CC_BTST */
 #include "ccsdsym.h"
 #include "ccorb.h"
 #include "dummy.h"
-#include "r12int.h"
-#include "ccr12int.h"
 
 * local parameters:
       CHARACTER MSGDBG*(18)
@@ -5689,11 +5672,8 @@ C  /* Deck ccb_cdsort */
 #else
 #  include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccorb.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
-#include "symsq.h"
 
       INTEGER ISYALP, ISYBET, ISYGAM, ISYRHF, ISYDIS, ISYXLP, LWORK
       INTEGER ISYMAB, ISYMBK, ISYMGK, NRHFK, NBASA, KSCR1, KSCR2
@@ -5805,7 +5785,6 @@ C  /* Deck cc_cdb */
 #else
 #  include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccorb.h"
 #include "maxorb.h"
 #include "ccsdsym.h"
@@ -6046,7 +6025,6 @@ c /* deck cc_aibj */
 #else
 #  include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "maxorb.h"
@@ -6194,8 +6172,6 @@ C  /* Deck ccbpre1int */
 #else
 #  include "implicit.h"
 #endif
-#include "priunit.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
 #include "cciccset.h"

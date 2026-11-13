@@ -32,7 +32,6 @@ C
 #include "nuclei.h"
 #include "molinp.h"
 #include "optinf.h"
-#include "gnrinf.h"
 #include "cbiwlk.h"
 #include "priunit.h"
 #include "symmet.h"
@@ -147,8 +146,6 @@ C     Make VRML representation of normal modes.
 C
 #include "implicit.h"
 #include "mxcent.h"
-#include "maxorb.h"
-#include "priunit.h"
       DIMENSION GVEC(NCORD), EVEC(NCORD), ATCHRG(NCORD), WORK(LWORK)
       KATMAR = 1
       KLAST = KATMAR + 8*MXCENT
@@ -171,7 +168,6 @@ C
 #include "nuclei.h"
 #include "molinp.h"
 #include "optinf.h"
-#include "gnrinf.h"
 #include "cbiwlk.h"
 #include "priunit.h"
 #include "symmet.h"
@@ -262,8 +258,6 @@ C     Make VRML representation of symmetry elements.
 C
 #include "implicit.h"
 #include "mxcent.h"
-#include "maxorb.h"
-#include "priunit.h"
       DIMENSION ATM(6,0:MXCENT)
       DIMENSION DRTAXS(5,0:MAXAXS), DMRPLN(5,0:MAXMIR)
       DIMENSION WORK(LWORK)
@@ -286,9 +280,7 @@ C
 #include "nuclei.h"
 #include "molinp.h"
 #include "optinf.h"
-#include "gnrinf.h"
 #include "cbiwlk.h"
-#include "priunit.h"
 #include "symmet.h"
 #include "codata.h"
       DIMENSION ATM(6,0:MXCENT)
@@ -614,7 +606,6 @@ C
 #include "maxorb.h"
 #include "maxaqn.h"
 #include "nuclei.h"
-#include "priunit.h"
 #include "symmet.h"
       DIMENSION ATMARR(MXCENT,8), TMPMAT(MXCENT,8)
 
@@ -674,7 +665,6 @@ C
 #include "maxorb.h"
 #include "maxaqn.h"
 #include "nuclei.h"
-#include "priunit.h"
 #include "symmet.h"
 #include "trkoor.h"
       DIMENSION ATMARR(MXCENT,8)
@@ -761,8 +751,6 @@ C     Draws vectors
 C
 #include "implicit.h"
 #include "mxcent.h"
-#include "maxorb.h"
-#include "maxaqn.h"
 #include "priunit.h"
 #include "pi.h"
       DIMENSION ATMARR(MXCENT,8)
@@ -896,8 +884,6 @@ C     Draws vectors
 C
 #include "implicit.h"
 #include "mxcent.h"
-#include "maxorb.h"
-#include "maxaqn.h"
 #include "priunit.h"
       DIMENSION ATMARR(MXCENT,8)
       DIMENSION VEC1(3), VEC2(3), VEC3(3)
@@ -987,9 +973,7 @@ C
 #include "nuclei.h"
 #include "molinp.h"
 #include "optinf.h"
-#include "gnrinf.h"
 #include "cbiwlk.h"
-#include "priunit.h"
 #include "codata.h"
 #include "symmet.h"
       DIMENSION ATMARR(MXCENT,8)

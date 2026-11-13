@@ -31,18 +31,10 @@ C
 C
       PARAMETER ( D0 = 0.0D0 , DM1 = -1.0D0 , DEM10 = 1.0D-10 )
 C
-#include "maxorb.h"
 #include "priunit.h"
-#include "thrzer.h"
 #include "infvar.h"
 #include "qrinf.h"
-#include "rspprp.h"
-#include "infhyp.h"
 #include "infrsp.h"
-#include "wrkrsp.h"
-#include "infpri.h"
-#include "infspi.h"
-#include "infcr.h"
 C
       DIMENSION WRK(*)
       DIMENSION XINDX(*)
@@ -162,16 +154,12 @@ C
       PARAMETER ( D0 = 0.0D0, D1 = 1.0D0, DM1 = -1.0D0 )
 C
 #include "priunit.h"
-#include "infdim.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "infvar.h"
 #include "infrsp.h"
-#include "rspprp.h"
-#include "infcr.h"
 #include "infspi.h"
 #include "infinp.h"
-#include "infpri.h"
 #include "dftcom.h"
 #include "gnrinf.h"
 C
@@ -400,17 +388,10 @@ C
       PARAMETER ( D0 = 0.0D0, THRSML = 1.0D-9 )
 C
 #include "thrzer.h"
-#include "maxorb.h"
 #include "priunit.h"
-#include "infdim.h"
 #include "inforb.h"
-#include "wrkrsp.h"
-#include "infrsp.h"
-#include "infpri.h"
-#include "infvar.h"
 #include "qrinf.h"
 #include "infspi.h"
-#include "infden.h"
 #include "rspprp.h"
 #include "infcr.h"
 #include "indcr.h"
@@ -837,7 +818,6 @@ C
 #include "implicit.h"
 C
       CHARACTER*8 LAB
-#include "priunit.h"
 C
       IF (LAB(1:1).EQ.'X') THEN
          I=1
@@ -863,8 +843,6 @@ C
 #include "implicit.h"
 #include "infvar.h"
 #include "inforb.h"
-#include "maxorb.h"
-#include "infinp.h"
 #include "dftcom.h"
  
       DIMENSION VECB(*),VECC(*),VECD(*)

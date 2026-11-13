@@ -20,7 +20,6 @@ C  /* Deck dipinp */
       SUBROUTINE DIPINP(WORD)
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
       PARAMETER (NTABLE = 7)
       LOGICAL NEWDEF
       CHARACTER PROMPT*1, WORD*7, TABLE(NTABLE)*7, WORD1*7
@@ -110,7 +109,6 @@ C
 C     Initialize /CBIDIP/
 C
 #include "implicit.h"
-#include "mxcent.h"
 #include "abainf.h"
 #include "cbidip.h"
       IPRINT = IPRDEF
@@ -180,16 +178,13 @@ C
 #include "iratdef.h"
       PARAMETER (DM1 = -1.0D0)
 #include "dipole.h"
-#include "orgcom.h"
 #include "moldip.h"
 #include "cbidip.h"
 C
 #include "symmet.h"
 #include "dorps.h"
 #include "abainf.h"
-#include "linaba.h"
 #include "inftap.h"
-#include "infvar.h"
 #include "inforb.h"
 #include "infdim.h"
 #include "infinp.h"
@@ -567,7 +562,6 @@ C     tuh 080190
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
       PARAMETER (THRS = 1.0D-10)
       CHARACTER TEXT*(*)
 #include "abainf.h"

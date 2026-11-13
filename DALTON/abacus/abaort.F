@@ -29,8 +29,6 @@ C      This new driver routine calls MCORL or CCORL,
 C      depending on wave function type.
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "mxcent.h"
 C
       LOGICAL PASS
       DIMENSION WORK(LWORK)
@@ -63,7 +61,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "maxorb.h"
 #include "iratdef.h"
 C
       LOGICAL RUNORT, OLDRD, OLDDX, PASS, DOREAL, DOIMAG, DOSFD,
@@ -78,10 +75,7 @@ C       /NUCLEI/: NUCDEP
 C       /INFTAP/: LUGDR,LURDR, LRGDR,LRRDR, NBGDR,NBRDR
 C
 #include "abainf.h"
-#include "dummy.h"
 #include "cbisol.h"
-#include "inflin.h"
-#include "infvar.h"
 #include "infdim.h"
 #include "inforb.h"
 #include "nuclei.h"
@@ -215,7 +209,6 @@ C  /* Deck ortinp */
       SUBROUTINE ORTINP(WORD)
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
       PARAMETER (NTABLE = 3)
       LOGICAL NEWDEF
       CHARACTER PROMPT*1, WORD*7, TABLE(NTABLE)*7, WORD1*7
@@ -289,7 +282,6 @@ C
 C     Initialize /CBIORT/
 C
 #include "implicit.h"
-#include "mxcent.h"
 #include "abainf.h"
 #include "cbiort.h"
 C

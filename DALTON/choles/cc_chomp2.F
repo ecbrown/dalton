@@ -1231,7 +1231,6 @@ C
 #include "ccisvi.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "priunit.h"
 
       CALL IZERO(LVIR,NSYM)
 
@@ -1763,10 +1762,8 @@ C
 #include "maxorb.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 #include "ccdeco.h"
 #include "chomp2.h"
-#include "priunit.h"
 
       INTEGER NVECTOT(8)
 
@@ -1838,7 +1835,6 @@ C
 #include "implicit.h"
       DIMENSION XAIBJ(*), T1AM(*)
       DIMENSION WORK(LWORK)
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 #include "priunit.h"
 
@@ -1898,7 +1894,6 @@ C
       DIMENSION XAIBJ(*), XLAMDP(*), XLAMDH(*)
       DIMENSION WORK(LWORK)
       INTEGER AI, BJ, AIBJ
-#include "iratdef.h"
 #include "ccsdinp.h"
 #include "maxorb.h"
 #include "ccorb.h"
@@ -2205,7 +2200,6 @@ C
 #include "implicit.h"
       DIMENSION XAIBJ(*), T1AM(*), WORK(LWORK)
       LOGICAL LSTOP, CHOINSV
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "maxorb.h"
 #include "ccdeco.h"
@@ -2317,7 +2311,6 @@ C
 #include "implicit.h"
       DIMENSION DIAG(*), WORK(LWORK) 
 #include "maxorb.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
 #include "ccdeco.h"
@@ -2441,7 +2434,6 @@ C
 #include "implicit.h"
       DIMENSION DIAG(*), CHAI(*)
 #include "maxorb.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
 #include "ccdeco.h"
@@ -2512,7 +2504,6 @@ C
       DIMENSION XINT(*), WORK(LWORK) 
       INTEGER LISTBJ(*)
 #include "maxorb.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
 #include "ccdeco.h"
@@ -2662,7 +2653,6 @@ C
 #include "ccdeco.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
-#include "ccorb.h"
 #include "priunit.h"
 
       CHARACTER*10 SECNAM
@@ -2757,7 +2747,6 @@ C     to avoid future (re-)calculation.
 C
 #include "implicit.h"
       DIMENSION CMO(*), WORK(LWORK)
-#include "iratdef.h"
 #include "maxorb.h"
 #include "ccorb.h"
 #include "ccsdinp.h"
@@ -5170,7 +5159,6 @@ C
       INTEGER NVECTOT(*)
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "dccorb.h"
 #include "dccsdsym.h"
 #include "ccsdinp.h"
 #include "priunit.h"
@@ -5304,7 +5292,6 @@ C
       INTEGER NVECTOT(*)
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "dccorb.h"
 #include "dccsdsym.h"
 #include "ccsdinp.h"
 #include "priunit.h"

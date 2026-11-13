@@ -35,7 +35,6 @@ C
       DIMENSION T2AM(LT2AM), T2SAM(LT2SAM)
       DIMENSION FOCKD(LFOCKD),   WORK(LWORK)
       LOGICAL DOUBLES
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "soppinf.h"
 #ifdef VAR_MPI

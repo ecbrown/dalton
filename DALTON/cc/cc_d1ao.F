@@ -44,9 +44,6 @@ C
 #include "priunit.h"
 #include "dummy.h"
 #include "maxorb.h"
-#include "mxcent.h"
-#include "aovec.h"
-#include "iratdef.h"
       logical r12prp
       PARAMETER (ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION INDEXA(MXCORB_CC)
@@ -59,8 +56,6 @@ C
 #include "ccsdsym.h"
 #include "ccsdio.h"
 #include "distcl.h"
-#include "cbieri.h"
-#include "eribuf.h"
 #include "ccfop.h"
 #include "ccfro.h"
 C
@@ -931,7 +926,6 @@ C
 #include "implicit.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION DIJ(*), XMAT(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -976,8 +970,6 @@ C
 #include "implicit.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0)
       DIMENSION DIA(*), T2AMT(*), Z1AM(*)
-#include "priunit.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J)-3)/2 + I + J
@@ -1018,7 +1010,6 @@ C
 #include "implicit.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0, FOUR = 4.0D0)
       DIMENSION D2IJK(*), XLAMDH(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -1066,7 +1057,6 @@ C
 #include "implicit.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION D2IJK(*), XLAMDH(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -1118,7 +1108,6 @@ C
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0)
       DIMENSION D2AOIJ(*), D2AOAI(*), D2AOAB(*), D2AOIA(*), XLAMDP(*)
       DIMENSION D2IJK(*), D2AIJ(*), D2IAJ(*), D2ABI(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -2893,7 +2882,6 @@ C              (This routine is based on Bubble-sort from NUM.REC.)
 C
 #include "implicit.h"
       DIMENSION XARR(*), YARR(*)
-#include "ccorb.h"
 #include "ccsdsym.h"
 C
       CALL QENTER('SORTASH')
@@ -3019,22 +3007,12 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "dummy.h"
-#include "maxorb.h"
-#include "mxcent.h"
-#include "aovec.h"
-#include "iratdef.h"
       PARAMETER (ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION AODEN(*), WORK(LWORK)
 #include "ccorb.h"
-#include "infind.h"
 #include "inftap.h"
-#include "blocks.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
-#include "distcl.h"
-#include "cbieri.h"
-#include "eribuf.h"
 C
       CHARACTER MODEL*10
 C
@@ -3108,11 +3086,7 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "dummy.h"
-#include "ccinftap.h"
 #include "maxorb.h"
-#include "mxcent.h"
-#include "aovec.h"
-#include "iratdef.h"
       PARAMETER (ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION INDEXA(MXCORB_CC)
       DIMENSION AODEN(*), ZKAM(*), WORK(LWORK)
@@ -3120,14 +3094,9 @@ C
 #include "ccorb.h"
 #include "infind.h"
 #include "blocks.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 #include "ccsdio.h"
 #include "distcl.h"
-#include "cbieri.h"
-#include "eribuf.h"
-#include "ccfop.h"
-#include "ccfro.h"
 C
       LOGICAL LOCDBG
       PARAMETER ( LOCDBG=.FALSE. )

@@ -56,12 +56,10 @@ C
 C-- common blocks:
 #include "maxorb.h"
 #include "priunit.h"
-#include "infdim.h"
 #include "infvar.h"
 #include "inforb.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
-#include "infpri.h"
 #include "infinp.h"
 #include "dftcom.h"
 #include "pcmlog.h"
@@ -229,8 +227,6 @@ C
 C     Lagrangian solution vector is returned in WRK(1)
 C
 #include "implicit.h"
-#include "dummy.h"
-#include "iratdef.h"
 #include "inftap.h"
 C
       DIMENSION CMO(*),UDV(*),PV(*),FC(*),FV(*),FCAC(*),H2AC(*)
@@ -238,13 +234,10 @@ C
 C
 #include "priunit.h"
 #include "pgroup.h"
-#include "infpri.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
 #include "rspprp.h"
 #include "inflr.h"
-#include "infdim.h"
-#include "inforb.h"
 #include "infesr.h"
 C
 C Local variables
@@ -358,7 +351,6 @@ C
 #include "rspprp.h"
 #include "inflr.h"
 #include "infesr.h"
-#include "infpri.h"
 #include "zfs.h"
 #include "gtensor.h"
 #include "maxorb.h"
@@ -579,7 +571,6 @@ C
 C Revised March 2003 hjaaj
 C
 #include "implicit.h"
-#include "iratdef.h"
 C
       DIMENSION CMO(*),UDV(*),PV(*),FC(*),FV(*),FCAC(*),H2AC(*)
       DIMENSION XINDX(*),WRK(*)
@@ -591,12 +582,10 @@ C
 #include "infinp.h"
 C
 #include "priunit.h"
-#include "infpri.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
 #include "rspprp.h"
 #include "inflr.h"
-#include "infdim.h"
 #include "inforb.h"
 #include "infesr.h"
 C
@@ -604,7 +593,6 @@ C
 C Common blocks for HFC/pNMR printing
 C
 #include "codata.h"
-#include "gfac.h"
 #include "mxcent.h"
 #include "nuclei.h"
 #include "chrxyz.h"
@@ -884,9 +872,7 @@ C
       DIMENSION DV(*),   G(*),   ERLM(NLMSOL,2),  WRK(*)
       PARAMETER ( D0 = 0.0D0, D2 = 2.0D0 )
 #include "thrzer.h"
-#include "iratdef.h"
 #include "priunit.h"
-#include "infrsp.h"
 C
 C Used from common blocks:
 C   INFINP: NLMSOL, LSOLMX, EPSOL, RSOL(3)
@@ -1298,7 +1284,6 @@ C     end of solgdt.
 C  /* Deck FCOPER */
       SUBROUTINE FCOPER(ATMIND,LABINT)
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
       CHARACTER*8 LABINT
       INTEGER ATMIND
@@ -1315,15 +1300,12 @@ C
 C  /* Deck SETDEG */
       SUBROUTINE SETDEG
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
-#include "maxmom.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "parnmr.h"
 #include "nuclei.h"
 #include "symmet.h"
-#include "chrnos.h"
 #include "chrxyz.h"
 
 C
@@ -1340,7 +1322,6 @@ C
 C  /* Deck SETISO */
       SUBROUTINE SETISO
 #include "implicit.h"
-#include "priunit.h"
 #include "parnmr.h"
 #include "mxcent.h"
 #include "nuclei.h"
@@ -1363,9 +1344,7 @@ C
 C  /* Deck SDOPER */
       SUBROUTINE SDOPER(ATMIND,LABINT,NCOOR)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
-#include "maxmom.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "parnmr.h"
@@ -1420,10 +1399,7 @@ C
       DIMENSION CREF(*), CMO(*), INDXCI(*)
       DIMENSION DV(*),   G(*),   WRK(*)
       PARAMETER ( D1=1.0d0, DM1=-1.0d0, D0 = 0.0D0, D2 = 2.0D0 )
-#include "thrzer.h"
-#include "iratdef.h"
 #include "priunit.h"
-#include "infrsp.h"
 #include "mxcent.h"
 #include "orgcom.h"
 #include "pcmdef.h"
@@ -1438,11 +1414,8 @@ C   INFIND: IROW(*)
 C   INFTAP: LUSOL,  LUIT2
 C   INFPRI: IPRSOL
 C
-#include "maxorb.h"
-#include "infinp.h"
 #include "infvar.h"
 #include "inforb.h"
-#include "infind.h"
 #include "inftap.h"
 #include "infpri.h"
 C

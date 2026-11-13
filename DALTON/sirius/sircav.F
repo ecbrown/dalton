@@ -27,12 +27,10 @@ C
 #include "iratdef.h"
 #include "pcmdef.h"
 #include "mxcent.h"
-#include "infpri.h"
 C
       LOGICAL SOME
       DIMENSION WORK(LWORK)
 #include "pcm.h"
-#include "pcmlog.h"
 C
       CALL QENTER('PEDRA')
 C
@@ -1139,14 +1137,12 @@ c/* Deck Repcav */
       SUBROUTINE REPCAV(VERT,CENTR,NPERM,NUMTS,NUMSPH)
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "pcmdef.h"
 #include "mxcent.h"
 C
 #include "maxaqn.h"
 #include "maxorb.h"
 #include "pcm.h"
-#include "pcmlog.h"
 #include "nuclei.h"
 #include "symmet.h"
 Clf#include "trans.h"
@@ -1230,7 +1226,6 @@ C
 #include "priunit.h"
 #include "pcmdef.h"
 #include "mxcent.h"
-#include "infpri.h"
 C
       DIMENSION PTS(3,10),CCC(3,10),PP(3),PP1(3),INTSPH(NUMTS,10)
       DIMENSION P1(3),P2(3),P3(3),P4(3),P4BIS(3),POINT(3),P5(3),P6(3),
@@ -1240,7 +1235,6 @@ C
       DIMENSION DISTCK(10,10)
       CHARACTER*16 TYPLAB
 #include "pcm.h"
-#include "pcmlog.h"
 C
 C     Coord. del centro che sottende l`arco tra i vertici
 C     n e n+1 (per i primi tre vertici e' sicuramente il centro della
@@ -1761,13 +1755,11 @@ C
 #include "priunit.h"
 #include "mxcent.h"
 #include "pcmdef.h"
-#include "infpri.h"
 C
       DIMENSION P1(3),P2(3),P3(3),P4(3)
       LOGICAL LALOW,LBLOW
 C
 #include "pcm.h"
-#include "pcmlog.h"
       IPRCAV = 0
 C
 C     Trova il punto P4, sull`arco P1-P2 sotteso dal centro P3, che
@@ -1900,7 +1892,6 @@ C
 #include "pcmdef.h"      
 #include "mxcent.h"
 #include "pi.h"
-#include "infpri.h"
 C
       DIMENSION PTS(3,10),CCC(3,10),PP(3),PP1(3),INTSPH(NUMTS,10),
      $     NTRHSO(10),BETA(10)
@@ -2133,14 +2124,12 @@ C
 #include "priunit.h"
 #include "mxcent.h"
 #include "pcmdef.h"
-#include "infpri.h"
 C
       LOGICAL SOME
 C
       DIMENSION ICAV1(MXCENT),ICAV2(MXCENT)
 C
 #include "pcm.h"
-#include "pcmlog.h"
 C
 C  QUESTA ROUTINE CONTROLLA SE IL SOLUTO E' CONTENUTO IN UNA
 C  UNICA CAVITA' O IN CAVITA' DISTINTE: IN TAL CASO I NUMERI
@@ -2212,13 +2201,9 @@ C/* Deck plotcav */
       SUBROUTINE PLOTCAV(Vert,NUMTS)
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "iratdef.h"
 #include "pcmdef.h"
 #include "mxcent.h"
-#include "infpri.h"
 #include "pcm.h"
-#include "pcmlog.h"
       DIMENSION VERT(NUMTS,10,*),IVTS(MXTS,10)
 C
 C     Prepare the input file for GeomView (coloured polyhedra)
@@ -2266,13 +2251,11 @@ C
 C/* Deck Colour */
       SUBROUTINE COLOUR(N,C1,C2,C3)
 #include "implicit.h"
-#include "priunit.h"
 #include "pcmdef.h"
 #include "mxcent.h"
 #include "nuclei.h"
 #include "pcmnuclei.h"
 #include "pcm.h"
-#include "pcmlog.h"
 #include "codata.h"
       Character*20 Col
       Data Col /'                    '/
@@ -2377,7 +2360,6 @@ C
 C/*DECK PREREP*/
       SUBROUTINE PREREP(NV,NT,ITS,CV,JTR,NVERT,NUMTS)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "maxorb.h"
 #include "mxcent.h"
@@ -2848,7 +2830,6 @@ C/* Deck UPDCAV*/
 #include "maxorb.h"
 #include "pcmdef.h"
 #include "pcm.h"
-#include "pcmlog.h"
 #include "nuclei.h"
 #include "pcmnuclei.h"
 #include "symmet.h"
@@ -3017,7 +2998,6 @@ C/* Deck dalton_cavity*/
 
 #include "implicit.h"
 #include "dummy.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "pcmdef.h"
 #include "pcm.h"

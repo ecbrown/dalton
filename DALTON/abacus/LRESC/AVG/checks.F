@@ -22,7 +22,6 @@ C       Linux version, Melo, azua, giribet, alejandrito,
 C       Aucar, Danian, romero, homero,bart y lisa
 C
 C       Revisited - J. Aucar 2020
-#include "inftap.h"
 #include "inforb.h"
 #include "priunit.h"
 

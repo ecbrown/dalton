@@ -749,15 +749,9 @@ C
 #include "implicit.h"
 #include "inforb.h"
 #include "priunit.h"
-#include "absorp.h"
 #include "abslrs.h"
 #include "abscrs.h"
-#include "inftap.h"
-#include "rspprp.h"
-#include "inflr.h"
 #include "qrinf.h"
-#include "infdim.h"
-#include "infvar.h"
 #include "wrkrsp.h"
 C
       PARAMETER ( D0=0.0D0, D1=1.0D0, DM1=-1.0D0 )
@@ -1101,21 +1095,11 @@ C ======================================================================
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "absorp.h"
-#include "wrkrsp.h"
-#include "infvar.h"
-#include "maxaqn.h"
-#include "maxorb.h"
-#include "mxcent.h"
-#include "symmet.h"
-#include "cbilrs.h"
-#include "infrsp.h"
 #include "inforb.h"
 #include "qrinf.h"
 #include "infdim.h"
 #include "abslrs.h"
 #include "abscrs.h"
-#include "thrzer.h"
 C
       PARAMETER ( D0=0.0D0, DM1=-1.0D0 )
 C
@@ -1892,12 +1876,6 @@ C
 C ======================================================================
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "infvar.h"
-#include "wrkrsp.h"
-#include "infrsp.h"
-#include "inforb.h"
-#include "infdim.h"
 #include "abslrs.h"
 C
       PARAMETER ( D0=0.0D0, D1=1.0D0, DM1=-1.0D0 )
@@ -2059,12 +2037,6 @@ C
 C ======================================================================
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "infvar.h"
-#include "wrkrsp.h"
-#include "infrsp.h"
-#include "inforb.h"
-#include "infdim.h"
 C
       PARAMETER ( D0=0.0D0, D1=1.0D0 )
       DIMENSION WRK(LWRK),XINDX(*),MJWOP(*),UDV(*)
@@ -2194,12 +2166,6 @@ C
 C ======================================================================
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "infvar.h"
-#include "wrkrsp.h"
-#include "infrsp.h"
-#include "inforb.h"
-#include "infdim.h"
 C
       PARAMETER ( D0=0.0D0, D1=1.0D0, DM1=-1.0D0 )
       DIMENSION RESKS4(2*KZYV1)
@@ -2308,12 +2274,6 @@ C
 C ======================================================================
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "infvar.h"
-#include "wrkrsp.h"
-#include "infrsp.h"
-#include "inforb.h"
-#include "infdim.h"
 #include "abslrs.h"
 C
       PARAMETER ( D0=0.0D0, D1=1.0D0, DM1=-1.0D0 )
@@ -2390,12 +2350,6 @@ C
 C ======================================================================
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "infvar.h"
-#include "wrkrsp.h"
-#include "infrsp.h"
-#include "inforb.h"
-#include "infdim.h"
 #include "abslrs.h"
 C
       PARAMETER ( D0=0.0D0, D1=1.0D0, DM1=-1.0D0 )
@@ -2473,12 +2427,6 @@ C
 C ======================================================================
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "infvar.h"
-#include "wrkrsp.h"
-#include "infrsp.h"
-#include "inforb.h"
-#include "infdim.h"
 #include "abslrs.h"
 C
       PARAMETER ( D0=0.0D0, D1=1.0D0, DM1=-1.0D0 )
@@ -2555,14 +2503,9 @@ C ======================================================================
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "absorp.h"
 #include "abslrs.h"
 #include "abscrs.h"
-#include "inftap.h"
-#include "rspprp.h"
-#include "inflr.h"
 #include "qrinf.h"
-#include "wrkrsp.h"
 C
       LOGICAL FOUND, CONV
       CHARACTER*8 ALAB, BLAB, CLAB, DLAB, BLANK

@@ -38,7 +38,6 @@ C     XLAMDPR XLAMDHR = Lambda^{R,p}(alp,c) and Lambda^{R,h}(alp,k)
 C                       transformed
 C==================================================================*
 #include "implicit.h"
-#include "iratdef.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0, XMONE= -1.0D00)
       DIMENSION R1AM(*),XLAMDP(*),XLAMDH(*),XLAMDPR(*),XLAMDHR(*)
 #include "ccorb.h"
@@ -131,7 +130,6 @@ C     Debug 16.08.1999 OK
 #include "implicit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0)
       DIMENSION CTR1(*),TA1(*),ZAKJ(*)

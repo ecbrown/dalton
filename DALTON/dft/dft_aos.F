@@ -23,7 +23,6 @@ C*****************************************************************************
 C     T. Helgaker feb 01
 C*****************************************************************************
       implicit none
-#include "priunit.h"
 #include "maxaqn.h"
 #include "maxorb.h"
 #include "mxcent.h"
@@ -83,7 +82,6 @@ C*****************************************************************************
 #include "symmet.h"
 #include "primit.h"
 #include "sphtrm.h"
-#include "orgcom.h"
 #include "dftinf.h"
 
       LOGICAL, INTENT(IN)    :: DOLND, DOGGA
@@ -186,7 +184,6 @@ C*****************************************************************************
 C     T. Helgaker Sep 99
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
 #include "aovec.h"
 #include "maxorb.h"
 #include "maxaqn.h"
@@ -273,7 +270,6 @@ C*****************************************************************************
 C     T. Helgaker Sep 99
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
 #include "aovec.h"
 #include "maxorb.h"
 #include "maxaqn.h"
@@ -422,7 +418,6 @@ C*****************************************************************************
 C     T. Helgaker Sep 99
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
 #include "aovec.h"
 #include "maxorb.h"
 #include "maxaqn.h"
@@ -547,7 +542,6 @@ C     Erik Kjellgren, 10 Nov. 2020
 C     Based on BLGETGA3
 C*****************************************************************************
       implicit none
-#include "priunit.h"
 #include "aovec.h"
 #include "maxorb.h"
 #include "maxaqn.h"
@@ -779,13 +773,7 @@ C*****************************************************************************
 C     T. Helgaker Oct 99
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
-#include "aovec.h"
-#include "maxorb.h"
-#include "maxaqn.h"
 #include "onecom.h"
-#include "primit.h"
-#include "orgcom.h"
 
       REAL*8, PARAMETER :: DP5 = 0.5D0
       REAL*8 :: GAOX(KHKTA), GAOY(KHKTA), GAOZ(KHKTA), GAO(KHKTA)
@@ -807,7 +795,6 @@ C*****************************************************************************
 C*****************************************************************************
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
       PARAMETER (D0 = 0.0D0)
       DIMENSION CARINT(KCKTA), SPHINT(KHKTA)
       DIMENSION CSP(KHKTA,KCKTA)
@@ -888,7 +875,6 @@ C     After requested geometric derivatives, LND related derivatives
 C     are placed.
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "maxorb.h"
 #include "mxcent.h"
@@ -927,7 +913,6 @@ C*****************************************************************************
 C     T. Helgaker sep 99, P. Salek 03
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "maxaqn.h"
@@ -949,7 +934,6 @@ c     grid point.
 #include "symmet.h"
 #include "primit.h"
 #include "sphtrm.h"
-#include "orgcom.h"
 #include "dftinf.h"
 C
       IF(NDER.GT.1) THEN
@@ -1051,11 +1035,9 @@ C*****************************************************************************
 C     T. Helgaker Sep 99, P. Salek 03
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
 #include "aovec.h"
 #include "maxorb.h"
 #include "maxaqn.h"
-#include "dftinf.h"
       PARAMETER (D0 = 0.0D0, D1 = 1.0D0)
 C
       DIMENSION GAO(NVCLEN,KCKTA)
@@ -1169,7 +1151,6 @@ C*****************************************************************************
 C     T. Helgaker Sep 99, P. Salek 03
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
 #include "aovec.h"
 #include "maxorb.h"
 #include "maxaqn.h"
@@ -1384,7 +1365,6 @@ C
 C     routine sets GAO__(1:NVCLEN, 1:KCKTA)
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
 #include "aovec.h"
 #include "maxorb.h"
 #include "maxaqn.h"
@@ -1543,7 +1523,6 @@ C
 C     routine sets GAO___(1:NVCLEN, 1:KCKTA)
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
 #include "aovec.h"
 #include "maxorb.h"
 #include "maxaqn.h"
@@ -1855,11 +1834,6 @@ C     T. Helgaker Oct 99
 C     vectorized by Pawel Salek, Apr 03
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
-#include "aovec.h"
-#include "maxorb.h"
-#include "maxaqn.h"
-#include "dftinf.h"
 C
       PARAMETER (DP5 = 0.5D0)
       DIMENSION GAO (NVCLEN,NBAST), GABX(NVCLEN,NBAST),
@@ -1868,8 +1842,6 @@ C
       
 C
 #include "onecom.h"
-#include "primit.h"
-#include "orgcom.h"
 C
       DO ICOMPA = 1,KHKTA
          DO K = 1, NVCLEN
@@ -1887,7 +1859,6 @@ C*****************************************************************************
 C*****************************************************************************
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "maxorb.h"
 #include "mxcent.h"

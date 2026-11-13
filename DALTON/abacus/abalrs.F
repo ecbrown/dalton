@@ -20,7 +20,6 @@ C  /* Deck lrsinp */
       SUBROUTINE LRSINP(WORD)
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
       PARAMETER (NTABLE = 15)
       LOGICAL SET, NEWDEF
       CHARACTER PROMPT*1, WORD*7, TABLE(NTABLE)*7, WORD1*7
@@ -31,8 +30,6 @@ C
 #include "gnrinf.h"
 #include "abainf.h"
 #include "anrinf.h"
-#include "dorps.h"
-#include "nuclei.h"
 #include "cbilrs.h"
       SAVE SET
       DATA TABLE /'.SKIP  ', '.PRINT ','.MAX IT','.THRESH',
@@ -167,7 +164,6 @@ C     Initialize /LRSRES/
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
 #include "gnrinf.h"
 #include "abainf.h"
 #include "cbilrs.h"
@@ -199,7 +195,6 @@ C  /* Deck lrsdrv */
       use so_info, only: so_any_active_models
 #include "implicit.h"
 #include "mxcent.h"
-#include "maxorb.h"
 #include "iratdef.h"
 #include "priunit.h"
       LOGICAL PASS
@@ -208,12 +203,7 @@ C  /* Deck lrsdrv */
 C
 #include "cbilrs.h"
 #include "abainf.h"
-#include "gnrinf.h"
 #include "spnout.h"
-#include "inflin.h"
-#include "infvar.h"
-#include "infdim.h"
-#include "inforb.h"
 #include "nuclei.h"
 C
       IF (SKIP.OR..NOT.
@@ -256,21 +246,13 @@ C  /* Deck lrsdr1 */
       SUBROUTINE LRSDR1(NABATY,ZERNRM,WORK,LWORK)
 #include "implicit.h"
 #include "dummy.h"
-#include "mxcent.h"
-#include "maxorb.h"
-#include "iratdef.h"
-#include "priunit.h"
       LOGICAL PASS
       LOGICAL INTTRS, TRPCLC, ZERNRM(*)
       DIMENSION WORK(LWORK), NABATY(*)
 C
 #include "cbilrs.h"
 #include "abainf.h"
-#include "inflin.h"
 #include "infvar.h"
-#include "infdim.h"
-#include "inforb.h"
-#include "nuclei.h"
 C
       IF (ABAHF) NCONF = 1
       LUREVE = -1
@@ -318,7 +300,6 @@ C  /* Deck getmrh */
 #include "implicit.h"
 #include "priunit.h"
 #include "iratdef.h"
-#include "maxorb.h"
 #include "mxcent.h"
       PARAMETER (D10 = 10.D0, DP5 = 0.5D0)
 C
@@ -473,19 +454,15 @@ C and write them to LUGDVE for linear response calculation
 C of NACME
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "iratdef.h"
-#include "maxorb.h"
 #include "mxcent.h"
 C
       LOGICAL TRIPLET, OLDDX
       DIMENSION WORK(LWORK)
 #include "inftap.h"
-#include "infvar.h"
 #include "infdim.h"
 #include "inflin.h"
 #include "gdvec.h"
-#include "abainf.h"
 #include "nuclei.h"
 C
       TRIPLET = .FALSE.

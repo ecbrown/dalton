@@ -16,7 +16,6 @@ C
 #include "implicit.h"
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
 #include "priunit.h"
-#include "dummy.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "aovec.h"
@@ -28,8 +27,6 @@ C
 #include "ccsdsym.h"
 #include "distcl.h"
 #include "eritap.h"
-#include "ccfro.h"
-#include "ccfop.h"
       DIMENSION XAIBJ(*),WORK(LWORK),INDEXA(MXCORB)
       INTEGER KEND0
 C

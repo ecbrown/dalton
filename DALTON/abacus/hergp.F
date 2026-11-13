@@ -263,7 +263,6 @@ C     Transform molecular Hessian from symmetry nuclear coordinates
 C     to cartesian nuclear coordinates
 C
 #include "implicit.h"
-#include "mxcent.h"
       DIMENSION SHESS(NDIMS,NDIMS), CHESS(NDIMC,NDIMC),
      &          CSTRA(NCOOR,NCOOR), SCTRA(NCOOR,NCOOR)
       real(8), allocatable :: AMAT(:,:)
@@ -293,7 +292,6 @@ C
 C     OC cloned PRIGEO (april 2009) of Jun 29 1988 tuh
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -453,7 +451,6 @@ C
 #include "mxcent.h"
 #include "maxorb.h"
 C
-#include "abainf.h"
 #include "nuclei.h"
 #include "symmet.h"
 #include "infinp.h"
@@ -2020,7 +2017,6 @@ C
 #include "maxorb.h"
 #include "chrxyz.h"
 #include "codata.h"
-#include "cbidip.h"
 #include "symmet.h"
       DIMENSION DIPOLE(3)
       IF (NAXREP(0,1) .EQ. 0) THEN
@@ -2053,7 +2049,6 @@ C
 #include "maxaqn.h"
 #include "maxorb.h"
 #include "codata.h"
-#include "qm3.h"
 #include "nuclei.h"
       DIMENSION GEOM(3*NUCDEP), AMASS(NUCDEP), NATTYP(NUCDEP),
      &          NUMIS(NUCDEP)
@@ -2208,13 +2203,11 @@ C
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "codata.h"
       LOGICAL DONE, CARTRA
       CHARACTER FIELD*1, KEY*(*)
       DIMENSION AMAT(3,3,MXCOOR), CMAT(3,3,MXCOOR), CSTRA(*), SCTRA(*)
       DIMENSION PRIVAL(6)
       CHARACTER*2 PRICOR(6)
-#include "abainf.h"
 #include "nuclei.h"
 #include "symmet.h"
 #include "chrxyz.h"
@@ -2361,11 +2354,9 @@ C
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "codata.h"
       DIMENSION CMAT(3,3,3)
       DIMENSION PRIVAL(6)
       CHARACTER*2 PRICOR(6)
-#include "abainf.h"
 #include "symmet.h"
 #include "chrxyz.h"
 C

@@ -30,13 +30,10 @@ C
       EXTERNAL INIDAT
 C
 #include "priunit.h"
-#include "maxorb.h"
 #include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
-#include "symsq.h"
-#include "ccisao.h"
 #include "r12int.h"
 C
 C----------------------------------------
@@ -256,7 +253,6 @@ C
       DIMENSION SOLU(*), ZKAM(*), WORK(LWORK)
 C
 #include "priunit.h"
-#include "maxorb.h"
 #include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
@@ -333,7 +329,6 @@ C
       DIMENSION ETAAI(*), AFROI(*), WORK(LWORK)
 C
 #include "priunit.h"
-#include "maxorb.h"
 #include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
@@ -407,7 +402,6 @@ C
       LOGICAL   R12PRP
 C
 #include "priunit.h"
-#include "maxorb.h"
 #include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
@@ -583,7 +577,6 @@ C
       DIMENSION CMO(*),WORK(LWORK)
 #include "inftap.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 #include "r12int.h"
 C
@@ -659,8 +652,6 @@ C
       DIMENSION XFRIN(*), XINT(*), CMO(*), WORK(LWORK)
 C
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -839,8 +830,6 @@ C
       integer  ilorbi(8),iv2fro(8,8),iv1fro(8,8)
 C
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -1036,8 +1025,6 @@ C
       integer  iglmrf(8,8),ilorbi(8),iv2fro(8,8),iv1fro(8,8)
 C
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -1239,12 +1226,9 @@ C
       DIMENSION XFRIN(*), XINT(*), CMO(*), WORK(LWORK)
 C
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
-#include "r12int.h"
 C
 C---------------------------------------
 C     Initial symmetries and allocation.
@@ -1468,8 +1452,6 @@ C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0)
       DIMENSION AODEN(*), DIJ(*), DJI(*), DAI(*), DIA(*), WORK(LWORK)
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -1667,9 +1649,6 @@ C
 #include "implicit.h"
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0)
       DIMENSION XINT(*), DSFRO(*), CMO(*), WORK(LWORK)
-#include "priunit.h"
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -1705,8 +1684,6 @@ C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0)
       DIMENSION DSRHF(*), DSRES(*), CMO(*), WORK(LWORK)
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -1810,9 +1787,6 @@ C
 #include "implicit.h"
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0)
       DIMENSION ETAFRO(*), DSINT(*), TINT(*)
-#include "priunit.h"
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -1864,8 +1838,6 @@ C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, FOUR = 4.0D0)
       DIMENSION ETAFRO(*), XINTFR(*), ZKAB(*), CMO(*), WORK(LWORK)
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -1989,8 +1961,6 @@ C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION ETAFRO(*), XINTFR(*), ZKAB(*), CMO(*), WORK(LWORK)
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -2128,8 +2098,6 @@ C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, FOUR = 4.0D0)
       DIMENSION ETAFRO(*), XINTFR(*), ZKIJ(*), CMO(*), WORK(LWORK)
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -2253,8 +2221,6 @@ C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION ETAFRO(*), XINOFO(*), ZKIJ(*), CMO(*), WORK(LWORK)
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -2349,8 +2315,6 @@ C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, EIGHT = 8.0D0)
       DIMENSION ETAAI(*), XINOFO(*), ZKJK(*), CMO(*), WORK(LWORK)
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -2413,8 +2377,6 @@ C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, EIGHT = 8.0D0)
       DIMENSION ETAFRO(*), XINTFR(*), ZKJK(*), CMO(*), WORK(LWORK)
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -2538,8 +2500,6 @@ C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION ETAAI(*), XINOFO(*), ZKJK(*), CMO(*), WORK(LWORK)
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -2629,8 +2589,6 @@ C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION ETAAI(*), DSFRO(*), ZKJK(*), CMO(*), WORK(LWORK)
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -2769,8 +2727,6 @@ C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION ETAFRO(*), DSFRO(*), ZKJK(*), CMO(*), WORK(LWORK)
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -2909,8 +2865,6 @@ C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION ETAFRO(*), DSRHF(*), ZKJK(*), CMO(*), WORK(LWORK)
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -3059,8 +3013,6 @@ C
       DIMENSION XFIJ(*), XFJI(*), XFAI(*), XFIA(*), XFII(*)
       DIMENSION XAOINT(*), XLAMDP(*), XLAMDH(*), CMO(*), WORK(LWORK)
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -3239,8 +3191,6 @@ C
       DIMENSION ETAAI(*), XFIJ(*), XFJI(*), XFAI(*), XFIA(*), DFIJ(*)
       DIMENSION DFJI(*), DFAI(*), DFIA(*), T1AM(*), WORK(LWORK)
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -3444,8 +3394,6 @@ C
       DIMENSION ETAAB(*), XFIJ(*), XFJI(*), XFAI(*), XFIA(*), DFIJ(*)
       DIMENSION DFJI(*), DFAI(*), DFIA(*), T1AM(*), WORK(LWORK)
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -3596,8 +3544,6 @@ C
       DIMENSION ETAIJ(*), XFIJ(*), XFJI(*), XFAI(*), XFIA(*), DFIJ(*)
       DIMENSION DFJI(*), DFAI(*), DFIA(*), T1AM(*), WORK(LWORK)
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -3743,8 +3689,6 @@ C
 #include "implicit.h"
       PARAMETER(TWO = 2.0D0)
       DIMENSION DFII(*)
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -3780,8 +3724,6 @@ C
       DIMENSION XAI(*), XIA(*), XIJT(*), XABT(*), XFIJ(*), XFJI(*)
       DIMENSION XFAI(*), XFIA(*), XFII(*), T1AM(*), WORK(LWORK)
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -3979,9 +3921,6 @@ C
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0)
       DIMENSION ETAIJ(*), DFII(*), DFIJ(*), DFJI(*), DFAI(*), DFIA(*)
       DIMENSION XFIJ(*), XFJI(*), XFAI(*), XFIA(*), XFII(*)
-#include "priunit.h"
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -4086,8 +4025,6 @@ C
       DIMENSION ZKDIA(*), WORK(LWORK)
 C
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -4160,8 +4097,6 @@ C
       DIMENSION XAB(*), XAI(*), XIA(*), XABT(*), XFIJ(*), XFJI(*)
       DIMENSION XFAI(*), XFIA(*), XFII(*), T1AM(*), WORK(LWORK)
 #include "priunit.h"      
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -4347,9 +4282,6 @@ C
 #include "implicit.h"
       PARAMETER (ZERO = 0.0D0, TWO = 2.0D0, EIGHT = 8.0D0)
       DIMENSION XINTAI(*), XINOFO(*)
-#include "priunit.h"
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -4408,9 +4340,6 @@ C
 #include "implicit.h"
       PARAMETER (ZERO = 0.0D0, TWO = 2.0D0, EIGHT = 8.0D0)
       DIMENSION XINTAI(*), XINAIF(*)
-#include "priunit.h"
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -4455,8 +4384,6 @@ C
       PARAMETER (ZERO = 0.0D0, TWO = 2.0D0, ONE = 1.0D0)
       DIMENSION ETAAI(*), ETAAIF(*), ZETAJK(*), CMO(*), WORK(LWORK)
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -4620,8 +4547,6 @@ C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION XINTAI(*), XINAIF(*), DSFRO(*), CMO(*), WORK(LWORK)
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -4753,8 +4678,6 @@ C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, EIGHT = 8.0D0)
       DIMENSION XINAIF(*), DSFRO(*), CMO(*), WORK(LWORK)
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"
@@ -4866,8 +4789,6 @@ C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION XINAIF(*), DSRHF(*), CMO(*), WORK(LWORK)
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccfro.h"

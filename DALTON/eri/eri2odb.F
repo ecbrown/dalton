@@ -24,7 +24,6 @@ C  /* Deck odbchs */
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "aovec.h"
 #include "maxaqn.h"
 #include "maxorb.h"
       LOGICAL SAMEOD, ODALL1, ODALL2
@@ -300,9 +299,7 @@ C  /* Deck godbch */
 #include "implicit.h"
 #include "priunit.h"
 #include "maxaqn.h"
-#include "mxcent.h"
 #include "maxorb.h"
-#include "aovec.h"
       LOGICAL ODTRI
       DIMENSION IODBCH(NITBC,NAOBC2), IODTRA(NITTR,NAOBC2),
      &          RODBCH(NRTBC,NAOBC2),
@@ -348,11 +345,8 @@ C  /* Deck odsort */
      &                  ICLASS,IODPPR,RODPPR,IPRADR,CCFBT,WORK,LWORK,
      &                  IPRINT)
 #include "implicit.h"
-#include "priunit.h"
 #include "iratdef.h"
 #include "maxaqn.h"
-#include "mxcent.h"
-#include "aovec.h"
 #include "maxorb.h"
       LOGICAL ODTRI, TRIBCH
       DIMENSION IODBCH(NITBC,*), IODTRA(NITTR,*), RODBCH(NRTBC,*),
@@ -389,8 +383,6 @@ C  /* Deck odsor1 */
 #include "implicit.h"
 #include "priunit.h"
 #include "maxaqn.h"
-#include "mxcent.h"
-#include "aovec.h"
 #include "maxorb.h"
       LOGICAL TRIBCH, ODBTGT
       INTEGER A, B
@@ -532,7 +524,6 @@ C  /* Deck noddim */
       SUBROUTINE NODDIM(A,B,NPRFAB,NCTFAB,NCNTAB,NGTOAB,ISTBLA,ISTBLB,
      &                  ICMATA,ICMATB,PRXFAB,IODPPR,RODPPR,CCFBT)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "aovec.h"
@@ -617,12 +608,6 @@ C
 C  /* Deck odbtgt */
       LOGICAL FUNCTION ODBTGT(IOD1,IOD2,NSORT)
 #include "implicit.h"
-#include "priunit.h"
-#include "maxaqn.h"
-#include "mxcent.h"
-#include "aovec.h"
-#include "maxorb.h"
-#include "aobtch.h"
 #include "odbtch.h"
       DIMENSION NSORT(NPSORT,*)
 C
@@ -640,12 +625,6 @@ C
 C  /* Deck odcls */
       SUBROUTINE ODCLS(KCLASS,KODSRT,NSORT,NBCHAB,ICLASS,NCLASS,IPRINT)
 #include "implicit.h"
-#include "priunit.h"
-#include "maxaqn.h"
-#include "mxcent.h"
-#include "aovec.h"
-#include "maxorb.h"
-#include "aobtch.h"
 #include "odbtch.h"
       LOGICAL NEWCLS
       DIMENSION KCLASS(*), KODSRT(*), NSORT(NPSORT,*)
@@ -674,8 +653,6 @@ C  /* Deck clsinf */
 #include "implicit.h"
 #include "priunit.h"
 #include "maxaqn.h"
-#include "mxcent.h"
-#include "aovec.h"
 #include "maxorb.h"
 #include "shells.h"
 #include "odbtch.h"
@@ -848,9 +825,6 @@ C  /* Deck MBIDAB */
       INTEGER FUNCTION MBIDAB(I,J)
 C     Written by Wim Klopper (University of Karlsruhe, 31 October 2002).
 #include "implicit.h"
-#include "maxaqn.h"
-#include "mxcent.h"
-#include "aovec.h"
 #include "maxorb.h"
 #include "shells.h"
       MBIDAB = MBIDBT(I) + MBIDBT(J) * 2

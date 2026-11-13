@@ -41,8 +41,6 @@ c     part, depending on the formulation of the problem) in the case of
 c     EDIIS.
 c
 #include "implicit.h"
-#include "maxorb.h"
-#include "infinp.h"
 #include "priunit.h"
 #include "inforb.h"
       CHARACTER*10 METHOD
@@ -235,7 +233,6 @@ c     -------------------------------------------------------------------
       SUBROUTINE ediis_update_gvec(NEVC,ENERGTOT,H1AO,DAOS,GVEC,INDEVC)
 #include "implicit.h"
 #include "inforb.h"
-#include "priunit.h"
        DIMENSION H1AO(*),DAOS(NNBAST,NEVC,2),GVEC(*)
 #ifdef EDIIS_WITH_DIFFERENCES_FORMULAS
       GVEC(INDEVC) = ENERGTOT
@@ -248,7 +245,6 @@ c     -------------------------------------------------------------------
      &                             GVEC,INDEVC)
 #include "implicit.h"
 #include "inforb.h"
-#include "priunit.h"
       INTEGER NEVC,I,J
       DIMENSION H1AO(NNBAST),SAOUNP(NBAST,NBAST)
       DIMENSION FAOS(NNBAST,NEVC,2),DAOS(NNBAST,NEVC,2)
@@ -306,7 +302,6 @@ c     -------------------------------------------------------------------
       SUBROUTINE ediis_solve_for_coefs(NEVC,GVEC,BMAT,WEIGHTVEC,
      &                                 INDEVC,FEASIBLE)
 #include "implicit.h"
-#include "inforb.h"
 #include "priunit.h"
 
       INTEGER NEVC
@@ -380,7 +375,6 @@ C
       SUBROUTINE ediis_scan_whole_space(
      &           NEVC,GVEC,BMAT,WEIGHTVEC,INDEVC,FEASIBLE)
 #include "implicit.h"
-#include "inforb.h"
 #include "priunit.h"
 
       INTEGER NEVC

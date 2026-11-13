@@ -91,8 +91,6 @@ C     Nuc.Magn.Resonance, 2 (1993), 285
 C     Tensor treatment according to F. A. Anet et. alter, Concepts in
 C     Magnetic Resonance, 1991, vol. 3, no 4.
 #include "implicit.h"
-#include "dummy.h"
-#include "wrkrsp.h"
       DOUBLE PRECISION, intent(in) :: matrix(n,n)
       DOUBLE PRECISION, intent(out) :: parameters(4)
       DOUBLE PRECISION, intent(out) :: principal_axes(3,3)

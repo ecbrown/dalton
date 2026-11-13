@@ -1664,7 +1664,6 @@ C
       DOUBLE PRECISION XLAMPB(*), XLAMHB(*)
       DOUBLE PRECISION WORK(LWORK), ZERO, ONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -1876,7 +1875,6 @@ C
       IMPLICIT NONE
 C
 #include "priunit.h"
-#include "dummy.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "aovec.h"
@@ -2313,7 +2311,6 @@ C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0)
       DIMENSION XINT(*),TRINT(*),XLAMDP(*),WORK(LWORK)
 C
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -2370,7 +2367,6 @@ C     Kasper Hald, Summer 2002 -> generalisation to nonsymmetric lambda
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C

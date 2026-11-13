@@ -26,16 +26,7 @@ C
 #include "implicit.h"
 #include "infdim.h"
 #include "inforb.h"
-#include "maxorb.h"
 #include "infvar.h"
-#include "infrsp.h"
-#include "wrkrsp.h"
-#include "rspprp.h"
-#include "infhyp.h"
-#include "qrinf.h"
-#include "infpri.h"
-#include "indcr.h"
-#include "infcr.h"
 C
       DIMENSION WRK(*)
       DIMENSION S4TRS(KZYVA), MJWOP(2,MAXWOP,8)
@@ -68,19 +59,10 @@ C     This subroutine unpacks the ZY matrices from the three vectors and
 C     does the transformation
 C
 #include "implicit.h"
-#include "maxorb.h"
 #include "priunit.h"
 #include "infvar.h"
 #include "inforb.h"
-#include "infind.h"
 #include "infrsp.h"
-#include "wrkrsp.h"
-#include "rspprp.h"
-#include "qrinf.h"
-#include "infpri.h"
-#include "infspi.h"
-#include "indcr.h"
-#include "infcr.h"
 C
       DIMENSION VEC1(KZYV1), VEC2(KZYV2), VEC3(KZYV3), MJWOP(2,MAXWOP,8)
       DIMENSION ZYMAT(NORBT,NORBT)
@@ -146,7 +128,6 @@ C
 #include "priunit.h"
 #include "wrkrsp.h"
 #include "infrsp.h"
-#include "infpri.h"
 C
       PARAMETER ( D0 = 0.0D0 , D1 = 1.0D0 )
       DIMENSION RESVEC(*)

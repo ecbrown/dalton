@@ -926,7 +926,6 @@ C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0)
       DIMENSION XINT(*),TRINT(*),XLAMDH(*),WORK(LWORK)
 C
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -1015,7 +1014,6 @@ C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0)
       DIMENSION XINT(*),TRINT(*),XLAMDP(*),WORK(LWORK)
 C
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -1382,9 +1380,7 @@ C
       DIMENSION TRVIR(*),TRVIR2(*)
       DIMENSION WORK(LWORK)
 C
-#include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       CALL QENTER('CCSDT_SRTVIR')
@@ -1443,9 +1439,7 @@ C
 C
       DIMENSION TROCC(*),TROCC2(*)
 C
-#include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       CALL QENTER('CCSDT_SRTOCC')
@@ -1508,7 +1502,6 @@ C
 C
       DIMENSION INDAJL(*)
 C
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -1760,9 +1753,7 @@ C
 C
       DIMENSION TRVIR(*),SCR(*)
 C
-#include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       CALL QENTER('CCSDT_SRVIR3')
@@ -1824,9 +1815,7 @@ C
       DIMENSION TMAT(*),TRVIR(*),TRVIR1(*)
       DIMENSION WORK(LWORK),INDSQ(LENSQ,6)
 C
-#include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
 C      INDEX(I,J) = MAX(I,J)*(MAX(I,J) - 3)/2 + I + J
@@ -2341,9 +2330,7 @@ C
       DIMENSION TROCC(*),TROCC1(*)
       DIMENSION WORK(LWORK)
 C
-#include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       CALL QENTER('CCSDT_SRTOC2')
@@ -2417,9 +2404,7 @@ C
 C
       DIMENSION T2AM(*)
 C
-#include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J) - 3)/2 + I + J
@@ -2576,9 +2561,7 @@ C
       DIMENSION OMEGA1(*),OMEGA2(*),RMAT1(*),RMAT2(*),FOCKAK(*),SMAT(*)
       DIMENSION TMAT(*),XIAJB(*),WORK(LWORK),INDSQ(LENSQ,6)
 C
-#include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J) - 3)/2 + I + J
@@ -2927,9 +2910,7 @@ C
 C
       DIMENSION FOCK(*),T1AM(*),XIAJB(*)
 C
-#include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J) - 3)/2 + I + J
@@ -2995,9 +2976,7 @@ C
 C
       DIMENSION P1INT(*),P2INT(*),T1AM(*),XIAJB(*),WORK(LWORK)
 C
-#include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J) - 3)/2 + I + J
@@ -3140,9 +3119,7 @@ C
 C
       DIMENSION QINT(*),T1AM(*),XIAJB(*),WORK(LWORK)
 C
-#include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J) - 3)/2 + I + J
@@ -3224,9 +3201,7 @@ C
       DIMENSION XOCC(*)
       DIMENSION WORK(LWORK)
 C
-#include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       CALL QENTER('CC3_SORTOCC')
@@ -3286,10 +3261,7 @@ C
 C
       CHARACTER*(*) FNDELD, FNDKBC
 C
-#include "priunit.h"
-#include "ccinftap.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       CALL QENTER('CC3_SINT')
@@ -3495,9 +3467,7 @@ C
 C
       DIMENSION DIAG(*),FOCKD(*)
 C
-#include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       CALL QENTER('CC3_DIAG')
@@ -3567,7 +3537,6 @@ C
 C
       DIMENSION INDSQ(LENGTH,6)
 C
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -3685,7 +3654,6 @@ C
 C
       DIMENSION T2AM(*),T2TP(*)
 C
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -3762,7 +3730,6 @@ C
 C
       DIMENSION OMEGA2(*),RMAT(*)
 C
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -4007,10 +3974,6 @@ C     Open files for storage of integrals in triple routines
 C
 #include "implicit.h"
 C
-#include "priunit.h"
-#include "iratdef.h"
-#include "ccinftap.h"
-#include "ccorb.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
 C
@@ -4056,10 +4019,6 @@ C     Close files for storage of integrals in triple routines
 C
 #include "implicit.h"
 C
-#include "priunit.h"
-#include "iratdef.h"
-#include "ccinftap.h"
-#include "ccorb.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
 C

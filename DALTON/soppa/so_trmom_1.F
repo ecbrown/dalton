@@ -21,8 +21,6 @@ C
 #include "ccsdsym.h"
 #include "ccorb.h"
 #include "soppinf.h"
-#include "mxcent.h"
-#include "nuclei.h"
 C
       DIMENSION DENSIJ(LDENSIJ), DENSAB(LDENSAB), DENSAI(LDENSAI)
       DIMENSION TRLEN(3,NSYM,MXNEXI), TRVEL(3,NSYM,MXNEXI)

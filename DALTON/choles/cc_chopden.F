@@ -43,7 +43,6 @@ C
       INTEGER   ORDER
       DIMENSION WORK(LWORK)
 #include "maxorb.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccdeco.h"
 #include "ccsdinp.h"
@@ -185,7 +184,6 @@ C
 #include "ccisvi.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "dccorb.h"
 #include "dccsdsym.h"
 #include "ccsdinp.h"
 #include "priunit.h"
@@ -1507,7 +1505,6 @@ C
       INTEGER LAIJ(8)
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "dccorb.h"
 #include "dccsdsym.h"
 #include "priunit.h"
 #include "ciarc.h"
@@ -2575,7 +2572,6 @@ C
       CHARACTER*10  MODEL
       DIMENSION     WORK(LWORK)
       LOGICAL       STPDBG
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "priunit.h"
 #include "ccr1rsp.h"
@@ -2754,7 +2750,6 @@ C
       CHARACTER*10  MODEL,FILDEN
       DIMENSION     WORK(LWORK)
       LOGICAL       DELDEN,STPDBG
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "priunit.h"
 #include "ccr1rsp.h"
@@ -2987,10 +2982,7 @@ C
       CHARACTER*(*) LISTR
       CHARACTER*10  FILDEN
       DIMENSION WORK(LWORK)
-#include "ccorb.h"
 #include "ccsdsym.h"
-#include "priunit.h"
-#include "ccr1rsp.h"
 
       CHARACTER*10 SECNAM
       PARAMETER (SECNAM = 'CC_CHODINI')
@@ -3161,18 +3153,10 @@ C
       CHARACTER*(*) LISTR
       CHARACTER*10  MODEL, FILDEN
       DIMENSION WORK(LWORK)
-#include "maxorb.h"
-#include "ccdeco.h"
-#include "ccisvi.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "dccorb.h"
-#include "dccsdsym.h"
-#include "ccsdinp.h"
 #include "priunit.h"
 #include "dummy.h"
-#include "ciarc.h"
-#include "ccr1rsp.h"
 #include "chocc2.h"
 
       CHARACTER*10 SECNAM

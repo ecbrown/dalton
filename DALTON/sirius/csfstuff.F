@@ -601,7 +601,6 @@ C
 #include "implicit.h"
 #include "mxpdim.h"
 #include "detbas.h"
-#include "ciinfo.h"
 #include "strnum.h"
 #include "inforb.h"
       DIMENSION IASTR(*),IBSTR(*),XNDXCI(*)
@@ -639,7 +638,6 @@ C
 #include "mxpdim.h"
 #include "strnum.h"
 #include "spinfo.h"
-#include "ciinfo.h"
       DIMENSION ICONF(*),IPRODT(*), ICTSDT(*), IWORK(*),XNDXCI(*)
       INTEGER   ORBSYM(*)
 C
@@ -3340,9 +3338,8 @@ c
 c
 C --- allocations ---
 c. MXPST: Largest number of strings in a given SO class
-      IMXSOA = MAXVAL( NSSOA(1:NOCTPA,1:MAXSYM) )
-      IMXSOB = MAXVAL( NSSOB(1:NOCTPB,1:MAXSYM) )
-      MXPST  = MAX(IMXSOA,IMXSOB)
+      CALL GET_MXPST(MXPST,
+     &               NSSOA,NSSOB,NOCTPA,NOCTPB,MAXSYM,NORB)
       MXSTRIN = 2*MXPST
 !     write(lupri,*) 'CISIG9: MXSTRIN, MXSTAS, MXPST, NORB',
 !    &                        MXSTRIN, MXSTAS, MXPST, NORB
@@ -5334,7 +5331,6 @@ C     IBRFTP  : FIRST STRING IN R OF GIVEN TYPE
 C
 #include "implicit.h"
 C
-#include "priunit.h"
 #include "mxpdim.h"
       COMMON/ADDON/NL1FTP(MXOCTP,2),NL2FTP(MXOCTP,2),NL3FTP(MXOCTP,3),
      &             IJTYP(MAXASH**2),IJTST(9,MXPTP,2)

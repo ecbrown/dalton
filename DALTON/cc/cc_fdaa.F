@@ -40,13 +40,9 @@ c/* Deck CC_AATST */
 #include "ccsdinp.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "maxorb.h"
 #include "ccroper.h"
-#include "ccr1rsp.h"
 #include "cco1rsp.h"
 #include "ccx1rsp.h"
-#include "ccfro.h"
-#include "cclists.h"
 
 * local parameters:
       CHARACTER MSGDBG*(18)
@@ -279,18 +275,9 @@ C---------------------------------------------------------------------
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "dummy.h"
-#include "maxorb.h"
-#include "iratdef.h"
-#include "ccorb.h"
-#include "aovec.h"
 #include "ccsdinp.h"
-#include "cclr.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
-#include "leinf.h"
 #include "ccfro.h"
-#include "ccroper.h"
 #include "cclists.h"
 C
 C------------------------------------------------------------

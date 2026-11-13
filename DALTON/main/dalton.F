@@ -38,9 +38,7 @@ C
       use dalton_mpi_interface
 #include "implicit.h"
 #include "dummy.h"
-#include "mtags.h"
 #include "priunit.h"
-#include "maxorb.h"
 #include "infpar.h"
 #include "infpri.h"
 #include "gnrinf.h"
@@ -758,7 +756,6 @@ C...  terminates Gen1Int interface
       integer*8 :: LMWORK_8
       CHARACTER*(*) BASDIR
       CHARACTER*20  WRKMEM, NODE_WRKMEM
-#include "maxorb.h"
 #include "infpar.h"
 !     this is to scan the input file for asynchronous memory allocation (RMA model parallelization)
       character(100)     :: line
@@ -932,8 +929,6 @@ C
 #include "eritap.h"
 #include "priunit.h"
 #include "inftap.h"
-#include "ccinftap.h"
-#include "r12int.h"
 C
 C     priunit.h:
 C

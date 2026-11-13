@@ -44,8 +44,6 @@
 #include "glbbas.inc"
 #include "cgas.inc"
 #ifdef VAR_MPI
-#include "maxorb.h"
-#include "infpar.h"
       integer(MPI_INTEGER_KIND):: my_STATUS(MPI_STATUS_SIZE)
       INTEGER(KIND=MPI_OFFSET_KIND) ITEST_OFF
 #endif
@@ -257,8 +255,6 @@
 !               for addressing of WORK
       INTEGER   lscr_local
 #ifdef VAR_MPI
-#include "maxorb.h"
-#include "infpar.h"
       integer(MPI_INTEGER_KIND):: my_STATUS(MPI_STATUS_SIZE)
       DIMENSION LU1LIST(*), LU2LIST(*), LU3LIST(*)
       DIMENSION LU4LIST(*), LU5LIST(*), LUCLIST(*)
@@ -277,13 +273,11 @@
 #include "cstate.inc"
 #include "strinp.inc"
 #include "stinf.inc"
-#include "csm.inc"
 #include "wrkspc.inc"
 #include "gasstr.inc"
 #include "cgas.inc"
 ! NSMOB used
 #include "lucinp.inc"
-#include "cprnt.inc"
 #include "glbbas.inc"
 #include "oper.inc"
       LOGICAL CA

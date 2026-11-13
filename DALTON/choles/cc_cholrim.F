@@ -11,7 +11,6 @@ C
 #include "implicit.h"
       DIMENSION FOCKD(*), T1AM(*), WORK(LWORK)
       LOGICAL DELY
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
 #include "priunit.h"
@@ -1685,10 +1684,8 @@ C     for later use.
 C
 #include "implicit.h"
       DIMENSION FOCKD(*), X1AM(*), WORK(LWORK)
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "priunit.h"
-#include "chocc2.h"
 
       CHARACTER*9 SECNAM
       PARAMETER (SECNAM = 'CC_CHOCIM')

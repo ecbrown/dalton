@@ -66,9 +66,7 @@ C Used from common blocks:
 C  INFORB : NSYM,NASHT,...
 C  WRKRSP : KSYMOP
 C
-#include "maxorb.h"
 #include "inforb.h"
-#include "infrsp.h"
 #include "wrkrsp.h"
 C
       CALL QENTER('DEQ27')
@@ -319,7 +317,6 @@ C
 C Used from common blocks:
 C  INFORB : NSYM,NASHT,...
 C
-#include "maxorb.h"
 #include "inforb.h"
 #include "infrsp.h"
 C

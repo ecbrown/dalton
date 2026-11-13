@@ -300,8 +300,6 @@ C     **** order of the analytical derivative.           ****
 C     *******************************************************
       use pelib_interface, only: use_pelib
 #include "implicit.h"
-#include "priunit.h"
-#include "maxorb.h"
 C
       PARAMETER (D0 = 0.0D0)
 #include "gnrinf.h"
@@ -482,7 +480,6 @@ C
 #include "mxcent.h"
 #include "maxaqn.h"
 #include "maxorb.h"
-#include "infpar.h"
 C
 #include "cbirea.h"
 #include "cbiwlk.h"
@@ -749,14 +746,9 @@ C  /* Deck numdr1 */
 #include "cbinum.h"
 #include "nuclei.h"
 #include "symmet.h"
-#include "exeinf.h"
-#include "abainf.h"
 #include "trkoor.h"
 #include "numder.h"
 #include "prpndr.h"
-#include "past.h"
-#include "gnrinf.h"
-#include "inftap.h"
 #include "molinp.h"
 #include "fcsym.h"
       LOGICAL EXHER, EXSIR, EXABA, RSTDON, SYMDET, NPRBKP,
@@ -1296,7 +1288,6 @@ c#include "mpi_mod.h"
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "maxorb.h"
       PARAMETER (D1 = 1.0D0, DM1 = -1.0D0, D0 = 0.0D0, DMAX=1.0D-15)
 c#if defined (VAR_MPI)
 c#include "mpi_header.h"
@@ -1792,7 +1783,6 @@ C
 c#include "mpi_mod.h"
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
 #include "mxcent.h"
       PARAMETER (D0=0.0D0)
 c#if defined (VAR_MPI)
@@ -1812,7 +1802,6 @@ c#endif
 #include "cbiwlk.h"
 #include "optinf.h"
 #include "trkoor.h"
-#include "infpar.h"
 #include "numder.h"
 #include "fcsym.h"
 #include "moldip.h"
@@ -1821,7 +1810,6 @@ c#endif
 #include "gnrinf.h"
 #include "nuclei.h"
 c
-#include "huckel.h"
       LOGICAL RUNPNT, CLNRGY, RSTDON, PRTNR, EXSIR, EXHER, EXABA, EXESG,
      &        ALRCAL, PRPCAL, FNDKEY, NOMOVE_bkp
       LOGICAL LASTE
@@ -2350,12 +2338,10 @@ C
 C
       SUBROUTINE NDER_RESET(EXHER,EXSIR,EXABA)
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "maxaqn.h"
 #include "maxorb.h"
 C
-#include "ccorb.h"
 #include "optinf.h"
 #include "symmet.h"
 #include "nuclei.h"
@@ -2499,7 +2485,6 @@ C
 C /* Deck NMCOEF */
       SUBROUTINE NMCOEF(COEFF,TCOEFF,WORK,MXCOEF,NMNMDR,LWORK)
 #include "implicit.h"
-#include "priunit.h"
       PARAMETER (D1 = 1.0D0, D05 = 0.5D0)
 C
       DIMENSION COEFF (-MXCOEF:MXCOEF,0:NMNMDR),
@@ -2569,7 +2554,6 @@ C /* Deck NMNDER */
      &                  NCVAL,IDDCMP,MXCOEF,NORDR,NDIME,NTYPE,NDERIV,
      &                  NFINNR,LDPMTX,IFRSTD,NLDPMX,LWORK,FCCAL)
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
       PARAMETER (DMIN = 1.0D-12, D1=1.0D0, D0=0.0D0)
 #include "taymol.h"
@@ -3098,7 +3082,6 @@ C     *** NDISP  -> Number value within the component.                      ***
 C     *************************************************************************
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 C
 #include "trkoor.h"
@@ -3355,7 +3338,6 @@ C    /*Deck prifdr*/
 C
 #include "trkoor.h"
 #include "symmet.h"
-#include "numder.h"
 #include "fcsym.h"
 #include "cbinum.h"
       CHARACTER*(*) TEXT
@@ -3446,7 +3428,6 @@ C     *** Transforming quartic force field to another set of ***
 C     *** coordinates                                        ***
 C     **********************************************************
 #include "implicit.h"
-#include "priunit.h"
       CHARACTER*(*) TEXT
       DIMENSION CR1FDR(NCOOR,NCOOR,NCOOR,NCOOR),
      &          CR2FDR(NCOOR,NCOOR,NCOOR,NCOOR), TRCOOR(NCOOR,NCOOR)
@@ -3509,8 +3490,6 @@ C
 C
       SUBROUTINE HARMAN(SYMCOR,TRAMAT,TMPHES,WORK,NCOOR,LWORK,IPRINT)
 #include "implicit.h"
-#include "priunit.h"
-#include "mxcent.h"
 C
       DIMENSION SYMCOR(NCOOR,NCOOR),
      &          TMPHES(NCOOR,NCOOR), TRAMAT(NCOOR,NCOOR),
@@ -3570,7 +3549,6 @@ C     /* Deck mknrmc */
 #include "nuclei.h"
 #include "cbinum.h"
 #include "numder.h"
-#include "abainf.h"
 #include "dummy.h"
       CHARACTER*6 TXT
       DIMENSION SYMCOR(NCOOR,NCOOR), EIGNVL(NCOOR), EGNVCT(NCOOR,NCOOR),
@@ -3938,11 +3916,8 @@ C     /*Deck trafrc*/
       SUBROUTINE TRAFRC(TDER,FDER,HESNRM,CORNRM,CRTNRM,SYCART,TNRMDR,
      &                  FNRMDR,WORK,NCOOR,NDIMF,NDIMT,LWORK,IPRINT)
 #include "implicit.h"
-#include "mxcent.h"
 #include "priunit.h"
-#include "maxorb.h"
 C
-#include "infpar.h"
 #include "numder.h"
 #include "cbinum.h"
       CHARACTER*80 TEXT
@@ -4430,7 +4405,6 @@ C     /*Deck gsphes*/
 #include "trkoor.h"
 #include "cbiwlk.h"
 #include "cbinum.h"
-#include "gnrinf.h"
       INTEGER BEGIN, LAST
       LOGICAL HESEXS
       CHARACTER TEXT*(*)
@@ -4613,11 +4587,9 @@ C     /* Deck tsths1*/
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "codata.h"
       PARAMETER (DMTHR = 1.0D-9, D1 = 1.0D0)
 #include "trkoor.h"
 #include "nuclei.h"
-#include "cbinum.h"
       DIMENSION SYMCOR(NCOOR,NCOOR), EGNVCT(NCOOR,NCOOR),
      &          HESMWT(NCOOR*(NCOOR+1)/2), DKIN(NCOOR,NCOOR),
      &          TM1TMP(NCOOR,NCOOR),TM2TMP(NCOOR,NCOOR),
@@ -4707,7 +4679,6 @@ C     *******************************************************************
 #include "maxorb.h"
 #include "maxaqn.h"
       PARAMETER (D0 = 0.0D0)
-#include "numder.h"
 #include "trkoor.h"
 #include "symmet.h"
 #include "abainf.h"
@@ -4880,7 +4851,6 @@ C     *** This is a routine that writes out normal  ***
 C     *** coordinates to file, in case of a restart.***
 C     *************************************************
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 C
 #include "trkoor.h"
@@ -4922,7 +4892,6 @@ C     /*Deck rerstr*/
       SUBROUTINE RERSTR(FUNVAL,SYMCOR,RNNORM,FREQ,ICRIRP,NDIME,NINTIN,
      &                  KEND,IDIMAX,IDIMIN,LURSTR,IPRINT,RSTDON)
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 C
 #include "trkoor.h"
@@ -4969,7 +4938,6 @@ C     *************************************************
 C     *** Restart routine for property derivatives. ***
 C     *************************************************
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
       CHARACTER*9 PRPTXT
       DIMENSION WORK(LWORK)
@@ -5077,7 +5045,6 @@ C     *** Subroutine that reads in header of force constant ***
 C     *** restart routine.                                  ***
 C     *********************************************************
 #include "implicit.h"
-#include "priunit.h"
 C
       DIMENSION SYMCOR(NCOOR,NCOOR), RNNORM(NCOOR), FREQ(NCOOR)
       DIMENSION ICRIRP(NCOOR,2)
@@ -5383,7 +5350,6 @@ C     ***********************************************************
 #include "mxcent.h"
 C
 #include "molinp.h"
-#include "fcsym.h"
 #include "ccorb.h"
       LOGICAL FIRST
       CHARACTER*(len_MLINE) WORD(KMLINE)
@@ -5606,7 +5572,6 @@ C     *** symmetry coordinate basis in SYMCOR.              ****
 C     **********************************************************
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
 C
       CHARACTER*9 TYPE
       DIMENSION HESSIN(NCOOR,NCOOR), SYMCOR(NCOOR,NCOOR),
@@ -5689,12 +5654,10 @@ C
 C     /*Deck stppvr*/
       SUBROUTINE STPPVR
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
 C
-#include "inforb.h"
 #include "cbiexc.h"
 #include "pvibav.h"
 #include "symmet.h"
@@ -6138,7 +6101,6 @@ C     **** symmetry adapted coordinates used by the numerical ****
 C     **** differentiation scheme.                            ****
 C     ************************************************************
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
       DIMENSION SYMCOR(NCOOR1,NCOOR1), EGRAD(MXCOOR), SEGRAD(NCOOR1),
      &          COOR(NCOOR1), WORK(LWORK)
@@ -6235,7 +6197,6 @@ C     **** symmetry adapted coordinates used by the numerical ****
 C     **** differentiation scheme.                            ****
 C     ************************************************************
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
       PARAMETER (D1 = 1.0D0, D0 = 0.0D0, KCOL = 6)
 C
@@ -6378,8 +6339,6 @@ C     **************************************************************
 #include "symmet.h"
 #include "nuclei.h"
 #include "pvibav.h"
-#include "numder.h"
-#include "cbinum.h"
        LOGICAL FOUND
        CHARACTER*9 PRPTXT
        DIMENSION TRAMAT(NCOOR,NCOOR), COOR(NCOOR), CRTPRG(NCOOR)
@@ -6640,7 +6599,6 @@ C
 C     /* Deck stccsm */
       SUBROUTINE STCCSM(NSYMCC)
 #include "implicit.h"
-#include "priunit.h"
 C
 #include "inforb.h"
 C
@@ -6658,7 +6616,6 @@ C     /* Deck wrispc */
 *** run the dal2spectro.pl script.                         ***
 **************************************************************
 #include "implicit.h"
-#include "priunit.h"
       CHARACTER*6 TXT
       DIMENSION FREQ(NCOOR), RNNORM(NCOOR), QUBIC(NCOOR,NCOOR,NCOOR),
      &          QUARTC(NCOOR,NCOOR,NCOOR,NCOOR)
@@ -6755,7 +6712,6 @@ C     ***                     this point contributes to     ***
 C     ***                     F(I,J,K), I ne J ne K.        ***
 C     *********************************************************
 #include "implicit.h"
-#include "priunit.h"
       LOGICAL RNPNT1, CLNRGY
 #include "numder.h"
 #include "cbinum.h"
@@ -6799,7 +6755,6 @@ C     *** are equal, so that the one index not equal the two others ***
 C     *** are put first. The indices are returned in INDTMP.        ***
 C     *****************************************************************
 #include "implicit.h"
-#include "priunit.h"
       LOGICAL  EQUAL, FOUND
       INTEGER  INDSTP(3), INDTMP(3)
       INTEGER  ITMP(3)
@@ -6882,7 +6837,6 @@ C     *** Subroutine that checks if the phase of the components ***
 C     *** of the transition dipole moment is correct.           ***
 C     *************************************************************
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "maxaqn.h"
@@ -6932,7 +6886,6 @@ C     *** Subroutine that checks if the phase of the components ***
 C     *** of the cc transition dipole moment is correct.        ***
 C     *************************************************************
 #include "implicit.h"
-#include "priunit.h"
       PARAMETER (THRESH=1.0D-10)
 #include "numder.h"
 #include "prpc.h"
@@ -6994,7 +6947,6 @@ C     *** Subroutine that recognizes the first function value ***
 C     *** of a derivative and returns this in NFIRST.         ***
 C     ***********************************************************
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 C
 #include "trkoor.h"
@@ -7158,7 +7110,6 @@ C
 C     /* Deck trprsc*/
       SUBROUTINE T1PRSC(DVAL,CDVAL,SYMCOR,NDIM1,NDERV,IPRINT)
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
       PARAMETER (D1=1.0D0, D0=0.0D0)
 #include "trkoor.h"
@@ -7472,7 +7423,6 @@ C     *** Routine that reads hessian in the format ***
 C     *** written by the CFOUR program             ***
 C     ************************************************
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "nuclei.h"
 #include "trkoor.h"

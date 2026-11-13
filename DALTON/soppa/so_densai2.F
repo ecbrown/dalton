@@ -14,10 +14,8 @@ C     F. beyer May 2014:
 C     DATA DICTIONARY: DENSAI intent(inout)
 C     FOCKD: intent(in)
 #include "implicit.h"
-#include "priunit.h"
 C
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       PARAMETER (ONE = 1.0D0, TWO = 2.0D0)

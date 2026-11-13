@@ -111,8 +111,6 @@ C
 C     PURPOSE : Calculate fock matrices using distributions.
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "dummy.h"
       PARAMETER (ONE=1.0D00, HALF=0.5D00, FOURTH=0.25D00)
       INTEGER   P,Q,R,S
       DIMENSION FMAT(NBAST,NBAST,NDMAT), DMAT(NBAST,NBAST,NDMAT)
@@ -278,7 +276,6 @@ C     routines instead of GETFCK.
       SUBROUTINE FCKTES(WORK,LWORK,MAXDIF,NODV,NOPV,NOCONT,TKTIME,
      &                  IPRINT,IPRNTA,IPRNTB,IPRNTC,IPRNTD,RETUR)
 #include "implicit.h"
-#include "priunit.h"
       PARAMETER (D1 = 1.0D0)
       LOGICAL NODV, NOPV, NOCONT, TKTIME, RETUR, DIRECT
       DIMENSION WORK(LWORK)
@@ -440,7 +437,6 @@ C     (old integral routines or new ERI integral routines)
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "iratdef.h"
 #include "dummy.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -458,9 +454,7 @@ C   infpar: NODTOT, PARHER
 C   symmet: MAXREP
 C
 #include "infpar.h"
-#include "inforb.h"
 #include "gnrinf.h"
-#include "abainf.h"
 #include "blocks.h"
 #include "cbihr2.h"
 #include "cbieri.h"
@@ -578,7 +572,6 @@ C                       ( only DOREPS and DOCOOR used)
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "iratdef.h"
 #include "mxcent.h"
 #include "maxaqn.h"
 #include "maxorb.h"
@@ -596,7 +589,6 @@ C  CBITWO: IPRINT,IPRNTA,IPRNTB,IPRNTC,IPRNTD,?
 C  GNRINF: 
 C  INFPAR: NODTOT, PARHER
 C
-#include "abainf.h"
 #include "dftcom.h"
 #include "infinp.h"
 #include "inforb.h"

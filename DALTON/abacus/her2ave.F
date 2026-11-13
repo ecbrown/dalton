@@ -24,7 +24,6 @@ C  /* Deck intexp */
      &                  IPRINT,NOPMAT,NODV,EXPECT,LONDON,SUSCEP,DIA2SO,
      &                  ZFS2EL,DDFOCK,SPNORB,IXPAB,IXPCD,IFCTYP)
 #include "implicit.h"
-#include "maxorb.h"
 #include "infpar.h"
 #include "priunit.h"
 #include "maxaqn.h"
@@ -101,7 +100,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "maxaqn.h"
-#include "aovec.h"
 #include "maxorb.h"
 #include "mxcent.h"
       PARAMETER (DP25 = 0.25 D00, DP5 = 0.5 D00,
@@ -137,7 +135,6 @@ C  inforb.h : NASHT
 #include "inforb.h"
 #include "rspprp.h"
 #include "esg.h"
-#include "gnrinf.h"
 
 C     statement functions:
       XAND(I) = PT(IAND(ISYMAX(1,1),I))
@@ -785,7 +782,6 @@ C  /* Deck derout */
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "maxorb.h"
       INTEGER AX, AY, AZ, BX, BY, BZ, CX, CY, CZ, DX, DY, DZ
       DIMENSION DERIV(NINTYP), HESSEE(MXCOOR,MXCOOR)
 C

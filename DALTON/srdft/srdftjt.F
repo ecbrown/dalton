@@ -72,7 +72,6 @@ C*****************************************************************************
 
 #include "mxcent.h"
 #include "maxorb.h"
-#include "dummy.h"
 ! infpar.h : MYNUM, MASTER, NODTOT
 ! srdft_info.h : IATOM_GD
 #include "energy.h"
@@ -82,11 +81,9 @@ C*****************************************************************************
 #include "infinp.h"
 #include "inforb.h"
 #include "infvar.h"
-#include "inftap.h"
 #include "nuclei.h"
 #include "dftinf.h"
 #include "dftcom.h"
-#include "chrnos.h"
       real*8, parameter :: D0 = 0.0D0, DP5 = 0.5D0, D1 = 1.0D0, 
      &                     D2 = 2.0D0, THRELCTOT = 1.0D-7,
      &                     THRESRHO  = 1.0D-8
@@ -665,11 +662,6 @@ C    Modified: 15-08-16, E. Hedegaard, add spin density gradient
 C*****************************************************************************
       implicit none
 #include "priunit.h"
-#include "mxcent.h"
-#include "maxorb.h"
-#include "inforb.h"
-#include "infinp.h"
-#include "dftinf.h"
 #include "dftcom.h"
 
       logical, intent(in) :: triplet
@@ -903,12 +895,7 @@ C     Modified: April-18, H. J. Aa. Jensen, new simpler structure for ESRX_ *and
 C*****************************************************************************
          implicit none
 #include "priunit.h"
-#include "mxcent.h"
-#include "maxorb.h"
 #include "inforb.h"
-#include "infinp.h"
-#include "nuclei.h"
-#include "dftinf.h"
 #include "dftcom.h"
 
       logical, intent(in) :: DOGGA, ERFEXP(0:2), TRIPLET, do_metagga

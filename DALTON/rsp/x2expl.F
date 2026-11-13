@@ -37,8 +37,6 @@ C
 #include "priunit.h"
 #include "wrkrsp.h"
 #include "infrsp.h"
-#include "infpri.h"
-#include "maxorb.h"
 #include "infvar.h"
 #include "qrinf.h"
 C

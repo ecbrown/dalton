@@ -25,7 +25,6 @@ C
       DIMENSION WORK(LWORK)
 C
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
 C------------------

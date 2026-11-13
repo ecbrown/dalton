@@ -28,13 +28,11 @@ C
 #include "mxcent.h"
 #include "maxorb.h"
 #include "iratdef.h"
-#include "dummy.h"
       PARAMETER (D0 = 0.0D0)
       DIMENSION WORK(LWORK)
 C
 #include "abainf.h"
 #include "cbisol.h"
-#include "magone.h"
 #include "energy.h"
 #include "moldip.h"
 #include "dipole.h"
@@ -52,7 +50,6 @@ C
 #include "dftcom.h"
 #include "expopt.h"
 #include "pcmlog.h"
-#include "ccinftap.h"
 #include "gnrinf.h"
 C
 C
@@ -2378,7 +2375,6 @@ C
 #include "maxaqn.h"
 #include "codata.h"
 #include "aovec.h"
-#include "ccinftap.h"
       PARAMETER ( D0 = 0.0D0 , D2 = 2.0D0,
      *            D3 = 3.0D0, D100 = 100.0D0)
       CHARACTER NAME*6, SPDCAR*1, LAPRPC*8, mlab1*8, mlab2*8, mlab3*8
@@ -3089,7 +3085,6 @@ C
 #include "priunit.h"
 #include "dummy.h"
 #include "mxcent.h"
-#include "maxorb.h"
 C
 #include "past.h"
 #include "energy.h"
@@ -3245,8 +3240,6 @@ C  /* Deck timsta */
      *                     TIMLRS,TIMTRP,TIMEXC,TIMAAT,TIMLNR,TIMCTO)
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
-#include "infpri.h"
 #include "abainf.h"
       IF (TIMALL .LE. 1.0D0) RETURN ! only output if > 1s total CPU time
       CALL HEADER('CPU time statistics for ABACUS',0)
@@ -3299,7 +3292,6 @@ C Feb 05 djw - principal axis displays included.
       DIMENSION WRK(3), IWRK(3), AXES(3,3), PVAL(6)
 #include "symmet.h"
 #include "quadru.h"
-#include "abainf.h"
       CHARACTER*6 ABC(3)
       DATA ABC /'Q_aa','Q_bb','Q_cc'/
 C
@@ -3353,7 +3345,6 @@ C
 C  /* Deck secres */
       SUBROUTINE SECRES(IPRINT)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "maxorb.h"
 #include "mxcent.h"
@@ -3383,15 +3374,9 @@ C
 C  /* Deck octres */
       SUBROUTINE THRDRES(IPRINT)
 #include "implicit.h"
-#include "priunit.h"
-#include "maxaqn.h"
-#include "maxorb.h"
-#include "mxcent.h"
       PARAMETER (DM1 = -1.0D0, D1 = 1.0D0)
       DIMENSION SECNDT(3,3)
-#include "symmet.h"
 #include "thimom.h"
-#include "abainf.h"
 C
       CALL TITLER('ABACUS - Molecular third order moments','*',113)
       CALL DCOPY(27,THDMEL,1,THDTOT,1)
@@ -3919,8 +3904,6 @@ C  /* Deck iniall */
       SUBROUTINE ABAINIALL
 C
 #include "implicit.h"
-#include "mxcent.h"
-#include "abainf.h"
 C
       CALL NUCINI
       CALL ONEINI

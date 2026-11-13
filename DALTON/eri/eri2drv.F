@@ -32,7 +32,6 @@ C
 #include "cbiher.h"
 #include "cbieri.h"
 #include "erisel.h"
-#include "eribuf.h"
 #include "gnrinf.h"
 #include "infpar.h"
 
@@ -301,14 +300,12 @@ C
 C  /* Deck er2ini */
       SUBROUTINE ER2INI
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "cbiher.h"
 #include "cbieri.h"
 #include "erisel.h"
 #include "ericom.h"
-#include "gnrinf.h"
 
 #include "lbuf_aotwoint.h"
 
@@ -374,9 +371,7 @@ C
 C     July 2015, hjaaj
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
-#include "maxorb.h"
 C
 C nuclei.h : NBASIS
 C cbiher.h : TWOBYTEPACKING
@@ -407,10 +402,8 @@ C
 C  /* Deck er2int */
       SUBROUTINE ER2INT(CCFBT,INDXBT,WORK,LWORK)
 #include "implicit.h"
-#include "iratdef.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "aovec.h"
 #include "maxaqn.h"
 #include "maxorb.h"
 #include "dummy.h"
@@ -418,11 +411,9 @@ C  /* Deck er2int */
       LOGICAL WRTINT_SAVE
 #include "ccom.h"
 #include "cbieri.h"
-#include "ericom.h"
 #include "erithr.h"
 #include "erimem.h"
 #include "aobtch.h"
-#include "odbtch.h"
 #include "symmet.h"
 #include "inforb.h"
 C
@@ -547,11 +538,9 @@ C  /* Deck odcdrv */
       USE SO_PARUTILS, ONLY: SOPPA_NUM_ACTIVE
 #endif
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "aovec.h"
       DIMENSION IODCL1(NODCL1,NITCL), IODCL2(NODCL2,NITCL),
      &          IODBC1(NODBC1,NITBC), IODBC2(NODBC2,NITBC),
      &          RODBC1(NODBC1,NRTBC), RODBC2(NODBC2,NRTBC),
@@ -713,10 +702,8 @@ C  /* Deck odcdr1 */
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "aovec.h"
 #include "maxaqn.h"
 #include "maxorb.h"
-#include "eribuf.h"
 #include "dummy.h"
 #include "cbieri.h"
 #include "erithr.h"
@@ -1305,10 +1292,6 @@ C  /* Deck odcpar */
      &                  CCFBT,INDXBT,NCOUNT,CSQ,WORK,LWORK,IPRINT)
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
-#include "aovec.h"
-#include "maxaqn.h"
-#include "maxorb.h"
       LOGICAL LSTBCH
       DIMENSION IODBC1(NODBC1,NITBC), IODBC2(NODBC2,NITBC),
      &          IODPP1(NODPP1,NITPP), IODPP2(NODPP2,NITPP),
@@ -1322,12 +1305,9 @@ C  /* Deck odcpar */
      &          FMAT(*), DMAT(*), IFCTYP(*), D2MAT(*), ID2MAT(*),
      &          BUF(*), IBUF(*),
      &          CCFBT(*), INDXBT(*), NCOUNT(*), CSQ(*), WORK(LWORK)
-#include "aobtch.h"
 #include "cbieri.h"
 #include "ericom.h"
-#include "erimem.h"
 #include "erithr.h"
-#include "eribuf.h"
 #include "odclss.h"
 #include "erista.h"
 #include "hertop.h"
@@ -1435,11 +1415,6 @@ C  /* Deck odcpa2 */
      &                  D2MAT,ID2MAT,
      &                  BUF,IBUF,CSQ,CCFBT,INDXBT,NCOUNT,IPASS,IPRINT)
 #include "implicit.h"
-#include "priunit.h"
-#include "mxcent.h"
-#include "aovec.h"
-#include "maxaqn.h"
-#include "maxorb.h"
       LOGICAL LSTBCH
       DIMENSION IODPP1(NODPP1,NITPP), IODPP2(NODPP2,NITPP),
      &          RODPP1(NODPP1,NRTPP), RODPP2(NODPP2,NRTPP),
@@ -1451,11 +1426,7 @@ C  /* Deck odcpa2 */
      &          FMAT(*), DMAT(*), IFCTYP(*), D2MAT(*), ID2MAT(*),
      &          BUF(*), IBUF(*),
      &          CCFBT(*), CSQ(*), INDXBT(*), NCOUNT(*), WORK(LWORK)
-#include "aobtch.h"
 #include "ericom.h"
-#include "erimem.h"
-#include "erithr.h"
-#include "eribuf.h"
 #include "odclss.h"
 #include "erista.h"
 #include "hertop.h"
@@ -1577,10 +1548,6 @@ C  /* Deck odcpas */
      &                  WORK,LWORK,IPASS,IPRINT)
 #include "implicit.h"
 #include "priunit.h"
-#include "maxaqn.h"
-#include "mxcent.h"
-#include "maxorb.h"
-#include "aovec.h"
       DIMENSION IODPP1(NODPP1,NITPP), IODPP2(NODPP2,NITPP),
      &          RODPP1(NODPP1,NRTPP), RODPP2(NODPP2,NRTPP),
      &          ROD1(NPQBCS,NPRFAB,3),
@@ -1602,13 +1569,9 @@ C  /* Deck odcpas */
      &          ALPHA(NPPX), FACPQ(NPPS), HEXPP(NPPX), HEXPQ(NPPX),
      &          COORPQ(NPPX,3), CSQ(*), CCFBT(*), INDXBT(*), NCOUNT(*),
      &          WORK(LWORK)
-#include "cbieri.h"
 #include "odclss.h"
 #include "ericom.h"
-#include "eriao.h"
-#include "eribuf.h"
 #include "hertop.h"
-#include "aobtch.h"
 C
       IF (IPRINT .GT. 10) THEN
          CALL TITLER('Output from ODCPAS','*',103)
@@ -1681,7 +1644,6 @@ C  /* Deck erint0 */
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "aovec.h"
 #include "dummy.h"
       DIMENSION FMAT(*), DMAT(*), IFCTYP(*), D2MAT(*), ID2MAT(*), 
      &          CSQ(*), BUF(*), IBUF(*),
@@ -1705,8 +1667,6 @@ C  /* Deck erint0 */
 #include "cbieri.h"
 #include "odclss.h"
 #include "ericom.h"
-#include "eriao.h"
-#include "eribuf.h"
 #include "hertop.h"
 #include "nuclei.h"
 #include "aobtch.h"
@@ -2057,10 +2017,6 @@ C  /* Deck erints */
      &                  NDIMD,IPRINT)
 #include "implicit.h"
 #include "priunit.h"
-#include "maxaqn.h"
-#include "mxcent.h"
-#include "maxorb.h"
-#include "aovec.h"
 C
 C     Arrays for Gaussian-damped R12 integrals (WK/UniKA/04-11-2002).
       DIMENSION HARGE(*), HARGF(*), HALPH(*), HBETA(*), HPRE1(*), 
@@ -2090,11 +2046,8 @@ c     C. Villani Uni-KA, Feb 2005
 #include "ericom.h"
 #include "eriao.h"
 #include "erisop.h"
-#include "eribuf.h"
 #include "hertop.h"
 #include "r12int.h"
-#include "aobtch.h"
-#include "clsfmm.h"
 C
       IF (IPRINT .GT. 10) THEN
          CALL TITLER('Output from ERINTS','*',103)
@@ -2783,7 +2736,6 @@ C  /* Deck lmnprp */
 #include "maxaqn.h"
       DIMENSION LMNPWR(KCKMAX,NHKMAX,3), LMNSYM(KCKMAX,NHKMAX,2,0:7)
 #include "ericom.h"
-#include "eriao.h"
 #include "ccom.h"
 #include "sphtrm.h"
 

@@ -2561,7 +2561,6 @@ C           WRITE(6,*) ' JSTR and LEX ', JSTR,LEX
 #include "strbas.inc"
 #include "cgas.inc"
 #include "gasstr.inc"
-#include "csm.inc"
 *. Specific input
       INTEGER ITPFGS(*), ISMFGS(*)
       INTEGER NNSTSGP(MXPNSMST,*), IISTSGP(MXPNSMST,*)
@@ -3391,7 +3390,6 @@ C
 *. General Input
 #include "mxpdim.inc"
 C     COMMON/BIGGY/WORK(MXPWRD)
-#include "wrkspc.inc"
 #include "orbinp.inc"
 #include "strinp.inc"
 #include "stinf.inc"
@@ -4083,7 +4081,6 @@ C
 #include "gasstr.inc"
 #include "strbas.inc"
 #include "csm.inc"
-#include "cstate.inc"
 #include "lucinp.inc"
 #include "stinf.inc"
 #include "strinp.inc"
@@ -4965,7 +4962,6 @@ C?      CALL IWRTMA(IREOSPGP,1,NSPGP,1,NSPGP)
       IMPLICIT REAL*8(A-H,O-Z)
 #include "mxpdim.inc"
 C     COMMON/BIGGY/WORK(MXPWRD)
-#include "wrkspc.inc"
 #include "orbinp.inc"
 #include "strinp.inc"
 #include "stinf.inc"

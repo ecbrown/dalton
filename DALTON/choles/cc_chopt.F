@@ -1600,7 +1600,6 @@ C
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "dummy.h"
-#include "ccinftap.h"
 #include "cc_cho.h"
 C
 C---------------------------
@@ -1783,7 +1782,6 @@ C
 C              ISYM is the symmetry of the integrals.
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION XJIKA(*), XIJKA(*)
 #include "ccorb.h"
 #include "ccsdsym.h"
@@ -1853,7 +1851,6 @@ C     Henrik Koch and Alfredo Sanchez.    Aug 1999
 C
 C
 #include "implicit.h"
-#include "priunit.h"
 C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0)
 C
@@ -2000,7 +1997,6 @@ C     Henrik Koch and Alfredo Sanchez.    Aug 1999
 C
 C
 #include "implicit.h"
-#include "priunit.h"
 C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0)
 C
@@ -2065,7 +2061,6 @@ C     Henrik Koch and Alfredo Sanchez.    Aug 1999
 C
 C
 #include "implicit.h"
-#include "priunit.h"
 C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
 C
@@ -2102,7 +2097,6 @@ C     Henrik Koch and Alfredo Sanchez.    Aug 1999
 C
 C
 #include "implicit.h"
-#include "priunit.h"
 C
       INTEGER A,B
 C
@@ -2127,13 +2121,11 @@ C     Henrik Koch and Alfredo Sanchez.    Aug 1999
 C
 C
 #include "implicit.h"
-#include "priunit.h"
 C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
 C
       DIMENSION XMAT(NCD,NA),Y1MAT(NC,NA,ND),Y2MAT(NC,NA,ND)
 C
-#include "ccorb.h"
 #include "ccsdsym.h"
 C
 C
@@ -2161,7 +2153,6 @@ C     Henrik Koch and Alfredo Sanchez.    Aug 1999
 C
 C
 #include "implicit.h"
-#include "priunit.h"
 C
 #include "ccorb.h"
 #include "ccsdsym.h"
@@ -2192,7 +2183,6 @@ C     XINT is packed under symmetries of C. Inside each C symmetry
 C     block, the packing is (em,c,a)
 C
 #include "implicit.h"
-#include "priunit.h"
 C
 #include "ccorb.h"
 #include "ccsdsym.h"
@@ -2261,7 +2251,6 @@ C
 C     CCSD(T) energy correction with Cholesky decomposition.
 C
 #include "implicit.h"
-#include "priunit.h"
 C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0)
 C
@@ -2270,7 +2259,6 @@ C
       DIMENSION WORK(LWORK)
 C
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
 C------------------------
@@ -2325,7 +2313,6 @@ C
       DIMENSION FOCC(*),FVIR(*),OMEG(*),CHOELE(MAXCHO)
 C
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       NDIMP = (NRHFT+1)*NRHFT*NVIRT/2 + (NVIRT+1)*NVIRT*NRHFT/2
@@ -2402,7 +2389,6 @@ C
       DIMENSION IOF2(8)
 C
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
 C
@@ -2585,7 +2571,6 @@ C     Henrik Koch and Alfredo Sanchez.    Aug 1999
 C
 C
 #include "implicit.h"
-#include "priunit.h"
 C
       DIMENSION XKINT(NB,NA),XLINT(NB,NA),CHOVEC(NB) 
 C
@@ -2606,7 +2591,6 @@ C     Henrik Koch and Alfredo Sanchez.    Aug 1999
 C
 C
 #include "implicit.h"
-#include "priunit.h"
 C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
 C
@@ -2648,7 +2632,6 @@ C     Henrik Koch and Alfredo Sanchez.    Aug 1999
 C
 C
 #include "implicit.h"
-#include "priunit.h"
 C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
 C
@@ -2693,7 +2676,6 @@ C     Henrik Koch and Alfredo Sanchez.    Aug 1999
 C
 C
 #include "implicit.h"
-#include "priunit.h"
 C
       INTEGER A
 C
@@ -2717,7 +2699,6 @@ C     Henrik Koch and Alfredo Sanchez.    Aug 1999
 C
 C
 #include "implicit.h"
-#include "priunit.h"
 C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
 C
@@ -3178,7 +3159,6 @@ C     Henrik Koch and Alfredo Sanchez.    Aug 1999
 C
 C
 #include "implicit.h"
-#include "priunit.h"
 C
       PARAMETER (TWO = 2.0D0)
 C
@@ -3251,13 +3231,11 @@ C     Henrik Koch and Alfredo Sanchez.    Aug 1999
 C
 C
 #include "implicit.h"
-#include "priunit.h"
 C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
 C
       DIMENSION XIINT(*),XJINT(*),XINTD(*),XINTW(*)
 C
-#include "ccorb.h"
 #include "ccsdsym.h"
 C
 C---------------------------
@@ -3296,7 +3274,6 @@ C
       DIMENSION FOCKD(*),CHOELE(*),OCCHO(*),VICHO(*)
 C
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
 C
@@ -3430,7 +3407,6 @@ C
 C     Scale T2 subblocks with occupied part of Cholesky vector.
 C
 #include "implicit.h"
-#include "priunit.h"
 C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       PARAMETER (THRES = 1.0D-13)
@@ -3476,7 +3452,6 @@ C
 C     Scale integrals with Cholesky vectors.
 C
 #include "implicit.h"
-#include "priunit.h"
 C
       DIMENSION XINTI(*),XINTJ(*),VICHO(*) 
       DIMENSION IOFF2(8)
@@ -3913,7 +3888,6 @@ C     Henrik Koch and Alfredo Sanchez.    Aug 1999
 C
 C
 #include "implicit.h"
-#include "priunit.h"
 C
       PARAMETER (TWO = 2.0D0)
 C
@@ -3985,7 +3959,6 @@ C
 C     Scale T2 subblocks with virtual part of Cholesky vector.
 C
 #include "implicit.h"
-#include "priunit.h"
 C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       PARAMETER (THRES = 1.0D-13)
@@ -4032,7 +4005,6 @@ C
 C     Extract 2CME of (bj|ik) integrals (ordered as (jk,i,b)).
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION XOINT(*), XKINT(*)
 #include "ccorb.h"
 #include "ccsdsym.h"
@@ -4086,7 +4058,6 @@ C
 C     Scale occupied integrals.
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION XKINT(*), CHOO(*)
 #include "ccorb.h"
 #include "ccsdsym.h"
@@ -4125,7 +4096,6 @@ C
       DIMENSION FOCKD(*),CHOELE(*),OCCHO(*),VICHO(*)
 C
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
 C
@@ -4753,7 +4723,6 @@ C     Extract T2 amplitudes as s(dlk,a)
 C     s(dlk,a) = 2 t(da,lk) - t(da,kl)
 C
 #include "implicit.h"
-#include "priunit.h"
 C
       PARAMETER (XMONE = -1.0D0, TWO = 2.0D0)
 C
@@ -4814,7 +4783,6 @@ C     Extract T2 amplitudes as s(cjb,i)
 C     s(cjb,i) = 2 t(cb,ji) - t(bc,ji)
 C
 #include "implicit.h"
-#include "priunit.h"
 C
       PARAMETER (XMONE = -1.0D0, TWO = 2.0D0)
 C
@@ -4943,7 +4911,6 @@ C
       DIMENSION FOCKD(*),CHOELE(*),OCCHO(*),VICHO(*)
 C
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
 C
@@ -5077,7 +5044,6 @@ C
       DIMENSION FOCKD(*),CHOELE(*),OCCHO(*),VICHO(*)
 C
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
 C
@@ -5895,7 +5861,6 @@ C
 C     Extract subblocks of T2VO.
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION T2VO(*), T21(*), T22(*)
 #include "ccorb.h"
 #include "ccsdsym.h"
@@ -6006,7 +5971,6 @@ C
 C     Extract occupied integrals.
 C
 #include "implicit.h"
-#include "priunit.h"
       INTEGER DLIJ
       DIMENSION XKINT(*), XKIN1(*), XKIN2(*)
       INTEGER IOFF4(8)
@@ -6125,7 +6089,6 @@ C
 C     Extract T2 amplitudes as 2CME and their transposed.
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION T2VO(*), T25(*), T26(*)
       INTEGER IOFF3(8)
       INTEGER BJ
@@ -6252,7 +6215,6 @@ C     Resort virtual integrals and set up corresponding index array
 C     IOFF2.
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION XJINT(*),XJ1(*),XJ2(*)
       INTEGER IOFF2(8)
       INTEGER DE,EI,DI,BI,DEBI,EIDB,DIEB
@@ -6403,7 +6365,6 @@ C     Sort amplitudes and set up corresponding index array
 C     IOFF3.
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION T2VO(*),T2AM3(*),T2AM4(*)
       INTEGER IOFF3(8)
 #include "ccorb.h"
@@ -6568,7 +6529,6 @@ C
 C     Sort virtual integrals for I term.
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION XKINT(*), XKTIL(*)
       INTEGER IOFSET(8),IOFF4(8)
       INTEGER AJ, EA
@@ -6638,7 +6598,6 @@ C     Sort amplitudes and set up corresponding index array
 C     IOFF5.
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION T2VO(*),T2AM1(*),T2AM2(*)
       INTEGER IOFF5(8)
 #include "ccorb.h"
@@ -6788,7 +6747,6 @@ C
 C     Scale amplitudes for I term.
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION T2AM1(*),T2AM2(*),CHOVEC(*)
       INTEGER IOFF5(8)
       INTEGER AI,CK,CKAI
@@ -6932,7 +6890,6 @@ C
 C       W(aj,bi) =   Sum(de) d(dej) (dj|ea) * (id|be)
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION XJ1(*),XJ2(*),T3(*),T4(*),XK(*),T1(*),T2(*)
       DIMENSION VMAT(*),WMAT(*),QMAT(*),RMAT(*)
       INTEGER IOFF2(8),IOFF3(8),IOFF4(8),IOFF5(8)
@@ -7836,7 +7793,6 @@ C        M1(ai,#bj) = L(ia,jb)
 C        M2(ai,#bj) = L(ja,ib)
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION XIAJB(*),XM1(*),XM2(*)
       INTEGER IOFF3(8)
       INTEGER AI,BJ,AJ,BI,AIBJ,AJBI
@@ -7976,7 +7932,6 @@ C
 C        M3(da,#ik) = L(ia,kd)
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION XIAJB(*),XM3(*)
       INTEGER IOFF4(8)
       INTEGER AI,DK,DKAI,DA
@@ -8073,7 +8028,6 @@ C        T1(ck,a#i)  = T(ck,ai), ordering: IOFF5.
 C        T2(ck,a#i)  = T(ci,ak), ordering: IOFF5.
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION T2VO(*),T1(*),T2(*)
       INTEGER IOFF5(8)
 #include "ccorb.h"
@@ -8220,7 +8174,6 @@ C
 C        T4(ck,#b#i)  = T(ck,bi), ordering: IOFF6.
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION T2VO(*),T4(*)
       INTEGER IOFF6(8)
 #include "ccorb.h"
@@ -8304,7 +8257,6 @@ C     I1(aj,#bd) = d(dj,#b) * I(dj,a;#b), ordering: IOFF1
 C     J2(da,#bj) = d(dj,a)  * J(dj,a;#b), ordering: IOFF2
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION XJINT(*),XIINT(*),XJ1(*),XJ2(*),XI1(*),CHOV(*),CHOL(*)
       INTEGER IOFF1(8),IOFF2(8),IOFT1(8)
       INTEGER AJ,BJ,DJ,DA,BD,DJB,DJA,AJBD,DABJ,DJAB
@@ -8464,7 +8416,6 @@ C        T3(ck,a#i)   <- d(ck,#i) * T3(ck,a#i),   ordering: IOFF5.
 C        T4(#b#i,k,c) <- d(ck,#i) * T4(#b#i,k,c), ordering: IOFF6.
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION T1(*),T2(*),T3(*),T4(*),CHOO(*)
       INTEGER IOFF5(8),IOFF6(8),IOFT1(8)
       INTEGER AI,CK,BI
@@ -8980,7 +8931,6 @@ C
 C        M(#b,ikc) = L(ib,kc)
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION XIAJB(*)
       DIMENSION XMINT(NUMIB,*)
 #include "ccorb.h"
@@ -9046,7 +8996,6 @@ C
 C     T2IJCA(ijc,a) = T2VO(ac,ij)
 C
 #include "implicit.h"
-#include "priunit.h"
 C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
 C
@@ -10201,7 +10150,6 @@ C     T1(a#i,#kb) = T(ai,bk) = T2VO(ab,ik), ordering: IOFT12
 C     T2(a#i,#kb) = T(ak,bi) = T2VO(ab,ki), ordering: IOFT12
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION T2VO(*),T1(*),T2(*)
       INTEGER IOFT12(8)
 #include "ccorb.h"
@@ -10295,7 +10243,6 @@ C
 C     T3(cd,l#k) = T(ck,dl) = T2VO(cd,kl), ordering: IOFT3.
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION T2VO(*),T3(*)
       INTEGER IOFT3(8)
 #include "ccorb.h"
@@ -10357,7 +10304,6 @@ C     K4(bj,#k#i) = 2*(bj|ki)  - (bi|kj)
 C                 = 2*K(jki,b) - K(ikj,b).
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION XKINT(*),XK4(*)
       INTEGER BJKI
 #include "ccorb.h"
@@ -10432,7 +10378,6 @@ C
 C     K3(b,#kj#i) = (bj,ki) = K(jki,b), ordering: IOFK3.
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION XKINT(*),XK3(*)
       INTEGER IOFK3(8)
       INTEGER BKJI
@@ -10517,7 +10462,6 @@ C     K1(dl,j#k) = (dl|kj) = K(lkj,d), ordering: IOFK12
 C     K2(dl,j#k) = (dj|kl) = K(jkl,d), ordering: IOFK12
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION XKINT(*),XK1(*),XK2(*)
       INTEGER IOFK12(8)
 #include "ccorb.h"
@@ -10728,7 +10672,6 @@ C     M2(bj,a#i) = L(ja,ib) = X(bi,aj), ordering: IOFM12
 C     M3(ab,j#i) = L(ia,jb) = X(bj,ai), ordering: IOFM3
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION XIAJB(*),XM1(*),XM2(*),XM3(*)
       INTEGER IOFM12(8),IOFM3(8)
       INTEGER AI,BJ,BI,AJ,BJAI,BIAJ,AB
@@ -11382,7 +11325,6 @@ C
 C                  = 2*T2VO(ba,ji) - T2VO(ba,ij)
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION T2VO(*),TAM(*)
       INTEGER BAIJ,BAJI,AI,BJAI
 #include "ccorb.h"
@@ -11445,7 +11387,6 @@ C
 C     M(kl,c,#a) = XIAJB(ck,al).
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION XIAJB(*),XM(*)
       INTEGER AL,CK,CKAL
 #include "ccorb.h"
@@ -11523,7 +11464,6 @@ C
       DIMENSION FOCKD(*),CHOELE(*),CHOL(*),OCCHO(*),VICHO(*)
 C
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
 C
@@ -11753,7 +11693,6 @@ C
       DIMENSION FOCKD(*),CHOELE(*),CHOL(*),OCCHO(*),VICHO(*)
 C
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       IF (ICHO .GT. NUMCHO) THEN
@@ -12068,7 +12007,6 @@ C        XKSUB(klc,#i) = (ck|#il) = (kc|l#i)
 C                      = XKINT(kl,#i,c)
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION XKINT(*), XKSUB(*)
 #include "ccorb.h"
 #include "ccsdsym.h"
@@ -12800,7 +12738,6 @@ C      for each ISYMI all j values in the batch
 C     
 C  
 #include "implicit.h"
-#include "priunit.h"
 C
 #include "ccorb.h"
 #include "ccsdsym.h"
@@ -12904,7 +12841,6 @@ C                         T3(em;ka) = t(em,ak) = T(ea,mk)
 C                         T4(em;ka) = t(ek,am) = T(ea,km)
 C     
 #include "implicit.h"
-#include "priunit.h"
 C
 #include "ccorb.h"
 #include "ccsdsym.h"
@@ -12981,7 +12917,6 @@ C
 C     Scale T21 T23 T24 amplitudes with cholesky update
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION T21(*),T23(*),T24(*),VCCHO(*),IOFFT(8),IOFFD(8)
 #include "ccorb.h"
 #include "ccsdsym.h"
@@ -13020,7 +12955,6 @@ C
 C     Scale I and J integrals with cholesky actual vector
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION XITINT(*),XJTINT(*),XIINT(*),XJINT(*),
      &          CCHOO(*),IOFFINT(8),IOFFD(8)
 #include "ccorb.h"
@@ -13069,7 +13003,6 @@ C
       DIMENSION FOCKD(*),CHOELE(*),OCCHO(*),VICHO(*)
 C
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
 C
@@ -13724,7 +13657,6 @@ C                    J(dl,kj) = (lk|jd)
 C     from XOINT(lj,k;d) = (jk|ld) 
 C     
 #include "implicit.h"
-#include "priunit.h"
 C
 #include "ccorb.h"
 #include "ccsdsym.h"
@@ -13796,7 +13728,6 @@ C           J(bc,j;a) = (cj|ab) = X(cj,b;a)
 C     X represents the integrals as in CHO_VI1
 C     
 #include "implicit.h"
-#include "priunit.h"
 C
 #include "ccorb.h"
 #include "ccsdsym.h"
@@ -13914,7 +13845,6 @@ C                 T21(dl,i;a) = t(ad,li)
 C                 T22(dl,i;a) = t(ad,il) 
 C     
 #include "implicit.h"
-#include "priunit.h"
 C
 #include "ccorb.h"
 #include "ccsdsym.h"
@@ -13996,9 +13926,7 @@ C           M(bc,j;a) = 2(bj|ca) - (cj|ba)
 C           N(bc,j;a) = 2(cj|ba) - (bj|ca)
 C      
 #include "implicit.h"
-#include "priunit.h"
 C
-#include "ccorb.h"
 #include "ccsdsym.h"
 C     
       DIMENSION XMINT(*),XNINT(*),CHOV(*) 
@@ -14030,9 +13958,7 @@ C           T21(dl,i;a) --> d(dl,i) * t(ad,li)
 C           T22(dl,i;a) --> d(dl,i) * t(ad,il)
 C     
 #include "implicit.h"
-#include "priunit.h"
 C
-#include "ccorb.h"
 #include "ccsdsym.h"
 C     
       DIMENSION T21(*),T22(*),CHOO(*) 
@@ -14074,7 +14000,6 @@ C
       DIMENSION FOCKD(*),CHOELE(*),OCCHO(*),VICHO(*)
 C
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
 *     do i = 1,ncki(isymdli)
@@ -14576,7 +14501,6 @@ C                    J(dl,kj) = (lk|jd)
 C     from XOINT(lj,k;d) = (jk|ld) 
 C     
 #include "implicit.h"
-#include "priunit.h"
 C
 #include "ccorb.h"
 #include "ccsdsym.h"
@@ -14648,7 +14572,6 @@ C     M(bc,j;#a) = 2 J(bj,c;#a) - J(cj,b;#a)
 C     N(bj,j;#a) = 2 J(cj,b;#a) - J(bj,c;#a)
 C     
 #include "implicit.h"
-#include "priunit.h"
 C
 #include "ccorb.h"
 #include "ccsdsym.h"
@@ -14715,7 +14638,6 @@ C                 T21(dl,i;a) = t(ad,li)
 C                 T22(dl,i;a) = t(ad,il) 
 C     
 #include "implicit.h"
-#include "priunit.h"
 C
 #include "ccorb.h"
 #include "ccsdsym.h"
@@ -14786,9 +14708,7 @@ C           M(bc,j;a) = 2(bj|ca) - (cj|ba)
 C           N(bc,j;a) = 2(cj|ba) - (bj|ca)
 C      
 #include "implicit.h"
-#include "priunit.h"
 C
-#include "ccorb.h"
 #include "ccsdsym.h"
 C     
       DIMENSION XMINT(*),XNINT(*),CHOV(*) 
@@ -14820,9 +14740,7 @@ C           T21(dl,i;a) --> d(dl,i) * t(ad,li)
 C           T22(dl,i;a) --> d(dl,i) * t(ad,il)
 C     
 #include "implicit.h"
-#include "priunit.h"
 C
-#include "ccorb.h"
 #include "ccsdsym.h"
 C     
       DIMENSION T21(*),T22(*),CHOO(*) 
@@ -14864,7 +14782,6 @@ C
       DIMENSION FOCKD(*),CHOELE(*),OCCHO(*),VICHO(*)
 C
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
 C
@@ -15682,7 +15599,6 @@ C     ordered for a i batch with a fixed ISYMI
 C     from core XOINT(mi,k;c)=(cm|ik)
 C        
 #include "implicit.h"
-#include "priunit.h"
 C
 #include "ccorb.h"
 #include "ccsdsym.h"
@@ -15777,7 +15693,6 @@ C     ordered for a j batch with a fixed ISYMJ
 C     from core XOINT(ml,j;c)=(cm|lj)
 C        
 #include "implicit.h"
-#include "priunit.h"
 C
 #include "ccorb.h"
 #include "ccsdsym.h"
@@ -15845,7 +15760,6 @@ C     Extract amplitudes:
 C        T21(ab,#i#j) = s(ai,bj) = 2*T2VO(ab,ij) - T2VO(ab,ji)
 C        
 #include "implicit.h"
-#include "priunit.h"
 C
       DIMENSION T2VO(*),T21(*)
 C      
@@ -15911,7 +15825,6 @@ C
       DIMENSION FOCKD(*),CHOELE(*),OCCHO(*),VICHO(*)
 C
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
 C
@@ -16060,12 +15973,9 @@ C     Scale s(ab,#i#j) with cholesky update vector:
 C        s(ab,#i#j)d(ab#i)
 C
 #include "implicit.h"
-#include "priunit.h"
 C
       DIMENSION T21(*),CHOV(*)
 C
-#include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       NABI = NMATAB(ISYMAB)*NUMII
@@ -16092,12 +16002,10 @@ C        d(cml)*I(cm,l#j)
 C        d(cml)*J(cm,l#j)
 C
 #include "implicit.h"
-#include "priunit.h"
 C
       DIMENSION XIINT(*),XJINT(*),CHOO(*),IOFFJ(*)
 C
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       DO ISYML = 1,NSYM
@@ -16526,7 +16434,6 @@ C     Extract amplitudes:
 C        T21(abk;#i) = s(ak,bi) = 2*T2VO(ab,ki) - T2VO(ab,ik)
 C        
 #include "implicit.h"
-#include "priunit.h"
 C
 #include "ccorb.h"
 #include "ccsdsym.h"
@@ -16576,7 +16483,6 @@ C
 C           Extract I(clm;#i) = (cl|im) = XOINT(li,m;c)
 C     
 #include "implicit.h"
-#include "priunit.h"
 C
 #include "ccorb.h"
 #include "ccsdsym.h"
@@ -16636,7 +16542,6 @@ C
 C     Extract T22(abk;#j) = t(ak,bj) = T2VO(ab,kj)
 C        
 #include "implicit.h"
-#include "priunit.h"
 C
 #include "ccorb.h"
 #include "ccsdsym.h"
@@ -16684,7 +16589,6 @@ C           Extract L(clm;#j) = L_{mjlc} = 2*(mj|lc) - (mc|lj)
 C                             = 2*XOINT(lm,j;c) - XOINT(ml,j;c)
 C     
 #include "implicit.h"
-#include "priunit.h"
 C
       DIMENSION XOINT(*),XLINT(*)
 C     
@@ -16771,7 +16675,6 @@ C
       DIMENSION FOCKD(*),CHOELE(*),OCCHO(*),VICHO(*)
 C
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
 C
@@ -16920,12 +16823,9 @@ C     Scale T22(abk;#j) with cholesky update vector:
 C        d(abk)*T22(abk;#j)
 C
 #include "implicit.h"
-#include "priunit.h"
 C
       DIMENSION T22(*),CHOV(*)
 C
-#include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       ISYMABK = ISYMJ
@@ -16950,12 +16850,9 @@ C     Scale L(clm;#j) with cholesky update vector:
 C        d(clm)*L(clm;#j)
 C
 #include "implicit.h"
-#include "priunit.h"
 C
       DIMENSION XLINT(*),CHOO(*)
 C
-#include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       ISYMCLM = ISYMJ

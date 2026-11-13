@@ -44,7 +44,6 @@ C
       LOGICAL LOCDBG
       PARAMETER (LOCDBG = .FALSE.)
 #include "dummy.h"
-#include "iratdef.h"
 #include "cclr.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
@@ -64,7 +63,6 @@ C
 #include "cclc1rsp.h"
 #include "cccr2rsp.h"
 #include "cccl2rsp.h"
-#include "leinf.h"
 #include "ccpl1rsp.h"
 #include "cctpainf.h"
 Cholesky
@@ -611,16 +609,9 @@ C----------------------------------------------------------------------
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccorb.h"
-#include "iratdef.h"
-#include "cclr.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
-#include "ccl1rsp.h"
 #include "ccr1rsp.h"
-#include "ccroper.h"
 #include "dummy.h"
 C
       PARAMETER( ONE = 1.0D00 )
@@ -757,11 +748,6 @@ C
 C-----------------------------------------------------------------------
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "maxorb.h"
-#include "ccorb.h"
-#include "iratdef.h"
-#include "cclr.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
 #include "ccrc1rsp.h"
@@ -827,10 +813,7 @@ c /* deck cc_r2gd */
 #include "ccorb.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
-#include "ccroper.h"
-#include "ccr1rsp.h"
 #include "ccr2rsp.h"
-#include "cco2rsp.h"
 
       LOGICAL LOCDBG
       PARAMETER (LOCDBG = .FALSE.)
@@ -947,9 +930,7 @@ c /* deck CC_L2GD */
 #include "ccorb.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
-#include "ccr2rsp.h"
 #include "ccl2rsp.h"
-#include "ccx2rsp.h"
 #include "dummy.h"
 
       LOGICAL LOCDBG
@@ -1086,12 +1067,8 @@ c /* deck CC_L3GD */
 #  include "implicit.h"
 #endif
 #include "priunit.h"
-#include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
-#include "ccr3rsp.h"
 #include "ccl3rsp.h"
-#include "ccx3rsp.h"
 
       LOGICAL LOCDBG
       PARAMETER (LOCDBG = .FALSE.)
@@ -1207,10 +1184,8 @@ c /* deck CC_LCGD */
 #  include "implicit.h"
 #endif
 #include "priunit.h"
-#include "ccorb.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
-#include "ccrc1rsp.h"
 #include "cclc1rsp.h"
 #include "dummy.h"
 
@@ -1343,14 +1318,9 @@ C     ISYMV is symmetry of vector and transformed vector.
 C
       USE PELIB_INTERFACE, ONLY: USE_PELIB
 #include "implicit.h"
-#include "priunit.h"
-#include "maxorb.h"
 #include "dummy.h"
-#include "iratdef.h"
 #include "cclr.h"
-#include "ccexci.h"
 #include "ccexgr.h"
-#include "ccorb.h"
 #include "ccsdinp.h"
 #include "ccsections.h"
 #include "ccsdsym.h"
@@ -1362,7 +1332,6 @@ C
       CHARACTER MODEL*10,RSLIST*2
       LOGICAL INCORE
 C
-#include "leinf.h"
 C
       INCORE = .TRUE.
       MODEL           = '----------'
@@ -1429,7 +1398,6 @@ c /* deck CC_CR2GD */
 #include "ccorb.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
-#include "ccrc1rsp.h"
 #include "cccr2rsp.h"
 
       LOGICAL LOCDBG
@@ -1823,15 +1791,9 @@ c
 c=====================================================================*
       USE PELIB_INTERFACE, ONLY: USE_PELIB, PELIB_IFC_TRANSFORMER
 #include "implicit.h"
-#include "maxorb.h"
-#include "ccorb.h"
-#include "iratdef.h"
 #include "priunit.h"
-#include "cclr.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
-#include "ccn2rsp.h"
-#include "ccslvinf.h"
 #include "qm3.h"
 !#include "qmmm.h"
 

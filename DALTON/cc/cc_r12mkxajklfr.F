@@ -24,7 +24,6 @@ c     MP2-R12 gradient
 c---------------------------------------------------------------------
 
       implicit none
-#include "priunit.h"
 #include "dummy.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
@@ -188,9 +187,7 @@ C     Calculate MP2-R12 contributions for frozen core gradients
 #include "ccorb.h"
 #include "dummy.h"
 #include "cbirea.h"
-#include "r12int.h"
 #include "priunit.h"
-#include "ccfro.h"
       logical locdbg,ldum
       parameter (locdbg = .false.)
       character*10 CCR12YIJIJ
@@ -595,9 +592,6 @@ C  /* Deck r12gradapfr */
 #include "ccsdsym.h"
 #include "ccorb.h"
 #include "dummy.h"
-#include "r12int.h"
-#include "priunit.h"
-#include "ccfro.h"
       integer kccr12,krsing,krtrip,kctil,kend1,lwrk1,nrhftria,n2 
       integer lwork,lu43,idxkl,isymv,isymi,isymj,isymk,idxij
       integer isyml,isymkl,isymij,idxji,idxklij,idxijkl,idxklji
@@ -1041,8 +1035,6 @@ C  /* Deck r12gradaxd */
 #include "ccsdsym.h"
 #include "ccorb.h"
 #include "dummy.h"
-#include "r12int.h"
-#include "priunit.h"
 #include "ccfro.h"
       character*8 CCR12YIJ
       integer krsing,krtrip,kend1,lwrk1,nrhftria,n2
@@ -1273,9 +1265,7 @@ C  /* Deck r12gradbfr */
 #include "ccsdsym.h"
 #include "ccorb.h"
 #include "dummy.h"
-#include "r12int.h"
 #include "priunit.h"
-#include "ccfro.h"
       logical locdbg
       parameter (locdbg = .false.)
       integer kqajkl,kqijal,kuijal,krajkl,kend1

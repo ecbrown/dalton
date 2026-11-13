@@ -23,7 +23,6 @@ C     TUH
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
       PARAMETER (NTABLE = 20)
       LOGICAL NEWDEF
       CHARACTER PROMPT*1, WORD*7, TABLE(NTABLE)*7, WORD1*7
@@ -200,7 +199,6 @@ C
 C     Initialize /CBITWO/
 C
 #include "implicit.h"
-#include "mxcent.h"
 #include "abainf.h"
 #include "cbitwo.h"
 C
@@ -255,7 +253,6 @@ C
       LOGICAL PASS, ANTI, PANTI, ANTIDM, DIA2SO, DOERI, LDUMMY
       DIMENSION WORK(LWORK)
 #include "abainf.h"
-#include "exeinf.h"
 #include "cbieri.h"
 #include "cbitwo.h"
 #include "cbisol.h"
@@ -733,10 +730,7 @@ C
 C  /* Deck getdmt */
       SUBROUTINE GETDMT(DMAT,NDMAT,WORK,LWORK,NODC,NODV,SYMUNQ,IPRINT)
 #include "implicit.h"
-#include "priunit.h"
-#include "mxcent.h"
 
-#include "abainf.h"
 #include "inforb.h"
 
       LOGICAL NODC, NODV, SYMUNQ
@@ -777,17 +771,12 @@ C                                         880420  PRT
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
-#include "mxcent.h"
-#include "iratdef.h"
       PARAMETER (D0 = 0.0D0)
       INTEGER R, S, U, V, UV, UR, US, VR, VS
       LOGICAL NODC, NODV, FOUND
       DIMENSION CMO(*), DV(*), DTSO(NBAST,NBAST), DASO(NBAST,NBAST)
 C
-#include "abainf.h"
 #include "inforb.h"
-#include "inftap.h"
 C
 C     Read CMO and DV from SIRIFC
 C

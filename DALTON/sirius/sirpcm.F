@@ -24,7 +24,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "maxorb.h"
 #include "pcmdef.h"
 #include "pcm.h"
 #include "pcmlog.h"
@@ -40,9 +39,6 @@ C
       LOGICAL ALLOPT
 #include "nuclei.h"
 #include "pcmnuclei.h"
-#include "infinp.h"
-#include "infpri.h"
-#include "inftap.h"
       DATA SOLWD/'PCM   '/
       DATA TABLE/'.SOLVNT','.EPS   ','.EPSINF','.RSOLV ',
      *           '.RET   ','.NESFP ','.ICESPH','.ICOMPC',
@@ -269,10 +265,7 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "maxorb.h"
 ckr
-#include "aovec.h"
-#include "primit.h"
 ckr
 #include "pcmdef.h"
 C
@@ -281,8 +274,6 @@ C
 #include "pcm.h"
 #include "pcmlog.h"
 #include "inforb.h"
-#include "infpri.h"
-#include "infvar.h"
 C
       DIMENSION WORK(*)
 C
@@ -423,12 +414,7 @@ C
 #include "pcmlog.h"
 #include "nuclei.h"
 #include "pcmnuclei.h"
-#include "infpri.h"
-#include "inftap.h"
 ckr
-#include "aovec.h"
-#include "maxorb.h"
-#include "primit.h"
 ckr
 C
 C LASTAR: LAST ATOMIC RADIUS DEFINED
@@ -635,8 +621,6 @@ C
 #include "pcmnuclei.h"
 #include "symmet.h"
 #include "pcm.h"
-#include "pcmlog.h"
-#include "priunit.h"
 C
       PARAMETER (D0 = 0.0D0)
 C
@@ -664,7 +648,6 @@ C/* Deck pcmjmat */
 C
 #include "implicit.h"
 #include "dummy.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "pcmdef.h"
 #include "inftap.h"
@@ -674,7 +657,6 @@ C
       DIMENSION VEC2(NUM2), WRK(*)
 C
 #include "pcm.h"
-#include "pcmlog.h"
 #include "qm3.h"
 #include "gnrinf.h"
 C
@@ -724,7 +706,6 @@ C     /* Deck datsol */
 C     
 #include "implicit.h"
 #include "priunit.h"
-#include "infpri.h"
 C
 C To add a new solvent:
 C 1) Update the NSOL parameter
@@ -1030,7 +1011,6 @@ Clf      DIMENSION CINVMT(NTS*NTS), TJ2(NTS)
       DIMENSION CINVMT(NTSIRR*NTS), TJ2(*), QCREAT(*)
       LOGICAL QCHECK, FNDLAB, NONEQQ
 #include "pcm.h"
-#include "pcmlog.h"
 C
       LPCMBK = LUPCMD
       NTNIRR = NTS * NTSIRR
@@ -1192,7 +1172,6 @@ C
 #include "pi.h"
       PARAMETER (D0=0.0D0,DP5=0.50D0,FPI=4.0D0*PI)
 #include "priunit.h"
-#include "inftap.h"
       DIMENSION DPAK(NTSIRR,*),SPAK(NTSIRR,*),WORK(NTSIRR),IPVT(*)
       DIMENSION AS(*)
       NTS = (MAXREP + 1)*NTSIRR
@@ -1251,23 +1230,18 @@ C
 C     DENMAT : if (EXP1VL) then input density matrix; else output matrix
 C     
 #include "implicit.h"
-#include "priunit.h"
 #include "dummy.h"
 #include "mxcent.h"
 #include "pcmdef.h"
-#include "codata.h"
-#include "infpri.h"
 #include "nuclei.h"
 #include "inforb.h"
 #include "pcmnuclei.h"
 #include "pcm.h"
-#include "pcmlog.h"
 #include "orgcom.h"
 #include "maxorb.h"
 #include "maxaqn.h"
 #include "symmet.h"
 #include "infpar.h"
-#include "inftap.h"
 #include "krcom.h"
 C
       CHARACTER*7 INTLAB
@@ -1422,7 +1396,6 @@ C
 #include "pcmnuclei.h"
 #include "pcmdef.h"
 #include "pcm.h"
-#include "codata.h"
 #include "symmet.h"
 #include "qm3.h"
 #include "gnrinf.h"

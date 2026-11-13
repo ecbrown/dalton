@@ -269,16 +269,13 @@ C
 #include "priunit.h"
 #include "maxorb.h"
 #include "maxaqn.h"
-#include "mxcent.h"
 C
-#include "ptrbuf.h"
       COMMON /PTRFIL/ LUSCR, LUDA, LUPSO
       COMMON /PTRORB/ NISH(8), NASH(8), NORB(8), NBAS(8), NASHT, NBAST,
      1                IASH(8), IBAS(8), IASYM(MXCORB), IOSYM(MXCORB),
      2                LSMAX, MOFF(MXCORB), NCMOT, MXBAS1, MXBAS2, NNASHX
       COMMON /PTRINF/ THR1, THR2, DAWEIG, SQWEIG, IPRINT
       COMMON /PTRSYM/ NSYM, MUL(8,8), NENT(8,8), ISYOFF(8,8)
-#include "abainf.h"
 #include "inftap.h"
 #include "ccom.h"
       INTEGER NDUM(8)
@@ -360,7 +357,6 @@ C
 #include "maxorb.h"
 #include "priunit.h"
 C
-#include "inftap.h"
 #include "ptrbuf.h"
       COMMON /PTRFIL/ LUSCR, LUDA, LUPSO
       COMMON /PTRORB/ NISH(8), NASH(8), NORB(8), NBAS(8), NASHT, NBAST,
@@ -451,7 +447,6 @@ C....    ******      VERSION 1.0      RELEASE 820423      ******
 C
 #include "implicit.h"
 #include "dummy.h"
-#include "mxcent.h"
 #include "maxorb.h"
       INTEGER*8  L_FIELD, FAC_1, FAC_2, FAC_3, I8_2
       PARAMETER (L_FIELD = 16, I8_2 = 2,
@@ -469,7 +464,6 @@ C
 C
 #include "priunit.h"
 #include "inftap.h"
-#include "abainf.h"
 #include "ptrbuf.h"
       COMMON /PTRFIL/ LUSCR, LUDA, LUPSO
       COMMON /PTRORB/ NISH(8), NASH(8), NORB(8), NBAS(8), NASHT, NBAST,
@@ -903,7 +897,6 @@ C
 C
       PARAMETER (D0 = 0.0D0)
 #include "maxorb.h"
-#include "mxcent.h"
 C
       INTEGER   SIGMA, T, U, TA, UA, TM, UM, ALPHA, BETA, GAMMA,
      *          ALPHAP, SIGMB, TUA, IT(*)
@@ -912,8 +905,6 @@ C
       REAL*8    CMO(*), PHALF(*), P4T(*), P2(*), BUF(*), BIN(*)
 C
 #include "priunit.h"
-#include "abainf.h"
-#include "inftap.h"
 #include "ptrbuf.h"
       COMMON /PTRFIL/ LUSCR, LUDA, LUPSO
       COMMON /PTRORB/ NISH(8), NASH(8), NORB(8), NBAS(8), NASHT, NBAST,
@@ -1501,7 +1492,6 @@ C  /* Deck PSORT */
      2                MEMMAX,NPTOT,IPRINT,LSORT,ANTI,PANTI)
 #include "implicit.h"
 #include "iratdef.h"
-#include "aovec.h"
 C
 #include "maxaqn.h"
 #include "maxorb.h"
@@ -1520,7 +1510,6 @@ C
       INTEGER   LAB1, LAB2, LAB3, LAB4
       INTEGER*8 ILOC, INUM, IRAYO
 #include "inftap.h"
-#include "chrnos.h"
 C
 C     *****************************************************************
 C     **  STATEMENT FUNCTIONS FOR PACKING, UNPACKING AND ADDRESSING  **
@@ -1916,7 +1905,6 @@ C
 C  /* Deck PSORT_SET */
       SUBROUTINE PSORT_SET(INDGEN,IPRINT)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "maxaqn.h"
@@ -1924,7 +1912,6 @@ C  /* Deck PSORT_SET */
       INTEGER   IRREP(MXCORB)
 #include "shells.h"
 #include "symmet.h"
-#include "ptrbuf.h"
 
 C
       CALL QENTER('PSORT_SET')
@@ -1956,7 +1943,6 @@ C  /* Deck ptrtst */
      &                  MAXBUF,IPRINT)
 C
 #include "implicit.h"
-#include "priunit.h"
 C
       LOGICAL   ANTI, PANTI, DIA2SO, ZFS2EL
       REAL*8    WORK(LWORK)
@@ -1989,7 +1975,6 @@ C
 C  /* Deck ptrnod */
       SUBROUTINE PTRNOD(PVAO,WORK,LWORK,ANTI,PANTI,DIA2SO,ZFS2EL,IPRINT)
 #include "implicit.h"
-#include "priunit.h"
       LOGICAL   ANTI, PANTI, DIA2SO, ZFS2EL, FOUND
       REAL*8    PVAO(N2BASX,N2BASX), WORK(LWORK)
       COMMON /PTRFIL/ LUSCR, LUDA, LUPSO
@@ -2189,7 +2174,6 @@ C
 C  /* Deck makpvm */
       SUBROUTINE MAKPVM(PV,WORK,LWORK,ANTI,PANTI,DIA2SO,ZFS2EL,IPRINT)
 #include "implicit.h"
-#include "priunit.h"
       LOGICAL   ANTI, PANTI, DIA2SO, ZFS2EL
       REAL*8    PV(*), WORK(LWORK)
 #include "inflin.h"
@@ -2228,7 +2212,6 @@ C  /* Deck makpv1 */
      &          CREF(NCONRF), DV(N2ASHX), WORK(LWORK)
       COMMON /PTRFIL/ LUSCR, LUDA, LUPSO
 #include "inflin.h"
-#include "infdim.h"
 #include "inforb.h"
 #include "inftap.h"
 
@@ -2291,7 +2274,6 @@ C  /* Deck makpv2 */
      &          CREF(NCONRF), DV(N2ASHX), WORK(LWORK)
       COMMON /PTRFIL/ LUSCR, LUDA, LUPSO
 #include "inflin.h"
-#include "infdim.h"
 #include "inforb.h"
 #include "inftap.h"
 
@@ -2442,7 +2424,6 @@ C  /* Deck makpvq */
      &          CREF(NCONRF), DV(N2ASHX), WORK(LWORK)
       COMMON /PTRFIL/ LUSCR, LUDA, LUPSO
 #include "inflin.h"
-#include "infdim.h"
 #include "inforb.h"
 #include "inftap.h"
 #include "infinp.h"

@@ -309,7 +309,6 @@ C
 #include "twoao.h"
 #include "twocom.h"
 #include "sphtrm.h"
-#include "codata.h"
 
 C
       IF (IPRINT .GT. 5) CALL TITLER('Output from U2HIN1','*',103)

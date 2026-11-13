@@ -84,7 +84,6 @@ C
 #include "ccsdsym.h"
 #include "ccsdio.h"
 #include "distcl.h"
-#include "cbieri.h"
 #include "eritap.h"
 #include "soppinf.h"
 
@@ -2026,8 +2025,6 @@ C F.Beyer Oct. 2014.
 
       use dalton_mpi_interface
       implicit none
-#include "maxorb.h"
-#include "distcl.h"
 #include "priunit.h"
 
       ! Dummy parameters
@@ -2122,8 +2119,6 @@ C     F.Beyer Oct. 2014.
       use dalton_mpi_interface
       implicit none
 C#include "implicit.h"
-#include "priunit.h"
-#include "maxorb.h"
 #include "iratdef.h"
 C fetch HERDIR
 #include "ccsdinp.h"
@@ -2295,8 +2290,6 @@ C
 C The first row in outlist is the number of distributions
 C The second row in outlist is the associated ILLL index
 #include "implicit.h"
-#include "priunit.h"
-#include "maxaqn.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "eridst.h"

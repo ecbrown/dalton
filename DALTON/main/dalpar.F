@@ -75,9 +75,7 @@ C
 #include "implicit.h"
 
 #include "priunit.h"
-#include "mtags.h"
 C infpar.h: MASTER,MYNUM, PARHER
-#include "maxorb.h"
 #include "infpar.h"
 C iprtyp.h: define parallel calculation types
 #include "iprtyp.h"
@@ -317,9 +315,7 @@ C
       integer :: itask, iprint
 C
 #if defined (VAR_MPI)
-#include "maxorb.h"
 #include "infpar.h"
-#include "mtags.h"
 
       integer :: NODE
       integer(kind=MPI_INTEGER_KIND), allocatable ::
@@ -358,8 +354,6 @@ C  /* Deck myMPI_sendname */
 C
 #if defined (VAR_MPI)
 #include "implicit.h"
-#include "priunit.h"
-#include "maxorb.h"
 #include "mtags.h"
 C
 #include "infpar.h"
@@ -380,7 +374,6 @@ C  /* Deck recvnames */
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
 #include "mtags.h"
       CHARACTER NAME*20
 #include "infpar.h"
@@ -416,7 +409,6 @@ C MXORB  : MXSHEL (for INFPAR)
 C INFPAR : MASTER, MYNUM, NCODE
 C
 #include "implicit.h"
-#include "maxorb.h"
 #include "mtags.h"
       REAL*8 TMGARR(2)
 #include "infpar.h"
@@ -509,8 +501,6 @@ C  /* Deck pardrv */
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
-#include "mtags.h"
       LOGICAL NODV,NOPV,NOCONT,RETUR,TKTIME
       DIMENSION FMAT(*),DMAT(*),ISYMDM(*),IFCTYP(*),WORK(LWORK),
      &          NSTAT(NODTOT), HESSEE(*)

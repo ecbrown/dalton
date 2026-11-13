@@ -30,7 +30,6 @@ C
 #include "rspprp.h"
 #include "indqr.h"
 #include "indcr.h"
-#include "infpri.h"
 C
       IF (IPRRSP.GT.40) THEN
          WRITE(LUPRI,'(/A,I5,2X,A)')
@@ -94,7 +93,6 @@ C     FOR CUBIC RESPONSE
 C
 #include "implicit.h"
 #include "dummy.h"
-#include "iratdef.h"
       DIMENSION CMO(*),UDV(*),PV(*),FC(*),FV(*),FCAC(*),H2AC(*)
       DIMENSION XINDX(*),WRK(*)
 C
@@ -114,12 +112,8 @@ C  /INFORB/ : MULD2H
 #include "wrkrsp.h"
 #include "rspprp.h"
 #include "infpp.h"
-#include "maxorb.h"
-#include "infvar.h"
-#include "qrinf.h"
 #include "indcr.h"
 #include "indqr.h"
-#include "infpri.h"
 #include "inforb.h"
 #include "inftap.h"
 C

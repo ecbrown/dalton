@@ -22,17 +22,12 @@ C
 C     T. Helgaker feb 01
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "maxaqn.h"
-#include "maxorb.h"
-#include "mxcent.h"
       PARAMETER (D0 = 0.0D0, D1 = 1.0D0, D2 = 2.0D0,
      &           DP5 = 0.5D0)
 #include "inforb.h"
 C
       DIMENSION DMAT(NBAST,NBAST), GSO(NBAST,*), DMAGAO(NBAST)
 C
-#include "symmet.h"
 C
 C
       IF (NSYM.EQ.1) THEN
@@ -112,12 +107,9 @@ c     computes  <o|dmat|o'>
 c     i.e rho_a where dmat is a density matrix.
 #include "implicit.h"
 #include "inforb.h"
-#include "maxorb.h"
-#include "shells.h"
       DIMENSION DMAT(NBAST,NBAST), GAO(NVCLEN,NBAST,*)
       DIMENSION NBLOCKS(NSYM), IBLOCKS(2,LDAIB,NSYM), RHO(NVCLEN)
       DIMENSION TMP(NVCLEN,NBAST)
-#include "priunit.h"
 c
       CALL zeroorbs(TMP,NBLOCKS,IBLOCKS,LDAIB,NVCLEN)
 c      CALL DZERO(TMP,NVCLEN*NBAST)
@@ -158,7 +150,6 @@ c     but it does not use the simplification that the DMAT is symmetric.
       DIMENSION DMAT(NBAST,NBAST), GAO(NVCLEN,NBAST,*)
       DIMENSION NBLOCKS(NSYM), IBLOCKS(2,LDAIB,NSYM), RHO(NVCLEN)
       DIMENSION TMP(NVCLEN,NBAST)
-#include "priunit.h"
 c
       IF (NVCLEN.LE.0) RETURN
       CALL zeroorbs(TMP,NBLOCKS,IBLOCKS,LDAIB,NVCLEN)
@@ -205,7 +196,6 @@ c     assert(NTYPSO>=NRHO)
       DIMENSION DMAT(NBAST,NBAST), GAO(NVCLEN,NBAST,*)
       DIMENSION NBLOCKS(NSYM),IBLOCKS(2,LDAIB,NSYM)
       DIMENSION RHO(NVCLEN), GRAD(3,NVCLEN),TMP(NVCLEN,NBAST)
-#include "priunit.h"
 c
       CALL zeroorbs(TMP,NBLOCKS,IBLOCKS,LDAIB,NVCLEN)
 c     CALL DZERO(TMP,NVCLEN*NBAST)
@@ -252,7 +242,6 @@ c     assert(NTYPSO>=NRHO)
       DIMENSION NBLOCKS(NSYM),IBLOCKS(2,LDAIB,NSYM), GRAD(4,NVCLEN)
       DIMENSION TMP(NVCLEN,NBAST)
       real*8, allocatable :: dmat_sym(:,:)
-#include "priunit.h"
       allocate(dmat_sym(nbast,nbast))
 c
       CALL zeroorbs(TMP,NBLOCKS,IBLOCKS,LDAIB,NVCLEN)
@@ -318,7 +307,6 @@ c
 #include "maxorb.h"
 #include "primit.h"
 #include "shells.h"
-#include "dftcom.h"
 #include "inforb.h"
 #include "maxaqn.h"
 #include "symmet.h"
@@ -390,11 +378,8 @@ c     get radii of all shells as defined by specified threshold DFTHRI.
 #include "maxorb.h"
 #include "primit.h"
 #include "shells.h"
-#include "priunit.h"
 #include "dftcom.h"
 cdebug below
-#include "mxcent.h"
-#include "nuclei.h"
       DIMENSION FACL(10)
       DATA FACL /1D0,1.3333D0,1.6D0,1.83D0,2.03D0,
      &     2.22D0,2.39D0,2.55D0,2.70D0,2.84D0/
@@ -431,8 +416,6 @@ c     where given shell begins and ends in given symmetry.
       INTEGER IORIDX(2,KMAX,NSYM), NORBBL(NSYM)
 #include "maxorb.h"
 #include "shells.h"
-#include "mxcent.h"
-#include "nuclei.h"
       ILO = 0
       IHI = 0
       DO ISYM = 1, NSYM

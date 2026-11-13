@@ -165,7 +165,6 @@ C
 C  /* Deck aobch */
       SUBROUTINE AOBCH(NB,ISHELL,CCFBT,INDXBT,WORK,LWORK,IPRINT)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxorb.h"
       DIMENSION CCFBT(*), INDXBT(*), WORK(LWORK)
 #include "shells.h"
@@ -379,9 +378,7 @@ C  /* Deck aobsrt */
 #include "implicit.h"
 #include "priunit.h"
 #include "maxorb.h"
-#include "aovec.h"
 #include "maxaqn.h"
-#include "mxcent.h"
       LOGICAL AOBTGT
 #include "aobtch.h"
 C
@@ -415,11 +412,8 @@ C
 C  /* Deck aobtgt */
       LOGICAL FUNCTION AOBTGT(IAO,JAO)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxorb.h"
-#include "aovec.h"
 #include "maxaqn.h"
-#include "mxcent.h"
 #include "aobtch.h"
 C
 C     Sorts by...
@@ -480,7 +474,6 @@ C
 C     T. Helgaker Jan 2001
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxorb.h"
 #include "maxaqn.h"
       PARAMETER (D0 = 0.0D0)

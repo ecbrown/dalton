@@ -51,13 +51,11 @@ C      NEWCMO - true : transform integrals to MO basis because possibly new CMO 
 C               normally true first time routine is called at a new geometry.
 C
 #include "implicit.h"
-#include "iratdef.h"
 #include "dummy.h"
 #include "maxorb.h"
 C
       DIMENSION WRK(LWRK),EXVAL(NEXVAL),NABATY(NABAOP)
 C
-#include "mxcent.h"
       PARAMETER (D0 = 0.0D0, D1 = 1.0D0)
       CHARACTER*8 LABEL(NABAOP)
 C
@@ -73,12 +71,9 @@ C infrsp.h : TDA, ...
 C
 #include "abainf.h"
 #include "exeinf.h"
-#include "inflin.h"
 #include "infinp.h"
-#include "cbisol.h"
 #include "inforb.h"
 #include "infvar.h"
-#include "infpri.h"
 #include "wrkrsp.h"
 #include "infrsp.h"
 #include "infdim.h"
@@ -554,8 +549,6 @@ C
 #include "rspprp.h"
 #include "infpp.h"
 #include "inforb.h"
-#include "infpri.h"
-#include "qm3.h"
 C
       CALL QENTER('RSPLEX')
 C     space allocation for reduced E(2) and reduced S(2)
@@ -680,7 +673,6 @@ C
 #include "implicit.h"
 #include "iratdef.h"
 #include "dummy.h"
-#include "mxcent.h"
 C
       CHARACTER*8 BLANK, LABEL(NABAOP)
       PARAMETER (BLANK = '        ')
@@ -690,8 +682,6 @@ C
       DIMENSION XINDX(*),FOCK(*),WRK(LWRK)
 C
 #include "priunit.h"
-#include "gdvec.h"
-#include "infpri.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
 #include "rspprp.h"
@@ -968,7 +958,6 @@ C   INFDIM : NVARMA
 C   INFLIN : NVARPT
 C
 #include "mxcent.h"
-#include "maxmom.h"
 #include "maxorb.h"
 #include "maxaqn.h"
 C

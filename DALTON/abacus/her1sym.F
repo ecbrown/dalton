@@ -23,8 +23,6 @@ C  /* Deck onesop */
      &                  JSYMC,JCENTC,NCENTC,SIGNC,GEXP,NNBASX,FCM,TLMD,
      &                  HESSKE,HESSNA,HESFS2,HSOLT2,HSOLNN,NCLONE,PCM)
 #include "implicit.h"
-#include "priunit.h"
-#include "iratdef.h"
 #include "maxorb.h"
 C
 #include "mxcent.h"
@@ -130,7 +128,6 @@ C  /* Deck oneso1 */
 #include "mxcent.h"
 #include "maxaqn.h"
 #include "maxorb.h"
-#include "iratdef.h"
 #include "priunit.h"
 #include "dummy.h"
       PARAMETER (D1 = 1.0D0, DP5 = 0.5D0)
@@ -373,7 +370,6 @@ C  /* Deck wd1sym */
       SUBROUTINE WD1SYM(STDER1,ADER,RLMINT,FCM,WORK,LWORK,JSYMC,JCENTC,
      &                  ISYMOP,NATOMC,IPRINT,PCM)
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION STDER1(KCKTAB,3,2), ADER(*), JSYMC(*), JCENTC(*),
      &          RLMINT(*), FCM(*), WORK(LWORK)
       LOGICAL PCM
@@ -601,7 +597,6 @@ C
 #include "mxcent.h"
 #include "maxorb.h"
 #include "maxaqn.h"
-#include "csym1.h"
 #include "ccom.h"
       DIMENSION SAODER(KCKTAB,*), TAODER(KCKTAB,*)
       LOGICAL LDIAG, FULMAT, ANTI
@@ -715,7 +710,6 @@ C
       DIMENSION CAODER(KCKTAB,*), AAODER(KCKTAB,*)
       LOGICAL FULMAT, ANTI
 #include "ccom.h"
-#include "csym1.h"
 #include "nuclei.h"
 #include "symmet.h"
 
@@ -924,7 +918,6 @@ C
 C     Expectation values, K.Ruud, Pisa June-05
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "maxaqn.h"
@@ -1081,8 +1074,6 @@ C
 #include "mxcent.h"
       LOGICAL LDIAG, FULMAT, ANTI
       DIMENSION AO(*), DMAT(*)
-#include "inftap.h"
-#include "csym1.h"
 #include "symmet.h"
 #include "symind.h"
 

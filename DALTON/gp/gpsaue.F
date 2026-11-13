@@ -806,7 +806,6 @@ C     Last revision: July 14 196 - tsaue
 C     
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
 #include "qalgebra.h"
       PARAMETER(D1 = 1.0D0)
 C
@@ -1140,7 +1139,6 @@ C	NM	- leading dimension of B
 C	N	- order of matrix B
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION ATRI(N*(N+1)/2),B(NM,N)
 C
       DO 10 I = 1,N
@@ -1164,7 +1162,6 @@ C	NROW	- number of rows in B
 C	NCOL    - number of columns in B
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION ASQR(NROW*NCOL),B(NM,NCOL)
 C
       DO 10 J = 1,NCOL
@@ -1304,7 +1301,6 @@ C     This routine will initialize a logical array
 C     Written by T.Saue , January 1995
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
       LOGICAL LVAL,LVEC(*)
       DO 10 I = 1,N
         LVEC(I) = LVAL
@@ -1498,7 +1494,6 @@ C     Last revision : Aug 15 1996 - tsaue
 C
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION AMAT(*),EIG(NDIM),EVEC(LDM,NDIM),
      &          WORK(LWORK)
 C
@@ -1973,7 +1968,6 @@ C     LAST VERSION: July 23 1994
 C
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
       PARAMETER(DP5 = 0.5D0)
 C
       DIMENSION A(*),B(*),IND(*)
@@ -2044,7 +2038,6 @@ C     component of a quadratic matrix AMAT and place it in CMAT.
 C
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
       PARAMETER(DP5 = 0.5D0)
       DIMENSION AMAT(NDIM,NDIM,NZ),CMAT(NDIM,NDIM,NZ)
       CHARACTER COMP*1
@@ -2091,7 +2084,6 @@ C     Last revision: tsaue - aug23-95
 C
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
       PARAMETER(D0=0.0D0)
       DIMENSION AMAT(LRA,LCA,NZ),FAC(4)
 C
@@ -2290,7 +2282,6 @@ C     Written by T.Saue Oct 11 1995
 C
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
       CHARACTER SYMB*1,FMT*9
       FMT = '         '
       IF(IX.EQ.0) THEN
@@ -2313,7 +2304,6 @@ C     Last revision: May 15 1996 - tsaue
 C
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
 C
 #include "mxcent.h"
 #include "maxaqn.h"
@@ -2367,7 +2357,6 @@ C	Last revision: October 9 1995 - tsaue
 C
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
 C
       DIMENSION A(LDA,N),B(NIND,NIND),IND(N)
 C

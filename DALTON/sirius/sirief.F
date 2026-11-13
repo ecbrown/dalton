@@ -23,7 +23,6 @@ C/* Deck iefcmmv */
 #include "mxcent.h"
 #include "pcmdef.h"
 #include "pi.h"
-#include "infpri.h"
 #include "maxaqn.h"
 #include "maxorb.h"
 #include "symmet.h"
@@ -205,20 +204,16 @@ C/* Deck icvev */
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "dummy.h"
 #include "mxcent.h"
 #include "pcmdef.h"
 #include "codata.h"
       PARAMETER (FPI = 4.0D0*PI)
-#include "infpri.h"
 #include "nuclei.h"
-#include "inforb.h"
 #include "pcmnuclei.h"
 #include "pcm.h"
 #include "qm3.h"
 #include "gnrinf.h"
 #include "pcmlog.h"
-#include "orgcom.h"
 #include "maxorb.h"
 #include "maxaqn.h"
 #include "symmet.h"
@@ -458,7 +453,6 @@ C
 #include "pcmdef.h"
 #include "priunit.h"
 #include "pcm.h"
-#include "pcmlog.h"
       DIMENSION QSEGR(NTS), POTGR(NTS)
 #include "inftap.h"
 C
@@ -764,7 +758,6 @@ C
 #include "inftap.h"
 #include "mxcent.h"
 #include "inforb.h"
-#include "chrnos.h"
 #include "pcmdef.h"
       CHARACTER*8 RTNLBL(2), LFLABEL, LABINT(9*MXCENT)
       LOGICAL FNDLAB, EXP1VL, TOFILE, TRIMAT, FIRST
@@ -869,13 +862,10 @@ C
 C     LF feb 2005
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
       PARAMETER (D0 = 0.0D0,D100=100.0D0)
-#include "orgcom.h"
-#include "abainf.h"
 #include "nuclei.h"
 #include "dipole.h"
 #include "symmet.h"
@@ -921,8 +911,6 @@ C        get rid of PCMCOORD and PCMCHG
 C
       SUBROUTINE COMP_NUC_POT_CAV(POTEN, DO_QMPOT, DO_MMPOT, DO_DIPOT)
 #include "implicit.h"
-#include "priunit.h"
-#include "maxaqn.h"
 #include "mxcent.h"
       PARAMETER (D0 = 0.0D0, D100=100.0D0)
 #include "nuclei.h"
@@ -996,8 +984,6 @@ C As above, but coordinates and induced dipole moments are given as arguments.
 C To calculate V^{[1]} from \mu^{[1]} (for instance).
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "maxaqn.h"
 #include "mxcent.h"
       PARAMETER (D0 = 0.0D0, D100=100.0D0)
 #include "nuclei.h"
@@ -1170,8 +1156,6 @@ C
 #include "infind.h"
       DIMENSION VTEX(NTS,NOSIM), UCMO(NORBT*NBAST), UBO(NOSIM*N2ORBX),
      &          UDV(N2ASHX), UDVTR(N2ASHX)
-#include "mtags.h"
-#include "infpar.h"
 #include "orgcom.h"
 #include "symmet.h"
 #include "wrkrsp.h"

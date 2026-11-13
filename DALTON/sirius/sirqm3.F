@@ -23,22 +23,13 @@ C  /* Deck qm3fck */
      *                  WRK,LWRK,IPRINT)
 
 #include "implicit.h"
-#include "dummy.h"
-#include "inftap.h"
-#include "priunit.h"
 #include "qm3.h"
 #include "mxcent.h"
-#include "thrzer.h"
-#include "iratdef.h"
-#include "codata.h"
 #include "maxorb.h"
 #include "infinp.h"
 #include "inforb.h"
-#include "infpri.h"
-#include "scbrhf.h"
 #include "maxaqn.h"
 #include "symmet.h"
-#include "orgcom.h"
 #include "infpar.h"
 
       DIMENSION DCAO(*), DVAO(*)
@@ -106,12 +97,9 @@ C  /* Deck qm3_rra */
 #include "dummy.h"
 #include "qm3.h"
 #include "mxcent.h"
-#include "iratdef.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "inftap.h"
-#include "infpri.h"
-#include "scbrhf.h"
 #include "maxaqn.h"
 #include "symmet.h"
 #include "orgcom.h"
@@ -349,12 +337,9 @@ C  /* Deck qm3_ns */
 #include "dummy.h"
 #include "qm3.h"
 #include "mxcent.h"
-#include "iratdef.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "inftap.h"
-#include "infpri.h"
-#include "scbrhf.h"
 #include "maxaqn.h"
 #include "symmet.h"
 #include "orgcom.h"
@@ -528,21 +513,14 @@ C     The parallel version of the routine QM3_NS, Arnfinn nov. -08
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "dummy.h"
 #include "qm3.h"
 #include "mxcent.h"
-#include "iratdef.h"
 #include "maxorb.h"
 #include "inforb.h"
-#include "inftap.h"
-#include "infpri.h"
-#include "scbrhf.h"
 #include "maxaqn.h"
 #include "symmet.h"
 #include "orgcom.h"
 #include "nuclei.h"
-#include "mtags.h"
-#include "infpar.h"
 
       DIMENSION WRK(LWRK)
       DIMENSION DFTNS(MXQM3), DCAO(NNBASX)
@@ -636,19 +614,13 @@ C*********************************************************************
      &                     EXP1VL,TOFILE,ENSEL,FAC1,LNUM,INUM)
       use dalton_mpi_interface
 #include "implicit.h"
-#include "priunit.h"
-#include "dummy.h"
 #include "qm3.h"
 #include "mxcent.h"
-#include "iratdef.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "inftap.h"
-#include "infpri.h"
-#include "scbrhf.h"
 #include "maxaqn.h"
 #include "symmet.h"
-#include "orgcom.h"
 #include "nuclei.h"
 #include "infpar.h"
 #include "mtags.h"
@@ -730,17 +702,13 @@ C*********************************************************************
       SUBROUTINE QM3_NSPS(WRK,LWRK,IPRTMP)
       use dalton_mpi_interface
 #include "implicit.h"
-#include "priunit.h"
 #include "dummy.h"
 #include "gnrinf.h"
 #include "qm3.h"
 #include "mxcent.h"
-#include "iratdef.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "inftap.h"
-#include "infpri.h"
-#include "scbrhf.h"
 #include "maxaqn.h"
 #include "symmet.h"
 #include "orgcom.h"
@@ -838,12 +806,9 @@ C  /* Deck qm3_fmo */
 #include "dummy.h"
 #include "qm3.h"
 #include "mxcent.h"
-#include "iratdef.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "inftap.h"
-#include "infpri.h"
-#include "scbrhf.h"
 #include "maxaqn.h"
 #include "symmet.h"
 #include "orgcom.h"
@@ -1139,18 +1104,12 @@ C  /* Deck qm3_energy */
 
 #include "implicit.h"
 #include "priunit.h"
-#include "dummy.h"
 #include "qm3.h"
 #include "mxcent.h"
-#include "iratdef.h"
 #include "maxorb.h"
-#include "inforb.h"
 #include "inftap.h"
-#include "infpri.h"
-#include "scbrhf.h"
 #include "maxaqn.h"
 #include "symmet.h"
-#include "orgcom.h"
 #include "infinp.h"
 
       DIMENSION WRK(LWRK)
@@ -1299,17 +1258,11 @@ C  /* Deck qm3grad */
       SUBROUTINE QM3GRAD(CREF,CMO,INDXCI,G,EQM3T,WRK,LWRK,IPRINT)
 
 #include "implicit.h"
-#include "priunit.h"
 #include "dummy.h"
 #include "qm3.h"
-#include "mxcent.h"
-#include "maxorb.h"
-#include "infinp.h"
 #include "infvar.h"
 #include "inforb.h"
-#include "infind.h"
 #include "inftap.h"
-#include "infpri.h"
 #include "inflin.h"
 
       DIMENSION CREF(*),CMO(*),INDXCI(*)
@@ -1406,8 +1359,6 @@ C
 #include "inflin.h"
 #include "inforb.h"
 #include "dummy.h"
-#include "priunit.h"
-#include "infpri.h"
 
       DIMENSION BOVECS(*),CREF(*),CMO(*),INDXCI(*)
       DIMENSION SOVECS(*),WRK(LWRK)
@@ -1761,7 +1712,6 @@ C
 C     Construct the QM/MM contribution to the Fock-matrix in MO basis
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "dummy.h"
 #include "qm3.h"
 #include "inforb.h"

@@ -43,11 +43,9 @@ C
 #include "ccorb.h"
 #include "ccisao.h"
 #include "r12int.h"
-#include "inftap.h"
 #include "blocks.h"
 #include "ccfield.h"
 #include "ccsdinp.h"
-#include "ccinftap.h"
 #include "ccsdsym.h"
 #include "ccsdio.h"
 #include "distcl.h"
@@ -1422,10 +1420,8 @@ C
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0)
       DIMENSION ETAIJ(*), XINTIJ(*), XINTAI(*), XINTIA(*), XINTAB(*)
       DIMENSION DIJ(*), DAI(*), DIA(*), DAB(*), WORK(LWORK)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       CALL QENTER('RCCD_ETIJ')
 C
@@ -1514,10 +1510,8 @@ C
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0)
       DIMENSION ETAAB(*), XINTIJ(*), XINTAI(*), XINTIA(*), XINTAB(*)
       DIMENSION DIJ(*), DAI(*), DIA(*), DAB(*), WORK(LWORK)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       CALL QENTER('RCCD_ETAB')
 C
@@ -1608,7 +1602,6 @@ C              integrals!
       DIMENSION ETAKA(*), XINTIJ(*), XINTAI(*), XINTIA(*), XINTAB(*)
       DIMENSION DIJ(*), DAI(*), DIA(*), DAB(*), XIJT(*), XABT(*)
       DIMENSION DIJT(*), DABT(*), WORK(LWORK)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -1715,12 +1708,9 @@ C
       PARAMETER (THRDNM = 1.0D-12)
       DIMENSION ZKDIA(*), WORK(LWORK)
 #include "priunit.h"
-#include "maxorb.h"
 #include "ccorb.h"
-#include "iratdef.h"
 #include "inftap.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
 C
       CALL QENTER('RCCD_ZKBLO')
@@ -2548,7 +2538,6 @@ C
 #include "implicit.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0)
       DIMENSION D2IAC(*), YMAT(*), XLAMDH(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C

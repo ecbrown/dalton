@@ -12,7 +12,6 @@ C     PURPOSE: Calculate one-particle part of the RPA Fock matrix
 C              which goes into result vectors RES1E and RES1D.
 C
 #include "implicit.h"
-#include "priunit.h"
 C
       PARAMETER (ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0, TWO = 2.0D0)
 C

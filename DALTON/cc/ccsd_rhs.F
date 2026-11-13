@@ -56,7 +56,6 @@ C
 #include "distcl.h"
 #include "cbieri.h"
 #include "eritap.h"
-#include "eribuf.h"
 #include "ccnoddy.h"
 #include "cbirea.h"
 #include "r12int.h"
@@ -2293,10 +2292,8 @@ C
       DIMENSION EMAT1(*),EMAT2(*)
       DIMENSION T2AM(*),OMEGA2(*)
       DIMENSION WORK(LWORK)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J)-3)/2 + I + J
 C
@@ -2456,7 +2453,6 @@ C
       PARAMETER(ONE=1.0D0)
       DIMENSION OMEGA1(*),WORK(*)
       DIMENSION T2AM(*),FOCK(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -2517,7 +2513,6 @@ C
 #include "implicit.h"
       PARAMETER(ZERO=0.0D0, ONE=1.0D0)
       DIMENSION OMEGA2(*),GAMMA(*),T2AM(*),WORK(LWORK)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -2690,7 +2685,6 @@ C     Purpose: Calculate J-term.
 C
 #include "implicit.h"
       DIMENSION FOCK(*),OMEGA1(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -2740,7 +2734,6 @@ C
 #include "implicit.h"
       PARAMETER (ONE = 1.0D0, ZERO = 0.0D0)
       DIMENSION FOCK(*),XLAMDP(*),XLAMDH(*),WORK(LWORK)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -2869,8 +2862,6 @@ C
       PARAMETER (ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION DSRHF(*),OMEGA1(*),XLAMDH(*),WORK(LWORK)
       DIMENSION XLAMDP(*),SCRM(*)
-#include "priunit.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
 C
 C--------------------------------
@@ -3173,7 +3164,6 @@ C
       DIMENSION T2AM(*),SCRM(*)
       DIMENSION XLAMDP(*),XLAMDH(*)
 #include "priunit.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
 C
 C
@@ -3224,7 +3214,6 @@ C
       DIMENSION SCR1(*),SCR2(*),SCR3(*)
       DIMENSION XLAMDP(*),XLAMDH(*)
       DIMENSION WORK(LWORK)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -3401,10 +3390,7 @@ C     Adapted for R12: LAUXD=.TRUE.: Delta runs also over aux-functions
 C     Christian Neiss, spring 2006 
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "maxorb.h"
 #include "ccorb.h"
-#include "symsq.h"
 #include "ccsdsym.h"
 #include "r12int.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
@@ -3551,7 +3537,6 @@ C
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 C
       ISYDIS = MULD2H(ISYMD,ISYMOP)
       ISYAIK = MULD2H(ISYDIS,ISYMPC)
@@ -3636,7 +3621,6 @@ C
 C     Purpose: Calculate D-term.
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxorb.h"
 #include "ccsdinp.h"
       PARAMETER(ZERO=0.0D0,ONE=1.0D0,HALF=0.5D0,XMHALF=-0.5D0)
@@ -3650,7 +3634,6 @@ C
       INTEGER   NADP(8),IADP(8,8),IBASX(8)
       CHARACTER DFIL*(*),DPFIL*(*)
 #include "ccorb.h"
-#include "symsq.h"
 #include "ccsdsym.h"
 #include "ccsdio.h"
 #include "r12int.h"
@@ -4289,14 +4272,12 @@ C
 C     Purpose: Calculate C-term.
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxorb.h"
       DIMENSION XINT(*),DSRHF(*),OMEGA2(*),XLAMDH(*),WORK(LWORK)
       DIMENSION XLAMDP(*),XLAMIP(*),SCRM(*),XLAMPC(*),XLAMHC(*)
       DIMENSION T2AM(*),E1PIM(*)
       CHARACTER CFIL*(*),CPFIL*(*)
 #include "ccorb.h"
-#include "symsq.h"
 #include "ccsdsym.h"
 #include "ccsdio.h"
 #include "ccsdinp.h"
@@ -4414,7 +4395,6 @@ C
 C     Purpose: Calculate C-term intermediate.
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxorb.h"
 #include "ccsdinp.h"
       PARAMETER (ZERO=0.0D0,ONE=1.0D0,HALF=0.5D0,XMHALF=-0.5D0)
@@ -4427,7 +4407,6 @@ C
       INTEGER   NADP(8),IADP(8,8),IBASX(8)
       CHARACTER CFIL*(*),CPFIL*(*)
 #include "ccorb.h"
-#include "symsq.h"
 #include "ccsdsym.h"
 #include "ccsdio.h"
 #include "r12int.h"
@@ -5070,7 +5049,6 @@ C
       DIMENSION DSRHF(*),GAMMA(*),SCRM(*),XLAM(*)
       DIMENSION SCR1(*),SCR2(*),SCR3(*),SCR4(*),WORK(*)
       DIMENSION XLAMDP(*),XLAMDH(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -5274,13 +5252,10 @@ C
 C     Purpose: Calculate B-term.
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "maxorb.h"
       PARAMETER(ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION XINT(*),OMEGA2(*),XMGD(*)
       DIMENSION WORK(LWORK)
 #include "ccorb.h"
-#include "symsq.h"
 #include "ccsdsym.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J)-3)/2 + I + J
@@ -5454,12 +5429,10 @@ C     Purpose: Calculate F-term.
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
       PARAMETER (HALF = 0.5D0)
       DIMENSION XINT(*),OMEGA2(*)
       DIMENSION XLAMDH(*),WORK(LWORK)
 #include "ccorb.h"
-#include "symsq.h"
 #include "ccsdsym.h"
 C
       ISYMJ  = ISYMD
@@ -5543,7 +5516,6 @@ C
       DIMENSION XINT(*),OMEGA2(*),XLAM(*)
       DIMENSION SCR1(*),SCR2(*)
       DIMENSION XLAMDH(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -5619,7 +5591,6 @@ C
 C
       DIMENSION XINT(*),DSRHF(*),XLAMDP(*),WORK(LWORK)
 C
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -5659,7 +5630,6 @@ C
 C
       DIMENSION XINT(*),DSVIR(*),XLAMDP(*),WORK(LWORK)
 C
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -5693,8 +5663,6 @@ C
 C     Purpose: Read distribution of AO integrals.
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "mxcent.h"
 #include "maxorb.h"
 #include "iratdef.h"
 C
@@ -5712,7 +5680,6 @@ C
 #include "ccisao.h"
 C
 #include "ccsdsym.h"
-#include "cbieri.h"
 #include "eribuf.h"
 #include "ccpack.h"
 #include "r12int.h"
@@ -5806,7 +5773,6 @@ C
 C     Written by Henrik Koch 25-Sep-1993
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "dummy.h"
 #include "ccorb.h"
 #include "mxcent.h"
@@ -5821,7 +5787,6 @@ C
       LOGICAL OLDDX
       LOGICAL LOCDBG
       PARAMETER (LOCDBG = .FALSE.)
-#include "ccinftap.h"
 #include "nuclei.h"
 #include "inftap.h"
 #include "eritap.h"
@@ -6071,7 +6036,6 @@ C
       PARAMETER (ONE = 1.0D0)
       DIMENSION XLAMDH(*),XLAMDP(*)
       DIMENSION T1AM(*),CMO(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -6148,8 +6112,6 @@ C             Tdjci -> Tci,j (delta)
 C&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "iratdef.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0)
       DIMENSION T2AM(*),XLAMDH(*)
       DIMENSION SCRM(*),WORK(LWORK)
@@ -6233,9 +6195,7 @@ C             Read one electron integrals into matrix.
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "dummy.h"
       DIMENSION FOCK(*),WORK(*)
-#include "inftap.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
@@ -6270,7 +6230,6 @@ C&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 C
 #include "implicit.h"
       DIMENSION T2AM(*),T2SQ(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -6496,15 +6455,12 @@ C        added on GAMMA; RHO2 will not be used
 C        Dimension of GAMMA = NT2AOIJ(ISYMO2)
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "maxorb.h"
       PARAMETER (ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION RHO1(*), CTR2(*), OMEGA2(*), RHO2(*), GAMMA(*),
      *          XLAMDP(*), WORK(*), XLAMPC(*)
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "symsq.h"
-#include "cclr.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J)-3)/2 + I + J
 C
@@ -6966,7 +6922,6 @@ C
 #include "implicit.h"
       DIMENSION SCRM(*)
       DIMENSION WORK(LWORK)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -7028,7 +6983,6 @@ C
 #include "implicit.h"
       DIMENSION T2AM(*)
       DIMENSION WORK(LWORK)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -7488,7 +7442,6 @@ C
       PARAMETER (ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION SCRM(*)
       DIMENSION WORK(LWORK)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -7553,12 +7506,9 @@ C     Written by Henrik Koch 17-aug-1994.
 C
 C
 #include "implicit.h"
-#include "maxorb.h"
       DIMENSION INDV1(*), INDV2(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "symsq.h"
 C
       NAB = 0
       DO 100 ISYMB = 1,NSYM
@@ -7601,8 +7551,6 @@ C              (a>=g|bd) -> K+ og K- where
 C                           K+- = (ag|bd) +- (bg|ad) a<=b,g<=d
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "maxorb.h"
       PARAMETER(ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION XINT(*),XINTP(*),XINTM(*),SCRAB(*)
       DIMENSION INDV1(*), INDV2(*)
@@ -7924,11 +7872,8 @@ C
       PARAMETER (ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0, TWO = 2.0D0)
 C
       DIMENSION SCR2(*),OMEGA2(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "maxorb.h"
-#include "ccsdio.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J)-3)/2 + I + J
 C
@@ -8263,11 +8208,7 @@ C
 C
       DIMENSION SCR2(*),OMEGA2(*)
 C
-#include "priunit.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
-#include "maxorb.h"
-#include "ccsdio.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J)-3)/2 + I + J
 C
@@ -8317,7 +8258,6 @@ C
 C     Purpose: Construct index arrays for CCRDAO
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "ccorb.h"
 C
       DIMENSION KADR1(NBAST),KADR2(NBAST,NBAST)
@@ -8411,7 +8351,6 @@ C
 #include "ccsdsym.h"
 #include "ccsdinp.h"
 #include "ccfield.h"
-#include "leinf.h"
 #include "ccsections.h"
 #include "qm3.h"
       REAL*8, ALLOCATABLE :: GMATRIX(:), HARTREEFOCK(:)
@@ -8633,9 +8572,7 @@ C
       DIMENSION EMAT1(*), EMAT2(*)
       DIMENSION WORK(LWORK),FOCK(*),XLAMDH(*)
 #include "priunit.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 C
       LOGICAL FCKCON,ETRAN
 C
@@ -8677,10 +8614,8 @@ C
       PARAMETER(ZERO=0.0D0,ONE=1.0D0,TWO=2.0D0)
       DIMENSION EMAT1(*),EMAT2(*),SCR1(*)
       DIMENSION XLAMDH(*),FOCK(*),WORK(LWORK)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 C
       LOGICAL FCKCON,ETRAN
 C
@@ -8777,10 +8712,8 @@ C     N.B. This routine assumes AO-symmetric integrals, and can therefor
 C          not be used directly for calculations with London-orbitals!!!
 C
 #include "implicit.h"
-#include "maxorb.h"
 #include "priunit.h"
 #include "ccorb.h"
-#include "symsq.h"
 #include "ccsdsym.h"
 #include "dummy.h"
 #include "ccr12int.h"
@@ -9075,15 +9008,11 @@ C     routine through the variable FF.
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
-#include "iratdef.h"
       LOGICAL LOCDBG, LSYUNK
       PARAMETER (LOCDBG = .FALSE.)
       DIMENSION FOCK(*),WORK(*)
-#include "ccorb.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
-#include "symsq.h"
 C
       CHARACTER LABPT*(*)
 C
@@ -9342,7 +9271,6 @@ C
 C     See CC_BF( for more info.
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "iratdef.h"
       PARAMETER(ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0)
       PARAMETER(FOURTH = 0.25D0, TWO = 2.0D0, THREE = 3.0D0)
