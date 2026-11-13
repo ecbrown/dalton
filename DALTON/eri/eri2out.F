@@ -20,7 +20,6 @@ C  /* Deck eriout */
       SUBROUTINE ERIOUT(SO,ITYPE,IPNTCR,IODDCC,IPNTUV,BUF,IBUF4,INDXBT,
      &                  NCOUNT,IREPE,WORK,LWORK,IPRINT)
 #include "implicit.h"
-#include "priunit.h"
 #include "iratdef.h"
 #include "maxaqn.h"
 #include "mxcent.h"
@@ -36,7 +35,6 @@ C  /* Deck eriout */
 #include "ericom.h"
 #include "symmet.h"
 #include "hertop.h"
-#include "inftap.h"
 
       CALL QENTER('ERIOUT')
 
@@ -139,13 +137,9 @@ C  /* Deck eriou1 */
      &                  BIN,IBIN4,LBIN,BUF,IBUF4,JCMPAB,JCMPCD,JADDAB,
      &                  JADDCD,IOFCMP,INDXBT,IREPE,IPRINT)
 #include "implicit.h"
-#include "priunit.h"
-#include "iratdef.h"
-#include "dummy.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "aovec.h"
 #include "eridst.h"
 #include "eribuf.h"
       DIMENSION SO(NCCS,MLTPR,MLTPS,MLTPT,KHKTAB,KHKTCD,*), SOPRT(*),
@@ -159,7 +153,6 @@ C  /* Deck eriou1 */
       INTEGER*4 IBUF4(NIBUF*LBUF,NBUFS,0:NCORS), IBIN4(LBIN*NIBUF)
 #include "cbieri.h"
 #include "ericom.h"
-#include "erithr.h"
 #include "nuclei.h"
 #include "aobtch.h"
 #include "hertop.h"
@@ -297,12 +290,10 @@ C  /* Deck eriwrt */
      &                  IPRINT)
 #include "implicit.h"
 #include "priunit.h"
-#include "iratdef.h"
 #include "dummy.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "aovec.h"
 C
 #include "eridst.h"
 #include "eritap.h"
@@ -319,9 +310,7 @@ C
 #include "symmet.h"
 #include "nuclei.h"
 #include "ericom.h"
-#include "erithr.h"
 #include "aobtch.h"
-#include "hertop.h"
 #include "inftap.h"
 C
 
@@ -560,7 +549,6 @@ C  /* Deck ericlt */
      &                  BIN,IBIN4,INT,LBIN,NIBUF,INDXBT,NBITS,IPRINT)
 #include "implicit.h"
 #include "priunit.h"
-#include "iratdef.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -1003,7 +991,6 @@ C     constructs INDORB
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "iratdef.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -1021,9 +1008,7 @@ C
      &          JADDAB(MXAQN**2,0:7,0:7), JADDCD(MXAQN**2,0:7,0:7),
      &          NCMPAB(0:7,0:7), NCMPCD(0:7,0:7), 
      &          INDXBT(MXSHEL*MXCONT,0:7)
-#include "cbieri.h"
 #include "ericom.h"
-#include "erithr.h"
 #include "aobtch.h"
 #include "hertop.h"
 C
@@ -1194,8 +1179,6 @@ C  /* Deck erisrt */
      &                  IPNTUV,IPNBCH,NBITS,NINTS,IOFCMP,INDXBT,ICART,
      &                  IPRINT)
 #include "implicit.h"
-#include "priunit.h"
-#include "iratdef.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -1211,7 +1194,6 @@ C
       DIMENSION NBTCHX(MXDIST), LBTCHX(MXDIST),
      &          IPNBCH(LPNBCH,*), NINTS(NDISTR)
       DIMENSION INDXBT(MXSHEL*MXCONT,0:7)
-#include "cbieri.h"
 #include "ericom.h"
 #include "aobtch.h"
 #include "hertop.h"
@@ -1286,7 +1268,6 @@ C /* Deck erisds */
 C /* Deck erisdm */
       SUBROUTINE ERISDM(IPNTCR,INDXBT)
 #include "implicit.h"
-#include "priunit.h"
 #include "aovec.h"
 #include "mxcent.h"
 #include "maxaqn.h"
@@ -1311,7 +1292,6 @@ C  /* Deck erichn */
      &                  IODDCC,IPNTUV,NBITS,NIBUF,IOFCMP,ICART,
      &                  IPRINT)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -1379,7 +1359,6 @@ C  /* Deck eritrf */
       SUBROUTINE ERITRF(BIN,IBIN4,NTOT,SO,INDORB,NBTCH,LBTCH,IPNBCH,
      &                  NDISTR,LBIN,NIBUF)
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION BIN(LBIN), IPNBCH(*),
      &          SO(*), INDORB(LBIN,NIBUF)
       INTEGER*4 IBIN4(NIBUF,LBIN)
@@ -1449,7 +1428,6 @@ C  /* Deck erilbd */
      &                  IPOINT,IREPE,ITYPE,IPRINT)
 #include "implicit.h"
 #include "priunit.h"
-#include "iratdef.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -1465,9 +1443,7 @@ C  /* Deck erilbd */
      &          IADCMP(MXAQN,MXAQN,2),
      &          LABEL(NCCS,MLTPR,MLTPS,MLTPT,KHKTAB,KHKTCD,4),
      &          INDORB(NCCS,MLTPR,MLTPS,MLTPT,KHKTAB,KHKTCD,NIBUF)
-#include "cbieri.h"
 #include "ericom.h"
-#include "erithr.h"
 #include "aobtch.h"
 #include "hertop.h"
 #include "symmet.h"
@@ -1651,19 +1627,15 @@ C  /* Deck eribrc */
       SUBROUTINE ERIBRC(IA,IB,IC,ID,LABEL,INDORB,IPOINT,NINTS,
      &                  DFAC,IODDAB,IODXYZ,DCD,IBIT1,IBIT2,IPRINT)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "aovec.h"
       PARAMETER (DP5 = 0.5D0, D4 = 4.0D0)
       LOGICAL DCD, DOXYZ
       DIMENSION LABEL(NAOINT,4), INDORB(NAOINT,2),
      &          IPOINT(NCCS,4), IODXYZ(0:3)
-#include "cbieri.h"
 #include "ericom.h"
 #include "aobtch.h"
-#include "hertop.h"
 #include "nuclei.h"
 #include "symmet.h"
 C    
@@ -1699,17 +1671,9 @@ C     T. Helgaker
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "dummy.h"
-#include "maxaqn.h"
-#include "mxcent.h"
-#include "maxorb.h"
       PARAMETER (D0 = 0.0D0)
-#include "aobtch.h"
-#include "symmet.h"
       DIMENSION SOPRT(NAOINT), SO(NAOINT,3,4), LABEL(NAOINT,4)
 #include "ericom.h"
-#include "eribuf.h"
-#include "erithr.h"
 C
       DO I = 1, NAOINT
          GINT = D0 
@@ -1732,18 +1696,9 @@ C
 C     T. Helgaker
 C
 #include "implicit.h"
-#include "priunit.h"
       PARAMETER (D1 = 1.0D0)
-#include "dummy.h"
-#include "maxaqn.h"
-#include "mxcent.h"
-#include "maxorb.h"
-#include "aobtch.h"
-#include "symmet.h"
       DIMENSION SOPRT(NAOINT), SO(NAOINT,6)
 #include "ericom.h"
-#include "eribuf.h"
-#include "erithr.h"
 C
       IF (NCTFAB.EQ.1 .OR. NCTFCD.EQ.1) THEN
          IF (ISCOOR .LE. 3) THEN
@@ -1813,7 +1768,6 @@ C
 C  /* Deck prprep */
       SUBROUTINE PRPREP(DOREP,NHKTA,KHKTA,ISTBLA)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -1840,7 +1794,6 @@ C
 C  /* Deck cmpadr */
       SUBROUTINE CMPADR(IADCMP,KHKTA,KHKTB,TKMPAB)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       LOGICAL TKMPAB
       DIMENSION IADCMP(MXAQN,MXAQN)
@@ -1860,7 +1813,6 @@ C
 C  /* Deck getrst */
       SUBROUTINE GETRST(IPNRST,ISTBLR)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -1888,7 +1840,6 @@ C  /* Deck getcmp */
      &                  NHKTA,NHKTB,KHKTA,KHKTB,ISTBLA,ISTBLB,TKMPAB,
      &                  NREP,IPNREP,IPRINT)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -1900,7 +1851,6 @@ C  /* Deck getcmp */
      &          IADCMP(MXAQN,MXAQN),
      &          NREP(2), IPNREP(8,2)
 #include "symmet.h"
-#include "hertop.h"
 
 C
       CALL CMPADR(IADCMP,KHKTA,KHKTB,TKMPAB)
@@ -1955,7 +1905,6 @@ C
 C  /* Deck getrep */
       SUBROUTINE GETREP(NREP,IPNREP,NHKTA,KHKTA,ISTBLA)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -1991,15 +1940,12 @@ C
 C  /* Deck eripnt */
       SUBROUTINE ERIPNT(IPOINT,A,B,C,D,IPNTCR,INDXBT,ITYPE)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
-#include "mxcent.h"
 #include "maxorb.h"
 #include "aovec.h"
       INTEGER A,B,C,D
       DIMENSION IPOINT(NCCS,5), 
      &          IPNTCR(MAXBCH,4), INDXBT(MXSHEL*MXCONT,0:7)
-#include "cbieri.h"
 #include "ericom.h"
 #include "aobtch.h"
 C
@@ -2063,8 +2009,6 @@ C
 C  /* Deck nrdint */
       FUNCTION NRDINT(INDEX,DAB,DCD,DPQ)
 #include "implicit.h"
-#include "priunit.h"
-#include "mxcent.h"
       LOGICAL NRDINT, DAB, DCD, DPQ
 #include "eribuf.h"
 
@@ -2082,7 +2026,6 @@ C  /* Deck nrdint */
 C  /* Deck erican */
       SUBROUTINE ERICAN(IBIN4,INTS,LBIN,NIBUF,NBITS)
 #include "implicit.h"
-#include "priunit.h"
       INTEGER*4 IBIN4(NIBUF,LBIN)
 
 C
@@ -2161,12 +2104,9 @@ C  /* Deck erisor */
       SUBROUTINE ERISOR(BIN,IBIN4,LBIN,NIBUF,NBITS,INDORB,SO,NINTS,
      &                  IODDCC,IPNTUV,ICART,IPRINT)
 #include "implicit.h"
-#include "priunit.h"
-#include "iratdef.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "aovec.h"
 C
       DIMENSION BIN(LBIN),
      &          INDORB(NCCT,KHKTAB,KHKTCD,NIBUF), 
@@ -2177,7 +2117,6 @@ C
 #include "cbieri.h"
 #include "ericom.h"
 #include "aobtch.h"
-#include "hertop.h"
 #include "erithr.h"
 #include "eridst.h"
 C

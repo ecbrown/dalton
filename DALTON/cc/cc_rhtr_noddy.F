@@ -31,9 +31,7 @@
 #include "dummy.h"
 #include "priunit.h"
 #include "ccsdinp.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
-#include "ccfield.h"
 #include "ccorb.h"
 #include "ccnoddy.h"
 
@@ -387,12 +385,8 @@
 *
 *=====================================================================*
       IMPLICIT NONE  
-#include "priunit.h"
-#include "ccsdinp.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
 #include "ccfield.h"
-#include "ccorb.h"
 
       INTEGER LWORK
       DOUBLE PRECISION FREQ, FIELD(*)
@@ -480,8 +474,6 @@
 *=====================================================================*
       IMPLICIT NONE  
 #include "priunit.h"
-#include "ccsdinp.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 #include "dummy.h"

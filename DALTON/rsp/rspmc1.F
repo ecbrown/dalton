@@ -31,11 +31,8 @@ C
 #include "priunit.h"
 #include "infdim.h"
 #include "inforb.h"
-#include "maxorb.h"
 #include "infvar.h"
 #include "infrsp.h"
-#include "wrkrsp.h"
-#include "infpri.h"
 C
       CHARACTER*8 OPLBL
 C
@@ -88,7 +85,6 @@ C      sity matrix if necessary  and calls RSP1GR to compute the gradient.
 C
 #include "implicit.h"
 C
-#include "maxorb.h"
 #include "infdim.h"
 #include "inforb.h"
 #include "infvar.h"
@@ -154,18 +150,10 @@ C
 C
       PARAMETER ( D0 = 0.0D0, D1 = 1.0D0, D3 = 3D0, D6 = 6.0D0 )
 C
-#include "maxorb.h"
 #include "inforb.h"
-#include "infind.h"
-#include "infvar.h"
 #include "infdim.h"
 #include "infrsp.h"
-#include "wrkrsp.h"
-#include "rspprp.h"
-#include "infhyp.h"
 #include "qrinf.h"
-#include "infpri.h"
-#include "infspi.h"
 C
       DIMENSION A3TRS(KZYVR)
       DIMENSION XINDX(*)
@@ -291,18 +279,11 @@ C
 C
       PARAMETER ( D1 = 1.0D0, DMH = -0.5D0 )
 C
-#include "maxorb.h"
 #include "inforb.h"
-#include "infind.h"
 #include "infvar.h"
 #include "infdim.h"
 #include "infrsp.h"
-#include "wrkrsp.h"
-#include "rspprp.h"
-#include "infhyp.h"
 #include "qrinf.h"
-#include "infpri.h"
-#include "infspi.h"
 C
       DIMENSION A3TRS(KZYVR), MJWOP(2,MAXWOP,8)
       DIMENSION XINDX(*)
@@ -386,18 +367,11 @@ C
 C
       PARAMETER ( D0 = 0.0D0, DMH = -0.5D0 , D1 = 1.0D0, D3 = 3.0D0 )
 C
-#include "maxorb.h"
 #include "inforb.h"
-#include "infind.h"
 #include "infvar.h"
 #include "infdim.h"
 #include "infrsp.h"
-#include "wrkrsp.h"
-#include "rspprp.h"
-#include "infhyp.h"
 #include "qrinf.h"
-#include "infpri.h"
-#include "infspi.h"
 C
       DIMENSION A3TRS(KZYVR), MJWOP(2,MAXWOP,8)
       DIMENSION XINDX(*)
@@ -487,16 +461,8 @@ C
 #include "priunit.h"
 #include "infdim.h"
 #include "inforb.h"
-#include "maxorb.h"
 #include "infvar.h"
 #include "infrsp.h"
-#include "wrkrsp.h"
-#include "rspprp.h"
-#include "infhyp.h"
-#include "qrinf.h"
-#include "infpri.h"
-#include "infspi.h"
-#include "infcr.h"
 C
       CHARACTER*8 OPLBL
 C
@@ -548,7 +514,6 @@ C      sity matrix if necessary  and calls RSP1GR to compute the gradient.
 C
 #include "implicit.h"
 C
-#include "maxorb.h"
 #include "infdim.h"
 #include "inforb.h"
 #include "infvar.h"
@@ -602,18 +567,11 @@ C
 C
       PARAMETER ( D0 = 0.0D0, D1 = 1.0D0, DH = 0.5D0 )
 C
-#include "maxorb.h"
 #include "inforb.h"
-#include "infind.h"
 #include "infvar.h"
 #include "infdim.h"
 #include "infrsp.h"
-#include "wrkrsp.h"
-#include "rspprp.h"
-#include "infhyp.h"
 #include "qrinf.h"
-#include "infpri.h"
-#include "infspi.h"
 C
       DIMENSION X3TRS(KZYVR), MJWOP(2,MAXWOP,8)
       DIMENSION XINDX(*)
@@ -807,18 +765,11 @@ C
 C
       PARAMETER ( D1 = 1.0D0 )
 C
-#include "maxorb.h"
 #include "inforb.h"
-#include "infind.h"
 #include "infvar.h"
 #include "infdim.h"
 #include "infrsp.h"
-#include "wrkrsp.h"
-#include "rspprp.h"
-#include "infhyp.h"
 #include "qrinf.h"
-#include "infpri.h"
-#include "infspi.h"
 C
       DIMENSION X3TRS(KZYVR), MJWOP(2,MAXWOP,8)
       DIMENSION XINDX(*)
@@ -922,18 +873,11 @@ C
 C
       PARAMETER ( D0 = 0.0D0, DH = 0.5D0 , D1 = 1.0D0 )
 C
-#include "maxorb.h"
 #include "inforb.h"
-#include "infind.h"
 #include "infvar.h"
 #include "infdim.h"
 #include "infrsp.h"
-#include "wrkrsp.h"
-#include "rspprp.h"
-#include "infhyp.h"
 #include "qrinf.h"
-#include "infpri.h"
-#include "infspi.h"
 C
       DIMENSION X3TRS(KZYVR), MJWOP(2,MAXWOP,8)
       DIMENSION XINDX(*)

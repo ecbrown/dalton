@@ -44,7 +44,6 @@ C
 #include "cbiher.h"
 #include "cbihr1.h"
 #include "cbihr2.h"
-#include "cbieri.h"
 #include "cbihrs.h"
 #include "gnrinf.h"
 #include "huckel.h"
@@ -117,7 +116,6 @@ C     Read specification of primitive basis (i.e. decontracted)
 C     for calculation of Douglas-Kroll-Hess integrals.
 C
 #include "implicit.h"
-#include "mxcent.h"
 #include "maxaqn.h"
 
 #include "priunit.h"
@@ -733,7 +731,6 @@ C
 #include "maxorb.h"
 #include "mxcent.h"
 #include "aovec.h"
-#include "pi.h"
       PARAMETER (D2 = 2.0D0, DP5 = 0.50D0, DP75 = 0.75D0, D4 = 4.0D0)
 #include "priunit.h"
       LOGICAL ANTI, PROPRI
@@ -858,7 +855,6 @@ C     Douglas-Kroll-Hess integrals. Called from BASPRO(herrdn.F).
 C
 C******************************************************************************
 #include "implicit.h"
-#include "priunit.h"
 #include "pi.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -884,7 +880,6 @@ C
 #ifdef PRG_DIRAC
 #include "dcbgen.h"
 #else
-#include "gnrinf.h"
 #endif
 C
 C

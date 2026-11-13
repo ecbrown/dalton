@@ -168,7 +168,6 @@ C PURPOSE:
 C  interface for transfer of CVS info module
 C  Sonia, 2015
 #include "implicit.h"
-#include "priunit.h"
 #include "ccexcicvs.h"
 #include "ccxscvs.h"
 C

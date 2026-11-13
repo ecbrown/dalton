@@ -31,10 +31,6 @@ C
 C*****************************************************************************
       implicit none
 #include "priunit.h"
-#include "maxaqn.h"
-#include "maxorb.h"
-#include "mxcent.h"
-#include "symmet.h"
 #include "inforb.h"
       real*8, parameter :: D0 = 0.0d0
       real*8, parameter :: D1 = 1.0d0
@@ -372,7 +368,6 @@ C     T. Helgaker sep 99/oct 00/feb 01
 C
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "maxorb.h"
 #include "mxcent.h"
@@ -460,12 +455,10 @@ C
 C*****************************************************************************
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
 C
       PARAMETER (D0 = 0.0D0, D1 = 1.0D0, DP5 = 0.5D0)
 C
 #include "inforb.h"
-#include "nuclei.h"
 #include "dftcom.h"
 C
       INTEGER A, B

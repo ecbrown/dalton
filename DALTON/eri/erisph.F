@@ -26,10 +26,8 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "maxaqn.h"
-#include "mxcent.h"
       INTEGER C, D, E, F, G, X, Y, Z
       LOGICAL GDER
-#include "nuclei.h"
 #include "ccom.h"
       DIMENSION CSQ(NROWS,NCOLS), WORK(LWORK)
 C
@@ -272,7 +270,6 @@ C  /* Deck lspher */
 C  /* Deck sphdim */
       SUBROUTINE SPHDIM
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "nuclei.h"
 #include "ericom.h"

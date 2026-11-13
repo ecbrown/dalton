@@ -38,9 +38,7 @@ C  /* Deck cc3_xi_cont */
 
 #include "priunit.h"
 #include "ccsdinp.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
-#include "ccfield.h"
 #include "ccorb.h"
 #include "cclists.h"
 #include "ccroper.h"
@@ -333,10 +331,7 @@ C
 #include "iratdef.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccinftap.h"
-#include "inftap.h"
-#include "cc3t3d.h"
 #include "ccl1rsp.h"
 #include "ccr1rsp.h"
 #include "cclrmrsp.h"
@@ -1271,7 +1266,6 @@ C
       DOUBLE PRECISION WMAT(*),WORK(LWORK)  
       double precision xnormval,ddot
 C
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -1447,7 +1441,6 @@ C=========================================================================
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 #include "cc3t3d.h"

@@ -21,7 +21,6 @@ C     ISYMTR:: intent(in)
 C     TR1E:: intent(in)       Trial vector excitations
 C     TR1D:: intent(in)       Trial vector de-excitations
 #include "implicit.h"
-#include "priunit.h"
 C
       PARAMETER (ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0, TWO = 2.0D0)
 C
@@ -30,7 +29,6 @@ C
       DIMENSION WORK(LWORK)
 C
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
 C------------------

@@ -32,7 +32,6 @@ c NCOMP (INPUT)  : number of independent perturbation (3)
 #include "priunit.h"
 #include "dummy.h"
 #include "mxcent.h"
-#include "maxorb.h"
 #include "orgcom.h"
 #include "nuclei.h"
 #include "qm3.h"
@@ -239,9 +238,7 @@ c NCOMP (INPUT)  : number of independent perturbation (3)
 C#include "mpi_mod.h"
 #include "implicit.h"
 #include "priunit.h"
-#include "dummy.h"
 #include "mxcent.h"
-#include "maxorb.h"
 #include "orgcom.h"
 #include "nuclei.h"
 #include "qm3.h"
@@ -336,11 +333,8 @@ C
 
       use dalton_mpi_interface
 #include "implicit.h"
-#include "priunit.h"
-#include "dummy.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "orgcom.h"
 #include "nuclei.h"
 #include "qm3.h"
 #include "inforb.h"
@@ -530,11 +524,8 @@ C-----------------------------------------------------
 
       use dalton_mpi_interface
 #include "implicit.h"
-#include "priunit.h"
-#include "dummy.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "orgcom.h"
 #include "nuclei.h"
 #include "qm3.h"
 #include "inforb.h"
@@ -794,11 +785,9 @@ c
 #include "priunit.h"
 #include "dummy.h"
 #include "mxcent.h"
-#include "maxorb.h"
 #include "orgcom.h"
 #include "nuclei.h"
 #include "qm3.h"
-#include "inforb.h"
 C
       CHARACTER*8 LABINT(9*MXCENT)
       LOGICAL TOFILE, TRIMAT, EXP1VL

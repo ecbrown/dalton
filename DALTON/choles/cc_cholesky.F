@@ -14,7 +14,6 @@ C
       PARAMETER (MXCHRD = 200)
       PARAMETER (MAXQUA = 75)
 #include "maxorb.h"
-#include "aovec.h"
 #include "priunit.h"
 #include "iratdef.h"
       LOGICAL SETUP, LAST, DECO
@@ -38,18 +37,12 @@ casm
 #include "blocks.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
-#include "cbieri.h"
 #include "distcl.h"
 #include "mxcent.h"
 #include "eritap.h"
 #include "eribuf.h"
-#include "ccfro.h"
-#include "ccfop.h"
-#include "ccsections.h"
 #include "ccdeco.h"
 #include "choles.h"
-#include "choskp.h"
-#include "chodbg2.h"
 #include "symsq.h"
 #include "chotim.h"
 #include "ccdeco2.h"
@@ -994,8 +987,6 @@ C
 #include "ccorb.h"
 #include "ccisao.h"
 #include "ccsdsym.h"
-#include "cbieri.h"
-#include "mxcent.h"
 #include "eribuf.h"
 #include "ccpack.h"
 C
@@ -1067,7 +1058,6 @@ Casm
       LOGICAL MULFIL
       PARAMETER (MULFIL = .FALSE.)
 Casm
-#include "ccinftap.h"
 #include "ccorb.h"
 #include "nuclei.h"
 #include "inftap.h"
@@ -1235,7 +1225,6 @@ C
 #include "implicit.h"
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
 #include "maxorb.h"
-#include "aovec.h"
 #include "priunit.h"
 #include "iratdef.h"
       LOGICAL   SETUP
@@ -1253,18 +1242,13 @@ casm
 #include "ccorb.h"
 #include "ccisao.h"
 #include "blocks.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
-#include "cbieri.h"
 #include "distcl.h"
 #include "mxcent.h"
 !  eritap: NBUFX(:)
 #include "eritap.h"
 !  eribuf: NEWDIS
 #include "eribuf.h"
-#include "ccfro.h"
-#include "ccfop.h"
-#include "ccsections.h"
 #include "symsq.h"
 #include "ccdeco.h"
 #include "choles.h"
@@ -1666,11 +1650,8 @@ C
 #include "gnrinf.h"
 #include "maxorb.h"
 #include "priunit.h"
-#include "inftap.h"
 #include "dummy.h"
 #include "ccdeco.h"
-#include "ccorb.h"
-#include "mxcent.h"
 #include "eribuf.h"
 #include "choscf.h"
 #include "chorst.h"
@@ -1975,14 +1956,12 @@ C
       EXTERNAL INIDAT
 C
 #include "maxorb.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "symsq.h"
 #include "ccisao.h"
 #include "ccdeco.h"
 #include "choio.h"
-#include "inftap.h"
 #include "priunit.h"
 C
 C-------------
@@ -2178,7 +2157,6 @@ C
 #include "symsq.h"
 #include "blocks.h"
 #include "ccdeco2.h"
-#include "priunit.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J) - 3)/2 + I + J
 C
@@ -2253,7 +2231,6 @@ C
 #include "ccdeco.h"
 #include "symsq.h"
 #include "blocks.h"
-#include "choskp.h"
 C
       PARAMETER (ZERO = 0.0D0)
 C
@@ -2326,14 +2303,11 @@ C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
 C
 #include "maxorb.h"
-#include "aovec.h"
 #include "priunit.h"
 #include "iratdef.h"
 #include "ccorb.h"
 #include "ccdeco.h"
 #include "ccsdsym.h"
-#include "chorst.h"
-#include "chodbg2.h"
 #include "choio.h"
 C
       DIMENSION DIAG(*), WORK(LWORK)
@@ -2568,11 +2542,7 @@ C     Update Cholesky vector with previous ones
 C
 C
 #include "implicit.h"
-#include "maxorb.h"
-#include "aovec.h"
-#include "priunit.h"
 #include "iratdef.h"
-#include "chodbg2.h"
 C
       DIMENSION DIAG(NDIM),SCR(LSCR)
 C
@@ -2600,11 +2570,6 @@ C
 C
 #include "implicit.h"
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
-#include "maxorb.h"
-#include "aovec.h"
-#include "priunit.h"
-#include "iratdef.h"
-#include "chodbg2.h"
 C
       DIMENSION DIAG(NDIM),CHOSEL(NUMEL),ISELEC(NUMEL)
 C
@@ -2628,12 +2593,8 @@ C/* Deck cho_name */
       SUBROUTINE CHO_NAME(ISYMAB,IFILE,LUCHO,NAME,TASK)
 C
 #include "implicit.h"
-#include "maxorb.h"
-#include "aovec.h"
 #include "priunit.h"
-#include "iratdef.h"
 #include "ccorb.h"
-#include "ccdeco.h"
 #include "choio.h"
 
 C
@@ -2756,12 +2717,10 @@ C                IND1,IND2  dummy
 C
 #include "implicit.h"
 #include "maxorb.h"
-#include "aovec.h"
 #include "priunit.h"
 #include "iratdef.h"
 #include "ccsdsym.h"
 #include "ccdeco.h"
-#include "chodbg2.h"
 C
       CHARACTER*10 NAME
       LOGICAL LOG,test
@@ -2925,9 +2884,6 @@ C
       SUBROUTINE CHO_READ1(CHOVEC,NDIM,SCR,LSCR,VECNRM)
 C
 #include "implicit.h"
-#include "maxorb.h"
-#include "aovec.h"
-#include "priunit.h"
 #include "iratdef.h"
 C
       DIMENSION CHOVEC(NDIM),SCR(LSCR)
@@ -2950,11 +2906,6 @@ C
 C
 #include "implicit.h"
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
-#include "maxorb.h"
-#include "aovec.h"
-#include "priunit.h"
-#include "iratdef.h"
-#include "chodbg2.h"
 C
       DIMENSION CHOVEC(NDIM),CHOSEL(NUMEL),ISELEC(NUMEL)
       SAVE NCALL
@@ -2983,8 +2934,6 @@ C
 C     Purpose: Read destribution of AO integrals.
 C
 #include "implicit.h"
-#include "maxorb.h"
-#include "priunit.h"
 #include "iratdef.h"
 C
       DIMENSION XINT(*),WORK(LWORK)
@@ -2992,12 +2941,8 @@ C
       DIMENSION IDELTA(*),IGAM(*)
 C
 #include "ccorb.h"
-#include "ccisao.h"
 #include "ccsdsym.h"
-#include "cbieri.h"
-#include "mxcent.h"
 #include "eribuf.h"
-#include "ccpack.h"
 C
 C----------------------------
 C     Construct index arrays.
@@ -3056,7 +3001,6 @@ C
       LOGICAL OLDDX
       LOGICAL LOCDBG
       PARAMETER (LOCDBG = .FALSE.)
-#include "ccinftap.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "mxcent.h"
@@ -3254,9 +3198,7 @@ C
 #include "implicit.h"
 C
 #include "maxorb.h"
-#include "aovec.h"
 #include "priunit.h"
-#include "iratdef.h"
 #include "ccdeco.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
@@ -3539,8 +3481,6 @@ C     Select the relevant Cholesky elements
 C
 C
 #include "implicit.h"
-#include "maxorb.h"
-#include "aovec.h"
 #include "priunit.h"
 #include "iratdef.h"
 C
@@ -3590,10 +3530,7 @@ C
 C
 #include "implicit.h"
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
-#include "maxorb.h"
-#include "aovec.h"
 #include "priunit.h"
-#include "iratdef.h"
       DIMENSION CHOVEC(NDIM),CHOSEL(NDIM),ISELEC(NDIM)
 C
       SAVE NTOT,NSAV
@@ -3636,9 +3573,6 @@ C     Read NREAD vectors.
 C
 #include "implicit.h"
 #include "maxorb.h"
-#include "aovec.h"
-#include "priunit.h"
-#include "iratdef.h"
 #include "ccdeco.h"
 #include "ccsdsym.h"
 #include "choio.h"
@@ -3852,9 +3786,6 @@ C     Alfredo Sanchez.  Julio 2002
 C
 C
 #include "implicit.h"
-#include "maxorb.h"
-#include "aovec.h"
-#include "priunit.h"
 #include "iratdef.h"
 C
       DIMENSION CHOVEC(NDIM),SCR(LSCR)
@@ -3901,7 +3832,6 @@ C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION DIAG(*)
       LOGICAL ALL
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccdeco.h"
 #include "priunit.h"
@@ -4169,7 +4099,6 @@ C
 #include "implicit.h"
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
 #include "maxorb.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "blocks.h"
 #include "ccdeco.h"
@@ -4210,7 +4139,6 @@ C
 #include "blocks.h"
 #include "ccdeco.h"
 #include "choio.h"
-#include "priunit.h"
 C
 C
       REWIND(LUSEC)
@@ -4273,21 +4201,14 @@ C
 C     Purpose: Read destribution of AO integrals.
 C
 #include "implicit.h"
-#include "maxorb.h"
-#include "priunit.h"
 #include "iratdef.h"
 C
       DIMENSION XINT(*),WORK(LWORK)
       DIMENSION JNDEXA(*), JNDEXB(*)
       DIMENSION IRECNR(*)
 C
-#include "ccorb.h"
-#include "ccisao.h"
 #include "ccsdsym.h"
-#include "cbieri.h"
-#include "mxcent.h"
 #include "eribuf.h"
-#include "ccpack.h"
 C
 C--------------------
 C     Construct XINT.
@@ -4320,7 +4241,6 @@ C
 C     Written by Henrik Koch 25-Sep-1993
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "eribuf.h"
       DIMENSION XINT(*)
@@ -4332,8 +4252,6 @@ C
       LOGICAL OLDDX
       LOGICAL LOCDBG
       PARAMETER (LOCDBG = .FALSE.)
-#include "ccinftap.h"
-#include "ccorb.h"
 #include "nuclei.h"
 #include "inftap.h"
 #include "eritap.h"

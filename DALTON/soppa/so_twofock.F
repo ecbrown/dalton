@@ -13,7 +13,6 @@ C              results vectors (I.e. the two particle part of the
 C              RPA problem). See eq. (19) in Chem. Phys. 172, 13 (1993).
 C
 #include "implicit.h"
-#include "priunit.h"
 C
       PARAMETER (ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0, TWO = 2.0D0)
 C

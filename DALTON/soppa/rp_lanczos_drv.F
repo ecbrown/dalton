@@ -40,19 +40,13 @@ C XTEV for converting a.u. to eV
 C
 #include "soppinf.h"
 #include "cbilnr.h"
-#include "cbiexc.h"
 #include "absorp.h"
 #include "ccsdsym.h"
 #include "inforb.h"
 C for irat
-#include "iratdef.h"
-#include "maxaqn.h"
 C for mxshel, mxprim
-#include "maxorb.h"
 C for mxcont
-#include "aovec.h"
 C NEED DOCCSD parameter from gnring.h
-#include "gnrinf.h"
 C
 C----------------
 C     Parameters

@@ -32,7 +32,6 @@ C              If IOPT = 1, XINT in input is squared (ag|bd)
 C        
 C
 #include "implicit.h"
-#include "maxorb.h"
       PARAMETER(ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION XINT(*),XINTP(*),XINTM(*),SCRAB(*)
       DIMENSION INDV1(*), INDV2(*)

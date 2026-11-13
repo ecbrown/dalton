@@ -45,12 +45,10 @@ C*****************************************************************************
 #include "aovec.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "dummy.h"
       PARAMETER (D0 = 0.00 D00)
 #ifdef PRG_DIRAC
 #include "dcbgen.h"
 #else
-#include "gnrinf.h"
 #endif
 #include "ccom.h"
 #include "symmet.h"
@@ -60,7 +58,6 @@ C*****************************************************************************
 #include "twosta.h"
 #include "twocom.h"
 #include "hertop.h"
-#include "infpar.h"
 C
       LOGICAL NOPV, NODV, PERTUR, EXPECT, UNDIFF, DIRFCK, RETUR, TTIME,
      &        NOCONT, SPNORB, DISTRI, SQ12EL, LONDON, SUSCEP, DDFOCK,
@@ -387,11 +384,9 @@ C  /* Deck gabdr1 */
      &               COORCD,EXPCD,FACCD,CONTC,CONTD,NPCOC,NPCOD,
      &               NUCSCD,JSTRC,JSTRD,NINDCD,NPNTCD,NREDCD)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "aovec.h"
-#include "iratdef.h"
 #include "maxorb.h"
       LOGICAL NOPV, NODV, PERTUR, EXPECT, UNDIFF, DDFOCK, DIRFCK,
      &        DISTRI, NOCONT, LONDON, SPNORB, DIA2SO, ZFS2EL, ONECEN,
@@ -992,11 +987,9 @@ C     Written by T.Saue Oct 7 1996
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "iratdef.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "maxaqn.h"
-#include "aovec.h"
 #include "nuclei.h"
       DIMENSION GABM(NBASIS,NBASIS),
      &          SO(*),IPNTNO(4,*),
@@ -1072,7 +1065,6 @@ C  Written by T.Saue Oct 10 1996
 C
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "aovec.h"
 #include "maxorb.h"
@@ -1087,7 +1079,6 @@ C*****************************************************************************
      &          NINDAB(NORBA*NORBB,2), NINDCD(NORBC*NORBD,2),
      &          IEFFA(0:7),IEFFB(0:7),IORBSH(MXSHEL,MXAOVC)
 #include "twocom.h"
-#include "expcom.h"
 #include "symmet.h"
 #include "nuclei.h"
 #include "blocks.h"
@@ -1205,10 +1196,8 @@ C     Last revision: Oct 3 1996 - tsaue
 C
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
       PARAMETER(D0=0.0D0)
 C
-#include "aovec.h"
 #include "maxorb.h"
 #include "mxcent.h"
 C
@@ -1258,7 +1247,6 @@ C
 C*****************************************************************************
 #include "implicit.h"
 #include "priunit.h"
-#include "aovec.h"
 #include "maxorb.h"
 #include "mxcent.h"
 C
@@ -1325,9 +1313,7 @@ C     Written by T.Saue Oct 4 1996
 C
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
 C
-#include "aovec.h"
 #include "maxorb.h"
 #include "mxcent.h"
 C
@@ -1365,9 +1351,7 @@ C     Written by T.Saue Oct 11 1996
 C
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
 C
-#include "aovec.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "maxaqn.h"
@@ -1409,7 +1393,6 @@ C*****************************************************************************
 #include "priunit.h"
       PARAMETER(D0=0.0D0)
 C
-#include "aovec.h"
 #include "maxorb.h"
 #include "mxcent.h"
 C
@@ -1718,7 +1701,6 @@ C     Written by T.Saue Oct 11 1996
 C
 C*****************************************************************************
 #include "implicit.h"
-#include "priunit.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "aovec.h"
@@ -1757,7 +1739,6 @@ C     Return MAXSHL ...make mini-version of PAOVEC
 C     T.Saue March 1997
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxorb.h"
 #include "shells.h"
       NGAB = KMAX

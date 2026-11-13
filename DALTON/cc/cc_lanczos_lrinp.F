@@ -13,7 +13,6 @@ C=====================================================================*
 
 #include "priunit.h"
 #include "ccsections.h"
-#include "ccrspprp.h"
 #include "cclrlancz.h"
 #include "codata.h"
 #include "cclrinf.h"

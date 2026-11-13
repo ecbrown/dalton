@@ -47,7 +47,6 @@ C  /* Deck ccrhsn3 */
 #include "ccorb.h"
 #include "ccisao.h"
 #include "blocks.h"
-#include "ccfield.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
 #include "ccsdio.h"

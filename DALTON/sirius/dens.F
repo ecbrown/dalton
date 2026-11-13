@@ -884,7 +884,6 @@ C
       DIMENSION RHO2(NORB,NORB,NORB,NORB)
       DIMENSION RHOW(NORB,NORB),ILTSOB(NORB),ISTLOB(NORB)
 C
-#include "infpri.h"
 C
 C
       SIGN1 = (-1.0D0) ** L1
@@ -1183,7 +1182,6 @@ C   INFINP : LSYM,FLAG(*)
 C   INFORB : NASHT,N2ASHX,NNASHX
 C   INFVAR : NCONF
 C
-#include "priunit.h"
 #include "maxorb.h"
 #include "infinp.h"
 #include "inforb.h"
@@ -1518,12 +1516,10 @@ C   CIINFO : NDTASM
 C   STRNUM : EQUAL
 C   INFPRI : IPRDNS
 C
-#include "mxpdim.h"
 #include "maxorb.h"
 #include "infinp.h"
 #include "csfbas.h"
 #include "ciinfo.h"
-#include "strnum.h"
 C
 !#define LUCI_DEBUG
 #ifdef LUCI_DEBUG
@@ -1835,8 +1831,6 @@ C   STRNUM : EQUAL, NAEL,NBEL,NASTR,NBSTR,NAEXCI,...
 C   CBRHOTYP : RHOTYP
 C
 C
-#include "maxorb.h"
-#include "infinp.h"
 #include "inforb.h"
 #include "infpri.h"
 #include "mxpdim.h"

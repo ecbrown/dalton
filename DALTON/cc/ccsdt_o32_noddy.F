@@ -40,7 +40,6 @@ C
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "dummy.h"
-#include "ccr1rsp.h"
 
       INTEGER ISYM0
       PARAMETER (ISYM0 = 1)
@@ -243,7 +242,6 @@ C       CALL DSCAL(NT1AMX*NT1AMX*NT1AMX,HALF,WORK(KT3AMPXY),1)
 *     Written by Christof Haettig, May 2003, Friedrichstal            *
 *---------------------------------------------------------------------*
       IMPLICIT NONE
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"  
 
@@ -507,7 +505,6 @@ C     END IF
 *     Written by Christof Haettig, May 2003, Friedrichstal            *
 *---------------------------------------------------------------------*
       IMPLICIT NONE
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"  
 

@@ -36,7 +36,6 @@ C
       IMPLICIT NONE  
 #include "priunit.h"
 #include "ccsdinp.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
 #include "ccfield.h"
 #include "ccorb.h"
@@ -220,10 +219,7 @@ C      INDEX(I,J) = MAX(I,J)*(MAX(I,J)-3)/2 + I + J
 *=====================================================================*
       IMPLICIT NONE  
 #include "priunit.h"
-#include "ccsdinp.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
-#include "ccorb.h"
 #include "ccnoddy.h"
 #include "dummy.h"
 
@@ -380,8 +376,6 @@ C     ----------------------------------------------
 *=====================================================================*
       IMPLICIT NONE  
 #include "priunit.h"
-#include "ccsdinp.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 #include "ccr1rsp.h"
@@ -699,7 +693,6 @@ c         ----------------------------------
       IMPLICIT NONE
 #include "priunit.h"
 #include "ccsdinp.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 
@@ -793,9 +786,7 @@ C           ---------------------------------------
 #else
 #  include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
  
       DOUBLE PRECISION ONE
@@ -830,9 +821,7 @@ C           ---------------------------------------
 #else
 #  include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
  
       DOUBLE PRECISION HALF
@@ -893,9 +882,7 @@ C           ---------------------------------------
 #else
 #  include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
  
       DOUBLE PRECISION HALF
@@ -958,9 +945,7 @@ C           ---------------------------------------
 #else
 #  include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 
       DOUBLE PRECISION XKSI2(NT1AMX,NT1AMX)
@@ -1007,9 +992,7 @@ C      INDEX(I,J) = MAX(I,J)*(MAX(I,J) - 3)/2 + I + J
 #else
 #  include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 
       DOUBLE PRECISION OMEGA2(NT1AMX,NT1AMX)
@@ -1071,9 +1054,7 @@ C     Compute a response Fock matrix:
 C        FOCK(kc) = FOCK(kc) + sum_ia L_kcia t_ia
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "inforb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
       DIMENSION XLIAJB(NT1AMX,NT1AMX)
       DIMENSION T1AM(NT1AMX)
@@ -1112,7 +1093,6 @@ C
 
 #include "priunit.h"
 #include "ccsdinp.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
 #include "ccfield.h"
 #include "ccorb.h"

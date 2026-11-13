@@ -64,7 +64,6 @@ C
 #include "priunit.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
-#include "infpri.h"
 C
       ITMIC  = 0
 C
@@ -195,7 +194,6 @@ C  INFDIM : NASHDI
 C
 #include "inforb.h"
 #include "infdim.h"
-#include "inftap.h"
 #include "wrkrsp.h"
 C
       PARAMETER ( DUMMY = 1.0D20 )
@@ -601,9 +599,7 @@ C
 #include "infrsp.h"
 #include "wrkrsp.h"
 #include "inftap.h"
-#include "infdim.h"
 #include "inforb.h"
-#include "infpri.h"
 C
 C ALLOCATE WORK SPACE
 C
@@ -765,7 +761,6 @@ C
 #include "infrsp.h"
 #include "wrkrsp.h"
 #include "infind.h"
-#include "infpri.h"
 C
       KOZYRE = 2*KOZRED
 CSPAS:01.05.2009 bug fix for large number of  excitation energies
@@ -902,7 +897,6 @@ C
 #include "priunit.h"
 #include "wrkrsp.h"
 #include "infrsp.h"
-#include "infpri.h"
 C
       DO 100 I=1,KZYWOP
             OBVEC(I,KOZRED+1) = A1(I)*ORBDIN(I)
@@ -951,7 +945,6 @@ C
 #include "infrsp.h"
 #include "wrkrsp.h"
 #include "inftap.h"
-#include "infpri.h"
 C
 C WORK space check (ov-920923)
 C revised 930920-pj+hjaaj, LNDSLI = work space needed for RSPSLI

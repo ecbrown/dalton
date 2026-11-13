@@ -22,7 +22,6 @@ C     Parameters
      &                           four = 4.0D0
 
 C
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "soppinf.h"

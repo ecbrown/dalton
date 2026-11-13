@@ -22,7 +22,6 @@ C  Created by: J. Aucar 2023
 C
 C Check include files              
 #include "implicit.h"
-#include "dummy.h"
 #include "mxcent.h"
 #include "priunit.h"
 #include "nuclei.h"

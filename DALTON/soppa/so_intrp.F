@@ -12,7 +12,6 @@ C              in the CC and SOPPA codes. The repacked integrals
 C              are kept in a full square matrix.
 C
 #include "implicit.h"
-#include "priunit.h"
 C
 #include "ccorb.h"
 #include "ccsdsym.h"

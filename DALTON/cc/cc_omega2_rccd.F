@@ -41,7 +41,6 @@
 #include "cbieri.h"
 #include "eritap.h"
 #include "cclr.h"
-#include "ccfro.h"
 #include "ccfield.h"
 #include "dftcom.h"
 !#include "oepopt.h"
@@ -693,9 +692,7 @@ C         call cc_prp(work(kend1),WORK(KEpacK),1,0,1)
 ! Generate g_oovv (XINT) from AOINT (a>b,g; delta)
 !
 #include "implicit.h"
-#include "priunit.h"
 #include "inforb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
       DIMENSION XINT(NRHFT,NRHFT,NVIRT,NVIRT)
       DIMENSION CMO(NBAST,NORBT)
@@ -744,9 +741,7 @@ C         call cc_prp(work(kend1),WORK(KEpacK),1,0,1)
 ! Resort I_kiac to I_ai,ck
 !
 #include "implicit.h"
-#include "priunit.h"
 #include "inforb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
       DIMENSION Xaick(NVIRT,NRHFT,NVIRT,NRHFT)
       DIMENSION XIoovv(NRHFT,NRHFT,NVIRT,NVIRT)
@@ -776,9 +771,7 @@ C         call cc_prp(work(kend1),WORK(KEpacK),1,0,1)
 ! Sonia
 !
 #include "implicit.h"
-#include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 #include "ccfield.h"
       DIMENSION Epsi(NORBTS),WORK(LWORK)
@@ -848,9 +841,7 @@ C         call cc_prp(work(kend1),WORK(KEpacK),1,0,1)
 ! Sonia, Jan 2010
 !
 #include "implicit.h"
-#include "priunit.h"
 #include "inforb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
       DIMENSION Xaick(NVIRT,NRHFT,NVIRT,NRHFT)
       DIMENSION XIoovv(NVIRT,NRHFT,NRHFT,NVIRT)
@@ -934,7 +925,6 @@ C-------------------------------------------------------
       DOUBLE PRECISION XLAMP1(*), XLAMH1(*)
       DOUBLE PRECISION WORK(LWORK), ZERO, ONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -1123,7 +1113,6 @@ C
 #include "cbieri.h"
 #include "eritap.h"
 #include "cclr.h"
-#include "ccfro.h"
 #include "ccfield.h"
 #include "dftcom.h"
       logical FOCKMAT

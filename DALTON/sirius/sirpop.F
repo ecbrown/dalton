@@ -249,7 +249,6 @@ C   INFORB : NBAST,
 C   INFOPT : EMCSCF,
 C
 #include "maxorb.h"
-#include "mxcent.h"
 #include "priunit.h"
 #include "infinp.h"
 #include "inforb.h"
@@ -370,7 +369,6 @@ C
 !   aosotr.h : CTRAN, ITRAN, JTRAN
 
 #include "priunit.h"
-#include "mxcent.h"
 #include "maxorb.h"
 #include "infinp.h"
 #include "infind.h"
@@ -1360,7 +1358,6 @@ C
 #include "infinp.h"
 #include "infind.h"
 #include "inforb.h"
-#include "infpri.h"
 #include "aosotr.h"
 #include "nuclei.h"
 #include "ccom.h"

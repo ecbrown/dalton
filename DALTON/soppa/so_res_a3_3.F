@@ -16,7 +16,6 @@ C     The equation for the A'^(3)(1) matrix that has been used can be
 C     found in my master thesis (currently unpublished)
 
 #include "implicit.h"
-#include "priunit.h"
       PARAMETER (ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0, TWO = 2.0D0)
 C
       DIMENSION RES1(LRES1), XINT(*)
@@ -30,9 +29,7 @@ C OBTRIAL = Trialvector with occupied index not transformed
 C VBTRIAL = Trialvector with virtual index not transformed
 C
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
-#include "soppinf.h"
 C
 C------------------
 C     Add to trace.

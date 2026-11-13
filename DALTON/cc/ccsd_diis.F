@@ -171,7 +171,6 @@ C
       END
       SUBROUTINE LU(A,LDA,N,IPVT,INFO)
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION A(LDA,*),IPVT(*)
 C
 C     LU DECOMPOSITION OF A

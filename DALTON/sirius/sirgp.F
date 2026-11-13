@@ -328,7 +328,6 @@ C   INFVAR: MAXOCC,NWOPT,NVAR,NWOPH,NVARH,JWOP(2,*),JWOPSY
 C   INFLIN: LSYMRF,LSYMPT,LSYMST,NCONST,NWOPPT,NVARPT
 C   INFDIM: NWOPDI,NWOPMA,NCONMA,NVARMA
 C
-#include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infvar.h"
@@ -436,7 +435,6 @@ C
 C Used from common blocks:
 C   INFVAR : NWOPT,NWOPH,JWOPSY,JWOP(2,*)
 C
-#include "maxorb.h"
 #include "infvar.h"
 C
 C Check if NKAPT legal
@@ -555,7 +553,6 @@ C
 C Used from common blocks:
 C   INFVAR : NWOPT,JWOPSY,JWOP(2,*)
 C
-#include "maxorb.h"
 #include "infvar.h"
 C
       IUNIT = IABS(IUNITX)
@@ -817,7 +814,6 @@ C
       DIMENSION CMO(NCMOT)
       LOGICAL   REWIT1
 C
-#include "dummy.h"
 C
 C Used from common blocks:
 C  INFORB : NCMOT
@@ -1518,7 +1514,6 @@ C
 C  /* Deck ijkaux */
       SUBROUTINE IJKAUX(II,JJ,KK,LL)
 #include "implicit.h"
-#include "priunit.h"
 #include "ccorb.h"
 C ... only called from cc/ routines,
 C     thus NSYM from ccorb.h and not from inforb.h /hjaaj checked aug 04
@@ -1553,7 +1548,6 @@ C     thus NSYM from ccorb.h and not from inforb.h /hjaaj checked aug 04
 C  /* Deck set_inoaux */
       SUBROUTINE SET_INOAUX(IJ)
 #include "implicit.h"
-#include "priunit.h"
 #include "ccorb.h"
 C ... only used in RDONEL when called from cc/ routines,
 C     thus NSYM from ccorb.h and not from inforb.h /hjaaj checked aug 04
@@ -2365,7 +2359,6 @@ C   INFTAP : LUIT2
 C   INFPRI : IPRI6
 C
 #include "maxorb.h"
-#include "mxcent.h"
 Clf#include "pcmdef.h"
 Clf#include "pcm.h"
 #include "pcmlog.h"

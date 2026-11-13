@@ -114,7 +114,6 @@ C
 #include "implicit.h"
 #include "dummy.h"
 C
-#include "iratdef.h"
 #include "lbmxsq.h"
 C
 C Used from common blocks:
@@ -646,7 +645,6 @@ C
 #include "priunit.h"
 #include "inttra.h"
 #include "inftra.h"
-#include "inftap.h"
 #include "ibtdef.h"
 C
       CALL QENTER('SORTB ')
@@ -930,7 +928,6 @@ C
 #include "priunit.h"
 #include "inttra.h"
 #include "inftra.h"
-#include "inftap.h"
 C
       LOGICAL SKIPR
 C
@@ -1303,7 +1300,6 @@ C
 #include "iratdef.h"
 C
 #include "priunit.h"
-#include "inforb.h"
 #include "inttra.h"
 #include "inftra.h"
 #include "inftap.h"
@@ -1719,11 +1715,7 @@ C  KWORK, actual length of work array
       use lucita_mcscf_ci_cfg
 C
 #include "implicit.h"
-#include "dummy.h"
       DIMENSION CMO(*), WORK(KWORK)
-#include "iratdef.h"
-#include "thrzer.h"
-#include "lbmxsq.h"
 C
 C Used from common blocks:
 C exeinf.h : FTRCTL, ITRLVL_LAST, LVLDRC_LAST
@@ -1731,10 +1723,7 @@ C
 #include "priunit.h"
 #include "inforb.h"
 #include "exeinf.h"
-#include "inttra.h"
 #include "inftra.h"
-#include "inftap.h"
-#include "gnrinf.h"
 C
       LOGICAL VFIRST, FOPEN, FEXIST
       SAVE VFIRST, IPRTRA_SAVE, LDBUF, LRBUF
@@ -1961,7 +1950,6 @@ C
 #include "inttra.h"
 #include "inftra.h"
 #include "inftap.h"
-#include "gnrinf.h"
 #include "cbgetdis.h"
 C
       LOGICAL FOPEN, DELDA, FEXIST
@@ -2749,7 +2737,6 @@ C
 C ****************************************************************
 C
 #include "implicit.h"
-#include "iratdef.h"
 #include "inftap.h"
       DIMENSION H2CD(NORBT,NORBT),BUF(LBINTM), IBUF(LBINTM)
 #include "priunit.h"

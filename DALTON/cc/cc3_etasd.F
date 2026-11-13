@@ -1135,13 +1135,8 @@ C
       DOUBLE PRECISION HALF, ONE
 C
 #include "priunit.h"
-#include "dummy.h"
-#include "iratdef.h"
 #include "ccsdsym.h"
-#include "inftap.h"
-#include "ccinftap.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 C
       PARAMETER (ONE = 1.0D0)
 C
@@ -1242,13 +1237,8 @@ C
       DOUBLE PRECISION MHALF, ONE
 C
 #include "priunit.h"
-#include "dummy.h"
-#include "iratdef.h"
 #include "ccsdsym.h"
-#include "inftap.h"
-#include "ccinftap.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 C
       PARAMETER ( ONE = 1.0D0)
 C
@@ -1345,10 +1335,8 @@ C
 C
       DOUBLE PRECISION T2TP(*), FOCKY(*), WMAT(*)
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 C
       CALL QENTER('WBARBD_T2')
 C
@@ -1569,7 +1557,6 @@ C
 C
 #include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       PARAMETER (ZERO= 0.0D0, ONE= 1.0D0)
@@ -4024,7 +4011,6 @@ C
 C
       DOUBLE PRECISION GVPOOO(*),GVOOO(*)
 C
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 
@@ -4140,10 +4126,8 @@ C
 C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 C
 C
 C      INDEX(I,J) = MAX(I,J)*(MAX(I,J) - 3)/2 + I + J
@@ -5083,7 +5067,6 @@ C
 C
       DOUBLE PRECISION FOCKYCK(*),ETA1EFF(*),WRK(*),ONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C

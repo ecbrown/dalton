@@ -7,14 +7,11 @@ C     PURPOSE: Calculate 2p-2h part of double corrected RPA excitation
 C     energy. See eq. (35) in RPA(D) paper.
 C
 #include "implicit.h"
-#include "priunit.h"
 C
       PARAMETER (ONE    = 1.0D0, TWO = 2.0D0 )
       DIMENSION RES2(LRES2),WORK(LWORK)
 C
-#include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 #include "soppinf.h"
 C
 C------------------

@@ -57,7 +57,6 @@ C
 #include "priunit.h"
 #include "dummy.h"      
 #include "ccorb.h"
-#include "ccfro.h"
 #include "ccsdsym.h"
 #include "inftap.h"
 

@@ -28,7 +28,6 @@ C
 
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
 #include "maxorb.h"
 #include "maxmom.h"
       PARAMETER (D0 = 0.0D0)
@@ -57,7 +56,6 @@ C
 #include "infvar.h"
 #include "infpri.h"
 #include "inftap.h"
-#include "past.h"
 #include "cbisol.h"
 #include "pcmlog.h"
 #include "cbirhs.h"
@@ -407,12 +405,9 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "maxorb.h"
-#include "iratdef.h"
-#include "mxcent.h"
 #include "maxaqn.h"
 C -- local constants
       PARAMETER (D1=1.0D0, D2=2.0D0)
-#include "dummy.h"
       LOGICAL   MAKE_MOTWOINT
       REAL*8    WORK(LFREE)
 C
@@ -435,13 +430,9 @@ C
 #include "infind.h"
 #include "infvar.h"
 #include "infdim.h"
-#include "infopt.h"
 #include "inftra.h"
-#include "inftap.h"
-#include "infpri.h"
 #include "inflin.h"
 #include "ccom.h"
-#include "linaba.h"
 C
       LOGICAL :: DOREAL, DOIMAG, FOUND
       CHARACTER*8 RTNLBL(2)

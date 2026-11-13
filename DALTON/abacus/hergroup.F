@@ -36,7 +36,6 @@ C*****************************************************************************
 #include "implicit.h"
 #include "priunit.h"
 #include "maxaqn.h"
-#include "maxmom.h"
 #include "maxorb.h"
 #include "mxcent.h"
 C

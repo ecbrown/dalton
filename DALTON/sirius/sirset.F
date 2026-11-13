@@ -120,11 +120,8 @@ C
 #include "implicit.h"
       DIMENSION WORK(LFREE)
       LOGICAL   OLDWOP
-#include "iratdef.h"
-#include "litinfo.h"
 C -- local constants
       PARAMETER (D2=2.0D0)
-#include "dummy.h"
 C
 C Used from common blocks:
 C   INFINP : LSYM,ITRLVL,?
@@ -142,9 +139,7 @@ C
 #include "inforb.h"
 #include "infind.h"
 #include "infdim.h"
-#include "infopt.h"
 #include "inflin.h"
-#include "inftap.h"
 #include "infpri.h"
 C
       LOGICAL FIRST, GETWOP
@@ -304,7 +299,6 @@ C  Mo integral files are opened in SIR_INTOPEN
 C
 #include "implicit.h"
 #include "dummy.h"
-#include "priunit.h"
 C
 C Used from common blocks:
 C   INFINP : FLAG(*)
@@ -314,7 +308,6 @@ C
 #include "maxorb.h"
 #include "infinp.h"
 #include "inftap.h"
-#include "infpri.h"
 C
       LOGICAL FEXIST
 C
@@ -629,7 +622,6 @@ C
 #include "inforb.h"
 #include "infind.h"
 #include "infdim.h"
-#include "infpri.h"
 #include "gnrinf.h"
 C -- local variables
 C

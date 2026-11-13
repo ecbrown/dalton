@@ -66,16 +66,12 @@ C     Called from nuclear Hessian calculation.
 C
 C
 #include "implicit.h"
-#include "maxorb.h"
-#include "mxcent.h"
       DIMENSION CMO(*),PV(*),FQD(*),H2DAC(*),WORK(KWORK)
       LOGICAL OPNSTA
 C
 #include "priunit.h"
 #include "nodint.h"
-#include "nuclei.h"
 #include "inforb.h"
-#include "infind.h"
 C
       CHARACTER*1 OPRTYP(3)
       PARAMETER (LBINT = 600)
@@ -838,9 +834,6 @@ C IINDX4(1:4,i): The four indices of the integral no. i
 C H2DAO : H2DAO(rs,pq), pq=(mpqoff+1:mpqoff+npq); dim (mxndao,npq)
 C
 #include "implicit.h"
-#include "iratdef.h"
-#include "priunit.h"
-#include "mxcent.h"
       DIMENSION H2DAO(MXNDAO,*), IINDX4(4,600), WRK(*)
       DIMENSION INDAO(NBAST,NBAST), INDDIS(NBAST,NBAST)
 C
@@ -850,9 +843,7 @@ C   INFIND : IROW(*),ISAO(*)
 C   INFTRL : MXNDAO
 C   ERIBUF : LBUF,NIBUF
 C
-#include "maxorb.h"
 #include "inforb.h"
-#include "infind.h"
 #include "inftrl.h"
 #include "eribuf.h"
 C

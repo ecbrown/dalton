@@ -30,7 +30,6 @@ C
 #include "priunit.h"
 #include "dummy.h"
 #include "ccsdsym.h"
-#include "ccorb.h"
 #include "ccsdinp.h"
 C
       CHARACTER LISTL*3, LISTR*3
@@ -1714,7 +1713,6 @@ C
 #include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 C
       CALL QENTER('TETACB')
 C
@@ -2038,7 +2036,6 @@ C
 #include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 C
       CALL QENTER('TETJKCB')
 C
@@ -2214,7 +2211,6 @@ C  /* Deck aden_dab_lm_cub */
 C
       IMPLICIT NONE
 #include "priunit.h"
-#include "dummy.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -2409,13 +2405,9 @@ C
 #include "iratdef.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccinftap.h"
-#include "inftap.h"
-#include "cc3t3d.h"
 #include "ccl1rsp.h"
 #include "ccr1rsp.h"
-#include "cclrmrsp.h"
 #include "ccexci.h"
 #include "ccr2rsp.h"
 #include "ccer1rsp.h"
@@ -4881,7 +4873,6 @@ C
 #include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 C
       CALL QENTER('WBXT2')
 
@@ -6903,13 +6894,8 @@ C  /* Deck wx_bd_o */
       IMPLICIT NONE
 C
 #include "priunit.h"
-#include "dummy.h"
-#include "iratdef.h"
 #include "ccsdsym.h"
-#include "inftap.h"
-#include "ccinftap.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 C
 C
       LOGICAL LW,LWBAR
@@ -7989,7 +7975,6 @@ C  /* Deck read_t3_albj */
 
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "cc3t3d.h"
 #include "ccorb.h"
@@ -8087,7 +8072,6 @@ C  /* aden_dai_t2_d_cub */
 C
 #include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       INTEGER ISYMDAI,ISYMT2,ISYMTETA,ISYMD,ISYML,LWORK
@@ -8196,7 +8180,6 @@ C
 C
       DIMENSION T2AM(*),T2TP(*)
 C
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -8428,13 +8411,8 @@ C
       IMPLICIT NONE
 C
 #include "priunit.h"
-#include "dummy.h"
-#include "iratdef.h"
 #include "ccsdsym.h"
-#include "inftap.h"
-#include "ccinftap.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 C
       INTEGER LWRK, KFCLF, KEND0, LWRK0, KOFF1, KOFF2, KTB, KEND1, LWRK1
       INTEGER NL, NF, KOFFY, KOFFT2, KOFFT, KOFFW, KTD, KW
@@ -8642,7 +8620,6 @@ C
       IMPLICIT NONE
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "priunit.h"
 C
       INTEGER ISYMT,ISYMI,ISYABC,ISYBAC,ISYMC,ISYAB,ISYBA,ISYMB,ISYMA
       INTEGER KOFF1,KOFF2
@@ -8693,7 +8670,6 @@ C  /* Deck wxbd_t2_cub */
 
       IMPLICIT NONE
 
-#include "priunit.h"
 #include "ccsdsym.h"
 
       LOGICAL T2XNET2Z
@@ -8782,13 +8758,8 @@ C
       DOUBLE PRECISION HALF, ONE, ZERO
 C
 #include "priunit.h"
-#include "dummy.h"
-#include "iratdef.h"
 #include "ccsdsym.h"
-#include "inftap.h"
-#include "ccinftap.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 C
       PARAMETER (HALF = 0.5D0, ONE = 1.0D0, ZERO = 0.0D0)
 C
@@ -9355,7 +9326,6 @@ C
       IMPLICIT NONE
 #include "ccsdsym.h"
 #include "ccorb.h"
-#include "priunit.h"
 C
       INTEGER ISYINT, LUFIL, LWORK
       INTEGER ISYMD, ISYCKA, KINTVI, KEND1, LWRK1, IOFF

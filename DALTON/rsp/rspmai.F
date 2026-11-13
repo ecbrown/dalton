@@ -64,7 +64,6 @@ C
 C
       DIMENSION WRK(LWRK)
 C
-#include "iratdef.h"
       PARAMETER (D0 = 0.0D0, D1 = 1.0D0)
 C
 C Used from common blocks:
@@ -79,7 +78,6 @@ C
 #include "gnrinf.h"
 #include "pgroup.h"
 #include "inforb.h"
-#include "infpri.h"
 #include "infmp2.h"
 #include "wrkrsp.h"
 #include "infrsp.h"
@@ -92,7 +90,6 @@ C
 #include "infc6.h"
 #include "infhyp.h"
 #include "infsmo.h"
-#include "infs0.h"
 #include "infesr.h"
 #include "infcr.h"
 #include "inftmo.h"
@@ -805,9 +802,7 @@ C
       PARAMETER ( NTABLE = 11 )
 C
 #include "priunit.h"
-#include "infpri.h"
 #include "infrsp.h"
-#include "wrkrsp.h"
 #include "rspprp.h"
 #include "inflr.h"
 #include "infpp.h"
@@ -821,9 +816,6 @@ C
 #include "maxorb.h"
 #include "infinp.h"
 #include "absorp.h"
-#include "mxcent.h"
-#include "esrhfc.h"
-#include "abslrs.h"
 #include "infspi.h"
 ! JMHO: pcmlog.h included to check if CUBIC and PCM -> quit
 #include "pcmlog.h"
@@ -998,18 +990,14 @@ C
 C
 #include "priunit.h"
 #include "infrsp.h"
-#include "wrkrsp.h"
 #include "infs0.h"
-#include "infpri.h"
 #include "infdim.h"
 #include "maxorb.h"
-#include "infvar.h"
 #include "gnrinf.h"
 #include "infinp.h"
 #include "rspprp.h"
 #include "qrinf.h"
 #include "infave.h"
-#include "inftap.h"
 #include "inforb.h"
 #include "abslrs.h"
 C
@@ -1342,8 +1330,6 @@ C
 #include "infsmo.h"
 #include "infs0.h"
 #include "trhso.h"
-#include "maxorb.h"
-#include "infvar.h"
 #include "qrinf.h"
 #include "infesr.h"
 #include "infspi.h"
@@ -1522,7 +1508,6 @@ C
 #include "inforb.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
-#include "infpri.h"
 #include "rspprp.h"
 #include "infpp.h"
 #include "infspi.h"
@@ -1531,7 +1516,6 @@ C
 #include "inflin.h"
 #include "maxorb.h"
 #include "infinp.h"
-#include "inftap.h"
 #include "pcm.h"
 #include "pcmlog.h"
 #include "channel.h"
@@ -2076,7 +2060,6 @@ C
 #include "wrkrsp.h"
 #include "rspprp.h"
 #include "inflr.h"
-#include "infpri.h"
 #include "infhso.h"
 #include "pcm.h"
 #include "pcmlog.h"
@@ -2616,11 +2599,7 @@ C
 #include "wrkrsp.h"
 #include "rspprp.h"
 #include "infc6.h"
-#include "infpri.h"
-#include "inftap.h"
 !#include "maxorb.h"
-#include "mxcent.h"
-#include "nuclei.h"
 #include "inforb.h"
 C
       LOGICAL NEWDEF
@@ -3031,11 +3010,9 @@ C
 #include "gnrinf.h"
 #include "infinp.h"
 #include "inforb.h"
-#include "infvar.h"
 #include "dftcom.h"
 C
 #include "infrsp.h"
-#include "wrkrsp.h"
 #include "inftap.h"
 #include "rspprp.h"
 #include "infpp.h"
@@ -3043,9 +3020,7 @@ C
 #include "infc6.h"
 #include "infsmo.h"
 #include "infhyp.h"
-#include "qrinf.h"
 #include "infesr.h"
-#include "trhso.h"
 #include "infcr.h"
 C
       LOGICAL FNDLAB
@@ -3187,7 +3162,6 @@ C
 #include "infind.h"
 #include "inforb.h"
 #include "inftap.h"
-#include "infpri.h"
 #include "rspprp.h"
 #include "infpp.h"
 #include "inflr.h"
@@ -3202,7 +3176,6 @@ C
 #include "inftmo.h"
 #include "inftpa.h"
 #include "orgcom.h"
-#include "gtensor.h"
 C
       LOGICAL FNDLAB,FNDLB2,TRIMAT,TOFILE
 C
@@ -4081,7 +4054,6 @@ C
 #include "priunit.h"
 #include "infinp.h"
 #include "infind.h"
-#include "infpri.h"
 #include "infdim.h"
 #include "infvar.h"
 #include "inforb.h"
@@ -4450,13 +4422,11 @@ C
 #include "pcmlog.h"
 #include "inftap.h"
 #include "infopt.h"
-#include "infpri.h"
 #include "inforb.h"
 #include "infvar.h"
 #include "infsop.h"
 #include "inflin.h"
 #include "qrinf.h"
-#include "scbrhf.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
 #include "dftcom.h"
@@ -4465,7 +4435,6 @@ C CBN+JK 03.01.06
 C--------------------
 #include "gnrinf.h"
 #include "qm3.h"
-#include "mxcent.h"
 C--------------------
 C CBN+JK 03.01.06
 C--------------------
@@ -4942,8 +4911,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 C
-#include "infpri.h"
-#include "infrsp.h"
 C
       PARAMETER ( NTABLE = 1 )
       CHARACTER WORD*7, STRING*7, TABLE(NTABLE)*7
@@ -4990,8 +4957,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 C
-#include "infpri.h"
-#include "infrsp.h"
 #include "rspprp.h"
 #include "infpp.h"
 C
@@ -5097,8 +5062,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 C
-#include "infpri.h"
-#include "infrsp.h"
 C
       PARAMETER ( NTABLE = 3 )
       CHARACTER WORD*7, STRING*7, TABLE(NTABLE)*7
@@ -5163,7 +5126,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 C
-#include "infpri.h"
 #include "rspprp.h"
 #include "esg.h"
 C
@@ -5199,16 +5161,13 @@ C
 #include "inforb.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
-#include "infpri.h"
 #include "rspprp.h"
 #include "infpp.h"
 #include "infspi.h"
-#include "infhso.h"
 #include "inflr.h"
 #include "inflin.h"
 #include "maxorb.h"
 #include "infinp.h"
-#include "inftap.h"
 #include "esg.h"
 #include "gnrinf.h"
       DATA TABLE /'.ROOTS', '.THCPP ', '.MAX IT', '.MAXITO', '.THCLR ',

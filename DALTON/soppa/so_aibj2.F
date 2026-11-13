@@ -16,8 +16,6 @@ C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION XINT(*),XAIBJ(*), SCR1(*),SCR2(*)
       DIMENSION XLAMDP(*),XLAMDH(*)
-#include "priunit.h"
-#include "ccinftap.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C

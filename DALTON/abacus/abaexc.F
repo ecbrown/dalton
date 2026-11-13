@@ -29,8 +29,6 @@ C  /* Deck excinp */
 #include "cbiexc.h"
 C
 #include "gnrinf.h"
-#include "abainf.h"
-#include "anrinf.h"
 #include "dorps.h"
 #include "nuclei.h"
 #include "symmet.h"
@@ -237,7 +235,6 @@ C
 C     Initialize /cbiexc/
 C
 #include "implicit.h"
-#include "mxcent.h"
 #include "cbiexc.h"
 #include "abainf.h"
 C
@@ -341,7 +338,6 @@ C  /* Deck excit1 */
 #include "dummy.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "iratdef.h"
 #include "priunit.h"
 #include "cbiexc.h"
 #include "inforb.h"
@@ -351,11 +347,9 @@ C  /* Deck excit1 */
 #include "inftap.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
-#include "maxmom.h"
 #include "maxaqn.h"
 #include "symmet.h"
 #include "abainf.h"
-#include "gnrinf.h"
 #include "infsop.h"
 C
       DIMENSION WORK(LWORK)
@@ -1842,10 +1836,7 @@ C
 C     Triplet excitations now determined in input
 C
 #include "implicit.h"
-#include "maxorb.h"
-#include "mxcent.h"
 #include "dummy.h"
-#include "priunit.h"
       CHARACTER*8 LABEL
       LOGICAL INTTRS, TRIPLE, EXECLC
       DIMENSION WORK(LWORK), EXVAL(NEXENG)
@@ -1853,8 +1844,6 @@ C
 ! abainf.h : ABAHF, ABACI
 #include "cbiexc.h"
 #include "abainf.h"
-#include "infvar.h"
-#include "inforb.h"
 C
       TRIPLE = EXCTRP
       EXECLC = .TRUE.
@@ -1921,7 +1910,6 @@ C     Purpose: To generate a readable description of the symmetry
 C     coordinate ISCOOR in COORDI.
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "maxaqn.h"

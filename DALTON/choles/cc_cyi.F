@@ -1029,7 +1029,6 @@ C
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ciarc.h"
-#include "priunit.h"
 
 c      write(lupri,*) 'CC_DNOM: freq,isymx: ',freq,isymx
 c      write(lupri,*) 'CC_DNOM: nx2sq     : ',nx2sq
@@ -1145,7 +1144,6 @@ C
 #include "implicit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "dccorb.h"
 #include "dccsdsym.h"
 #include "priunit.h"
 #include "ciarc.h"
@@ -1998,7 +1996,6 @@ C
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ciarc.h"
-#include "priunit.h"
 
       INTEGER AI, BJ, AI1, AI2, BJ1, BJ2
 
@@ -2340,7 +2337,6 @@ C
       INTEGER NUMCHO(8)
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "dccsdsym.h"
 #include "ciarc.h"
 #include "priunit.h"
 #include "cyit.h"

@@ -65,7 +65,6 @@ C
 #include "mxcent.h"
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, IZERO = 0 , TWO = 2.0D0)
 #include "codata.h"
-#include "iratdef.h"
 #include "ccfop.h"
 #include "cclr.h"
 #include "ccorb.h"
@@ -74,7 +73,6 @@ C
 #include "ccsdio.h"
 #include "ccsdinp.h"
 #include "ccsections.h"
-#include "ccroper.h"
 #include "ccfield.h"
 #include "exeinf.h"
 #include "infvar.h"
@@ -122,7 +120,6 @@ C
 
       REAL*8, ALLOCATABLE :: FOCKMAT(:)
 C
-#include "leinf.h"
 Cholesky
 #include "ccdeco.h"
 Cholesky
@@ -3004,12 +3001,10 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "dummy.h"
-#include "maxorb.h"
 #include "ccorb.h"
 #include "iratdef.h"
 #include "cclr.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
 #include "ccinftap.h"
 #include "r12int.h"
@@ -3374,7 +3369,6 @@ C
 #include "inftap.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       CALL QENTER('CC_D1ORRE')
 C
@@ -3474,7 +3468,6 @@ C              direct calculations!
 C
 C
 #include "implicit.h"
-#include "mxcent.h"
 #include "abainf.h"
 #include "inftra.h"
 C
@@ -3570,7 +3563,6 @@ C
 #include "maxaqn.h"
       DIMENSION XONEP(*), DENS(*), RESVEC(3,3)
 #include "symmet.h"
-#include "quadru.h"
 C
       CALL QENTER('CCELQUA')
 C
@@ -3599,7 +3591,6 @@ C
       PARAMETER (ZERO = 0.0D0)
       DIMENSION QORI(3,3), QNEW(3,3)
 #include "symmet.h"
-#include "quadru.h"
 C
       CALL QENTER('CC_QUAREO')
 C
@@ -3633,7 +3624,6 @@ C              equivalent ABACUS-routines)!
 C
 C
 #include "implicit.h"
-#include "iratdef.h"
 #include "priunit.h"
 #include "mxcent.h"
       DIMENSION DENS(*), WORK(LWORK)
@@ -3704,9 +3694,7 @@ C
 C     Merge to Dalton1.0 Ove 16-4-1997
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
-#include "maxmom.h"
 #include "mxcent.h"
 #include "qm3.h"
 #include "maxorb.h"
@@ -3795,7 +3783,6 @@ C
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       CALL QENTER('CCS_D1AO')
 C
@@ -3880,14 +3867,10 @@ C
 #include "dummy.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION TBAM(*), WORK(LWORK)
-#include "maxorb.h"
 #include "ccorb.h"
-#include "iratdef.h"
 #include "inftap.h"
-#include "cclr.h"
 #include "ccsdsym.h"
 #include "ccinftap.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
 C
       CALL QENTER('MP_LAM')
@@ -3985,7 +3968,6 @@ C
 #include "r12int.h"
 #include "blocks.h"
 #include "ccsdinp.h"
-#include "ccinftap.h"
 #include "ccsdsym.h"
 #include "ccsdio.h"
 #include "distcl.h"
@@ -4414,7 +4396,6 @@ C
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       CALL QENTER('CCPT_FCK')
 C
@@ -4500,10 +4481,8 @@ C
 #include "implicit.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0)
       DIMENSION ETAAI(*), TSCR(*), X3OINT(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       CALL QENTER('CCPT_3OT')
 C
@@ -4564,7 +4543,6 @@ C
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       CALL QENTER('CCPT_3VT')
 C
@@ -4684,7 +4662,6 @@ C
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       CALL QENTER('CCPT_NXY')
 C
@@ -4842,7 +4819,6 @@ C
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       CALL QENTER('CCPT_XTO')
 C
@@ -4935,7 +4911,6 @@ C
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       CALL QENTER('CCPT_YTV')
 C
@@ -5068,7 +5043,6 @@ C
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 #include "ccsdinp.h"
 C
       CHARACTER MODEL*4
@@ -5184,18 +5158,14 @@ C              each other. After these, the blocks containing frozen
 C              core indices come: first cJ and then kJ.
 C
 #include "implicit.h"
-#include "dummy.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0, TWO = 2.0D0)
       CHARACTER MODEL*10
       DIMENSION ZKDIA(*), WORK(LWORK)
       LOGICAL R12PRP
 #include "priunit.h"
-#include "maxorb.h"
 #include "ccorb.h"
-#include "iratdef.h"
 #include "cclr.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
 #include "ccinftap.h"
 #include "ccfro.h"
@@ -5442,13 +5412,9 @@ C
       PARAMETER (THRDEM = 1.0D-12)
       PARAMETER (EPSN = 1.0D-12, EPSD = 1.0D-12)
       DIMENSION ZKDIA(*), XMAT(*), YMAT(*), WORK(LWORK)
-#include "maxorb.h"
 #include "ccorb.h"
-#include "iratdef.h"
 #include "inftap.h"
-#include "cclr.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
 C
       REAL*8   CC_PROTECTED_DIVISION
@@ -5600,7 +5566,6 @@ celena#include "ccisao.h" sonst falscher Wert fuer ISAO() in D2h
 #include "blocks.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
-#include "ccinftap.h"
 #include "ccsdio.h"
 #include "distcl.h"
 #include "cbieri.h"
@@ -6056,7 +6021,6 @@ C
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       CALL QENTER('MP2_NXY')
 C
@@ -6213,7 +6177,6 @@ C
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       CALL QENTER('MP2_XTO')
 C
@@ -6305,7 +6268,6 @@ C
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
       CALL QENTER('MP2_YTV')
 C
@@ -6452,7 +6414,6 @@ C
 #include "distcl.h"
 #include "cbieri.h"
 #include "eritap.h"
-#include "cclr.h"
 #include "ccfro.h"
 C
       CALL QENTER('CC_KANEW')
@@ -6849,7 +6810,6 @@ C
 #include "iratdef.h"
 #include "nuclei.h"
 #include "symmet.h"
-#include "chrnos.h"
 #include "eridst.h"
       PARAMETER (ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0, TWO = 2.0D0)
       PARAMETER (FOUR = 4.0D0)
@@ -6862,7 +6822,6 @@ C
 #include "ccorb.h"
 #include "infind.h"
 #include "blocks.h"
-#include "ccfield.h"
 #include "ccfop.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"

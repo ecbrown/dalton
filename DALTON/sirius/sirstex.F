@@ -31,7 +31,6 @@ C
       LOGICAL ALLOPT
 C
 #include "stex.h"
-#include "inftap.h"
 #include "inforb.h"
 #include "priunit.h"
 C
@@ -165,7 +164,6 @@ C    NCMOT
 C
 #include "stex.h"
 #include "inforb.h"
-#include "infpri.h"
 #include "priunit.h"
 C
 C Local
@@ -250,7 +248,6 @@ C
       DIMENSION CMO(*), WORK(*)
 C
 #include "inforb.h"
-#include "inftap.h"      
 #include "stex.h"
 #include "priunit.h"
 C
@@ -359,7 +356,6 @@ C
 #include "stex.h"
 #include "inftap.h"
 #include "inforb.h"
-#include "infpri.h"
 #include "maxorb.h"
 #include "infinp.h"
 #include "priunit.h"
@@ -540,7 +536,6 @@ C
 #include "infinp.h"
 #include "inforb.h"
 #include "infind.h"
-#include "priunit.h"
 C
       rewind iout
       write(iout) nsym
@@ -627,7 +622,6 @@ C#######################################################################
       REAL*8 WORK(*)
       INTEGER LUSTEX,KFREE,LFREE
       CHARACTER FILE*(*)
-#include "inforb.h"
 #include "inftap.h"
 #include "stex.h"
 #include "maxorb.h"
@@ -831,7 +825,6 @@ C Global
 C
 #include "stex.h"
 #include "inforb.h"
-#include "infpri.h"
 #include "priunit.h"
 C
 C Dimensions
@@ -943,7 +936,6 @@ C
 C Global
 C
 #include "stex.h"
-#include "infpri.h"
 #include "inforb.h"
 #include "gnrinf.h"
 C
@@ -1019,7 +1011,6 @@ C#######################################################################
 #include "inforb.h"
 #include "inftap.h"
 #include "dummy.h"
-#include "codata.h"
 #include "priunit.h"
       CHARACTER*8 FILE
       INTEGER NSTEXF,ICALC,IHOLE,IHOL1,ISPIN,ICOUP,ICH
@@ -1239,7 +1230,6 @@ C     in size. Remember to zero out the fock matrices before starting
 C     to accumulate.
 C
 #include "implicit.h"
-#include "priunit.h"
       PARAMETER (DP5 = 0.50D00)
       INTEGER P, Q, R, S
 #include "inforb.h"
@@ -1306,7 +1296,6 @@ C     only non-zero integrals are considered.  The symmetry of DMAT
 C     is not taken into account.
 C
 #include "implicit.h"
-#include "priunit.h"
       PARAMETER (DP5 = 0.50D00, DP25 = 0.25D0)
       INTEGER P, Q, R, S
 #include "inforb.h"
@@ -1512,7 +1501,6 @@ C
       DIMENSION CMO(NCMOT)
       LOGICAL   REWIT1
 C
-#include "dummy.h"
 C
 C Used from common blocks:
 C  INFORB : NCMOT
@@ -2571,7 +2559,6 @@ C Note: the factor -0.5 is included in the exchange matrices
 C
 #include "implicit.h"
 #include "inforb.h"
-#include "maxorb.h"
 #include "infvar.h"
 #include "stex.h"
       DIMENSION CMO(NCMOT), A(NWOPT,NWOPT), B(NWOPT,NWOPT)

@@ -103,7 +103,6 @@ C
 #include "infinp.h"
 #include "cbgetdis.h"
 #include "dftcom.h"
-#include "priunit.h"
 C
 C (0) Initialize
       CALL QENTER('ABARHS')
@@ -372,14 +371,11 @@ C   INFLIN : NCONRF,IPRLIN
 C   INFTRA : USEDRC
 C   INFPRI : P6FLAG(*), ?
 C
-#include "maxorb.h"
 #include "priunit.h"
-#include "infinp.h"
 #include "inforb.h"
 #include "infvar.h"
 #include "infdim.h"
 #include "inflin.h"
-#include "inftra.h"
 #include "infpri.h"
 C
 C
@@ -546,7 +542,6 @@ C Symmetry and number of variational parameters are defined through
 C INFLIN.
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION BCVECS(*), BOVECS(*)
       DIMENSION CREF(*), GORB(*), CMO(*), DV(*), PV(*)
       DIMENSION FC(*), FV(*), FCAC(*), H2AC(*)
@@ -622,10 +617,7 @@ C   INFORB : N2ORBX,N2ORBT,NNBASX,NNASHX
 C   INFLIN : IPRLIN
 C   INFPRI : P6FLAG(*)
 C
-#include "priunit.h"
 #include "inforb.h"
-#include "inflin.h"
-#include "infpri.h"
 C
       CALL QENTER('TR1LFD ')
       KFRSAV = 1
@@ -1105,7 +1097,6 @@ C Used from common blocks:
 C  INFORB : NSYM, MULD2H, NORBT, ...
 C  INFVAR : JWOPSY
 C
-#include "maxorb.h"
 #include "inforb.h"
 #include "infvar.h"
 C
@@ -1227,7 +1218,6 @@ C
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "iratdef.h"
       PARAMETER (D2 = 2.0D0, DM1 = -1.0D0)
 C
       LOGICAL   LONDON, DFTADD_save, DFT_NEED_META
@@ -1447,7 +1437,6 @@ C Used from common blocks:
 C  INFORB : NSYM,NASHT,...
 C  INFVAR : JWOPSY,??????
 C
-#include "maxorb.h"
 #include "inforb.h"
 #include "infvar.h"
 C

@@ -1275,7 +1275,6 @@ C
 C
 #include "ccsdsym.h"
 #include "priunit.h"
-#include "dummy.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "aovec.h"
@@ -1499,8 +1498,6 @@ C     Purpose: Calculate X,Y,Z BAR integrals used in CC3.
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
-#include "ccinftap.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C

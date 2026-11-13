@@ -3279,7 +3279,6 @@ c
 #include "implicit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "priunit.h"
 c
       dimension fock(*), fcktra(*)
 c

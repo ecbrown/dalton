@@ -40,7 +40,6 @@ C  /* Deck cc_bfbsort1 */
 #  include "implicit.h"
 #endif
 #include "ccorb.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
 #include "symsq.h"
 

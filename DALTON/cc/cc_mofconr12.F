@@ -55,7 +55,6 @@ c-----------------------------------------------------------------------
 #include "distcl.h"
 #include "eritap.h"
 #include "r12int.h"
-#include "ccr12int.h"
 #include "second.h"
       logical locdbg,lvijkl,lvabkl,lvajkl,temp_direct,lauxd,mkfock
       parameter(locdbg =.false.)
@@ -407,10 +406,8 @@ c     H. Fliegl, C. Haettig, summer 2004
 c---------------------------------------------------------------------
       implicit none
 #include "priunit.h"
-#include "maxorb.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 #include "r12int.h"
 #include "ccr12int.h"
 
@@ -667,7 +664,6 @@ c     H. Fliegl, C. Haettig
 c---------------------------------------------------------------------
       implicit none
 #include "priunit.h"
-#include "maxorb.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "r12int.h"

@@ -23,17 +23,10 @@ C  /* Deck r12aux */
 C
       PARAMETER (D0 = 0D0, D1 = 1D0)
       DIMENSION WORK(LWORK)
-#include "iratdef.h"
 #include "dummy.h"
-#include "thrldp.h"
 #include "maxorb.h"
 #include "infinp.h"
 #include "inforb.h"
-#include "infvar.h"
-#include "inftap.h"
-#include "infpri.h"
-#include "scbrhf.h"
-#include "gnrinf.h"
 #include "cbirea.h"
 #include "r12int.h"
 #include "incore.h"
@@ -340,12 +333,10 @@ C
 C  /* Deck auxort */
       SUBROUTINE AUXORT(CMO,AUX,SCRA,LSCRA)
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION CMO(*), AUX(*), SCRA(*)
       PARAMETER (D1 = 1.0D0)
 #include "inforb.h"
 #include "infdim.h"
-#include "infpri.h"
 #include "r12int.h"
       KOVLP = 1
       KSMOS = KOVLP + NNBAST
@@ -412,20 +403,10 @@ C     The matrix <ij|r12**2|kl> must be recomputed if canonical virtual
 C     orbitals have been replaced by natural orbitals (WK/UniKA/22-11-2005).
 C
 #include "implicit.h"
-#include "priunit.h"   
       LOGICAL FOUND
       DIMENSION WORK(LWORK), CMO(*), NBASF(8)
-#include "iratdef.h"
 #include "dummy.h"
-#include "thrldp.h"
-#include "maxorb.h"
-#include "infinp.h"
 #include "inforb.h"
-#include "infvar.h"
-#include "inftap.h"
-#include "infpri.h"
-#include "scbrhf.h"
-#include "gnrinf.h"
 #include "r12int.h"
 #include "memint.h"
 C

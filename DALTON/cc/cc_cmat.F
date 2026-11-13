@@ -96,7 +96,6 @@ c/* Deck CC_CMAT */
 #include "iratdef.h"
 #include "eritap.h"
 #include "ccisao.h"
-#include "ccfield.h"
 #include "aovec.h"
 #include "blocks.h"
 #include "r12int.h"

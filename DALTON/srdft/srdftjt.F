@@ -59,8 +59,6 @@ C*****************************************************************************
       integer(mpi_integer_kind) :: ierr_mpi
 #endif
 
-#include "mxcent.h"
-#include "dummy.h"
 ! infpar.h : MYNUM, MASTER, NODTOT
 #include "maxorb.h"
 #include "gnrinf.h"
@@ -68,11 +66,8 @@ C*****************************************************************************
 #include "infinp.h"
 #include "inforb.h"
 #include "infvar.h"
-#include "inftap.h"
-#include "nuclei.h"
 #include "dftinf.h"
 #include "dftcom.h"
-#include "chrnos.h"
       ! Need intention on many of the inputs for this subroutine!
       real*8, parameter :: D0 = 0.0D0
       real*8, parameter :: DP5 = 0.5D0
@@ -601,11 +596,6 @@ C    Modified: 15-08-16, E. Hedegaard, add spin density gradient
 C*****************************************************************************
       implicit none
 #include "priunit.h"
-#include "mxcent.h"
-#include "maxorb.h"
-#include "inforb.h"
-#include "infinp.h"
-#include "dftinf.h"
 #include "dftcom.h"
 
       real*8, intent(in) :: rho(4), grd2(6), tau(4), laplace(4),
@@ -844,12 +834,7 @@ C     Modified: April-18, H. J. Aa. Jensen, new simpler structure for ESRX_ *and
 C*****************************************************************************
          implicit none
 #include "priunit.h"
-#include "mxcent.h"
-#include "maxorb.h"
 #include "inforb.h"
-#include "infinp.h"
-#include "nuclei.h"
-#include "dftinf.h"
 #include "dftcom.h"
 
       integer, intent(in) :: KSYMOP, IPRINT_X

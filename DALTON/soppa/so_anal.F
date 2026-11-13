@@ -13,7 +13,6 @@ C              orbital excitations which are printed.
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "soppinf.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C

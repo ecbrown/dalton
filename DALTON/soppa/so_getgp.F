@@ -36,7 +36,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 C
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "soppinf.h"
 C

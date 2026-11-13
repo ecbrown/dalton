@@ -954,7 +954,6 @@ C
 #if defined (PRG_DIRAC)
 #include "dcbgen.h"
 #else
-#include "gnrinf.h"
 #endif
 C
 C     Determine primitive basis
@@ -1325,7 +1324,6 @@ C
       SUBROUTINE print_gaussian_inp(icount, iqm,ALPHA,CPRIMU,NPRI,
      &                              NRCI,SEG,KPRIM,DSM)
 #include "implicit.h"
-#include "maxorb.h"
 #include "mxcent.h"
 #include "nuclei.h"
       LOGICAL SEG

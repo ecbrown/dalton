@@ -19,7 +19,6 @@ C     and Stephan P. A Sauer
 C     Journal of Chemical Physics, 112, 9, (2000)
 
 #include "implicit.h"
-#include "priunit.h"
 C
 #include "soppinf.h"
 C

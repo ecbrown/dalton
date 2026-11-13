@@ -28,7 +28,6 @@ C     gnrinf.h needed for PANAS correction factor, and CHIVAL,ERFEXP,
 C              SRINTS for partition of r_12 (MC-srDFT)
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       LOGICAL NOINT, ONECEN
       DIMENSION HERINT(NUABCD,NTUV), INDHER(*), IODDHR(*),
@@ -65,7 +64,6 @@ C  /* Deck hr2dr1 */
      &                  VLAMBDA,COMLAM,SRINTS)
 C     Modified for r12 integrals (WK/UniKA/15-11-2002).
 #include "implicit.h"
-#include "priunit.h"
 #include "r12int.h"
 #include "drw2el.h"
 #include "maxaqn.h"
@@ -190,11 +188,7 @@ C
 C     TUH 84
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "iratdef.h"
-#include "maxaqn.h"
-#include "twosta.h"
-#include "r12int.h"
       LOGICAL ONECEN, NOINT, SRINTS, COMLAM
       LOGICAL ERFEXP(0:*)
       DIMENSION RJ000(*), PQX(*), PQY(*), PQZ(*), COOR12(*), COOR34(*),
@@ -257,8 +251,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "iratdef.h"
-#include "maxaqn.h"
-#include "aovec.h"
 #include "codata.h"
 #include "drw2el.h"
       PARAMETER (D0=0.0D0,D1=1.0D0,D2=2.0D0,D3=3.0D0,D5=5.0D0,
@@ -271,7 +263,6 @@ C
      &          EXP12 (*), EXP34(*), FAC12 (*), FAC34(*), SIGNT(3),
      &          WVALU(NUABCD,NTALPHX), TALPHA(NUABCD,NTALPHX), 
      &          INDADR(NUABCD),SCLFAC(NUABCD,NTALPHX),WORK(LWORK)
-#include "twosta.h"
 #include "dftcom.h"
 #include "subdir.h"
 C-----------------------------------------------------------------------
@@ -855,7 +846,6 @@ C  /* Deck getgam */
       SUBROUTINE GETGAM(NODS,INDADR,WVALU,RJ000,JMAX,NUABCD,FJWS,INDADS,
      &                  WVALS,REXPW,IPRINT)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "pi.h"
       PARAMETER (HALF = 0.5D0)
@@ -1286,7 +1276,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "maxaqn.h"
-#include "aovec.h"
       PARAMETER (D0 = 0.D0, D1 = 1.D0, D2 = 2.D0)
       LOGICAL ONECEN, NOINT
       DIMENSION RJ000(NUABCD,0:JMAX),

@@ -26,23 +26,16 @@ C  /* Deck calc_mep */
 
       use dalton_mpi_interface
 #include "implicit.h"
-#include "priunit.h"
 #include "dummy.h"
 #include "mxcent.h"
-#include "qm3.h"
-#include "iratdef.h"
 #include "maxorb.h"
 #include "inforb.h"
-#include "inftap.h"
-#include "infpri.h"
-#include "scbrhf.h"
 #include "maxaqn.h"
 #include "symmet.h"
 #include "orgcom.h"
 #include "infinp.h"
 #include "nuclei.h"
 #include "codata.h"
-#include "gnrinf.h"
 #ifdef VAR_MPI
 #include "infpar.h"
 #endif
@@ -232,25 +225,8 @@ C  /* Deck MEP_SLAVE */
 
       use dalton_mpi_interface
 #include "implicit.h"
-#include "priunit.h"
-#include "dummy.h"
-#include "mxcent.h"
-#include "qm3.h"
-#include "iratdef.h"
-#include "maxorb.h"
 #include "inforb.h"
-#include "inftap.h"
-#include "infpri.h"
-#include "scbrhf.h"
-#include "maxaqn.h"
-#include "symmet.h"
-#include "orgcom.h"
-#include "infinp.h"
-#include "nuclei.h"
-#include "codata.h"
-#include "gnrinf.h"
 #ifdef VAR_MPI
-#include "mtags.h"
 #include "infpar.h"
 #endif
 
@@ -323,23 +299,13 @@ C  /* Deck MEP_LOOP */
 #include "dummy.h"
 #include "mxcent.h"
 #include "qm3.h"
-#include "iratdef.h"
 #include "maxorb.h"
 #include "inforb.h"
-#include "inftap.h"
-#include "infpri.h"
-#include "scbrhf.h"
 #include "maxaqn.h"
 #include "symmet.h"
 #include "orgcom.h"
 #include "infinp.h"
 #include "nuclei.h"
-#include "codata.h"
-#include "gnrinf.h"
-#ifdef VAR_MPI
-#include "mtags.h"
-#include "infpar.h"
-#endif
 
       CHARACTER*8 LABINT(9*MXCENT)
       LOGICAL TOFILE, TRIMAT, EXP1VL, LSAVE, LOCDEB

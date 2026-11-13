@@ -14,7 +14,6 @@ C     PURPOSE: Calculate C times b contribution to 1p1h resultvectors
 C              as described in eq. (72) and (73).
 C
 #include "implicit.h"
-#include "priunit.h"
       PARAMETER (ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0, TWO = 2.0D0)
 C
       DIMENSION RES1E(LRES1E), RES1D(LRES1D), DSRHF(LDSRHF)
@@ -23,7 +22,6 @@ C
       LOGICAL, INTENT(IN) :: DO_DEX
 C
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
 C------------------

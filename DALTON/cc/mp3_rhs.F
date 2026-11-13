@@ -43,20 +43,14 @@ C
 #include "ccorb.h"
 #include "ccisao.h"
 #include "blocks.h"
-#include "ccfield.h"
-#include "ccsections.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
 #include "ccsdio.h"
 #include "distcl.h"
 #include "cbieri.h"
 #include "eritap.h"
-#include "eribuf.h"
-#include "ccnoddy.h"
 #include "cbirea.h"
 #include "r12int.h"
-#include "ccr12int.h"
-#include "qm3.h"
 !#include "qmmm.h"
 C
       PARAMETER (ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0, TWO = 2.0D0)
@@ -952,7 +946,6 @@ C
       DIMENSION DSRHF(*),GAMMA(*),SCRM(*),XLAM(*)
       DIMENSION SCR1(*),SCR2(*),SCR3(*),SCR4(*),WORK(*)
       DIMENSION XLAMDP(*),XLAMDH(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -1096,14 +1089,12 @@ C     Purpose: Calculate C-term.
 C     Adaptation: Remove the Sum(dl)T(al,di)*I(lckd) contribution
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxorb.h"
       DIMENSION XINT(*),DSRHF(*),OMEGA2(*),XLAMDH(*),WORK(LWORK)
       DIMENSION XLAMDP(*),XLAMIP(*),SCRM(*),XLAMPC(*),XLAMHC(*)
       DIMENSION T2AM(*),E1PIM(*)
       CHARACTER CFIL*(*),CPFIL*(*)
 #include "ccorb.h"
-#include "symsq.h"
 #include "ccsdsym.h"
 #include "ccsdio.h"
 #include "ccsdinp.h"
@@ -1225,7 +1216,6 @@ C     Purpose: Calculate C-term intermediate.
 C     Adaptation: Remove the Sum(dl)T(al,di)*I(lckd) contribution
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxorb.h"
 #include "ccsdinp.h"
       PARAMETER (ZERO=0.0D0,ONE=1.0D0,HALF=0.5D0,XMHALF=-0.5D0)
@@ -1238,7 +1228,6 @@ C
       INTEGER   NADP(8),IADP(8,8),IBASX(8)
       CHARACTER CFIL*(*),CPFIL*(*)
 #include "ccorb.h"
-#include "symsq.h"
 #include "ccsdsym.h"
 #include "ccsdio.h"
 #include "r12int.h"
@@ -1821,11 +1810,8 @@ C
       PARAMETER (ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0, TWO = 2.0D0)
 C
       DIMENSION SCR2(*),OMEGA2(*)
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "maxorb.h"
-#include "ccsdio.h"
 C
       INDEX(I,J) = MAX(I,J)*(MAX(I,J)-3)/2 + I + J
 C
@@ -1922,7 +1908,6 @@ C
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 C
       ISYDIS = MULD2H(ISYMD,ISYMOP)
       ISYAIK = MULD2H(ISYDIS,ISYMPC)
@@ -2011,7 +1996,6 @@ C     Purpose: Calculate D-term.
 C     Adaptation: Remove the sum(2*t(ai,dl)-t(di,al))*L(ldkc) contribution.
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxorb.h"
 #include "ccsdinp.h"
       PARAMETER(ZERO=0.0D0,ONE=1.0D0,HALF=0.5D0,XMHALF=-0.5D0)
@@ -2025,7 +2009,6 @@ C
       INTEGER   NADP(8),IADP(8,8),IBASX(8)
       CHARACTER DFIL*(*),DPFIL*(*)
 #include "ccorb.h"
-#include "symsq.h"
 #include "ccsdsym.h"
 #include "ccsdio.h"
 #include "r12int.h"
@@ -2461,7 +2444,6 @@ C
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 C
       ISYDIS = MULD2H(ISYMD,ISYMOP)
       ISYAIK = MULD2H(ISYDIS,ISYMPC)
@@ -2551,7 +2533,6 @@ C     Adaptation: Remove the sum(2*t(ai,dl)-t(di,al))*L(ldkc) contribution
 C                 Calculate g(aick) instead of L(aick)
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxorb.h"
 #include "ccsdinp.h"
       PARAMETER(ZERO=0.0D0,ONE=1.0D0,HALF=0.5D0,XMHALF=-0.5D0)
@@ -2565,7 +2546,6 @@ C
       INTEGER   NADP(8),IADP(8,8),IBASX(8)
       CHARACTER DFIL*(*),DPFIL*(*)
 #include "ccorb.h"
-#include "symsq.h"
 #include "ccsdsym.h"
 #include "ccsdio.h"
 #include "r12int.h"

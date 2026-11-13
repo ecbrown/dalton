@@ -21,7 +21,6 @@ C
      *                 XINDX,MJWOP,WRK,LWRK)
 C
 #include "implicit.h"
-#include "iratdef.h"
 #include "dummy.h"
 C
 C PURPOSE:
@@ -41,15 +40,9 @@ C
 C
 #include "priunit.h"
 #include "infrsp.h"
-#include "maxorb.h"
 #include "infvar.h"
 #include "inforb.h"
-#include "infpri.h"
 #include "infspi.h"
-#include "wrkrsp.h"
-#include "tstjep.h"
-#include "infhso.h"
-#include "qrinf.h"
       DIMENSION MJWOP(2,MAXWOP,8)
 #include "rspprp.h"
 #include "indcr.h"

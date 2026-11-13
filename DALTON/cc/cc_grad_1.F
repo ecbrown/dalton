@@ -70,7 +70,6 @@ C
 #include "ccfield.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
-#include "ccinftap.h"
 #include "ccsdio.h"
 #include "inftap.h"
 #include "distcl.h"

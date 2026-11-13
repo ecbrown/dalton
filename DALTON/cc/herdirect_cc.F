@@ -20,7 +20,6 @@ C  /* Deck herdi1 */
       SUBROUTINE HERDI1(WORK,LWORK,IPRFCK)
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "iratdef.h"
 #include "mxcent.h"
 #include "maxaqn.h"
@@ -34,15 +33,12 @@ C Used from common blocks:
 C  INFORB: N2BASX,NBAST,?
 C  CBITWO: IPRINT,?
 C
-#include "ccinftap.h"
-#include "inforb.h"
 #include "cbitwo.h"
 #include "nuclei.h"
 #include "dorps.h"
 #include "inftap.h"
 #include "symmet.h"
 #include "blocks.h"
-#include "eribuf.h"
 C
 C
 C     Inquire if this is an ABACUS run or not:
@@ -104,7 +100,6 @@ C  /* Deck herdi2 */
       SUBROUTINE HERDI2(WORK,LWORK,INDEXA,ISHELA,NAINTS,IPRFCK)
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "iratdef.h"
 #include "mxcent.h"
 #include "maxaqn.h"
@@ -123,7 +118,6 @@ C Used from common blocks:
 C  INFORB: N2BASX,NBAST,?
 C  CBITWO: IPRINT,?
 C
-#include "inforb.h"
 #include "cbitwo.h"
 #include "dorps.h"
 #include "inftap.h"
@@ -232,7 +226,6 @@ C                           = 2  :  Calculate exchange type integrals entering
 C                                   the diagonal elements.
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "iratdef.h"
 #include "mxcent.h"
 #include "maxaqn.h"
@@ -251,7 +244,6 @@ C Used from common blocks:
 C  INFORB: N2BASX,NBAST,?
 C  CBITWO: IPRINT,?
 C
-#include "inforb.h"
 #include "cbitwo.h"
 #include "dorps.h"
 #include "inftap.h"

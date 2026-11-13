@@ -26,11 +26,9 @@ C...
 #include "trkoor.h"
 #include "sigma.h"
 #include "maxorb.h"
-#include "iratdef.h"
 #include "priunit.h"
 #include "cbilnr.h"
 #include "suscpt.h"
-#include "infpri.h"
       LOGICAL CICLC, HFCLC, TRIPLE, EXECLC, FOUND
       DIMENSION WORK(LWORK)
       CHARACTER*8 LABEL1, LABEL2, LABINT(4*MXCOOR+9)
@@ -39,18 +37,15 @@ C...
 C
 #include "cbiexc.h"
 #include "inflin.h"
-#include "infvar.h"
 #include "infdim.h"
 #include "inforb.h"
 #include "nuclei.h"
 #include "inftap.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
-#include "maxmom.h"
 #include "maxaqn.h"
 #include "symmet.h"
 #include "abainf.h"
-#include "gnrinf.h"
 #include "infsop.h"
 
 C
@@ -597,7 +592,6 @@ C
 #include "chrxyz.h"
 #include "chrnos.h"
 cLig DEBUG <>
-#include "priunit.h"
       CHARACTER*8 LABEL,LABEL1
       CHARACTER LABINT(*)*8
       DIMENSION INTREP(*)
@@ -655,7 +649,6 @@ C
 #include "trkoor.h"
 #include "chrnos.h"
 cLig DEBUG <>
-#include "priunit.h"
       CHARACTER*8 LABEL,LABEL1
       LOGICAL FNDLAB
 C

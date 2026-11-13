@@ -2711,7 +2711,6 @@ C  /* Deck ccfpreint */
 #else
 #  include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccorb.h"
 #include "maxorb.h"
 #include "ccsdsym.h"
@@ -3118,7 +3117,6 @@ c/* Deck CCFOPEN*/
 #else
 #  include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccsdinp.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
@@ -3457,7 +3455,6 @@ c/* Deck CCFPRE2 */
 #else
 #  include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
@@ -3653,7 +3650,6 @@ c/* Deck CCFINT2 */
 #else
 #  include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
 #include "maxorb.h"
@@ -3847,7 +3843,6 @@ c/* Deck CCFMAT2 */
 #include "maxorb.h"
 #include "ccorb.h"
 #include "ccfield.h"
-#include "ccslvinf.h"
 #include "qm3.h"
 !#include "qmmm.h"
 
@@ -4650,7 +4645,6 @@ C           CALL CC_PRP(THETA1,THETA2,ISYRES,0,1)
 * Christof Haettig, November 1998
 *---------------------------------------------------------------------*
       IMPLICIT NONE
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 
@@ -4738,7 +4732,6 @@ c/* Deck CC_ZETADEN */
 #else
 #  include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 
@@ -4859,7 +4852,6 @@ C     based on Asger Halkiers CCLT_CT1AO routine
 C
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -4935,7 +4927,6 @@ C  /* Deck cc_bfif */
 #endif
 #include "priunit.h"
 #include "ccorb.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
 
       CHARACTER*(*) FNBFI
@@ -5015,7 +5006,6 @@ C  /* Deck cc_bfifsort */
 #endif
 #include "priunit.h"
 #include "ccorb.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
 
       LOGICAL LOCDBG
@@ -5171,7 +5161,6 @@ C
 * Christof Haettig, November 1998
 *---------------------------------------------------------------------*
 #include "implicit.h"
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
       PARAMETER(ZERO=0.0D0,ONE=1.0D0)
@@ -5238,7 +5227,6 @@ C
 * Christof Haettig, November 1998
 *---------------------------------------------------------------------*
 #include "implicit.h"
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -5313,7 +5301,6 @@ C
 *---------------------------------------------------------------------*
       IMPLICIT NONE
 #include "priunit.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
 
       CHARACTER*(25) MSGDBG

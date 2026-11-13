@@ -29,8 +29,6 @@ C
       INTEGER   ALFA
 C
 #include "ccorb.h"
-#include "soppinf.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
 C------------------

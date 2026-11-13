@@ -23,7 +23,6 @@ C
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
-#include "ccfro.h"
 #include "dummy.h"
 
       CHARACTER*3 APROXR12,LISTL,LISTR

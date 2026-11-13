@@ -48,8 +48,6 @@ C
 ************************************************************************
       use dalton_mpi_interface
       IMPLICIT DOUBLE PRECISION ( A-H,O-Z)
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
 #include "parluci.h"
       DIMENSION VEC1(*), VEC2(*)
@@ -227,8 +225,6 @@ C
 ************************************************************************
       use dalton_mpi_interface
       IMPLICIT DOUBLE PRECISION ( A-H,O-Z)
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
 #include "parluci.h"
       DIMENSION VEC1(*), VEC2(*)
@@ -603,8 +599,6 @@ C
 ************************************************************************
       use dalton_mpi_interface
       IMPLICIT DOUBLE PRECISION ( A-H,O-Z)
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
 #include "parluci.h"
       DIMENSION VEC1(*), VEC2(*), SUBSPH(*)
@@ -1146,8 +1140,6 @@ C
 ************************************************************************
       use dalton_mpi_interface
       IMPLICIT DOUBLE PRECISION ( A-H,O-Z)
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
 #include "parluci.h"
       DIMENSION VEC1(*), VEC2(*), SUBSPH(*)
@@ -1329,8 +1321,6 @@ C
 ************************************************************************
       use dalton_mpi_interface
       IMPLICIT DOUBLE PRECISION ( A-H,O-Z)
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
 #include "parluci.h"
       DIMENSION VEC1(*), VEC2(*), SUBSPH(*)
@@ -1510,7 +1500,6 @@ C**********************************************************************
 #include "implicit.h"
       INTEGER*8 KSCALLOC2, KSCALLOC3
 !               for addressing of WORK
-#include "maxorb.h"
 #include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) :: mynew_comm_mpi
       integer(kind=MPI_INTEGER_KIND) :: ierr_mpi
@@ -1645,8 +1634,6 @@ C
 #include "implicit.h"
       INTEGER*8 KICCTOS, KCWEIGHT, KCWEIGHTF, KBLCKWT, KIBTOTW
 !               for addressing of WORK
-#include "maxorb.h"
-#include "infpar.h"
 #include "parluci.h"
 #include "wrkspc.inc"
 ! from cands.inc: icsm
@@ -1714,8 +1701,6 @@ C
       DIMENSION BLK_A(*)
 *. Scratch
       DIMENSION SEGMNT(*)
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
 #include "parluci.h"
       DIMENSION IBLOCKD(NBLOCK)
@@ -1788,8 +1773,6 @@ C
       IMPLICIT REAL*8           ( A-H,O-Z)
       INTEGER*8 KGATHERA, KGATHERB, KGATHERC, KGATHERD
 !               for addressing of WORK
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) :: my_MPI_REAL8 = MPI_REAL8
       integer(kind=MPI_INTEGER_KIND) :: my_STATUS(MPI_STATUS_SIZE)
 #include "parluci.h"

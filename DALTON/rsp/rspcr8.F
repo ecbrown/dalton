@@ -41,7 +41,6 @@ C Used from common blocks:
 C  INFORB : NSYM,NASHT,...
 C  INFIND : IROW(*)
 C
-#include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infrsp.h"
@@ -81,7 +80,6 @@ C Used from common blocks:
 C  INFORB : NSYM,NASHT,...
 C  INFIND : IROW(*)
 C
-#include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infrsp.h"
@@ -161,11 +159,9 @@ C Used from common blocks:
 C  INFORB : NSYM,NASHT,...
 C  INFIND : IROW(*)
 C
-#include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infrsp.h"
-#include "infpri.h"
 C
       CALL CDEN2(ISYMB,ISYMC,CMO,1,D1 ,ZYMB,ZYMC,DXCAO,DXAO1,DXAO2,XKAP)
       CALL CDEN2(ISYMB,ISYMC,CMO,2,DM1,ZYMB,ZYMC,DXCAO,DXAO1,DXAO2,XKAP)
@@ -204,11 +200,9 @@ C Used from common blocks:
 C  INFORB : NSYM,NASHT,...
 C  INFIND : IROW(*)
 C
-#include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infrsp.h"
-#include "infpri.h"
 C
 C
       CALL DZERO(DXAO2,N2BASX)
@@ -288,11 +282,9 @@ C Used from common blocks:
 C  INFORB : NSYM,NASHT,...
 C  INFIND : IROW(*)
 C
-#include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infrsp.h"
-#include "infpri.h"
 C
       CALL CDEN3(ISYMB,ISYMC,ISYMD,CMO,1,D1,
      &                  ZYMB,ZYMC,ZYMD,DXCAO,DXAO1,DXAO2,XKAP)
@@ -344,11 +336,9 @@ C Used from common blocks:
 C  INFORB : NSYM,NASHT,...
 C  INFIND : IROW(*)
 C
-#include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infrsp.h"
-#include "infpri.h"
 C
 C
       CALL DZERO(DXAO2,N2BASX)
@@ -423,7 +413,6 @@ C
       DIMENSION ZYMB(NORBT,NORBT),ZYMC(NORBT,NORBT)
       DIMENSION ZYMBC(NORBT,NORBT)
 C
-#include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infrsp.h"
@@ -480,7 +469,6 @@ C
       DIMENSION ZYMBC(NORBT,NORBT),ZYMD(NORBT,NORBT)
       DIMENSION ZYMBCD(NORBT,NORBT)
 C
-#include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infrsp.h"
@@ -543,7 +531,6 @@ C
       DIMENSION ZYM(NORBT,NORBT),TMP(NORBT,NORBT)
       DIMENSION CMO(*),DAO(NBAST,NBAST)
 C
-#include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infrsp.h"
@@ -625,7 +612,6 @@ C
       DIMENSION ZYM(NORBT,NORBT),TMP(NORBT,NORBT)
       DIMENSION CMO(*),DAO(NBAST,NBAST)
 C
-#include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
 #include "infrsp.h"

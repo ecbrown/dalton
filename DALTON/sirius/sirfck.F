@@ -1148,7 +1148,6 @@ C
       DIMENSION ISYMDM(NDMAT), IFCTYP(NDMAT), MBAS(8)
       DIMENSION WORK(LWORK)
 C
-#include "iratdef.h"
 #include "dummy.h"
       PARAMETER (D0 = 0.0D0, D1 = 1.0D0, D4 = 4.0D0, DMP5 = -0.5D0)
 C
@@ -1156,9 +1155,7 @@ C Used from common blocks
 C   INFORB: NSYM, NBAS(:), N2BASX
 C   INFPRI: IPRFCK
 C
-#include "maxorb.h"
 #include "priunit.h"
-#include "infinp.h"
 #include "inforb.h"
 #include "infpri.h"
 C
@@ -1369,7 +1366,6 @@ C     is not taken into account.
 C DFT modifications T. Helgaker
 C
 #include "implicit.h"
-#include "priunit.h"
       PARAMETER (DP25 = 0.25D0)
       INTEGER P, Q, R, S
 #include "inforb.h"
@@ -1430,7 +1426,6 @@ C                = + 0.5 SUM(q,s) (p q | r s) X(q,s)
 C     Note that X(q,s) = -X(s,q)
 C
 #include "implicit.h"
-#include "priunit.h"
       INTEGER P, Q, R, S
 #include "inforb.h"
 #include "dftcom.h"
@@ -1478,7 +1473,6 @@ C     only non-zero integrals are considered.  The symmetry of DMAT
 C     is not taken into account.
 C
 #include "implicit.h"
-#include "priunit.h"
       INTEGER P, Q, R, S
 #include "inforb.h"
       DIMENSION FMAT(NBAST,NBAST), DMAT(NBAST,NBAST),
@@ -1515,7 +1509,6 @@ C     in size. Remember to zero out the fock matrices before starting
 C     to accumulate.
 C
 #include "implicit.h"
-#include "priunit.h"
       INTEGER P, Q, R, S
 #include "inforb.h"
 #include "dftcom.h"
@@ -1567,7 +1560,6 @@ C     in size. Remember to zero out the fock matrices before starting
 C     to accumulate.
 C
 #include "implicit.h"
-#include "priunit.h"
       INTEGER P, Q, R, S
 #include "inforb.h"
       DIMENSION FMAT(NBAST,NBAST), DMAT(NBAST,NBAST),
@@ -1644,7 +1636,6 @@ C     Note: 0.5 factor is required in order to preserve
 C     symmetric content of FMAT from before SIRFCK call.
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION FMAT(NBAST,NBAST)
       INTEGER   P, Q
 C
@@ -1669,7 +1660,6 @@ C     Note: 0.5 factor is required in order to preserve
 C     antisymmetric content of FMAT from before SIRFCK call.
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION FMAT(NBAST,NBAST)
       INTEGER   P, Q
 C
@@ -1702,14 +1692,10 @@ C            without symmetry reduction.
 C
 #include "implicit.h"
       DIMENSION FOCK(*), DEN(*), WORK(LWORK)
-#include "infpri.h"
-#include "maxorb.h"
 #include "ccorb.h"
-#include "ccisao.h"
 #include "ccsdsym.h"
 #include "choscf.h"
 #include "priunit.h"
-#include "ccdeco.h"
 
       INTEGER NVECD(8), IVECD(8,8)
 
@@ -1958,8 +1944,6 @@ C
       DIMENSION DEN(*), CMO(*), FOCK(*), WORK(LWORK)
       INTEGER IVECD(8,8), NVECD(8)
       LOGICAL TINFO
-#include "iratdef.h"
-#include "infpri.h"
 #include "maxorb.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
@@ -2368,7 +2352,6 @@ C     Purpose:
 C        Symmetry pack DEN.
 C
 #include "implicit.h"
-#include "maxorb.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 
@@ -2395,7 +2378,6 @@ C
 C     Henrik Koch   10-may-2002
 C
 #include "implicit.h"
-#include "infpri.h"
 #include "priunit.h"
 C
       DIMENSION XMAT(NDIM,NDIM),WORK(NDIM,*)
@@ -2481,10 +2463,7 @@ C            nor screening.
 C
 #include "implicit.h"
       DIMENSION FOCK(*), DEN(*), WORK(LWORK)
-#include "infpri.h"
-#include "maxorb.h"
 #include "ccorb.h"
-#include "ccisao.h"
 #include "ccsdsym.h"
 #include "priunit.h"
 
@@ -2614,8 +2593,6 @@ C
 #include "implicit.h"
       DIMENSION DEN(*), FOCK(*), WORK(LWORK)
       LOGICAL TINFO
-#include "iratdef.h"
-#include "infpri.h"
 #include "maxorb.h"
 #include "ccorb.h"
 #include "ccsdsym.h"

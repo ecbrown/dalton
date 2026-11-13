@@ -1585,8 +1585,6 @@ C               END IF
 #include "wrkspc.inc"
 #include "orbinp.inc"
 #include "clunit.inc"
-#include "csm.inc"
-#include "cstate.inc"
 #include "crun.inc"
 #include "strinp.inc"
 #include "stinf.inc"
@@ -1806,7 +1804,6 @@ C?      CALL WRTMT_LU(WORK(KLDEN1P+I*LRHO1),NTOOB,NTOOB,NTOOB,NTOOB)
 #include "orbinp.inc"
 #include "cgas.inc"
 #include "cstate.inc"
-#include "clunit.inc"
 *
       REAL*8 INPROD
       CHARACTER*1 XYZ(3)

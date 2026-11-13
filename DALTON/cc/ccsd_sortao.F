@@ -44,7 +44,6 @@ C
 #include "inftap.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccfop.h"
 #include "ccsdinp.h"
 #include "ccpack.h"
 #include "r12int.h"
@@ -374,7 +373,6 @@ C
 C     Written by Henrik Koch 25-Sep-1993
 C
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION XINT(*)
 C
       CHARACTER*8 NAME(8)
@@ -429,7 +427,6 @@ C
 C     Set up indexing arrays
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "ccorb.h"
       DIMENSION KAOAB(NBAST,NBAST),KAOG(NBAST,NSYM)
 #include "ccsdsym.h"

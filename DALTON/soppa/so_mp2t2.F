@@ -15,9 +15,7 @@ C
       implicit none
 C
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
-#include "soppinf.h"
 
       real(sop_dp), intent(in) :: fockd(lfockd)
       real(sop_dp), intent(inout) :: t2am(lt2am), work(lwork)

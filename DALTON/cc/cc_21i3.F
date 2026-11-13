@@ -56,7 +56,6 @@ C  /* Deck cc_21i3 */
 #else
 #   include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
