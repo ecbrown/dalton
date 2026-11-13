@@ -34,7 +34,7 @@ contains
 
       SUBROUTINE srdftgrid_open(NAT,ZAN,C,RADINT,ANGINT)
       implicit none
-      integer(4)  :: NAT, ZAN(NAT), ANGINT
+      integer     :: NAT, ZAN(NAT), ANGINT ! default integers (8 bytes with -i8)
       real(8)     :: C(3,NAT), RADINT
       logical     :: FEXIST
       character*8 :: LDATE, LTIME
@@ -55,7 +55,8 @@ contains
       last_pos = info_pos
 
       N_tot_srDFTGRID = 0
-      write(lu_grid) N_tot_srDFTGRID,last_pos, RADINT,ANGINT,NAT,ZAN,C
+      ! NAT, ZAN, ANGINT are written as 4-byte integers, independent of default integer size
+      write(lu_grid) N_tot_srDFTGRID,last_pos, RADINT,int(ANGINT,4),int(NAT,4),int(ZAN,4),C
       inquire(LU_grid,pos=grid_pos)
       last_pos = grid_pos
 

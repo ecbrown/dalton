@@ -45,7 +45,7 @@ C*****************************************************************************
 
       logical :: FEXIST
 
-      INTEGER*4 NAT, ZAN
+      INTEGER   NAT, ZAN
       COMMON /INFOA/ C(3,MXCENT),NAT,ZAN(MXCENT)
 
       CALL TIMER('START ',TIMSTR,TIMEND)
@@ -179,7 +179,7 @@ C*****************************************************************************
 
 #include "mxcent.h"
 
-      INTEGER*4 NAT, ZAN
+      INTEGER   NAT, ZAN
       COMMON /INFOA/ C(3,MXCENT),NAT,ZAN(MXCENT)
 
 #include "maxaqn.h"
@@ -937,7 +937,7 @@ C*****************************************************************************
      &          XYZW(4,IVECL),
      &          XMUIJN(IVECL),XMUIJ2(IVECL),ACCUM(IVECL),XPASC(20)
 
-      INTEGER*4 NAT, ZAN
+      INTEGER   NAT, ZAN
       COMMON /INFOA/ C(3,MXCENT),NAT,ZAN(MXCENT)
 C
 C     WORK OUT THE WEIGHT FUNCTION BY BECKE PARTITIONING
