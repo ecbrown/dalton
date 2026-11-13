@@ -60,14 +60,7 @@ c /* deck cc_famat */
 #  include "implicit.h"
 #endif
 #include "priunit.h"
-#include "iratdef.h"
-#include "cbieri.h"
-#include "mxcent.h"
-#include "eribuf.h"
-#include "maxorb.h"
-#include "distcl.h"
 #include "ccorb.h"
-#include "ccisao.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
 #include "cclists.h"
@@ -776,7 +769,6 @@ C
       IMPLICIT NONE  
 #include "priunit.h"
 #include "ccsdinp.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
 #include "ccfield.h"
 #include "ccorb.h"
@@ -2115,7 +2107,6 @@ c       -------------------------------------------------
 *
 *=====================================================================*
       IMPLICIT NONE
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "dummy.h"

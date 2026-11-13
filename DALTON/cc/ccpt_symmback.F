@@ -36,12 +36,9 @@ C
       IMPLICIT NONE
 #include "priunit.h"
 #include "dummy.h"
-#include "iratdef.h"
 #include "ccsdsym.h"
 #include "inftap.h"
-#include "ccinftap.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 
       INTEGER LUPTIAJB, LUAIJK, LUIAJK, LUABI1, LUABI3, LWORK
       INTEGER LUIJKAS, LUIAJKS, LUAIJKS, LUABICS, LUAIBCS, LUIABCS
@@ -606,12 +603,9 @@ C
       IMPLICIT NONE
 #include "priunit.h"
 #include "dummy.h"
-#include "iratdef.h"
 #include "ccsdsym.h"
 #include "inftap.h"
-#include "ccinftap.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 Csonia
 #include "ccfop.h"
 

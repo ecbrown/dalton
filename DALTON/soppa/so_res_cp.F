@@ -31,7 +31,6 @@ C              The linear transformation is driven over atomic orbitals,
 C              and E[2] and S[2] are not constructed explicitly.
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxorb.h"
 #include "mxcent.h"
 CSPAS:10/11-2003: is merged with maxorb.h
@@ -60,7 +59,6 @@ C
 #include "ccsdsym.h"
 #include "ccsdio.h"
 #include "distcl.h"
-#include "cbieri.h"
 #include "soppinf.h"
 C
 C------------------

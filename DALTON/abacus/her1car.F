@@ -24,7 +24,6 @@ C  /* Deck oneprm */
      &                  GNUEXP,JCENTC,NCENTC,NCLONE,EXPDER,PCM)
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxorb.h"
 C
       LOGICAL   PROPTY, SECDER, DIFDIP, NCLONE, DIFQDP, PCM
@@ -428,7 +427,6 @@ C
 #include "priunit.h"
 #include "pi.h"
 #include "maxaqn.h"
-#include "mxcent.h"
       PARAMETER (D1 = 1.D0, D2 = 2.D0, D2PI = D2*PI)
       DIMENSION AHGTF(*)
 #include "gamcom.h"
@@ -605,7 +603,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "maxaqn.h"
-#include "mxcent.h"
       PARAMETER (D0 = 0.0 D00, DP5 = 0.5 D00)
       DIMENSION STDER0(KCKTAB,2), AHGTF(*), ADER(*)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3)
@@ -683,7 +680,6 @@ C     TUH
 C
 #include "implicit.h"
 #include "maxaqn.h"
-#include "mxcent.h"
       LOGICAL SECDER
       DIMENSION ADER(KCKTAB,NATOMC,*), AHGTF(*), NCENTC(*)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3)
@@ -784,7 +780,6 @@ C     TUH
 C
 #include "implicit.h"
 #include "maxaqn.h"
-#include "mxcent.h"
       PARAMETER (DP5 = 0.5 D00)
       LOGICAL SECDER
       DIMENSION STDER0(KCKTAB,2),
@@ -1010,9 +1005,7 @@ C
 C     tuh 1985
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
-#include "mxcent.h"
       PARAMETER (D2 = 2.0D0, DP5 = 0.50D0)
       LOGICAL DIFDIP, DIFQDP
       DIMENSION SINT0(KCKTAB), SINT1(KCKTAB,3), DINT1(KCKTAB,3,3),
@@ -1109,12 +1102,10 @@ C     TUH
 C
 #include "implicit.h"
 #include "maxaqn.h"
-#include "mxcent.h"
       PARAMETER (DP5 = 0.5 D00, D1 = 1.0D00, DP75 = 0.75 D00)
       DIMENSION EXPDER(KCKTAB,2,2), AHGTF(*)
       DIMENSION ODC(0:JMAXA,0:JMAXB,0:JMAXT,0:JMAXD,0:JMAXM,3)
 #include "onecom.h"
-#include "ader.h"
 #include "lmns.h"
 C
       AINV = D1/EXPA
@@ -1248,7 +1239,6 @@ C/*DECK Pcmgri*/
 #include "lmns.h"
 #include "pcmdef.h"
 #include "pcm.h"
-#include "pcmlog.h"
 C
       INT = 1
       MAXADD = 0

@@ -47,7 +47,6 @@ c /* deck cc_cphf */
 #include "ccorb.h"
 #include "cclr.h"
 #include "ccfro.h"
-#include "inflin.h"
 Cholesky
 #include "ccdeco.h"
 Cholesky
@@ -432,7 +431,6 @@ c /* deck cc_sirinf */
 *---------------------------------------------------------------------*
 #include "implicit.h"
 #include "inforb.h"
-#include "inftap.h"
 #include "infdim.h"
 
       NCMOT1  = NCMOT
@@ -453,8 +451,6 @@ C
 C  Christof Haettig, summer 2003         
 *---------------------------------------------------------------------*
       IMPLICIT NONE
-#include "priunit.h"
-#include "dummy.h"
 #include "ccorb.h"
 #include "ccsdsym.h"    
 #include "ccfro.h"    

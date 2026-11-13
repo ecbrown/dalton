@@ -36,7 +36,6 @@ C
 #include "gnrinf.h"
 #include "cbilnr.h"
 #include "abainf.h"
-#include "anrinf.h"
 #include "dorps.h"
 #include "nuclei.h"
 #include "absorp.h"
@@ -391,7 +390,6 @@ C     Initialize with default values for LNRABA module.
 C     Values can be changed by user in input in LNRINP.
 C
 #include "implicit.h"
-#include "mxcent.h"
 #include "cbilnr.h"
 #include "cbiexc.h"
 #include "abainf.h"
@@ -427,7 +425,6 @@ C
 #include "dummy.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "iratdef.h"
 #include "priunit.h"
 #include "cbilnr.h"
       LOGICAL   PASS
@@ -448,18 +445,15 @@ C
 #include "orgcom.h"
 #include "cbiexc.h"
 #include "inflin.h"
-#include "infvar.h"
 #include "infdim.h"
 #include "inforb.h"
 #include "nuclei.h"
 #include "inftap.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
-#include "maxmom.h"
 #include "maxaqn.h"
 #include "symmet.h"
 #include "abainf.h"
-#include "gnrinf.h"
 #include "infsop.h"
 #include "absorp.h"
 #include "abslrs.h"
@@ -1694,9 +1688,6 @@ C     _ST_atic approximation to optical rotation G tensors.
 C
 #include "implicit.h"
 #include "dummy.h"
-#include "mxcent.h"
-#include "maxorb.h"
-#include "iratdef.h"
 #include "priunit.h"
 #include "cbilnr.h"
       LOGICAL FOUND, CONV
@@ -1706,21 +1697,11 @@ C
       DIMENSION DIPSLV(N2ORBX), ANGSLV(N2ORBX)
       CHARACTER*8 LABEL1, LABEL2, BLANK
       PARAMETER (DP5=0.5D0)
-#include "cbiexc.h"
 #include "inflin.h"
-#include "infvar.h"
-#include "infdim.h"
 #include "inforb.h"
-#include "nuclei.h"
 #include "inftap.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
-#include "maxmom.h"
-#include "maxaqn.h"
-#include "symmet.h"
-#include "abainf.h"
-#include "gnrinf.h"
-#include "infsop.h"
 #include "absorp.h"
       BLANK  = '        '
 C
@@ -1875,8 +1856,6 @@ C  /* Deck lnrvar */
       SUBROUTINE LNRVAR(ISYM,IPRINT,WORK,LWORK)
 C
 #include "implicit.h"
-#include "mxcent.h"
-#include "maxorb.h"
       DIMENSION WORK(LWORK)
 #include "inflin.h"
 #include "infvar.h"

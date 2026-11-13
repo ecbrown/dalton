@@ -114,16 +114,13 @@ C
 #include "maxorb.h"
 #include "molde.h"
 #include "inftap.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "aovec.h"
 #include "aosotr.h"
 #include "maxaqn.h"
-#include "codata.h"
       PARAMETER (D0 = 0.0D0)
 C
 #include "ccom.h"
-#include "cbirea.h"
 #include "nuclei.h"
 #include "primit.h"
 
@@ -208,7 +205,6 @@ c
       SUBROUTINE MOLDEN_ATOMS(WORD,LU)
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxorb.h"
 #include "maxaqn.h"
 #include "mxcent.h"
@@ -225,10 +221,7 @@ C     include character ASYMB(103)*2 with atomic symbols
 #include "nuclei.h"
 #include "symmet.h"
 #include "pgroup.h"
-#include "cbirea.h"
-#include "inftap.h"
 #include "chrxyz.h"
-#include "chrsgn.h"
 #include "chrnos.h"
 
 
@@ -373,7 +366,6 @@ C           2 : save orbital energies in OREN in molde.h
       DIMENSION   CMO(*), OCCUP(*), ORBTRA(*), UCMO(NBAST,NORBT)
       DIMENSION   ORBVEC(*)
 
-#include "chrsgn.h"
 
       IF (ITASK .EQ. 1) THEN
 
@@ -444,9 +436,7 @@ C           call traorb to generate SO to AO transformation
 
       SUBROUTINE MOLDEN_FREQ(EVEC,NUMMOD,NCORD,FREQAU)
 #include "implicit.h"
-#include "maxorb.h"
 #include "codata.h"
-#include "molde.h"
 #include "inftap.h"
 
       DIMENSION EVEC(NCORD,NCORD), FREQAU(NCORD)
@@ -471,7 +461,6 @@ C           call traorb to generate SO to AO transformation
       SUBROUTINE MOLDEN_SCFCON(ITER,EMCSCF,WRITENOW)
 #include "implicit.h"
 #include "maxorb.h"
-#include "codata.h"
 #include "molde.h"
 #include "inftap.h"
         LOGICAL WRITENOW
@@ -496,7 +485,6 @@ C           call traorb to generate SO to AO transformation
       SUBROUTINE MOLDEN_GECON(WRITENOW,EMCSCF)
 #include "implicit.h"
 #include "maxorb.h"
-#include "codata.h"
 #include "molde.h"
 #include "inftap.h"
       LOGICAL WRITENOW

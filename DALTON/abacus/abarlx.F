@@ -20,7 +20,6 @@ C  /* Deck rlxinp */
       SUBROUTINE RLXINP(WORD)
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
       PARAMETER (NTABLE = 5)
       LOGICAL NEWDEF
       CHARACTER PROMPT*1, WORD*7, TABLE(NTABLE)*7, WORD1*7
@@ -105,7 +104,6 @@ C
 C     Initialize /CBIRLX/
 C
 #include "implicit.h"
-#include "mxcent.h"
 #include "abainf.h"
 #include "cbirlx.h"
 C
@@ -131,10 +129,8 @@ C
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
 #include "mxcent.h"
 #include "iratdef.h"
-#include "dummy.h"
 C
       LOGICAL PASS, OLDDX, DOREAL, DOIMAG, DOSEL, DOTRPL, SELLER
       DIMENSION SPNPSO(*),SPNSD(*), SPNFC(*), SPSDFC(*), WORK(LWORK)
@@ -190,7 +186,6 @@ C
 #include "nuclei.h"
 #include "dorps.h"
 #include "inftap.h"
-#include "infvar.h"
 #include "infdim.h"
 #include "inforb.h"
 #include "inflin.h"
@@ -871,7 +866,6 @@ C
 #include "nuclei.h"
       DIMENSION REL(NOP,NOP), WRKSD(9*NUCDEP,9*NUCDEP),
      &          WRKFC(NUCDEP,NUCDEP), WRKSDF(9*NUCDEP,NUCDEP)
-#include "abainf.h"
 #include "energy.h"
 #include "inflin.h"
 #include "gdvec.h"
@@ -901,7 +895,6 @@ C  /* Deck trpmov */
       SUBROUTINE TRPMOV(SPNSD,SPNFC,SPSDFC,WRKSD,WRKFC,WRKSDF)
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "maxaqn.h"
 #include "maxorb.h"
@@ -909,7 +902,6 @@ C
       DIMENSION WRKSD(9*NUCDEP,9*NUCDEP), WRKFC(NUCDEP,NUCDEP),
      &          WRKSDF(9*NUCDEP,NUCDEP), SPNSD(MXCOOR,MXCOOR),
      &          SPNFC(MXCOOR,MXCOOR), SPSDFC(MXCOOR,MXCOOR)
-#include "cbitrp.h"
 #include "spnout.h"
 #include "symmet.h"
 

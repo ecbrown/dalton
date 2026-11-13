@@ -65,7 +65,6 @@ C
 #include "priunit.h"
 #include "dummy.h"
 #include "maxorb.h"
-#include "iratdef.h"
 #include "cclr.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
@@ -859,7 +858,6 @@ C            FC12AM (LUC12) R12 doubles part
 C
       IMPLICIT NONE
 C#include "implicit.h"
-#include "priunit.h"
 C#include "iratdef.h"
 #include "cclr.h"
 #include "ccsdinp.h"
@@ -914,7 +912,6 @@ C            R12 doubles file (name: FC12AM, nr: LUC12)
 C
       IMPLICIT NONE
 C#include "implicit.h"
-#include "priunit.h"
 C#include "iratdef.h"
 #include "cclr.h"
 #include "ccsdinp.h"
@@ -974,7 +971,6 @@ C#include "iratdef.h"
 Cholesky
 #include "maxorb.h"
 #include "ccdeco.h"
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
       LOGICAL CCSEFF, OLDDX

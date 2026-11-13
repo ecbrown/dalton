@@ -29,9 +29,7 @@ C  /* Deck her_pardrv */
 
 C  Hermit parallel driver.  Only called from PARDRV (checked Nov. 2016).
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
-#include "aovec.h"
 #include "maxorb.h"
 Cef begin
 #include "incore.h"
@@ -447,7 +445,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 Cef begin
-#include "maxorb.h"
 #include "incore.h"
 Cef end
 C
@@ -562,7 +559,6 @@ C
 #include "mxcent.h"
 #include "maxaqn.h"
 #include "maxorb.h"
-#include "mtags.h"
 #include "expopt.h"
 C
       LOGICAL NODV,NOPV,NOCONT,TKTIME,RETUR,FIRST
@@ -813,7 +809,6 @@ C
 #include "mxcent.h"
 #include "maxaqn.h"
 #include "maxorb.h"
-#include "mtags.h"
 C
 C Used from common blocks:
 C
@@ -969,7 +964,6 @@ C
 #include "infpar.h"
 #include "parint.h"
 #include "expopt.h"
-#include "gnrinf.h"
 
 #ifdef VAR_MPI
       integer(kind=mpi_offset_kind)  :: offset_mat
@@ -1213,7 +1207,6 @@ C
 #include "mxcent.h"
 #include "maxorb.h"
 #include "aovec.h"
-#include "dummy.h"
 C
       PARAMETER (MXDMAT = 2*MXCOOR)
       LOGICAL   NODV,NOPV,NOCONT,RETUR,TKTIME
@@ -1236,7 +1229,6 @@ C
 #include "suscpt.h"
 #include "inforb.h"
 #include "infpar.h"
-#include "gnrinf.h"
 C
 #ifdef VAR_MPI
       integer, parameter             :: dummy_buff = 2
@@ -1535,7 +1527,6 @@ C
 #include "mxcent.h"
 #include "maxaqn.h"
 #include "maxorb.h"
-#include "mtags.h"
       PARAMETER (D0 = 0.0D0)
       LOGICAL NODV,NOPV,NOCONT,RETUR,TKTIME,FIRST,NOSYM
       LOGICAL AUTOSY,DOCART,DOOWN
@@ -1873,7 +1864,6 @@ C
 #include "dummy.h"
 #include "mtags.h"
 #include "pcmlog.h"
-#include "gnrinf.h"
       LOGICAL PRINTA, PRINTB, PRINTC, PRINTD, NOPV, NODV, PERTUR,
      &        EXPECT, UNDIFF, DDFOCK, DIRFCK, DIA2SO, ZFS2EL,
      &        DISTRI, NOCONT, SPNORB,
@@ -2528,9 +2518,6 @@ C  /* Deck prlinp */
       SUBROUTINE PRLINP(WORD)
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
-#include "maxorb.h"
-#include "mtags.h"
       PARAMETER (NTABLE = 6)
       LOGICAL FIRST, NEWDEF
       CHARACTER PROMPT*1, WORD*7, TABLE(NTABLE)*7, WORD1*7
@@ -2757,13 +2744,11 @@ C     K.Ruud, June 10 2005, Pisa
 C
       use dalton_mpi_interface
 #include "implicit.h"
-#include "maxorb.h"
 #include "mxcent.h"
 #include "pcmdef.h"
 C
       LOGICAL EXP1VL, TOFILE
       DIMENSION DMAT(MATDIM,NOSIM), WORK(LWORK)
-#include "priunit.h"
 #include "pcm.h"
       DIMENSION EXPVAL(NTS,NOSIM)
 #include "mtags.h"
@@ -2843,7 +2828,6 @@ C /* Deck JINTS */
       CHARACTER*8 LABINT(3*MXCOOR)
       DIMENSION WORK(LWORK)
 C
-#include "priunit.h"
 #include "orgcom.h"
 #include "symmet.h"
 #include "infpar.h"
@@ -2978,7 +2962,6 @@ C
 C
       LOGICAL TOFILE, TRPLET
       DIMENSION WORK(LWORK)
-#include "priunit.h"
 #include "pcm.h"
 #include "inforb.h"
 #include "infind.h"
@@ -3258,7 +3241,6 @@ C     of PCM potentials, K.Ruud, Tromso June 2005
 C
       use dalton_mpi_interface
 #include "implicit.h"
-#include "maxorb.h"
 #include "mxcent.h"
 #include "pcmdef.h"
 C
@@ -3267,7 +3249,6 @@ C
       DIMENSION ZYM1(N2ORBX), ZYM2(N2ORBX), ZYM3(N2ORBX), TCHG(NTS),
      &          CMO(NORBT*NBAST), DEN1(NASHDI,NASHDI)
 C
-#include "priunit.h"
 #include "infpar.h"
 #include "mtags.h"
 #include "pcm.h"
@@ -3338,7 +3319,6 @@ C
       CHARACTER*8 LABINT(3*MXCOOR)
       LOGICAL CLCCHG, TOFILE, TRIMAT, EXP1VL
       DIMENSION WRK(LWORK)
-#include "priunit.h"
 #include "inforb.h"
 #include "symmet.h"
 #include "infdim.h"

@@ -3189,7 +3189,6 @@ cbs### check, whether integrals fit on array ################
       subroutine gencoulDIM(l1,l2,l3,l4,makemean,
      *bonn,breit,sameorb,icont4)
 #include "implicit.h"
-#include "priunit.h"
 #include "para.h"
 #include "amfi_param.h"
 cbs   SUBROUTINE to calculate the dimemsion of the radial integral 
@@ -4028,7 +4027,6 @@ cbs   check the other parity
 cbs   generates some powers of for the prefactors of cfunct(X)
 cbs   look out for details there and in initfrac   
 #include "implicit.h"
-#include "para.h"
       dimension quotpow(nprim1,nprim2,
      *nprim3,nprim4),
      *quot(nprim1,nprim2,nprim3,nprim4) 

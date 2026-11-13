@@ -63,7 +63,6 @@ C
 #include "implicit.h"
 C
       DIMENSION WORK(LWORK)
-#include "iratdef.h"
 #include "dummy.h"
 #include "thrldp.h"
 C
@@ -95,7 +94,6 @@ C
 #include "exeinf.h"
 #include "stex.h"
 ! for THRQ2
-#include "cbisor.h"
 
 
 C

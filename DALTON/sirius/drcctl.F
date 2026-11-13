@@ -64,7 +64,6 @@ C
 #include "inforb.h"
 #include "inftap.h"
 #include "inftra.h"
-#include "infpri.h"
 C
       CALL QENTER('DRCCTL')
 C
@@ -350,7 +349,6 @@ C
 C
       REAL*8    H2ACD(NORBT,NORBT,*),OUTB(*),CMO(NCMOT)
       INTEGER*4 IOUTB(*)
-#include "iratdef.h"
       PARAMETER ( D0 = 0.0D0 )
 C
 C Used from common blocks:

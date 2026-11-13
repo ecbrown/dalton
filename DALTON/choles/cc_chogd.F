@@ -159,9 +159,7 @@ C
       LOGICAL DELP1, DELP2
 #include "maxorb.h"
 #include "ccdeco.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
-#include "priunit.h"
 #include "dummy.h"
 
 C     Amplitude info.
@@ -953,7 +951,6 @@ C
 #include "dccsdsym.h"
 #include "ccsdinp.h"
 #include "priunit.h"
-#include "chocc2.h"
 #include "dummy.h"
 
       CHARACTER*9 SECNAM
@@ -1480,11 +1477,9 @@ C
       DIMENSION FOCKD(*), FIA(*), XLAMDP(*), XLAMDH(*), XI(*)
       DIMENSION PROPIJ(*), PROPAB(*)
       DIMENSION FREQ(NFREQ), WORK(LWORK)
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
 #include "priunit.h"
-#include "ciarc.h"
 #include "chocc2.h"
 
       LOGICAL LOCDBG
@@ -1651,9 +1646,7 @@ C
       LOGICAL DELP1, DELP2
 #include "maxorb.h"
 #include "ccdeco.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
-#include "priunit.h"
 #include "dummy.h"
 #include "chocc2.h"
 
@@ -2240,11 +2233,9 @@ C
       INTEGER   IETRAN(MXDIM_XEVEC,NETRAN)
       INTEGER   IEDOTS(MXDEN,NETRAN)
       DIMENSION ECONS(MXDEN,NETRAN), WORK(LWORK)
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "priunit.h"
 #include "ccroper.h"
-#include "ccr1rsp.h"
 
       CHARACTER*12 SECNAM
       PARAMETER (SECNAM = 'CC_CHOETADOT')

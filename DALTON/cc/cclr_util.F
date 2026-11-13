@@ -423,7 +423,6 @@ C
       CHARACTER*1 TRANS
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 C
 C----------------------------------------
 C     Calculate 1C1 contribution from E1.
@@ -511,10 +510,7 @@ C
 C&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 C
 #include "implicit.h"
-#include "maxorb.h"
-#include "iratdef.h"
 #include "ccorb.h"
-#include "aovec.h"
 C
       LOGICAL   RSPIM2
       DIMENSION WORK(LWORK)
@@ -526,7 +522,6 @@ C
 C Note cclr.h includes ccexcinf.h
 #include "cclr.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "leinf.h"
 #include "priunit.h"
 C
@@ -682,15 +677,9 @@ C     Written by Ove Christiansen 26-5-1994
 C-------------------------------------------------------------------------
 C
 #include "implicit.h"
-#include "maxorb.h"
-#include "iratdef.h"
-#include "ccorb.h"
-#include "aovec.h"
 #include "ccsdinp.h"
 #include "cclr.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
-#include "leinf.h"
 #include "priunit.h"
 C
       DIMENSION WORK(LWORK)
@@ -873,7 +862,6 @@ c*DECK CCLR_NORMS
 #include "implicit.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
-#include "cclr.h"
 C
       DIMENSION XJAC(NTAMP,*)
 C
@@ -949,7 +937,6 @@ C     Written by Ove Christiansen 26-5-1994
 C     Changes for R12 by Christof Haettig 21-5-2003
 C-----------------------------------------------------------------------
       IMPLICIT NONE
-#include "maxorb.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "priunit.h"
@@ -958,7 +945,6 @@ C-----------------------------------------------------------------------
 #include "ccsdinp.h"
 #include "cclr.h"
 #include "r12int.h"
-#include "ccr12int.h"
  
       INTEGER NC1VEC, NC2VEC, LWORK
    
@@ -1624,13 +1610,9 @@ C
 #include "dummy.h"
 C
 #include "priunit.h"
-#include "ccorb.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
 #include "cclr.h"
-#include "ccsdio.h"
-#include "aovec.h"
 #include "leinf.h"
 #include "r12int.h"
       PARAMETER ( TWO = 2.0D00,XHALF=0.5D00 )
@@ -1841,14 +1823,9 @@ C----------------------------------------------------------------
 C
 #include "implicit.h"
 C
-#include "priunit.h"
-#include "ccorb.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
 #include "cclr.h"
-#include "ccsdio.h"
-#include "aovec.h"
 C
       DIMENSION XJACCR(*),WORK(LWORK)
 C
@@ -1894,7 +1871,6 @@ C
 C&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 C
 #include "implicit.h"
-#include "iratdef.h"
       PARAMETER(ZERO = 0.0D0, ONE = 1.0D0, XMONE= -1.0D00)
       DIMENSION C1AM(*),XLAMDP(*),XLAMDH(*),XLAMPC(*),XLAMHC(*)
 #include "ccorb.h"
@@ -1969,7 +1945,6 @@ C
 #include "implicit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 #include "priunit.h"
       DIMENSION T1AM(NT1AMX),T2AM(NT2AMX)
 C
@@ -2011,7 +1986,6 @@ C
 #include "implicit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 #include "priunit.h"
 C
       DIMENSION T1AM(*),T2AM(*)
@@ -2096,7 +2070,6 @@ C
 #include "implicit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 #include "priunit.h"
 C
       DIMENSION T1AO(*),T2AO(*)
@@ -2181,7 +2154,6 @@ C
 #include "implicit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 #include "priunit.h"
 C
       DIMENSION T1AM(*),T2AM(*)
@@ -2260,15 +2232,11 @@ C
 C&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 C
 #include "implicit.h"
-#include "maxorb.h"
-#include "ccorb.h"
-#include "iratdef.h"
 #include "codata.h"
 #include "priunit.h"
 #include "ccsdinp.h"
 #include "cclr.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 c
 #include "r12int.h"
 C
@@ -2276,7 +2244,6 @@ C
       DIMENSION WORK(LWORK)
       PARAMETER (THRZER = 1.0D-99)
 C
-#include "leinf.h"
 C
 C---------------------------------------------
 C     Header of Excitation Energy calculation.
@@ -2561,14 +2528,9 @@ C
 C-------------------------------------------------------------------
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "ccorb.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
 #include "cclr.h"
-#include "ccsdio.h"
-#include "aovec.h"
 #include "cbirea.h"
 #include "r12int.h"
 C
@@ -3213,7 +3175,6 @@ C  /* Deck cc_prtm */
       SUBROUTINE CC_PRTM(TM,ISYMD,ISYMTR)
 C
 #include "implicit.h"
-#include "iratdef.h"
       DIMENSION TM(*)
 #include "ccorb.h"
 #include "ccsdsym.h"
@@ -3377,7 +3338,6 @@ C  /* Deck cc_prei */
       SUBROUTINE CC_PREI(EI1,EI2,ISYMEI,LEI1MO)
 C
 #include "implicit.h"
-#include "iratdef.h"
       DIMENSION EI1(*),EI2(*)
 #include "ccorb.h"
 #include "ccsdsym.h"
@@ -3466,7 +3426,6 @@ C
       DIMENSION FOCK(*)
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 #include "priunit.h"
 C
       CALL AROUND('The AO Fock matrix')
@@ -3492,7 +3451,6 @@ C
       DIMENSION FOCK(*)
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 #include "priunit.h"
 C
       CALL AROUND('The MO Fock matrix ')
@@ -3659,16 +3617,9 @@ C----------------------------------------------------------------------
 C
 #include "implicit.h"
 #include "dummy.h"
-#include "maxorb.h"
-#include "iratdef.h"
-#include "ccorb.h"
-#include "aovec.h"
 #include "ccsdinp.h"
 #include "cclr.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
-#include "leinf.h"
-#include "priunit.h"
 C
       DIMENSION WORK(LWORK)
       PARAMETER (XHALF = 0.5D00,XMTWO = -2.0D00, DELTA = 1.0D-08)
@@ -3740,7 +3691,6 @@ C
       DIMENSION FOCK(*)
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 #include "priunit.h"
 C
       KOFF1 = 1
@@ -3766,7 +3716,6 @@ C
 #include "implicit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 #include "priunit.h"
 C
       LOGICAL   LHEAD
@@ -3832,7 +3781,6 @@ C
 #include "implicit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 #include "priunit.h"
 C
       LOGICAL     LHEAD
@@ -3898,7 +3846,6 @@ C     Transpose a square matrix 'in place'
 C&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 C
       implicit none
-#include "priunit.h"
 C
       INTEGER IDXIJ,IDXJI,NROWS,I,J
       DOUBLE PRECISION X1,X2,matrix(*) 

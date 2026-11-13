@@ -23,7 +23,6 @@ C     Trygve Helgaker, University of Oslo, Norway
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "mxcent.h"
       PARAMETER (NTABLE = 6)
       LOGICAL SET, NEWDEF
       CHARACTER PROMPT*1, WORD*7, TABLE(NTABLE)*7, WORD1*7
@@ -124,7 +123,6 @@ C
 C     Initialize /CBIONE/
 C
 #include "implicit.h"
-#include "mxcent.h"
 #include "maxorb.h"
 
 #include "abainf.h"
@@ -182,7 +180,6 @@ C  /* Deck onedrv */
      &                  NODV,DIFDIP,DIFQDP,HFONLY,NCLONE,PCM)
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "maxaqn.h"
 #include "maxorb.h"
@@ -317,7 +314,6 @@ C
 #include "mxcent.h"
 #include "maxaqn.h"
 #include "maxorb.h"
-#include "iratdef.h"
 #include "dummy.h"
 #include "drw2el.h"
 #include "codata.h"
@@ -366,7 +362,6 @@ C
 
 C... added by Bin Gao, Feb. 16, 2011
 C... for ECP
-#include "ecpinf.h"
       type(fde_import) :: itmp
       IF (IPRINT .GE. 5) CALL TITLER('Output from ONEDR1','*',103)
 C
@@ -1069,10 +1064,8 @@ C
 C     Symmetry included        880418  PRT & TUH
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "inforb.h"
 ! abainf.h for ABASOP
-#include "mxcent.h"
 #include "abainf.h"
       LOGICAL NODC, NODV
       DIMENSION DSO(NNBAST), FSO(NNBAST), WORK(LWORK)
@@ -1112,9 +1105,7 @@ C
       DIMENSION CMO(*), FT(*), DV(*), DSO(NNBAST), FSO(NNBAST)
       DIMENSION UDV(NORBT,NORBT)
 #include "iratdef.h"
-#include "mxcent.h"
 #include "priunit.h"
-#include "maxorb.h"
 C
 C Used from common blocks:
 C  INFRSP : CCPPA
@@ -1123,7 +1114,6 @@ C
 #include "inforb.h"
 #include "inftap.h"
 #include "infrsp.h"
-#include "linaba.h"
       INTEGER R, S, RS, U, V, UV
       LOGICAL FNDLAB
 C
@@ -1378,7 +1368,6 @@ C     1985 tuh
 C     symmetry Dec 1988 tuh
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -1386,7 +1375,6 @@ C
       LOGICAL DIFDIP
       DIMENSION CSTRA(*), SCTRA(*)
 #include "orgcom.h"
-#include "abainf.h"
 #include "nuclei.h"
 #include "dipole.h"
 #include "symmet.h"
@@ -1449,14 +1437,11 @@ C
 C     2003 hs
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
       PARAMETER (D0 = 0.0D0, D100 = 100.0D0)
       DIMENSION CSTRA(*), SCTRA(*)
-#include "orgcom.h"
-#include "abainf.h"
 #include "nuclei.h"
 #include "difsec.h"
 #include "symmet.h"
@@ -1509,7 +1494,6 @@ C
 C  /* Deck tlmwrt */
       SUBROUTINE TLMWRT(TLMD,FCM,WORK,LWORK,IPRINT)
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
       DIMENSION TLMD(*), FCM(*), WORK(LWORK)
 #include "nuclei.h"
@@ -1616,7 +1600,6 @@ C
 C  /* Deck tlmtra */
       SUBROUTINE TLMTRA(NMAT,CARMAT,SPHMAT,WORK,LWORK,IPRINT)
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION CARMAT(*), SPHMAT(*), WORK(LWORK)
 #include "cbisol.h"
 C
@@ -1634,8 +1617,6 @@ C  /* Deck tlmtr1 */
       SUBROUTINE TLMTR1(NMAT,CARMAT,SPHMAT,TRAMAT,MXXYZ,MXLM,
      &                  WORK,LWORK,IPRINT)
 #include "implicit.h"
-#include "priunit.h"
-#include "mxcent.h"
       PARAMETER (D0 = 0.0D0)
       PARAMETER (MORDER = 1, MINTEG = 0)
       DIMENSION CARMAT(LMNTOT,*), SPHMAT(LMNTOT,*), TRAMAT(MXXYZ,MXLM),
@@ -1674,7 +1655,6 @@ C
 #include "mxcent.h"
 #include "pcmdef.h"
 #include "pcm.h"
-#include "pcmlog.h"
 #include "nuclei.h"
 #include "pcmnuclei.h"
 #include "taysol.h"
@@ -1733,7 +1713,6 @@ C
 #include "mxcent.h"
 #include "pcmdef.h"
 #include "pcm.h"
-#include "pcmlog.h"
 #include "maxaqn.h"
 #include "maxorb.h"
 #include "symmet.h"

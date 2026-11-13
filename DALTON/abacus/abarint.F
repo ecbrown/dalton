@@ -75,7 +75,6 @@ C
 #include "implicit.h"
 #include "mxcent.h"
 #include "optinf.h"
-#include "gnrinf.h"
 #include "priunit.h"
       DIMENSION ATMARR(MXCENT,8), IBOND(MXCENT,MXCENT)
       PARAMETER (D0 = 0.0D0)
@@ -1136,7 +1135,6 @@ C
 #include "mxcent.h"
 #include "optinf.h"
 #include "priunit.h"
-#include "pi.h"
       PARAMETER (D0 = 0.0D0)
       PARAMETER (IPRMIN = 0, IPRMED = 3, IPRMAX = 5, IPRDBG = 12)
       IBEFOR = IINTCR
@@ -1217,7 +1215,6 @@ C
 #include "implicit.h"
 #include "mxcent.h"
 #include "optinf.h"
-#include "gnrinf.h"
 #include "priunit.h"
 #include "pi.h"
       DIMENSION ATMARR(MXCENT,8), WILBMT(MXRCRD,MXCOOR)
@@ -1573,7 +1570,6 @@ C
 #include "implicit.h"
 #include "mxcent.h"
 #include "optinf.h"
-#include "gnrinf.h"
 #include "priunit.h"
       DIMENSION DWILBM(MXCOOR,MXCOOR), WILBMT(MXRCRD,MXCOOR)
       DIMENSION ATMARR(MXCENT,8), TMPMAT(MXCOOR,MXCOOR)
@@ -1892,8 +1888,6 @@ C
 #include "implicit.h"
 #include "mxcent.h"
 #include "optinf.h"
-#include "gnrinf.h"
-#include "priunit.h"
       DIMENSION DWILBM(MXCOOR,MXCOOR), ATMARR(MXCENT,8)
       DIMENSION WILBMT(MXRCRD,MXCOOR), BMTRAN(MXRCRD,MXRCRD)
       DIMENSION WORK(LWORK)
@@ -1920,8 +1914,6 @@ C
 #include "implicit.h"
 #include "mxcent.h"
 #include "optinf.h"
-#include "gnrinf.h"
-#include "priunit.h"
       DIMENSION DWILBM(MXCOOR,MXCOOR), ATMARR(MXCENT,8)
       DIMENSION WILBMT(MXRCRD,MXCOOR), BMTRAN(MXRCRD,MXRCRD)
       DIMENSION REDMAT(IRED,ICRT,ICRT)
@@ -1973,8 +1965,6 @@ C
 #include "implicit.h"
 #include "mxcent.h"
 #include "optinf.h"
-#include "gnrinf.h"
-#include "priunit.h"
       DIMENSION DWILBM(MXCOOR,MXCOOR), ATMARR(MXCENT,8)
       DIMENSION WILBMT(MXRCRD,MXCOOR)
       DIMENSION VEC1(3),VEC2(3),VEC3(3),VEC4(3),VEC5(3)
@@ -2478,7 +2468,6 @@ C
 #include "implicit.h"
 #include "mxcent.h"
 #include "optinf.h"
-#include "priunit.h"
       DIMENSION UMAT(MXCOOR,MXRCRD), WMAT(MXRCRD,MXRCRD)
       DIMENSION VMAT(MXRCRD,MXRCRD)
       DIMENSION WILBMT(MXRCRD,MXCOOR),WRK(LWRK)
@@ -2763,7 +2752,6 @@ C
 #include "implicit.h"
 #include "mxcent.h"
 #include "optinf.h"
-#include "priunit.h"
       DIMENSION UMAT(MXCOOR,MXRCRD), WMAT(MXRCRD,MXRCRD)
       DIMENSION VMAT(MXRCRD,MXRCRD), VAL(MXRCRD)
       DIMENSION WILBMT(MXRCRD,MXCOOR)
@@ -3113,7 +3101,6 @@ C
 #include "implicit.h"
 #include "mxcent.h"
 #include "optinf.h"
-#include "priunit.h"
       DIMENSION ATMARR(MXCENT,8), TMPMAT(MXCOOR,MXCOOR)
       DIMENSION TMPMT2(MX2CRD,MX2CRD), TMPMT3(MX2CRD,MX2CRD)
       DIMENSION HESSX(LHESSX,LHESSX)
@@ -3931,7 +3918,6 @@ C
 #include "implicit.h"
 #include "mxcent.h"
 #include "optinf.h"
-#include "priunit.h"
 #include "pi.h"
       DIMENSION ATMCRD(MXCENT,8), VALINT(MXRCRD)
       DIMENSION VEC1(3), VEC2(3), VEC3(3), VEC4(3), VEC5(3)
@@ -4971,7 +4957,6 @@ C     ATMARR(I,2:4) = (x,y,z) in Bohr
 C     ATMARR(I,5) = covalent/metallic radius in Angstrom
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "codata.h"
       DIMENSION ATMARR(MXCENT,8)

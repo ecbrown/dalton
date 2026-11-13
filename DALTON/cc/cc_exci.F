@@ -57,7 +57,6 @@ C
 #include "priunit.h"
 #include "maxorb.h"
 #include "ccorb.h"
-#include "iratdef.h"
 #include "codata.h"
 #include "ccsections.h"
 #include "cclr.h"
@@ -65,7 +64,6 @@ C
 #include "ccsdio.h"
 #include "ccsdinp.h"
 #include "ccexci.h" 
-#include "ccexgr.h"
 #include "ccfdgeo.h"
 #include "ccgr.h"
 #include "ccfro.h"
@@ -1806,12 +1804,8 @@ C&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccorb.h"
-#include "iratdef.h"
 #include "cclr.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
 #include "ccexci.h"
 C
@@ -1829,7 +1823,6 @@ C
       PARAMETER (FC1AM='CCR_C1AM',FC2AM='CCR_C2AM')
       PARAMETER (FRHO1='CCR_RHO1',FRHO2='CCR_RHO2')
 C
-#include "leinf.h"
 C
       CALL QENTER('CC_PCEXCI')
 C
@@ -2527,12 +2520,8 @@ C----------------------------------------------------------------------
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccorb.h"
-#include "iratdef.h"
 #include "cclr.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
 #include "r12int.h"
 C
@@ -2930,7 +2919,6 @@ C-----------------------------------------------------------------------------
 #include "ccsdinp.h"
 #include "ccsections.h" 
 #include "ccexci.h" 
-#include "ccexgr.h"
 #include "ccfdgeo.h"
 #include "ccgr.h"
 #include "cclres.h"

@@ -39,7 +39,6 @@ C
 C
       implicit none
 C Get MULD2H (group multiplication table)
-#include "ccorb.h"
 C Symmetry-offsets in amplitudes
 #include "ccsdsym.h"
 C Symmetry-offsets in densities

@@ -742,8 +742,6 @@ C?    WRITE(6,*) ' Mission DIATERMS finished '
       use dalton_mpi_interface
       IMPLICIT REAL*8           (A-H,O-Z)
 #ifdef VAR_MPI
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) :: my_MPI_REAL8 = MPI_REAL8
       integer(kind=MPI_INTEGER_KIND) :: my_STATUS(MPI_STATUS_SIZE)
       INTEGER(KIND=MPI_OFFSET_KIND)  :: IDIA_OFFSET
@@ -981,8 +979,6 @@ C     REAL * 8  INPROD
 #include "gasstr.inc"
 C
 #ifdef VAR_MPI
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
 #endif
 #include "parluci.h"

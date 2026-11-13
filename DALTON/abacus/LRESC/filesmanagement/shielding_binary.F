@@ -56,8 +56,6 @@ C
 
       subroutine binary_lresc(array)
       USE lrescinf_module
-#include "mxcent.h"
-#include "nuclei.h"
       real(8), intent(in) :: array(NLRATOMS,3,3,25)
       character(len=*), parameter :: archivo = "lresc-shield-array.npy"
       character(len=10), dimension(25) :: labels

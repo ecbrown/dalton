@@ -391,7 +391,6 @@ C
 *----------------------------------------------------------------------*
 #include "implicit.h"
 #include "priunit.h"
-#include "dummy.h"
 #include "ccorb.h"
       DIMENSION XINT(LENGTH,*),RBUF(LBUF)
       INTEGER*4 IBUF4(LBUF*NIBUF), LENGTH4
@@ -678,7 +677,6 @@ c /* deck ccgeth2d */
 #include "iratdef.h"
 #include "aovec.h"
 #include "mxcent.h"
-#include "maxaqn.h"
 #include "maxorb.h"
 #include "nuclei.h"
 #include "nodint.h"

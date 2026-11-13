@@ -45,7 +45,6 @@ C   INFORB : NORBT,N2ORBX
 C
 #include "priunit.h"
 #include "inforb.h"
-#include "infpri.h"
 C
       EXTERNAL OITBD
 C
@@ -385,10 +384,8 @@ C Used from common blocks
 C   INFORB : NSYM,N2ORBX,N2ORBT,NNORBX,NORBT,...
 C   INFDIM : MWORK,NORBMA,...
 C
-#include "maxorb.h"
 #include "inforb.h"
 #include "infdim.h"
-#include "infpri.h"
 C
 C     Local variables
 C
@@ -546,7 +543,6 @@ C
 #include "priunit.h"
 #include "inforb.h"
 #include "infind.h"
-#include "infpri.h"
 C
       LOGICAL CDEQDC
 
@@ -833,10 +829,8 @@ C Used from common blocks
 C   INFORB : NSYM,N2ORBX,N2ORBT,NNORBX,NORBT,...
 C   INFDIM : MWORK, NORBMA, ...
 C
-#include "maxorb.h"
 #include "inforb.h"
 #include "infdim.h"
-#include "infpri.h"
 C
 C     Local variables
 C
@@ -994,7 +988,6 @@ C
 #include "priunit.h"
 #include "inforb.h"
 #include "infind.h"
-#include "infpri.h"
 
       LOGICAL CDEQDC
 
@@ -1374,7 +1367,6 @@ C
 #include "priunit.h"
 #include "inforb.h"
 #include "infind.h"
-#include "infpri.h"
 C
       CHARACTER*35 EXTPRM(3)
       DATA EXTPRM/'inactive + active orbitals         ',
@@ -1610,7 +1602,6 @@ C   INFORB : N2ORBX
 C   INFPRI : LUERR
 C
 #include "inforb.h"
-#include "infpri.h"
 C
       DIMENSION N2DIS(8)
       LOGICAL CDSWAP

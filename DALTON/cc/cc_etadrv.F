@@ -51,7 +51,6 @@ c /* deck CC_ETADRV */
 #include "ccorb.h"
 #include "cclists.h"
 #include "dummy.h"
-#include "r12int.h"
 
 * local parameters:
       CHARACTER*(19) MSGDBG

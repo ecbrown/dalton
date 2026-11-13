@@ -1134,7 +1134,6 @@ C
 #include "scbrhf.h"
 #include "infind.h"
 #include "infpri.h"
-#include "gnrinf.h"
 C
       LOGICAL LSAVE4,LSAVE6
 C

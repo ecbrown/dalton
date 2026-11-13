@@ -20,7 +20,6 @@ C  /* Deck erigam */
       SUBROUTINE ERIGAM(RJ000,FACINT,ALPHA,COORPQ,WORK,LWORK,IPRINT)
 C     Two-electron Dirac delta added (WK/UniKA/22-11-2002).
 #include "implicit.h"
-#include "priunit.h"
 #include "iratdef.h"
       DIMENSION RJ000(NPPX,0:JMAX), FACINT(NPPX),
      &          ALPHA(NPPX), COORPQ(NPPX,3),
@@ -169,7 +168,6 @@ C
 #include "codata.h"
 #include "drw2el.h"
 #include "ericom.h"
-#include "erithr.h"
 C
       DRWFAC=DP25*ALPHA2*DARFAC
 C
@@ -261,7 +259,6 @@ C     Wim Klopper, University of Karlsruhe, 22 November 2002.
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "iratdef.h"
       PARAMETER (D0 = 0.D0, D1 = 1.D0, DP5 = -0.5D0, DP25 = 0.25D0)
 C
       DIMENSION RJ000(NPPX,0:JMAX),FACINT(NPPX),ALPHA(NPPX),
@@ -270,7 +267,6 @@ C
 #include "drw2el.h"
 #include "codata.h"
 #include "ericom.h"
-#include "erithr.h"
 C
       IF (DO2DAR) DRWFAC=DP25*ALPHA2
       IF (S4CENT) DRWFAC=-DP25/PI

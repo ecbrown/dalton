@@ -191,9 +191,7 @@ C
       LOGICAL DELP1, DELP2
 #include "maxorb.h"
 #include "ccdeco.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
-#include "priunit.h"
 #include "dummy.h"
 
 C     Set Cholesky vector type for amplitude assembly.
@@ -247,9 +245,7 @@ C
       LOGICAL DELP1, DELP2
 #include "maxorb.h"
 #include "ccdeco.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
-#include "priunit.h"
 #include "dummy.h"
 
 C     Set Cholesky vector type for amplitude assembly.
@@ -1265,7 +1261,6 @@ C     NOTICE: the content of SIGMA1 is overwritten!
 C     
 #include "implicit.h"
       DIMENSION SIGMA1(*), X1AM(*), WORK(LWORK)
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "priunit.h"
 
@@ -1513,7 +1508,6 @@ C
       DIMENSION FOCKD(*), XLAMDP(*), XLAMDH(*), SIGMA1(*), X1AM(*)
       DIMENSION WORK(LWORK)
 #include "priunit.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
 
       CHARACTER*12 SECNAM

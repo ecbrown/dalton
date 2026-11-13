@@ -19,13 +19,9 @@ C
       USE lrescinf_module
 
 #include "implicit.h"
-#include "dummy.h"
 #include "mxcent.h"
 #include "priunit.h"
 #include "inftap.h"
-#include "infrsp.h"
-#include "wrkrsp.h"
-#include "inforb.h"
 #include "nuclei.h"
 #include "chrnos.h"
 #include "chrxyz.h"

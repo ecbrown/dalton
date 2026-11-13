@@ -31,11 +31,9 @@ C     all duplicates by testing  880601 TUH
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "iratdef.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "maxaqn.h"
-#include "aovec.h"
       REAL*8    SO(*)
       LOGICAL   SRINTS
       LOGICAL   DCMPAB, DCMPCD, DCMPAC, DRALTB, DRCLTD, FIRST, LAST,
@@ -238,7 +236,6 @@ C     Write undifferentiated 2-electron integrals to disk file AOTWOINT
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "iratdef.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "maxaqn.h"
@@ -382,11 +379,9 @@ C     all duplicates by testing  880601 TUH
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "iratdef.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "maxaqn.h"
-#include "aovec.h"
       LOGICAL DCMPAB, DCMPCD, DCMPAC, DRALTB, DRCLTD, FIRST, LAST,
      &        DRABAB, DCABAB, IAEQIC, IALTIC, IPNTLG(3,*), NOTEST
       DIMENSION SO(*), IPNTNO(4,*), IPNTRP(3,*),
@@ -535,7 +530,6 @@ C     in size. Remember to zero out the fock matrices before starting
 C     to accumulate.
 C
 #include "implicit.h"
-#include "priunit.h"
       PARAMETER (DP5 = 0.50D00)
       INTEGER P, Q, R, S
 #include "inforb.h"
@@ -582,11 +576,9 @@ C           spin-orbit integrals (IATOM .eq. 0 .and. SPNORB .eqv. .TRUE.)
 C     to file (LU2DER).
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "maxaqn.h"
-#include "aovec.h"
       LOGICAL NOTEST, DCMPAB, DCMPCD, DRALTB, DRCLTD, FIRST, LAST,
      &        DRABAB, DCABAB, SPNORB, SQ12EL, IPNTLG(3,NINTMX,*)
       DIMENSION IPNTNO(4,NINTMX,*), IPNTRP(3,NINTMX,*),
@@ -781,7 +773,6 @@ C  /* Deck dr2wrt */
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "iratdef.h"
 #include "dummy.h"
 #include "maxorb.h"
 #include "mxcent.h"
@@ -963,11 +954,9 @@ C
 C     tuh Sep 92
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "maxaqn.h"
-#include "aovec.h"
       LOGICAL NOTEST, DCMPAB, DCMPCD, DRALTB, DRCLTD, FIRST, LAST,
      &        DRABAB, DCABAB, SPNORB, IPNTLG(3,NINTMX,*)
       DIMENSION IPNTNO(4,NINTMX,*), IPNTRP(3,NINTMX,*),
@@ -979,7 +968,6 @@ C
 #include "twocom.h"
 #include "dorps.h"
 #include "symmet.h"
-#include "doxyz.h"
 #include "eribuf.h"
       SAVE BUF, IBUF4, ICOUNT, NBUFCL
 C
@@ -1155,8 +1143,6 @@ C  /* Deck ds2out */
      &                  THRESH,NINDAB,NINDCD,IORBSH,IPRINT)
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "iratdef.h"
       LOGICAL FIRST, LAST, IPNTLG(*)
       DIMENSION SO(*), WRKBUF(*), IPNTNO(*), IPNTRP(*), NINDAB(*),
      &          NINDCD(*), IORBSH(*)
@@ -1191,11 +1177,9 @@ C     Used when "ADISTR" distributions (all gabcd for fixed a)
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "iratdef.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "maxaqn.h"
-#include "aovec.h"
 #include "eribuf.h"
 #include "nuclei.h"
 C
@@ -1532,7 +1516,6 @@ C
 #include "eribuf.h"
       DIMENSION BUF(LBUF)
       INTEGER*4 IBUF4(LBUF*NIBUF), ICOUNT4
-#include "drw2el.h"
 #include "twosta.h"
 #include "inftap.h"
 #include "nuclei.h"

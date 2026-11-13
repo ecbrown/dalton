@@ -291,7 +291,6 @@ C
 #include "inforb.h"
 #include "infind.h"
 #include "infdim.h"
-#include "inftap.h"
 #include "infpri.h"
 #include "dftcom.h"
 #include "pgroup.h"

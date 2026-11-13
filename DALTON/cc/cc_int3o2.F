@@ -55,7 +55,6 @@ C
 #include "ccorb.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
 C-------------------------------------------
 C     Work space allocation 1 * outer loops.

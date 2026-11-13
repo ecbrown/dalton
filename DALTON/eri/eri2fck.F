@@ -20,10 +20,8 @@ C  /* Deck erifck */
       SUBROUTINE ERIFCK(FMAT,DMAT,NDMT,ISYMDM,IFCTYP,IPRFCK,
      *                  CCFBT,INDXBT,FCKTMP,WORK,LWORK)
 #include "implicit.h"
-#include "iratdef.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "aovec.h"
 #include "dummy.h"
 #include "maxaqn.h"
 #include "maxorb.h"
@@ -34,12 +32,10 @@ C  routine at the current stage, K.Ruud-jan96
 C
 #include "ccom.h"
 #include "cbieri.h"
-#include "ericom.h"
 #include "erithr.h"
 #include "erimem.h"
 #include "aobtch.h"
 #include "veclen.h"
-#include "odbtch.h"
 #include "symmet.h"
 #include "infpar.h"
       DIMENSION FMAT(*), DMAT(*), WORK(LWORK),
@@ -238,20 +234,16 @@ C  /* Deck erifok */
       SUBROUTINE ERIFOK(SO,IPNTCR,IODDCC,IPNTUV,FMAT,DMAT,NDMT,
      &                  IFCTYP,CCFBT,INDXBT,WORK,LWORK,IPRINT)
 #include "implicit.h"
-#include "priunit.h"
 #include "iratdef.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "aovec.h"
 #include "eridst.h"
       DIMENSION SO(*), IPNTCR(MAXBCH,4), CCFBT(*), INDXBT(*),
      &          IPNTUV(KC2MAX,0:NRDER,2), WORK(LWORK), IODDCC(NRTOP),
      &          FMAT(NBASE,NBASE), DMAT(NBASE,NBASE), IFCTYP(NDMT)
-#include "cbieri.h"
 #include "aobtch.h"
 #include "ericom.h"
-#include "eribuf.h"
 #include "symmet.h"
 #include "hertop.h"
 C
@@ -274,12 +266,9 @@ C  /* Deck erifo1 */
      &                  BIN,IBIN,LBIN,FMAT,DMAT,NDMT,IFCTYP,
      &                  CCFBT,INDXBT,IPRINT)
 #include "implicit.h"
-#include "priunit.h"
-#include "iratdef.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "aovec.h"
 C
 #include "eridst.h"
       DIMENSION SO(*), INDEX(LBIN,4), CCFBT(*), INDXBT(*),
@@ -290,7 +279,6 @@ C
      &          IFCTYP(NDMT)
 #include "cbieri.h"
 #include "ericom.h"
-#include "eribuf.h"
 #include "aobtch.h"
 #include "hertop.h"
 C
@@ -315,7 +303,6 @@ C  /* Deck erindf */
      &                  BIN,IBIN,LBIN,CCFBT,INDXBT,INT,IPRINT)
 #include "implicit.h"
 #include "priunit.h"
-#include "iratdef.h"
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -331,7 +318,6 @@ C  /* Deck erindf */
      &          BIN(LBIN), IBIN(LBIN,4),
      &          IPNRST(0:7,3),
      &          IADCMP(MXAQN,MXAQN,2)
-#include "cbieri.h"
 #include "ericom.h"
 #include "erithr.h"
 #include "aobtch.h"
@@ -584,7 +570,6 @@ C...........The multiplication factor should be one in this case.
 C  /* Deck erisfk */
       SUBROUTINE ERISFK(FMAT,NBASE,NDMT)
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION FMAT(NBASE,NBASE,NDMT)
       DO IDM = 1, NDMT
          DO I = 1, NBASE

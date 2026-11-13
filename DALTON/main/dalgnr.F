@@ -168,7 +168,6 @@ C     by ABACUS in SETSIR module. Called from SIRRDI.
 C
 #include "implicit.h"
 #include "maxorb.h"
-#include "gnrinf.h"
 #include "infinp.h"
 #include "inpbak.h"
 #include "infpri.h"
@@ -381,8 +380,6 @@ C  /* Deck exeher */
       use qmcmm, only: read_pot_qmnpmm
 
 #include "implicit.h"
-#include "dummy.h"
-#include "maxaqn.h"
 #include "mxcent.h"
       DIMENSION WORK(0:LMWORK)
 #include "priunit.h"
@@ -480,8 +477,6 @@ C  /* Deck exesir */
 #include "priunit.h"
 #include "maxorb.h"
 #include "gnrinf.h"
-#include "inftra.h"
-#include "cbihr2.h"
 #include "inftap.h"
 #include "huckel.h"
 C
@@ -545,7 +540,6 @@ C  /* Deck execc */
 #include "gnrinf.h"
 #include "maxorb.h"
 #include "mxcent.h"
-#include "inftra.h"
 #include "optinf.h"
 #include "nuclei.h"
 C
@@ -599,11 +593,7 @@ C  /* Deck exeaba */
 #include "implicit.h"
       DIMENSION WORK(0:LMWORK)
 #include "priunit.h"
-#include "maxorb.h"
-#include "mxcent.h"
-#include "inftra.h"
 #include "inftap.h"
-#include "huckel.h"
 #include "gnrinf.h"
 #include "abainf.h"
 #include "pcmlog.h"
@@ -701,7 +691,6 @@ C
 #include "infinp.h"
 #include "inftap.h"
 #include "infpar.h"
-#include "inftra.h"
 #include "abainf.h"
 #include "molinp.h"
 #include "cbiwlk.h"
@@ -1274,8 +1263,6 @@ C
 #include "exeinf.h"
 #include "inftra.h"
 #include "huckel.h"
-#include "orgcom.h"
-#include "clsfmm.h"
 #include "cbieri.h"
 #include "veclen.h"
 #include "numder.h"
@@ -2026,7 +2013,6 @@ C
 #include "implicit.h"
 #include "dummy.h"
 #include "mxcent.h"
-#include "maxorb.h"
       CHARACTER WORD*7
 #include "priunit.h"
 #include "inftap.h"
@@ -2133,7 +2119,6 @@ C
 #include "implicit.h"
 #include "dummy.h"
 #include "mxcent.h"
-#include "maxorb.h"
 #include "priunit.h"
 #include "inftap.h"
 #include "molinp.h"
@@ -2200,11 +2185,8 @@ Cholesky
 C  /* Deck execho */
       SUBROUTINE EXECHO(WORK, LMWORK, WRKDLM)
 #include "implicit.h"
-#include "dummy.h"
       DIMENSION WORK(0:LMWORK)
 #include "priunit.h"
-#include "gnrinf.h"
-#include "dftcom.h"
 C
 C     Run Cholesky stuff
 C
@@ -2229,15 +2211,9 @@ C /* Deck exeact */
 C
       SUBROUTINE EXEACT(WORK, LMWORK, WRKDLM)
 #include "implicit.h"
-#include "dummy.h"
       DIMENSION WORK(0:LMWORK)
 #include "priunit.h"
-#include "gnrinf.h"
-#include "mxcent.h"
-#include "maxorb.h"
-#include "center.h"
 casm
-#include "ccorb.h"
 C
 C
 C     Select orbitals and basis fucntions for hybrid CC models.

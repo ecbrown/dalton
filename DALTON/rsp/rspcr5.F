@@ -20,8 +20,6 @@ C
      &                  ISYM1,ISYM2,RSD,ANTSYM)
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "infrsp.h"
 #include "infopt.h"
 #include "inforb.h"
 C
@@ -70,7 +68,6 @@ C
 #include "priunit.h"
 #include "infopt.h"
 #include "inforb.h"
-#include "gnrinf.h"
 #include "optinf.h"
 C
       LOGICAL FOUND, CONV, USOLVD
@@ -230,13 +227,7 @@ C
 C Modified version of REARSP with sole purpose of reading E3VEC
 C
 #include "implicit.h"
-#include "thrzer.h"
-#include "mxcent.h"
 #include "priunit.h"
-#include "infopt.h"
-#include "inforb.h"
-#include "gnrinf.h"
-#include "optinf.h"
 C
       CHARACTER*8 LABX1,LABX2,LAB1,LAB2,BLANK
       PARAMETER(THR = 1.0D-8, BLANK='        ', D0 = 0.0D0)
@@ -270,13 +261,7 @@ C
 C Modified version of REARSP with sole purpose of reading X2VEC
 C
 #include "implicit.h"
-#include "thrzer.h"
-#include "mxcent.h"
 #include "priunit.h"
-#include "infopt.h"
-#include "inforb.h"
-#include "gnrinf.h"
-#include "optinf.h"
 C
       LOGICAL FIRST
       CHARACTER*8 LABX1,LABX2,LAB1,LAB2,BLANK

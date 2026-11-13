@@ -639,7 +639,6 @@ c
 c     H. Fliegl, (WK/UniKA/02-05-2003)
 c---------------------------------------------------------------------
       implicit none
-#include "priunit.h"
 #include "r12int.h"
       integer n,ij,kl,mn
       double precision e(n),vsing(n),vtrip(n),csing(n),ctrip(n),
@@ -704,7 +703,6 @@ c---------------------------------------------------------------------
       implicit none
 #include "ccsdsym.h"
 #include "priunit.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "dummy.h"
 #include "r12int.h"
@@ -1389,7 +1387,6 @@ c---------------------------------------------------------------------
       implicit none
 #include "ccsdsym.h"
 #include "priunit.h"
-#include "ccsdinp.h"
 #include "ccorb.h"
 #include "r12int.h"
 #include "ccr12int.h"
@@ -1592,7 +1589,6 @@ c
 c     H. Fliegl, C. Haettig summer 2003 
 c---------------------------------------------------------------------
       implicit none
-#include "priunit.h"
       integer n,ij,kl,mn
       double precision rsing(n),rtrip(n),xsing(n,n),
      & xtrip(n,n),srsing(n),srtrip(n) 
@@ -1638,7 +1634,6 @@ c---------------------------------------------------------------------
 #include "ccsdsym.h"
 #include "priunit.h"
 #include "ccsdinp.h"
-#include "ccorb.h"
 #include "r12int.h"
 #include "ccr12int.h"
 
@@ -1805,8 +1800,6 @@ c     C. Neiss, 07.07.2005: modified, see cc_r12metric
 #include "priunit.h"
 #include "ccsdsym.h"
 c
-#include "ccsdinp.h"
-#include "ccorb.h"
 c
 #include "r12int.h"
 #include "ccr12int.h"
@@ -1895,10 +1888,6 @@ c---------------------------------------------------------------------
       implicit none
 #include "ccsdsym.h"
 #include "priunit.h"
-#include "ccsdinp.h"
-#include "ccorb.h"
-#include "r12int.h"
-#include "ccr12int.h"
 
       logical locdbg
       parameter (locdbg=.false.)
@@ -2240,7 +2229,6 @@ c----------------------------------------------------------------------
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "r12int.h"
-#include "ccsdinp.h"
 
       logical locdbg
       parameter (locdbg = .false.)

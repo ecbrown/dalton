@@ -40,7 +40,6 @@ C
       IMPLICIT NONE  
 #include "priunit.h"
 #include "dummy.h"
-#include "maxorb.h"
 #include "ccorb.h"
 #include "inftap.h"
 #include "ccsdinp.h"
@@ -241,9 +240,7 @@ C
 C
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "inforb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
       DIMENSION XINT1(NT1AMX,NVIRT,NVIRT), XINT2(NT1AMX,NRHFT,NRHFT)
       DIMENSION XLAMDP(NBAST,NORBT), XLAMDH(NBAST,NORBT)
@@ -301,9 +298,7 @@ C
 C
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "inforb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 
       PARAMETER (TWO = 2.0D0)
@@ -353,9 +348,7 @@ C
 C
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "inforb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 
       PARAMETER (TWO = 2.0D0)
@@ -408,9 +401,7 @@ C
 C
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "inforb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 
       PARAMETER (TWO = 2.0D0)
@@ -448,9 +439,7 @@ C
 C
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "inforb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
       PARAMETER (TWO = 2.0D0)
       DIMENSION XINT1T(NT1AMX,NVIRT,NVIRT)
@@ -531,9 +520,7 @@ C
 C
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "inforb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
       DIMENSION XINT1(NT1AMX,NVIRT,NVIRT), XINT2(NT1AMX,NRHFT,NRHFT)
       DIMENSION XLAMDP(NBAST,NORBT), XLAMDH(NBAST,NORBT)
@@ -596,11 +583,8 @@ C  /* Deck ccsdt_t03am */
 *
 *---------------------------------------------------------------------*
       IMPLICIT NONE
-#include "priunit.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 #include "ccfield.h"
-#include "maxorb.h"
 #include "ccorb.h"
 
       DOUBLE PRECISION XINT1S(NT1AMX,NVIRT,NVIRT) 
@@ -636,9 +620,7 @@ C  /* Deck ccsdt_t3am_r */
 *
 *---------------------------------------------------------------------*
 #include "implicit.h"
-#include "priunit.h"
 #include "inforb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
       DIMENSION XINT1(NT1AMX,NVIRT,NVIRT), XINT2(NT1AMX,NRHFT,NRHFT)
       DIMENSION T3AM(NT1AMX,NT1AMX,NT1AMX),SCR1(NT1AMX),FOCKD(NORBT)
@@ -758,7 +740,6 @@ C----------------------------------------
       IMPLICIT NONE  
 #include "priunit.h"
 #include "ccsdinp.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 #include "dummy.h"
@@ -947,7 +928,6 @@ C----------------------------------------
 #  include "implicit.h"
 #endif
 #include "priunit.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C

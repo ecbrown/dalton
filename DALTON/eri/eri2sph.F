@@ -20,8 +20,6 @@ C  /* Deck cr1sph */
       SUBROUTINE CR1SPH(HCCONT,HCINT,FCINT,HCSINT,FCSINT,CSQ1,CSQ2,
      &                  IODDHC,IPNTUV,IODDKC,IPRINT)
 #include "implicit.h"
-#include "priunit.h"
-#include "maxaqn.h"
       PARAMETER (D0 = 0.0D0)
       INTEGER TUV
       LOGICAL   FCSINT(NTUV34,KHKT2),
@@ -193,7 +191,6 @@ C  /* Deck cr2sph */
      &                  NCENTR,IODDCC,IPNTUV,IODDKC,INDX,IODX,IPRINT)
 C
 #include "implicit.h"
-#include "priunit.h"
       LOGICAL   FCSINT(KHKT12,KHKT4),
      &          FAOINT(KHKT12,KHKT34),
      &          FLEVEL, BDER3, BDER4
@@ -227,14 +224,11 @@ C
 C  /* Deck cr2svc */
       SUBROUTINE CR2SVC(CSQ,CSA,CSV,NCNT1,NCNT2,KHKTX,KCKTX)
 #include "implicit.h"
-#include "priunit.h"
-#include "mxcent.h"
       PARAMETER (D0 = 0.0D0)
       DIMENSION CSQ(NCSQ1,NCSQ2), CSA(KHKTX,KCKTX), 
      &          CSV(NCTFPQ,NPQBCX,KHKTX,KCKTX), 
      &          NCNT1(NPQBCX), NCNT2(NPQBCX)
 #include "ericom.h"
-#include "nuclei.h"
       IADR = 1
       DO ICMP = 1, KCKTX
       DO IKMP = 1, KHKTX
@@ -258,7 +252,6 @@ C  /* Deck cr2sph */
      &                  IODDCC,IPNTUV,IODDKC,INDX,IODX,IPRINT)
 C
 #include "implicit.h"
-#include "priunit.h"
       PARAMETER (D0 = 0.0D0)
       LOGICAL   FCSINT(KHKT12,KHKT4),
      &          FAOINT(KHKT12,KHKT34),

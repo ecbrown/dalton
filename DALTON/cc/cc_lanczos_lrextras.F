@@ -491,7 +491,6 @@ C    Read in the FQ vectors and generate the trans^F matrix
 C--------------------------------------------------------------------
 C
       IMPLICIT NONE
-#include "priunit.h"
 #include "ccsdsym.h"
       INTEGER Lchain,Lspace,IFQTRAN(3,*),LWORK,ioptrw 
       DOUBLE PRECISION XVEC(Lspace,Lchain),EVR(Lchain,Lchain),ER(Lchain)
@@ -948,7 +947,6 @@ C     U, V are normalization factors
 C--------------------------------------------------------------------
       IMPLICIT NONE
 #include "priunit.h"
-#include "cclrlancz.h"
 #include "codata.h"
      
       INTEGER J,IFREQ,NFREQ
@@ -1363,7 +1361,6 @@ C--------------------------------------------------------------------
       IMPLICIT NONE
 #include "priunit.h"
 #include "ccsdsym.h"
-#include "dummy.h"
       INTEGER length,nex,isyhop,lwork,ioptrw
       DOUBLE PRECISION XVEC(length,nex), work(lwork)
       DOUBLE PRECISION DDOT

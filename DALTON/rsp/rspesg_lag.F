@@ -21,12 +21,8 @@
 #include "dummy.h"
       DIMENSION CMO(*),UDV(*),PV(*),FOCK(*),FC(*),FV(*),FCAC(*),H2AC(*)
       DIMENSION XINDX(*),WRK(*)
-#include "priunit.h"
 #include "infrsp.h"
 #include "inforb.h"
-#include "infdim.h"
-#include "infpri.h"
-#include "inftap.h"
 #include "rspprp.h"
 #include "esg.h"
 
@@ -106,17 +102,10 @@ C
       DIMENSION D1MO(*),D2MO(*),DXMO(*),DXSMO(*),FRMO(*)
       DIMENSION XINDX(*),WRK(*)
       LOGICAL FOUND, CONV
-#include "priunit.h"
-#include "infopt.h"
-#include "infrsp.h"
-#include "wrkrsp.h"
 #include "rspprp.h"
 #include "infpp.h"
 #include "inflr.h"
 #include "inforb.h"
-#include "infdim.h"
-#include "infpri.h"
-#include "inftap.h"
 #include "esg.h"
 
 C   KXVECS - eigenvectors corresponding to eigenstates
@@ -167,11 +156,8 @@ C
       LOGICAL FOUND, CONV
       PARAMETER ( BLANK = '        ', D0=0.0D0, D1 = 1.0D0 )
 #include "priunit.h"
-#include "infopt.h"
 #include "infrsp.h"
 #include "inforb.h"
-#include "infdim.h"
-#include "infpri.h"
 #include "maxorb.h"
 #include "infinp.h"
 #include "inftap.h"
@@ -180,8 +166,6 @@ C
 #include "wrkrsp.h"
 #include "esg.h"
 
-#include "qrinf.h"
-#include "infvar.h"
 C
 C     SUBROUTINE FOR CALCUATING THE T-VECTOR FOR 
 C     THE LAGRANGE MULTIPLIER IN EXCITED STATE 
@@ -433,13 +417,8 @@ C
       LOGICAL FOUND, CONV
       PARAMETER ( BLANK = '        ', D0=0.0D0, D1 = 1.0D0 )
 #include "priunit.h"
-#include "infopt.h"
 #include "infrsp.h"
 #include "inforb.h"
-#include "infdim.h"
-#include "infpri.h"
-#include "maxorb.h"
-#include "infinp.h"
 #include "infspi.h"
 #include "inftap.h"
 #include "rspprp.h"
@@ -548,18 +527,8 @@ C
       DIMENSION CMO(*),UDV(*),PV(*),FC(*),FV(*),FCAC(*),H2AC(*)
       DIMENSION XMATS(*),KMATS(*),XINDX(*),WRK(*)
       INTEGER   IFCTYP(1), ISYMDM(1)
-#include "priunit.h"
-#include "infopt.h"
 #include "infrsp.h"
-#include "wrkrsp.h"
-#include "rspprp.h"
-#include "infpp.h"
-#include "inflr.h"
 #include "inforb.h"
-#include "infdim.h"
-#include "infpri.h"
-#include "inftap.h"
-#include "infsop.h"
 
 C
 C   Calculate the excited state energy gradient
@@ -696,7 +665,6 @@ C
 
       SUBROUTINE TRANSFORMED_DENSITY(NSIM,X,DX)
 #include "implicit.h"
-#include "priunit.h" 
 #include "inforb.h" 
 C
 C     Construct the one index transformed (by X) one electron 
@@ -736,8 +704,6 @@ C
      &            FGMO,DXMO,D2MO,XINDX,WRK,LWRK)
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "infopt.h"
 #include "inforb.h"
 #include "maxorb.h"
 #include "infinp.h"

@@ -116,7 +116,6 @@ C  /* Deck supdrv */
       SUBROUTINE SUPDRV(NOSYM,WORK,LWORK,IBIT_VEC,
      &                  HFXFAC,THRESH,IPRINT)
 #include "implicit.h"
-#include "dummy.h"
 #include "priunit.h"
       PARAMETER (D0 = 0.0D0)
       REAL*8    WORK(LWORK)
@@ -1340,7 +1339,6 @@ C  /* Deck sup1d */
      &   IS,LASTAD)
 C***  TRANSFORMATION OF FIRST SYMMETRY
 #include "implicit.h"
-#include "priunit.h"
 #include "ibtdef.h"
       PARAMETER (ZERO=0.D0, ONE=1.D0, ON2=0.5D0, ON4=0.25D0)
       PARAMETER (ON8=0.125D0, TH4=0.75D0, TH8=0.375D0)
@@ -1670,7 +1668,6 @@ C  /* Deck supd */
       SUBROUTINE SUPD(ICHAIN,NPMAX,BBUF,IBUF,P,INDP,IBIT,
      &               IBEF8,NP,IS,LASTAD)
 #include "implicit.h"
-#include "priunit.h"
 #include "ibtdef.h"
       PARAMETER (ZERO=0.D0, ONE=1.D0, ON2=0.5D0, ON4=0.25D0)
       PARAMETER (ON8=0.125D0, TH4=0.75D0, TH8=0.375D0)
@@ -2082,7 +2079,6 @@ C     note: IBEF8=IT(NPQF),       NPQF = IT(NPF) + NQF
 C           NPQRS=IT(NPQL)-IBEF8, NPQL = IT(NPL) + NQL
 C
 #include "implicit.h"
-#include "priunit.h"
       REAL*8    P(*)
       INTEGER*4 INDP(*)
       INTEGER*8  :: IBEF8

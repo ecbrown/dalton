@@ -27,7 +27,6 @@ c--------------------------------------------------------------------
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "r12int.h"
 #include "ccr12int.h"
 #include "dummy.h"
 #include "ccsdinp.h"
@@ -303,11 +302,8 @@ c     C. Neiss, 05.12.2005: adapted for CABS
 c--------------------------------------------------------------------
       implicit none
 #include "priunit.h"
-#include "maxorb.h"
 #include "ccorb.h"
-#include "ccisao.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 #include "r12int.h"
 #include "ccr12int.h"
 
@@ -463,7 +459,6 @@ c--------------------------------------------------------------------
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "r12int.h"
 #include "ccr12int.h"
 
       logical lv,lvajkl,lvijkl
@@ -506,7 +501,6 @@ c
 c     H. Fliegl, C. Haettig, summer 2004
 c--------------------------------------------------------------------
       implicit none
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "r12int.h"
@@ -575,9 +569,7 @@ c--------------------------------------------------------------------
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "dummy.h"
-#include "r12int.h"
 #include "ccr12int.h"
-#include "ccsdinp.h"
 
 
       logical locdbg
@@ -700,12 +692,10 @@ c                 (dim: NT2AO(ISYMOM))
 c--------------------------------------------------------------------
       implicit none
 #include "priunit.h"
-#include "maxorb.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "symsq.h"
 #include "r12int.h"
-#include "ccr12int.h"
  
       logical locdbg
       parameter (locdbg = .false.)
@@ -1025,7 +1015,6 @@ c
 c     H. Fliegl, C. Haettig, summer 2004
 c--------------------------------------------------------------------
       implicit none
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "r12int.h"
@@ -1075,8 +1064,6 @@ c--------------------------------------------------------------------
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "r12int.h"
-#include "ccr12int.h"
 
       logical locdbg
       parameter (locdbg = .false.)
@@ -1317,8 +1304,6 @@ c--------------------------------------------------------------------
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "r12int.h"
-#include "ccr12int.h"
 
       logical locdbg,lt2pcked
       parameter (locdbg = .false.)
@@ -1435,7 +1420,6 @@ c--------------------------------------------------------------------
 #include "ccsdsym.h"
 #include "dummy.h"
 #include "r12int.h"
-#include "ccr12int.h"
 
       logical locdbg
       parameter (locdbg = .false.)
@@ -1603,7 +1587,6 @@ c--------------------------------------------------------------------
 #include "ccsdsym.h"
 #include "dummy.h"
 #include "r12int.h"
-#include "ccr12int.h"
 
       logical locdbg,lidxtf1
       parameter (locdbg = .false.)

@@ -745,10 +745,7 @@ C   DETBAS : core allocation
 C   STRNUM : NAEL,NBEL,NASTR,NBSTR,?
 C   CIINFO : NDTASM(*),ICOMBI
 C
-#include "maxorb.h"
-#include "infinp.h"
 #include "inforb.h"
-#include "infind.h"
 #include "infpri.h"
 C
 #include "detbas.h"
@@ -871,7 +868,6 @@ C
 #include "infinp.h"
 #include "inforb.h"
 #include "inflin.h"
-#include "infpri.h"
 C ---
       PARAMETER (IDTIM = 2)
 #include "inftim.h"
@@ -1013,7 +1009,6 @@ C
       DIMENSION XNDXCI(*), WRK(LFREE)
       LOGICAL   NOH2, IH8SM
       PARAMETER ( NOH2 = .TRUE. , IH8SM = .FALSE. , D2 = 2.0D0 )
-#include "thrzer.h"
 C     NOH2  ... No 2-electron part
 C     IH8SM ... integrals do not have 8-fold symmetry
 C
@@ -1021,10 +1016,8 @@ C Used from common blocks:
 C   INFORB : N2ASHX
 C   INFLIN : LSYMRF,NCONRF,LSYMST,NCONST
 C
-#include "maxorb.h"
 #include "inforb.h"
 #include "inflin.h"
-#include "priunit.h"
 C
 C
 C *** SCVECS(I) = SUM(J) <I|PRP|J> * CREF(J)
@@ -1091,7 +1084,6 @@ C
       DIMENSION XNDXCI(*), WRK(LFREE)
       LOGICAL   NOH2, IH8SM
       PARAMETER ( NOH2 = .TRUE. , IH8SM = .FALSE. , D2 = 2.0D0 )
-#include "thrzer.h"
 C     NOH2  ... No 2-electron part
 C     IH8SM ... integrals do not have 8-fold symmetry
 C
@@ -1099,10 +1091,8 @@ C Used from common blocks:
 C   INFORB : N2ASHX
 C   INFLIN : LSYMRF,NCONRF,LSYMST,NCONST
 C
-#include "maxorb.h"
 #include "inforb.h"
 #include "inflin.h"
-#include "priunit.h"
 C
 C
 C *** SCVECS(I) = SUM(J) <I|PRP|J> * CREF(J)
@@ -1410,8 +1400,6 @@ C   SPINFO : MS2,?
 C CBGETDIS : DISTYP, IADINT
 C   INFSPI : ISGN1,ISGN2
 C
-#include "maxorb.h"
-#include "infinp.h"
 #include "inforb.h"
 #include "infpri.h"
 C
@@ -1420,7 +1408,6 @@ C
 #include "detbas.h"
 #include "mxblk.h"
 #include "cbespn.h"
-#include "spinfo.h"
 #include "cbgetdis.h"
 #include "infspi.h"
 C
@@ -1572,7 +1559,6 @@ C   INFORB : NASHT,NNASHX,N2ASHX
 C   INFLIN : LSYMRF,LSYMPT,LSYMST,NCONRF,NCONST
 C   INFTIM : NCALLS,TIMCPU,TIMWAL    ! IDTIM is index for these
 C
-#include "priunit.h"
 #include "maxorb.h"
 #include "inforb.h"
 #include "inflin.h"

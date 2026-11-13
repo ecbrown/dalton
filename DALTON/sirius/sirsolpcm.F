@@ -45,9 +45,7 @@ C
 C
 C ****** Comment edh: Above has generally same structrue as SOLGRD. Extra variables compared to SOLGRD: FPI and PI (PI defined in include file pi?)  ******
 C
-#include "thrzer.h"
 #include "dummy.h"
-#include "iratdef.h"
 #include "mxcent.h"
 C
 C ****** Comment edh: Two extra include files: <dummy.h> and <mxcent.h> -not in SOLGRD: Here MXCENT is defined instead through DIMENSION   ******
@@ -60,7 +58,6 @@ C   INFTAP: LUSOL,  LUIT2
 C   INFPRI: IPRSOL
 C   dftcom.h : SRDFT_SPINDNS
 C
-#include "maxorb.h"
 #include "pcmdef.h"
 #include "pcm.h"
 #include "pcmlog.h"
@@ -69,10 +66,7 @@ C
 #include "pcmnuclei.h"
 #include "infvar.h"
 #include "inforb.h"
-#include "infind.h"
-#include "infinp.h"
 #include "inftap.h"
-#include "infpri.h"
 #include "dftcom.h"
 C
 C ****** Comment edh: Extra include files: <pcmdef.h> <pcm.h> and <pcmlog.h> -not in SOLGRD. So for pe there might have to be some include files here!!!!  ******  
@@ -484,8 +478,6 @@ C
 #include "priunit.h"
 #include "dummy.h"
 C
-#include "thrzer.h"
-#include "iratdef.h"
 #include "mxcent.h"
 #include "pcmdef.h"
 #include "codata.h"
@@ -502,14 +494,11 @@ C
 #include "infinp.h"
 #include "inforb.h"
 #include "inftap.h"
-#include "infpri.h"
-#include "scbrhf.h"
 #include "maxaqn.h"
 #include "symmet.h"
 #include "qm3.h"
 #include "gnrinf.h"
 C
-#include "orgcom.h"
 #include "dftcom.h"
 C
       PARAMETER (ANTOAU=1.0D+00/XTANG)
@@ -825,7 +814,6 @@ C
 C Used from common blocks:
 C   INFLIN : NWOPPT,NVARPT
 C
-#include "maxorb.h"
 #include "mxcent.h"
 #include "pcmdef.h"
 #include "priunit.h"
@@ -890,10 +878,8 @@ C
       DIMENSION INDXCI(*), DV(*),   DTV(NNASHX,*)
       DIMENSION SVEC(NVARPT,*),     WRK(*)
 C
-#include "iratdef.h"
 C
       PARAMETER ( D0 = 0.0D0 , D2 = 2.0D0 )
-#include "thrzer.h"
 C
 C
 C  Used from common blocks:
@@ -902,17 +888,13 @@ C    INFVAR : NWOPH
 C    INFLIN : NCONST, NVARPT, NWOPPT
 C   dftcom.h : SRDFT_SPINDNS
 C
-#include "maxorb.h"
 #include "pcmdef.h"
-#include "infinp.h"
 #include "inforb.h"
 #include "infvar.h"
 #include "inflin.h"
-#include "inftap.h"
 #include "infpri.h"
 #include "dftcom.h"
 #include "pcm.h"
-#include "pcmlog.h"
       DIMENSION VTEX(NTS,NCSIM)
 C
       CALL QENTER('PCMLNC')
@@ -1105,10 +1087,8 @@ C
       DIMENSION INDXCI(*),        DV(*)
       DIMENSION SVEC(NSVEC,*),    WRK(*)
 C
-#include "iratdef.h"
 C
       PARAMETER ( D0 = 0.0D0 , D2 = 2.0D0, DP5 = 0.5D0 )
-#include "thrzer.h"
 C
 C
 C  Used from common blocks:
@@ -1119,19 +1099,15 @@ C    INFPRI : IPRSOL
 C   dftcom.h : SRDFT_SPINDNS
 C
 #include "pcmdef.h"
-#include "maxorb.h"
 #include "mxcent.h"
       CHARACTER*8 LABINT(9*MXCENT)
       DIMENSION VTEX(NTS,NOSIM), QTEX(NTS,NOSIM), INTREP(9*MXCENT),
      &          INTADR(9*MXCENT)
-#include "infinp.h"
 #include "pcm.h"
-#include "pcmlog.h"
 #include "orgcom.h"
 #include "inforb.h"
 #include "infvar.h"
 #include "inflin.h"
-#include "inftap.h"
 #include "infpri.h"
 #include "dftcom.h"
 C

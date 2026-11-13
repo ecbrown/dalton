@@ -2319,7 +2319,6 @@ C
 *             
 *=====================================================================*
       IMPLICIT NONE
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 
@@ -2497,7 +2496,6 @@ C
 *             
 *=====================================================================*
       IMPLICIT NONE
-#include "ccsdsym.h"
 #include "ccorb.h"
 #include "ccroper.h"
 #include "cclists.h"
@@ -2678,7 +2676,6 @@ C     -------------------------------------------------------
 *=====================================================================*
       IMPLICIT NONE
 #include "ccsdsym.h"
-#include "ccorb.h"
 #include "priunit.h"
 #include "dummy.h"
 

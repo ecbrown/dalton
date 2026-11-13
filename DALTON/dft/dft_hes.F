@@ -26,9 +26,6 @@ C     O.B. Lutnaes, D.J. Wilson  Jan 2004 tuh Sep 2004
 C
 #include "implicit.h"
 #include "mxcent.h"
-#include "maxaqn.h"
-#include "maxorb.h"
-#include "priunit.h"
 C
       DIMENSION WORK(LWORK)
       PARAMETER (D0 = 0.0D0, D1 = 1.0D0, D2 = 2.0D0)
@@ -347,11 +344,9 @@ C /* Deck dftstathe1 */
      &                      COORD,WGHT,DMAT,V1MAT,HESDFT)
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "maxorb.h"
 #include "mxcent.h"
-#include "taymol.h"
 #include "nuclei.h"
 #include "inforb.h"
       PARAMETER (D0 = 0.0D0, DP5 = 0.5D0, D1 = 1.0D0, D2 = 2.0D0)
@@ -376,7 +371,6 @@ C
       DATA IY2 /1, 2, 3, 2, 3, 3/
       DATA IXY2 /5, 6, 7, 6, 8, 9, 7, 9, 10/
       DATA IXY3 /11,12,13,12,14,15,13,15,16,14,17,18,15,18,19,16,19,20/
-#include "dftcom.h"
 #include "energy.h"
 #include "symmet.h"
 #include "shells.h"
@@ -615,7 +609,6 @@ C
 C /* Deck DFTHSSYM */
       SUBROUTINE DFTHSSYM(HESDFT,NDIM)
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION HESDFT(NDIM,NDIM)
 C
 C     Symmetrize Hessian
@@ -638,17 +631,10 @@ C     O B Lutnaes, D Wilson  - Jan 04
 C     tuh Sep 04
 C
 #include "implicit.h"
-#include "mxcent.h"
-#include "maxaqn.h"
-#include "maxorb.h"
 #include "priunit.h"
-#include "dummy.h"
-#include "nuclei.h"
 #include "inforb.h"
       PARAMETER (D0 = 0.0D0, D1 = 1.0D0)
       DIMENSION FCD(N2BASX,3), FDFTD(N2BASX,3), WORK(LWORK)
-#include "symmet.h"
-#include "symind.h"
 #include "dftcom.h"
 #include "dftmolhes.h"
 C
@@ -738,10 +724,8 @@ C                        for calculation of diffferentiated electronic
 C                        gradients (needed for response calculation).
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "nuclei.h"
-#include "maxorb.h"
 #include "inforb.h"
 C
       DIMENSION GAO(NBLEN,NBAST,*), COORD(3,NBLEN),WGHT(NBLEN),
@@ -766,7 +750,6 @@ C /* Deck DFTKSD1 */
      &                   COORD,WGHT,DMAT,V1MAT,DFTFCD,DFTFDX)
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxorb.h"
 #include "maxaqn.h"
 #include "mxcent.h"
@@ -940,7 +923,6 @@ C
 C /* Deck DFTFDSYM */
       SUBROUTINE DFTFDSYM(DFTFCD,DFTFDX,NBAST)
 #include "implicit.h"
-#include "priunit.h"
       PARAMETER (DP5 = 0.5D0)
       DIMENSION DFTFCD(NBAST,NBAST,3), DFTFDX(NBAST,NBAST,3)
 C
@@ -966,7 +948,6 @@ C /* Deck dfthesact */
      &                     NBLCNT,NBLOCKS,LDAIB)
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "maxorb.h"
 #include "mxcent.h"
@@ -975,10 +956,8 @@ C
       LOGICAL   ACTIVE(NBAST)
       DIMENSION NBLCNT(8), NBLOCKS(2,LDAIB,8)
       DIMENSION KACTCOR(NUCDEP), IACTCOR(NBAST,NUCDEP)
-#include "dftcom.h"
 #include "symmet.h"
 #include "shells.h"
-#include "dftmolhes.h"
 C
 C     Set active orbitals
 C
@@ -1023,7 +1002,6 @@ C /* Deck dfthesrho */
      &                     GAO,DMAT,V1MAT,GRADAT)
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "maxorb.h"
 #include "mxcent.h"
@@ -1041,7 +1019,6 @@ C
       DIMENSION IXY2(9), IDONEB(3*NUCDEP)
       DIMENSION KACTCOR(NUCDEP), IACTCOR(NBAST,NUCDEP)
       DATA IXY2 /5, 6, 7, 6, 8, 9, 7, 9, 10/
-#include "dftcom.h"
 #include "symmet.h"
 #include "shells.h"
 #include "dftmolhes.h"
@@ -1280,22 +1257,11 @@ C /* Deck dfthesvx */
      &                    NBLEN)
 C
 #include "implicit.h"
-#include "priunit.h"
-#include "maxaqn.h"
-#include "maxorb.h"
-#include "mxcent.h"
-#include "taymol.h"
-#include "nuclei.h"
-#include "inforb.h"
       PARAMETER (DP5 = 0.5D0, D1 = 1.0D0)
       DIMENSION WGHT(NBLEN), RHOA(NBLEN), GRADAT(NBLEN,3)
       DIMENSION VXCR(NBLEN), VXCRR(NBLEN),
      &          VXCZ(NBLEN), VXCRZ(NBLEN), VXCZZ(NBLEN)
       DIMENSION VX(9), DENS(5)
-#include "dftcom.h"
-#include "energy.h"
-#include "symmet.h"
-#include "shells.h"
 #include "dftmolhes.h"
       DIMENSION BDENS(5,NBLEN), BVX(9,NBLEN)
       CALL DZERO(DENS,5)
@@ -1357,8 +1323,6 @@ C
 #include "inforb.h"
       DIMENSION TRMAT(NBAST,NBAST,NUCDEP*3), TOTKAP(NORBT,NORBT),
      &          CMO(NCMOT), DKAPPA(NVARPT), WORK(LWRK)
-#include "inftap.h"
-#include "abainf.h"
 #include "gdvec.h"
 #include "infvar.h"
 #include "iratdef.h"
@@ -1409,8 +1373,6 @@ C
       DIMENSION DMAT(NBAST,NBAST), V1MAT(3*NBAST*NBAST*NUCDEP)
 C
 #if defined (VAR_MPI)
-#include "priunit.h"
-#include "maxorb.h"
 #include "infpar.h"
 C defined parallel calculation types
 #include "iprtyp.h"
@@ -1439,16 +1401,11 @@ C
       SUBROUTINE DFT_HESSTAT_SLAVE(WORK,LWORK,IPRINT)
       use dalton_mpi_interface
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
-#include "maxorb.h"
-#include "infpar.h"
 #include "inforb.h"
-#include "dftmolhes.h"
 #include "nuclei.h"
 C
       DIMENSION WORK(LWORK)
-#include "dftcom.h"
       LOGICAL  DFT_ISGGA,FUN_IS_LIBXC
       EXTERNAL DFT_ISGGA, DFTSTATHES,DFTMGHSTATIC
 C
@@ -1503,8 +1460,6 @@ C
       DIMENSION DMAT(NBAST,NBAST), V1MAT(3*NBAST*NBAST)
 C
 #if defined (VAR_MPI)
-#include "priunit.h"
-#include "maxorb.h"
 #include "infpar.h"
 C defined parallel calculation types
 #include "iprtyp.h"
@@ -1534,18 +1489,9 @@ C /* Deck dfthed */
 C
       use dalton_mpi_interface
 #include "implicit.h"
-#include "mxcent.h"
-#include "maxaqn.h"
-#include "maxorb.h"
-#include "priunit.h"
-#include "dummy.h"
-#include "nuclei.h"
 #include "inforb.h"
       PARAMETER (D0 = 0.0D0, D1 = 1.0D0)
       DIMENSION FCD(N2BASX,3), FDFTD(N2BASX,3), WORK(LWORK)
-#include "symmet.h"
-#include "symind.h"
-#include "dftcom.h"
 #include "infpar.h"
 #include "dftmolhes.h"
 C
@@ -1591,8 +1537,6 @@ C
       DIMENSION FCD(3*N2BASX), DFTFD(3*N2BASX), WORK(LWORK)
 C
 #if defined (VAR_MPI)
-#include "mxcent.h"
-#include "maxorb.h"
 C
       CALL DCOPY(3*N2BASX,FCD,1,WORK,1)
       CALL MPI_REDUCE(WORK,FCD,3*N2BASX,MPI_DOUBLE_PRECISION,

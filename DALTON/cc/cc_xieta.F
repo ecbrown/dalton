@@ -443,7 +443,6 @@ c /* deck cc_xieta1 */
 #include "ccisao.h"
 #include "ccroper.h"
 #include "ccfro.h"
-#include "cco1rsp.h"
 #include "ccx1rsp.h"
 #include "ccr1rsp.h"
 #include "cclists.h"
@@ -453,7 +452,6 @@ c /* deck cc_xieta1 */
 #include "qm3.h"
 !#include "qmmm.h"
 #include "ccnoddy.h"
-#include "cch2d.h"
 #include "ccrc1rsp.h"
 #include "r12int.h"
 #include "ccr12int.h"
@@ -3801,7 +3799,6 @@ CCH
 *
 *---------------------------------------------------------------------*
       IMPLICIT NONE
-#include "priunit.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
 #include "maxorb.h"
@@ -4576,7 +4573,6 @@ C     --------------------------------------------
 #include "priunit.h"
 #include "dummy.h"
 #include "ccsdsym.h"
-#include "ccorb.h"
 #include "ccsdinp.h"
 #include "ccfield.h"
 
@@ -5379,8 +5375,6 @@ c /* deck cceta2 */
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
-#include "maxorb.h"
-#include "ccisao.h"
 #include "ccfield.h"
 #include "dummy.h"
 
@@ -6342,7 +6336,6 @@ C
 #else
 #  include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 
@@ -6430,7 +6423,6 @@ C
       DIMENSION RAIM(*),RBIM(*),GAIM(*),GBIM(*)
       DIMENSION XLAMDHA(*),XLAMDHB(*),XLAMDPA(*),XLAMDPB(*)
       LOGICAL ONHCON, LRCON, LGCON, LRELAX, TRSPOH
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -6602,7 +6594,6 @@ C
 C     Christof Haettig, October 1998
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -6805,7 +6796,6 @@ C
 #else
 #  include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 

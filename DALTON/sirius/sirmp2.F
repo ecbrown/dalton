@@ -1161,8 +1161,6 @@ C
 #include "infinp.h"
 #include "inforb.h"
 #include "infind.h"
-#include "inftap.h"
-#include "infpri.h"
 C
       CALL QENTER('MP2_NATORB')
       KFRSAV = 1
@@ -1316,8 +1314,6 @@ C
 #include "maxorb.h"
 #include "priunit.h"
 #include "inforb.h"
-#include "infdim.h"
-#include "infpri.h"
 #include "infinp.h"
 #include "infmp2.h"
       DIMENSION IADR1(NP,NH)
@@ -1630,8 +1626,6 @@ C
 #include "scbrhf.h"
 #include "infmp2.h"
 #include "infind.h"
-#include "inftap.h"
-#include "infpri.h"
 #include "dftcom.h"
 #include "dfterg.h"
 
@@ -2014,7 +2008,6 @@ C
 #include "maxorb.h"
 #include "inforb.h"
 #include "infind.h"
-#include "infpri.h"
 #include "scbrhf.h"
 #include "infmp2.h"
       DIMENSION IADR1(NP,NH)
@@ -2226,7 +2219,6 @@ C
 #include "inforb.h"
 #include "infind.h"
 #include "infmp2.h"
-#include "infpri.h"
 C
       LOGICAL AHOLE, BHOLE, CHOLE, DHOLE
 

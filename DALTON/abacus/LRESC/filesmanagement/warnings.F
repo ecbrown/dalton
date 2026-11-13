@@ -22,7 +22,6 @@ C     Search certain word in a specific file.
 C     The file must be open before calling to this subroutine.
 C     J. Aucar 2023
 C
-#include "priunit.h"
       integer, intent(in) :: file_unit
       character(len=*), intent(in) :: word_to_search
       logical, intent(out) :: found

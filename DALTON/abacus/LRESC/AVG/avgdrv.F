@@ -26,12 +26,9 @@ C  Revisited and modified: J. Aucar 2020/2021
 C
       USE lrescinf_module
 #include "implicit.h"
-#include "dummy.h"
 #include "mxcent.h"
-#include "priunit.h"
 #include "inforb.h"
 #include "nuclei.h"
-#include "inftap.h"
 #include "chrnos.h"
 
 

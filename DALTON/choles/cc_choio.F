@@ -55,7 +55,6 @@ C        IOPT > 0: Close and keep the files.
 C
 #include "implicit.h"
       INTEGER LSYM(MSYM), LUNIT(MSYM)
-#include "ccorb.h"
 #include "ccsdsym.h"
 
       LOGICAL OLDDX
@@ -419,7 +418,6 @@ C
 C     IF (REDUCE): IND1 must contain reduce index array on input.
 C
 #include "implicit.h"
-#include "maxorb.h"
       DIMENSION CHOVEC(*), WORK(LWORK)
       INTEGER IND1(*), IND2(*)
 #include "ccsdsym.h"
@@ -647,7 +645,6 @@ C
 C        LUVEC: Unit number.
 C
 #include "implicit.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "priunit.h"
 
@@ -1282,7 +1279,6 @@ C
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "priunit.h"
-#include "cyit.h"
 
       CHARACTER*8 SECNAM
       PARAMETER (SECNAM = 'CC_CYINI')
@@ -1343,7 +1339,6 @@ C        LUNIT: Unit number.
 C        ISYM : Symmetry of the intermediates.
 C
 #include "implicit.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "priunit.h"
 
@@ -1417,7 +1412,6 @@ C     Purpose: Write Cholesky CC2 restart file.
 C
 #include "implicit.h"
       DIMENSION T1AM(*), OMEGA1(*)
-#include "ccorb.h"
 #include "ccsdsym.h"
 
       CHARACTER*10 FILRST
@@ -1461,7 +1455,6 @@ C
 #include "implicit.h"
       DIMENSION T1AM(*), OMEGA1(*)
       LOGICAL RDE, RDT, RDO
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "priunit.h"
 

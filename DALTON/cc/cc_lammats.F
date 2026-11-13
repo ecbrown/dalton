@@ -20,7 +20,6 @@ C     added virtual blocks, Christof Haettig, spring 2005
 #include "dummy.h"
 #include "inftap.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 #include "r12int.h"
 C

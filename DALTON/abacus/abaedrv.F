@@ -268,7 +268,6 @@ C     Purpose: Solve response equations
 C
 #include "implicit.h"
 #include "mxcent.h"
-#include "maxorb.h"
 #include "iratdef.h"
 #include "priunit.h"
       LOGICAL PASS
@@ -282,10 +281,7 @@ C        INFTAP : LUGDR,LURDR, LRGDR,LRRDR, NBGDR,NBRDR
 C
 #include "cbires.h"
 #include "abainf.h"
-#include "inflin.h"
-#include "infvar.h"
 #include "infdim.h"
-#include "inforb.h"
 #include "dorps.h"
 #include "nuclei.h"
 #include "inftap.h"
@@ -368,8 +364,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "maxorb.h"
-#include "ibndxdef.h"
 #include "iratdef.h"
       PARAMETER (D1 = 1.0D0)
 C
@@ -389,14 +383,11 @@ C
 #include "cbisol.h"
 #include "gdvec.h"
 #include "energy.h"
-#include "infinp.h"
 #include "infvar.h"
 #include "inforb.h"
 #include "infdim.h"
-#include "infind.h"
 #include "infpri.h"
 #include "inftap.h"
-#include "gnrinf.h"
 C
       CALL QENTER('RESMC')
 C
@@ -608,8 +599,6 @@ C
 #include "inflin.h"
 #include "inftap.h"
 #include "infvar.h"
-#include "infdim.h"
-#include "infpri.h"
 #include "infopt.h"
 #include "inforb.h"
 C
@@ -712,7 +701,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "maxorb.h"
 #include "iratdef.h"
 #include "ibndxdef.h"
       PARAMETER ( VECTOL=1.0D-3 , THRLDP=1.0D-20 , DTEST = 1.D-3 )
@@ -723,9 +711,6 @@ C
 C
 #include "inftap.h"
 #include "gdvec.h"
-#include "infvar.h"
-#include "infind.h"
-#include "infpri.h"
 #include "inflin.h"
 #include "linaba.h"
 C

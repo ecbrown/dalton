@@ -25,7 +25,6 @@ C
       use so_info, only : so_has_doubles, so_singles_second
 C
 #include "implicit.h"
-#include "priunit.h"
 C
 #include "soppinf.h"
 #include "ccsdsym.h"

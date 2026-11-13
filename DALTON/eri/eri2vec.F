@@ -23,7 +23,6 @@ C  /* Deck eriexp */
 #include "priunit.h"
 #include "maxaqn.h"
 #include "mxcent.h"
-#include "aovec.h"
 #include "maxorb.h"
 #include "r12int.h"
       PARAMETER (D1 = 1.0D0, D2 = 2.0D0, DP5 = 0.5D0)
@@ -36,10 +35,8 @@ C  /* Deck eriexp */
      &          FACPQ(NPQBCS,NPRFPQ),
      &          RODPE1(NODPP1,  2), RODPE2(NODPP2,  2),
      &          IPNTPP(MAXBCH,2)
-#include "cbieri.h"
 #include "odclss.h"
 #include "ericom.h"
-#include "hertop.h"
 #include "aobtch.h"
 #include "symmet.h"
 
@@ -132,15 +129,11 @@ C  /* Deck ericor */
 #include "priunit.h"
 #include "maxaqn.h"
 #include "mxcent.h"
-#include "aovec.h"
 #include "maxorb.h"
       INTEGER PQ
       DIMENSION COORTR(NPQBCS,3,4),
      &          IPNTCR(MAXBCH,4), CORBCH(NPQBCS,3)
-#include "cbieri.h"
-#include "odclss.h"
 #include "ericom.h"
-#include "hertop.h"
 #include "aobtch.h"
 #include "symmet.h"
 
@@ -181,17 +174,12 @@ C
 C  /* Deck erisso */
       SUBROUTINE ERISSO(IPRINT)
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
 #include "mxcent.h"
-#include "aovec.h"
 #include "maxorb.h"
       PARAMETER (D1 = 1.0D0)
       INTEGER PQ, R, S, T, RST, X
-#include "cbieri.h"
-#include "odclss.h"
 #include "ericom.h"
-#include "hertop.h"
 #include "aobtch.h"
 #include "symmet.h"
 #include "erisop.h"
@@ -258,7 +246,6 @@ C  /* Deck eripfs */
 #include "priunit.h"
 #include "maxaqn.h"
 #include "mxcent.h"
-#include "aovec.h"
 #include "maxorb.h"
 #include "symmet.h"
       INTEGER AB, CD, PQ, RST
@@ -269,10 +256,7 @@ C  /* Deck eripfs */
      &          RODPF1(MAXOPR+1,*), RODPF2(MAXOPR+1,*),
      &          ROD1(NPQBCS,NPRFAB,3), ROD2(NPQBCS,NPRFCD,3),
      &          IPNTPP(MAXBCH,2)
-#include "cbieri.h"
-#include "odclss.h"
 #include "ericom.h"
-#include "hertop.h"
 #include "aobtch.h"
 #include "erisop.h"
 C
@@ -334,7 +318,6 @@ C  /* Deck ericrs */
       INTEGER PQ, RST, X
       DIMENSION COORTR(NPQBCS,12),
      &          COORAO(NPQBCS,MLTPZ,12)
-#include "cbieri.h"
 #include "ericom.h"
 #include "erisop.h"
 C
@@ -375,7 +358,6 @@ C  /* Deck erivcs */
 #include "ericom.h"
 #include "eriao.h"
 #include "erithr.h"
-#include "hertop.h"
 
 C
 C     AB coordinates
@@ -574,7 +556,6 @@ C
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "aovec.h"
       INTEGER RST, PQ, A
       DIMENSION NCENTR(MLTPZ,NPQBCS,4), IPNTCR(MAXBCH,4)
 #include "nuclei.h"
@@ -620,24 +601,13 @@ C  /* Deck ericls */
 C
 C     tuh
 C
-#include "maxaqn.h"
-#include "mxcent.h"
-#include "aovec.h"
-#include "maxorb.h"
       PARAMETER (D0 = 0.0D0)
       LOGICAL CLASIC 
       DIMENSION FACINT(NPQBCX,NPRFAB,NPRFCD),
      &          COORPQ(NPQBCX,NPRFAB,NPRFCD,3), 
      &          EXPAB (NPQBCX,NPRFAB,3),
      &          EXPCD (NPQBCX,NPRFCD,3)
-#include "cbieri.h"
-#include "odclss.h"
 #include "ericom.h"
-#include "hertop.h"
-#include "aobtch.h"
-#include "erisop.h"
-#include "erithr.h"
-#include "symmet.h"
 #include "clsfmm.h"
 C
       IF (IPRINT .GT. 10) THEN

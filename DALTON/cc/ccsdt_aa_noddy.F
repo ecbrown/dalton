@@ -35,7 +35,6 @@
       IMPLICIT NONE  
 #include "priunit.h"
 #include "ccsdinp.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
 #include "ccfield.h"
 #include "ccorb.h"

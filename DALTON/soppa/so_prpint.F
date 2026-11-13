@@ -24,7 +24,6 @@ C#include "mxorb.h"
 CKeinSPASmehr
 #include "maxaqn.h"
 #include "symmet.h"
-#include "gnrinf.h"
 CSPAS:29/03-2006: we need IPRSOP from soppinf.h
 #include "soppinf.h"
 CKeinSPASmehr

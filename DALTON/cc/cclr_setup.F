@@ -43,15 +43,12 @@ c /* deck cclr_setup */
 #  include "implicit.h"
 #endif
 #include "priunit.h"
-#include "ccorb.h"
 #include "cclrinf.h"
 #include "ccroper.h"
-#include "ccr1rsp.h"
 #include "ccsdinp.h"
 #include "ccexpfck.h"
 #include "cclists.h"
 #include "ccsections.h"
-#include "ccslvinf.h"
 
 * local parameters:
       CHARACTER*(20) MSGDBG

@@ -201,7 +201,6 @@ C
 #include "implicit.h"
       DIMENSION WORK(LFREE)
 C
-#include "iratdef.h"
 C
 C Used from common blocks:
 C   INFINP : NACTEL,ISPIN, NELMN1, NELMX1, NELMN3, NELMX3
@@ -450,7 +449,6 @@ C
 C
       LOGICAL TRIPLET
 C
-#include "iratdef.h"
 C
 C Used from common blocks:
 C   INFINP : NACTEL,ISPIN, NELMN1, NELMX1, NELMN3, NELMX3
@@ -468,9 +466,6 @@ C
 #include "infdim.h"
 #include "scbrhf.h"
 #include "ciinfo.h"
-#include "spinfo.h"
-#include "cbespn.h"
-#include "infpri.h"
 C
 C     local variables:
 C

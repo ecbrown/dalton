@@ -41,7 +41,6 @@ C
 #include "dummy.h"
 #include "priunit.h"
 #include "ccsdinp.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
 #include "ccfield.h"
 #include "ccorb.h"
@@ -754,7 +753,6 @@ C     end if
       IMPLICIT NONE
 #include "priunit.h"
 #include "ccsdinp.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 

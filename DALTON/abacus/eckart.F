@@ -33,8 +33,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "mxcent.h"
-#include "maxaqn.h"
-#include "maxorb.h"      
 #include "nuclei.h"
 C
       PARAMETER (NUCMAX = 15,NSTMAX = 10,NTRIAL = 1500,
@@ -616,7 +614,6 @@ C
       PARAMETER (TINY=1.0d-20) 
       INTEGER i,imax,j,k
       DOUBLE PRECISION aamax,dum,sum,vv(3)
-#include "priunit.h"
       do i=1,3
          aamax=0.0d0
          do j=1,3

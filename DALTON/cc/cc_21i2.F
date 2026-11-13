@@ -51,7 +51,6 @@ C
 #else
 #   include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -304,7 +303,6 @@ C
 C  Written by Christof Haettig 16 July 1998
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -358,7 +356,6 @@ C
 #else
 #   include "implicit.h"
 #endif
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C

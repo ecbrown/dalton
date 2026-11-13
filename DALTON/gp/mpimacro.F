@@ -34,7 +34,6 @@ C
       use dalton_mpi_interface
       implicit none
 #include "priunit.h"
-#include "maxorb.h"
 #include "infpar.h"
 
       integer i
@@ -103,7 +102,6 @@ C
       use dalton_mpi_interface
 #if defined (VAR_MPI)
 #include "priunit.h"
-#include "maxorb.h"
 #include "infpar.h"
       CHARACTER*6 TYPE_in
       INTEGER BUF_COUNT,  ROOT
@@ -142,7 +140,6 @@ C
       use dalton_mpi_interface
 #if defined (VAR_MPI)
 #include "priunit.h"
-#include "maxorb.h"
 #include "infpar.h"
       CHARACTER*6 TYPE_in
       INTEGER BUF_COUNT, SOURCE, TAG
@@ -193,7 +190,6 @@ C
       use dalton_mpi_interface
 #if defined (VAR_MPI)
 #include "priunit.h"
-#include "maxorb.h"
 #include "infpar.h"
       CHARACTER*6 TYPE_in
       INTEGER BUF_COUNT, DEST, TAG
@@ -237,7 +233,6 @@ C
       CHARACTER*6 BUF_TYPE
       INTEGER     BUFFER(*) ! does not matter if wrong type here
       INTEGER     BUF_COUNT, DEST, REQUEST, TAG
-#include "maxorb.h"
 #include "infpar.h"
       INTEGER(kind=MPI_INTEGER_KIND) :: buf_count_MPI
       INTEGER(kind=MPI_INTEGER_KIND) :: dest_MPI, request_MPI, tag_MPI
@@ -280,7 +275,6 @@ C
       CHARACTER*6 BUF_TYPE
       INTEGER     BUFFER(*) ! does not matter if wrong type here
       INTEGER     BUF_COUNT, SOURCE, REQUEST, TAG
-#include "maxorb.h"
 #include "infpar.h"
       INTEGER(kind=MPI_INTEGER_KIND) :: buf_count_MPI
       INTEGER(kind=MPI_INTEGER_KIND) :: source_MPI, request_MPI, tag_MPI

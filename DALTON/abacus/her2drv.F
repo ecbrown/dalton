@@ -123,7 +123,6 @@ C
 #include "maxaqn.h"
 #include "mxcent.h"
 #include "maxorb.h"
-#include "dummy.h"
       PARAMETER (D0 = 0.00 D00)
       LOGICAL NOPV, NODV, PERTUR, EXPECT, UNDIFF, DIRFCK, RETUR, TTIME,
      &        NOCONT, SPNORB, DIA2SO, ZFS2EL, DISTRI, SQ12EL, LONDON,
@@ -339,10 +338,8 @@ C  /* Deck twocal */
       use pelib_interface, only: pelib_ifc_do_twoints,
      &                           pelib_ifc_do_lao_twoints
 #include "implicit.h"
-#include "priunit.h"
 #include "iratdef.h"
 #include "mxcent.h"
-#include "maxorb.h"
       LOGICAL NOPV, NODV, PERTUR, EXPECT, UNDIFF, DDFOCK, DIRFCK, RETUR,
      &        NOCONT, LONDON, SPNORB, DIA2SO, ZFS2EL, DISTRI, SQ12EL,
      &        SUSCEP, ADISTR, RELCAL_in, SOFOCK
@@ -1019,17 +1016,12 @@ C  /* Deck twopde */
 #include "twocom.h"
 #include "nuclei.h"
 #include "energy.h"
-#include "taymol.h"
 #include "taysol.h"
-#include "suscpt.h"
 #include "inforb.h"
 #include "blocks.h"
 #include "symmet.h"
 #include "veclen.h"
-#include "inftap.h"
-#include "gtensor.h"
 #include "r12int.h"
-#include "zfs.h"
 Cef begin
 #include "incore.h"
 Cef end
@@ -1406,12 +1398,9 @@ C
      &        IFCTYP(*), INDHSQ(*), IODDHR(*), INDHER(*),
      &        IORBSH(MXSHEL,MXAOVC), JSTRSH(*), NPRIMS(*), NCONTS(*),
      &        WORK(LWORK)
-#include "cbisol.h"
 #include "twocom.h"
 #include "nuclei.h"
 #include "energy.h"
-#include "suscpt.h"
-#include "inforb.h"
 #include "blocks.h"
 #include "symmet.h"
 #include "disbuf.h"
@@ -1422,7 +1411,6 @@ C
 Cholesky
 #include "ccdeco.h"
 #include "choles.h"
-#include "choskp.h"
 #include "ccdeco2.h"
 Cholesky
 C
@@ -1759,7 +1747,6 @@ Cholesky #include "inforb.h"
 Cholesky
 C
 #include "symmet.h"
-#include "r12int.h"
       SAVE ISHLAB
 C
       CALL QENTER('TWODIS')
@@ -1907,10 +1894,8 @@ C
 #include "twocom.h"
 #include "nuclei.h"
 #include "energy.h"
-#include "inforb.h"
 #include "blocks.h"
 #include "symmet.h"
-#include "r12int.h"
 C
       CALL QENTER('DISLOP')
       IF (JPRINT .GT. 5) CALL TITLER('Output from DISLOP','*',103)
@@ -2037,7 +2022,6 @@ C  /* Deck twoods */
      &                  IFTHRS,DINTSKP,GABRAO,DMRAO,DMRSO,IREPDM)
 #include "implicit.h"
 #include "priunit.h"
-#include "aovec.h"
 #include "maxorb.h"
 #include "iratdef.h"
 #include "maxaqn.h"
@@ -2226,7 +2210,6 @@ C  /* Deck twood1 */
      &                  NPRIMS,NCONTS,IORBSH,WRKBUF,
      &                  GABRAO,DMRAO,DMRSO,DINTSKP,IREPDM,IXPAB,IXPCD)
 #include "implicit.h"
-#include "priunit.h"
 #include "r12int.h"
 #include "drw2el.h"
 #include "maxaqn.h"
@@ -2480,7 +2463,6 @@ C  /* Deck symlop */
 #include "twosta.h"
 #include "energy.h"
 #include "expopt.h"
-#include "drw2el.h"
 #include "r12int.h"
 #include "doxyz.h"
 #include "blocks.h"
@@ -4041,8 +4023,6 @@ C  /* Deck intder */
      &                  IODDHR,INDHSQ,INDHER,LMNVLS,NPNTAB,NPNTCD,
      &                  NREDAB,NREDCD)
 #include "implicit.h"
-#include "priunit.h"
-#include "iratdef.h"
 #include "maxaqn.h"
       LOGICAL NOINT, NOCONT, SPNORB, DIA2SO, ONECEN, ZFS2EL
       DIMENSION AOINT(NCCINT,NINTYP), INDHSQ(*), IODDHR(*),
@@ -4119,7 +4099,6 @@ C
 C     tuh
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "maxaqn.h"
       LOGICAL R12INT, U12INT, V12INT, R12EIN
       LOGICAL NOINT,NOCONT,SPNORB,DIA2SO,PQSYM,ONECEN, ZFS2EL, U21INT
@@ -4621,7 +4600,6 @@ C
 #include "shells.h"
 #include "blocks.h"
 #include "primit.h"
-#include "priunit.h"
 C
 C     Parameters for sets of primitives
 C     =================================
@@ -4969,7 +4947,6 @@ C  /* Deck nodsym */
 C  /* Deck herprp */
       SUBROUTINE HERPRP(INDHER,INDHSQ,IODDHR)
 #include "implicit.h"
-#include "priunit.h"
       INTEGER T, U, V, TUV
       DIMENSION INDHER(0:JTOP,0:JTOP,0:JTOP),
      &          INDHSQ(NRTOP), IODDHR(NRTOP,0:7)
@@ -4996,7 +4973,6 @@ C
 C  /* Deck getlmn */
       SUBROUTINE GETLMN(LMNVLS,IPRINT)
 #include "implicit.h"
-#include "priunit.h"
       DIMENSION LMNVLS(KCKMAX,5,4)
 #include "twocom.h"
 C
@@ -5458,7 +5434,6 @@ C
 C  /* Deck CLEAR_INCOREMEM */
       SUBROUTINE CLEAR_INCOREMEM()
 C
-#include "maxorb.h"
 #include "incore.h"
 C
       LINTSV = .FALSE.

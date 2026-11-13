@@ -74,7 +74,6 @@ C
 #include "cbiher.h"
 #include "cbihr1.h"
 #include "cbihr2.h"
-#include "cbihrs.h"
 #include "cbieri.h"
 #include "gnrinf.h"
 #include "exeinf.h"
@@ -328,7 +327,6 @@ C
       USE lrescinf_module
 #include "implicit.h"
 #include "priunit.h"
-#include "iratdef.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "maxaqn.h"
@@ -343,15 +341,12 @@ C
 #ifdef PRG_DIRAC
 #include "dcbgen.h"
 #include "hrunit.h"
-#include "cbieri.h"
 #else
 C
 C inftra : USE_INTSORT
 C
 #include "dummy.h"
 #include "gnrinf.h"
-#include "cbihrs.h"
-#include "inftap.h"
 #include "infinp.h"
 #include "inftra.h"
 #endif
@@ -363,8 +358,6 @@ C
 #include "orgcom.h"
 
 #include "efield.h"
-#include "cbisol.h"
-#include "qm3.h"
 #include "qmmm.h"
 #include "huckel.h"
 #include "drw2el.h"
@@ -2409,11 +2402,9 @@ C  /* Deck herint */
       SUBROUTINE HERINT(WORK,LWORK)
 #include "implicit.h"
 #include "priunit.h"
-#include "iratdef.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "aovec.h"
-#include "maxaqn.h"
 #include "dummy.h"
       PARAMETER (D0 = 0.0D0)
 C
@@ -2421,7 +2412,6 @@ C
 #include "cbiher.h"
 #include "cbihr1.h"
 #include "cbihr2.h"
-#include "cbihrs.h"
 #include "cbieri.h"
 #include "orgcom.h"
 #include "nuclei.h"
@@ -4337,7 +4327,6 @@ c Leavint this here in case we return to calculate shielding in all atoms by def
 C/* Deck herini */
       SUBROUTINE HERINI
 #include "implicit.h"
-#include "priunit.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "nuclei.h"
@@ -4351,7 +4340,6 @@ C/* Deck herini */
 #include "elweak.h"
 #include "r12int.h"
 #include "infinp.h"
-#include "qm3.h"
 C
 Cholesky
 #include "ccdeco.h"
@@ -4583,9 +4571,7 @@ C
       LOGICAL BREIT, PROPRI
       DIMENSION WORK(LWORK)
 #include "gnrinf.h"
-#include "inftap.h"
 #include "nuclei.h"
-#include "cbirea.h"
 C
 C     Open Mean-field input file generate in READIN
 C

@@ -358,7 +358,6 @@ C---------------------------------------------------------------------*
       IMPLICIT NONE
 #include "priunit.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
 #include "ccrc1rsp.h"
 #include "cclc1rsp.h"
 #include "cccr2rsp.h"
@@ -570,7 +569,6 @@ c/* Deck cc_rcrsp */
 #include "ccco2rsp.h"
 #include "cccx2rsp.h"
 #include "cccl2rsp.h"
-#include "ccexci.h"
 #include "ccpl1rsp.h"
 !Lanczos
 #include "ccqlrlcz.h"
@@ -1637,10 +1635,8 @@ c /* deck CCPRPAO */
 #include "priunit.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
-#include "maxorb.h"
 #include "ccorb.h"
 #include "inftap.h"
-#include "ccisao.h"
 #include "dummy.h"
 #include "r12int.h"
 

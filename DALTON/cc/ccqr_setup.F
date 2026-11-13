@@ -58,7 +58,6 @@ c /* deck ccqr_setup */
 #include "ccroper.h"
 #include "cclists.h"
 #include "ccsections.h"
-#include "ccslvinf.h"
 
 * local parameters:
       CHARACTER*(20) MSGDBG
@@ -1509,7 +1508,6 @@ c /* deck ccqr_fadrv */
 #include "ccsdinp.h"
 #include "ccsdsym.h"
 #include "ccroper.h"
-#include "ccr1rsp.h"
 #include "cclists.h"
 #include "ccnoddy.h"
 #include "ccfield.h"
@@ -2061,10 +2059,8 @@ c /* deck CC_DOTDRV */
 #  include "implicit.h"
 #endif
 #include "priunit.h"
-#include "ccorb.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
-#include "ccroper.h"
 #include "ccl1rsp.h"
 #include "cclc1rsp.h"
 #include "dummy.h"

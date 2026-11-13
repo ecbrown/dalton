@@ -50,25 +50,17 @@ C
 C
 #include "iratdef.h"
 #include "inftap.h"
-#include "mxcent.h"
-#include "maxaqn.h"
-#include "maxorb.h"
 #include "cclr.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
 #include "ccsections.h"
 #include "cclrinf.h"
 #include "ccroper.h"
 #include "ccr1rsp.h"
-#include "ccrspprp.h"
 #include "ccexpfck.h"
 #include "ccfro.h"
-#include "leinf.h"
-#include "symmet.h"
 #include "codata.h"
-#include "qm3.h"
 C
       LOGICAL FTSAV,LRLXA,LRLXB,LPDBSA,LPDBSB,LPRTSCF,OPTST,NOKAPPA
       LOGICAL SHIELD
@@ -926,12 +918,7 @@ C----------------------------------------------------------------------
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccorb.h"
-#include "iratdef.h"
-#include "cclr.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
 #include "dummy.h"
 C
@@ -1038,14 +1025,8 @@ C----------------------------------------------------------------------
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccorb.h"
-#include "iratdef.h"
-#include "cclr.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
-#include "leinf.h"
 C
       PARAMETER( TWO = 2.0D00,HALF=0.5D00,TOLFRQ=1.0D-08 )
       DIMENSION WORK(LWORK)
@@ -1150,12 +1131,7 @@ C----------------------------------------------------------------------
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccorb.h"
-#include "iratdef.h"
-#include "cclr.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
 C
       PARAMETER( TWO = 2.0D00,TOLFRQ=1.0D-08 )
@@ -1265,20 +1241,13 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "dummy.h"
-#include "maxorb.h"
       PARAMETER (TOLFRQ = 1.0D-08,ONE= 1.0D0,THR = 1.0D-08)
       PARAMETER (DPOLAUTSI = 1.648778D-41, QPOLAUTSI = 4.617048 D-62 )
 C
 C DPOL C2m2J-1, QPOL C2m4J-1
 C
-#include "iratdef.h"
-#include "cclr.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
-#include "cclrinf.h"
-#include "ccrspprp.h"
 C
       DIMENSION POL(*),PVAL(3),PAXIS(3,3)
       CHARACTER MODEL*10
@@ -1416,18 +1385,13 @@ C-----------------------------------------------------------------------------
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "dummy.h"
-#include "maxorb.h"
       PARAMETER (TOLFRQ=1.0D-08,ONE=1.0D0,XMONE=-1.0D0,THR=1.0D-08)
 C
-#include "iratdef.h"
 #include "cclr.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccinftap.h"
 #include "ccsdinp.h"
-#include "cclrinf.h"
 #include "ccexci.h"
 #include "cclres.h"
 #include "ccroper.h"
@@ -1440,11 +1404,7 @@ C
       LOGICAL LOCDBG
       PARAMETER (LOCDBG = .FALSE.)
 C
-#include "leinf.h"
 C
-#include "mxcent.h"
-#include "maxaqn.h"
-#include "symmet.h"
 #include "codata.h"
 C
       PARAMETER (RAUSI = FPEPS0*(HBAR**3)*1.0D55/(EMASS**2))
@@ -2672,12 +2632,7 @@ C------------------------------------------------------------------------
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccorb.h"
-#include "iratdef.h"
-#include "cclr.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
 #include "ccexci.h"
 #include "cclres.h"
@@ -2854,15 +2809,9 @@ C
 #include "implicit.h"
 #include "pgroup.h"
 #include "priunit.h"
-#include "dummy.h"
-#include "maxorb.h"
       PARAMETER (TOLFRQ = 1.0D-08,ONE= 1.0D0,THR = 1.0D-08)
 C
-#include "iratdef.h"
-#include "cclr.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
 C
       DIMENSION OSC(*),PVAL(3),PAXIS(3,3)
@@ -3001,8 +2950,6 @@ C----------------------------------------------------------------------
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
-#include "iratdef.h"
 C
       LOGICAL LOCDBG
       PARAMETER( LOCDBG = .FALSE. )
@@ -3010,15 +2957,11 @@ C
       DIMENSION WORK(LWORK),VEC(*)
       CHARACTER*10 MODEL
 C
-#include "ccorb.h"
-#include "cclr.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
 #include "ccroper.h"
 #include "ccr1rsp.h"
 #include "ccx1rsp.h"
-#include "leinf.h"
 C
 C-------------------------------------------------------------
 C        Calculate response contribution to expectation value.
@@ -3116,19 +3059,14 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "dummy.h"
-#include "maxorb.h"
-#include "iratdef.h"
 C
       CHARACTER LBL*(*), MODEL*10
       DIMENSION WORK(LWORK)
       INTEGER ICMO(8,8), NCMO(8), IGLMRHS(8,8), NGLMDS(8), IGLMVIS(8,8)
 C
 #include "ccorb.h"
-#include "cclr.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
-#include "leinf.h"
 C
       IF ( IPRINT .GT. 10 ) THEN
          CALL AROUND( 'IN CC_AVE ')
@@ -3226,8 +3164,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "dummy.h"
-#include "maxorb.h"
-#include "iratdef.h"
 C
       PARAMETER( TWO = 2.0D00,XHALF = 0.5D00 )
       LOGICAL FCKCON,ETRAN
@@ -3236,11 +3172,8 @@ C
       DIMENSION XKSI(*),WORK(LWORK),XINT(*)
 C
 #include "ccorb.h"
-#include "cclr.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
-#include "leinf.h"
 C
       IF ( IPRINT .GT. 10 ) THEN
          CALL AROUND( 'IN CC_XKSI: Constructing XKSI vector ')
@@ -3455,13 +3388,8 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "dummy.h"
-#include "maxorb.h"
 #include "ccorb.h"
-#include "iratdef.h"
-#include "cclr.h"
-#include "ccexci.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
 C
       PARAMETER( TWO = 2.0D00, XHALF = 0.5D00 )
@@ -3854,9 +3782,6 @@ C------------------------------------------------------------------------
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "maxorb.h"
-#include "ccorb.h"
-#include "iratdef.h"
 #include "ccsdinp.h"
 C
       PARAMETER (THR = 1.0D-08)
@@ -4030,15 +3955,9 @@ C
 C-----------------------------------------------------------------------------
 C
 #include "implicit.h"
-#include "maxorb.h"
-#include "ccorb.h"
-#include "iratdef.h"
 #include "priunit.h"
-#include "cclr.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
-#include "leinf.h"
 C
       PARAMETER( TWO = 2.0D00,HALF=0.5D00,TOLFRQ=1.0D-08 )
       DIMENSION WORK(LWORK)
@@ -4144,15 +4063,8 @@ C           -11    First order excited state property
 C-----------------------------------------------------------------------------
 C
 #include "implicit.h"
-#include "maxorb.h"
 C
-#include "dummy.h"
-#include "iratdef.h"
-#include "priunit.h"
-#include "cclr.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
 #include "prpc.h"
 #include "ccinftap.h"
@@ -4196,9 +4108,7 @@ C              IDLSTX,IDLSTY - indeces of first-order amplitudes
 C     Written by Christof Haettig, Mai 2003
 C-----------------------------------------------------------------------
       IMPLICIT NONE
-#include "priunit.h"
 #include "dummy.h"
-#include "maxorb.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccr1rsp.h"
@@ -4337,11 +4247,8 @@ C----------------------------------------------------------------------
       IMPLICIT NONE
 #include "priunit.h"
 #include "dummy.h"
-#include "maxorb.h"
-#include "ccorb.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
-#include "ccr1rsp.h"
 #include "ccr2rsp.h"
 
       LOGICAL LOCDBG
@@ -4930,7 +4837,6 @@ C
 #include "priunit.h"
 #include "pgroup.h"
 #include "codata.h"
-#include "ccsdinp.h"
 
       PARAMETER (RAUSI  = FPEPS0*(HBAR**3)*1.0D55/(EMASS**2))
       PARAMETER (RAUCGS = ECHARGE*ECHARGE*HBAR*XTANG*CCM*1.0D36/EMASS)
@@ -6597,7 +6503,6 @@ C
       DIMENSION TRRMOM(*), ETA(*), WORK(LWORK)
       CHARACTER*8  LABELA
       CHARACTER*10 MODEL
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
 #include "priunit.h"
@@ -6673,7 +6578,6 @@ C
       DIMENSION TRLMOM(*), XKSI(*), WORK(LWORK)
       CHARACTER*8  LABELA
       CHARACTER*10 MODEL
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
 #include "priunit.h"
@@ -6749,7 +6653,6 @@ C
       DIMENSION TRRMOM(*), XKSI(*), WORK(LWORK)
       CHARACTER*8  LABELA
       CHARACTER*10 MODEL
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
 #include "priunit.h"
@@ -6826,7 +6729,6 @@ C
       DIMENSION TRRMOM(*), WORK(LWORK)
       CHARACTER*8  LABELA
       CHARACTER*10 MODEL
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
 #include "priunit.h"
@@ -6928,15 +6830,8 @@ C            402  chemical shielding tensor
 C-----------------------------------------------------------------------------
 C
 #include "implicit.h"
-#include "maxorb.h"
 C
-#include "dummy.h"
-#include "iratdef.h"
-#include "priunit.h"
-#include "cclr.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
 #include "prpc.h"
 #include "inftap.h"
@@ -6973,7 +6868,6 @@ C
 C
       END
       SUBROUTINE stripblanks(tobestripped)
-#include "priunit.h"
 c
 c     mbh: transform nuclei string, e.g. 'C0   1' into
 c          'C0_1   '
@@ -7036,7 +6930,6 @@ C
       DIMENSION TRRMOM(*), XKSI(*), WORK(LWORK)
       CHARACTER*8  LABELA
       CHARACTER*10 MODEL
-#include "ccorb.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
 #include "priunit.h"

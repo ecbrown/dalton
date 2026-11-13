@@ -4228,8 +4228,6 @@ C     CALL QEXIT('SKICK')
      &          KISCLFAC, KSCALLOC
 !               for addressing of WORK
 #ifdef VAR_MPI
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
 #endif
 #include "parluci.h"
@@ -4508,8 +4506,6 @@ C             TEST_RHO2S(RHO2,RHO2AA,RHO2AB,RHO2BB,NORB)
       use dalton_mpi_interface
       IMPLICIT REAL*8(A-H,O-Z)
 #ifdef VAR_MPI
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) :: my_MPI_REAL8 = MPI_REAL8
       integer(kind=MPI_INTEGER_KIND) :: my_STATUS(MPI_STATUS_SIZE)
       INTEGER(KIND=MPI_OFFSET_KIND)  :: IOFFSET
@@ -4912,8 +4908,6 @@ C
       INTEGER*8 KLOCSTR, KLREO, KLZ, KLZSCR, KLH0SPC
 !               for addressing of WORK
 #ifdef VAR_MPI
-#include "maxorb.h"
-#include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) my_STATUS(MPI_STATUS_SIZE)
 #endif
 #include "parluci.h"
@@ -5335,7 +5329,6 @@ C
       use dalton_mpi_interface
       IMPLICIT REAL*8(A-H,O-Z)
 #ifdef VAR_MPI
-#include "maxorb.h"
 #include "infpar.h"
       integer(kind=MPI_INTEGER_KIND) :: my_MPI_REAL8 = MPI_REAL8
       integer(kind=MPI_INTEGER_KIND) :: my_STATUS(MPI_STATUS_SIZE)
@@ -5389,7 +5382,6 @@ C
       CHARACTER CPUTIDX*12, WALLTIDX*12
       CHARACTER CPUTIDXX*12, WALLTIDXX*12
       DIMENSION ISCLFAC_GROUP(*)
-#include "comjep.inc"
 *. For accessing density matrices through KRHO*
 #include "wrkspc.inc"
 *

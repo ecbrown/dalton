@@ -18,7 +18,6 @@
       subroutine dalcip(nela,nelb,ndet,c,ne,trou,part,nd,nm,
      *           inact,iact,nact,lfermi,nisht,nsym,LUN98,mult)
 #include "implicit.h"
-#include "priunit.h"
 
       dimension c(*),ne(*),trou(*),part(*),nd(*)
 c      dimension c(*),ast(nela,*),bst(nelb,*),ne(*),trou(*),part(*),nd(*)

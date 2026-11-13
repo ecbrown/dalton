@@ -11,7 +11,6 @@ C     PURPOSE: Calculate third-order TOPPA one-electron correction to the densit
 C              matrices Dij and Dab from the T2 and MP3 T2 amplitudes.
 C
 #include "implicit.h"
-#include "priunit.h"
 C
       PARAMETER (ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0, TWO = 2.0D0)
       PARAMETER (FOUR = 4.0D0)
@@ -21,7 +20,6 @@ C
       DIMENSION WORK(LWORK)
 C
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 #include "soppinf.h"
 C

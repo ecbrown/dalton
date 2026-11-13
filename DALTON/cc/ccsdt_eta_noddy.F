@@ -39,7 +39,6 @@ C
 #include "dummy.h"
 #include "priunit.h"
 #include "ccsdinp.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
 #include "ccfield.h"
 #include "ccorb.h"
@@ -401,11 +400,7 @@ C
 #else
 #  include "implicit.h"
 #endif
-#include "priunit.h"
-#include "ccsdinp.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
-#include "ccfield.h"
 #include "ccorb.h"
 
       LOGICAL L2INCL
@@ -493,9 +488,6 @@ C------------------------------------------------------
 #else
 #  include "implicit.h"
 #endif
-#include "priunit.h"
-#include "ccsdinp.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 
@@ -554,8 +546,6 @@ C------------------------------------------------------
 #  include "implicit.h"
 #endif
 #include "priunit.h"
-#include "ccsdinp.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 
@@ -633,8 +623,6 @@ C------------------------------------------------------
 #  include "implicit.h"
 #endif
 #include "priunit.h"
-#include "ccsdinp.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 
@@ -706,9 +694,6 @@ C------------------------------------------------------
 #else
 #  include "implicit.h"
 #endif
-#include "priunit.h"
-#include "ccsdinp.h"
-#include "maxorb.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 

@@ -577,7 +577,6 @@ C     XIAJB contains g and YIAJB contains L
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -873,7 +872,6 @@ C     XIAJB contains g and YIAJB contains L
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -1199,7 +1197,6 @@ C     Note : XIAJB is coming in as L and not g.
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -2238,8 +2235,6 @@ C
 C
       DOUBLE PRECISION XLAMDP(*), WORK(LWORK), ONE, TWO, HALF
 C
-#include "priunit.h"
-#include "ccinftap.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -2611,7 +2606,6 @@ C
 C
       DOUBLE PRECISION INT1(*), WORK(LWORK)
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -2753,7 +2747,6 @@ C
 C
       DOUBLE PRECISION INT1(*), WORK(LWORK)
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -2910,7 +2903,6 @@ C
       DOUBLE PRECISION WORK(LWORK), ZERO, ONE
 
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -3087,7 +3079,6 @@ C
       DOUBLE PRECISION AOINT(*), XLAMDP(*), XLAMDH(*)
       DOUBLE PRECISION WORK(LWORK), ZERO, ONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -3243,7 +3234,6 @@ C
       DOUBLE PRECISION XLAMP1(*), XLAMH1(*)
       DOUBLE PRECISION WORK(LWORK), ZERO, ONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -3532,9 +3522,7 @@ C
       DOUBLE PRECISION T2TP(*), WORK(LWORK)
       DOUBLE PRECISION ZERO, ONE, DDOT, XNORM
 C
-#include "priunit.h"
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
       PARAMETER (ZERO= 0.0D0, ONE= 1.0D0)
@@ -4929,7 +4917,6 @@ C     Sort (i,j,k,l) to (i,j,l,k)
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccsdsym.h"
 #include "ccorb.h"
 C
@@ -5160,7 +5147,6 @@ C  /* Deck n1_gv4 */
       IMPLICIT NONE
 C
 #include "priunit.h"
-#include "dummy.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "aovec.h"
@@ -6456,7 +6442,6 @@ C     F. Pawlowski, Aarhus, Winter 2004
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C
@@ -6522,7 +6507,6 @@ C     F. Pawlowski, Aarhus, Winter 2004
 C
       IMPLICIT NONE
 C
-#include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
 C

@@ -25,7 +25,6 @@ C
 #include "priunit.h"
 CPi-200316
 C#include <cbiexc.h> PFP has this and not ccsdinp.h
-#include <soppinf.h>
 Cend-Pi
       PARAMETER (ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0, TWO = 2.0D0)
 C
@@ -36,7 +35,6 @@ C
       LOGICAL, INTENT(IN) :: DO_DEX
 C
 #include "ccorb.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
 C
 C------------------

@@ -1534,7 +1534,6 @@ C
 C  /* Deck dire00 */
       SUBROUTINE DIRE00
       IMPLICIT REAL*8 (F,S), LOGICAL (D)
-#include "expcom.h"
       COMMON /DEODIR/ DEXA00, DEXB00, DEXC00, DEXD00,
      *                DEYA00, DEYB00, DEYC00, DEYD00,
      *                DEZA00, DEZB00, DEZC00, DEZD00,

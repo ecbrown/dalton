@@ -37,8 +37,6 @@ c /* deck cc_tmcal */
 #include "ccsdsym.h"
 #include "ccsdinp.h"
 #include "cctm.h"
-#include "cctminf.h"
-#include "ccrspprp.h"
 #include "ccexci.h"
 #include "ccroper.h"
 

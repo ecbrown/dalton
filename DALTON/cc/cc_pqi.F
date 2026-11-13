@@ -42,7 +42,6 @@ C
 #include "maxorb.h"
 #include "ccsdsym.h"
 #include "ccsdinp.h"
-#include "iratdef.h"
 #include "second.h"
 
       LOGICAL LOCDBG
@@ -303,8 +302,6 @@ C   Based on CCPQI31 by
 #include "ccorb.h"
 #include "maxorb.h"
 #include "ccsdsym.h"
-#include "ccsdinp.h"
-#include "iratdef.h"
 #include "second.h"
 
       CHARACTER, PARAMETER :: MYNAME = 'CC_PQI3'

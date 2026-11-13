@@ -22,7 +22,6 @@ C
 C
 #include "implicit.h"
 #include "dummy.h"
-#include "iratdef.h"
 C
 C PURPOSE:
 C CALCULATION OF SECOND HYPERPOLARIZABILITIES
@@ -44,20 +43,13 @@ C
 C
 #include "priunit.h"
 #include "infrsp.h"
-#include "maxorb.h"
 #include "infvar.h"
 #include "inforb.h"
-#include "infpri.h"
 #include "infspi.h"
-#include "wrkrsp.h"
-#include "tstjep.h"
-#include "infhso.h"
-#include "qrinf.h"
       DIMENSION MJWOP(2,MAXWOP,8)
 #include "rspprp.h"
 #include "indcr.h"
 #include "infcr.h"
-#include "infinp.h"
 C
       CALL QENTER('CRHYP')
       ISPNBC=MOD(ISPINB+ISPINC,2)
@@ -459,7 +451,6 @@ C
 C PURPOSE: Read in response vectors. Called from BCDCHK.
 C
 #include "implicit.h"
-#include "iratdef.h"
 C
       LOGICAL FOUND, CONV
       CHARACTER*8 ALAB,BLAB,CLAB,DLAB,BLANK
@@ -468,18 +459,10 @@ C
       DIMENSION VECBC(*),VECCD(*),VECBD(*)
 C
 #include "infrsp.h"
-#include "maxorb.h"
 #include "priunit.h"
-#include "infvar.h"
-#include "inforb.h"
-#include "infpri.h"
 #include "infspi.h"
-#include "wrkrsp.h"
-#include "tstjep.h"
-#include "infhso.h"
 #include "inftap.h"
 #include "rspprp.h"
-#include "qrinf.h"
 #include "indcr.h"
 #include "infcr.h"
 #include "inflr.h"
@@ -703,18 +686,9 @@ C
 C
 #include "implicit.h"
 C
-#include "maxorb.h"
 #include "infrsp.h"
 #include "priunit.h"
-#include "infvar.h"
-#include "inforb.h"
-#include "infpri.h"
-#include "infspi.h"
-#include "wrkrsp.h"
-#include "tstjep.h"
 #include "rspprp.h"
-#include "infhso.h"
-#include "qrinf.h"
 #include "indcr.h"
 #include "infcr.h"
 #include "inftmo.h"

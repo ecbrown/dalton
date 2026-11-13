@@ -45,23 +45,13 @@ C     KS oct 09
 C**************************************************************
 C
 #include "implicit.h"
-#include "maxorb.h"
 #include "mxcent.h"
 #include "qmmm.h"
-#include "dummy.h"
-#include "iratdef.h"
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
-#include "ccsdinp.h"
-#include "ccfield.h"
-#include "exeinf.h"
-#include "ccfdgeo.h"
 #include "qm3.h"
-#include "ccinftap.h"
 #include "nuclei.h"
-#include "orgcom.h"
 C
       PARAMETER (ZERO = 0.0D0, MONE=-1.0D0 ,ONE = 1.0D0,
      &             IZERO = 0 , TWO = 2.0D0)
@@ -192,23 +182,13 @@ C     KS oct 09
 C**************************************************************
 C
 #include "implicit.h"
-#include "maxorb.h"
 #include "mxcent.h"
 #include "qmmm.h"
-#include "dummy.h"
-#include "iratdef.h"
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
-#include "ccsdinp.h"
-#include "ccfield.h"
-#include "exeinf.h"
-#include "ccfdgeo.h"
 #include "qm3.h"
-#include "ccinftap.h"
 #include "nuclei.h"
-#include "orgcom.h"
 C
       PARAMETER (ZERO = 0.0D0, MONE=-1.0D0 ,ONE = 1.0D0,
      &             IZERO = 0 , TWO = 2.0D0)
@@ -331,24 +311,14 @@ C   Sneskov, oct 09
 C-----------------------------------------------------------------------------
 C
 #include "implicit.h"
-#include "maxorb.h"
 #include "mxcent.h"
 #include "qmmm.h"
-#include "dummy.h"
-#include "iratdef.h"
 #include "priunit.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
-#include "ccfield.h"
-#include "exeinf.h"
-#include "ccfdgeo.h"
 #include "ccslvinf.h"
 #include "qm3.h"
-#include "ccinftap.h"
 #include "nuclei.h"
-#include "orgcom.h"
 
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, IZERO = 0 , TWO = 2.0D0)
       PARAMETER (HALF = 0.5D0)
@@ -521,22 +491,9 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "dummy.h"
-#include "maxorb.h"
-#include "mxcent.h"
-#include "aovec.h"
-#include "iratdef.h"
-#include "ccorb.h"
-#include "infind.h"
-#include "blocks.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
-#include "ccexci.h"
-#include "ccsdio.h"
-#include "distcl.h"
-#include "cbieri.h"
-#include "eribuf.h"
 #include "cclr.h"
-#include "qm3.h"
 C
       PARAMETER (ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION AODEN(*), WORK(LWORK), CTR1(*), CTR2(*)
@@ -815,23 +772,12 @@ C     Purpose: Transform electric field to induced dipole
 C     by either direct inversion (MMMAT) or by iterative means (MMITER).
 C
 #include "implicit.h"
-#include "maxorb.h"
 #include "mxcent.h"
 #include "dummy.h"
-#include "iratdef.h"
 #include "priunit.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
-#include "ccfield.h"
-#include "exeinf.h"
-#include "ccfdgeo.h"
-#include "ccslvinf.h"
-#include "ccinftap.h"
 #include "nuclei.h"
-#include "orgcom.h"
-#include "qm3.h"
 #include "qmmm.h"
 C
       DIMENSION WORK(LWORK)
@@ -969,23 +915,12 @@ C     Note that all signs are carried in the integrals themselves (cf.
 C     sirqmmm.F) and daxpy is always with a +
 C
 #include "implicit.h"
-#include "maxorb.h"
 #include "mxcent.h"
 #include "dummy.h"
-#include "iratdef.h"
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
-#include "ccsdinp.h"
-#include "ccfield.h"
-#include "exeinf.h"
-#include "ccfdgeo.h"
-#include "ccslvinf.h"
-#include "ccinftap.h"
 #include "nuclei.h"
-#include "orgcom.h"
-#include "qm3.h"
 #include "qmmm.h"
 C
       DOUBLE PRECISION NSAO(*)
@@ -1069,23 +1004,11 @@ C     KEPSAO contains the packed electric field integrals.
 C     KEPSx/y/z  contains the unpacked field integrals.
 C
 #include "implicit.h"
-#include "maxorb.h"
 #include "mxcent.h"
-#include "dummy.h"
-#include "iratdef.h"
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
-#include "ccsdinp.h"
-#include "ccfield.h"
-#include "exeinf.h"
-#include "ccfdgeo.h"
-#include "ccslvinf.h"
-#include "ccinftap.h"
 #include "nuclei.h"
-#include "orgcom.h"
-#include "qm3.h"
 #include "qmmm.h"
 #include "cclr.h"
 C
@@ -1175,25 +1098,12 @@ C     G=-sum_a mu^ind_a eps_a
 C
 C
 #include "implicit.h"
-#include "maxorb.h"
 #include "mxcent.h"
-#include "dummy.h"
-#include "iratdef.h"
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
-#include "ccsdinp.h"
-#include "ccfield.h"
-#include "exeinf.h"
-#include "ccfdgeo.h"
-#include "ccslvinf.h"
-#include "ccinftap.h"
 #include "nuclei.h"
-#include "orgcom.h"
-#include "qm3.h"
 #include "qmmm.h"
-#include "cclr.h"
 C
       DIMENSION WORK(LWORK)
       DOUBLE PRECISION GPOL(*)
@@ -1310,25 +1220,12 @@ C     F^sta=F^mul+F^el+F^nuc
 C
 C
 #include "implicit.h"
-#include "maxorb.h"
 #include "mxcent.h"
-#include "dummy.h"
-#include "iratdef.h"
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
-#include "ccsdinp.h"
-#include "ccfield.h"
-#include "exeinf.h"
-#include "ccfdgeo.h"
-#include "ccslvinf.h"
-#include "ccinftap.h"
 #include "nuclei.h"
-#include "orgcom.h"
-#include "qm3.h"
 #include "qmmm.h"
-#include "cclr.h"
 C
       DIMENSION WORK(LWORK)
       DIMENSION ELF(*),AODEN(*)
@@ -1475,25 +1372,15 @@ C     Note we are doing everything integral-direct to avoid
 C     a possible storage-problem when working with large systems.
 
 #include "implicit.h"
-#include "maxorb.h"
 #include "mxcent.h"
 #include "dummy.h"
-#include "iratdef.h"
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
-#include "ccsdinp.h"
-#include "ccfield.h"
-#include "exeinf.h"
-#include "ccfdgeo.h"
-#include "ccslvinf.h"
-#include "ccinftap.h"
 #include "nuclei.h"
 #include "orgcom.h"
 #include "qmmm.h"
 #include "qm3.h"
-#include "cclr.h"
 
       PARAMETER (D3I = 1.0D0/3.0D0, D6I = 1.0D0/6.0D0)
       DIMENSION WORK(LWORK)
@@ -1631,23 +1518,12 @@ C**************************************************************
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "dummy.h"
 #include "mxcent.h"
 #include "qmmm.h"
 #include "qm3.h"
-#include "iratdef.h"
-#include "maxorb.h"
-#include "orgcom.h"
 #include "nuclei.h"
-#include "ccinftap.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
-#include "ccsdinp.h"
-#include "ccfield.h"
-#include "exeinf.h"
-#include "ccfdgeo.h"
-#include "thrzer.h"
 
 C
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, IZERO = 0 , TWO = 2.0D0)
@@ -1801,25 +1677,11 @@ C     at SITEI
 C     
 
 #include "implicit.h"
-#include "maxorb.h"
 #include "mxcent.h"
-#include "dummy.h"
-#include "iratdef.h"
 #include "priunit.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
-#include "ccsdinp.h"
-#include "ccfield.h"
-#include "exeinf.h"
-#include "ccfdgeo.h"
-#include "ccslvinf.h"
-#include "ccinftap.h"
 #include "nuclei.h"
-#include "orgcom.h"
-#include "qm3.h"
 #include "qmmm.h"
-#include "cclr.h"
 
       DIMENSION ELF(*)
       INTEGER SITEI, SITEJ, LRI
@@ -1926,25 +1788,12 @@ C     at SITEI
 C     
 
 #include "implicit.h"
-#include "maxorb.h"
 #include "mxcent.h"
-#include "dummy.h"
-#include "iratdef.h"
 #include "priunit.h"
-#include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
-#include "ccsdinp.h"
-#include "ccfield.h"
-#include "exeinf.h"
-#include "ccfdgeo.h"
-#include "ccslvinf.h"
-#include "ccinftap.h"
 #include "nuclei.h"
-#include "orgcom.h"
 #include "qm3.h"
 #include "qmmm.h"
-#include "cclr.h"
 
       DIMENSION ELF(*)
       INTEGER SITEI, LRI, SITEJ
@@ -2055,24 +1904,14 @@ C   B matrix contributions
 C-----------------------------------------------------------------------------
 C
 #include "implicit.h"
-#include "maxorb.h"
 #include "mxcent.h"
 #include "qmmm.h"
-#include "dummy.h"
-#include "iratdef.h"
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
 #include "ccsdinp.h"
-#include "ccfield.h"
-#include "exeinf.h"
-#include "ccfdgeo.h"
 #include "ccslvinf.h"
-#include "qm3.h"
-#include "ccinftap.h"
 #include "nuclei.h"
-#include "orgcom.h"
 
       PARAMETER (ZERO = 0.0D0, ONE = 1.0D0, IZERO = 0 , TWO = 2.0D0)
       PARAMETER (HALF = 0.5D0)
@@ -2437,24 +2276,12 @@ C   KS, aug 10
 C-----------------------------------------------------------------------------
 C
 #include "implicit.h"
-#include "maxorb.h"
 #include "mxcent.h"
 #include "qmmm.h"
-#include "dummy.h"
-#include "iratdef.h"
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
-#include "ccsdinp.h"
-#include "ccfield.h"
-#include "exeinf.h"
-#include "ccfdgeo.h"
-#include "ccslvinf.h"
-#include "qm3.h"
-#include "ccinftap.h"
 #include "nuclei.h"
-#include "orgcom.h"
 
       DIMENSION WORK(LWORK)
       DIMENSION DENS(*), GEFF(*)
@@ -2544,22 +2371,7 @@ C     Current models: CCSD
 C
 #include "implicit.h"
 #include "priunit.h"
-#include "dummy.h"
-#include "maxorb.h"
-#include "mxcent.h"
-#include "aovec.h"
-#include "iratdef.h"
-#include "ccorb.h"
-#include "infind.h"
-#include "blocks.h"
-#include "ccsdinp.h"
 #include "ccsdsym.h"
-#include "ccexci.h"
-#include "ccsdio.h"
-#include "distcl.h"
-#include "cbieri.h"
-#include "eribuf.h"
-#include "cclr.h"
 C
       PARAMETER (ZERO = 0.0D0, HALF = 0.5D0, ONE = 1.0D0, TWO = 2.0D0)
       DIMENSION AODEN(*), WORK(LWORK)
@@ -2765,23 +2577,13 @@ C     KS 11
 C**************************************************************
 C
 #include "implicit.h"
-#include "maxorb.h"
 #include "mxcent.h"
 #include "qmmm.h"
-#include "dummy.h"
-#include "iratdef.h"
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "ccsdio.h"
-#include "ccsdinp.h"
-#include "ccfield.h"
-#include "exeinf.h"
-#include "ccfdgeo.h"
 #include "qm3.h"
-#include "ccinftap.h"
 #include "nuclei.h"
-#include "orgcom.h"
 C
       PARAMETER (ZERO = 0.0D0, MONE=-1.0D0 ,ONE = 1.0D0,
      &             IZERO = 0 , TWO = 2.0D0)

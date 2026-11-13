@@ -42,12 +42,10 @@ C
 #include "rspprp.h"
 #include "infpp.h"
 #include "infhyp.h"
-#include "infpri.h"
 #include "infinp.h"
 #include "inforb.h"
 #include "infsmo.h"
 #include "infspi.h"
-#include "inftap.h"
 #include "infpar.h"
 C
       LOGICAL FUN_IS_LIBXC
@@ -148,7 +146,6 @@ C  SOLUTION OF LINEAR EQUATIONS ARE DETERMINED IN QRLRVE.
 C  EIGENVECTORS ARE DETERMINED IN QRPPVE
 C
 #include "implicit.h"
-#include "iratdef.h"
 C
       DIMENSION CMO(*),UDV(*),PV(*),FOCK(*),FC(*),FV(*),FCAC(*),H2AC(*)
       DIMENSION XINDX(*),WRK(*)
@@ -159,7 +156,6 @@ C
 C Used from common blocks:
 C   INFRSP : LURSP*
 C
-#include "maxorb.h"
 #include "priunit.h"
 #include "pgroup.h"
 #include "inforb.h"
@@ -174,9 +170,7 @@ C
 #include "infsmo.h"
 #include "infhyp.h"
 #include "infpp.h"
-#include "infpri.h"
 #include "infspi.h"
-#include "inftap.h"
 C
 C OPEN FILE FOR SOLUTION VECTORS
 C
@@ -399,7 +393,6 @@ C     FOR QUADRATIC RESPONSE
 C
 #include "implicit.h"
 #include "dummy.h"
-#include "iratdef.h"
       CHARACTER*8 BLANK
       DIMENSION CMO(*),UDV(*),PV(*),FC(*),FV(*),FCAC(*),H2AC(*)
       DIMENSION XINDX(*),WRK(*)
@@ -418,11 +411,7 @@ C  inforb.h : MULD2H
 #include "wrkrsp.h"
 #include "rspprp.h"
 #include "infpp.h"
-#include "maxorb.h"
-#include "infvar.h"
-#include "qrinf.h"
 #include "indqr.h"
-#include "infpri.h"
 #include "inforb.h"
 C
       CALL QENTER('QRPPVE')
@@ -548,7 +537,6 @@ C
 C Revised 28-Feb-1990 HJAaJ
 C
 #include "implicit.h"
-#include "iratdef.h"
 #include "dummy.h"
 C
       DIMENSION CMO(*),UDV(*),PV(*),FC(*),FV(*),FCAC(*),H2AC(*)
@@ -560,15 +548,11 @@ C
 C
 #include "priunit.h"
 #include "pgroup.h"
-#include "infpri.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
 #include "rspprp.h"
 #include "inflr.h"
 #include "indqr.h"
-#include "maxorb.h"
-#include "infvar.h"
-#include "qrinf.h"
 #include "inforb.h"
 #include "inftap.h"
 !SONIA: MCDPRJ
@@ -942,8 +926,6 @@ C  /* Deck qrhyp */
 C
 #include "implicit.h"
 #include "dummy.h"
-#include "iratdef.h"
-#include "dftcom.h"
 #include "mxcent.h"
 C
 C PURPOSE:
@@ -962,14 +944,12 @@ C
 #include "priunit.h"
 #include "pgroup.h"
 #include "infrsp.h"
-#include "maxorb.h"
 #include "infvar.h"
 #include "qrinf.h"
 #include "rspprp.h"
 #include "indqr.h"
 #include "infhyp.h"
 #include "inforb.h"
-#include "infpri.h"
 #include "infspi.h"
 #include "wrkrsp.h"
 #include "tstjep.h"
@@ -977,7 +957,6 @@ C
 #include "inftap.h"
 #include "inflr.h"
 #include "infrank.h"
-#include "gnrinf.h"
 C
 C     Local variables:
 C
@@ -1770,8 +1749,6 @@ C
      &            D30 = 30.0D0)
       PARAMETER ( DP5 = 0.5D0 , D3 = 3.0D0)
 C
-#include "iratdef.h"
-#include "maxorb.h"
 #include "priunit.h"
 #include "pgroup.h"
 C
@@ -1787,7 +1764,6 @@ C
 #include "qrinf.h"
       DIMENSION MJWOP(2,MAXWOP,8)
 #include "infpp.h"
-#include "infpri.h"
 #include "infspi.h"
 #include "codata.h"
 #include "infhso.h"
@@ -2898,7 +2874,6 @@ C
       DIMENSION XINDX(*),VECB(*),VECC(*),WRK(*)
 C
       PARAMETER ( D0 = 0.0D0, BLANK = '        ' )
-#include "iratdef.h"
 C
 #include "priunit.h"
 #include "rspprp.h"
@@ -2907,11 +2882,9 @@ C
 #include "infsmo.h"
 #include "indqr.h"
 #include "inforb.h"
-#include "maxorb.h"
 #include "infvar.h"
 #include "qrinf.h"
       DIMENSION MJWOP(2,MAXWOP,8)
-#include "infpri.h"
 #include "infspi.h"
 #include "inftap.h"
 #include "inflr.h"
@@ -3239,7 +3212,6 @@ C
 #include "implicit.h"
 C
 #include "wrkrsp.h"
-#include "maxorb.h"
 #include "infvar.h"
 #include "qrinf.h"
       DIMENSION MJWOP(2,MAXWOP,8)
@@ -3263,8 +3235,6 @@ C  /* Deck qrtrve */
      &                  WRK,LWRK)
 C
 #include "implicit.h"
-#include "iratdef.h"
-#include "dummy.h"
 C
       CHARACTER*8 BLANK
       LOGICAL FOUND, CONV
@@ -3274,16 +3244,11 @@ C
       PARAMETER ( THRSML = 1.0D-9, D0 = 0.0D0, BLANK = '        ' )
 C
 #include "priunit.h"
-#include "infpri.h"
 #include "infrsp.h"
 #include "wrkrsp.h"
 #include "rspprp.h"
 #include "inflr.h"
 #include "indqr.h"
-#include "maxorb.h"
-#include "infvar.h"
-#include "qrinf.h"
-#include "inforb.h"
 #include "inftap.h"
 C
 C Local variables
@@ -3456,7 +3421,6 @@ C
      *                 SPNSD2,SPNSD,SPNSU1,SPNSU2,SPNSU)
 C
 #include "implicit.h"
-#include "iratdef.h"
 C
 C PURPOSE:
 C Check if this is a unique beta calculation or equal to an already
@@ -3472,18 +3436,12 @@ C
       DIMENSION FRQ(MXCALC,3), ISYM(MXCALC,3)
       DIMENSION SPNFC1(*), SPNFC2(*), SPNFC(*), SPNSD1(*),
      *          SPNSD2(*), SPNSD(*), SPNSU1(*), SPNSU2(*), SPNSU(*)
-#include "maxorb.h"
 #include "priunit.h"
-#include "infvar.h"
 #include "infrsp.h"
-#include "qrinf.h"
 #include "rspprp.h"
 #include "infpp.h"
 #include "infhyp.h"
-#include "infpri.h"
-#include "inforb.h"
 #include "infsmo.h"
-#include "infspi.h"
 C
       SAVE LAB, FRQ, N, ISYM
       DATA N/0/
@@ -3662,8 +3620,6 @@ C
      *                 XINDX,VECA,VECB,MJWOP,WRK,LWRK)
 C
 #include "implicit.h"
-#include "dummy.h"
-#include "iratdef.h"
 C
 C PURPOSE:
 C CALCULATION OF LINEAR POLARIZABILITIES IN A QR CALCULATION
@@ -3675,18 +3631,14 @@ C
       DIMENSION XINDX(*),VECA(*),VECB(*),MJWOP(*),WRK(*)
 C
 #include "infrsp.h"
-#include "maxorb.h"
-#include "infvar.h"
 #include "qrinf.h"
 #include "priunit.h"
 #include "rspprp.h"
 #include "indqr.h"
 #include "infhyp.h"
 #include "inforb.h"
-#include "infpri.h"
 #include "infspi.h"
 #include "wrkrsp.h"
-#include "infhso.h"
 #include "inftap.h"
 #include "inflr.h"
 C
@@ -3804,7 +3756,6 @@ C
 #include "mxcent.h"
 #include "maxorb.h"
 #include "maxaqn.h"
-#include "codata.h"
 #include "gfac.h"
       LOGICAL ONESO, TWOSO, SUMSO, FRMONL, SDONL, FCSD
       CHARACTER*8 AOPLAB, BOPLAB, COPLAB
@@ -4274,12 +4225,10 @@ C     Collects and prints the final results of the SO-corrections to the
 C     shielding constants. K.Ruud, July-03
 C
 #include "implicit.h"
-#include "priunit.h"
 #include "thrzer.h"
 #include "mxcent.h"
 #include "maxorb.h"
 #include "maxaqn.h"
-#include "codata.h"
       REAL*8    CSTRA(*), SCTRA(*)
       ! next group of arrays are (MXCORR,MXCORR) elsewhere
       REAL*8    SPNFC1(MXCOOR*MXCOOR), SPNFC2(MXCOOR*MXCOOR),

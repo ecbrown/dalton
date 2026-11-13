@@ -913,7 +913,6 @@ C             write(6,*) ' Loop 9999 ILPERM = ', ILPERM
       IMPLICIT REAL*8(A-H,O-Z)
 *. Initial implementation, KISS to the MAX !!!
 #include "mxpdim.inc"
-#include "wrkspc.inc"
 #include "glbbas.inc"
 #include "orbinp.inc"
 *. Output
@@ -1391,7 +1390,6 @@ C          GET_SPGP_INF(ISPGP,ITP,IGRP)
 * Jeppe Olsen, Fall of 96
 *
       IMPLICIT REAL*8(A-H,O-Z)
-#include "priunit.h"
 *. General input
       INTEGER ADSXA(MXPOBS,2*MXPOBS),SXSTST(NSMSX,NSMST),
      &        STSTSX(NSMST,NSMST), SXDXSX(2*MXPOBS,4*MXPOBS)
@@ -2296,14 +2294,11 @@ C    &                  )
 #include "wrkspc.inc"
 #include "orbinp.inc"
 C     INCLUDE 'clunit.inc'
-#include "csm.inc"
-#include "cstate.inc"
 #include "crun.inc"
 #include "strinp.inc"
 #include "stinf.inc"
 #include "strbas.inc"
 #include "glbbas.inc"
-#include "cprnt.inc"
 #include "oper.inc"
       COMMON/CINTFO/I12S,I34S,I1234S,NINT1,NINT2,NBINT1,NBINT2
 *. Output

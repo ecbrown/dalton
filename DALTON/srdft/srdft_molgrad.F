@@ -9,7 +9,6 @@ C
 C*****************************************************************************
       implicit none
 ! dftinf.h -> ipnt_st, ipnt_end
-#include "dftinf.h"
       integer, intent(in) :: iprint
       integer :: LWORK, ipnt, ipnt_st, ipnt_end
       real*8 :: WORK(LWORK)
@@ -32,7 +31,6 @@ C
 C*****************************************************************************
       implicit none
 ! dftcom.h -> do_metagga, dogga
-#include "dftcom.h"
       real*8, intent(in) :: rho(4), gamma_xy(6), laplace, tau(4)
       logical :: do_metagga, dogga
       integer :: isym

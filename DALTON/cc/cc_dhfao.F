@@ -33,7 +33,6 @@ C
 #include "priunit.h"
 #include "ccorb.h"
 #include "ccsdsym.h"
-#include "cclr.h"
 C
 C---------------------------
 C     Work space allocation.

@@ -2131,7 +2131,6 @@ C     note: NOCB = nisht + lfermie
 c-------------------------------------------------
       subroutine ord2(nv,nw,zseg,segno)
 c--prima gli alfa poi i beta
-#include "priunit.h"
       logical*1 zseg
       integer segno
       dimension nv(*),nw(*)
@@ -2157,7 +2156,6 @@ c--prima gli alfa poi i beta
 c----------------------------------------------------------------
       subroutine ord3(nv,nw,zseg,segno)
 c--prima gli alfa poi i beta
-#include "priunit.h"
       logical*1 zseg
       integer segno
       dimension nv(*),nw(*)
@@ -2207,7 +2205,6 @@ c--prima gli alfa poi i beta
 c----------------------------------------------------------------
       subroutine ord4(nv,nw,zseg,segno)
 c--prima gli alfa poi i beta
-#include "priunit.h"
       logical*1 zseg
       integer segno
       dimension nv(*),nw(*)
@@ -2246,7 +2243,6 @@ c----------------------------------------------------------------
       subroutine giveocc2(m,iocca,ioccb,nasht,nisht,nocca,noccb,nocc,nec
      $     ,ndm,trou,part,iorbfe,ispinfe)
       IMPLICIT REAL*8 (A-H,O-Y), LOGICAL*1 (Z)
-#include "priunit.h"
       dimension iocca(*),ioccb(*),trou(*),part(*),iorbfe(*),ispinfe(*)
       integer*2 trou,part,iorbfe,ispinfe
       do i=1,nasht
@@ -2294,7 +2290,6 @@ c--------------------------------------------------------------------
       subroutine perm3(d,i,j,k,l,m,n,nasht)
 
       IMPLICIT REAL*8 (A-H,O-Y), LOGICAL*1 (Z)
-#include "priunit.h"
       dimension d(nasht,nasht,nasht,nasht,nasht,nasht)
 c--block 1
       a=d(i,j,k,l,m,n)
@@ -2343,7 +2338,6 @@ c--block 6
 c-----------------------------------------------------------
       subroutine perm2(d,i,j,k,l,m,n,nasht)
 #include "implicit.h"
-#include "priunit.h"
       dimension d(nasht,nasht,nasht,nasht,nasht,nasht)
 c--block 1
       a=d(i,j,k,l,m,n)
@@ -2360,7 +2354,6 @@ c--block 2
 c--------------------------------------------------------------------
       subroutine permbis(d,i,j,k,l,nasht)
 #include "implicit.h"
-#include "priunit.h"
       dimension d(nasht,nasht,nasht,nasht)
 c--block 1
       a=d(i,j,k,l)
@@ -2377,7 +2370,6 @@ c--block 2
 c--------------------------------------------------------------------
       subroutine permut123(i,j,k,l,ip,jp,kp,lp,segno,ivolte)
 #include "implicit.h"
-#include "priunit.h"
       integer segno
       lp=l
       if(ivolte.eq.1)then
@@ -2418,7 +2410,6 @@ c---permutazioni dispari
 c----------------------------------------------------------
       subroutine permut124(i,j,l,k,ip,jp,lp,kp,segno,ivolte)
 #include "implicit.h"
-#include "priunit.h"
       integer segno
       lp=l
       if(ivolte.eq.1)then
@@ -2459,7 +2450,6 @@ c---permutazioni dispari
 c--------------------------------------------------------------------
       subroutine permut134(i,l,j,k,ip,lp,jp,kp,segno,ivolte)
 #include "implicit.h"
-#include "priunit.h"
       integer segno
       lp=l
       if(ivolte.eq.1)then
@@ -2500,7 +2490,6 @@ c---permutazioni dispari
 c--------------------------------------------------------------------
       subroutine permut234(l,i,j,k,lp,ip,jp,kp,segno,ivolte)
 #include "implicit.h"
-#include "priunit.h"
       integer segno
       lp=l
       if(ivolte.eq.1)then
@@ -2541,7 +2530,6 @@ c---permutazioni dispari
 c--------------------------------------------------------------------
       subroutine permut1234(i,j,k,l,ip,jp,kp,lp,segno,ivolte)
 #include "implicit.h"
-#include "priunit.h"
       integer segno
 c--permutazioni pari
       if(ivolte.eq.1)then
@@ -2575,7 +2563,6 @@ c---permutazioni dispari
 c--------------------------------------------------------------------
       subroutine permut1324(i,j,k,l,ip,jp,kp,lp,segno,ivolte)
 #include "implicit.h"
-#include "priunit.h"
       integer segno
 c--permutazioni pari
       if(ivolte.eq.1)then
@@ -2609,7 +2596,6 @@ c---permutazioni dispari
 c--------------------------------------------------------------------
       subroutine permut1423(i,j,k,l,ip,jp,kp,lp,segno,ivolte)
 #include "implicit.h"
-#include "priunit.h"
       integer segno
 c--permutazioni pari
       if(ivolte.eq.1)then
@@ -2643,7 +2629,6 @@ c---permutazioni dispari
 c----------------------------------------------------------------------
       subroutine permut4(i,j,k,l,ip,jp,kp,lp,segno,ivolte)
 #include "implicit.h"
-#include "priunit.h"
       integer segno
       if(ivolte.eq.1)then
 c--permutazioni pari
@@ -2944,7 +2929,6 @@ c------------------------------------------------------------------
 c------------------------------------------------------------------
       subroutine accum(amat,ip,jp,kp,lp,mp,np,op,pp,val,nasht)
 #include "implicit.h"
-#include "priunit.h"
 #include "nevpt2.h"
       dimension amat(nwords,nasht,nasht,nasht,nasht)
       integer op,pp
@@ -2989,7 +2973,6 @@ c-------------------------------------------------------------------
       subroutine koop2E(atwo,daaa,taa,dal,koopaa,koopeaa,nasht
      $     ,nisht,f,aj,itsym,its)
 #include "implicit.h"
-#include "priunit.h"
 c---F e' la matrice dei monoelettronici!
       dimension daaa(nasht,nasht,nasht,nasht,nasht,nasht),
      $ taa(nasht,nasht,nasht,nasht),dal(nasht,nasht)
@@ -3121,7 +3104,6 @@ c-------------------------------------------------------------------
       subroutine koopman0pE(atwo,daaa,taa,dal,koopaa,koopbb,koopab
      $     ,nasht,nisht,f,aj,itsym,its)
 #include "implicit.h"
-#include "priunit.h"
 c---F e' la matrice dei monoelettronici!
       dimension daaa(nasht,nasht,nasht,nasht,nasht,nasht),taa(nasht
      $     ,nasht,nasht,nasht),atwo(nasht,nasht,nasht,nasht),dal(nasht
@@ -3264,7 +3246,6 @@ c-------------------------------------------------------------------
       subroutine bamat(amat,atmat,atwo,ro4,daaa,taa,dal,nasht,nisht,f,aj
      $     ,itsym,its,norb)
 #include "implicit.h"
-#include "priunit.h"
 c---F e' la matrice dei monoelettronici con modif. Dyall e altra modif!
       dimension daaa(nasht,nasht,nasht,nasht,nasht,nasht),taa(nasht
      $     ,nasht,nasht,nasht),dal(nasht,nasht)
@@ -3441,7 +3422,6 @@ c-------------------
 c-------------------------------------------------------------------
       subroutine bbmat(atwo,bmat,btmat,daaa,taa,dal,nasht,nisht,f,aj)
 #include "implicit.h"
-#include "priunit.h"
 c---F e' la matrice dei monoelettronici con modif. Dyall e altra modif!
       dimension daaa(nasht,nasht,nasht,nasht,nasht,nasht),taa(nasht
      $     ,nasht,nasht,nasht),dal(nasht,nasht)
@@ -3509,7 +3489,6 @@ c-------------------------------------
 c-------------------------------------------------------------------
       subroutine bcmat(atwo,cmat,ctmat,daaa,taa,dal,nasht,nisht,f,aj)
 #include "implicit.h"
-#include "priunit.h"
 c---F e' la matrice dei monoelettronici con modif. Dyall e altra modif!
       dimension daaa(nasht,nasht,nasht,nasht,nasht,nasht),taa(nasht
      $     ,nasht,nasht,nasht),dal(nasht,nasht)
@@ -3608,7 +3587,6 @@ c-------------------
 c-------------------------------------------------------------------
       subroutine bdmat(atwo,dmat,dtmat,taa,dal,nasht,nisht,f,aj)
 #include "implicit.h"
-#include "priunit.h"
 c---F e' la matrice dei monoelettronici con modif. Dyall e altra modif!
       dimension taa(nasht,nasht,nasht,nasht),dal(nasht,nasht)
       dimension dmat(nasht,nasht)
@@ -3923,7 +3901,6 @@ c------------------------------------------------------------------------
       subroutine koopE(atwo,koopipa,koopeaa,taa,dal,nasht,nisht,f
      $     ,aj)
 #include "implicit.h"
-#include "priunit.h"
       dimension taa(nasht,nasht,nasht,nasht),dal(nasht,nasht)
       dimension koopipa(nasht,nasht),koopeaa(nasht,nasht)
       dimension atwo(nasht,nasht,nasht,nasht)
@@ -4572,7 +4549,6 @@ c-------------------------------------------------------------------
 c-----------------------------------------------------------------
       subroutine bro3(ro4,daaa,nasht,nele)
 #include "implicit.h"
-#include "priunit.h"
       dimension daaa(nasht,nasht,nasht,nasht,nasht,nasht)
 #include "nevpt2.h"
       dimension ro4(nwords,nasht,nasht,nasht,nasht)
@@ -4603,7 +4579,6 @@ cc---controllo su contrazione della ro4
 c-----------------------------------------------------------------
       subroutine bro2(daaa,taa,nasht,nele)
 #include "implicit.h"
-#include "priunit.h"
       dimension daaa(nasht,nasht,nasht,nasht,nasht,nasht)
       dimension taa(nasht,nasht,nasht,nasht)
       do i=1,nasht
@@ -4650,7 +4625,6 @@ c------------------------------------------------------------------------
 c------------------------------------------------------------------------
       subroutine wr2(koopaa,taa,dal,nasht,lun31)
 #include "implicit.h"
-#include "priunit.h"
       REAL*8  KOOPAA
       DIMENSION dal(nasht,nasht),koopaa(nasht,nasht,nasht,nasht
      $     ),taa(nasht,nasht,nasht,nasht)
@@ -4674,7 +4648,6 @@ c------------------------------------------------------------------------
 c------------------------------------------------------------------------
       subroutine wr3(koopeaa,taa,koopaa,nasht,lun31)
 #include "implicit.h"
-#include "priunit.h"
       REAL*8  koopaa(nasht,nasht,nasht,nasht),
      &           taa(nasht,nasht,nasht,nasht),
      &       koopeaa(nasht,nasht,nasht,nasht)
@@ -4700,7 +4673,6 @@ c-------scrittura matrici koopman doppia ionizzazione
 c----------------------------------------------------------------------
       subroutine wr4(koopaa,koopbb,koopab,nasht,lun31)
 #include "implicit.h"
-#include "priunit.h"
       REAL*8  KOOPAA, KOOPBB, KOOPAB
       DIMENSION koopaa(nasht,nasht,nasht,nasht
      $     ),koopbb(nasht,nasht,nasht,nasht),koopab(nasht,nasht)
@@ -4758,7 +4730,6 @@ c------------------------------------------------------------------------------
       subroutine wr5(daaa,amat,atmat,bmat,btmat,cmat,ctmat,dmat,dtmat
      $     ,nasht,lun31)
 #include "implicit.h"
-#include "priunit.h"
       dimension bmat(nasht,nasht,nasht,nasht),cmat(nasht,nasht,nasht
      $     ,nasht)
       dimension amat(nasht,nasht,nasht,nasht,nasht,nasht),dmat(nasht
@@ -4815,7 +4786,6 @@ c----scrittura matrice dtmat
 c-----------------------------------------------------------
       subroutine giveocc(ioccfe,m,nd,ne,trou,part,nocc,norb)
 #include "implicit.h"
-#include "priunit.h"
       integer*2 ne(*),trou(*),part(*)
       integer*1 ioccfe(*)
       integer nd(*)
@@ -4854,7 +4824,6 @@ c--------------------------------------------------------
       subroutine esclass(nd,ne,trou,part,icomp,iconf,isegno,ncf,nocc
      $     ,norb,ispin,iocc)
 #include "implicit.h"
-#include "priunit.h"
       integer*2 ne,trou,part,icomp,iconf,isegno
       dimension nd(*),ne(*),trou(*),part(*),icomp(*),iconf(*),isegno(*)
       equivalence (ip1,ib1),(ip2,ib2)
@@ -4892,7 +4861,6 @@ c------------------------------------------------------------------------
 
       IMPLICIT REAL*8 (A-H,O-Y), LOGICAL*1 (Z)
 
-#include "priunit.h"
       integer*2 ne,trou,part,ispinfe,iorbfe
       integer*1 flip
       dimension flip(*),ne(*),nd(*),trou(*),part(*),ispinfe(*),iorbfe(*)
@@ -5254,7 +5222,6 @@ C
       DIMENSION VSRAO(NBAST,NBAST),H1AO(*)
 C
 #include "inforb.h"
-#include "priunit.h"
 C
 
          IH1AO = 0
@@ -5295,7 +5262,6 @@ C
 c-----------------------------------------------------
       subroutine getnorm(ia,ic,ie,ig,norm)
 #include "implicit.h"
-#include "priunit.h"
       dimension nv(4)
       integer ia,ic,ie,ig,norm,nv,i,j,jmax,imax,ndum
 
@@ -5336,7 +5302,6 @@ c      write (6,'(''norm ou'',8I3)') nv(1),nv(2),nv(3),nv(4)
 c-----------------------------------------------------
       subroutine nwadd(nwall,nadd)
 #include "implicit.h"
-#include "priunit.h"
       nwall=nwall+nadd
 c      write (lupri,*) 'Alloc  :',nadd/8,nwall/8
 c      write (lupri,*) 'Alloc  :',nadd,nwall
@@ -5346,7 +5311,6 @@ c      call flshfo(lupri)
 c-----------------------------------------------------
       subroutine nwdel(nwall,ndel)
 #include "implicit.h"
-#include "priunit.h"
       nwall=nwall-ndel
 c      write (lupri,*) 'Dealloc:',ndel/8,nwall/8
 c      write (lupri,*) 'Dealloc:',ndel,nwall
