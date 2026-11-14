@@ -21,6 +21,8 @@ set(ExternalProjectCMakeArgs
     -DENABLE_64BIT_INTEGERS=${ENABLE_64BIT_INTEGERS}
     )
 
+set(ExternalProjectSourceDir ${PROJECT_SOURCE_DIR}/DALTON/gen1int/subtree)
 add_external(gen1int)
+unset(ExternalProjectSourceDir)
 
 add_dependencies(gen1int_interface gen1int)

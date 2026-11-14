@@ -1,6 +1,15 @@
 include(ExternalProject)
 
+# add_external(<project> [<test command>])
+# The sources are taken from ${ExternalProjectSourceDir} if set,
+# otherwise from external/<project> (git submodule).
 macro(add_external _project)
+
+    if(ExternalProjectSourceDir)
+        set(_external_source_dir ${ExternalProjectSourceDir})
+    else()
+        set(_external_source_dir ${PROJECT_SOURCE_DIR}/external/${_project})
+    endif()
 
     find_program(DALTON_PYTHON_EXECUTABLE NAMES python3 python)
     if(NOT DALTON_PYTHON_EXECUTABLE)
@@ -11,7 +20,7 @@ macro(add_external _project)
         COMMAND ${DALTON_PYTHON_EXECUTABLE} ${PROJECT_SOURCE_DIR}/cmake/check_external_timestamp.py
                        ${PROJECT_BINARY_DIR}/external/${_project}-stamp/${_project}-configure
                        ${PROJECT_BINARY_DIR}/external/${_project}-stamp
-                       ${PROJECT_SOURCE_DIR}/external/${_project}
+                       ${_external_source_dir}
     )
 
     set(_testing_command "${ARGV1}")
@@ -20,7 +29,7 @@ macro(add_external _project)
        ExternalProject_Add(${_project}
            DOWNLOAD_COMMAND echo
            DOWNLOAD_DIR ${PROJECT_SOURCE_DIR}
-           SOURCE_DIR ${PROJECT_SOURCE_DIR}/external/${_project}
+           SOURCE_DIR ${_external_source_dir}
            BINARY_DIR ${PROJECT_BINARY_DIR}/external/${_project}-build
            STAMP_DIR ${PROJECT_BINARY_DIR}/external/${_project}-stamp
            TMP_DIR ${PROJECT_BINARY_DIR}/external/${_project}-tmp
@@ -34,7 +43,7 @@ macro(add_external _project)
        ExternalProject_Add(${_project}
            DOWNLOAD_COMMAND echo
            DOWNLOAD_DIR ${PROJECT_SOURCE_DIR}
-           SOURCE_DIR ${PROJECT_SOURCE_DIR}/external/${_project}
+           SOURCE_DIR ${_external_source_dir}
            BINARY_DIR ${PROJECT_BINARY_DIR}/external/${_project}-build
            STAMP_DIR ${PROJECT_BINARY_DIR}/external/${_project}-stamp
            TMP_DIR ${PROJECT_BINARY_DIR}/external/${_project}-tmp

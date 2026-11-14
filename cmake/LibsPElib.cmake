@@ -46,7 +46,9 @@ if(ENABLE_PELIB)
         -DENABLE_PDE=${ENABLE_PDE}
         -DHOST_PROGRAM=${PE_HOST_PROGRAM}
         )
+    set(ExternalProjectSourceDir ${PROJECT_SOURCE_DIR}/DALTON/pelib/subtree)
     add_external(pelib)
+    unset(ExternalProjectSourceDir)
     add_dependencies(pelib_interface pelib)
     if(ENABLE_GEN1INT)
         add_dependencies(pelib gen1int_interface)

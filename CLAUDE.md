@@ -6,7 +6,7 @@ Dalton is a quantum-chemistry program (LGPL 2.1), mostly fixed-form Fortran (`.F
 
 ## Build
 
-The required submodules live in `external/` (gen1int, pelib, libxc). If they are missing, run `git submodule update --init --recursive`.
+The only submodule is `external/libxc`. If it is missing, run `git submodule update --init --recursive`. Gen1Int and PElib are git subtrees in `DALTON/gen1int/subtree` and `DALTON/pelib/subtree` (squashed); they are still built as CMake external projects through `add_external` in `cmake/ConfigExternal.cmake`, with `ExternalProjectSourceDir` pointing at the subtree. Update one with, for example, `git subtree pull --squash --prefix=DALTON/pelib/subtree https://gitlab.com/pe-software/pelib.git <ref>`.
 
 ```
 ./setup [options] <build_dir>     # wraps cmake; writes <build_dir>/setup_command
