@@ -73,3 +73,5 @@ To add a new source file, list it in `cmake/SourcesDALTON.cmake`, under fixed or
 The tree contains many untracked personal files. These include backup copies with suffixes such as `*.F.0`, `*.F.1`, `*.F_debug`, and `*.F_<topic>`, plus `SAVE/` and `RCS/` directories, top-level `TEST-*`/`TEST_*` scratch runs, and the `build_*` directories. They are not part of the build. When editing, change the real source file (for example `sirfck.F`), not its backups, and do not stage these extra files.
 
 Commit messages follow the format `hjaaj. <description>`.
+
+Any change inside a subtree (currently `DALTON/gen1int/subtree` and `DALTON/pelib/subtree`) must be committed separately, in a commit that touches only that one subtree. Put changes elsewhere in Dalton, such as interface code or cmake files, in their own commits. This keeps subtree changes easy to send back upstream (for example with `git subtree push` or `git subtree split --prefix=<subtree>`) if wanted.
