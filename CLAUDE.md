@@ -6,7 +6,7 @@ Dalton is a quantum-chemistry program (LGPL 2.1), mostly fixed-form Fortran (`.F
 
 ## Build
 
-The required submodules live in `external/` (gen1int, pelib, libxc). If they are missing, run `git submodule update --init --recursive`.
+The only submodule is `external/libxc`. If it is missing, run `git submodule update --init --recursive`. Gen1Int and PElib are git subtrees in `DALTON/gen1int/subtree` and `DALTON/pelib/subtree` (squashed); they are still built as CMake external projects through `add_external` in `cmake/ConfigExternal.cmake`, with `ExternalProjectSourceDir` pointing at the subtree. Update one with, for example, `git subtree pull --squash --prefix=DALTON/pelib/subtree https://gitlab.com/pe-software/pelib.git <ref>`.
 
 ```
 ./setup [options] <build_dir>     # wraps cmake; writes <build_dir>/setup_command
@@ -73,3 +73,5 @@ To add a new source file, list it in `cmake/SourcesDALTON.cmake`, under fixed or
 The tree contains many untracked personal files. These include backup copies with suffixes such as `*.F.0`, `*.F.1`, `*.F_debug`, and `*.F_<topic>`, plus `SAVE/` and `RCS/` directories, top-level `TEST-*`/`TEST_*` scratch runs, and the `build_*` directories. They are not part of the build. When editing, change the real source file (for example `sirfck.F`), not its backups, and do not stage these extra files.
 
 Commit messages follow the format `hjaaj. <description>`.
+
+Any change inside a subtree (currently `DALTON/gen1int/subtree` and `DALTON/pelib/subtree`) must be committed separately, in a commit that touches only that one subtree. Put changes elsewhere in Dalton, such as interface code or cmake files, in their own commits. This keeps subtree changes easy to send back upstream (for example with `git subtree push` or `git subtree split --prefix=<subtree>`) if wanted.

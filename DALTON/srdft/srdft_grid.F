@@ -39,7 +39,7 @@ C*****************************************************************************
       PARAMETER (D0=0.0D0)
       LOGICAL TEST
 
-      INTEGER*4 NAT, ZAN
+      INTEGER   NAT, ZAN
       COMMON /INFOA/ C(3,MXCENT),NAT,ZAN(MXCENT)
 
 #include "dftwrk.h"
@@ -174,7 +174,7 @@ C*****************************************************************************
 #include "dftwrk.h"
 #include "mxcent.h"
 
-      INTEGER*4 NAT, ZAN
+      INTEGER   NAT, ZAN
       COMMON /INFOA/ C(3,MXCENT),NAT,ZAN(MXCENT)
 
 #include "dummy.h"
@@ -913,7 +913,7 @@ C*****************************************************************************
 
       Integer, PARAMETER :: MAXBFN=1000
 
-      INTEGER*4 NAT, ZAN
+      INTEGER   NAT, ZAN
       COMMON /INFOA/ C(3,MXCENT),NAT,ZAN(MXCENT)
 
       DIMENSION RJ(IVECL,NAT),
