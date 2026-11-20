@@ -380,6 +380,7 @@ C     all duplicates by testing  880601 TUH
 C
 #include "implicit.h"
 #include "priunit.h"
+C
 #include "maxorb.h"
 #include "mxcent.h"
 #include "maxaqn.h"
@@ -533,6 +534,7 @@ C     to be square matrices in full dimension without symmetry reduction
 C     in size. Remember to zero out the fock matrices before starting
 C     to accumulate.
 C
+C*****************************************************************************
 #include "implicit.h"
       PARAMETER (DP5 = 0.50D00)
       INTEGER P, Q, R, S
@@ -784,7 +786,7 @@ C
 #include "maxaqn.h"
       PARAMETER (TEN14 = 1.1D14)
       LOGICAL   SRINTS, SPNORB
-      DIMENSION BUF(LBUF)
+      REAL*8    BUF(LBUF)
       INTEGER*4 IBUF4(LBUF*NIBUF), ICOUNT4
 #include "inftap.h"
 #include "nodint.h"
@@ -793,8 +795,6 @@ C
       INTEGER NBUF, NFLAGS, IRPOLD, ICROLD, ICTOLD, NBFOLD
       SAVE    NBUF, NFLAGS, IRPOLD, ICROLD, ICTOLD, NBFOLD
       CHARACTER*8 KEY
-C
-
 C
 C     Initialization
 C     ==============
@@ -968,7 +968,7 @@ C  /* Deck dr2pri */
          I = IAND(ISHFT(IJKL,-24),IBT08)
          J = IAND(ISHFT(IJKL,-16),IBT08)
          K = IAND(ISHFT(IJKL, -8),IBT08)
-         L = IAND(       IJKL,    IBT08)
+         L = IAND(      IJKL,     IBT08)
          IF (L .EQ. 0) THEN
             ICOOR = IAND(ISHFT(IJKL, -8),IBT08)
             IREPE = IAND(ISHFT(IJKL,-16),IBT08)
@@ -997,17 +997,17 @@ C
       INTEGER  IPNTNO(4,NINTMX,*), IPNTRP(3,NINTMX,*)
       INTEGER  NINDAB(NORBA*NORBB,2), NINDCD(NORBC*NORBD,2)
 
-      PARAMETER (LBUF_alloc = 600)
-      REAL*8    BUF(LBUF_alloc)
-      INTEGER*4 IBUF4(LBUF_alloc*2)
 #include "nuclei.h"
 #include "twocom.h"
 #include "dorps.h"
 #include "symmet.h"
 #include "eribuf.h"
       LOGICAL, PARAMETER :: SPNORB = .FALSE.
-      SAVE BUF, IBUF4, ICOUNT, NBUFCL
-C
+
+      PARAMETER (LBUF_alloc = 600)
+      REAL*8    BUF(LBUF_alloc)
+      INTEGER*4 IBUF4(LBUF_alloc*2)
+      SAVE      BUF, IBUF4, ICOUNT, NBUFCL
 
 C
       IF (IPRINT .GT. 6) CALL HEADER('Subroutine MG2OUT',-1)
@@ -1236,11 +1236,8 @@ C
 #include "symmet.h"
 #include "drw2el.h"
 C
-Cholesky
+C ccdeco.h : Cholesky
 #include "ccdeco.h"
-Cholesky
-C
-
 C
       IF (LBUF .NE. LDSBUF) THEN
         WRITE (LUPRI,*) 'LBUF  :',LBUF
