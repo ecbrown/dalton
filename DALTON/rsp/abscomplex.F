@@ -60,7 +60,7 @@ C NCONF
 #include "infrsp.h"
 C
       LOGICAL NEWDEF, ALLCOMP, NXTLAB
-      PARAMETER ( NTABLE = 40 )
+      PARAMETER ( NTABLE = 41 )
       PARAMETER ( THRFRQ=1.0D-14, THD=1.0D-6 )
       CHARACTER PROMPT*1, WORD*7, WORD1*7, TABLE(NTABLE)*7
       CHARACTER*8 DIPLEN(3),ANGMOM(3),THETA(6),RTNLBL(2),LABFND
@@ -81,7 +81,8 @@ c
      &            '.ZZCOMP','.IMAG F','.NBATCH','.NOREBD','.OLDCPP',
      &            '.MAX MI','.MAXITO','.EXCITA','.MAX MA','.THCPP ',
      &            '.REDUCE','.BATCH ','.IDRI  ','.GAMMA ','.DFREQ ',
-     &            '.DFREQI','.ELEMNT','.OTOFGA','.ALLELE','.VELOCI'/
+     &            '.DFREQI','.ELEMNT','.OTOFGA','.ALLELE','.VELOCI',
+     &            '.MCHDCH'/
 C
       NEWDEF = (WORD .EQ. '*ABSORP')
       ICHANG = 0
@@ -92,6 +93,7 @@ C     Set default values
       ABSLRS            = .TRUE.  !New linear response solver
       ABSLRS_MCD        = .FALSE. !Magnetic circular dichroism
       ABSLRS_MCHD       = .FALSE. !Magneto-chiral dichroism
+      ABSLRS_MCHD_CHK   = .FALSE. !Include A_abba trace check in MChD
       ABSLRS_NSCD       = .FALSE. !Nuclear-spin circular dichroism
       ABSLRS_IDRI       = .FALSE. !Intensity dependent refractive index
       ABS_GAMMA_ELEMENT = .FALSE. !Specific elements for GAMMA
@@ -116,7 +118,7 @@ C
                   IF (TABLE(I) .EQ. WORD) 
      &                GOTO (1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,
      &                     16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,
-     &                     31,32,33,34,35,36,37,38,39,40),I
+     &                     31,32,33,34,35,36,37,38,39,40,41),I
                END DO
                IF (WORD .EQ. '.OPTION') THEN
                  CALL PRTAB(NTABLE,TABLE,WORD1//' input keywords',LUPRI)
@@ -520,6 +522,13 @@ C              .ALLELE
                ABS_VELOCI=.TRUE.
                GOTO 100
 C
+C              .MCHDCH (.MCHDCHK)
+ 41            CONTINUE
+               ABSLRS_ALPHA    = .FALSE.
+               ABSLRS_MCHD     = .TRUE.
+               ABSLRS_MCHD_CHK = .TRUE.
+               GOTO 100
+C
             ELSE IF (PROMPT .EQ. '*') THEN
                GOTO 300
             ELSE
@@ -733,6 +742,11 @@ cC
             WRITE (LUPRI,'(A,L4)')
      &     ' Magneto-chiral circular dichroism requested: ABSLRS_MCHD=',
      &           ABSLRS_MCHD
+            IF (ABSLRS_MCHD_CHK) THEN
+               WRITE (LUPRI,'(A,L4)')
+     &     ' MChD A_abba trace check requested     : ABSLRS_MCHD_CHK=',
+     &              ABSLRS_MCHD_CHK
+            END IF
             WRITE(LUPRI,'(A,5(4F12.8))')
      &           ' at frequencies:',(ABS_FREQ_BETA_B(I),
      &            I=1,ABS_NFREQ_BETA_B)
@@ -2216,9 +2230,11 @@ C Loop for A
                 WRITE(LUFU,'(5X,A21,7X,3F10.6,2F16.6)')
      &        'A_aabb orientational average',(QRFFRQ(IQRF-1,I),I=1,3),
      &         A1TERMRE,A1TERMIM
-               WRITE(LUFU,'(5X,A21,7X,3F10.6,2F16.6)')
+               IF (ABSLRS_MCHD_CHK) THEN
+                  WRITE(LUFU,'(5X,A21,7X,3F10.6,2F16.6)')
      &         'A_abba orientational average',(QRFFRQ(IQRF-1,I),I=1,3),
      &         A2TERMRE,A2TERMIM
+               END IF
                   IFREQ=IFREQ+1
                   AREAABB(IFREQ) = A1TERMRE
                   AIMAABB(IFREQ) = A1TERMIM
@@ -2345,9 +2361,11 @@ C                  A2TERMIM = A2TERMIM - RES_BETA(IQRF,1)
             WRITE(LUFU,'(5X,A21,7X,3F10.6,2F16.6)')
      &           'A_aabb orientational average',(QRFFRQ(NQRF,I),I=1,3),
      &            A1TERMRE,A1TERMIM
-            WRITE(LUFU,'(5X,A21,7X,3F10.6,2F16.6)')
+            IF (ABSLRS_MCHD_CHK) THEN
+               WRITE(LUFU,'(5X,A21,7X,3F10.6,2F16.6)')
      &           'A_abba orientational average',(QRFFRQ(NQRF,I),I=1,3),
      &            A2TERMRE,A2TERMIM
+            END IF
                   IFREQ=IFREQ+1
                   AREAABB(IFREQ) = A1TERMRE
                   AIMAABB(IFREQ) = A1TERMIM
@@ -2373,8 +2391,16 @@ C                  A2TERMIM = A2TERMIM - RES_BETA(IQRF,1)
      &        DAMPING,' au =',
      &        DAMPING*XTEV,' eV =',
      &        DAMPING*XTKAYS,' cm-1'
-         WRITE(LUPRI,'(T5,A)') '','NOTE:',
-     &'The real and imaginary part of A_abba should be zero.',
+         WRITE(LUPRI,'(T5,A)') '','NOTE:'
+         IF (ABSLRS_MCHD_CHK) THEN
+            WRITE(LUPRI,'(T5,A)')
+     &'The real and imaginary part of A_abba should be zero.'
+         ELSE
+            WRITE(LUPRI,'(T5,A)')
+     &'Calculation of A_abba is skipped by default (use .MCHDCHK to'
+     &//' enable it).'
+         END IF
+         WRITE(LUPRI,'(T5,A)')
      &'The quadratic response functions are collected in a separate'
      &//' file called MCHD_QRF.list.',
      &'You can copy it from the tmp dir using the -get flag of the'
@@ -2397,13 +2423,19 @@ C                  A2TERMIM = A2TERMIM - RES_BETA(IQRF,1)
      &   GREABG(IFREQ)*0.25D0
          DICHRO(IFREQ)=(FREQ_BETA_B(IFREQ)/5.0D0)*AREAABB(IFREQ)*0.5D0+
      &   GIMABG(IFREQ)*0.25D0
-         WRITE(LUPRI,'(A6,F6.3,F14.6,F14.6,
-     &   F14.6,F14.6,F11.6,F11.6,F16.8,F16.8)')
-     &   "#MCHD#",FREQ_BETA_B(IFREQ),0.25D0*GREABG(IFREQ),
-     &   0.25D0*GIMABG(IFREQ),0.5D0*AREAABB(IFREQ),0.5D0*AIMAABB(IFREQ),
-     &   0.5D0*AREABBA(IFREQ),0.5D0*AIMABBA(IFREQ),
-     &   BIREFR(IFREQ),
-     &   DICHRO(IFREQ)
+         IF (ABSLRS_MCHD_CHK) THEN
+            WRITE(LUPRI,'(A6,F6.3,4F14.6,2F11.6,2F16.8)')
+     &      '#MCHD#',FREQ_BETA_B(IFREQ),0.25D0*GREABG(IFREQ),
+     &      0.25D0*GIMABG(IFREQ),0.5D0*AREAABB(IFREQ),
+     &      0.5D0*AIMAABB(IFREQ),0.5D0*AREABBA(IFREQ),
+     &      0.5D0*AIMABBA(IFREQ),BIREFR(IFREQ),DICHRO(IFREQ)
+         ELSE
+            WRITE(LUPRI,'(A6,F6.3,4F14.6,2A11,2F16.8)')
+     &      '#MCHD#',FREQ_BETA_B(IFREQ),0.25D0*GREABG(IFREQ),
+     &      0.25D0*GIMABG(IFREQ),0.5D0*AREAABB(IFREQ),
+     &      0.5D0*AIMAABB(IFREQ),'  not-avail','  not-avail',
+     &      BIREFR(IFREQ),DICHRO(IFREQ)
+         END IF
          END DO
          CALL GPCLOSE(LUFU,'KEEP')
       END IF
@@ -2843,7 +2875,8 @@ C
 C
 C     Operator and Cartesian index requirements for MChD/MChB:
 C     keep only the 6 Levi-Civita G_abg components, the 9 A_aabb
-C     components, and the 6 off-diagonal A_abba trace-check terms.
+C     components, and (if .MCHDCHK is set) the 6 off-diagonal A_abba
+C     trace-check terms.
 C
       IF (ABSLRS_MCHD) THEN
          IF (ALAB(2:8).NE.'DIPLEN' .OR. CLAB(2:8).NE.'ANGMOM') THEN
@@ -2855,7 +2888,8 @@ C
          ELSE IF (BLAB(3:8).EQ.'THETA') THEN
             IF (BLAB(1:2).NE.(ALAB(1:1)//CLAB(1:1)) .AND.
      &          BLAB(1:2).NE.(CLAB(1:1)//ALAB(1:1)) .AND.
-     &          .NOT.(ALAB(1:1).EQ.CLAB(1:1) .AND.
+     &          .NOT.(ABSLRS_MCHD_CHK .AND.
+     &                ALAB(1:1).EQ.CLAB(1:1) .AND.
      &                BLAB(1:1).EQ.BLAB(2:2))) DOHYP = .FALSE.
          ELSE
             DOHYP = .FALSE.
