@@ -2065,7 +2065,7 @@ C            LSAME; ILAENV, DSPTRI, DSPCON
 !     ..
       DAMAX = 0.0D0
       IF (N.LT.1 .OR. INCX.LE.0) RETURN
-      DAMAX = DX(1)
+      DAMAX = DABS(DX(1))
       IF (N.EQ.1) RETURN
       IF (INCX.EQ.1) THEN
          DO I = 2,N
