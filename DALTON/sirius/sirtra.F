@@ -137,6 +137,7 @@ C
 #include "inftap.h"
 C
       LOGICAL OPINTM, FNDLAB, OLDTRA, FEXIST
+      INTEGER IOS1, IOS2, LBINTM_FILE
 C
 C
 C     Find out if we need LUINTM (MOTWOINT):
@@ -219,8 +220,25 @@ C     ... use of old AOSRTINT.DA may be possible
             IF (FLAG(14)) THEN
                KTRLVL = ABS(ITRLVL)
                REWIND (LUINTM)
-               READ (LUINTM)
-               READ (LUINTM) LBINTM, JTRLVL
+               READ (LUINTM, IOSTAT=IOS1)
+               IOS2 = IOS1
+               IF (IOS1 .EQ. 0)
+     &            READ (LUINTM, IOSTAT=IOS2) LBINTM_FILE, JTRLVL
+               IF (IOS1 .NE. 0 .OR. IOS2 .NE. 0) THEN
+               ! MOTWOINT is empty or does not contain the expected
+               ! information: MO integrals not available (hjaaj Nov 2026)
+                  FLAG(14) = .FALSE.
+                  ICASE    = 2
+                  LSRTAO   = 0
+                  IF (IOS1 .NE. 0) THEN ! empty file, delete it
+                     CALL GPCLOSE(LUINTM,'DELETE')
+                     IF (FCKTRA_TYPE .LE. 0)
+     &                  CALL GPOPEN(LUINTM,FNINTM,'UNKNOWN',' ',
+     &                              'UNFORMATTED',IDUMMY,.FALSE.)
+                  END IF
+                  GO TO 300
+               END IF
+               LBINTM = LBINTM_FILE
                ! Special tests because JTRLVL .gt. KTRLVL does not always mean all required integrals available
                IF (JTRLVL .EQ. 3 .AND. KTRLVL .EQ. 2) THEN
                   FLAG(14) = .FALSE. ! (aa|ii) and (ai|ai) missing
@@ -235,11 +253,17 @@ C     ... use of old AOSRTINT.DA may be possible
                END IF
                IF (.NOT. FLAG(14)) ICASE = 3
             END IF
+  300       CONTINUE
          ELSE
             FLAG(14) = .FALSE.
 C           no old luintm opened, then old integrals not available
-            IF (LUINTM .LE. 0) CALL GPOPEN(LUINTM,FNINTM,'UNKNOWN',' ',
-     &                                     'UNFORMATTED',IDUMMY,.FALSE.)
+C           For FCKTRA, MOTWOINT is opened and written in SIR_FCKTRA_DRIVER
+C           when needed; do not create an empty MOTWOINT here, because
+C           SIR_INTOPEN in a later module will then try to read
+C           information from it (hjaaj Nov 2026).
+            IF (LUINTM .LE. 0 .AND. FCKTRA_TYPE .LE. 0)
+     &         CALL GPOPEN(LUINTM,FNINTM,'UNKNOWN',' ',
+     &                     'UNFORMATTED',IDUMMY,.FALSE.)
          END IF
          IF (OLDTRA .AND. ICASE .GT. 0) THEN
             NINFO = NINFO + 1
