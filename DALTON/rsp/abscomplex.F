@@ -2135,6 +2135,7 @@ c -------------------------------------------------------------------
          A1TERMIM = 0.0
          A2TERMRE = 0.0
          A2TERMIM = 0.0
+         IF (NQRF .GT. 0) THEN
          IFREQ=0
 C Loop for G         
          DO IQRF=1,NQRF
@@ -2352,6 +2353,18 @@ C                  A2TERMIM = A2TERMIM - RES_BETA(IQRF,1)
                   AIMAABB(IFREQ) = A1TERMIM
                   AREABBA(IFREQ) = A2TERMRE
                   AIMABBA(IFREQ) = A2TERMIM
+         ELSE
+            WRITE(LUFU,'(5X,A)')
+     &         'No symmetry-allowed MChD quadratic response functions.'
+            DO IFREQ=1,NFREQ_BETA_B
+               GREABG(IFREQ)  = 0.0D0
+               GIMABG(IFREQ)  = 0.0D0
+               AREAABB(IFREQ) = 0.0D0
+               AIMAABB(IFREQ) = 0.0D0
+               AREABBA(IFREQ) = 0.0D0
+               AIMABBA(IFREQ) = 0.0D0
+            END DO
+         END IF
 
          WRITE(LUFU,'(A)')' '
          CALL PRSYMB(LUFU,'-',94,1)
@@ -2828,12 +2841,25 @@ C
      &       CLAB(2:8).NE.'ANGMOM') DOHYP = .FALSE.
       END IF
 C
-C     Operator requirement for MCHD
+C     Operator and Cartesian index requirements for MChD/MChB:
+C     keep only the 6 Levi-Civita G_abg components, the 9 A_aabb
+C     components, and the 6 off-diagonal A_abba trace-check terms.
 C
       IF (ABSLRS_MCHD) THEN
-         IF (ALAB(2:8).NE.'DIPLEN' .OR.
-     &       (BLAB(2:8).NE.('ANGMOM') .AND. BLAB(3:8).NE.'THETA') .OR.
-     &       CLAB(2:8).NE.'ANGMOM') DOHYP = .FALSE.
+         IF (ALAB(2:8).NE.'DIPLEN' .OR. CLAB(2:8).NE.'ANGMOM') THEN
+            DOHYP = .FALSE.
+         ELSE IF (BLAB(2:8).EQ.'ANGMOM') THEN
+            IF (ALAB(1:1).EQ.BLAB(1:1) .OR.
+     &          ALAB(1:1).EQ.CLAB(1:1) .OR.
+     &          BLAB(1:1).EQ.CLAB(1:1)) DOHYP = .FALSE.
+         ELSE IF (BLAB(3:8).EQ.'THETA') THEN
+            IF (BLAB(1:2).NE.(ALAB(1:1)//CLAB(1:1)) .AND.
+     &          BLAB(1:2).NE.(CLAB(1:1)//ALAB(1:1)) .AND.
+     &          .NOT.(ALAB(1:1).EQ.CLAB(1:1) .AND.
+     &                BLAB(1:1).EQ.BLAB(2:2))) DOHYP = .FALSE.
+         ELSE
+            DOHYP = .FALSE.
+         END IF
       END IF
 C
 C     Operator requirement for NSCD
