@@ -2409,14 +2409,14 @@ C                  A2TERMIM = A2TERMIM - RES_BETA(IQRF,1)
      &//' parameter .THCLR set in the input.',
      &'All values are given in a.u.'
          WRITE(LUPRI,'(A)') ''
-         CALL PRSYMB(LUPRI,'-',122,0)
-         WRITE(LUPRI,'(A6,A6,A14,A14,A14,A14,A11,A11,A16,A16)') '',
+         CALL PRSYMB(LUPRI,'-',126,0)
+         WRITE(LUPRI,'(A6,A10,4A14,2A11,2A16)') '',
      &   'FREQ',
      &   'Re(G_abg)','Im(G_abg)',
      &   'Re(A_aabb)','Im(A_aabb)',
      &   'Re(A_abba)','Im(A_abba)',
      &   "Birefringence",'Dichroism'
-         CALL PRSYMB(LUPRI,'-',122,0)
+         CALL PRSYMB(LUPRI,'-',126,0)
          DO IFREQ=1,NFREQ_BETA_B
          BIREFR(IFREQ)=(FREQ_BETA_B(IFREQ)/5.0D0)*AIMAABB(IFREQ)*
      &   0.5D0+
@@ -2424,13 +2424,13 @@ C                  A2TERMIM = A2TERMIM - RES_BETA(IQRF,1)
          DICHRO(IFREQ)=(FREQ_BETA_B(IFREQ)/5.0D0)*AREAABB(IFREQ)*0.5D0+
      &   GIMABG(IFREQ)*0.25D0
          IF (ABSLRS_MCHD_CHK) THEN
-            WRITE(LUPRI,'(A6,F6.3,4F14.6,2F11.6,2F16.8)')
+            WRITE(LUPRI,'(A6,1X,F9.6,4F14.6,2F11.6,2F16.8)')
      &      '#MCHD#',FREQ_BETA_B(IFREQ),0.25D0*GREABG(IFREQ),
      &      0.25D0*GIMABG(IFREQ),0.5D0*AREAABB(IFREQ),
      &      0.5D0*AIMAABB(IFREQ),0.5D0*AREABBA(IFREQ),
      &      0.5D0*AIMABBA(IFREQ),BIREFR(IFREQ),DICHRO(IFREQ)
          ELSE
-            WRITE(LUPRI,'(A6,F6.3,4F14.6,2A11,2F16.8)')
+            WRITE(LUPRI,'(A6,1X,F9.6,4F14.6,2A11,2F16.8)')
      &      '#MCHD#',FREQ_BETA_B(IFREQ),0.25D0*GREABG(IFREQ),
      &      0.25D0*GIMABG(IFREQ),0.5D0*AREAABB(IFREQ),
      &      0.5D0*AIMAABB(IFREQ),'  not-avail','  not-avail',
