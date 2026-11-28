@@ -1108,7 +1108,7 @@ C
       CALL DUNIT(TMP,NASHT)
       CALL DAXPY(N2ASHX,-1.0D0,UNO,1,TMP,1)
       VAL = DAMAX(N2ASHX,TMP,1) ! max abs value in TMP(NASHT,NASHT)
-      IF (VAL .LE. 1.d-14) RETURN
+      IF (VAL .LE. 1.d-10) RETURN
 C
       WRITE(LUPRI,'(/A/A)')
      &   'Active orbitals have been transformed to natural orbitals',
