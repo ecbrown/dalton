@@ -1012,13 +1012,27 @@ C
          CALL DCOPY(NUABCD,RJ000,1,HERINT,1)
       ELSE
 C
+C        Block length NB for the primitive quartets: all recursion
+C        levels are done for one block at a time, so that the block of
+C        HERINT and the work array (NB*NTUV each) stay in cache
+C        (hjaaj Nov 2026; before, each level streamed through the full
+C        NUABCD*NTUV arrays). Max. block length NBMAX about 256 kB/array;
+C        the NBLK blocks are made (almost) equally long, so that the last
+C        block is not much shorter than the others (e.g. NUABCD = NBMAX+3
+C        gives two blocks of about NUABCD/2). NB is a multiple of 8.
+C
+         NBMAX = MAX(8, (32768/NTUV/8)*8)
+         NBLK  = (NUABCD + NBMAX - 1)/NBMAX
+         NB    = (NUABCD + NBLK  - 1)/NBLK
+         NB    = MIN(NUABCD, ((NB + 7)/8)*8)
+C
 C        Allocate work space
 C        ===================
 C
          KHRWRK = 1
-         KLAST  = KHRWRK + NTUV*NUABCD
+         KLAST  = KHRWRK + NTUV*NB
          IF (KLAST .GT. LWORK) CALL STOPIT('HERI',' ',KLAST,LWORK)
-         MWHRSQ = MAX(MWHRSQ,NTUV*NUABCD)
+         MWHRSQ = MAX(MWHRSQ,NTUV*NB)
          LWTOT  = LWTOT + KLAST
          MWTOT  = MAX(MWTOT,LWTOT)
 C
@@ -1028,18 +1042,23 @@ C
          IPQX = IPQ0X + 1
          IPQY = IPQ0Y + 1
          IPQZ = IPQ0Z + 1
-         CALL DZERO(HERINT,NUABCD*NTUV)
-         DO 200 JVAL = 1, JMAX
-            IF (MOD(JMAX-JVAL,2).EQ.0) THEN
-               CALL HRECUR(HERINT,WORK(KHRWRK),JVAL,RJ000,PQX,PQY,PQZ,
-     &                     INDHER,JMAX,MAXDER,NUABCD,NTUV,IPQX,IPQY,
-     &                     IPQZ)
-            ELSE
-               CALL HRECUR(WORK(KHRWRK),HERINT,JVAL,RJ000,PQX,PQY,PQZ,
-     &                     INDHER,JMAX,MAXDER,NUABCD,NTUV,IPQX,IPQY,
-     &                     IPQZ)
-            END IF
-  200    CONTINUE
+         DO 100 IOFF = 1, NUABCD, NB
+            NI = MIN(NB, NUABCD - IOFF + 1)
+            DO 150 TUV = 1, NTUV
+               CALL DZERO(HERINT(IOFF,TUV),NI)
+  150       CONTINUE
+            DO 200 JVAL = 1, JMAX
+               IF (MOD(JMAX-JVAL,2).EQ.0) THEN
+                  CALL HRECUR(HERINT(IOFF,1),NUABCD,WORK(KHRWRK),NB,NI,
+     &                 JVAL,RJ000(IOFF,0),NUABCD,PQX(IOFF),PQY(IOFF),
+     &                 PQZ(IOFF),INDHER,JMAX,MAXDER,NTUV,IPQX,IPQY,IPQZ)
+               ELSE
+                  CALL HRECUR(WORK(KHRWRK),NB,HERINT(IOFF,1),NUABCD,NI,
+     &                 JVAL,RJ000(IOFF,0),NUABCD,PQX(IOFF),PQY(IOFF),
+     &                 PQZ(IOFF),INDHER,JMAX,MAXDER,NTUV,IPQX,IPQY,IPQZ)
+               END IF
+  200       CONTINUE
+  100    CONTINUE
          LWTOT  = LWTOT - KLAST
       END IF
 C
@@ -1072,16 +1091,20 @@ C
       RETURN
       END
 C  /* Deck hrecur */
-      SUBROUTINE HRECUR(CUR,OLD,JVAL,RJ000,PQX,PQY,PQZ,INDHER,JMAX,
-     &                  MAXDER,NUABCD,NTUV,IPQX,IPQY,IPQZ)
+      SUBROUTINE HRECUR(CUR,LDC,OLD,LDO,NUABCD,JVAL,RJ000,LDR,
+     &                  PQX,PQY,PQZ,INDHER,JMAX,MAXDER,NTUV,
+     &                  IPQX,IPQY,IPQZ)
+C
+C     One recursion level JVAL for NUABCD primitive quartets;
+C     CUR, OLD and RJ000 have leading dimensions LDC, LDO and LDR.
 C
 #include "implicit.h"
       INTEGER T, U, V, TUV
       LOGICAL PQXGT0, PQYGT0, PQZGT0
-      DIMENSION CUR(NUABCD,NTUV), OLD(NUABCD,NTUV),
+      DIMENSION CUR(LDC,NTUV), OLD(LDO,NTUV),
      &          INDHER(0:JTOP,0:JTOP,0:JTOP),
      &          PQX(NUABCD), PQY(NUABCD), PQZ(NUABCD),
-     &          RJ000(NUABCD,0:JMAX)
+     &          RJ000(LDR,0:JMAX)
 #include "doxyz.h"
 #include "hertop.h"
 C
