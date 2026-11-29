@@ -45,6 +45,7 @@ if(ENABLE_PELIB)
         -DUSE_MPIF=${PE_MPIF}
         -DENABLE_PDE=${ENABLE_PDE}
         -DHOST_PROGRAM=${PE_HOST_PROGRAM}
+        -DENABLE_NATIVE_ARCH=${ENABLE_NATIVE_ARCH}
         )
     set(ExternalProjectSourceDir ${PROJECT_SOURCE_DIR}/DALTON/pelib/subtree)
     add_external(pelib)
