@@ -159,8 +159,8 @@ C
             GO TO 9999
          END IF
 
-         CALL TRA_MO_TO_NO(DV,WRK(KFREE),WRK(KCMO),AOCC) ! NO or diagonalizing FDAC
-C        CALL TRA_MO_TO_NO(DV,UNO,CMO,AOCC)
+         CALL TRA_MO_TO_NO(DV,WRK(KFREE),WRK(KCMO),AOCC,IPRMUL) ! NO or diagonalizing FDAC
+C        CALL TRA_MO_TO_NO(DV,UNO,CMO,AOCC,IPRINT)
 
          DO I = 1, NASHT
             IX = ISX(NISHT+I)

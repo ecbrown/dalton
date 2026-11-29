@@ -650,8 +650,8 @@ C
             END IF
          END IF
 
-         CALL TRA_MO_TO_NO(WRK(KDV),WRK(KUNO),CMO,AOCC) ! NO or diagonalizing FDAC
-C        CALL TRA_MO_TO_NO(DV,UNO,CMO,AOCC)
+         CALL TRA_MO_TO_NO(WRK(KDV),WRK(KUNO),CMO,AOCC,IPRCNO) ! NO or diagonalizing FDAC
+C        CALL TRA_MO_TO_NO(DV,UNO,CMO,AOCC,IPRINT)
 
          IF (TRTONO .AND. IPRCNO .GE. 1) THEN
             IF (MCTYPE .EQ. 2) THEN
@@ -1073,15 +1073,19 @@ C        ... redo JWOP in case ISSMO should have changed in ORDRSS /hjaaj aug 04
       RETURN
       END
 
-      SUBROUTINE TRA_MO_TO_NO(DV,UNO,CMO,AOCC)
+      SUBROUTINE TRA_MO_TO_NO(DV,UNO,CMO,AOCC,IPRINT)
 
 !     1. diagonalize active density matrix DV
 !     2. copy NO occupation numbers to AOCC
 !     3. do MO to NO transformation w/o symmetry blocking (e.g. for TRACI)
+!     IPRINT .ge. 0: print info about the NO transformation
+!     (e.g. negative from population analysis in macro iterations,
+!      where CMO is a local copy)
 
       implicit none
       real*8 :: DV(NNASHX), CMO(NCMOT), AOCC(NASHT)
       real*8 :: UNO(NASHT,NASHT)
+      integer :: IPRINT
 
 #include "priunit.h"
 #include "inforb.h"
@@ -1110,10 +1114,12 @@ C
       VAL = DAMAX(N2ASHX,TMP,1) ! max abs value in TMP(NASHT,NASHT)
       IF (VAL .LE. 1.d-10) RETURN
 C
-      WRITE(LUPRI,'(/A/A)')
+      IF (IPRINT .GE. 0) THEN
+         WRITE(LUPRI,'(/A/A)')
      &   'Active orbitals have been transformed to natural orbitals',
      &   'Occupation numbers of the active natural orbitals:'
-      WRITE(LUPRI,'(5X,5F10.6,5X,5F10.6)') AOCC(1:NASHT)
+         WRITE(LUPRI,'(5X,5F10.6,5X,5F10.6)') AOCC(1:NASHT)
+      END IF
 C
       DO I = 1,NSYM
          NASHI  = NASH(I)
