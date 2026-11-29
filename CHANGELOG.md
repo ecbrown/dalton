@@ -40,8 +40,9 @@
   Used in MCSCF, MC-srDFT wave function optimization and linear response. Previously a third order transformation (gg|ga) was necessary. (H. J. Aa. Jensen)
 - Possibility to speed-up MP2-NO by neglecting two-electron MO integrals abs value less than new threhshold \.THR2EL. (H. J. Aa. Jensen)
 - New option \.MP2special for cheaper, approximate MP2 initial guess orbitals for MCSCF/MCsrDFT, without compromising MCSCF convergence. (H. J. Aa. Jensen)
-- New cmake option ENABLE\_NATIVE\_ARCH (setup --native): optimize for the CPU of the build machine (-march=native for GNU, -xHost for Intel compilers),
-  ca. 5-10% faster with gfortran for the tested cases; the executable may not run on other CPUs. (H. J. Aa. Jensen)
+- New cmake option ENABLE\_NATIVE\_ARCH, default ON: optimize for the CPU of the build machine (-march=native for GNU, -xHost for Intel, -tp=native for NVHPC compilers),
+  ca. 5-10% faster with gfortran for the tested cases. Use setup --portable (-DENABLE\_NATIVE\_ARCH=OFF) if the executable will be used on other (older) CPUs,
+  e.g. for Docker images, clusters with different node types, or distributed executables. (H. J. Aa. Jensen)
 - Removed legacy compiler flags, most importantly -ffloat-store for GNU compilers (only useful for 32-bit x87 floating point); ca. 20% less total CPU time for the test suite with gfortran.
   Note: compiler flags are saved in CMakeCache.txt at the first configuration, thus existing build directories must be configured again (e.g. with ./setup) to get the new flags. (H. J. Aa. Jensen)
 
