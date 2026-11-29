@@ -42,6 +42,8 @@
 - New option \.MP2special for cheaper, approximate MP2 initial guess orbitals for MCSCF/MCsrDFT, without compromising MCSCF convergence. (H. J. Aa. Jensen)
 - New cmake option ENABLE\_NATIVE\_ARCH (setup --native): optimize for the CPU of the build machine (-march=native for GNU, -xHost for Intel compilers),
   ca. 5-10% faster with gfortran for the tested cases; the executable may not run on other CPUs. (H. J. Aa. Jensen)
+- Removed legacy compiler flags, most importantly -ffloat-store for GNU compilers (only useful for 32-bit x87 floating point); ca. 20% less total CPU time for the test suite with gfortran.
+  Note: compiler flags are saved in CMakeCache.txt at the first configuration, thus existing build directories must be configured again (e.g. with ./setup) to get the new flags. (H. J. Aa. Jensen)
 
 ### Basis set changes
 - Corrected exponents and/or coefficients in the following cases (thanks to AI):

@@ -1,22 +1,8 @@
 if(CMAKE_CXX_COMPILER_ID MATCHES GNU)
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -g -Wall -fno-rtti -fno-exceptions")
-    if(${CMAKE_SYSTEM_PROCESSOR} MATCHES "i386")
-        set(CMAKE_CXX_FLAGS
-            "${CMAKE_CXX_FLAGS} -m32"
-            )
-    endif()
-    if(${CMAKE_SYSTEM_PROCESSOR} MATCHES "x86_64")
-        set(CMAKE_CXX_FLAGS
-            "${CMAKE_CXX_FLAGS} -m64"
-            )
-    endif()
     set(CMAKE_CXX_FLAGS_DEBUG   "-Og -g3")
     set(CMAKE_CXX_FLAGS_RELEASE "-g1 -O3 -ffast-math -funroll-loops -ftree-vectorize -Wno-unused")
     set(CMAKE_CXX_FLAGS_PROFILE "${CMAKE_CXX_FLAGS_RELEASE} -g -pg")
-    if(NOT ${CMAKE_SYSTEM_NAME} STREQUAL "Darwin")
-        # radovan: vpotdamp code needs this
-        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -march=native")
-    endif()
     if (ENABLE_CODE_COVERAGE)
         set (CMAKE_CXX_FLAGS
             "${CMAKE_CXX_FLAGS} -fprofile-arcs -ftest-coverage")

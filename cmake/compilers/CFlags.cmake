@@ -1,15 +1,5 @@
 if(CMAKE_C_COMPILER_ID MATCHES GNU)
-    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -std=c99 -DRESTRICT=restrict -DFUNDERSCORE=1 -DHAVE_NO_LSEEK64 -ffloat-store -Wall")
-    if(${CMAKE_SYSTEM_PROCESSOR} MATCHES "i386")
-        set(CMAKE_C_FLAGS
-            "${CMAKE_C_FLAGS} -m32"
-            )
-    endif()
-    if(${CMAKE_SYSTEM_PROCESSOR} MATCHES "x86_64")
-        set(CMAKE_C_FLAGS
-            "${CMAKE_C_FLAGS} -m64"
-            )
-    endif()
+    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -std=c99 -DRESTRICT=restrict -DFUNDERSCORE=1 -DHAVE_NO_LSEEK64 -Wall")
     set(CMAKE_C_FLAGS_DEBUG   "-Og -g3")
     set(CMAKE_C_FLAGS_RELEASE "-g1 -O3 -ffast-math -funroll-loops -ftree-vectorize -Wno-unused")
     set(CMAKE_C_FLAGS_PROFILE "${CMAKE_C_FLAGS_RELEASE} -g -pg")

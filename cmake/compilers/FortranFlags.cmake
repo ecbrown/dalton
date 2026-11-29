@@ -1,18 +1,8 @@
 if(CMAKE_Fortran_COMPILER_ID MATCHES GNU) # this is gfortran
     add_definitions(-DVAR_GFORTRAN)
-    set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -ffloat-store -fcray-pointer -fdec -std=legacy")
+    set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -fcray-pointer -fdec -std=legacy")
     if(CMAKE_Fortran_COMPILER_VERSION VERSION_GREATER 10.0.0)
         set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -fallow-invalid-boz -fallow-argument-mismatch")
-    endif()
-    if(${CMAKE_SYSTEM_PROCESSOR} MATCHES "i386")
-        set(CMAKE_Fortran_FLAGS
-            "${CMAKE_Fortran_FLAGS} -m32"
-            )
-    endif()
-    if(${CMAKE_SYSTEM_PROCESSOR} MATCHES "x86_64")
-        set(CMAKE_Fortran_FLAGS
-            "${CMAKE_Fortran_FLAGS} -m64"
-            )
     endif()
     set(CMAKE_Fortran_FLAGS_DEBUG   "-Og -g -fbacktrace -fcray-pointer -Wuninitialized")
     set(CMAKE_Fortran_FLAGS_RELEASE "-O3 -g1 -fbacktrace -ffast-math -funroll-loops -ftree-vectorize -w")
@@ -61,13 +51,7 @@ if(CMAKE_Fortran_COMPILER_ID MATCHES Intel)
     endif()
     if(ENABLE_BOUNDS_CHECK)
         set(CMAKE_Fortran_FLAGS
-            "${CMAKE_Fortran_FLAGS} -check all -debug all -fpstkchk -ftrapuv"
-            )
-    endif()
-    if(${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
-        message("--Switch off warnings due to incompatibility XCode 4 and Intel 11 on OsX 10.6")
-        set(CMAKE_Fortran_FLAGS
-            "${CMAKE_Fortran_FLAGS} -Qoption,ld,-w"
+            "${CMAKE_Fortran_FLAGS} -check all -debug all -ftrapuv"
             )
     endif()
 endif()
