@@ -1,0 +1,32 @@
+#!/usr/bin/env python
+#    aim_wfx_extfield
+#    ----------------
+#    Molecule:         H2O (C2v)
+#    Wave Function:    RHF / STO-3G + **AIM (.WFX, .BCP, .BASINS, .EXTFIELD, .CTOCD)
+#    Test Purpose:     Verify PGA-WFX-2.0 primitive unfolding, BCPs, IAS breathing & basins
+
+import os
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+from runtest_dalton import Filter, TestRun
+
+test = TestRun(__file__, sys.argv)
+
+f = Filter()
+f.add(string = 'Final HF energy:',
+      rel_tolerance = 1.0e-9)
+f.add(string = 'AIM WFX orthonormality',
+      abs_tolerance = 1.0e-11)
+f.add(from_string = '@  QTAIM (3,-1) Bond Critical Points Found:',
+      num_lines = 4,
+      abs_tolerance = 1.0e-6)
+f.add(from_string = '@  Magnetically Induced Current Density',
+      num_lines = 3,
+      abs_tolerance = 1.0e-6)
+f.add(string = '@  Sum_A N(Omega_A) =',
+      abs_tolerance = 1.0e-3)
+
+test.run(['aim_wfx_extfield.dal'], ['H2O_STO-3G.mol'], f={'out': f})
+
+sys.exit(test.return_code)

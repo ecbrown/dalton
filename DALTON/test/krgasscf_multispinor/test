@@ -1,0 +1,33 @@
+#!/usr/bin/env python
+#    krgasscf_multispinor
+#    --------------------
+#    Molecule:         LiH (R = 3.015 Bohr)
+#    Wave Function:    2-Component KR-SA-CASSCF(2e, 5 pairs, 14 spinors) / STO-3G
+#    Test Purpose:     Verify variational 2c-BP1e .KRCASSCF, SO=0 spin-free limit,
+#                      quaternion Z-vector .KRRSP, and spinor PGA-WFX-2.0 export
+
+import os
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+from runtest_dalton import Filter, TestRun
+
+test = TestRun(__file__, sys.argv)
+
+f = Filter()
+f.add(string = '@  Final KR-SA-GASSCF energy         :',
+      rel_tolerance = 1.0e-9)
+f.add(from_string = '@  Root    Weight          Total Energy (au)',
+      num_lines = 14,
+      mask = [1, 2, 3, 4],
+      abs_tolerance = 1.0e-7)
+f.add(from_string = '@  Root   ||g_orb^(I)||   ||Z_res||',
+      num_lines = 5,
+      mask = [1, 4, 5, 7],
+      abs_tolerance = 1.0e-6)
+f.add(string = '@  AIM Spinor orthonorm.',
+      abs_tolerance = 1.0e-11)
+
+test.run(['krgasscf_lih_14sp.dal', 'krgasscf_lih_so0.dal'], ['LiH_STO-3G.mol'], f={'out': f})
+
+sys.exit(test.return_code)

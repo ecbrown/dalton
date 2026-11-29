@@ -1,0 +1,10 @@
+BASIS
+STO-3G
+H2O canonical C2v geometry (Bohr)
+AIM PGA-WFX-2.0 + BCP + Basins + CTOCD + IAS wall-breathing test
+Atomtypes=2 Charge=0
+Charge=8.0 Atoms=1
+O     0.000000000000    0.000000000000    0.000000000000
+Charge=1.0 Atoms=2
+H1    0.000000000000    1.430428000000    1.107157000000
+H2    0.000000000000   -1.430428000000    1.107157000000

@@ -950,9 +950,15 @@ endif()
         DALTON/srdft/srfunctionals/VWN5_ERF_correlation.F
         DALTON/srdft/srfunctionals/VWN5_nomu_correlation.F)
     set(DALTON_srdft_FREE_SOURCES
-        DALTON/sirius/sir_ensembledft.F90)
+        DALTON/sirius/sir_ensembledft.F90
+        DALTON/sirius/sir_samcscf.F90
+        DALTON/rsp/rsp_samcscf.F90
+        DALTON/sirius/sir_krgasscf.F90
+        DALTON/rsp/rsp_krgasscf.F90
+        DALTON/aim/dalton_aim_wfx.F90)
     set(DALTON_FIXED_FORTRAN_SOURCES
         ${DALTON_FIXED_FORTRAN_SOURCES}
+        DALTON/sirius/sir_samcscf_bridge.F
         ${DALTON_srdft_SOURCES})
     set(DALTON_FREE_FORTRAN_SOURCES
         ${DALTON_FREE_FORTRAN_SOURCES}

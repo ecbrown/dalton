@@ -1,0 +1,12 @@
+BASIS
+STO-3G
+H2CO canonical C2v geometry (Bohr)
+Multi-spin 5S+3T SA-CASSCF(4e,4o) + Z-vector + Wigner-Eckart SOC test
+Atomtypes=3 Charge=0 Nosymmetry
+Charge=6.0 Atoms=1
+C     0.000000000000    0.000000000000    0.000000000000
+Charge=8.0 Atoms=1
+O     0.000000000000    0.000000000000    2.273000000000
+Charge=1.0 Atoms=2
+H1    0.000000000000    1.774000000000   -1.112000000000
+H2    0.000000000000   -1.774000000000   -1.112000000000

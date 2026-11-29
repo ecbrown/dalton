@@ -275,6 +275,34 @@ Necessary one-electron integrals \em{must} already be evaluated and available (A
 The two-electron integrals will be generated if needed and not available (AOTWOINT file).
 Invoke the modules {\her} and {\sir} for a single point energy calculation using old saved integral files (AOONEINT, AOPROPER, and - if not .DIRECT or .CHOLESKY - AOTWOINT).
 See Chapter~\ref{chap:sirius-inpref}.
+
+\item[\Key{AIM}]
+\index{AIM}\index{QTAIM}\index{WFX}\index{PGA-WFX-2.0}
+Invoke the native external-field Quantum Theory of Atoms in Molecules (\Sec{*AIM}) and
+\verb|PGA-WFX-2.0| backward-compatible expanded \verb|.wfx| exporter after wave function and response sections complete.
+This module is also activated automatically whenever a \Sec{*AIM} section is present in \verb|DALTON.INP|.
+\end{description}
+
+\subsection{External-Field QTAIM and Expanded WFX Module: \Sec{*AIM}}\label{subsec:aimwfx}
+
+The \Sec{*AIM} top-level input section unfolds contracted spherical/Cartesian basis shells and Abelian symmetry-adapted
+orbitals to unnormalized primitive Cartesian Gaussians (types $1\ldots 35$, verifying $L^2(\mathbb{R}^3)$ MO orthonormality
+$\max_{p,q}|\langle\phi_p|\phi_q\rangle - \delta_{pq}| < 10^{-11}$), exports standard AIMAll-compatible plus extended
+\verb|PGA-WFX-2.0| wave function files, locates $(3,-1)$ bond critical points (BCPs), evaluates dynamic interatomic-surface (IAS)
+wall-breathing displacements $u_n^{(1)}(\omega)$, and integrates zero-flux atomic basins.
+
+\begin{description}
+\item[\Key{WFX}] Write the backward-compatible \verb|PGA-WFX-2.0| expanded \verb|.wfx| file (default \verb|DALTON.wfx|).
+\item[\Key{WFXFILE}]\verb| |\newline
+\verb|READ (LUCMD,'(A)') AIM_WFX_FILE|\newline
+Specify a custom output path for the \verb|PGA-WFX-2.0| \verb|.wfx| file.
+\item[\Key{BCP}] Locate $(3,-1)$ bond critical points via damped Newton--Raphson on analytic 3D Cartesian AO density jets.
+\item[\Key{BASINS}] Integrate zero-flux QTAIM atomic basins ($N(\Omega_A)$, $Q(\Omega_A)$, $\mathbf{M}_1(\Omega_A)$, $G(\Omega_A)$, $G(\Omega_A)-K(\Omega_A)$) via Becke-weighted spherical quadrature and RK2 steepest-ascent attractor tracing.
+\item[\Key{EXTFIELD}] Export external electric/magnetic/EFG field metadata and compute linear-response IAS wall-breathing amplitudes.
+\item[\Key{CTOCD}] Compute magnetically induced linear-response 1-RDMs (\verb|BX|, \verb|BY|, \verb|BZ|) and real-space current densities $\mathbf{J}^{\mathbf{B}}(\mathbf{r})$.
+\item[\Key{SAROOT}]\verb| |\newline
+\verb|READ (LUCMD,*) AIM_SAROOT|\newline
+Select which SA-MCSCF root's relaxed 1-RDM defines the core natural-orbital block and QTAIM real-space density.
 \end{description}
 
 %hjaaj Feb 2003: next is redundant, do not mention but keep in code for now

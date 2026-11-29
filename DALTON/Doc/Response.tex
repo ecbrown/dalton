@@ -184,6 +184,39 @@ velocity integrals are available on the property integral file
 The calculated quantity gives a measure of the quality of the basis
 set\index{basis set!quality}.
 
+\item{\Key{SAFREQ}}\\
+\verb|READ (LUCMD,*) NFREQ_SA|\\
+\verb|READ (LUCMD,*) (FREQ_SA(I), I=1,NFREQ_SA)|\\
+Specify frequencies (in atomic units) for generalized state-averaged linear response
+polarizabilities $\alpha_{\mathrm{SA}}(\omega)$ and first-order response 1-RDMs under \Key{SAMCRSP}.
+
+\item{\Key{SAMCRSP}}
+Activate multi-symmetry and multi-spin state-averaged MCSCF response\index{SAMCRSP}\index{Z-vector!SA-MCSCF}\index{state interaction!spin-orbit}
+and state-interaction analysis using the ensemble saved on \verb|SIRIFC| by \Key{SAMCSCF} or \Key{MCAVER}.
+Computes coupled-perturbed SA-MCSCF Z-vector relaxed state 1-RDMs $\mathbf{D}_{\mathrm{rel}}^{(K)}$ and relaxed permanent dipoles,
+same-spin transition 1-RDMs $\gamma_{pq}^{IJ}$ (\verb|DIPLEN|, \verb|DIPVEL|, \verb|ANGMOM|), Wigner--Eckart spin-changing
+($|\Delta S|=1$) reduced 1-RDMs $\gamma_{pq}^{IJ,(1,0)}$ contracted with Breit--Pauli and effective-charge spin--orbit
+(\verb|X/Y/Z1SPNORB|, \verb|X/Y/Z1SPNSCA|), Fermi-contact, and spin-dipolar operators, diagonalizes the full
+$(\sum_k (2S_k+1))$-dimensional spin--orbit + external-field Hamiltonian, and solves the generalized SA linear response equations.
+
+\item{\Key{SAROOT}}\\
+\verb|READ (LUCMD,*) SAROOT_TARGET|\\
+Select the target SA root index $K$ highlighted in coupled-perturbed SA-MCSCF Z-vector relaxation
+and exported as the primary natural-orbital state in \Sec{*AIM} (also implicitly activates \Key{SAMCRSP}).
+
+\item{\Key{KRRSP}}
+Activate coupled-perturbed quaternion Z-vector response\index{KRRSP}\index{Z-vector!KR-SA-GASSCF} and relativistic
+spinor state-interaction analysis for 2-component \Key{KRGASSCF}, \Key{KRRASSCF}, and \Key{KRCASSCF} wavefunctions.
+Solves the coupled orbital--CI Z-vector equations (with SVD projection of redundant intra-GAS and zero-occupancy rotations)
+for state-specific orbital-relaxed 2-component spinor 1-RDMs $\mathbf{D}^{(I,\mathrm{rel})}$, relaxed permanent electric dipole moments,
+and state-to-state transition matrix elements $\langle\Psi_I|\hat{O}|\Psi_J\rangle$ across electric dipole (\verb|DIPLEN|),
+orbital angular momentum (\verb|ANGMOM|), spin ($\hat{\mathbf{S}}$), and magnetic Zeeman ($\hat{\mathbf{L}} + g_e\hat{\mathbf{S}}$) operators.
+
+\item{\Key{KRROOT}}\\
+\verb|READ (LUCMD,*) KRROOT_TARG|\\
+Select the target spinor state index $I$ highlighted in \Key{KRRSP} and exported as the primary Kramers-trace
+natural-orbital state in \Sec{*AIM} (also implicitly activates \Key{KRRSP}).
+
 \item{\Key{SOPPA(CCSD)}}
 Requests the second order polarization propagator approximation with
 coupled cluster singles and doubles amplitudes or the second order

@@ -1,0 +1,25 @@
+#!/usr/bin/env python
+#    samcscf_multispin
+#    -----------------
+#    Molecule:         LiH (R = 3.015 Bohr)
+#    Wave Function:    Multi-spin 5S + 3T SA-CASSCF(2e,5o) / STO-3G
+#    Test Purpose:     Verify .SAMCSCF multi-spin state-averaged optimization
+
+import os
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+from runtest_dalton import Filter, TestRun
+
+test = TestRun(__file__, sys.argv)
+
+f = Filter()
+f.add(string = 'Final State-Averaged MCSCF energy :',
+      rel_tolerance = 1.0e-9)
+f.add(from_string = '@  State   Group   Sym   Irrep   2S+1',
+      num_lines = 3,
+      abs_tolerance = 1.0e-8)
+
+test.run(['samcscf_multispin.dal', 'mcaver_2s.dal'], ['LiH_STO-3G.mol'], f={'out': f})
+
+sys.exit(test.return_code)

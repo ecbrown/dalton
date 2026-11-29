@@ -55,6 +55,8 @@ C
 #endif
       use pelib_interface, only: use_pelib, pelib_ifc_fock,
      &                           pelib_ifc_grad, pelib_ifc_energy
+      use sir_samcscf, only: lsamcscf, lmcaver_pending, siropt_samcscf
+      use sir_krgasscf, only: lkrgasscf, siropt_krgasscf
 
 #include "implicit.h"
 
@@ -119,6 +121,17 @@ C
 C *** WF_TYPE
 C
       RHF_CALC = MCTYPE .LE. 0
+      IF (.NOT.RHF_CALC .AND. LKRGASSCF) THEN
+         CALL SIROPT_KRGASSCF(WRK,LFREE,ICONV)
+         CALL QEXIT('SIROPT')
+         RETURN
+      END IF
+      IF (.NOT.RHF_CALC .AND.
+     &    (LSAMCSCF .OR. NMCAVER .GT. 1 .OR. LMCAVER_PENDING)) THEN
+         CALL SIROPT_SAMCSCF(WRK,LFREE,ICONV)
+         CALL QEXIT('SIROPT')
+         RETURN
+      END IF
 
       IF (RHF_CALC) THEN
          IF (DOHFSRDFT) THEN
@@ -3341,6 +3354,7 @@ C        Interface for primary and secondary basis sets (WK/UniKA/04-11-2002).
 C
 C *** end of subroutine WR_SIRIFC
 C
+      CALL SAMCSCF_WRITE_IFC_HOOK(LUSIFC,LAB123)
       WRITE (LUSIFC) LAB123,LABEOD
       CALL GPCLOSE(LUSIFC,'KEEP')
  9000 CALL QEXIT('WR_SIRIFC')

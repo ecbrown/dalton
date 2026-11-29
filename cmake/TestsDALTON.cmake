@@ -699,6 +699,11 @@ if (ENABLE_BENCHMARK)
 endif()
 
     add_dalton_runtest(cino                          "dalton;runtest;short;essential")
+    add_dalton_runtest(samcscf_multispin             "dalton;runtest;mcscf;short")
+    add_dalton_runtest(samcrsp_zvec_soc              "dalton;runtest;mcscf;rsp;short")
+    add_dalton_runtest(aim_wfx_extfield              "dalton;runtest;aim;short")
+    add_dalton_runtest(krgasscf_multispinor          "dalton;runtest;mcscf;short")
+    add_dalton_runtest(krrsp_zvec_odd_and_4gas       "dalton;runtest;mcscf;rsp;aim;short")
 
 # some srdft tests
     add_dalton_test(energy_srpbe0_mp2                       "dalton;srdft;energy;short;parallel;essential")

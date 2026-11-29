@@ -219,6 +219,14 @@ done
 export OUTFIL
 export WRKDIR
 
+# Default work memory per process: 16000 MB (16 GB = 2,048,000,000 REAL*8 words,
+# safely within 32-bit signed INTEGER*4 limit 2,147,483,647 on 94 GiB RAM)
+if [ -z "$WRKMEM" ]; then
+   DALTON_NODEMEM=${DALTON_NODEMEM:-16000}
+   WRKMEM=`expr $DALTON_NODEMEM \* 128000`
+   export WRKMEM
+fi
+
 # always search for basis sets in job work directory
 # (before standard dalton basis library in INSTALL_BASDIR, appended below)
 BASDIR="${BASDIR:+${BASDIR}:}$WRKDIR"
@@ -325,7 +333,7 @@ fi
 
 
 if [ -z "$DALTON_TMPDIR" ]; then  # not set as environment variable and not set with "-t dir" option
-    scratch_dir_candidates="$SCRATCH /global/work/$USER /scratch/$USER /work/$USER /work /scratch /scr /temp /tmp"
+    scratch_dir_candidates="/run/media/ecbrown/ssd4t/ecbrown/scratch/dalton $SCRATCH /global/work/$USER /scratch/$USER /work/$USER /work /scratch /scr /temp /tmp"
     for dir in $scratch_dir_candidates; do
         if [ -d "$dir" ]; then
             DALTON_TMPDIR=$dir
@@ -535,14 +543,20 @@ if [ -n "$DALTON_USE_GLOBAL_SCRATCH" ] ; then
    echo ' DALTON_USE_GLOBAL_SCRATCH is defined, so Dalton will use global scratch dir.'
 fi
 
-if [ $mpi_enabled = "ON" -a $optn -gt 1 ] ; then  # MPI parallel
+if [ $optn -gt 1 ] ; then  # Multi-rank MPI run: prevent N * 32 BLAS thread oversubscription
    if [ -z "$OMP_NUM_THREADS" ]; then
       export OMP_NUM_THREADS=1
       echo
       echo ' INFO : OMP_NUM_THREADS set to 1 because it was not defined by user'
-      echo ' INFO : and all the available cores are probably used by MPI.'
+      echo ' INFO : and multiple MPI ranks are active.'
       echo
    fi
+   export OPENBLAS_NUM_THREADS=${OPENBLAS_NUM_THREADS:-1}
+   export MKL_NUM_THREADS=${MKL_NUM_THREADS:-1}
+else  # Single-rank run (-N 1): default BLAS threads to all 24 physical cores unless overridden
+   export OMP_NUM_THREADS=${OMP_NUM_THREADS:-24}
+   export OPENBLAS_NUM_THREADS=${OPENBLAS_NUM_THREADS:-$OMP_NUM_THREADS}
+   export MKL_NUM_THREADS=${MKL_NUM_THREADS:-$OMP_NUM_THREADS}
 fi
 
 if [ -n "$DALTON_LAUNCHER" ] ; then
@@ -557,9 +571,9 @@ if [ -n "$DALTON_LAUNCHER" ] ; then
 elif [ $mpi_enabled = "ON" ] ; then
     is_OpenMPI=`$MPIEXEC --version | grep -i -c 'open.*mpi'`
     if [ $is_OpenMPI -gt 0 ] ; then
-       # For openMPI: if --bind-to none is not added, then e.g. "ctest -j 10" for "-np 1" will run all 10 jobs on CPU core 0
-       # and the remaining CPU cores will idle ... observed 03-May-2021)
-       DALTON_EXE="$MPIEXEC --bind-to none -np $optn $DALTON_EXECUTABLE"
+       # For openMPI: --bind-to none prevents pinning concurrent "-np 1" jobs to core 0,
+       # and --oversubscribe prevents OpenMPI 5 slot errors on hybrid P+E core topologies.
+       DALTON_EXE="$MPIEXEC --bind-to none --oversubscribe -np $optn $DALTON_EXECUTABLE"
     else
        DALTON_EXE="$MPIEXEC -np $optn $DALTON_EXECUTABLE"
     fi

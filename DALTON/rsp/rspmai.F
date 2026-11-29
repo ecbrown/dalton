@@ -59,6 +59,9 @@ C Driver for RESPONSE.
 C
       USE SO_INFO, ONLY: SO_ANY_ACTIVE_MODELS
       use pelib_interface, only: use_pelib
+      use rsp_samcscf, only: lsamcrsp, samcrsp_drv, samcrsp_reset_job
+      use sir_krgasscf, only: lkrgasscf
+      use rsp_krgasscf, only: lkrrsp, krrsp_drv, krrsp_reset_job
 
 #include "implicit.h"
 C
@@ -136,6 +139,8 @@ C
 C Define variables that are common for all perturbation symmetries
 C
       CALL RSPSET
+      CALL SAMCRSP_RESET_JOB()
+      CALL KRRSP_RESET_JOB()
 C
 C Read **RESPONS input
 C
@@ -317,6 +322,15 @@ C
      &                .OR. I.GT.0
       DORESP = DORESP .OR. ESRHFC
       TRPFLG = TRPFLG .OR. ESRHFC
+      IF (LKRRSP .OR. (LSAMCRSP .AND. LKRGASSCF)) THEN
+         CALL KRRSP_DRV(WRK,LWRK)
+         CALL FLSHFO(LUPRI)
+         IF (.NOT.DORESP) THEN
+            KFREE = 1
+            LFREE = LWRK
+            GOTO 9999
+         END IF
+      END IF
 C
 C     PERFORM INTEGRAL TRANSFORMATION
 C
@@ -566,6 +580,10 @@ C
 C     Call ZFS (Zero-Field Splitting) submodule
 C     ====================================================
       CALL ZFSDRV(WRK,LWRK)
+      IF (LSAMCRSP) THEN
+         CALL SAMCRSP_DRV(WRK(KTOT),LFREE)
+         CALL FLSHFO(LUPRI)
+      END IF
 C
       IF (.NOT.DORESP) GO TO 9999
 C
@@ -786,7 +804,9 @@ C
 C
 C     *******************************************
 C
-      IF (.NOT.SO_ANY_ACTIVE_MODELS()) 
+      IF (.NOT.SO_ANY_ACTIVE_MODELS() .AND.
+     &    .NOT.((LKRRSP .OR. (LSAMCRSP .AND. LKRGASSCF))
+     &          .AND. .NOT.DORESP))
      &   CALL MEMREL('End of RSPDRV',WRK,1,1,KFREE,LFREE)
 
       CALL QEXIT('RSPDRV')
@@ -985,6 +1005,9 @@ C     "BLOCK DATA RSPINF"
 C
       use SO_INFO, only: AORPA, AOHRP, DCRPA, AOSOP, AOSOC, AOCC2, 
      &                   SO_ANY_ACTIVE_MODELS, DCHRP
+      use rsp_samcscf, only: lsamcrsp, samcrsp_set_saroot,
+     &                       samcrsp_read_safreq
+      use rsp_krgasscf, only: lkrrsp, krrsp_set_root
 C
 #include "implicit.h"
 C
@@ -1002,7 +1025,7 @@ C
 #include "abslrs.h"
 C
       LOGICAL NEWDEF, SET, FORCE_AOSOP
-      PARAMETER ( NTABLE = 28 )
+      PARAMETER ( NTABLE = 33 )
       CHARACTER PROMPT*1, WORD*7, TABLE(NTABLE)*7, WORD1*7
 C
       SAVE TABLE, SET
@@ -1016,7 +1039,8 @@ C
      *            '.NODOIT', '.DFT-SO', '.PROP2A',
      *            '.TDA   ', '.CIS   ', '.SOPRPA',
      *            '.TRDQF ', '.AO-SOP', '.RPA(D)',
-     *            '.HRPAD'/
+     *            '.HRPAD ', '.SAMCRS', '.SAROOT',
+     *            '.SAFREQ', '.KRRSP ', '.KRROOT'/
       DATA SET /.FALSE./
 C
       FORCE_AOSOP = .FALSE.
@@ -1044,7 +1068,7 @@ C
                   IF (TABLE(I) .EQ. WORD) THEN
                      GO TO (1,2,3,4,5,6,7,8,9,10,
      *                      11,12,13,14,15,16,17,18,19,20,21,22,23,
-     *                      24,25,26,27,28), I
+     *                      24,25,26,27,28,29,30,31,32,33), I
                   END IF
   200          CONTINUE
                IF (WORD .EQ. '.OPTION') THEN
@@ -1188,6 +1212,22 @@ C              .PROP2Average
    28          CONTINUE ! .HRPAD
                   FORCE_AOSOP = .TRUE.
                   DCHRP = .TRUE.
+               GOTO 100
+   29          CONTINUE ! .SAMCRSP
+                  LSAMCRSP = .TRUE.
+               GOTO 100
+   30          CONTINUE ! .SAROOT
+                  CALL SAMCRSP_SET_SAROOT(LUCMD)
+               GOTO 100
+   31          CONTINUE ! .SAFREQ
+                  CALL SAMCRSP_READ_SAFREQ(LUCMD)
+               GOTO 100
+   32          CONTINUE ! .KRRSP
+                  LKRRSP = .TRUE.
+               GOTO 100
+   33          CONTINUE ! .KRROOT
+                  LKRRSP = .TRUE.
+                  CALL KRRSP_SET_ROOT(LUCMD)
                GOTO 100
             ELSE IF (PROMPT .EQ. '*') THEN
                GO TO 300

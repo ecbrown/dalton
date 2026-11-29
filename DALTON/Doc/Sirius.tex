@@ -1894,6 +1894,52 @@ Some of the options also affect a QC-HF optimization.
   maximum dimension of reduced space in NEO/NR iterations
   (default is based on \quotekw{.MAX MICRO ITERATIONS}, \quotekw{.STATE}, and \quotekw{.SIMULTANEOUS ROOTS}).
 
+\item[\Key{MCAVER}] \ \\
+  \kw{READ (LUINP,*) NMCAVER} \\
+  \kw{READ (LUINP,*) (IROOT(I), I=1,NMCAVER)} \\
+  \kw{READ (LUINP,*) (WEIGHT\_MCAVER(I), I=1,NMCAVER)} \\
+  State-averaged CASSCF/RASSCF optimization\index{state-averaged MCSCF}\index{MCSCF!state-averaged}
+  over \kw{NMCAVER} roots within the spatial symmetry (\kw{.SYMMETRY}) and spin multiplicity (\kw{.SPIN MULTIPLICITY})
+  specified under \Sec{CONFIGURATION INPUT}. State weights are normalized automatically so $\sum_i w_i = 1$.
+
+\item[\Key{SAMCSCF}] \ \\
+  \kw{READ (LUINP,*) NSAGRP} \\
+  \kw{DO IGRP = 1, NSAGRP} \\
+  \kw{  READ (LUINP,*) ISASYM(IGRP), ISASPIN(IGRP), NSAROOT(IGRP)} \\
+  \kw{  READ (LUINP,*) (SA\_WEIGHT(IR,IGRP), IR=1,NSAROOT(IGRP))} \\
+  \kw{END DO} \\
+  Multi-symmetry and multi-spin state-averaged CASSCF/RASSCF optimization\index{multi-spin SA-MCSCF}\index{SAMCSCF}
+  in a single common orthonormal molecular orbital basis. Each group \kw{IGRP} specifies its Abelian point-group
+  symmetry \kw{ISASYM} ($1\ldots\mathrm{NSYM}$), spin multiplicity $2S+1 =$ \kw{ISASPIN}, number of CI roots \kw{NSAROOT},
+  and root weights (normalized automatically so the total ensemble weight $\sum_{g,r} w_{g,r} = 1$).
+  For example, \kw{NSAGRP = 2} with \kw{(1, 1, 5)} and \kw{(1, 3, 3)} optimizes a 5-singlet + 3-triplet ensemble
+  simultaneously and writes a labeled \verb|"SAMCSCF "| record to \verb|SIRIFC| for downstream \Sec{*RESPONSE}
+  (\Key{SAMCRSP}) and \Sec{*AIM} (\Key{WFX}) analyses.
+
+\item[\Key{KRGASSCF}] \ \\
+  \kw{READ (LUINP,*) M\_INACT, N\_ACTEL, N\_GAS, N\_KRROOTS} \\
+  \kw{DO IGAS = 1, N\_GAS} \\
+  \kw{  READ (LUINP,*) M\_PAIR(IGAS), MIN\_CUM\_EL(IGAS), MAX\_CUM\_EL(IGAS)} \\
+  \kw{END DO} \\
+  Variational 2-component Kramers-restricted (\kw{KR}) and finite-$\mathbf{B}$ Kramers-unrestricted (\kw{KU})
+  state-averaged Generalized Active Space SCF optimization\index{KR-SA-GASSCF}\index{KRGASSCF}\index{Kramers spinors}
+  ($N_{\mathrm{GAS}} = 1\ldots 8$, supporting both even and odd active electron counts \kw{N\_ACTEL}).
+  Constructs the 2-component Hamiltonian $\hat{h}_{2\mathrm{c}} = \hat{h}_{\mathrm{scal}}\otimes I_2 + \frac{1}{2}\hat{\mathbf{h}}^{\mathrm{SO}}\cdot\boldsymbol{\sigma} + \frac{1}{2}\mathbf{B}\cdot(\hat{\mathbf{L}} + g_e\hat{\mathbf{S}})$
+  from scalar (\verb|ONEHAMIL| or \Key{DOUGLAS-KROLL}) and one-electron spin--orbit (\verb|X/Y/Z1SPNORB| or \Key{MNF-SO} \verb|X/Y/Z1MNF-SO|) AO integrals,
+  optimizes time-reversal-paired quaternion spinors ($\boldsymbol{\kappa}\in\mathfrak{sp}(M_K)$, or $\mathfrak{u}(2M_K)$ under \Key{BFIELD} / \Key{KUMAG}),
+  and writes a labeled \verb|"KRGASSCF"| record to \verb|SIRIFC| for \Sec{*RESPONSE} (\Key{KRRSP}) and \Sec{*AIM} (\Key{WFX}).
+  Shorthand aliases:
+  \begin{itemize}
+    \item \Key{KRCASSCF} (\kw{READ (LUINP,*) M\_INACT, N\_ACTEL, M\_CAS, N\_KRROOTS}): $N_{\mathrm{GAS}} = 1$ complete active space.
+    \item \Key{KRRASSCF} (\kw{READ (LUINP,*) M\_INACT, N\_ACTEL, M\_RAS1, M\_RAS2, M\_RAS3, MAX\_H1, MAX\_E3, N\_KRROOTS}): $N_{\mathrm{GAS}} = 3$ restricted active space.
+  \end{itemize}
+  Companion keywords (accepted in \Sec{*WAVE FUNCTIONS}, \Sec{SIRIUS}, \Sec{KRGASSCF}, or \Sec{OPTIMIZATION}):
+  \Key{KRROOTS} (\kw{N\_KRROOTS}), \Key{KRWEIGHT} (explicit state weights), \Key{GASSPC} (override cumulative GAS table),
+  \Key{BFIELD} (\kw{BX, BY, BZ} in a.u.), \Key{KUMAG} (force Kramers-unrestricted $\mathfrak{u}(2M_K)$ rotations),
+  \Key{KRFORCE} (keep $\mathfrak{sp}(M_K)$ time-reversal pairing even at $\mathbf{B}\neq\mathbf{0}$),
+  \Key{SOSCAL} (scale spin--orbit coupling, e.g., \kw{0.0} for exact non-relativistic equivalence),
+  \Key{MNFSO} (use mean-field \verb|X/Y/Z1MNF-SO| integrals), and \Key{KRCORE} (coupled second-order SVD Newton--Raphson stationarity for core-hole 4-GAS states).
+
 \item[\Key{NATONLY}]
   Activate TRACI option (default : program decides).\\
   Modified TRACI option where the inactive and secondary orbitals are not

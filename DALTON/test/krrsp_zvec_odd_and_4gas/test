@@ -1,0 +1,35 @@
+#!/usr/bin/env python
+#    krrsp_zvec_odd_and_4gas
+#    -----------------------
+#    Molecules:        OH (9e^- radical, R = 1.8324 Bohr) & HCl (R = 2.4086 Bohr)
+#    Wave Function:    2c KR/KU-SA-CASSCF (odd-e Kramers doublets + finite-Bz KU)
+#                      & 4-GAS Cl 2p_(1/2,3/2) core-hole .KRGASSCF + .KRRSP + **AIM
+#    Test Purpose:     Verify odd-electron Kramers degeneracy, finite-Bz KU Zeeman,
+#                      quaternion Z-vector relaxation, and N_GAS = 4 core-hole GASSCF
+
+import os
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+from runtest_dalton import Filter, TestRun
+
+test = TestRun(__file__, sys.argv)
+
+f = Filter()
+f.add(string = '@  Final KR-SA-GASSCF energy         :',
+      rel_tolerance = 1.0e-9)
+f.add(from_string = '@  Root    Weight          Total Energy (au)',
+      num_lines = 5,
+      mask = [1, 2, 3, 4],
+      abs_tolerance = 1.0e-7)
+f.add(from_string = '@  Root   ||g_orb^(I)||   ||Z_res||',
+      num_lines = 5,
+      mask = [1, 4, 5, 7],
+      abs_tolerance = 1.0e-6)
+f.add(string = '@  AIM Spinor orthonorm.',
+      abs_tolerance = 1.0e-11)
+
+test.run(['oh_odd_kr_zvec.dal', 'oh_odd_ku_bz.dal'], ['OH_STO-3G.mol'], f={'out': f})
+test.run(['hcl_4gas_corehole.dal'], ['HCl_STO-3G.mol'], f={'out': f})
+
+sys.exit(test.return_code)
