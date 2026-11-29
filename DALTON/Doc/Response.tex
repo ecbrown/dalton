@@ -1606,6 +1606,15 @@ Calculate the linear polarizability.
 \item{\Key{MCD}} \\
 Calculate the magnetic circular dichroism (MCD) and the Magnetic Optical Rotation Dispersion.
 
+\item{\Key{MCHD}} \\
+Calculate the axial Magneto-Chiral Dichroism (MChD) and Magneto-Chiral Birefringence (MChB) dispersion within the damped response formalism~\cite{cukras2016}\index{magneto-chiral dichroism}\index{magneto-chiral birefringence}\index{MChD}\index{MChB}.
+It requires specification of the \verb|.DIPLEN|, \verb|.ANGMOM|, and \verb|.THETA| integrals in the \verb|**INTEGRALS| input section, and optical frequencies via \Key{BFREQ} (or \Key{BFREQI}).
+By default, only the 15 quadratic response functions per frequency required for the physical orientational averages ($G'_{\alpha\beta,\gamma}$ and $A_{\alpha,\alpha\beta,\beta}$) are evaluated, while the quadrupole-trace check $A_{\alpha,\beta\beta,\alpha}$ is skipped (printed as \verb|not-avail|).
+See \verb|rsp_cpp_mchd| for an example of MChD calculations.
+
+\item{\Key{MCHDCHK}} \\
+Calculate the axial Magneto-Chiral Dichroism and Birefringence as in \Key{MCHD} (may be specified either instead of or alongside \Key{MCHD}), additionally evaluating the 6 off-diagonal quadratic response functions per frequency needed for the traceless-quadrupole convergence check $A_{\alpha,\beta\beta,\alpha}$ (which vanishes in exact arithmetic and approaches zero proportionally to \Key{THCLR}).
+
 \item{\Key{NSCD}} \\
 Calculate the Nuclear Spin Circular Dichroism (NSCD) and the Nuclear Spin Optical Rotation~\cite{vaara2014}.
 It requires specification of the \verb|.PSO| integrals in 
