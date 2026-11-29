@@ -34,6 +34,8 @@
 - Added interface to libxc (https://gitlab.com/libxc/libxc) for a wider selection of DFT functionals, including meta-GGAs. (Peter Reinholdt)
 
 ### Technical improvements
+- Performance improvement for CPP Magneto-Chiral Dichroism and Birefringence (.MCHD under \*ABSORP): only the 15 quadratic response functions per frequency contributing to the physical orientational averages are now evaluated by default.
+  Added new keyword .MCHDCHK to optionally include the 6 diagnostic traceless-quadrupole check components, and documented both .MCHD and .MCHDCHK in the manual. (Janusz Cukras)
 - Rewritten srDFT integration -- now grid points are read once from file and broadcasted to any MPI workers.
   Previously all MPI workers read the grid from their own DALTON.QUAD.nnnnn file - this change removes an I/O bottleneck if you run with many workers. (H. J. Aa. Jensen)
 - Performance improvement for .FCKTRA integral transformation: the second order integral transformation (gg|aa) plus (ga|ga)=\<gg|aa\> has been implemented.

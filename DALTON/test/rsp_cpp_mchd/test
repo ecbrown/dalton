@@ -18,6 +18,6 @@ f.add(re = '[XYZ]DIPLEN * [XYZ]DIPLEN',
 f.add(re = '#MCHD#',
       rel_tolerance = 1.0e-4)
 
-test.run(['mchd.dal'], ['h2o2.mol'], f={'out': f})
+test.run(['mchd.dal', 'mchd_default.dal'], ['h2o2.mol'], f={'out': f})
 
 sys.exit(test.return_code)
