@@ -129,9 +129,16 @@ if(ENABLE_NATIVE_ARCH)
         set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -march=native")
     elseif(CMAKE_Fortran_COMPILER_ID MATCHES Intel)
         set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -xHost")
+    elseif(CMAKE_Fortran_COMPILER_ID MATCHES NVHPC)
+        set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -tp=native")
     else()
         message(WARNING "ENABLE_NATIVE_ARCH: no native-architecture flag known for Fortran compiler ${CMAKE_Fortran_COMPILER_ID}")
     endif()
+elseif(CMAKE_Fortran_COMPILER_ID MATCHES NVHPC AND CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64")
+    # NVHPC compiles for the CPU of the build machine by default (-tp=host);
+    # x86-64-v3 (AVX2, e.g. Intel Haswell and newer) is portable to all
+    # recent x86-64 CPUs (and the minimum for nvfortran 25.3)
+    set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -tp=x86-64-v3")
 endif()
 
 if(DEFINED EXTRA_Fortran_FLAGS)

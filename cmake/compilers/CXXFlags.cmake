@@ -29,8 +29,8 @@ endif ()
 
 if(CMAKE_CXX_COMPILER_ID MATCHES NVHPC)
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Mpreprocess")
-    set(CMAKE_CXX_FLAGS_DEBUG   "-g -O0 -c9x")
-    set(CMAKE_CXX_FLAGS_RELEASE "-O3 -fast -Munroll -Mvect=idiom -c9x -DRESTRICT=restrict")
+    set(CMAKE_CXX_FLAGS_DEBUG   "-g -O0")
+    set(CMAKE_CXX_FLAGS_RELEASE "-O3 -fast -Munroll -Mvect=idiom -DRESTRICT=restrict")
     set(CMAKE_CXX_FLAGS_PROFILE "${CMAKE_CXX_FLAGS_RELEASE} -g -pg")
 endif()
 
@@ -55,9 +55,16 @@ if(ENABLE_NATIVE_ARCH)
         set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -march=native")
     elseif(CMAKE_CXX_COMPILER_ID MATCHES Intel)
         set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -xHost")
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES NVHPC)
+        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -tp=native")
     else()
         message(WARNING "ENABLE_NATIVE_ARCH: no native-architecture flag known for CXX compiler ${CMAKE_CXX_COMPILER_ID}")
     endif()
+elseif(CMAKE_CXX_COMPILER_ID MATCHES NVHPC AND CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64")
+    # NVHPC compiles for the CPU of the build machine by default (-tp=host);
+    # x86-64-v3 (AVX2, e.g. Intel Haswell and newer) is portable to all
+    # recent x86-64 CPUs (and the minimum for nvfortran 25.3)
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -tp=x86-64-v3")
 endif()
 
 if(DEFINED EXTRA_CXX_FLAGS)
