@@ -5,6 +5,28 @@
 {\it See {\rm CHANGELOG.md} in the root directory of the Dalton distribution (available from \\ {\rm \url{https://gitlab.com/dalton/dalton}} for 
 added and correted basis sets, performance improvements, bugs fixed etc. }
 
+\section{Local additions in this build (branch \texttt{ecbrown})}\label{sec:new-ecbrown}
+
+This manual was built from the working tree of the private \texttt{ecbrown} branch, based on the upstream
+development version \latestrelease. The following features are not part of any official \dalton\ release.
+The reference outputs of their tests were generated with this code itself, before its latest source changes,
+so the tests are regression checks only and do not validate the results independently.
+
+\begin{description}
+\setlength{\emergencystretch}{3em}
+ \item Multi-symmetry and multi-spin state-averaged MCSCF with \Key{SAMCSCF}; \Key{MCAVER} with more than one root
+  now uses the same optimizer (Section~\ref{ref-optinp}).
+ \item Two-component Kramers-restricted and Kramers-unrestricted state-averaged GASSCF with \Key{KRCASSCF},
+  \Key{KRGASSCF}, \Key{KRRASSCF} and the \Sec{KRGASSCF} input group (Sections~\ref{ref-geninp} and~\ref{ref-krgasinp}).
+ \item Z-vector, state-interaction, and linear-response analysis of these wave functions with \Key{SAMCRSP},
+  \Key{SAROOT}, \Key{SAFREQ}, \Key{KRRSP}, and \Key{KRROOT} in \Sec{*RESPONSE} (Section~\ref{sec:rspgeninp}).
+ \item QTAIM analysis and expanded \verb|.wfx| export (\verb|PGA-WFX-2.0|) with \Key{AIM} in \Sec{*DALTON} and the
+  \Sec{*AIM} module (Section~\ref{sec:aimwfx}).
+ \item \verb|dalton| script defaults: 16000~MB work memory (\verb|DALTON_NODEMEM|), 24 BLAS threads for
+  single-process runs, an additional default scratch directory, and \verb|--oversubscribe| for Open MPI
+  (Chapter~\ref{ch:starting}); compiled-in work memory 2048000000 words (Chapter~\ref{ch:maintain}).
+\end{description}
+
 \section{New features in Dalton2025}
 
 \begin{description}

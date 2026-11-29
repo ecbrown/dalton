@@ -23,10 +23,13 @@ How this is done is exemplified in the chapter on how to get started
 to give the program the memory needed for a given calculation. If no
 value to the shell 
 variable is supplied, the program will use the default value
-(64000000 words) which is
+(2048000000 words in the \verb|ecbrown| branch, 64000000 words upstream) which is
 determined at installation time from the variable
 \verb|INSTALL_WRKMEM|\index{INSTALL\_WRKMEM} in the preprocessor
-directives\index{memory!scratch}.
+directives\index{memory!scratch}, set from the CMake cache variable \verb|WORK_MEM_WORDS|.
+The \verb|dalton| script of the \verb|ecbrown| branch always sets \verb|WRKMEM|
+(default 16000~MB, see \verb|DALTON_NODEMEM| in Chapter~\ref{ch:starting}), so the compiled-in
+default only applies when \verb|dalton.x| is started without the script.
 
 \subsection{Redimensioning \dalton}\index{redimensioning \dalton}
 

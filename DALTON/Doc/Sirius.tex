@@ -162,6 +162,8 @@ Section~\ref{ref-cicinp} \Sec{CI INPUT}, for \Key{CI}
 
 Section~\ref{ref-stexinp} \Sec{STEX INPUT}, for \Key{STEX}
 
+Section~\ref{ref-krgasinp} \Sec{KRGASSCF} (or \Sec{SIRIUS}), for \Key{KRCASSCF}, \Key{KRGASSCF}, and \Key{KRRASSCF}
+
 \noindent
 The next section is used to select some types of analysis of the final
 HF, HF-srDFT, DFT, MCSCF, MC--srDFT, CI, or CI--srDFT wave function:
@@ -371,6 +373,54 @@ The relatively small change in the initial guess orbitals compared to full MP2 h
   It is normally recommended that you use initial orbitals from MP2-srDFT for faster convergence to
   the desired state (other initial guesses more often end in a local minimum). \\
   Note: you can only specify one of the \quotekw{.MCSCF} and \quotekw{.MCsrDFT} keywords.
+
+\item[\Key{KRCASSCF}] \ \\
+  \setlength{\emergencystretch}{3em}%
+  \kw{READ (LUINP,*) M\_INACT, N\_ACTEL, M\_CAS, N\_KRROOTS} \\
+  Two-component state-averaged Kramers CASSCF: the $N_{\mathrm{GAS}} = 1$ case of \Key{KRGASSCF}
+  with \kw{M\_CAS} active Kramers pairs. Local addition in the \verb|ecbrown| branch.
+
+\item[\Key{KRGASSCF}] \ \\
+  \kw{READ (LUINP,*) M\_INACT, N\_ACTEL, N\_GAS, N\_KRROOTS} \\
+  \kw{DO IGAS = 1, N\_GAS} \\
+  \hspace*{1.5em}\kw{READ (LUINP,*) M\_PAIR(IGAS), MIN\_CUM\_EL(IGAS), MAX\_CUM\_EL(IGAS)} \\
+  \kw{END DO} \\
+  Two-component Kramers-restricted (KR) or Kramers-unrestricted (KU) state-averaged
+  GASSCF\index{KR-SA-GASSCF}\index{KRGASSCF}\index{Kramers spinors} over \kw{N\_KRROOTS} spinor roots (1--64)
+  with \kw{N\_GAS} generalized active spaces (1--8); local addition in the \verb|ecbrown| branch.
+  \kw{M\_INACT} is the number of inactive Kramers pairs and \kw{N\_ACTEL} the number of active electrons (even or odd).
+  For each GAS, \kw{M\_PAIR} is the number of Kramers pairs, and \kw{MIN\_CUM\_EL} and \kw{MAX\_CUM\_EL} are the
+  minimum and maximum accumulated number of electrons in GAS 1 to \kw{IGAS}; the limits of the last GAS are set to \kw{N\_ACTEL}.
+  The spaces are taken from the current spatial orbitals on \verb|SIRIUS.RST| (label \verb|NEWORB|; in the test inputs from a preceding
+  \Key{HF}), re-orthonormalized and sorted by ascending diagonal Fock energy over all symmetries: the first
+  \kw{M\_INACT} orbitals are inactive, the next ones form GAS 1, 2, \ldots, and the rest are secondary.
+  Point-group symmetry is not used. The keyword sets up the MCSCF run by itself (\Key{MCSCF} and
+  \Sec{CONFIGURATION INPUT} are not needed), and further options are described in Section~\ref{ref-krgasinp}.
+
+  The one-electron Hamiltonian is
+  $\hat{h}_{2\mathrm{c}} = \hat{h}_{\mathrm{scal}}\otimes I_2 + \frac{1}{2}\hat{\mathbf{h}}^{\mathrm{SO}}\cdot\boldsymbol{\sigma}
+  + \frac{1}{2}\mathbf{B}\cdot(\hat{\mathbf{L}} + g_e\hat{\mathbf{S}})$, where $\hat{h}_{\mathrm{scal}}$ is the usual
+  one-electron Hamiltonian of {\sir} (including \Key{DOUGLAS-KROLL} and \Key{FIELD TERM} contributions when requested),
+  $\hat{\mathbf{h}}^{\mathrm{SO}}$ is built from the mean-field integrals \verb|X/Y/Z1MNF-SO| if they are on \verb|AOPROPER|
+  (\Key{MNF-SO} in \Sec{*INTEGRALS}) and otherwise from the one-electron Breit--Pauli integrals \verb|X/Y/Z1SPNORB|,
+  scaled by \Key{SOSCAL}, and $\mathbf{B}$ is given by \Key{BFIELD}. The two-electron interaction is the
+  non-relativistic Coulomb interaction. The orbitals are optimized as Kramers pairs ($\boldsymbol{\kappa}\in\mathfrak{sp}(M_K)$, KR)
+  or, with a non-zero \Key{BFIELD} or with \Key{KUMAG}, as unrestricted spinors ($\mathfrak{u}(2M_K)$, KU), with trust-region
+  second-order steps; the CI problem in the space of GAS spinor determinants is solved by full diagonalization
+  (up to 700 determinants) or by a block-Davidson method.
+  Convergence is reached when the norm of the state-averaged orbital gradient is below \Key{THRESH} of \Sec{OPTIMIZATION}.
+  The iteration limit is \Key{MAX MACRO ITERATIONS}, except that the values 25 and 40 are replaced by 80 (120 with \Key{KRCORE}).
+  The final state-averaged energy, the orbital gradient norm, and for each root the weight, total energy, excitation energy, and
+  $\langle L_z\rangle$, $\langle S_z\rangle$, $\langle J_z\rangle$ are printed, and the wave function is written as a labelled
+  \verb|KRGASSCF| record on \verb|SIRIFC| for \Key{KRRSP} in \Sec{*RESPONSE} and for \Sec{*AIM}.
+  Limits: at most 30 active spinors (15 active Kramers pairs) and 262\,144 determinants; the two-electron integrals over all
+  $2M_K$ spinors are held in memory, which restricts the method to small basis sets.
+
+\item[\Key{KRRASSCF}] \ \\
+  \kw{READ (LUINP,*) M\_INACT, N\_ACTEL, M\_RAS1, M\_RAS2, M\_RAS3, MAX\_H1, MAX\_E3, N\_KRROOTS} \\
+  Two-component state-averaged Kramers RASSCF: the $N_{\mathrm{GAS}} = 3$ case of \Key{KRGASSCF} with
+  \kw{M\_RAS1}, \kw{M\_RAS2}, \kw{M\_RAS3} Kramers pairs, at most \kw{MAX\_H1} holes in RAS1, and at most
+  \kw{MAX\_E3} electrons in RAS3. Local addition in the \verb|ecbrown| branch; not used in the test inputs.
 
 \item[\Key{VIRTRUNC}] \ \\
   \kw{READ (LUINP,*) N, THR\_VIRTUNC} \\
@@ -1630,6 +1680,74 @@ Add extra terms to the Hamiltonian (for finite field\index{finite field} calcula
 \end{description}
 
 \pagebreak[3]
+\subsection{\label{ref-krgasinp}\Sec{KRGASSCF}}
+
+{\bf Purpose:}
+
+Options for the two-component KR/KU-SA-GASSCF wave functions of \Key{KRCASSCF}, \Key{KRGASSCF}, and
+\Key{KRRASSCF} (Section~\ref{ref-geninp}); local addition in the \verb|ecbrown| branch.
+The input group may also be called \Sec{SIRIUS}. Only the keywords below and the three main keywords are
+allowed in it; any other keyword stops the program. The same keywords are also accepted directly in
+\Sec{*WAVE FUNCTIONS} and in \Sec{OPTIMIZATION}. The test inputs give \Key{KRCASSCF} and \Key{KRGASSCF} in
+\Sec{*WAVE FUNCTIONS} and \Key{BFIELD}, \Key{KRCORE}, and \Key{SOSCAL} in \Sec{OPTIMIZATION}; the \Sec{KRGASSCF}
+and \Sec{SIRIUS} groups themselves are not used in any test input.
+Only the first seven characters of a keyword are significant, so \Key{KRROOTS} is read as \verb|.KRROOT|,
+which has a different meaning (target root) in \Sec{*RESPONSE}.
+When given in \Sec{*WAVE FUNCTIONS} itself, \Key{GASSPC}, \Key{KRROOTS}, and \Key{KRWEIGHT} must follow
+the main keyword (which sets the GAS table and the number of roots).
+
+\begin{description}
+\setlength{\emergencystretch}{3em}
+\item[\Key{BFIELD}] \ \\
+  \kw{READ (LUINP,*) BX, BY, BZ} \\
+  Uniform external magnetic field (atomic units) in the orbital and spin Zeeman terms of the
+  two-component Hamiltonian. A non-zero field selects Kramers-unrestricted (KU) orbital rotations
+  unless \Key{KRFORCE} is given. Default: no field.
+
+\item[\Key{GASSPC}] \ \\
+  \kw{READ (LUINP,*) N\_GAS} \\
+  \kw{DO IGAS = 1, N\_GAS} \\
+  \hspace*{1.5em}\kw{READ (LUINP,*) M\_PAIR(IGAS), MIN\_CUM\_EL(IGAS), MAX\_CUM\_EL(IGAS)} \\
+  \kw{END DO} \\
+  Replace the GAS table set by the main keyword (1 to 8 spaces, same meaning as for \Key{KRGASSCF}).
+
+\item[\Key{KRCORE}]
+  Converge to a stationary point of the state-averaged energy rather than to a minimum, for example for
+  core-hole states (test \verb|krrsp_zvec_odd_and_4gas| uses a 4-GAS Cl $2p$ core-hole space).
+  Each macro iteration then takes a Newton step from the eigendecomposition of the full CI-relaxed
+  orbital Hessian with Tikhonov damping, accepted when the norm of the orbital gradient decreases, and the initial
+  trust radius is 0.20 instead of 0.45. Also changes the default iteration limit (see \Key{KRGASSCF}). Default: off.
+
+\item[\Key{KRFORCE}]
+  Keep Kramers-restricted ($\mathfrak{sp}(M_K)$) orbital rotations also when \Key{BFIELD} is non-zero. Default: off.
+
+\item[\Key{KRROOTS}] \ \\
+  \kw{READ (LUINP,*) N\_KRROOTS} \\
+  Number of spinor roots in the state average (1 to 64), replacing the value given with the main keyword.
+
+\item[\Key{KRWEIGHT}] \ \\
+  \kw{READ (LUINP,*) (KR\_WEIGHT(I), I=1,N\_KRROOTS)} \\
+  State weights, normalized to sum 1 (their sum must be positive). Must come after the keyword that sets
+  \kw{N\_KRROOTS}. Default: equal weights.
+
+\item[\Key{KUMAG}]
+  Use Kramers-unrestricted ($\mathfrak{u}(2M_K)$) orbital rotations also without a magnetic field. Default: off.
+
+\item[\Key{MNFSO}]
+  Accepted, but without effect in the present code: the mean-field spin--orbit integrals are used whenever
+  \verb|X1MNF-SO| is present on \verb|AOPROPER|, with or without this keyword.
+
+\item[\Key{SOSCAL}] \ \\
+  \kw{READ (LUINP,*) SO\_SCALE} \\
+  Scale factor for the spin--orbit operator; \kw{0.0} gives the spin-free two-component limit
+  (used in test \verb|krgasscf_multispinor|). Default: 1.0.
+\end{description}
+
+{\bf Not verified:} the tests \verb|krgasscf_multispinor| and \verb|krrsp_zvec_odd_and_4gas| compare printed energies,
+root tables, Z-vector residuals, and spinor orthonormality with reference output generated by this code before
+its latest source changes; the results have not been compared with an independent two-component program.
+
+\pagebreak[3]
 \subsection{\label{ref-mp2inp}\Sec{MP2 INPUT}}
 
 {\bf Purpose:}
@@ -1765,6 +1883,7 @@ to specify which state to converge to (lowest state or higher state in specified
 to invoke use of super symmetry\index{super symmetry},
 and to specify CORE HOLE calculations.\\
 Some of the options also affect a QC-HF optimization.
+The KR-SA-GASSCF keywords of Section~\ref{ref-krgasinp} are also accepted in this input group.
 
 \begin{description}
 \item[\Key{ABSORPTION}] \ \\
@@ -1898,47 +2017,15 @@ Some of the options also affect a QC-HF optimization.
   \kw{READ (LUINP,*) NMCAVER} \\
   \kw{READ (LUINP,*) (IROOT(I), I=1,NMCAVER)} \\
   \kw{READ (LUINP,*) (WEIGHT\_MCAVER(I), I=1,NMCAVER)} \\
-  State-averaged CASSCF/RASSCF optimization\index{state-averaged MCSCF}\index{MCSCF!state-averaged}
-  over \kw{NMCAVER} roots within the spatial symmetry (\kw{.SYMMETRY}) and spin multiplicity (\kw{.SPIN MULTIPLICITY})
-  specified under \Sec{CONFIGURATION INPUT}. State weights are normalized automatically so $\sum_i w_i = 1$.
-
-\item[\Key{SAMCSCF}] \ \\
-  \kw{READ (LUINP,*) NSAGRP} \\
-  \kw{DO IGRP = 1, NSAGRP} \\
-  \kw{  READ (LUINP,*) ISASYM(IGRP), ISASPIN(IGRP), NSAROOT(IGRP)} \\
-  \kw{  READ (LUINP,*) (SA\_WEIGHT(IR,IGRP), IR=1,NSAROOT(IGRP))} \\
-  \kw{END DO} \\
-  Multi-symmetry and multi-spin state-averaged CASSCF/RASSCF optimization\index{multi-spin SA-MCSCF}\index{SAMCSCF}
-  in a single common orthonormal molecular orbital basis. Each group \kw{IGRP} specifies its Abelian point-group
-  symmetry \kw{ISASYM} ($1\ldots\mathrm{NSYM}$), spin multiplicity $2S+1 =$ \kw{ISASPIN}, number of CI roots \kw{NSAROOT},
-  and root weights (normalized automatically so the total ensemble weight $\sum_{g,r} w_{g,r} = 1$).
-  For example, \kw{NSAGRP = 2} with \kw{(1, 1, 5)} and \kw{(1, 3, 3)} optimizes a 5-singlet + 3-triplet ensemble
-  simultaneously and writes a labeled \verb|"SAMCSCF "| record to \verb|SIRIFC| for downstream \Sec{*RESPONSE}
-  (\Key{SAMCRSP}) and \Sec{*AIM} (\Key{WFX}) analyses.
-
-\item[\Key{KRGASSCF}] \ \\
-  \kw{READ (LUINP,*) M\_INACT, N\_ACTEL, N\_GAS, N\_KRROOTS} \\
-  \kw{DO IGAS = 1, N\_GAS} \\
-  \kw{  READ (LUINP,*) M\_PAIR(IGAS), MIN\_CUM\_EL(IGAS), MAX\_CUM\_EL(IGAS)} \\
-  \kw{END DO} \\
-  Variational 2-component Kramers-restricted (\kw{KR}) and finite-$\mathbf{B}$ Kramers-unrestricted (\kw{KU})
-  state-averaged Generalized Active Space SCF optimization\index{KR-SA-GASSCF}\index{KRGASSCF}\index{Kramers spinors}
-  ($N_{\mathrm{GAS}} = 1\ldots 8$, supporting both even and odd active electron counts \kw{N\_ACTEL}).
-  Constructs the 2-component Hamiltonian $\hat{h}_{2\mathrm{c}} = \hat{h}_{\mathrm{scal}}\otimes I_2 + \frac{1}{2}\hat{\mathbf{h}}^{\mathrm{SO}}\cdot\boldsymbol{\sigma} + \frac{1}{2}\mathbf{B}\cdot(\hat{\mathbf{L}} + g_e\hat{\mathbf{S}})$
-  from scalar (\verb|ONEHAMIL| or \Key{DOUGLAS-KROLL}) and one-electron spin--orbit (\verb|X/Y/Z1SPNORB| or \Key{MNF-SO} \verb|X/Y/Z1MNF-SO|) AO integrals,
-  optimizes time-reversal-paired quaternion spinors ($\boldsymbol{\kappa}\in\mathfrak{sp}(M_K)$, or $\mathfrak{u}(2M_K)$ under \Key{BFIELD} / \Key{KUMAG}),
-  and writes a labeled \verb|"KRGASSCF"| record to \verb|SIRIFC| for \Sec{*RESPONSE} (\Key{KRRSP}) and \Sec{*AIM} (\Key{WFX}).
-  Shorthand aliases:
-  \begin{itemize}
-    \item \Key{KRCASSCF} (\kw{READ (LUINP,*) M\_INACT, N\_ACTEL, M\_CAS, N\_KRROOTS}): $N_{\mathrm{GAS}} = 1$ complete active space.
-    \item \Key{KRRASSCF} (\kw{READ (LUINP,*) M\_INACT, N\_ACTEL, M\_RAS1, M\_RAS2, M\_RAS3, MAX\_H1, MAX\_E3, N\_KRROOTS}): $N_{\mathrm{GAS}} = 3$ restricted active space.
-  \end{itemize}
-  Companion keywords (accepted in \Sec{*WAVE FUNCTIONS}, \Sec{SIRIUS}, \Sec{KRGASSCF}, or \Sec{OPTIMIZATION}):
-  \Key{KRROOTS} (\kw{N\_KRROOTS}), \Key{KRWEIGHT} (explicit state weights), \Key{GASSPC} (override cumulative GAS table),
-  \Key{BFIELD} (\kw{BX, BY, BZ} in a.u.), \Key{KUMAG} (force Kramers-unrestricted $\mathfrak{u}(2M_K)$ rotations),
-  \Key{KRFORCE} (keep $\mathfrak{sp}(M_K)$ time-reversal pairing even at $\mathbf{B}\neq\mathbf{0}$),
-  \Key{SOSCAL} (scale spin--orbit coupling, e.g., \kw{0.0} for exact non-relativistic equivalence),
-  \Key{MNFSO} (use mean-field \verb|X/Y/Z1MNF-SO| integrals), and \Key{KRCORE} (coupled second-order SVD Newton--Raphson stationarity for core-hole 4-GAS states).
+  State-averaged MCSCF\index{state-averaged MCSCF}\index{MCSCF!state-averaged}
+  over the \kw{NMCAVER} roots \kw{IROOT(I)} of the spatial symmetry (\Key{SYMMETRY}) and spin multiplicity
+  (\Key{SPIN MULTIPLICITY}) of \Sec{CONFIGURATION INPUT}, with weights \kw{WEIGHT\_MCAVER(I)}. The weights must be
+  positive and are normalized so that $\sum_i w_i = 1$, a root may not be given twice, and \Key{MCAVER} cannot be
+  combined with \Key{STATE} or \Key{SAMCSCF}.
+  In the \verb|ecbrown| branch, \kw{NMCAVER} $> 1$ is handled by the state-averaged optimizer of \Key{SAMCSCF}
+  as a single group containing roots 1 to $\max_i$ \kw{IROOT(I)} (roots not listed get zero weight),
+  and the ensemble is also written as a \verb|SAMCSCF| record on \verb|SIRIFC|; \kw{NMCAVER} $= 1$ is handled
+  by the standard optimizer.
 
 \item[\Key{NATONLY}]
   Activate TRACI option (default : program decides).\\
@@ -1985,6 +2072,34 @@ Some of the options also affect a QC-HF optimization.
 \item[\Key{PHPRESIDUAL}]
   Select configurations for PHP matrix based on largest residual
   rather than lowest diagonal elements. Experimental option.
+
+\item[\Key{SAMCSCF}] \ \\
+  \kw{READ (LUINP,*) NSAGRP} \\
+  \kw{DO IGRP = 1, NSAGRP} \\
+  \hspace*{1.5em}\kw{READ (LUINP,*) ISASYM(IGRP), ISASPIN(IGRP), NSAROOT(IGRP)} \\
+  \hspace*{1.5em}\kw{READ (LUINP,*) (SA\_WEIGHT(IR,IGRP), IR=1,NSAROOT(IGRP))} \\
+  \kw{END DO} \\
+  Multi-symmetry and multi-spin state-averaged MCSCF\index{multi-spin SA-MCSCF}\index{SAMCSCF}
+  with one common set of orbitals (local addition in the \verb|ecbrown| branch).
+  Group \kw{IGRP} contains the lowest \kw{NSAROOT} roots (at most 64) of spatial symmetry \kw{ISASYM}
+  (1 to NSYM) and spin multiplicity $2S+1 =$ \kw{ISASPIN}, with the given weights; at most 16 groups and
+  128 states in total. The weights must be non-negative and are normalized so that $\sum_{g,r} w_{g,r} = 1$,
+  and \kw{ISASPIN} must be compatible with the number of active electrons.
+  All groups use the CI space of \Sec{CONFIGURATION INPUT}; its \Key{SYMMETRY} and \Key{SPIN MULTIPLICITY}
+  are replaced by those of group 1 (and \Key{SYMMETRY} may be omitted). Cannot be combined with \Key{STATE} or \Key{MCAVER}.
+  Convergence is controlled by \Key{THRESH} (norm of the state-averaged orbital gradient) and
+  \Key{MAX MACRO ITERATIONS}. The ensemble is written as a labelled \verb|SAMCSCF| record on \verb|SIRIFC|
+  for \Key{SAMCRSP} in \Sec{*RESPONSE} and for \Sec{*AIM}. Example (from test \verb|samcrsp_zvec_soc|),
+  five singlets and three triplets of symmetry 1 with equal weights:
+\begin{verbatim}
+.SAMCSCF
+ 2
+ 1 1 5
+ 1.0 1.0 1.0 1.0 1.0
+ 1 3 3
+ 1.0 1.0 1.0
+\end{verbatim}
+  Only CAS spaces (\Key{CAS SPACE}) are used in the test inputs; RAS spaces have not been tested.
 
 \item[\Key{SIMULTANEOUS ROOTS}]
   Default : NROOTS = ISTATE from \quotekw{\Key{STATE}}, LROOTS = NROOTS\\
@@ -2385,6 +2500,7 @@ Requires a set of natural orbitals\index{natural orbitals!population analysis} a
 
 \item[\Key{QUADRP}]
   Calculate quadrupole moments, inclusive orbital analysis.
+\end{description}
 
 \pagebreak[3]
 \subsection{\label{ref-priinp}\Sec{PRINT LEVELS}}
