@@ -136,6 +136,18 @@ if(CMAKE_Fortran_COMPILER_ID MATCHES Cray)
     endif()
 endif()
 
+if(ENABLE_NATIVE_ARCH)
+    # optimize for the CPU of the build machine (also instruction set extensions
+    # such as AVX-512); the executable may not run on other (older) CPUs
+    if(CMAKE_Fortran_COMPILER_ID MATCHES GNU OR CMAKE_Fortran_COMPILER_ID MATCHES Clang)
+        set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -march=native")
+    elseif(CMAKE_Fortran_COMPILER_ID MATCHES Intel)
+        set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -xHost")
+    else()
+        message(WARNING "ENABLE_NATIVE_ARCH: no native-architecture flag known for Fortran compiler ${CMAKE_Fortran_COMPILER_ID}")
+    endif()
+endif()
+
 if(DEFINED EXTRA_Fortran_FLAGS)
     set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} ${EXTRA_Fortran_FLAGS}")
 endif()

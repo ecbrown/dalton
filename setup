@@ -139,6 +139,10 @@ def parse_input():
             action='store_true',
             default=False,
             help='link statically [default: %(default)s]')
+    group.add_argument('--native',
+            action='store_true',
+            default=False,
+            help='optimize for the CPU of this machine (-march=native for GNU, -xHost for Intel); the executable may not run on other CPUs [default: %(default)s]')
     group.add_argument('-D',
             action="append",
             dest='define',
@@ -290,6 +294,9 @@ def gen_cmake_command(args):
 
     if args.coverage:
         command += ' -DENABLE_CODE_COVERAGE=ON'
+
+    if args.native:
+        command += ' -DENABLE_NATIVE_ARCH=ON'
 
     if args.prefix:
         command += ' -DCMAKE_INSTALL_PREFIX=' + args.prefix

@@ -40,6 +40,8 @@
   Used in MCSCF, MC-srDFT wave function optimization and linear response. Previously a third order transformation (gg|ga) was necessary. (H. J. Aa. Jensen)
 - Possibility to speed-up MP2-NO by neglecting two-electron MO integrals abs value less than new threhshold \.THR2EL. (H. J. Aa. Jensen)
 - New option \.MP2special for cheaper, approximate MP2 initial guess orbitals for MCSCF/MCsrDFT, without compromising MCSCF convergence. (H. J. Aa. Jensen)
+- New cmake option ENABLE\_NATIVE\_ARCH (setup --native): optimize for the CPU of the build machine (-march=native for GNU, -xHost for Intel compilers),
+  ca. 5-10% faster with gfortran for the tested cases; the executable may not run on other CPUs. (H. J. Aa. Jensen)
 
 ### Basis set changes
 - Corrected exponents and/or coefficients in the following cases (thanks to AI):
