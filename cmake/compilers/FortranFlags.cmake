@@ -77,6 +77,10 @@ if(CMAKE_Fortran_COMPILER_ID MATCHES NVHPC)
             "${CMAKE_Fortran_FLAGS} -i8 -i8storage"
             )
     endif()
+    # nvfortran 25.3 -O2/-O3: loop unrolling miscompiles cc_exgr.F
+    # (wrong CC2/CCSD excited state properties in test cc_exgr_prop)
+    set_source_files_properties(${PROJECT_SOURCE_DIR}/DALTON/cc/cc_exgr.F
+        PROPERTIES COMPILE_FLAGS "-Mnounroll")
 endif()
 
 if(CMAKE_Fortran_COMPILER_ID MATCHES XL)
