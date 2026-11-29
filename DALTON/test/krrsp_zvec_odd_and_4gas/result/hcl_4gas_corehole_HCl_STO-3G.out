@@ -158,14 +158,14 @@
   Hans Agren,                  KTH Stockholm,             Sweden      (SIRIUS module, RESPONS, MC-SCRF solvation)
  --------------------------------------------------------------------------------
 
-     Date and time (Linux)  : Thu Nov 26 18:52:52 2026
+     Date and time (Linux)  : Sun Nov 29 14:51:30 2026
      Host name              : omarchy                                 
 
- * Work memory size             :   262144000 =  1.953 gigabytes.
+ * Work memory size             :   256000000 =  1.907 gigabytes.
 
  * Directories for basis set searches:
-   1) /tmp/pga_dalton_kr_benchmarks/ref_hcl_4gas_corehole
-   2) /home/ecbrown/src/dalton/build_ecbrown/basis
+   1) /tmp/claude-1000/-run-media-ecbrown-wd20t-ecbrown-Google-Drive-Documents-Mathematics-Geometric-Algebra/9352ef40-5261-4623-96db-afc15dbcc8b6/scratchpad/fork-dalton2/forktests_after/krrsp_zvec_odd_and_4gas
+   2) /tmp/claude-1000/-run-media-ecbrown-wd20t-ecbrown-Google-Drive-Documents-Mathematics-Geometric-Algebra/9352ef40-5261-4623-96db-afc15dbcc8b6/scratchpad/fork-dalton2/bin_new/basis
 
 
 Compilation information
@@ -177,19 +177,17 @@ Compilation information
  CMake generator          | Unix Makefiles
  Processor                | x86_64
  64-bit integers          | OFF
- MPI                      | OFF
- Fortran compiler         | /usr/bin/gfortran
+ MPI                      | ON
+ Fortran compiler         | /usr/bin/mpif90
  Fortran compiler version | GNU Fortran (GCC) 16.2.1 20260810
- C compiler               | /usr/bin/gcc
+ C compiler               | /usr/bin/mpicc
  C compiler version       | gcc (GCC) 16.2.1 20260810
- C++ compiler             | /usr/bin/g++
- C++ compiler version     | g++ (GCC) 16.2.1 20260810
- BLAS                     | /lib64/libopenblas.so
- LAPACK                   | /lib64/liblapack.so
+ C++ compiler             | /usr/bin/mpicxx
+ C++ compiler version     | unknown
  Static linking           | OFF
  Last Git revision        | f9f870d7bd5afb8bcd0891c9a97ee3feffe9ea96
  Git branch               | ecbrown
- Configuration time       | 2026-11-26 18:50:36.068003
+ Configuration time       | 2026-11-29 14:41:54.170152
 
  * Sequential calculation.
 
@@ -267,7 +265,7 @@ H      0.000000000000     0.000000000000     2.408600000000
   Number of symmetry independent centers:    1
   Number of basis sets to read;    2
   Basis set file used for this atomic type with Z =  17 :
-     "/home/ecbrown/src/dalton/build_ecbrown/basis/STO-3G"
+     "/tmp/claude-1000/-run-media-ecbrown-wd20t-ecbrown-Google-Drive-Documents-Mathematics-Geometric-Algebra/9352ef40-5261-4623-96db-afc15dbcc8b6/scratchpad/fork-dalton2/bin_new/basis/STO-3G"
 
   Atomic type no.    2
   --------------------
@@ -275,7 +273,7 @@ H      0.000000000000     0.000000000000     2.408600000000
   Number of symmetry independent centers:    1
   Number of basis sets to read;    2
   Basis set file used for this atomic type with Z =   1 :
-     "/home/ecbrown/src/dalton/build_ecbrown/basis/STO-3G"
+     "/tmp/claude-1000/-run-media-ecbrown-wd20t-ecbrown-Google-Drive-Documents-Mathematics-Geometric-Algebra/9352ef40-5261-4623-96db-afc15dbcc8b6/scratchpad/fork-dalton2/bin_new/basis/STO-3G"
 
 
                          SYMGRP: Point group information
@@ -419,8 +417,8 @@ Calculation of 2-electron integrals are postponed until they are needed.
       z      2.40860000         6.12205016        20.42096121
 
 
-  Total CPU  time used in HERMIT:   0.00 seconds
-  Total wall time used in HERMIT:   0.00 seconds
+  Total CPU  time used in HERMIT:   0.01 seconds
+  Total wall time used in HERMIT:   0.04 seconds
 
 
                         .----------------------------------.
@@ -458,7 +456,7 @@ HUCDRV: reduced number of huckel orbitals in sym 1 from 15 to 10
  **********************************************************************
 
  
-     Date and time (Linux)  : Thu Nov 26 18:52:52 2026
+     Date and time (Linux)  : Sun Nov 29 14:51:30 2026
      Host name              : omarchy                                 
 
  Title lines from ".mol" input file:
@@ -491,8 +489,8 @@ HUCDRV: reduced number of huckel orbitals in sym 1 from 15 to 10
 @    Total number of symmetries                 1 (point group: C1 )
 @    Reference state symmetry                   1 (irrep name : A  )
 
-
-@ WARNING: input corresponds to a highly charged molecule: 17
+@    NOTE: for KR-SA-GASSCF the MC-SCF data above describe an internal
+@    placeholder; the wave function is given in the KR-SA-GASSCF block below.
 
      Orbital specifications
      ======================
@@ -516,8 +514,8 @@ HUCDRV: reduced number of huckel orbitals in sym 1 from 15 to 10
      ------------------------------------------
 @    Total number of variables               10
 
-     Maximum number of macro iterations      25
-     Maximum number of micro iterations     750
+     Maximum number of macro iterations     120
+     Maximum number of micro iterations    3600
      Threshold for MCSCF gradient      1.00D-10
      Number of initial trial vectors          1
      Number of initial CI iterations         -1
@@ -529,11 +527,9 @@ HUCDRV: reduced number of huckel orbitals in sym 1 from 15 to 10
 @      GAS  2 :  pairs =   1   cum_elec = [   7,   7]
 @      GAS  3 :  pairs =   3   cum_elec = [  12,  13]
 @      GAS  4 :  pairs =   1   cum_elec = [  14,  14]
+@      Macro iteration limit: KR-SA-GASSCF default 120 (.KRCORE)
 
      Maximum number of NEO/NR iterations 100
-
-
-@ WARNING: input corresponds to a highly charged molecule: 17
 
 
  ***********************************************
@@ -624,7 +620,7 @@ Calculating AOSUPINT
 --------------------------------------------------------------------------------
 
 
- CPU and wall time for SCF :       0.002       0.001
+ CPU and wall time for SCF :       0.007       0.045
 
 
  SO integrals use charges:
@@ -641,6 +637,10 @@ Calculating AOSUPINT
  ====================================================================
    SIRIUS 2-Component Kramers Spinor SA-GASSCF Optimization Driver
    KU_mode: F   N_GAS:  4   Roots:  12   N_det(spinor):     48   N_orb_param:  152
+   Scalar one-electron Hamiltonian : non-relativistic
+   Spin-orbit operator             : one-electron Breit-Pauli X/Y/Z1SPNORB, times .SOSCAL =  1.000000
+   Hamiltonian label (.wfx)        : 2C-BP1E
+   Macro iteration limit           :  120 (KR-SA-GASSCF default; .MAX MACRO ITERATIONS not given)
  ====================================================================
 
  --- KR-GASSCF Macro   1 :  E_SA =     -447.496808081588   ||g_orb^SA|| =  4.01648D-01
@@ -655,32 +655,32 @@ Calculating AOSUPINT
 
  --- KR-GASSCF Macro   6 :  E_SA =     -447.520050726883   ||g_orb^SA|| =  5.29547D-03
 
- --- KR-GASSCF Macro   7 :  E_SA =     -447.520051272424   ||g_orb^SA|| =  1.71046D-05
+ --- KR-GASSCF Macro   7 :  E_SA =     -447.520051272425   ||g_orb^SA|| =  1.71043D-05
 
- --- KR-GASSCF Macro   8 :  E_SA =     -447.520051272511   ||g_orb^SA|| =  8.03138D-06
+ --- KR-GASSCF Macro   8 :  E_SA =     -447.520051272511   ||g_orb^SA|| =  8.03276D-06
 
- --- KR-GASSCF Macro   9 :  E_SA =     -447.520051272512   ||g_orb^SA|| =  2.34301D-10
+ --- KR-GASSCF Macro   9 :  E_SA =     -447.520051272511   ||g_orb^SA|| =  2.34951D-10
 
- --- KR-GASSCF Macro  10 :  E_SA =     -447.520051272512   ||g_orb^SA|| =  1.13844D-13
+ --- KR-GASSCF Macro  10 :  E_SA =     -447.520051272511   ||g_orb^SA|| =  1.39979D-13
 
  ====================================================================
 @  KR-SA-GASSCF converged in  10 macro iterations (  1368 Hessian-vector products).
-@  Final KR-SA-GASSCF energy         :     -447.520051272512
-@  Final KR orbital gradient norm    :    1.13844403D-13
+@  Final KR-SA-GASSCF energy         :     -447.520051272511
+@  Final KR orbital gradient norm    :    1.39978941D-13
 
 @  Root    Weight          Total Energy (au)       dE (cm^-1)       <L_z>        <S_z>        <J_z>
-@    1   0.083333        -447.539036845362          0.0000     1.000001     0.999999     2.000000
-@    2   0.083333        -447.539036845362          0.0000    -1.000001    -0.999999    -2.000000
-@    3   0.083333        -447.538830005637         45.3961    -0.470778    -0.388836    -0.859613
-@    4   0.083333        -447.538830005637         45.3961     0.470778     0.388836     0.859613
-@    5   0.083333        -447.538748519902         63.2801    -0.000000     0.000000    -0.000000
-@    6   0.083333        -447.537037713894        438.7586     0.762818     0.219558     0.982376
-@    7   0.083333        -447.537037713894        438.7586    -0.762818    -0.219558    -0.982376
-@    8   0.083333        -447.528886370550       2227.7717     0.000000    -0.000000    -0.000000
+@    1   0.083333        -447.539036845362          0.0000    -1.000001    -0.999999    -2.000000
+@    2   0.083333        -447.539036845362          0.0000     1.000001     0.999999     2.000000
+@    3   0.083333        -447.538830005637         45.3961    -0.538686    -0.444924    -0.983609
+@    4   0.083333        -447.538830005637         45.3961     0.538686     0.444924     0.983609
+@    5   0.083333        -447.538748519902         63.2801     0.000000    -0.000000    -0.000000
+@    6   0.083333        -447.537037713894        438.7586    -0.746346    -0.214817    -0.961163
+@    7   0.083333        -447.537037713894        438.7586     0.746346     0.214817     0.961163
+@    8   0.083333        -447.528886370550       2227.7717    -0.000000     0.000000     0.000000
 @    9   0.083333        -447.488029774104      11194.7582     0.000000    -0.000000    -0.000000
-@   10   0.083333        -447.487034302670      11413.2389    -0.675836    -0.324164    -1.000000
-@   11   0.083333        -447.487034302670      11413.2389     0.675836     0.324164     1.000000
-@   12   0.083333        -447.481072870457      12721.6220    -0.000000     0.000000    -0.000000
+@   10   0.083333        -447.487034302670      11413.2389     0.675836     0.324164     1.000000
+@   11   0.083333        -447.487034302669      11413.2389    -0.675836    -0.324164    -1.000000
+@   12   0.083333        -447.481072870457      12721.6220    -0.000000     0.000000     0.000000
  ====================================================================
 
 
@@ -712,7 +712,7 @@ Calculating AOSUPINT
 --------------------------------------------------------------------------------
 
 
- CPU and wall time for MCSCF :      16.412      17.105
+ CPU and wall time for MCSCF :      35.443      79.878
 
 
                        .------------------------------------.
@@ -771,11 +771,11 @@ POPANA: Occupation of active orbitals:
                Total dipole moment (a.u.)  =   2.408592
                Total dipole moment (Debye) =   6.121436
 
-  Total CPU  time used in SIRIUS :  16.41 seconds
-  Total wall time used in SIRIUS :  17.11 seconds
+  Total CPU  time used in SIRIUS :  35.45 seconds
+  Total wall time used in SIRIUS :  1 minute  20 seconds
 
  
-     Date and time (Linux)  : Thu Nov 26 18:53:09 2026
+     Date and time (Linux)  : Sun Nov 29 14:52:50 2026
      Host name              : omarchy                                 
 
 
@@ -816,86 +816,86 @@ POPANA: Occupation of active orbitals:
 
 @  Coupled Quaternion Z-Vector Relaxed Permanent Dipoles & Zeeman Moments (au):
 @  Root   ||g_orb^(I)||   ||Z_res||    mu_z(unrel)      mu_z(Z-vec)     <Lz+ge*Sz>     Tr(D_rel)
-@    1    4.7345D-02    4.9337D-16    -0.1988348596    -0.1971265965     3.00231834   18.00000000
-@    2    4.7345D-02    5.3601D-16    -0.1988348596    -0.1971265965    -3.00231834   18.00000000
-@    3    3.1405D-02    1.8096D-15    -0.2067536657    -0.2055377763    -1.24935079   18.00000000
-@    4    3.1405D-02    1.6308D-15    -0.2067536657    -0.2055377763     1.24935079   18.00000000
-@    5    2.7330D-02    2.1455D-15    -0.2104720523    -0.2094704020     0.00000000   18.00000000
-@    6    3.0304D-02    2.0662D-15    -0.1974665940    -0.1980220847     1.20244323   18.00000000
-@    7    3.0304D-02    2.4767D-15    -0.1974665940    -0.1980220847    -1.20244323   18.00000000
-@    8    2.2481D-01    7.0519D-15    -0.1733615803    -0.1771807661    -0.00000000   18.00000000
-@    9    3.8572D-02    1.5031D-15    -0.2044789235    -0.2031190042    -0.00000000   18.00000000
-@   10    3.2012D-02    2.1092D-15    -0.2013930403    -0.2011488998    -1.32491546   18.00000000
-@   11    3.2012D-02    2.1204D-15    -0.2013930403    -0.2011488998     1.32491546   18.00000000
-@   12    2.2391D-01    5.9971D-15    -0.1735447334    -0.1773127219     0.00000000   18.00000000
-@  Quaternion Z-Vector ensemble check max|sum_I w_I D_rel^(I) - D_SA| =   4.86152D-12
-@  Target .KRROOT =  1 Z-vec relaxed dipole (x,y,z) =    0.0000000000    0.0000000000   -0.1971265965
+@    1    4.7345D-02    1.5197D-16    -0.1988348596    -0.1971265965    -3.00231840   18.00000000
+@    2    4.7345D-02    1.6022D-16    -0.1988348596    -0.1971265965     3.00231840   18.00000000
+@    3    3.0303D-02    1.7857D-15    -0.2067536657    -0.2055377763    -1.42956523   18.00000000
+@    4    3.0303D-02    1.4731D-15    -0.2067536657    -0.2055377763     1.42956523   18.00000000
+@    5    2.7330D-02    2.2118D-15    -0.2104720523    -0.2094704020    -0.00000000   18.00000000
+@    6    3.0433D-02    2.7301D-15    -0.1974665940    -0.1980220847    -1.17647863   18.00000000
+@    7    3.0433D-02    1.8734D-15    -0.1974665940    -0.1980220847     1.17647863   18.00000000
+@    8    2.2481D-01    8.0100D-15    -0.1733615803    -0.1771807661     0.00000000   18.00000000
+@    9    3.8572D-02    9.2759D-16    -0.2044789235    -0.2031190042    -0.00000000   18.00000000
+@   10    3.2012D-02    1.4651D-15    -0.2013930403    -0.2011488998     1.32491519   18.00000000
+@   11    3.2012D-02    1.8097D-15    -0.2013930403    -0.2011488998    -1.32491519   18.00000000
+@   12    2.2391D-01    8.3022D-15    -0.1735447334    -0.1773127219     0.00000000   18.00000000
+@  Quaternion Z-Vector ensemble check max|sum_I w_I D_rel^(I) - D_SA| =   3.42965D-12
+@  Target root (.KRTARG) =  1 Z-vec relaxed dipole (x,y,z) =    0.0000000000    0.0000000000   -0.1971265965
 
 @  Spinor State-to-State Electric Dipole & Magnetic Zeeman Transitions (au):
 @   Bra  Ket     dE (au)        |mu_IJ|         f_osc        |<I|L+ge*S|J>|
-@    1    2    0.00000000   3.418013D-14   1.328182D-40   6.097114D-04
-@    1    3    0.00020684   2.117759D-05   6.184376D-14   5.700064D-01
-@    1    4    0.00020684   7.707700D-05   8.192045D-13   2.074569D+00
-@    1    6    0.00199913   5.580625D-05   4.150647D-12   2.664573D-01
-@    1    7    0.00199913   5.261898D-06   3.690073D-14   2.512391D-02
-@    1   10    0.05200254   4.512122D-09   7.058215D-19   1.062022D-04
+@    1    2    0.00000000   3.404669D-14   0.000000D+00   1.832118D-04
+@    1    3    0.00020684   7.960523D-05   8.738279D-13   2.142618D+00
+@    1    4    0.00020684   7.236201D-06   7.220445D-15   1.947663D-01
+@    1    6    0.00199913   5.550687D-05   4.106232D-12   2.650279D-01
+@    1    7    0.00199913   7.811074D-06   8.131517D-14   3.729543D-02
+@    1   10    0.05200254   8.550974D-09   2.534921D-18   2.012652D-04
 @    1   11    0.05200254   2.377706D-05   1.959971D-11   5.596432D-01
-@    2    3    0.00020684   7.707700D-05   8.192045D-13   2.074569D+00
-@    2    4    0.00020684   2.117759D-05   6.184376D-14   5.700064D-01
-@    2    6    0.00199913   5.261898D-06   3.690073D-14   2.512391D-02
-@    2    7    0.00199913   5.580625D-05   4.150647D-12   2.664573D-01
+@    2    3    0.00020684   7.236201D-06   7.220445D-15   1.947663D-01
+@    2    4    0.00020684   7.960523D-05   8.738279D-13   2.142618D+00
+@    2    6    0.00199913   7.811074D-06   8.131517D-14   3.729543D-02
+@    2    7    0.00199913   5.550687D-05   4.106232D-12   2.650279D-01
 @    2   10    0.05200254   2.377706D-05   1.959971D-11   5.596432D-01
-@    2   11    0.05200254   4.512121D-09   7.058213D-19   1.062022D-04
-@    3    4    0.00000000   8.752640D-14   0.000000D+00   7.426012D-01
+@    2   11    0.05200254   8.550978D-09   2.534924D-18   2.012653D-04
+@    3    4    0.00000000   5.117981D-14   1.985255D-40   2.620635D-01
 @    3    5    0.00008149   3.850181D-05   8.052907D-14   2.581713D+00
-@    3    6    0.00179229   1.057377D-03   1.335910D-09   1.121838D-01
-@    3    7    0.00179229   5.851202D-03   4.090794D-08   2.982947D-01
+@    3    6    0.00179229   5.798502D-03   4.017437D-08   3.177986D-01
+@    3    7    0.00179229   1.316047D-03   2.069475D-09   2.385276D-02
 @    3    8    0.00994364   1.343249D-04   1.196098D-10   4.427489D-01
 @    3    9    0.05080023   6.783319D-05   1.558328D-10   2.684467D-02
-@    3   10    0.05179570   6.091959D-03   1.281494D-06   3.700886D-01
-@    3   11    0.05179570   1.673177D-03   9.666879D-08   1.017242D-01
+@    3   10    0.05179570   5.705260D-04   1.123966D-08   3.483055D-02
+@    3   11    0.05179570   6.291740D-03   1.366923D-06   3.822306D-01
 @    3   12    0.05775714   2.530538D-04   2.465700D-09   3.607978D-01
 @    4    5    0.00008149   3.850181D-05   8.052907D-14   2.581713D+00
-@    4    6    0.00179229   5.851202D-03   4.090794D-08   2.982947D-01
-@    4    7    0.00179229   1.057377D-03   1.335910D-09   1.121838D-01
+@    4    6    0.00179229   1.316047D-03   2.069475D-09   2.385276D-02
+@    4    7    0.00179229   5.798502D-03   4.017437D-08   3.177986D-01
 @    4    8    0.00994364   1.343249D-04   1.196098D-10   4.427489D-01
 @    4    9    0.05080023   6.783319D-05   1.558328D-10   2.684467D-02
-@    4   10    0.05179570   1.673177D-03   9.666879D-08   1.017242D-01
-@    4   11    0.05179570   6.091959D-03   1.281494D-06   3.700886D-01
+@    4   10    0.05179570   6.291740D-03   1.366923D-06   3.822306D-01
+@    4   11    0.05179570   5.705260D-04   1.123966D-08   3.483055D-02
 @    4   12    0.05775714   2.530538D-04   2.465700D-09   3.607978D-01
 @    5    6    0.00171081   5.809413D-05   3.849232D-12   3.589573D-01
 @    5    7    0.00171081   5.809413D-05   3.849232D-12   3.589573D-01
-@    5    8    0.00986215   1.486165D-13   1.452161D-28   4.130102D-01
-@    5    9    0.05071875   8.137376D-03   2.238958D-06   3.547394D-12
+@    5    8    0.00986215   1.753567D-13   2.021738D-28   4.130102D-01
+@    5    9    0.05071875   8.137376D-03   2.238958D-06   1.056759D-11
 @    5   10    0.05171422   9.089944D-05   2.848663D-10   2.379242D-01
 @    5   11    0.05171422   9.089944D-05   2.848663D-10   2.379242D-01
-@    5   12    0.05767565   1.065383D-13   4.364279D-28   4.102726D-01
-@    6    7    0.00000000   6.163542D-14   4.318878D-40   2.287875D-01
+@    5   12    0.05767565   1.458064D-13   8.174376D-28   4.102726D-01
+@    6    7    0.00000000   8.259540D-14   2.585238D-40   3.378039D-01
 @    6    8    0.00815134   2.594321D-03   3.657508D-08   1.171695D+00
 @    6    9    0.04900794   6.251137D-05   1.276713D-10   4.883885D-01
-@    6   10    0.05000341   7.999047D-04   2.132971D-08   2.534247D-02
-@    6   11    0.05000341   8.489217D-03   2.402391D-06   2.685963D-01
+@    6   10    0.05000341   1.188675D-03   4.710148D-08   3.758053D-02
+@    6   11    0.05000341   8.443560D-03   2.376619D-06   2.671590D-01
 @    6   12    0.05596484   2.456151D-03   2.250785D-07   3.911658D-02
 @    7    8    0.00815134   2.594321D-03   3.657508D-08   1.171695D+00
 @    7    9    0.04900794   6.251137D-05   1.276713D-10   4.883885D-01
-@    7   10    0.05000341   8.489217D-03   2.402391D-06   2.685963D-01
-@    7   11    0.05000341   7.999047D-04   2.132971D-08   2.534247D-02
+@    7   10    0.05000341   8.443560D-03   2.376619D-06   2.671590D-01
+@    7   11    0.05000341   1.188675D-03   4.710148D-08   3.758053D-02
 @    7   12    0.05596484   2.456151D-03   2.250785D-07   3.911658D-02
-@    8    9    0.04085660   3.684754D-14   3.698178D-29   5.788643D-01
+@    8    9    0.04085660   2.007661D-13   1.097872D-27   5.788643D-01
 @    8   10    0.04185207   1.967346D-03   1.079909D-07   4.327312D-01
 @    8   11    0.04185207   1.967346D-03   1.079909D-07   4.327312D-01
-@    8   12    0.04781350   2.544405D-02   2.063630D-05   2.185581D-12
+@    8   12    0.04781350   2.544405D-02   2.063630D-05   6.199644D-12
 @    9   10    0.00099547   2.867948D-07   5.458586D-17   6.560529D-01
-@    9   11    0.00099547   2.867948D-07   5.458586D-17   6.560529D-01
-@    9   12    0.00695690   1.211361D-13   6.805684D-29   5.750265D-01
-@   10   11    0.00000000   2.812384D-14   5.994712D-41   4.248116D-04
+@    9   11    0.00099547   2.867948D-07   5.458585D-17   6.560529D-01
+@    9   12    0.00695690   2.687577D-13   3.350013D-28   5.750265D-01
+@   10   11    0.00000000   1.434554D-14   1.559741D-41   9.495264D-04
 @   10   12    0.00596143   1.927271D-03   1.476199D-08   1.270701D+00
 @   11   12    0.00596143   1.927271D-03   1.476199D-08   1.270701D+00
  ====================================================================
 
 
-  Total CPU  time used in RESPONSE:   2.27 seconds
-  Total wall time used in RESPONSE:   2.27 seconds
+  Total CPU  time used in RESPONSE:   4.21 seconds
+  Total wall time used in RESPONSE:  14.47 seconds
 
 
                    .-------------------------------------------.
@@ -917,13 +917,17 @@ POPANA: Occupation of active orbitals:
 @  AIM Primitive Unfolding: N_nuc =   2   N_prim(Cartesian) =   30   N_MO =  10
 @  AIM SO overlap check    max|T^T S_raw T - S_HERMIT| =   6.66134D-16
 @  AIM WFX orthonormality  max|<phi_p|phi_q> - delta_pq| =   8.88178D-16
-@  AIM Spinor orthonorm.   max|<psi_p|psi_q> - delta_pq| =   5.77316D-15
+@  AIM Spinor orthonorm.   max|<psi_p|psi_q> - delta_pq| =   1.22125D-14
 
 @  PGA-WFX-2.0 file written to: HCl_GAS4.wfx
+@  <Relativistic Hamiltonian> label   : 2C-BP1E
 
 @  QTAIM (3,-1) Bond Critical Points Found:  1:
 @  BCP  Pair       r_b (x, y, z) [Bohr]             r_A      r_B       rho(r_b)     lap_rho(r_b)   ellip
 @   1   1- 2   0.000000   0.000000   1.656916  1.65692  0.75168    0.19511000    0.76449170   0.0000
+
+@  NOTE: .EXTFIELD: no linear-response 1-RDMs are available (none are computed for
+@        a Kramers wave function); the interatomic-surface displacement is not printed.
  ====================================================================
 
 
@@ -932,12 +936,9 @@ POPANA: Occupation of active orbitals:
                    | End of QTAIM & Expanded WFX Section (AIM) |
                    `-------------------------------------------'
 
-  Total CPU  time used in DALTON:  18.71 seconds
-  Total wall time used in DALTON:  19.41 seconds
-
- NOTE:    2 warnings have been issued.
- Check output, result, and error files for "WARNING".
+  Total CPU  time used in DALTON:  39.71 seconds
+  Total wall time used in DALTON:  1 minute  35 seconds
 
  
-     Date and time (Linux)  : Thu Nov 26 18:53:11 2026
+     Date and time (Linux)  : Sun Nov 29 14:53:04 2026
      Host name              : omarchy                                 

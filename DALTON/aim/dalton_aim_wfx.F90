@@ -25,8 +25,12 @@ module dalton_aim_wfx
   logical, public :: laim_ctocd    = .false.
   integer, public :: aim_saroot    = 0
   integer, public :: aim_nrad      = 65
-  integer, public :: aim_nleb      = 110
+  integer, public :: aim_nleb      = 242   ! the grid used for any request > 60
   character(len=512), public :: aim_wfx_file = 'DALTON.wfx'
+
+  ! Set by trace_qtaim_attractor when the gradient path was not captured by a
+  ! nucleus and the point was assigned to the nearest nucleus instead
+  logical :: aim_trace_fallback = .false.
 
   ! Extracted primitive basis & nuclear data
   integer :: n_nuc  = 0
@@ -55,7 +59,7 @@ contains
     laim_ctocd    = .false.
     aim_saroot    = 0
     aim_nrad      = 65
-    aim_nleb      = 110
+    aim_nleb      = 242
     aim_wfx_file  = 'DALTON.wfx'
   end subroutine aim_reset_job
 
@@ -104,13 +108,35 @@ contains
           case ('.EXTFIE')
             laim_extfield = .true.
           case ('.CTOCD ')
+            ! Despite its name this keyword does not perform CTOCD: the
+            ! current density uses one fixed (common) gauge origin
             laim_ctocd = .true.
+            write(lupri, '(/A/A/A)') &
+              '@ WARNING: **AIM .CTOCD: CTOCD (continuous transformation of the origin of', &
+              '@          the current density) is NOT implemented; the induced current density', &
+              '@          is computed with one fixed gauge origin (that of the ANGMOM integrals).'
           case ('.SAROOT')
             read(lucmd, *) aim_saroot
+            if (aim_saroot < 1) then
+              write(lupri, '(/A,I8)') ' **AIM .SAROOT ERROR: target state must be >= 1, got', &
+                aim_saroot
+              call quit('**AIM .SAROOT: invalid target state')
+            end if
           case ('.GRID  ')
             read(lucmd, *) aim_nrad, aim_nleb
+            if (aim_nrad < 1 .or. aim_nleb < 1) then
+              write(lupri, '(/A,2I8)') ' **AIM .GRID ERROR: N_rad and N_ang must be >= 1, got', &
+                aim_nrad, aim_nleb
+              call quit('**AIM .GRID: invalid grid')
+            end if
           case default
-            write(lupri, '(/3A)') '@ WARNING: unrecognized **AIM keyword "', word, '"'
+            ! like any other input section: a misspelled keyword must not
+            ! leave the run to continue with defaults
+            write(lupri, '(/3A/A/A)') ' **AIM ERROR: keyword "', trim(adjustl(line)), &
+              '" is not recognized.', &
+              ' Valid keywords: .WFX .NOWFX .WFXFILE .BCP .NOBCP .BASINS .NOBASINS', &
+              '                 .EXTFIELD .CTOCD .SAROOT .GRID'
+            call quit('**AIM: keyword not recognized')
           end select
         end do
         exit
@@ -415,25 +441,30 @@ contains
   end subroutine eval_rho_jet
 
   !---------------------------------------------------------------------------
-  ! Evaluate magnetically induced CTOCD-DZ current density J^(B_dir)(r)
-  !   J_paramag^(B_dir)(r) = 1/2 sum_{pq} D_imag^(B_dir)_{pq} (phi_p grad phi_q - phi_q grad phi_p)
-  !   J_diamag,CTOCD-DZ^(B_dir)(r) = -rho_0(r) (B_hat x (r - d(r))), with d(r) = r (DZ local origin)
-  !   Wait: in CTOCD-DZ1/DZ2, setting gauge origin d(r) = r annihilates the naive diamagnetic term
-  !   and replaces the orbital response by DIPVEL / RANGMO; for exact coupled-perturbed B-response
-  !   with gauge origin R_G = (0,0,0), J_tot(r) = J_para(r) - 1/2 rho_0(r) (e_{B} x r)!
+  ! Induced current density J^(B_dir)(r) with ONE FIXED (common) gauge origin
+  ! R_G (this is not CTOCD; no continuous transformation of the origin):
+  !   J_para(r) = 1/2 sum_{pq} D_imag^(B_dir)_{pq} (phi_p grad phi_q - phi_q grad phi_p),
+  !               D(B) = D0 + i B D_imag^(B_dir): the response 1-RDM to the
+  !               orbital Zeeman operator 1/2 B.L about R_G (samc_zeeman_pert)
+  !   J_dia(r)  = -1/2 rho_0(r) (B_hat x (r - R_G))
+  ! R_G must be the origin of the ANGMOM integrals of the response
+  ! (rsp_lr_gauge); the result depends on it. Translating molecule and R_G
+  ! together leaves J unchanged; for H2/aug-cc-pVDZ with B along the bond and
+  ! R_G 1 bohr off the axis, J at the BCP is 0.010 au (exact: 0).
   !---------------------------------------------------------------------------
   subroutine eval_magnetic_current(r_pt, norbt, c_prim, d0_sym, d1_imag_b, &
-                                   b_dir, j_vec)
+                                   b_dir, r_gauge, j_vec)
     real(8), intent(in)  :: r_pt(3), c_prim(n_prim, norbt)
     real(8), intent(in)  :: d0_sym(norbt, norbt), d1_imag_b(norbt, norbt)
     integer, intent(in)  :: norbt, b_dir
+    real(8), intent(in)  :: r_gauge(3)
     real(8), intent(out) :: j_vec(3)
 
     integer :: kp, ic
     real(8) :: dx, dy, dz, al, fx0, fx1, fx2, fy0, fy1, fy2, fz0, fz1, fz2
     real(8) :: chi0(n_prim), chix(n_prim), chiy(n_prim), chiz(n_prim)
     real(8) :: phi0(norbt), phig(norbt, 3), d0phi(norbt), d1phi(norbt)
-    real(8) :: rho0, b_unit(3), b_cross_r(3)
+    real(8) :: rho0, b_unit(3), b_cross_r(3), r_rel(3)
 
     do kp = 1, n_prim
       ic = prim_cent(kp)
@@ -464,9 +495,10 @@ contains
 
     b_unit = 0.0d0
     b_unit(b_dir) = 1.0d0
-    b_cross_r(1) = b_unit(2)*r_pt(3) - b_unit(3)*r_pt(2)
-    b_cross_r(2) = b_unit(3)*r_pt(1) - b_unit(1)*r_pt(3)
-    b_cross_r(3) = b_unit(1)*r_pt(2) - b_unit(2)*r_pt(1)
+    r_rel = r_pt - r_gauge
+    b_cross_r(1) = b_unit(2)*r_rel(3) - b_unit(3)*r_rel(2)
+    b_cross_r(2) = b_unit(3)*r_rel(1) - b_unit(1)*r_rel(3)
+    b_cross_r(3) = b_unit(1)*r_rel(2) - b_unit(2)*r_rel(1)
     j_vec = j_vec - 0.5d0 * rho0 * b_cross_r
   end subroutine eval_magnetic_current
 
@@ -484,13 +516,14 @@ contains
     real(8), intent(out) :: bcp_nvec(3, MAX_BCP_AIM), bcp_v1(3, MAX_BCP_AIM)
     real(8), intent(out) :: bcp_v2(3, MAX_BCP_AIM), bcp_g(MAX_BCP_AIM), bcp_k(MAX_BCP_AIM)
 
-    integer :: ia, ib, isamp, it, k, info
+    integer :: ia, ib, isamp, it, k, info, n_bcp_dropped
     real(8) :: rab_vec(3), rab, t, best_t, best_score, r_cur(3), step_vec(3)
     real(8) :: rho, grho(3), hrho(3, 3), lap, gk, kk, gnorm, step_nrm
     real(8) :: h_evec(3, 3), h_eval(3), work_ev(24), proj_g, ellip, ra, rb
     logical :: duplicate
 
     n_bcp = 0
+    n_bcp_dropped = 0
     if (n_nuc < 2) return
 
     do ia = 1, n_nuc
@@ -566,6 +599,9 @@ contains
           do k = 1, n_bcp
             if (sqrt(sum((r_cur - bcp_xyz(:, k))**2)) < 1.0d-3) duplicate = .true.
           end do
+          if (.not. duplicate .and. n_bcp >= MAX_BCP_AIM) then
+            n_bcp_dropped = n_bcp_dropped + 1
+          end if
           if (.not. duplicate .and. n_bcp < MAX_BCP_AIM) then
             n_bcp = n_bcp + 1
             bcp_pair(1, n_bcp) = ia
@@ -588,6 +624,10 @@ contains
       end do
     end do
 
+    if (n_bcp_dropped > 0) then
+      write(lupri, '(/A,I6,A,I4,A)') '@  WARNING:', n_bcp_dropped, &
+        ' further (3,-1) critical points were found but not stored (limit', MAX_BCP_AIM, ').'
+    end if
     write(lupri, '(/A,I3,A)') &
       '@  QTAIM (3,-1) Bond Critical Points Found:', n_bcp, ':'
     if (n_bcp > 0) then
@@ -763,6 +803,7 @@ contains
     real(8) :: r_cur(3), r_mid(3), rho, grho(3), h_dum(3, 3), lap, gk, kk
     real(8) :: gnorm, dt, d_cur, d_min
 
+    aim_trace_fallback = .false.
     ! Fast check if already inside inner nuclear trust sphere (0.35 Bohr)
     d_min = 1.0d99
     nearest_a = 1
@@ -800,7 +841,9 @@ contains
       r_cur = r_cur + dt * (grho / gnorm)
     end do
 
-    ! Assign to closest nucleus at termination
+    ! Not captured (90 steps used, or rho or grad rho vanished): assign to the
+    ! closest nucleus at termination and flag it, so the caller can report it
+    aim_trace_fallback = .true.
     d_min = 1.0d99
     iattr = 1
     do ia = 1, n_nuc
@@ -856,9 +899,9 @@ contains
     real(8), intent(out) :: n_pop(n_nuc), q_net(n_nuc), dip_basin(3, n_nuc)
     real(8), intent(out) :: g_basin(n_nuc), k_basin(n_nuc), gk_diff(n_nuc)
 
-    integer :: nleb, ic, irad, ileb, iattr
+    integer :: nleb, ic, irad, ileb, iattr, n_pts, n_fb
     real(8), parameter :: pi_val = 3.14159265358979323846d0
-    real(8) :: xyz_leb(3, 256), w_leb(256)
+    real(8) :: xyz_leb(3, 256), w_leb(256), pop_fb
     real(8) :: rm, x_cheb, r_val, dr_dx, dx_w, w_rad, w_b, w_tot
     real(8) :: r_pt(3), rho, grho(3), hrho(3, 3), lap, gk, kk
 
@@ -868,8 +911,17 @@ contains
     g_basin   = 0.0d0
     k_basin   = 0.0d0
     gk_diff   = 0.0d0
+    n_pts     = 0
+    n_fb      = 0
+    pop_fb    = 0.0d0
 
     call build_lebedev_grid(aim_nleb, nleb, xyz_leb, w_leb)
+    if (nleb /= aim_nleb) then
+      ! only two angular grids exist; the requested size is not used
+      write(lupri, '(/A,I6,A,I4,A/A)') '@  NOTE: .GRID angular size', aim_nleb, &
+        ' replaced by the', nleb, '-point angular grid', &
+        '@        (only the 50-point Lebedev grid (N_ang <= 60) and the 242-point product grid exist).'
+    end if
 
     do ic = 1, n_nuc
       if (nuc_z(ic) <= 1) then
@@ -898,6 +950,11 @@ contains
           if (abs(rho) * w_tot < 1.0d-13) cycle
 
           iattr = trace_qtaim_attractor(r_pt, norbt, c_prim, d_sym)
+          n_pts = n_pts + 1
+          if (aim_trace_fallback) then
+            n_fb   = n_fb + 1
+            pop_fb = pop_fb + w_tot * rho
+          end if
           n_pop(iattr)        = n_pop(iattr) + w_tot * rho
           dip_basin(:, iattr) = dip_basin(:, iattr) - w_tot * rho * (r_pt - nuc_xyz(:, iattr))
           g_basin(iattr)      = g_basin(iattr) + w_tot * gk
@@ -923,6 +980,11 @@ contains
     end do
     write(lupri, '(A,F16.8,A,F16.8)') &
       '@  Sum_A N(Omega_A) =', sum(n_pop), '   Sum_A Q(Omega_A) =', sum(q_net)
+    if (n_fb > 0) then
+      write(lupri, '(A,I8,A,I8,A/A,F14.8,A)') '@  NOTE:', n_fb, ' of', n_pts, &
+        ' grid points were not captured by a nucleus along the gradient path', &
+        '@        and were assigned to the nearest nucleus (they carry', pop_fb, ' electrons).'
+    end if
   end subroutine integrate_qtaim_basins
 
   !---------------------------------------------------------------------------
@@ -1025,8 +1087,9 @@ contains
     real(8) :: bcp_g(MAX_BCP_AIM), bcp_k(MAX_BCP_AIM)
     real(8) :: r_ias(3), rho0_ias, g0_ias(3), h0_ias(3, 3), lap0_ias, gk0, kk0
     real(8) :: rho1_bcp, g1_bcp(3), rho1_ias, g1_ias(3), n_ias(3)
-    real(8) :: un_bcp, un_ias, j_ctocd(3)
-    real(8), allocatable :: d1_sym(:,:)
+    real(8) :: un_bcp, un_ias, j_ctocd(3), r_gauge(3), r_now(3)
+    logical :: found_bz
+    real(8), allocatable :: d1_sym(:,:), d_rho0(:,:)
     real(8), allocatable :: n_pop(:), q_net(:), dip_basin(:,:), g_basin(:), k_basin(:), gk_diff(:)
 
     call samc_get_mpi_info(myrank_mpi, nprocs_mpi)
@@ -1060,6 +1123,17 @@ contains
       '   DALTON Native External-Field QTAIM & PGA-WFX-2.0 Exporter (**AIM)', &
       ' ===================================================================='
 
+    ! Say so if the reference wave function is not converged
+    if (is_kr_mode .and. kr_grdnrm > thrmc) then
+      write(lupri, '(/A,1P,D10.3,A,D10.3,A)') &
+        '@  WARNING: the KR-SA-GASSCF wave function analysed here is not converged (||g|| =', &
+        kr_grdnrm, ' >', thrmc, ')'
+    else if (is_sa_mode .and. sa_grdnrm > thrmc) then
+      write(lupri, '(/A,1P,D10.3,A,D10.3,A)') &
+        '@  WARNING: the SA-MCSCF wave function analysed here is not converged (||g|| =', &
+        sa_grdnrm, ' >', thrmc, ')'
+    end if
+
     ! Automatically run coupled-perturbed Z-vector / state-interaction when needed
     if (is_kr_mode .and. .not. krrsp_ready) then
       call krrsp_drv(wrk, lfree)
@@ -1068,7 +1142,10 @@ contains
     else if (.not. is_kr_mode .and. .not. is_sa_mode .and. &
              (laim_extfield .or. laim_ctocd) .and. .not. rsp_lr_ready) then
       call samcrsp_compute_rhf_lr(laim_ctocd, wrk, lfree)
-    else if (.not. is_kr_mode .and. laim_ctocd .and. .not. lsamc_mag_lr) then
+    else if (.not. is_kr_mode .and. .not. is_sa_mode .and. &
+             laim_ctocd .and. .not. lsamc_mag_lr) then
+      ! (not for an SA-MCSCF ensemble: its magnetic response must come from
+      ! .SAMCRSP, not from the single-determinant helper)
       call samcrsp_compute_rhf_lr(.true., wrk, lfree)
     end if
 
@@ -1239,10 +1316,16 @@ contains
     f_mo      = 0.0d0
 
     if (is_kr_mode) then
-      k_target = 1
-      if (aim_saroot >= 1 .and. aim_saroot <= kr_nroots) then
+      ! target: **AIM .SAROOT, else .KRTARG of **RESPONSE (default 1, checked
+      ! against the number of roots in KRRSP_DRV)
+      if (aim_saroot > kr_nroots) then
+        write(lupri, '(/A,I6,A,I4,A)') ' **AIM .SAROOT ERROR: target state', aim_saroot, &
+          ' is outside the', kr_nroots, ' KR-SA-GASSCF roots.'
+        call quit('**AIM .SAROOT: target state out of range')
+      end if
+      if (aim_saroot >= 1) then
         k_target = aim_saroot
-      else if (krroot_targ >= 1 .and. krroot_targ <= kr_nroots) then
+      else
         k_target = krroot_targ
       end if
       call kr_spinor_rdm_to_scalar(norbt, kr_dspinor_unrel(1, 1, k_target), d_unrel_k)
@@ -1264,8 +1347,15 @@ contains
         f_mo(p_i, p_i) = 0.5d0 * (kr_eps_spinor(2*i - 1) + kr_eps_spinor(2*i))
       end do
     else if (is_sa_mode) then
+      ! target: **AIM .SAROOT, else .SAROOT of **RESPONSE (checked against the
+      ! ensemble in SAMCRSP_DRV), else state 1
+      if (aim_saroot > sa_nstates) then
+        write(lupri, '(/A,I6,A,I4,A)') ' **AIM .SAROOT ERROR: target state', aim_saroot, &
+          ' is outside the', sa_nstates, ' states of the SA-MCSCF ensemble.'
+        call quit('**AIM .SAROOT: target state out of range')
+      end if
       k_target = 1
-      if (aim_saroot >= 1 .and. aim_saroot <= sa_nstates) then
+      if (aim_saroot >= 1) then
         k_target = aim_saroot
       else if (saroot_target >= 1 .and. saroot_target <= sa_nstates) then
         k_target = saroot_target
@@ -1290,6 +1380,12 @@ contains
         end do
       end do
     else
+      ! an ordinary HF/MCSCF wave function has only the one state
+      if (aim_saroot > 1) then
+        write(lupri, '(/A,I6,A)') ' **AIM .SAROOT ERROR: target state', aim_saroot, &
+          ' requested, but this HF/MCSCF wave function has only one state.'
+        call quit('**AIM .SAROOT: only state 1 exists for this wave function')
+      end if
       k_target = 1
       do isym = 1, nsym
         do i = 1, nish(isym)
@@ -1336,17 +1432,21 @@ contains
     n_beta  = n_elec - n_alpha
     net_chg = sum(nuc_chg(1:n_nuc)) - dble(n_elec)
 
-    call samc_get_prpmo('KINENER ', cmo_use, kin_mo, ksymp, antsym, found_kin, wrk, lfree)
-    if (found_kin) then
-      t_kin_ref = ddot(norbt * norbt, d_unrel_k, 1, kin_mo, 1)
-    else
-      t_kin_ref = abs(e_tot_ref)
+    ! Virial ratio -V/T = -(E - T)/T from the kinetic energy integrals; stop
+    ! rather than write an invented value if they are not available.
+    ! T is that of d_target, the density whose natural orbitals the .wfx file
+    ! holds (Z-vector relaxed when the SA/KR response was run), so that -V/T
+    ! can be recomputed from the file itself; it used the unrelaxed density,
+    ! which differs from the file's (LiH/cc-pVDZ SA: 1.984 instead of 2.002).
+    call samc_get_prpmo('KINENERG', cmo_use, kin_mo, ksymp, antsym, found_kin, wrk, lfree)
+    if (.not. found_kin) call samc_missing_prpint('KINENERG')
+    t_kin_ref = ddot(norbt * norbt, d_target, 1, kin_mo, 1)
+    if (abs(t_kin_ref) <= 1.0d-12) then
+      write(lupri, '(/A,1P,D12.4)') ' AIM WFX ERROR: kinetic energy of the target state is', &
+        t_kin_ref
+      call quit('AIM WFX: zero kinetic energy, no virial ratio')
     end if
-    if (abs(t_kin_ref) > 1.0d-12) then
-      virial_ref = -(e_tot_ref - t_kin_ref) / t_kin_ref
-    else
-      virial_ref = 2.0d0
-    end if
+    virial_ref = -(e_tot_ref - t_kin_ref) / t_kin_ref
 
     !-------------------------------------------------------------------------
     ! 3. Build Natural Orbitals for Core AIMAll <Molecular Orbital ...> Block
@@ -1790,16 +1890,10 @@ contains
       ! Lossless Relativistic 2c Kramers Spinor & GAS Blocks (PGA-WFX-2.0)
       !-----------------------------------------------------------------------
       if (is_kr_mode) then
+        ! label of the Hamiltonian actually used: 2C-[DKH-]BP1E, 2C-[DKH-]MNFSO,
+        ! or 2C-[DKH-]SF for .SOSCAL 0 (DKH- only with .DOUGLAS-KROLL)
         write(iu_wfx, '(A)') '<Relativistic Hamiltonian>'
-        if (kr_is_dkh .and. kr_used_mnfso) then
-          write(iu_wfx, '(1X,A,2X,ES23.15E3)') '2C-DKH-MNFSO', kr_c_au
-        else if (kr_is_dkh) then
-          write(iu_wfx, '(1X,A,2X,ES23.15E3)') '2C-DKH-BP1E', kr_c_au
-        else if (kr_used_mnfso) then
-          write(iu_wfx, '(1X,A,2X,ES23.15E3)') '2C-DKH-MNFSO', kr_c_au
-        else
-          write(iu_wfx, '(1X,A,2X,ES23.15E3)') '2C-BP1E', kr_c_au
-        end if
+        write(iu_wfx, '(1X,A,2X,ES23.15E3)') trim(kr_hamiltonian_label()), kr_c_au
         write(iu_wfx, '(A)') '</Relativistic Hamiltonian>'
 
         write(iu_wfx, '(A)') '<Kramers Symmetry Mode>'
@@ -1896,6 +1990,10 @@ contains
       write(iu_wfx, '(A)') '<End of WFX File>'
       close(iu_wfx)
       write(lupri, '(/A,A)') '@  PGA-WFX-2.0 file written to: ', trim(aim_wfx_file)
+      if (is_kr_mode) then
+        write(lupri, '(A,A)') '@  <Relativistic Hamiltonian> label   : ', &
+          trim(kr_hamiltonian_label())
+      end if
       deallocate(row_buf)
     end if
 
@@ -1946,23 +2044,69 @@ contains
         deallocate(d1_sym)
       end if
 
-      ! CTOCD Magnetically Induced Current Density at BCPs / IAS points
-      if (laim_ctocd .and. rsp_lr_ready .and. rsp_nlr > 0) then
-        write(lupri, '(/A)') &
-          '@  Magnetically Induced Current Density J^(B_z)(r) (au):'
-        do ilr = 1, rsp_nlr
-          if (trim(rsp_lr_pert(ilr)) == 'BZ' .and. trim(rsp_lr_part(ilr)) == 'IMAG' .and. &
-              abs(rsp_lr_omega(ilr)) < 1.0d-12) then
-            do ibcp = 1, n_bcp
-              call eval_magnetic_current(bcp_xyz(:, ibcp), norbt, c_prim, d_target, &
-                                         rsp_lr_dmo(1, 1, ilr), 3, j_ctocd)
-              write(lupri, '(A,I3,A,3F15.8,A,F15.8)') &
-                '@  BCP', ibcp, ' J^(Bz)(x,y,z) =', j_ctocd(1), j_ctocd(2), j_ctocd(3), &
-                '   |J| =', sqrt(sum(j_ctocd * j_ctocd))
+      if (laim_extfield .and. n_bcp > 0 .and. .not. (rsp_lr_ready .and. rsp_nlr > 0)) then
+        write(lupri, '(/A/A)') &
+          '@  NOTE: .EXTFIELD: no linear-response 1-RDMs are available (none are computed for', &
+          '@        a Kramers wave function); the interatomic-surface displacement is not printed.'
+      end if
+
+      ! Induced current density at the BCPs with ONE FIXED gauge origin (.CTOCD;
+      ! no CTOCD is performed). R_G is the origin of the ANGMOM integrals of
+      ! the magnetic response, recorded when the response was computed;
+      ! GAGORG may have been moved since (by **PROPERTIES, for example), and
+      ! then both parts of J still use R_G.
+      if (laim_ctocd) then
+        r_gauge = rsp_lr_gauge
+        call samc_get_gagorg(r_now)
+        if (rsp_lr_ready .and. maxval(abs(r_now - r_gauge)) > 1.0d-10) then
+          write(lupri, '(/A/A,3F12.6/A)') &
+            '@  NOTE: .CTOCD: the magnetic response was computed with the gauge origin R_G below;', &
+            '@        the gauge origin is now', r_now, &
+            '@        (moved afterwards, e.g. by **PROPERTIES). Both parts of J use R_G.'
+        end if
+        found_bz = .false.
+        if (rsp_lr_ready .and. rsp_nlr > 0) then
+          ! the SA response 1-RDMs belong to the state-averaged ensemble, so its
+          ! diamagnetic part must use the ensemble density as well
+          allocate(d_rho0(norbt, norbt))
+          if (is_sa_mode) then
+            d_rho0 = 0.0d0
+            do i = 1, sa_nstates
+              d_rho0 = d_rho0 + sa_state_w(i) * sa_dmo_unrel(:, :, i)
             end do
-            exit
+          else
+            d_rho0 = d_target
           end if
-        end do
+          do ilr = 1, rsp_nlr
+            if (trim(rsp_lr_pert(ilr)) == 'BZ' .and. trim(rsp_lr_part(ilr)) == 'IMAG' .and. &
+                abs(rsp_lr_omega(ilr)) < 1.0d-12) then
+              found_bz = .true.
+              write(lupri, '(/A)') &
+                '@  Induced current density J^(B_z)(r) at the BCPs, fixed gauge origin, not CTOCD (au):'
+              if (is_sa_mode) then
+                write(lupri, '(A,3F12.6,A)') '@  gauge origin R_G =', r_gauge, &
+                  '  (state-averaged ensemble density and response)'
+              else
+                write(lupri, '(A,3F12.6)') '@  gauge origin R_G =', r_gauge
+              end if
+              do ibcp = 1, n_bcp
+                call eval_magnetic_current(bcp_xyz(:, ibcp), norbt, c_prim, d_rho0, &
+                                           rsp_lr_dmo(1, 1, ilr), 3, r_gauge, j_ctocd)
+                write(lupri, '(A,I3,A,3F15.8,A,F15.8)') &
+                  '@  BCP', ibcp, ' J^(Bz)(x,y,z) =', j_ctocd(1), j_ctocd(2), j_ctocd(3), &
+                  '   |J| =', sqrt(sum(j_ctocd * j_ctocd))
+              end do
+              exit
+            end if
+          end do
+          deallocate(d_rho0)
+        end if
+        if (.not. found_bz) then
+          write(lupri, '(/A/A/A)') &
+            '@  NOTE: .CTOCD: no static (omega = 0) B_z response 1-RDM is available (none for a', &
+            '@        Kramers wave function; for SA-MCSCF omega = 0 must be among the frequencies);', &
+            '@        the current density is not printed.'
+        end if
       end if
     end if
 

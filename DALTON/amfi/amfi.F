@@ -192,6 +192,9 @@ cbs   cont(L) arranges all the contraction coefficients for a given L-value
 cbs   and renormalizes them 
       call cont(lrun,breit,ifinite)
       enddo 
+C     the atomic mean-field orbitals must be orthonormal: say so if not
+      if (makemean.and.(.not.oneonly).and.ifinite.le.1)
+     *call chkaos(Lhigh)
 cbs                        
 cbs        beginning the angular part  
       if (.not.oneonly) then  
@@ -7373,6 +7376,80 @@ c     write(6,*) 'end  to transform second index '
       enddo
       endif  
 c     write(6,*) 'end  trans ' 
+      return
+      end
+      subroutine chkaos(Lhigh)
+C
+C     Check that the atomic orbitals of the mean field are orthonormal.
+C     Without an AO-expansion file, getAOs2 takes the i-th occupied atomic
+C     orbital of angular momentum L to be the i-th contracted function of
+C     that L. That is right for ANO-type basis sets, whose contracted
+C     functions are orthonormal atomic orbitals, but not for segmented
+C     contractions (STO-3G, Pople sets, ...), whose leading functions
+C     overlap. The mean field is then not that of the atom: for Li in
+C     STO-3G <1s|2s> = 0.24, and the 2p mean-field spin-orbit integral is
+C     0.3 % of the one-electron one, against 5 % with orthonormal 1s and
+C     2s. The integrals are computed as before (as in Molcas), but with a
+C     warning, since the manual (.MNF-SO) restricts them to ANO-type sets.
+C
+#include "implicit.h"
+#include "priunit.h"
+#include "para.h"
+#include "amfi_param.h"
+      common /nucleus/ charge,Exp_finite
+      dimension S(MxcontL,MxcontL)
+      devmax = 0d0
+      ldev = -1
+      do L = 0, Lhigh
+         nocc = noccorb(L)
+         nc   = ncontrac(L)
+         np   = nprimit(L)
+         if (nocc .gt. 0 .and. nc .gt. 0) then
+C           overlap of the normalized contracted functions of this L
+            do j = 1, nc
+               do i = 1, nc
+                  sij = 0d0
+                  do ib = 1, np
+                     do ia = 1, np
+                        sij = sij
+     &                      + contrarray(iaddori(L)+(i-1)*np+ia-1)
+     &                      * contrarray(iaddori(L)+(j-1)*np+ib-1)
+     &                      * normovlp(ia,ib,L)
+                     enddo
+                  enddo
+                  S(i,j) = sij
+               enddo
+            enddo
+C           <orbital m | orbital k> - delta(m,k) for the occupied orbitals
+            do k = 1, nocc
+               do m = 1, k
+                  xmk = 0d0
+                  do j = 1, nc
+                     do i = 1, nc
+                        xmk = xmk + AOcoeffs(i,m,L)*S(i,j)
+     &                            * AOcoeffs(j,k,L)
+                     enddo
+                  enddo
+                  if (m .eq. k) xmk = xmk - 1d0
+                  if (abs(xmk) .gt. devmax) then
+                     devmax = abs(xmk)
+                     ldev   = L
+                  end if
+               enddo
+            enddo
+         end if
+      enddo
+      write(LUPRI,'(A,F6.1,2A,1P,D10.2)')
+     &   ' AMFI: atom of charge',charge,', largest deviation of',
+     &   ' the mean-field orbitals from orthonormality:',devmax
+      if (devmax .gt. 1.0d-3) then
+         write(LUPRI,'(A,I2,A/A/A/A)')
+     &   ' WARNING (AMFI): the mean-field orbitals (L =',ldev,
+     &   ') are not orthonormal.',
+     &   '  AMFI takes the leading contracted functions as the',
+     &   '  atomic orbitals, which holds for ANO-type basis sets;',
+     &   '  the mean-field SO integrals of this atom are unreliable.'
+      end if
       return
       end
       subroutine transcon(contold,idim1,idim2,ovlp,contnew,nprim,ncont)

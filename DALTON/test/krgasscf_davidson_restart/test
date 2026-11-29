@@ -1,0 +1,47 @@
+#!/usr/bin/env python
+#    krgasscf_davidson_restart
+#    -------------------------
+#    Molecule:         H2O, STO-3G (no symmetry)
+#    Wave Function:    2c KR-SA-CASSCF(10e, 7 Kramers pairs) = spinor full CI,
+#                      1001 determinants, 14 roots (local addition in the
+#                      ecbrown branch)
+#    Test Purpose:     the complex block-Davidson CI solver used above 700
+#                      determinants. Its subspace used to fill up after 7
+#                      iterations and the solver stopped unconverged (max
+#                      residual 5.4D-04, E_SA wrong by 9D-8). It now restarts
+#                      (thick restart onto the lowest Ritz vectors), starts
+#                      from a 400-determinant P-space and refines buffer roots,
+#                      and must converge to the roots of the full
+#                      diagonalization (the reference energies below agree
+#                      with it to 1D-12).
+
+import os
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+from runtest_dalton import Filter, TestRun
+
+test = TestRun(__file__, sys.argv)
+
+f = Filter()
+f.add(string = '@  Final KR-SA-GASSCF energy         :',
+      rel_tolerance = 1.0e-10)
+f.add(from_string = '@  Root    Weight          Total Energy (au)',
+      num_lines = 15,
+      mask = [3],
+      abs_tolerance = 1.0e-8)
+
+test.run(['kr_davidson_fci.dal'], ['H2O_STO-3G.mol'], f={'out': f})
+
+if not test.skip_run:
+    with open('kr_davidson_fci_H2O_STO-3G.out', errors='replace') as f_out:
+        text = f_out.read()
+    sys.stdout.write('\nblock-Davidson convergence\n')
+    if 'KR-SA-GASSCF CI block-Davidson converged in' not in text or \
+       'block-Davidson not converged' in text:
+        sys.stderr.write('ERROR: the KR CI block-Davidson did not report convergence\n')
+        test.return_code += 1
+    else:
+        sys.stdout.write('passed\n')
+
+sys.exit(test.return_code)

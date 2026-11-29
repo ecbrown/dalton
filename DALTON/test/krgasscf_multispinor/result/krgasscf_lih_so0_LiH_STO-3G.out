@@ -158,14 +158,14 @@
   Hans Agren,                  KTH Stockholm,             Sweden      (SIRIUS module, RESPONS, MC-SCRF solvation)
  --------------------------------------------------------------------------------
 
-     Date and time (Linux)  : Thu Nov 26 18:52:52 2026
+     Date and time (Linux)  : Sun Nov 29 14:51:31 2026
      Host name              : omarchy                                 
 
- * Work memory size             :   262144000 =  1.953 gigabytes.
+ * Work memory size             :   256000000 =  1.907 gigabytes.
 
  * Directories for basis set searches:
-   1) /tmp/pga_dalton_kr_benchmarks/ref_krgasscf_lih_so0
-   2) /home/ecbrown/src/dalton/build_ecbrown/basis
+   1) /tmp/claude-1000/-run-media-ecbrown-wd20t-ecbrown-Google-Drive-Documents-Mathematics-Geometric-Algebra/9352ef40-5261-4623-96db-afc15dbcc8b6/scratchpad/fork-dalton2/forktests_after/krgasscf_multispinor
+   2) /tmp/claude-1000/-run-media-ecbrown-wd20t-ecbrown-Google-Drive-Documents-Mathematics-Geometric-Algebra/9352ef40-5261-4623-96db-afc15dbcc8b6/scratchpad/fork-dalton2/bin_new/basis
 
 
 Compilation information
@@ -177,19 +177,17 @@ Compilation information
  CMake generator          | Unix Makefiles
  Processor                | x86_64
  64-bit integers          | OFF
- MPI                      | OFF
- Fortran compiler         | /usr/bin/gfortran
+ MPI                      | ON
+ Fortran compiler         | /usr/bin/mpif90
  Fortran compiler version | GNU Fortran (GCC) 16.2.1 20260810
- C compiler               | /usr/bin/gcc
+ C compiler               | /usr/bin/mpicc
  C compiler version       | gcc (GCC) 16.2.1 20260810
- C++ compiler             | /usr/bin/g++
- C++ compiler version     | g++ (GCC) 16.2.1 20260810
- BLAS                     | /lib64/libopenblas.so
- LAPACK                   | /lib64/liblapack.so
+ C++ compiler             | /usr/bin/mpicxx
+ C++ compiler version     | unknown
  Static linking           | OFF
  Last Git revision        | f9f870d7bd5afb8bcd0891c9a97ee3feffe9ea96
  Git branch               | ecbrown
- Configuration time       | 2026-11-26 18:50:36.068003
+ Configuration time       | 2026-11-29 14:41:54.170152
 
  * Sequential calculation.
 
@@ -264,7 +262,7 @@ H      0.000000000000     0.000000000000     3.015000000000
   Number of symmetry independent centers:    1
   Number of basis sets to read;    2
   Basis set file used for this atomic type with Z =   3 :
-     "/home/ecbrown/src/dalton/build_ecbrown/basis/STO-3G"
+     "/tmp/claude-1000/-run-media-ecbrown-wd20t-ecbrown-Google-Drive-Documents-Mathematics-Geometric-Algebra/9352ef40-5261-4623-96db-afc15dbcc8b6/scratchpad/fork-dalton2/bin_new/basis/STO-3G"
 
   Atomic type no.    2
   --------------------
@@ -272,7 +270,7 @@ H      0.000000000000     0.000000000000     3.015000000000
   Number of symmetry independent centers:    1
   Number of basis sets to read;    2
   Basis set file used for this atomic type with Z =   1 :
-     "/home/ecbrown/src/dalton/build_ecbrown/basis/STO-3G"
+     "/tmp/claude-1000/-run-media-ecbrown-wd20t-ecbrown-Google-Drive-Documents-Mathematics-Geometric-Algebra/9352ef40-5261-4623-96db-afc15dbcc8b6/scratchpad/fork-dalton2/bin_new/basis/STO-3G"
 
 
                          SYMGRP: Point group information
@@ -451,7 +449,7 @@ Calculation of 2-electron integrals are postponed until they are needed.
  **********************************************************************
 
  
-     Date and time (Linux)  : Thu Nov 26 18:52:52 2026
+     Date and time (Linux)  : Sun Nov 29 14:51:31 2026
      Host name              : omarchy                                 
 
  Title lines from ".mol" input file:
@@ -484,8 +482,8 @@ Calculation of 2-electron integrals are postponed until they are needed.
 @    Total number of symmetries                 1 (point group: C1 )
 @    Reference state symmetry                   1 (irrep name : A  )
 
-
-@ WARNING: input corresponds to a highly charged molecule: 3
+@    NOTE: for KR-SA-GASSCF the MC-SCF data above describe an internal
+@    placeholder; the wave function is given in the KR-SA-GASSCF block below.
 
      Orbital specifications
      ======================
@@ -509,8 +507,8 @@ Calculation of 2-electron integrals are postponed until they are needed.
      ------------------------------------------
 @    Total number of variables                6
 
-     Maximum number of macro iterations      25
-     Maximum number of micro iterations     750
+     Maximum number of macro iterations      80
+     Maximum number of micro iterations    2400
      Threshold for MCSCF gradient      1.00D-10
      Number of initial trial vectors          1
      Number of initial CI iterations         -1
@@ -519,11 +517,9 @@ Calculation of 2-electron integrals are postponed until they are needed.
 @    2-Component KR-SA-GASSCF over  1 GAS space(s) and  13 spinor root(s):
 @      Inactive Kramers pairs:   1   Active electrons:   2   SO scale:  0.0000
 @      GAS  1 :  pairs =   5   cum_elec = [   2,   2]
+@      Macro iteration limit: KR-SA-GASSCF default 80
 
      Maximum number of NEO/NR iterations 100
-
-
-@ WARNING: input corresponds to a highly charged molecule: 3
 
 
  ***********************************************
@@ -629,6 +625,10 @@ Calculating AOSUPINT
  ====================================================================
    SIRIUS 2-Component Kramers Spinor SA-GASSCF Optimization Driver
    KU_mode: F   N_GAS:  1   Roots:  13   N_det(spinor):     45   N_orb_param:   20
+   Scalar one-electron Hamiltonian : non-relativistic
+   Spin-orbit operator             : one-electron Breit-Pauli X/Y/Z1SPNORB, times .SOSCAL =  0.000000
+   Hamiltonian label (.wfx)        : 2C-SF
+   Macro iteration limit           :   80 (KR-SA-GASSCF default; .MAX MACRO ITERATIONS not given)
  ====================================================================
 
  --- KR-GASSCF Macro   1 :  E_SA =       -7.739738358840   ||g_orb^SA|| =  6.07836D-02
@@ -689,7 +689,7 @@ Calculating AOSUPINT
 --------------------------------------------------------------------------------
 
 
- CPU and wall time for MCSCF :       0.103       0.103
+ CPU and wall time for MCSCF :       0.163       0.235
 
 
                        .------------------------------------.
@@ -749,11 +749,11 @@ POPANA: Occupation of active orbitals:
                Total dipole moment (a.u.)  =   3.017023
                Total dipole moment (Debye) =   7.667763
 
-  Total CPU  time used in SIRIUS :   0.11 seconds
-  Total wall time used in SIRIUS :   0.11 seconds
+  Total CPU  time used in SIRIUS :   0.17 seconds
+  Total wall time used in SIRIUS :   0.24 seconds
 
  
-     Date and time (Linux)  : Thu Nov 26 18:52:52 2026
+     Date and time (Linux)  : Sun Nov 29 14:51:31 2026
      Host name              : omarchy                                 
 
 
@@ -808,7 +808,7 @@ POPANA: Occupation of active orbitals:
 @   12    1.0827D-02    7.2914D-18     0.1173663182     0.1174690408     0.01289125    4.00000000
 @   13    1.0827D-02    1.0263D-17     0.1173663182     0.1174690408    -0.01289125    4.00000000
 @  Quaternion Z-Vector ensemble check max|sum_I w_I D_rel^(I) - D_SA| =   1.77565D-16
-@  Target .KRROOT =  1 Z-vec relaxed dipole (x,y,z) =    0.0000000000   -0.0000000000   -1.8173375038
+@  Target root (.KRTARG) =  1 Z-vec relaxed dipole (x,y,z) =    0.0000000000   -0.0000000000   -1.8173375038
 
 @  Spinor State-to-State Electric Dipole & Magnetic Zeeman Transitions (au):
 @   Bra  Ket     dE (au)        |mu_IJ|         f_osc        |<I|L+ge*S|J>|
@@ -857,8 +857,8 @@ POPANA: Occupation of active orbitals:
  ====================================================================
 
 
-  Total CPU  time used in RESPONSE:   0.06 seconds
-  Total wall time used in RESPONSE:   0.05 seconds
+  Total CPU  time used in RESPONSE:   0.08 seconds
+  Total wall time used in RESPONSE:   0.18 seconds
 
 
                    .-------------------------------------------.
@@ -883,10 +883,14 @@ POPANA: Occupation of active orbitals:
 @  AIM Spinor orthonorm.   max|<psi_p|psi_q> - delta_pq| =   1.99840D-15
 
 @  PGA-WFX-2.0 file written to: LiH_so0.wfx
+@  <Relativistic Hamiltonian> label   : 2C-SF
 
 @  QTAIM (3,-1) Bond Critical Points Found:  1:
 @  BCP  Pair       r_b (x, y, z) [Bohr]             r_A      r_B       rho(r_b)     lap_rho(r_b)   ellip
 @   1   1- 2  -0.000000   0.000000   1.336512  1.33651  1.67849    0.04292272    0.12867023   0.0000
+
+@  NOTE: .EXTFIELD: no linear-response 1-RDMs are available (none are computed for
+@        a Kramers wave function); the interatomic-surface displacement is not printed.
  ====================================================================
 
 
@@ -895,12 +899,9 @@ POPANA: Occupation of active orbitals:
                    | End of QTAIM & Expanded WFX Section (AIM) |
                    `-------------------------------------------'
 
-  Total CPU  time used in DALTON:   0.18 seconds
-  Total wall time used in DALTON:   0.18 seconds
-
- NOTE:    2 warnings have been issued.
- Check output, result, and error files for "WARNING".
+  Total CPU  time used in DALTON:   0.27 seconds
+  Total wall time used in DALTON:   0.48 seconds
 
  
-     Date and time (Linux)  : Thu Nov 26 18:52:52 2026
+     Date and time (Linux)  : Sun Nov 29 14:51:31 2026
      Host name              : omarchy                                 

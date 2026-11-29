@@ -1,0 +1,10 @@
+BASIS
+STO-3G
+H2O C2v geometry (Bohr), no symmetry
+molecule moved by 1 bohr along x: centre of mass (1, 0, 0.124)
+Atomtypes=2 Charge=0 Nosymmetry
+Charge=8.0 Atoms=1
+O        1.000000000000     0.000000000000     0.000000000000
+Charge=1.0 Atoms=2
+H1       1.000000000000     1.430428000000     1.107157000000
+H2       1.000000000000    -1.430428000000     1.107157000000

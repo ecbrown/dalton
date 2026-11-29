@@ -1,0 +1,205 @@
+#!/usr/bin/env python
+#    krsa_input_checks
+#    -----------------
+#    Molecules:        LiH, O2 (triplet) and H2O, STO-3G
+#    Wave Function:    2c KR-SA-CASSCF (+ .KRRSP, **AIM); RHF (+ **AIM, **RESPONSE)
+#    Test Purpose:     Input handling of the KR-SA-GASSCF, SA-MCSCF and **AIM code
+#                      (local additions in the ecbrown branch):
+#                      - .MAX MACRO ITERATIONS is used as given (25 here); without it the
+#                        KR-SA-GASSCF default (120 with .KRCORE) is used and printed
+#                      - .KRTARG in **RESPONSE selects the target root
+#                      - .MNFSO selects the mean-field spin-orbit integrals (O2), and the
+#                        Hamiltonian label names the Hamiltonian used (2C-BP1E, 2C-MNFSO,
+#                        2C-DKH-SF with .DOUGLAS-KROLL and .SOSCAL 0, 2C-BP1E-SOSCAL0.5
+#                        with .SOSCAL 0.5)
+#                      - AMFI warns that its mean-field orbitals are not orthonormal in
+#                        STO-3G (O2), where the mean-field integrals are unreliable
+#                      - the virial ratio of a .wfx file equals -(E - T)/T with T
+#                        recomputed from the natural orbitals in the file (SA-MCSCF with
+#                        .SAMCRSP: they are those of the Z-vector relaxed density); it was
+#                        always 2 (no kinetic energy integrals found), then the T of the
+#                        unrelaxed density
+#                      - input that used to be ignored or overridden silently now stops
+#                        the program with an error (each run in expected_errors must stop
+#                        with the given "@ Reason:" text, otherwise the test fails)
+
+import math
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+from runtest_dalton import Filter, TestRun
+
+test = TestRun(__file__, sys.argv)
+
+
+def run_expecting_error(inp, mol, reason):
+    """Run inp/mol and require that Dalton stops with '@ Reason: <reason>'.
+
+    The dalton script writes the reason to the output file, not to stderr,
+    so runtest's accepted_errors cannot be used here.  The scratch directory
+    of the stopped run is kept by the dalton script, so give it its own
+    directory and remove that afterwards.
+    """
+    inp_base = os.path.splitext(inp)[0]
+    mol_base = os.path.splitext(mol)[0]
+    out = '%s_%s.out' % (inp_base, mol_base)
+    sys.stdout.write('\nrunning test (expected error): %s %s\n' % (inp_base, mol_base))
+    if test.skip_run:
+        return
+    scratch = os.path.join(test.work_dir, 'scratch_' + inp_base)
+    launcher = os.path.normpath(os.path.join(test.binary_dir, 'dalton'))
+    subprocess.call([launcher, '-ow', '-noarch', '-nobackup', '-t', scratch,
+                     inp_base, mol_base],
+                    stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    shutil.rmtree(scratch, ignore_errors=True)
+    try:
+        with open(out, errors='replace') as f_out:
+            text = f_out.read()
+    except IOError:
+        text = ''
+    if ('@ Reason: ' + reason) in text:
+        sys.stdout.write('passed (stopped with the expected error)\n')
+    else:
+        sys.stderr.write('ERROR: %s did not stop with "@ Reason: %s"\n' % (out, reason))
+        test.return_code += 1
+
+def kr_filter(with_aim):
+    f = Filter()
+    f.add(string = 'Macro iteration limit           :')
+    f.add(string = 'Scalar one-electron Hamiltonian :')
+    f.add(string = 'Spin-orbit operator             :',
+          abs_tolerance = 1.0e-6)
+    f.add(string = 'Hamiltonian label (.wfx)        :')
+    f.add(string = '@  Final KR-SA-GASSCF energy         :',
+          rel_tolerance = 1.0e-9)
+    f.add(from_string = '@  Root    Weight          Total Energy (au)',
+          num_lines = 5,
+          mask = [1, 2, 3, 4],
+          abs_tolerance = 1.0e-7)
+    if with_aim:
+        # KRRSP (run by .KRRSP or by **AIM) and the label of the .wfx file
+        f.add(string = '@  Target root (.KRTARG) =',
+              abs_tolerance = 1.0e-6)
+        f.add(string = '@  <Relativistic Hamiltonian> label')
+    return f
+
+test.run(['kr_limit_target.dal', 'kr_sf_dkh_krcore.dal', 'kr_soscal_half.dal'],
+         ['LiH_STO-3G.mol'], f={'out': kr_filter(with_aim=True)})
+f_mnf = kr_filter(with_aim=False)
+f_mnf.add(string = 'WARNING (AMFI): the mean-field orbitals')
+test.run(['kr_mnfso.dal'], ['O2_STO-3G.mol'], f={'out': f_mnf})
+
+# Input that would be ignored, overridden or contradictory must stop the program
+expected_errors = [
+    ('kr_err_mnfso_noints.dal', 'LiH_STO-3G.mol', '.MNFSO requires .MNF-SO in **INTEGRALS'),
+    ('kr_err_krtarg_range.dal', 'LiH_STO-3G.mol', '.KRTARG: target root out of range'),
+    ('kr_err_weight_first.dal', 'LiH_STO-3G.mol', 'KR-SA-GASSCF input: .KRWEIG before the main keyword'),
+    ('kr_err_nelec.dal',        'LiH_STO-3G.mol', 'KR-SA-GASSCF input: electron count does not match the molecule'),
+    ('kr_err_lastgas.dal',      'LiH_STO-3G.mol', 'KR-SA-GASSCF input: last GAS limits exclude N_ACTEL'),
+    ('kr_err_state.dal',        'LiH_STO-3G.mol', 'KR-SA-GASSCF input: .STATE or .MCAVER given'),
+    ('kr_err_two_main.dal',     'LiH_STO-3G.mol', 'KR-SA-GASSCF input: more than one main keyword'),
+    ('kr_err_option_alone.dal', 'LiH_STO-3G.mol', 'KR-SA-GASSCF option .BFIELD given without a main keyword'),
+    ('aim_err_saroot.dal',      'H2O_STO-3G.mol', '**AIM .SAROOT: only state 1 exists for this wave function'),
+    ('rsp_err_safreq.dal',      'H2O_STO-3G.mol', '.SAFREQ: number of frequencies outside 1..32'),
+    ('aim_err_keyword.dal',     'H2O_STO-3G.mol', '**AIM: keyword not recognized'),
+]
+for inp, mol, reason in expected_errors:
+    run_expecting_error(inp, mol, reason)
+
+
+# ---------------------------------------------------------------------------
+# Virial ratio of a .wfx file against -(E - T)/T recomputed from the file:
+# T = sum_k n_k <phi_k| -1/2 nabla^2 |phi_k> over its natural orbitals, with
+# analytic integrals over the unnormalized Cartesian primitives
+# ---------------------------------------------------------------------------
+_WFX_LMN = [(0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1), (2, 0, 0), (0, 2, 0), (0, 0, 2),
+            (1, 1, 0), (1, 0, 1), (0, 1, 1)]
+
+
+def _wfx_floats(text, tag):
+    body = re.search(r'<%s>(.*?)</%s>' % (re.escape(tag), re.escape(tag)), text, re.S).group(1)
+    return [float(x.replace('D', 'E')) for x in
+            re.findall(r'[-+]?(?:\d+\.\d*|\.\d+|\d+)(?:[eEdD][-+]?\d+)?', body)]
+
+
+def _ov1d(la, lb, a, b, xa, xb):
+    p = a + b
+    xp = (a * xa + b * xb) / p
+    s = 0.0
+    for i in range(la + 1):
+        for j in range(lb + 1):
+            k = i + j
+            if k % 2 == 0:
+                df = 1
+                for m in range(k - 1, 0, -2):
+                    df *= m
+                s += (math.comb(la, i) * (xp - xa) ** (la - i) * math.comb(lb, j) *
+                      (xp - xb) ** (lb - j) * df / (2.0 * p) ** (k // 2))
+    return math.exp(-a * b / p * (xa - xb) ** 2) * math.sqrt(math.pi / p) * s
+
+
+def wfx_virial_check(path):
+    text = open(path, errors='replace').read()
+    xyz = _wfx_floats(text, 'Nuclear Cartesian Coordinates')
+    cen = [int(c) - 1 for c in _wfx_floats(text, 'Primitive Centers')]
+    typ = [_WFX_LMN[int(t) - 1] for t in _wfx_floats(text, 'Primitive Types')]
+    ex = _wfx_floats(text, 'Primitive Exponents')
+    occ = _wfx_floats(text, 'Molecular Orbital Occupation Numbers')
+    e_tot = _wfx_floats(text, 'Energy = T + Vne + Vee + Vnn')[0]
+    virial = _wfx_floats(text, 'Virial Ratio (-V/T)')[0]
+    body = re.search(r'<Molecular Orbital Primitive Coefficients>(.*?)</Molecular Orbital Primitive Coefficients>',
+                     text, re.S).group(1)
+    n = len(ex)
+    mos = []
+    for part in re.split(r'<MO Number>\s*\d+\s*</MO Number>', body)[1:]:
+        mos.append([float(x.replace('D', 'E')) for x in part.split()][:n])
+    t_mat = [[0.0] * n for _ in range(n)]
+    for i in range(n):
+        for j in range(i, n):
+            s1, t1 = [], []
+            for k in range(3):
+                la, lb = typ[i][k], typ[j][k]
+                xa, xb = xyz[3 * cen[i] + k], xyz[3 * cen[j] + k]
+                s = _ov1d(la, lb, ex[i], ex[j], xa, xb)
+                t = -2.0 * ex[j] * (2 * lb + 1) * s + 4.0 * ex[j] ** 2 * _ov1d(la, lb + 2, ex[i], ex[j], xa, xb)
+                if lb >= 2:
+                    t += lb * (lb - 1) * _ov1d(la, lb - 2, ex[i], ex[j], xa, xb)
+                s1.append(s)
+                t1.append(t)
+            v = -0.5 * (t1[0] * s1[1] * s1[2] + s1[0] * t1[1] * s1[2] + s1[0] * s1[1] * t1[2])
+            t_mat[i][j] = t_mat[j][i] = v
+    t_kin = 0.0
+    for nk, c in zip(occ, mos):
+        t_kin += nk * sum(c[i] * t_mat[i][j] * c[j] for i in range(n) for j in range(n))
+    return virial, -(e_tot - t_kin) / t_kin
+
+
+sys.stdout.write('\nrunning test (.wfx virial ratio): sa_wfx_virial LiH_STO-3G\n')
+if not test.skip_run:
+    scratch = os.path.join(test.work_dir, 'scratch_sa_wfx_virial')
+    launcher = os.path.normpath(os.path.join(test.binary_dir, 'dalton'))
+    wfx = 'sa_wfx_virial_LiH_STO-3G.sa_virial.wfx'
+    if os.path.exists(wfx):
+        os.remove(wfx)  # a file left by an earlier run must not be checked
+    subprocess.call([launcher, '-ow', '-noarch', '-nobackup', '-t', scratch,
+                     '-get', 'sa_virial.wfx', 'sa_wfx_virial', 'LiH_STO-3G'],
+                    stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    shutil.rmtree(scratch, ignore_errors=True)
+    try:
+        v_file, v_calc = wfx_virial_check(wfx)
+    except (IOError, AttributeError, IndexError, ValueError) as err:
+        sys.stderr.write('ERROR: could not check %s: %s\n' % (wfx, err))
+        test.return_code += 1
+    else:
+        if abs(v_file - v_calc) > 1.0e-9 or abs(v_file - 2.0) < 1.0e-12:
+            sys.stderr.write('ERROR: virial ratio %.15f in the .wfx file, %.15f from its orbitals\n'
+                             % (v_file, v_calc))
+            test.return_code += 1
+        else:
+            sys.stdout.write('passed (virial ratio %.12f = %.12f from the orbitals)\n' % (v_file, v_calc))
+
+sys.exit(test.return_code)

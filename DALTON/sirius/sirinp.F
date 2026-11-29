@@ -742,7 +742,8 @@ C
       INPERR = 0
       NUMRUN = 0
       CALL SIR_NEWINP(INPERR,NUMRUN,IRDMO,IREST,NSYM,NORB)
-      IF (LKRGASSCF) CALL KRGASSCF_FINALIZE_SIRINP()
+C     ... also without a KR main keyword: rejects KR options given alone
+      CALL KRGASSCF_FINALIZE_SIRINP()
 
       IF (.NOT.DOSCF) MAXFCK = 0
       IF (.NOT.DOCI ) THEN
@@ -5754,7 +5755,17 @@ C     ... get total charge
       IF (.NOT. (DOLUCITA .AND. NUMRUN.EQ.1) ) WRITE(IWUNIT,1002)
      &   TRIM(WFTYPE),NINEL,NACTEL,ICHARG,ISPIN,MS2,
      &   NSYM,GROUP,LSYM,REP(LSYM-1)
-      IF (ABS(ICHARG) .GT. 2) THEN
+      IF (LKRGASSCF .AND. DOMC) THEN
+C        ... the MC-SCF data above are the SIRIUS placeholder of the
+C            KR-SA-GASSCF run (1 active orbital and electron), not the
+C            wave function; the electron count was checked against the
+C            molecule in KRGASSCF_FINALIZE_SIRINP.
+         WRITE(IWUNIT,'(/A/A)')
+     &   '@    NOTE: for KR-SA-GASSCF the MC-SCF data above describe'//
+     &   ' an internal',
+     &   '@    placeholder; the wave function is given in the'//
+     &   ' KR-SA-GASSCF block below.'
+      ELSE IF (ABS(ICHARG) .GT. 2) THEN
          NWARN = NWARN + 1
          WRITE(LUPRI,'(//A,I0)') '@ WARNING: '//
      &      'input corresponds to a highly charged molecule: ',ICHARG

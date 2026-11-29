@@ -1,0 +1,69 @@
+#!/usr/bin/env python
+#    samcrsp_polar_symmetry
+#    ----------------------
+#    Molecule:         LiH, STO-3G
+#    Wave Function:    multi-spin SA-CASSCF(2e,5o): 5 singlets + 3 triplets
+#    Test Purpose:     the SA-MCSCF linear response (.SAMCRSP) when the CAS has
+#                      active orbitals in several irreps (local addition in the
+#                      ecbrown branch). The CI response to a perturbation of
+#                      another irrep used to stop in CISIGD ("NCVEC/NHCVEC
+#                      disagree with NCSASM(:) in cisigd"). The same ensemble in
+#                      C2v (6 groups) and in C1 (2 groups) must give the same
+#                      polarizabilities; the test also requires that the two
+#                      outputs agree with each other.
+
+import os
+import re
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+from runtest_dalton import Filter, TestRun
+
+test = TestRun(__file__, sys.argv)
+
+f = Filter()
+f.add(from_string = '@  State   Group   Sym   Irrep   2S+1     Weight        Total Energy (au)',
+      num_lines = 9,
+      mask = [6],
+      abs_tolerance = 1.0e-8)
+f.add(from_string = '@  Generalized State-Averaged Dynamic Polarizability alpha_SA(omega) (au):',
+      num_lines = 4,
+      abs_tolerance = 1.0e-6)
+
+test.run(['sa_c2v.dal'], ['LiH_C2v.mol'], f={'out': f})
+test.run(['sa_c1.dal'], ['LiH_C1.mol'], f={'out': f})
+
+
+def alpha_table(out):
+    """omega and alpha_xx, alpha_yy, alpha_zz rows of the SA polarizability table"""
+    rows = []
+    with open(out, errors='replace') as f_out:
+        lines = f_out.read().splitlines()
+    for i, line in enumerate(lines):
+        if 'Generalized State-Averaged Dynamic Polarizability' in line:
+            for row in lines[i + 2:]:
+                vals = row.split()
+                if len(vals) != 6 or vals[0] != '@':
+                    break
+                rows.append([float(v) for v in vals[1:5]])
+            break
+    return rows
+
+
+if not test.skip_run:
+    a_c2v = alpha_table('sa_c2v_LiH_C2v.out')
+    a_c1 = alpha_table('sa_c1_LiH_C1.out')
+    sys.stdout.write('\nC2v versus C1 polarizabilities\n')
+    if len(a_c2v) != 2 or len(a_c1) != 2:
+        sys.stderr.write('ERROR: polarizability table missing (C2v %d rows, C1 %d rows)\n'
+                         % (len(a_c2v), len(a_c1)))
+        test.return_code += 1
+    else:
+        diff = max(abs(x - y) for r1, r2 in zip(a_c2v, a_c1) for x, y in zip(r1, r2))
+        if diff > 1.0e-6:
+            sys.stderr.write('ERROR: C2v and C1 polarizabilities differ by %.2e\n' % diff)
+            test.return_code += 1
+        else:
+            sys.stdout.write('passed (largest difference %.1e)\n' % diff)
+
+sys.exit(test.return_code)

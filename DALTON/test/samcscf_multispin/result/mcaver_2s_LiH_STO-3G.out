@@ -158,14 +158,14 @@
   Hans Agren,                  KTH Stockholm,             Sweden      (SIRIUS module, RESPONS, MC-SCRF solvation)
  --------------------------------------------------------------------------------
 
-     Date and time (Linux)  : Thu Nov 26 10:54:10 2026
+     Date and time (Linux)  : Sun Nov 29 14:51:27 2026
      Host name              : omarchy                                 
 
- * Work memory size             :    64000000 =  488.28 megabytes.
+ * Work memory size             :   256000000 =  1.907 gigabytes.
 
  * Directories for basis set searches:
-   1) /tmp/pga_dalton_benchmarks/test_gen
-   2) /home/ecbrown/src/dalton/build_ecbrown/basis
+   1) /tmp/claude-1000/-run-media-ecbrown-wd20t-ecbrown-Google-Drive-Documents-Mathematics-Geometric-Algebra/9352ef40-5261-4623-96db-afc15dbcc8b6/scratchpad/fork-dalton2/forktests_after/samcscf_multispin
+   2) /tmp/claude-1000/-run-media-ecbrown-wd20t-ecbrown-Google-Drive-Documents-Mathematics-Geometric-Algebra/9352ef40-5261-4623-96db-afc15dbcc8b6/scratchpad/fork-dalton2/bin_new/basis
 
 
 Compilation information
@@ -177,19 +177,17 @@ Compilation information
  CMake generator          | Unix Makefiles
  Processor                | x86_64
  64-bit integers          | OFF
- MPI                      | OFF
- Fortran compiler         | /usr/bin/gfortran
+ MPI                      | ON
+ Fortran compiler         | /usr/bin/mpif90
  Fortran compiler version | GNU Fortran (GCC) 16.2.1 20260810
- C compiler               | /usr/bin/gcc
+ C compiler               | /usr/bin/mpicc
  C compiler version       | gcc (GCC) 16.2.1 20260810
- C++ compiler             | /usr/bin/g++
- C++ compiler version     | g++ (GCC) 16.2.1 20260810
- BLAS                     | /lib64/libopenblas.so
- LAPACK                   | /lib64/liblapack.so
+ C++ compiler             | /usr/bin/mpicxx
+ C++ compiler version     | unknown
  Static linking           | OFF
  Last Git revision        | f9f870d7bd5afb8bcd0891c9a97ee3feffe9ea96
  Git branch               | ecbrown
- Configuration time       | 2026-11-26 10:54:06.423128
+ Configuration time       | 2026-11-29 14:41:54.170152
 
  * Sequential calculation.
 
@@ -273,7 +271,7 @@ H     0.000000000000    0.000000000000    3.015000000000
   Number of symmetry independent centers:    1
   Number of basis sets to read;    2
   Basis set file used for this atomic type with Z =   3 :
-     "/home/ecbrown/src/dalton/build_ecbrown/basis/STO-3G"
+     "/tmp/claude-1000/-run-media-ecbrown-wd20t-ecbrown-Google-Drive-Documents-Mathematics-Geometric-Algebra/9352ef40-5261-4623-96db-afc15dbcc8b6/scratchpad/fork-dalton2/bin_new/basis/STO-3G"
 
   Atomic type no.    2
   --------------------
@@ -281,7 +279,7 @@ H     0.000000000000    0.000000000000    3.015000000000
   Number of symmetry independent centers:    1
   Number of basis sets to read;    2
   Basis set file used for this atomic type with Z =   1 :
-     "/home/ecbrown/src/dalton/build_ecbrown/basis/STO-3G"
+     "/tmp/claude-1000/-run-media-ecbrown-wd20t-ecbrown-Google-Drive-Documents-Mathematics-Geometric-Algebra/9352ef40-5261-4623-96db-afc15dbcc8b6/scratchpad/fork-dalton2/bin_new/basis/STO-3G"
 
 
                       SYMADD: Addition of symmetry requested
@@ -528,7 +526,7 @@ Calculation of 2-electron integrals are postponed until they are needed.
 
 
   Total CPU  time used in HERMIT:   0.00 seconds
-  Total wall time used in HERMIT:   0.00 seconds
+  Total wall time used in HERMIT:   0.03 seconds
 
 
                         .----------------------------------.
@@ -568,7 +566,7 @@ Calculation of 2-electron integrals are postponed until they are needed.
  **********************************************************************
 
  
-     Date and time (Linux)  : Thu Nov 26 10:54:10 2026
+     Date and time (Linux)  : Sun Nov 29 14:51:27 2026
      Host name              : omarchy                                 
 
  Title lines from ".mol" input file:
@@ -729,7 +727,7 @@ Calculating AOSUPINT
 --------------------------------------------------------------------------------
 
 
- CPU and wall time for SCF :       0.002       0.002
+ CPU and wall time for SCF :       0.004       0.075
 
 
  ====================================================================
@@ -737,15 +735,15 @@ Calculating AOSUPINT
    Groups:   1   Total roots:   2   Orbital rotations:     3   Threshold:  1.00D-10
  ====================================================================
 
- 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.001       0.001
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.003       0.057
 
- Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.000
+ Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.054
 
  --- SA-MCSCF Macro   1 :  E_SA =       -7.815351817224   ||g_orb^SA|| =  4.23929D-02
      State  1 (sym= 1 A1 , 2S+1= 1, w=  0.50000) :  E =     -7.882167498362
      State  2 (sym= 1 A1 , 2S+1= 1, w=  0.50000) :  E =     -7.748536136087
 
- 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.001       0.001
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.002       0.030
 
  Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.000
 
@@ -753,7 +751,7 @@ Calculating AOSUPINT
      State  1 (sym= 1 A1 , 2S+1= 1, w=  0.50000) :  E =     -7.882080490812
      State  2 (sym= 1 A1 , 2S+1= 1, w=  0.50000) :  E =     -7.748844264950
 
- 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.001       0.001
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.001       0.005
 
  Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.000
 
@@ -761,9 +759,9 @@ Calculating AOSUPINT
      State  1 (sym= 1 A1 , 2S+1= 1, w=  0.50000) :  E =     -7.882080507531
      State  2 (sym= 1 A1 , 2S+1= 1, w=  0.50000) :  E =     -7.748844248265
 
- 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.000       0.000
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.001       0.001
 
- Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.000
+ Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.001
 
  ====================================================================
 @  SA-MCSCF converged in   3 macro iterations (    8 Hessian-vector products).
@@ -837,7 +835,7 @@ Calculating AOSUPINT
 --------------------------------------------------------------------------------
 
 
- CPU and wall time for MCSCF :       0.007       0.007
+ CPU and wall time for MCSCF :       0.019       0.305
 
 
                      .----------------------------------------.
@@ -846,7 +844,7 @@ Calculating AOSUPINT
 
 
  
-     Date and time (Linux)  : Thu Nov 26 10:54:10 2026
+     Date and time (Linux)  : Sun Nov 29 14:51:28 2026
      Host name              : omarchy                                 
 
  INFO: No statistics found on SIRIUS.ITINFO file.
@@ -871,7 +869,7 @@ Calculating AOSUPINT
 @    Final gradient norm:           0.000000000006
 
  
-     Date and time (Linux)  : Thu Nov 26 10:54:10 2026
+     Date and time (Linux)  : Sun Nov 29 14:51:28 2026
      Host name              : omarchy                                 
 
  Occupancies of natural orbitals
@@ -922,7 +920,7 @@ H      1s      0.0002    0.6181    0.0007    0.3810    0.0000    0.0000
 
       End of orbital population output
 
-File label for MO orbitals:  26Nov26   (SAMC)  
+File label for MO orbitals:  29Nov26   (SAMC)  
 
  (Only coefficients > 0.0100 are printed.)
 
@@ -1043,11 +1041,11 @@ POPANA: Occupation of active orbitals:
                Total dipole moment (a.u.)  =   0.051564
                Total dipole moment (Debye) =   0.131050
 
-  Total CPU  time used in SIRIUS :   0.01 seconds
-  Total wall time used in SIRIUS :   0.01 seconds
+  Total CPU  time used in SIRIUS :   0.03 seconds
+  Total wall time used in SIRIUS :   0.46 seconds
 
  
-     Date and time (Linux)  : Thu Nov 26 10:54:10 2026
+     Date and time (Linux)  : Sun Nov 29 14:51:28 2026
      Host name              : omarchy                                 
 
 
@@ -1055,9 +1053,9 @@ POPANA: Occupation of active orbitals:
                      | End of Wave Function Section (SIRIUS) |
                      `---------------------------------------'
 
-  Total CPU  time used in DALTON:   0.02 seconds
-  Total wall time used in DALTON:   0.02 seconds
+  Total CPU  time used in DALTON:   0.04 seconds
+  Total wall time used in DALTON:   0.60 seconds
 
  
-     Date and time (Linux)  : Thu Nov 26 10:54:10 2026
+     Date and time (Linux)  : Sun Nov 29 14:51:28 2026
      Host name              : omarchy                                 

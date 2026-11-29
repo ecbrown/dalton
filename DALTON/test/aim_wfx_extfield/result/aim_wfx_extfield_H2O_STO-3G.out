@@ -158,14 +158,14 @@
   Hans Agren,                  KTH Stockholm,             Sweden      (SIRIUS module, RESPONS, MC-SCRF solvation)
  --------------------------------------------------------------------------------
 
-     Date and time (Linux)  : Thu Nov 26 10:54:10 2026
+     Date and time (Linux)  : Sun Nov 29 14:51:24 2026
      Host name              : omarchy                                 
 
- * Work memory size             :    64000000 =  488.28 megabytes.
+ * Work memory size             :   256000000 =  1.907 gigabytes.
 
  * Directories for basis set searches:
-   1) /tmp/pga_dalton_benchmarks/test_gen
-   2) /home/ecbrown/src/dalton/build_ecbrown/basis
+   1) /tmp/claude-1000/-run-media-ecbrown-wd20t-ecbrown-Google-Drive-Documents-Mathematics-Geometric-Algebra/9352ef40-5261-4623-96db-afc15dbcc8b6/scratchpad/fork-dalton2/forktests_after/aim_wfx_extfield
+   2) /tmp/claude-1000/-run-media-ecbrown-wd20t-ecbrown-Google-Drive-Documents-Mathematics-Geometric-Algebra/9352ef40-5261-4623-96db-afc15dbcc8b6/scratchpad/fork-dalton2/bin_new/basis
 
 
 Compilation information
@@ -177,19 +177,17 @@ Compilation information
  CMake generator          | Unix Makefiles
  Processor                | x86_64
  64-bit integers          | OFF
- MPI                      | OFF
- Fortran compiler         | /usr/bin/gfortran
+ MPI                      | ON
+ Fortran compiler         | /usr/bin/mpif90
  Fortran compiler version | GNU Fortran (GCC) 16.2.1 20260810
- C compiler               | /usr/bin/gcc
+ C compiler               | /usr/bin/mpicc
  C compiler version       | gcc (GCC) 16.2.1 20260810
- C++ compiler             | /usr/bin/g++
- C++ compiler version     | g++ (GCC) 16.2.1 20260810
- BLAS                     | /lib64/libopenblas.so
- LAPACK                   | /lib64/liblapack.so
+ C++ compiler             | /usr/bin/mpicxx
+ C++ compiler version     | unknown
  Static linking           | OFF
  Last Git revision        | f9f870d7bd5afb8bcd0891c9a97ee3feffe9ea96
  Git branch               | ecbrown
- Configuration time       | 2026-11-26 10:54:06.423128
+ Configuration time       | 2026-11-29 14:41:54.170152
 
  * Sequential calculation.
 
@@ -246,6 +244,10 @@ H2    0.000000000000   -1.430428000000    1.107157000000
     Wave function sections will be executed (SIRIUS module)
  --------------------------------------------------------------------------------
 
+@ WARNING: **AIM .CTOCD: CTOCD (continuous transformation of the origin of
+@          the current density) is NOT implemented; the induced current density
+@          is computed with one fixed gauge origin (that of the ANGMOM integrals).
+
 
    ****************************************************************************
    *************** Output of molecule and basis set information ***************
@@ -264,7 +266,7 @@ H2    0.000000000000   -1.430428000000    1.107157000000
   Number of symmetry independent centers:    1
   Number of basis sets to read;    2
   Basis set file used for this atomic type with Z =   8 :
-     "/home/ecbrown/src/dalton/build_ecbrown/basis/STO-3G"
+     "/tmp/claude-1000/-run-media-ecbrown-wd20t-ecbrown-Google-Drive-Documents-Mathematics-Geometric-Algebra/9352ef40-5261-4623-96db-afc15dbcc8b6/scratchpad/fork-dalton2/bin_new/basis/STO-3G"
 
   Atomic type no.    2
   --------------------
@@ -272,7 +274,7 @@ H2    0.000000000000   -1.430428000000    1.107157000000
   Number of symmetry independent centers:    2
   Number of basis sets to read;    2
   Basis set file used for this atomic type with Z =   1 :
-     "/home/ecbrown/src/dalton/build_ecbrown/basis/STO-3G"
+     "/tmp/claude-1000/-run-media-ecbrown-wd20t-ecbrown-Google-Drive-Documents-Mathematics-Geometric-Algebra/9352ef40-5261-4623-96db-afc15dbcc8b6/scratchpad/fork-dalton2/bin_new/basis/STO-3G"
 
 
                       SYMADD: Addition of symmetry requested
@@ -542,7 +544,7 @@ Calculation of 2-electron integrals are postponed until they are needed.
 
 
   Total CPU  time used in HERMIT:   0.00 seconds
-  Total wall time used in HERMIT:   0.00 seconds
+  Total wall time used in HERMIT:   0.01 seconds
 
 
                         .----------------------------------.
@@ -576,7 +578,7 @@ Calculation of 2-electron integrals are postponed until they are needed.
  **********************************************************************
 
  
-     Date and time (Linux)  : Thu Nov 26 10:54:10 2026
+     Date and time (Linux)  : Sun Nov 29 14:51:24 2026
      Host name              : omarchy                                 
 
  Title lines from ".mol" input file:
@@ -773,7 +775,7 @@ Calculating AOSUPINT
 --------------------------------------------------------------------------------
 
 
- CPU and wall time for SCF :       0.002       0.001
+ CPU and wall time for SCF :       0.004       0.027
 
 
                        .-----------------------------------.
@@ -792,7 +794,7 @@ Calculating AOSUPINT
 @    Final gradient norm:           0.000000000055
 
  
-     Date and time (Linux)  : Thu Nov 26 10:54:10 2026
+     Date and time (Linux)  : Sun Nov 29 14:51:24 2026
      Host name              : omarchy                                 
 
 
@@ -812,7 +814,7 @@ H1  _2 1s     -0.0004    0.0973    0.0793    0.0000    0.2321
 
       End of orbital population output
 
-File label for MO orbitals:  26Nov26   FOCKDIIS
+File label for MO orbitals:  29Nov26   FOCKDIIS
 
  (Only coefficients > 0.0100 are printed.)
 
@@ -900,11 +902,11 @@ POPANA: Occupation of active orbitals:
                Total dipole moment (a.u.)  =   0.678981
                Total dipole moment (Debye) =   1.725630
 
-  Total CPU  time used in SIRIUS :   0.00 seconds
-  Total wall time used in SIRIUS :   0.00 seconds
+  Total CPU  time used in SIRIUS :   0.01 seconds
+  Total wall time used in SIRIUS :   0.10 seconds
 
  
-     Date and time (Linux)  : Thu Nov 26 10:54:10 2026
+     Date and time (Linux)  : Sun Nov 29 14:51:24 2026
      Host name              : omarchy                                 
 
 
@@ -924,6 +926,12 @@ POPANA: Occupation of active orbitals:
    DALTON Native External-Field QTAIM & PGA-WFX-2.0 Exporter (**AIM)
  ====================================================================
 
+@  Internal linear response at  1 frequencies: orbital-only
+@  coupled-Fock RPA with the Hartree-Fock kernel (no XC kernel, no CI response).
+@  Internal RPA dipole polarizability alpha(omega) (au):
+@    omega (au)      alpha_xx        alpha_yy        alpha_zz       alpha_iso
+@     0.000000      0.04190267      5.20222972      2.12169844      2.45527694
+
 @  AIM Primitive Unfolding: N_nuc =   3   N_prim(Cartesian) =   21   N_MO =   7
 @  AIM SO overlap check    max|T^T S_raw T - S_HERMIT| =   8.88178D-16
 @  AIM WFX orthonormality  max|<phi_p|phi_q> - delta_pq| =   6.66134D-16
@@ -938,15 +946,16 @@ POPANA: Occupation of active orbitals:
 @  Dynamic IAS Wall-Breathing u_n^(1)(omega) = -(grad_rho^(1).n)/|grad_rho^(0)|:
 @  BCP  Pert   omega (au)     u_n,BCP^(1) = -d_n rho^(1)/lam_3     u_n,IAS-ring^(1)
 @   1  EX      0.000000               -0.0000000000               -0.0000000000
-@   1  EY      0.000000               14.1494239718               -0.8708384287
-@   1  EZ      0.000000               15.8877829610                1.2999656548
-@   2  EX      0.000000               -0.0000000000                0.0000000000
-@   2  EY      0.000000              -14.1494239718                0.8708384287
-@   2  EZ      0.000000               15.8877829610                1.2999656548
+@   1  EY      0.000000                2.3570549282                0.3692237216
+@   1  EZ      0.000000                1.1939330111                0.1955189753
+@   2  EX      0.000000               -0.0000000000               -0.0000000000
+@   2  EY      0.000000               -2.3570549282               -0.3692237216
+@   2  EZ      0.000000                1.1939330111                0.1955189753
 
-@  Magnetically Induced Current Density J^(B_z)(r) (au):
-@  BCP  1 J^(Bz)(x,y,z) =     0.27244660    -0.00000000    -0.00000000   |J| =     0.27244660
-@  BCP  2 J^(Bz)(x,y,z) =    -0.27244660    -0.00000000     0.00000000   |J| =     0.27244660
+@  Induced current density J^(B_z)(r) at the BCPs, fixed gauge origin, not CTOCD (au):
+@  gauge origin R_G =    0.000000    0.000000    0.000000
+@  BCP  1 J^(Bz)(x,y,z) =     0.23206736    -0.00000000    -0.00000000   |J| =     0.23206736
+@  BCP  2 J^(Bz)(x,y,z) =    -0.23206736    -0.00000000     0.00000000   |J| =     0.23206736
 
 @  QTAIM Zero-Flux Atomic Basin Properties (N_rad= 35, N_leb= 50):
 @  Atom    N(Omega_A)      Q(Omega_A)      M_1z(Omega_A)    G(Omega_A)     G(A)-K(A)
@@ -954,6 +963,8 @@ POPANA: Occupation of active orbitals:
 @  2 H1       0.58553917     0.41446083    -0.11116785     0.46325975    -0.00913276
 @  3 H1       0.58553917     0.41446083    -0.11116785     0.46325975    -0.00913276
 @  Sum_A N(Omega_A) =      9.99914376   Sum_A Q(Omega_A) =      0.00085624
+@  NOTE:      68 of    4394 grid points were not captured by a nucleus along the gradient path
+@        and were assigned to the nearest nucleus (they carry    0.00000000 electrons).
  ====================================================================
 
 
@@ -962,9 +973,9 @@ POPANA: Occupation of active orbitals:
                    | End of QTAIM & Expanded WFX Section (AIM) |
                    `-------------------------------------------'
 
-  Total CPU  time used in DALTON:   0.08 seconds
-  Total wall time used in DALTON:   0.08 seconds
+  Total CPU  time used in DALTON:   0.24 seconds
+  Total wall time used in DALTON:   2.05 seconds
 
  
-     Date and time (Linux)  : Thu Nov 26 10:54:10 2026
+     Date and time (Linux)  : Sun Nov 29 14:51:26 2026
      Host name              : omarchy                                 

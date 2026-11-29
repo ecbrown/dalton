@@ -1025,7 +1025,7 @@ C
 #include "abslrs.h"
 C
       LOGICAL NEWDEF, SET, FORCE_AOSOP
-      PARAMETER ( NTABLE = 33 )
+      PARAMETER ( NTABLE = 34 )
       CHARACTER PROMPT*1, WORD*7, TABLE(NTABLE)*7, WORD1*7
 C
       SAVE TABLE, SET
@@ -1040,7 +1040,7 @@ C
      *            '.TDA   ', '.CIS   ', '.SOPRPA',
      *            '.TRDQF ', '.AO-SOP', '.RPA(D)',
      *            '.HRPAD ', '.SAMCRS', '.SAROOT',
-     *            '.SAFREQ', '.KRRSP ', '.KRROOT'/
+     *            '.SAFREQ', '.KRRSP ', '.KRROOT', '.KRTARG'/
       DATA SET /.FALSE./
 C
       FORCE_AOSOP = .FALSE.
@@ -1068,7 +1068,7 @@ C
                   IF (TABLE(I) .EQ. WORD) THEN
                      GO TO (1,2,3,4,5,6,7,8,9,10,
      *                      11,12,13,14,15,16,17,18,19,20,21,22,23,
-     *                      24,25,26,27,28,29,30,31,32,33), I
+     *                      24,25,26,27,28,29,30,31,32,33,34), I
                   END IF
   200          CONTINUE
                IF (WORD .EQ. '.OPTION') THEN
@@ -1225,7 +1225,18 @@ C              .PROP2Average
    32          CONTINUE ! .KRRSP
                   LKRRSP = .TRUE.
                GOTO 100
-   33          CONTINUE ! .KRROOT
+   33          CONTINUE ! .KRROOT (deprecated here: use .KRTARG)
+C                 In the wave-function input .KRROOTS is the number of
+C                 roots; here the same 7 characters gave the target root.
+                  WRITE (LUPRI,'(/A/A)')
+     &            ' NOTE: .KRROOT in **RESPONSE is deprecated;'//
+     &            ' use .KRTARG for the target root.',
+     &            ' (In **WAVE FUNCTIONS, .KRROOTS is the number of'//
+     &            ' roots.)'
+                  LKRRSP = .TRUE.
+                  CALL KRRSP_SET_ROOT(LUCMD)
+               GOTO 100
+   34          CONTINUE ! .KRTARG: target root of .KRRSP and **AIM
                   LKRRSP = .TRUE.
                   CALL KRRSP_SET_ROOT(LUCMD)
                GOTO 100

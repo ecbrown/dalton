@@ -606,6 +606,15 @@ Set the threshold for which two-electron integrals should be tested
  results can only be expected for generally contracted basis sets such
  as the ANO sets, and in some cases also the correlation-consistent
  basis sets ((aug-)cc-p(C)VXZ)).
+ The mean field is built from the atomic ground-state occupations with the
+ contracted functions of each atom taken as its atomic orbitals, which
+ assumes that the occupied ones are orthonormal. For each atom the
+ largest deviation of these orbitals from orthonormality is printed, and
+ a warning when it exceeds $10^{-3}$ (local addition in the \verb|ecbrown|
+ branch): it is about 0.24 for Li and O in STO-3G, where the
+ two-electron screening is then wrong (for Li 2p it gives 0.0034 of the
+ one-electron integral instead of 0.053 with orthonormalized orbitals),
+ and below $10^{-6}$ for HCl in cc-pVDZ and for LiH and HCl in ANO-RCC.
 
 \item[\Key{NELFLD}] Nuclear electric field integrals\index{electric
  field at nucleus}.

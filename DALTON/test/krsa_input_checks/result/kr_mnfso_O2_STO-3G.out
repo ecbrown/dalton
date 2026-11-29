@@ -1,0 +1,896 @@
+
+
+     ************************************************************************
+     *************** Dalton - An Electronic Structure Program ***************
+     ************************************************************************
+
+    This is output from DALTON release Dalton2026.0-dev (2026)
+         ( Web site: http://daltonprogram.org )
+
+   ----------------------------------------------------------------------------
+
+    NOTE:
+     
+    Dalton is an experimental code for the evaluation of molecular
+    properties using (MC)SCF, DFT, CI, and CC wave functions.
+    The authors accept no responsibility for the performance of
+    the code or for the correctness of the results.
+     
+    The code (in whole or part) is provided under a licence and
+    is not to be reproduced for further distribution without
+    the written permission of the authors or their representatives.
+     
+    See the home page "http://daltonprogram.org" for further information.
+     
+    If results obtained with this code are published,
+    the appropriate citations would be both of:
+     
+       K. Aidas, C. Angeli, K. L. Bak, V. Bakken,
+       R. Bast, L. Boman, O. Christiansen, R. Cimiraglia,
+       S. Coriani, P. Dahle, E. K. Dalskov, U. Ekstroem,
+       T. Enevoldsen, J. J. Eriksen, P. Ettenhuber, B. Fernandez,
+       L. Ferrighi, H. Fliegl, L. Frediani, K. Hald, A. Halkier,
+       C. Haettig, H. Heiberg, T. Helgaker, A. C. Hennum,
+       H. Hettema, E. Hjertenaes, S. Hoest, I.-M. Hoeyvik,
+       M. F. Iozzi, B. Jansik, H. J. Aa. Jensen, D. Jonsson,
+       P. Joergensen, J. Kauczor, S. Kirpekar,
+       T. Kjaergaard, W. Klopper, S. Knecht, R. Kobayashi, H. Koch,
+       J. Kongsted, A. Krapp, K. Kristensen, A. Ligabue,
+       O. B. Lutnaes, J. I. Melo, K. V. Mikkelsen, R. H. Myhre,
+       C. Neiss, C. B. Nielsen, P. Norman, J. Olsen,
+       J. M. H. Olsen, A. Osted, M. J. Packer, F. Pawlowski,
+       T. B. Pedersen, P. F. Provasi, S. Reine, Z. Rinkevicius,
+       T. A. Ruden, K. Ruud, V. Rybkin, P. Salek, C. C. M. Samson,
+       A. Sanchez de Meras, T. Saue, S. P. A. Sauer,
+       B. Schimmelpfennig, K. Sneskov, A. H. Steindal,
+       K. O. Sylvester-Hvid, P. R. Taylor, A. M. Teale,
+       E. I. Tellgren, D. P. Tew, A. J. Thorvaldsen, L. Thoegersen,
+       O. Vahtras, M. A. Watson, D. J. D. Wilson, M. Ziolkowski
+       and H. Agren,
+       "The Dalton quantum chemistry program system",
+       WIREs Comput. Mol. Sci. 2014, 4:269-284 (doi: 10.1002/wcms.1172)
+     
+    and
+     
+       Dalton, a molecular electronic structure program,
+       Release Dalton2026.0-dev (2026), see https://daltonprogram.org
+   ----------------------------------------------------------------------------
+
+    Authors in alphabetical order (Major contribution(s) in parenthesis):
+
+  Kestutis Aidas,              Vilnius University,        Lithuania   (QM/MM)
+  Celestino Angeli,            University of Ferrara,     Italy       (NEVPT2)
+  Juan J. Aucar,               Northeast National UniversiArgentina   (LRESC, Relativistic Effects on NMR Shieldings and EFG)
+  Keld L. Bak,                 UNI-C,                     Denmark     (AOSOPPA, non-adiabatic coupling, magnetic properties)
+  Vebjoern Bakken,             University of Oslo,        Norway      (DALTON; geometry optimizer, symmetry detection)
+  Radovan Bast,                UiT The Arctic U. of NorwayNorway      (DALTON installation and execution frameworks)
+  Pablo Baudin,                University of Valencia,    Spain       (Cholesky excitation energies)
+  Linus Boman,                 NTNU,                      Norway      (Cholesky decomposition and subsystems)
+  Bruno N. Cabral Tenorio,     Technical Univ. of Denmark,Denmark     (Lanczos-based CC methods)
+  Ove Christiansen,            Aarhus University,         Denmark     (CC module)
+  Renzo Cimiraglia,            University of Ferrara,     Italy       (NEVPT2)
+  Sonia Coriani,               Technical Univ. of Denmark,Denmark     (CC and RESPONS modules)
+  Janusz Cukras,               University of Warsaw,      Poland      (MChD in RESPONS)
+  Paal Dahle,                  University of Oslo,        Norway      (Parallelization)
+  Erik K. Dalskov,             UNI-C,                     Denmark     (SOPPA)
+  Thomas Enevoldsen,           Univ. of Southern Denmark, Denmark     (SOPPA)
+  Janus J. Eriksen,            Aarhus University,         Denmark     (Polarizable embedding, TDA)
+  Rasmus Faber,                Technical Univ. of Denmark,Denmark     (Vib.avg. NMR w. SOPPA, parallel AO-SOPPA, CVS-CC and EOMCC)
+  Tobias Fahleson,             KTH Stockholm,             Sweden      (Damped cubic response)
+  Berta Fernandez,             U. of Santiago de CompostelSpain       (Doublet spin, ESR in RESPONS)
+  Lara Ferrighi,               Aarhus University,         Denmark     (PCM Cubic response)
+  Heike Fliegl,                University of Oslo,        Norway      (CCSD(R12))
+  Luca Frediani,               UiT The Arctic U. of NorwayNorway      (PCM)
+  Emmanuel Fromager,           Univ. Strasbourg,          France      (MC-srDFT)
+  Bin Gao,                     UiT The Arctic U. of NorwayNorway      (Gen1Int library)
+  Andre S. P. Gomes,           CNRS/Universite de Lille,  France      (Frozen density embedding)
+  Christof Haettig,            Ruhr-University Bochum,    Germany     (CC module)
+  Kasper Hald,                 Aarhus University,         Denmark     (CC module)
+  Asger Halkier,               Aarhus University,         Denmark     (CC module)
+  Frederik Beyer Hansen,       University of Copenhagen,  Denmark     (Parallel AO-SOPPA)
+  Erik D. Hedegaard,           Univ. of Southern Denmark, Denmark     (Polarizable embedding, QM/MM, and MC-srDFT)
+  Hanne Heiberg,               University of Oslo,        Norway      (Geometry analysis, selected one-electron integrals)
+  Trygve Helgaker,             University of Oslo,        Norway      (DALTON; ABACUS, ERI, DFT modules, London, and much more)
+  Alf Christian Hennum,        University of Oslo,        Norway      (Parity violation)
+  Hinne Hettema,               University of Auckland,    New Zealand (Quadratic response in RESPONS; SIRIUS supersymmetry)
+  Andreas E. Hillers-Bendtsen, University of Copenhagen,  Denmark     (MP3)
+  Eirik Hjertenaes,            NTNU,                      Norway      (Cholesky decomposition)
+  Nicolai Machholdt Hoeyer,    Aarhus University,         Denmark     (MP3)
+  Pi A. B. Haase,              University of Copenhagen,  Denmark     (Triplet AO-SOPPA)
+  Maria Francesca Iozzi,       University of Oslo,        Norway      (RPA)
+  Christoph Jacob,             TU Braunschweig            Germany     (Frozen density embedding)
+  Brano Jansik,                Technical Univ. of Ostrava Czech Rep.  (DFT cubic response)
+  Hans Joergen Aa. Jensen,     Univ. of Southern Denmark, Denmark     (DALTON; SIRIUS, RESPONS, ABACUS, MC-srDFT, and much more)
+  Dan Jonsson,                 UiT The Arctic U. of NorwayNorway      (Cubic response in RESPONS module)
+  Poul Joergensen,             Aarhus University,         Denmark     (RESPONS, ABACUS, and CC modules)
+  Maciej Kaminski,             University of Warsaw,      Poland      (CPPh in RESPONS)
+  Joanna Kauczor,              Linkoeping University,     Sweden      (Complex polarization propagator (CPP) module)
+  Sheela Kirpekar,             Univ. of Southern Denmark, Denmark     (Mass-velocity & Darwin integrals)
+  Frederik Oersted Kjeldal,    Technical Univ. of Denmark,Denmark     (MP3)
+  Erik Kjellgren,              Univ. of Southern Denmark, Denmark     (MC-srDFT)
+  Wim Klopper,                 KIT Karlsruhe,             Germany     (R12 code in CC, SIRIUS, and ABACUS modules)
+  Stefan Knecht,               ETH Zurich,                Switzerland (Parallel CI and MCSCF, MC-srDFT)
+  Rika Kobayashi,              Australian National Univ., Australia   (DIIS in CC, London in MCSCF)
+  Henrik Koch,                 NTNU,                      Norway      (CC module, Cholesky decomposition)
+  Jacob Kongsted,              Univ. of Southern Denmark, Denmark     (Polarizable embedding, polarizable density embedding, QM/MM)
+  Andrea Ligabue,              University of Modena,      Italy       (CTOCD, AOSOPPA)
+  Nanna H. List,               Univ. of Southern Denmark, Denmark     (Polarizable embedding)
+  Ola B. Lutnaes,              University of Oslo,        Norway      (DFT Hessian)
+  Juan I. Melo,                University of Buenos Aires,Argentina   (LRESC, Relativistic Effects on NMR Shieldings)
+  Jonas Mikkelsen,             Aarhus University,         Denmark     (MBIS pop.ana. and ATMMOM)
+  Kurt V. Mikkelsen,           University of Copenhagen,  Denmark     (MC-SCRF, QM/MM, and MP3)
+  Rolf H. Myhre,               NTNU,                      Norway      (Subsystems and CC3)
+  Christian Neiss,             Univ. Erlangen-Nuernberg,  Germany     (CCSD(R12))
+  Christian B. Nielsen,        University of Copenhagen,  Denmark     (QM/MM)
+  Patrick Norman,              KTH Stockholm,             Sweden      (Cubic response and complex frequency response in RESPONS)
+  Jeppe Olsen,                 Aarhus University,         Denmark     (SIRIUS CI/density modules)
+  Jogvan Magnus H. Olsen,      Aarhus University,         Denmark     (Polarizable embedding and polarizable density embedding)
+  Anders Osted,                Copenhagen University,     Denmark     (QM/MM)
+  Martin J. Packer,            University of Sheffield,   UK          (SOPPA)
+  Filip Pawlowski,             Kazimierz Wielki UniversityPoland      (CC3)
+  Morten N. Pedersen,          Univ. of Southern Denmark, Denmark     (Polarizable embedding)
+  Thomas B. Pedersen,          University of Oslo,        Norway      (Cholesky decomposition)
+  Patricio F. Provasi,         University of Northeastern,Argentina   (Analysis of coupling constants in localized orbitals)
+  Peter Reinholdt,             Univ. of Southern Denmark, Denmark     (Polarizable embedding and polarizable density embedding)
+  Zilvinas Rinkevicius,        KTH Stockholm,             Sweden      (open-shell DFT, ESR)
+  Elias Rudberg,               KTH Stockholm,             Sweden      (DFT grid and basis info)
+  Torgeir A. Ruden,            University of Oslo,        Norway      (Numerical derivatives in ABACUS)
+  Kenneth Ruud,                UiT The Arctic U. of NorwayNorway      (DALTON; ABACUS magnetic properties and much more)
+  Pawel Salek,                 KTH Stockholm,             Sweden      (DALTON; DFT code)
+  Claire C. M. Samson,         University of Karlsruhe    Germany     (Boys localization, r12 integrals in ERI)
+  Alfredo Sanchez de Meras,    University of Valencia,    Spain       (CC module, Cholesky decomposition)
+  Trond Saue,                  Paul Sabatier University,  France      (direct Fock matrix construction)
+  Stephan P. A. Sauer,         University of Copenhagen,  Denmark     (SOPPA(CCSD), SOPPA prop., AOSOPPA, vibrational g-factors)
+  Bernd Schimmelpfennig,       Forschungszentrum KarlsruheGermany     (AMFI module)
+  Anna K. Schnack-Petersen,    University of Copenhagen,  Denmark     (RPA(D) and HRPA(D) properties in AOSOPPA)
+  Kristian Sneskov,            Aarhus University,         Denmark     (Polarizable embedding, QM/MM)
+  Arnfinn H. Steindal,         UiT The Arctic U. of NorwayNorway      (parallel QM/MM, polarizable embedding)
+  Casper Steinmann,            Aalborg University,        Denmark     (QFIT, polarizable embedding)
+  K. O. Sylvester-Hvid,        University of Copenhagen,  Denmark     (MC-SCRF)
+  Peter R. Taylor,             VLSCI/Univ. of Melbourne,  Australia   (Symmetry handling ABACUS, integral transformation)
+  Andrew M. Teale,             University of Nottingham,  England     (DFT-AC, DFT-D)
+  David P. Tew,                University of Bristol,     England     (CCSD(R12))
+  Julien Toulouse,             Sorbonne Univ.,            France      (MC-srDFT)
+  Olav Vahtras,                KTH Stockholm,             Sweden      (Triplet response, spin-orbit, ESR, TDDFT, open-shell DFT)
+  Lucas Visscher,              Vrije Universiteit AmsterdaNetherlands (Frozen density embedding)
+  David J. Wilson,             La Trobe University,       Australia   (DFT Hessian and DFT magnetizabilities)
+  Luna Zamok,                  University of Copenhagen,  Denmark     (Block Lanczos RPA solver in SOPPA module)
+  Hans Agren,                  KTH Stockholm,             Sweden      (SIRIUS module, RESPONS, MC-SCRF solvation)
+ --------------------------------------------------------------------------------
+
+     Date and time (Linux)  : Sun Nov 29 14:55:36 2026
+     Host name              : omarchy                                 
+
+ * Work memory size             :   256000000 =  1.907 gigabytes.
+
+ * Directories for basis set searches:
+   1) /tmp/claude-1000/-run-media-ecbrown-wd20t-ecbrown-Google-Drive-Documents-Mathematics-Geometric-Algebra/9352ef40-5261-4623-96db-afc15dbcc8b6/scratchpad/fork-dalton2/refgen/krsa
+   2) /tmp/claude-1000/-run-media-ecbrown-wd20t-ecbrown-Google-Drive-Documents-Mathematics-Geometric-Algebra/9352ef40-5261-4623-96db-afc15dbcc8b6/scratchpad/fork-dalton2/bin_new/basis
+
+
+Compilation information
+-----------------------
+
+ Who compiled             | ecbrown
+ Host                     | omarchy
+ System                   | Linux-7.2.15-1-omarchy
+ CMake generator          | Unix Makefiles
+ Processor                | x86_64
+ 64-bit integers          | OFF
+ MPI                      | ON
+ Fortran compiler         | /usr/bin/mpif90
+ Fortran compiler version | GNU Fortran (GCC) 16.2.1 20260810
+ C compiler               | /usr/bin/mpicc
+ C compiler version       | gcc (GCC) 16.2.1 20260810
+ C++ compiler             | /usr/bin/mpicxx
+ C++ compiler version     | unknown
+ Static linking           | OFF
+ Last Git revision        | f9f870d7bd5afb8bcd0891c9a97ee3feffe9ea96
+ Git branch               | ecbrown
+ Configuration time       | 2026-11-29 14:41:54.170152
+
+ * Sequential calculation.
+
+
+   Content of the .dal input file
+ ----------------------------------
+
+**DALTON INPUT
+.RUN WAVE FUNCTIONS
+**INTEGRALS
+.MNF-SO
+**WAVE FUNCTIONS
+.HF
+.KRCASSCF
+ 7 2 2 4
+*SCF INPUT
+.DOUBLY OCCUPIED
+ 3 1 1 0 2 0 0 0
+.SINGLY OCCUPIED
+ 0 0 0 0 0 1 1 0
+*OPTIMIZATION
+.MNFSO
+.THRESH
+ 1.0D-8
+**END OF DALTON INPUT
+
+
+   Content of the .mol file
+ ----------------------------
+
+BASIS
+STO-3G
+O2 R = 2.281 Bohr D2h, triplet ground state
+KR-SA-CASSCF with atomic mean-field spin-orbit integrals (.MNF-SO, .MNFSO)
+Atomtypes=1 Generators=3  X  Y  Z
+Charge=8.0 Atoms=1
+O      0.00000   0.00000   1.14050
+
+
+       *******************************************************************
+       *********** Output from DALTON general input processing ***********
+       *******************************************************************
+
+ --------------------------------------------------------------------------------
+   Overall default print level:    0
+   Print level for DALTON.STAT:    1
+
+    HERMIT 1- and 2-electron integral sections will be executed
+    "Old" integral transformation used (limited to max 255 basis functions)
+    Wave function sections will be executed (SIRIUS module)
+ --------------------------------------------------------------------------------
+
+
+   ****************************************************************************
+   *************** Output of molecule and basis set information ***************
+   ****************************************************************************
+
+
+    The two title cards from your ".mol" input:
+    --------------------------------------------------------------------------------
+ 1: O2 R = 2.281 Bohr D2h, triplet ground state
+ 2: KR-SA-CASSCF with atomic mean-field spin-orbit integrals (.MNF-SO, .MNFSO)
+    --------------------------------------------------------------------------------
+
+  Atomic type no.    1
+  --------------------
+  Nuclear charge:   8.00000
+  Number of symmetry independent centers:    1
+  Number of basis sets to read;    2
+  Basis set file used for this atomic type with Z =   8 :
+     "/tmp/claude-1000/-run-media-ecbrown-wd20t-ecbrown-Google-Drive-Documents-Mathematics-Geometric-Algebra/9352ef40-5261-4623-96db-afc15dbcc8b6/scratchpad/fork-dalton2/bin_new/basis/STO-3G"
+
+
+                         SYMGRP: Point group information
+                         -------------------------------
+
+@    Point group: D2h
+
+@  * The irrep name for each symmetry:    1: Ag     2: B3u    3: B2u    4: B1g    5: B1u    6: B2g    7: B3g    8: Au 
+
+
+   * The point group was generated by:
+
+      Reflection in the yz-plane
+      Reflection in the xz-plane
+      Reflection in the xy-plane
+
+   * Group multiplication table
+
+        |  E   C2z  C2y  C2x   i   Oxy  Oxz  Oyz
+   -----+----------------------------------------
+     E  |  E   C2z  C2y  C2x   i   Oxy  Oxz  Oyz
+    C2z | C2z   E   C2x  C2y  Oxy   i   Oyz  Oxz
+    C2y | C2y  C2x   E   C2z  Oxz  Oyz   i   Oxy
+    C2x | C2x  C2y  C2z   E   Oyz  Oxz  Oxy   i 
+     i  |  i   Oxy  Oxz  Oyz   E   C2z  C2y  C2x
+    Oxy | Oxy   i   Oyz  Oxz  C2z   E   C2x  C2y
+    Oxz | Oxz  Oyz   i   Oxy  C2y  C2x   E   C2z
+    Oyz | Oyz  Oxz  Oxy   i   C2x  C2y  C2z   E 
+
+   * Character table
+
+        |  E   C2z  C2y  C2x   i   Oxy  Oxz  Oyz
+   -----+----------------------------------------
+    Ag  |   1    1    1    1    1    1    1    1
+    B3u |   1   -1   -1    1   -1    1    1   -1
+    B2u |   1   -1    1   -1   -1    1   -1    1
+    B1g |   1    1   -1   -1    1    1   -1   -1
+    B1u |   1    1   -1   -1   -1   -1    1    1
+    B2g |   1   -1    1   -1    1   -1    1   -1
+    B3g |   1   -1   -1    1    1   -1   -1    1
+    Au  |   1    1    1    1   -1   -1   -1   -1
+
+   * Direct product table
+
+        | Ag   B3u  B2u  B1g  B1u  B2g  B3g  Au 
+   -----+----------------------------------------
+    Ag  | Ag   B3u  B2u  B1g  B1u  B2g  B3g  Au 
+    B3u | B3u  Ag   B1g  B2u  B2g  B1u  Au   B3g
+    B2u | B2u  B1g  Ag   B3u  B3g  Au   B1u  B2g
+    B1g | B1g  B2u  B3u  Ag   Au   B3g  B2g  B1u
+    B1u | B1u  B2g  B3g  Au   Ag   B3u  B2u  B1g
+    B2g | B2g  B1u  Au   B3g  B3u  Ag   B1g  B2u
+    B3g | B3g  Au   B1u  B2g  B2u  B1g  Ag   B3u
+    Au  | Au   B3g  B2g  B1u  B1g  B2u  B3u  Ag 
+
+
+                                 Isotopic Masses
+                                 ---------------
+
+                           O   _1     15.994915
+                           O   _2     15.994915
+
+                       Total mass:    31.989830 amu
+                       Natural abundance:  99.521 %
+
+ Center-of-mass coordinates (a.u.):    0.000000    0.000000    0.000000
+ Center-of-mass coordinates (Angs):    0.000000    0.000000    0.000000
+
+
+  Atoms and basis sets
+  --------------------
+
+  Number of atom types :    1
+  Total number of atoms:    2
+
+  Basis set used is "STO-3G" from the basis set library.
+
+  label    atoms   charge   prim   cont     basis
+  ----------------------------------------------------------------------
+  O           2    8.0000    15     5      [6s3p|2s1p]                                        
+  ----------------------------------------------------------------------
+  total:      2   16.0000    30    10
+  ----------------------------------------------------------------------
+
+  Threshold for neglecting AO integrals:  1.00D-12
+
+
+  Cartesian Coordinates (bohr)
+  ----------------------------
+
+  Total number of coordinates:    6
+  O   / 1 :     1  x   0.0000000000    2  y   0.0000000000    3  z   1.1405000000
+  O   / 2 :     4  x   0.0000000000    5  y   0.0000000000    6  z  -1.1405000000
+
+
+  Cartesian Coordinates (xyz format; angstrom)
+  --------------------------------------------
+
+    2
+
+  O        0.0000000000            0.0000000000            0.6035266089
+  O        0.0000000000            0.0000000000           -0.6035266089
+
+
+  Symmetry Coordinates
+  --------------------
+
+  Number of coordinates in each symmetry:     1    1    1    0    1    1    1    0
+
+  Symmetry  Ag  ( 1)
+
+    1   O     z    [  3  -    6 ]/2
+
+  Symmetry  B3u ( 2)
+
+    2   O     x    [  1  +    4 ]/2
+
+  Symmetry  B2u ( 3)
+
+    3   O     y    [  2  +    5 ]/2
+
+  Symmetry  B1u ( 5)
+
+    4   O     z    [  3  +    6 ]/2
+
+  Symmetry  B2g ( 6)
+
+    5   O     x    [  1  -    4 ]/2
+
+  Symmetry  B3g ( 7)
+
+    6   O     y    [  2  -    5 ]/2
+
+
+   Interatomic separations (in Angstrom):
+   --------------------------------------
+
+            O   _1      O   _2
+            ------      ------
+ O   _1:    0.000000
+ O   _2:    1.207053    0.000000
+
+
+  Max    interatomic separation is    1.2071 Angstrom (    2.2810 Bohr)
+  between atoms    2 and    1, "O   _2" and "O   _1".
+
+  Min YX interatomic separation is    1.2071 Angstrom (    2.2810 Bohr)
+
+
+  Bond distances (Angstrom):
+  --------------------------
+
+                  atom 1     atom 2       distance
+                  ------     ------       --------
+  bond distance:  O   _2     O   _1       1.207053
+
+
+
+
+ Principal moments of inertia (u*A**2) and principal axes
+ --------------------------------------------------------
+
+   IA       0.000000          0.000000    0.000000    1.000000
+   IB      11.652115          0.000000    1.000000    0.000000
+   IC      11.652115          1.000000    0.000000    0.000000
+
+
+ Rotational constants
+ --------------------
+
+@    The molecule is linear.
+
+               B =        43372.30 MHz     (    1.446744 cm-1)
+
+
+@  Nuclear repulsion energy :   28.057869355546 Hartree
+
+
+  Symmetry Orbitals
+  -----------------
+
+  Number of orbitals in each symmetry:           3    1    1    0    3    1    1    0
+
+
+  Symmetry  Ag ( 1)
+
+    1     O        1s         1 +    2
+    2     O        1s         3 +    4
+    3     O        2pz        9 -   10
+
+
+  Symmetry  B3u( 2)
+
+    4     O        2px        5 +    6
+
+
+  Symmetry  B2u( 3)
+
+    5     O        2py        7 +    8
+
+
+  No orbitals in symmetry  B1g( 4)
+
+
+  Symmetry  B1u( 5)
+
+    6     O        1s         1 -    2
+    7     O        1s         3 -    4
+    8     O        2pz        9 +   10
+
+
+  Symmetry  B2g( 6)
+
+    9     O        2px        5 -    6
+
+
+  Symmetry  B3g( 7)
+
+   10     O        2py        7 -    8
+
+
+  No orbitals in symmetry  Au ( 8)
+
+  Symmetries of electric field:  B3u(2)  B2u(3)  B1u(5)
+
+  Symmetries of magnetic field:  B3g(7)  B2g(6)  B1g(4)
+
+
+                     .---------------------------------------.
+                     | Starting in Integral Section (HERMIT) |
+                     `---------------------------------------'
+
+
+
+ ***************************************************************************************
+ ****************** Output from **INTEGRALS input processing (HERMIT) ******************
+ ***************************************************************************************
+
+
+
+    *************************************************************************
+    ****************** Output from HERMIT input processing ******************
+    *************************************************************************
+
+
+ Default print level:        1
+
+ Calculation of one- and two-electron Hamiltonian integrals.
+
+ The following one-electron property integrals are calculated as requested:
+          - overlap integrals
+          - Mean field spin-orbit integrals (AMFI)
+
+ Center of mass  (bohr):      0.000000000000      0.000000000000      0.000000000000
+ Operator center (bohr):      0.000000000000      0.000000000000      0.000000000000
+ Gauge origin    (bohr):      0.000000000000      0.000000000000      0.000000000000
+ Dipole origin   (bohr):      0.000000000000      0.000000000000      0.000000000000
+
+Calculation of 2-electron integrals are postponed until they are needed.
+
+
+     ************************************************************************
+     ************************** Output from HERINT **************************
+     ************************************************************************
+
+
+
+                      Nuclear contribution to dipole moments
+                      --------------------------------------
+
+                    All dipole components are zero by symmetry
+
+
+SO-integrals are calculated for  O: [He]2s^2 2p^4             
+ AMFI: atom of charge   8.0, largest deviation of the mean-field orbitals from orthonormality:  2.37D-01
+ WARNING (AMFI): the mean-field orbitals (L = 0) are not orthonormal.
+  AMFI takes the leading contracted functions as the
+  atomic orbitals, which holds for ANO-type basis sets;
+  the mean-field SO integrals of this atom are unreliable.
+  Total CPU  time used in HERMIT:   0.00 seconds
+  Total wall time used in HERMIT:   0.00 seconds
+
+
+                        .----------------------------------.
+                        | End of Integral Section (HERMIT) |
+                        `----------------------------------'
+
+
+
+                   .--------------------------------------------.
+                   | Starting in Wave Function Section (SIRIUS) |
+                   `--------------------------------------------'
+
+
+ CI program in use: SIRIUS-CI
+
+ *** Output from Huckel module :
+
+     Using EWMO model:          F
+     Using EHT  model:          T
+     Number of Huckel orbitals each symmetry:    3    1    1    0    3    1    1    0
+
+ Huckel EHT eigenvalues for symmetry :  1
+          -20.692822      -1.610593      -0.632918
+
+ Huckel EHT eigenvalues for symmetry :  2
+           -0.728576
+
+ Huckel EHT eigenvalues for symmetry :  3
+           -0.728576
+
+ Huckel EHT eigenvalues for symmetry :  5
+          -20.693781      -1.090207      -0.374680
+
+ Huckel EHT eigenvalues for symmetry :  6
+           -0.503824
+
+ Huckel EHT eigenvalues for symmetry :  7
+           -0.503824
+
+ **********************************************************************
+ *SIRIUS* a direct, restricted step, second order MCSCF program       *
+ **********************************************************************
+
+ 
+     Date and time (Linux)  : Sun Nov 29 14:55:36 2026
+     Host name              : omarchy                                 
+
+ Title lines from ".mol" input file:
+     O2 R = 2.281 Bohr D2h, triplet ground state
+     KR-SA-CASSCF with atomic mean-field spin-orbit integrals (.MNF-SO, .MNFSO)
+
+ Print level on unit LUPRI =   2 is   0
+ Print level on unit LUW4  =   2 is   5
+
+@    MCSCF optimization.
+@              Type: complete active space calculation (CAS).
+
+@    This is a combination run starting with
+@              a restricted, high spin open shell Hartree-Fock calculation
+
+
+ Initial molecular orbitals are obtained according to
+ ".MOSTART EHT   " input option
+
+     Wave function specification
+     ============================
+@    Wave function type        --- MC-SCF ---
+@    Number of closed shell electrons           0
+@    Number of electrons in active shells       1
+@    Total charge of the molecule              15
+
+@    Spin multiplicity and 2 M_S                2         1
+@    Total number of symmetries                 8 (point group: D2h)
+@    Reference state symmetry                   1 (irrep name : Ag )
+
+@    NOTE: for KR-SA-GASSCF the MC-SCF data above describe an internal
+@    placeholder; the wave function is given in the KR-SA-GASSCF block below.
+
+     Orbital specifications
+     ======================
+@    Abelian symmetry species          All |    1    2    3    4    5    6    7    8
+@                                          |  Ag   B3u  B2u  B1g  B1u  B2g  B3g  Au 
+                                       --- |  ---  ---  ---  ---  ---  ---  ---  ---
+@    Inactive orbitals                   0 |    0    0    0    0    0    0    0    0
+@    Active orbitals                     1 |    1    0    0    0    0    0    0    0
+@    Secondary orbitals                  9 |    2    1    1    0    3    1    1    0
+@    Total number of orbitals           10 |    3    1    1    0    3    1    1    0
+@    Number of basis functions          10 |    3    1    1    0    3    1    1    0
+
+      -- Initial occupation of symmetries is determined from user input.                      
+      -- Initial occupation of symmetries is :
+@    Occupied SCF orbitals               7 |    3    1    1    0    2    0    0    0
+@    Open shell SCF orbitals             2 |    0    0    0    0    0    1    1    0
+
+     Optimization information
+     ========================
+@    Number of configurations                 1
+@    Number of orbital rotations              2
+     ------------------------------------------
+@    Total number of variables                3
+
+     Maximum number of macro iterations      80
+     Maximum number of micro iterations    2400
+     Threshold for MCSCF gradient      1.00D-08
+     Number of initial trial vectors          1
+     Number of initial CI iterations         -1
+     Number of simultaneous trial vectors     1
+
+@    2-Component KR-SA-GASSCF over  1 GAS space(s) and   4 spinor root(s):
+@      Inactive Kramers pairs:   7   Active electrons:   2   SO scale:  1.0000
+@      GAS  1 :  pairs =   2   cum_elec = [   2,   2]
+@      Spin-orbit operator: atomic mean-field X/Y/Z1MNF-SO (.MNFSO)
+@      Macro iteration limit: KR-SA-GASSCF default 80
+
+     Maximum number of NEO/NR iterations 100
+
+
+ ***********************************************
+ ***** DIIS acceleration of SCF iterations *****
+ ***********************************************
+
+ C1-DIIS algorithm; max error vectors =    2
+
+ Iter      Total energy        Error norm    Delta(E)  DIIS dim.
+ -----------------------------------------------------------------------------
+
+---> (Re)generating AOTWOINT
+
+
+     ************************************************************************
+     ************************** Output from HERINT **************************
+     ************************************************************************
+
+
+***  INFO  GETGAB: GABSO--- not found on AOGABINT. Regenerating.
+
+ Threshold for neglecting two-electron integrals:  1.00D-12
+ HERMIT - Number of two-electron integrals written:         292 ( 19.0% )
+ HERMIT - Megabytes written:                              0.137
+
+@  1    -147.572298462        1.61515D+00   -1.48D+02    1
+      Virial theorem: -V/T =      2.011551
+@    MULPOP   O   _1 -0.00; O   _2 -0.00; 
+   1  Level shift: doubly occupied orbital energies shifted by -2.00D-01
+               and singly occupied orbital energies shifted by -1.00D-01
+ -----------------------------------------------------------------------------
+@  2    -147.627408812        2.27388D-01   -5.51D-02    2
+      Virial theorem: -V/T =      2.012171
+@    MULPOP   O   _1 -0.00; O   _2 -0.00; 
+   2  Level shift: doubly occupied orbital energies shifted by -5.00D-02
+               and singly occupied orbital energies shifted by -2.50D-02
+ -----------------------------------------------------------------------------
+@  3    -147.631916325        5.00397D-02   -4.51D-03    2
+      Virial theorem: -V/T =      2.011456
+@    MULPOP   O   _1  0.00; O   _2  0.00; 
+   3  Level shift: doubly occupied orbital energies shifted by -1.25D-02
+               and singly occupied orbital energies shifted by -6.25D-03
+ -----------------------------------------------------------------------------
+@  4    -147.632144086        2.37819D-03   -2.28D-04    2
+      Virial theorem: -V/T =      2.011216
+@    MULPOP   O   _1  0.00; O   _2  0.00; 
+ -----------------------------------------------------------------------------
+@  5    -147.632144482        4.44825D-05   -3.96D-07    2
+      Virial theorem: -V/T =      2.011204
+@    MULPOP   O   _1  0.00; O   _2  0.00; 
+ -----------------------------------------------------------------------------
+@  6    -147.632144482        4.82467D-06   -1.19D-10    2
+
+@ *** DIIS converged in   6 iterations !
+@     Converged SCF energy, gradient:   -147.632144482003    4.82D-06
+    - total time used in SIRFCK :              0.00 seconds
+
+ --- Writing SIRIFC interface file
+
+--------------------------------------------------------------------------------
+
+
+     .-----------------------------------------------------------------.
+     | HS-ROHF EKT IPs [a.u. & eV], pole strengths, and Dyson orbitals |
+     `-----------------------------------------------------------------'
+
+
+Sorry, EKT is not implemented for High-spin restricted open-shell SCF yet
+
+
+ CPU and wall time for SCF :       0.003       0.003
+
+
+ SO integrals use charges:
+ -------------------------
+
+
+ Scaled charges for effective 1-electron spin-orbit integals,
+ scaling according to Koseki et al, J.Phys.Chem 1995, 99, 12764
+ Atom       Scaled charge
+  O                5.60
+
+
+ ====================================================================
+   SIRIUS 2-Component Kramers Spinor SA-GASSCF Optimization Driver
+   KU_mode: F   N_GAS:  1   Roots:   4   N_det(spinor):      6   N_orb_param:   92
+   Scalar one-electron Hamiltonian : non-relativistic
+   Spin-orbit operator             : atomic mean-field X/Y/Z1MNF-SO (.MNFSO), times .SOSCAL =  1.000000
+   Hamiltonian label (.wfx)        : 2C-MNFSO
+   Macro iteration limit           :   80 (KR-SA-GASSCF default; .MAX MACRO ITERATIONS not given)
+ ====================================================================
+
+ --- KR-GASSCF Macro   1 :  E_SA =     -147.245593249624   ||g_orb^SA|| =  9.72590D-02
+
+ --- KR-GASSCF Macro   2 :  E_SA =     -147.246890429727   ||g_orb^SA|| =  1.69366D-03
+
+ --- KR-GASSCF Macro   3 :  E_SA =     -147.247087651869   ||g_orb^SA|| =  3.02140D-02
+
+ --- KR-GASSCF Macro   4 :  E_SA =     -147.247363187985   ||g_orb^SA|| =  6.85535D-04
+
+ --- KR-GASSCF Macro   5 :  E_SA =     -147.247370596964   ||g_orb^SA|| =  4.19114D-05
+
+ --- KR-GASSCF Macro   6 :  E_SA =     -147.247370629508   ||g_orb^SA|| =  2.19959D-07
+
+ --- KR-GASSCF Macro   7 :  E_SA =     -147.247370629509   ||g_orb^SA|| =  6.16444D-12
+
+ ====================================================================
+@  KR-SA-GASSCF converged in   7 macro iterations (   292 Hessian-vector products).
+@  Final KR-SA-GASSCF energy         :     -147.247370629509
+@  Final KR orbital gradient norm    :    6.16443679D-12
+
+@  Root    Weight          Total Energy (au)       dE (cm^-1)       <L_z>        <S_z>        <J_z>
+@    1   0.250000        -147.562465912955          0.0000     0.000000     0.000000     0.000000
+@    2   0.250000        -147.145710502780      91467.2400     0.000000    -0.000000    -0.000000
+@    3   0.250000        -147.145709922840      91467.3673    -0.000000     0.000000     0.000000
+@    4   0.250000        -147.135596179459      93687.0774    -0.000000     0.000000    -0.000000
+ ====================================================================
+
+
+--------------------------------------------------------------------------------
+
+
+     .---------------------------------------------------------------.
+     | MCSCF EKT IPs [a.u. & eV], pole strengths, and Dyson orbitals |
+     `---------------------------------------------------------------'
+
+
+     MCSCF EKT symmetry 1 ( Ag ) in point group D2h -- 1 principal poles
+
+   ============
+      -0.000000
+      -0.000000
+   ------------
+       0.500000
+   ============
+       0.707107
+   ============
+
+@ Summary of MCSCF EKT ionization potentials [eV] and pole strengths:
+
+@ Symmetry 1 (Ag ) :    -0.000
+@ Pole strengths   :     0.500
+
+@ Symmetry 2 (B3u) :  No IPs in this symmetry
+
+@ Symmetry 3 (B2u) :  No IPs in this symmetry
+
+@ Symmetry 4 (B1g) :  No IPs in this symmetry
+
+@ Symmetry 5 (B1u) :  No IPs in this symmetry
+
+@ Symmetry 6 (B2g) :  No IPs in this symmetry
+
+@ Symmetry 7 (B3g) :  No IPs in this symmetry
+
+@ Symmetry 8 (Au ) :  No IPs in this symmetry
+
+  === End of MCSCF EKT output ===
+--------------------------------------------------------------------------------
+
+
+ CPU and wall time for MCSCF :       0.561       1.362
+
+
+                       .------------------------------------.
+                       | --- SIRIUS Population Analysis --- |
+                       `------------------------------------'
+
+POPANA: Occupation of active orbitals:
+  0.000000
+
+                       Energy analysis
+        ----------------------------------------------------------
+           Total energy                   -147.2473706295
+           Kinetic energy                   28.7150085964
+           Potential energy               -175.9623792259
+           Nuclear repulsion energy         28.0578693555
+           -V/T                              6.127889
+        ----------------------------------------------------------
+
+
+      Total net, overlap, and gross populations, summed over all MOs
+      Type:   MULPOP   
+
+           O   _1    O   _2    Gross 
+
+ O   _1    0.4995    0.0005    0.5000
+ O   _2    0.0005    0.4995    0.5000
+
+      Total gross population of AO basis functions, summed over all MOs
+      distributed over AO types for each center
+      Type:   MULPOP   
+
+           O   _1    O   _2
+
+      s    0.5000    0.5000
+
+      p    0.0000    0.0000
+
+    All    0.5000    0.5000
+
+
+      Total atomic gross populations
+      ------------------------------
+
+@    MULPOP   O   _1  7.50; O   _2  7.50; 
+
+     Sum = total charge:   15.0000
+
+
+      Dipole moment analysis
+      ----------------------
+
+
+         Electronic    0.000000    0.000000    0.000000
+         Nuclear       0.000000    0.000000    0.000000
+         Total         0.000000    0.000000    0.000000
+
+               Total dipole moment (a.u.)  =   0.000000
+               Total dipole moment (Debye) =   0.000000
+
+  Total CPU  time used in SIRIUS :   0.57 seconds
+  Total wall time used in SIRIUS :   1.37 seconds
+
+ 
+     Date and time (Linux)  : Sun Nov 29 14:55:38 2026
+     Host name              : omarchy                                 
+
+
+                     .---------------------------------------.
+                     | End of Wave Function Section (SIRIUS) |
+                     `---------------------------------------'
+
+  Total CPU  time used in DALTON:   0.57 seconds
+  Total wall time used in DALTON:   1.38 seconds
+
+ 
+     Date and time (Linux)  : Sun Nov 29 14:55:38 2026
+     Host name              : omarchy                                 

@@ -19,9 +19,28 @@ so the tests are regression checks only and do not validate the results independ
  \item Two-component Kramers-restricted and Kramers-unrestricted state-averaged GASSCF with \Key{KRCASSCF},
   \Key{KRGASSCF}, \Key{KRRASSCF} and the \Sec{KRGASSCF} input group (Sections~\ref{ref-geninp} and~\ref{ref-krgasinp}).
  \item Z-vector, state-interaction, and linear-response analysis of these wave functions with \Key{SAMCRSP},
-  \Key{SAROOT}, \Key{SAFREQ}, \Key{KRRSP}, and \Key{KRROOT} in \Sec{*RESPONSE} (Section~\ref{sec:rspgeninp}).
+  \Key{SAROOT}, \Key{SAFREQ}, \Key{KRRSP}, and \Key{KRTARG} (formerly \Key{KRROOT}, still accepted with a deprecation
+  note) in \Sec{*RESPONSE} (Section~\ref{sec:rspgeninp}).
  \item QTAIM analysis and expanded \verb|.wfx| export (\verb|PGA-WFX-2.0|) with \Key{AIM} in \Sec{*DALTON} and the
   \Sec{*AIM} module (Section~\ref{sec:aimwfx}).
+ \item Input handling of these additions, revised on 29 November 2026: a given \Key{MAX MACRO ITERATIONS} is used as
+  it is (it was replaced by 80 or 120 for KR-SA-GASSCF when it was 25 or 40); \Key{MNFSO} now selects the mean-field
+  spin--orbit integrals (they were used whenever present); the \verb|.wfx| Hamiltonian label names the Hamiltonian
+  used (\verb|2C-DKH-MNFSO| was written without Douglas--Kroll); \Key{CTOCD} states that it uses one fixed gauge origin,
+  now the same origin in both parts of the current density; and input that was ignored or overridden without notice
+  stops the program with an error (test \verb|krsa_input_checks|). \verb|.wfx| files written before this revision
+  contain a virial ratio of exactly 2, because the kinetic energy integrals were looked up under a wrong label.
+ \item Second revision of 29 November 2026:
+  the SA-MCSCF linear response works when the active orbitals span more than one irrep (it stopped in \verb|CISIGD|;
+  test \verb|samcrsp_polar_symmetry|); the KR-SA-GASSCF block-Davidson CI solver restarts when its subspace is full,
+  starts from a P-space and refines buffer roots (it stopped unconverged; test \verb|krgasscf_davidson_restart|);
+  a \Key{SOSCAL} other than 0 or 1 is part of the \verb|.wfx| Hamiltonian label; an unknown \Sec{*AIM} keyword stops the
+  program; AMFI warns when its mean-field orbitals are not orthonormal, as in STO-3G (\Key{MNF-SO} in \Sec{*INTEGRALS});
+  and the magnetic linear response is that to the orbital Zeeman operator $\frac{1}{2}\mathbf{B}\cdot\hat{\mathbf{L}}$, about a
+  gauge origin that is recorded and also used for the diamagnetic current of \Key{CTOCD} (test \verb|aim_current_gauge|).
+  This changes \verb|.wfx| files: the magnetic response blocks of SA-MCSCF ensembles are $-\frac{1}{2}$ times the earlier ones,
+  the internal RHF response uses the Fock matrix with virtual-orbital energies (its polarizability now equals TDHF) and the
+  right sign of the field, and the virial ratio uses the kinetic energy of the 1-RDM whose natural orbitals are written.
  \item \verb|dalton| script defaults: 16000~MB work memory (\verb|DALTON_NODEMEM|), 24 BLAS threads for
   single-process runs, an additional default scratch directory, and \verb|--oversubscribe| for Open MPI
   (Chapter~\ref{ch:starting}); compiled-in work memory 2048000000 words (Chapter~\ref{ch:maintain}).

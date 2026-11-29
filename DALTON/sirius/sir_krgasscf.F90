@@ -7,6 +7,7 @@
 !  Module in SIRIUS (N_GAS = 1..8, even & odd electron counts).
 !
 module sir_krgasscf
+  use sir_samcscf, only: lsamcscf
   implicit none
   private
 
@@ -23,6 +24,18 @@ module sir_krgasscf
   logical, public :: lkr_mnfso      = .false.
   logical, public :: lkr_corehole   = .false.
   logical, public :: lkr_weights_in = .false.
+
+  ! Bookkeeping for one read of the input (reset at the end of
+  ! KRGASSCF_FINALIZE_SIRINP), used to reject input that would otherwise be
+  ! ignored or silently overridden
+  logical          :: kr_main_seen   = .false.   ! .KRCASSCF/.KRGASSCF/.KRRASSCF read
+  logical          :: kr_option_seen = .false.   ! some other KR keyword read
+  character(len=7) :: kr_option_name = '       '  ! the first such keyword
+  integer          :: kr_nweights_in = 0         ! number of .KRWEIGHT values read
+  ! .MAX MACRO ITERATIONS not given: the KR-SA-GASSCF default limit is used
+  logical, public  :: kr_maxmac_default = .false.
+  ! Iterative CI resolvent solves that ended above the residual tolerance
+  integer, public  :: kr_ci_resolvent_unconv = 0
 
   integer, public :: kr_ninact_in   = 0
   integer, public :: kr_nactel_in   = 0
@@ -118,6 +131,7 @@ module sir_krgasscf
   public :: siropt_krgasscf
   public :: krgasscf_write_sirifc
   public :: krgasscf_read_sirifc
+  public :: kr_hamiltonian_label
 
   ! Public algebraic helpers shared with rsp_krgasscf
   public :: kr_build_skew_k
@@ -150,8 +164,111 @@ contains
     kr_weights     = 0.0d0
     kr_bfield      = 0.0d0
     kr_so_scale    = 1.0d0
+    kr_maxmac_default      = .false.
+    kr_ci_resolvent_unconv = 0
+    call kr_reset_read_bookkeeping()
     call krgasscf_free_arrays()
   end subroutine krgasscf_reset_job
+
+  subroutine kr_reset_read_bookkeeping()
+    kr_main_seen   = .false.
+    kr_option_seen = .false.
+    kr_option_name = '       '
+    kr_nweights_in = 0
+  end subroutine kr_reset_read_bookkeeping
+
+  ! A main keyword (.KRCASSCF/.KRGASSCF/.KRRASSCF) sets the GAS table and the
+  ! number of roots; only one may be given, and it invalidates earlier weights.
+  subroutine kr_begin_main_keyword(word, lupri)
+    character(len=7), intent(in) :: word
+    integer, intent(in)          :: lupri
+    if (kr_main_seen) then
+      write(lupri, '(/3A/A)') ' KR-SA-GASSCF input ERROR: ', word, &
+        ' follows another of .KRCASSCF, .KRGASSCF, .KRRASSCF;', &
+        ' give only one of them.'
+      call quit('KR-SA-GASSCF input: more than one main keyword')
+    end if
+    kr_main_seen   = .true.
+    lkrgasscf      = .true.
+    lkr_weights_in = .false.
+    kr_nweights_in = 0
+  end subroutine kr_begin_main_keyword
+
+  ! .GASSPC, .KRROOTS and .KRWEIGHT modify what the main keyword sets, so they
+  ! must come after it (a later main keyword would overwrite them).
+  subroutine kr_require_main_keyword(word, lupri)
+    character(len=7), intent(in) :: word
+    integer, intent(in)          :: lupri
+    if (.not. kr_main_seen) then
+      write(lupri, '(/3A/A)') ' KR-SA-GASSCF input ERROR: ', word, &
+        ' must come after .KRCASSCF, .KRGASSCF or .KRRASSCF,', &
+        ' which sets the GAS table and the number of roots.'
+      call quit('KR-SA-GASSCF input: '//trim(word)//' before the main keyword')
+    end if
+  end subroutine kr_require_main_keyword
+
+  subroutine kr_note_option(word)
+    character(len=7), intent(in) :: word
+    if (.not. kr_option_seen) then
+      kr_option_seen = .true.
+      kr_option_name = word
+    end if
+  end subroutine kr_note_option
+
+  !---------------------------------------------------------------------------
+  ! Label of the two-component Hamiltonian actually used (also written to the
+  ! <Relativistic Hamiltonian> section of the .wfx file):
+  !   2C-[DKH-]BP1E   one-electron Breit-Pauli spin-orbit integrals X/Y/Z1SPNORB
+  !   2C-[DKH-]MNFSO  atomic mean-field spin-orbit integrals X/Y/Z1MNF-SO (.MNFSO)
+  !   2C-[DKH-]SF     spin-free (.SOSCAL 0)
+  ! DKH- is present only when the scalar Hamiltonian is Douglas-Kroll.
+  ! A spin-orbit scale factor .SOSCAL lambda other than 0 and 1 is appended as
+  ! -SOSCAL<lambda> (plain decimal, trailing zeros removed), e.g.
+  ! 2C-BP1E-SOSCAL0.5 or 2C-DKH-MNFSO-SOSCAL2.0. The label is one token without
+  ! blanks: the .wfx readers take the first token as the name and the second
+  ! as the speed of light.
+  !---------------------------------------------------------------------------
+  function kr_hamiltonian_label() result(lbl)
+    character(len=64) :: lbl
+    character(len=8)  :: so_part
+    if (kr_so_scale == 0.0d0) then
+      so_part = 'SF'
+    else if (kr_used_mnfso) then
+      so_part = 'MNFSO'
+    else
+      so_part = 'BP1E'
+    end if
+    if (kr_is_dkh) then
+      lbl = '2C-DKH-'//trim(so_part)
+    else
+      lbl = '2C-'//trim(so_part)
+    end if
+    if (kr_so_scale /= 0.0d0 .and. kr_so_scale /= 1.0d0) then
+      lbl = trim(lbl)//'-SOSCAL'//trim(kr_scale_text(kr_so_scale))
+    end if
+  end function kr_hamiltonian_label
+
+  ! A real number as a short blank-free decimal string (0.5, 2.0, -0.25, 1.0E-08)
+  function kr_scale_text(x) result(txt)
+    real(8), intent(in) :: x
+    character(len=32)   :: txt
+    integer :: k
+    if (abs(x) >= 1.0d-6 .and. abs(x) < 1.0d6) then
+      write(txt, '(F26.15)') x
+      txt = adjustl(txt)
+      k = len_trim(txt)
+      do while (k > 1 .and. txt(k:k) == '0')
+        k = k - 1
+      end do
+      if (txt(k:k) == '.') k = k + 1
+      txt = txt(1:k)
+      if (txt(1:1) == '.') txt = '0'//trim(txt)
+      if (txt(1:2) == '-.') txt = '-0'//trim(txt(2:))
+    else
+      write(txt, '(ES22.14)') x
+      txt = adjustl(txt)
+    end if
+  end function kr_scale_text
 
   subroutine krgasscf_free_arrays()
     kr_active      = .false.
@@ -205,7 +322,7 @@ contains
 
     select case (word)
     case ('.KRGASS')
-      lkrgasscf = .true.
+      call kr_begin_main_keyword(word, lupri)
       read(lucmd, *) kr_ninact_in, kr_nactel_in, kr_ngas, kr_nroots
       if (kr_ngas < 1 .or. kr_ngas > MAX_KR_GAS) then
         write(lupri, '(/A,I6)') ' .KRGASSCF ERROR: NGAS out of range 1..8:', kr_ngas
@@ -216,7 +333,7 @@ contains
       end do
 
     case ('.KRRASS')
-      lkrgasscf = .true.
+      call kr_begin_main_keyword(word, lupri)
       kr_ngas   = 3
       read(lucmd, *) kr_ninact_in, kr_nactel_in, m1, m2, m3, max_h1, max_e3, kr_nroots
       kr_gas_mpair(1)   = m1
@@ -230,7 +347,7 @@ contains
       kr_gas_max_cum(3) = kr_nactel_in
 
     case ('.KRCASS')
-      lkrgasscf = .true.
+      call kr_begin_main_keyword(word, lupri)
       kr_ngas   = 1
       read(lucmd, *) kr_ninact_in, kr_nactel_in, mcas, kr_nroots
       kr_gas_mpair(1)   = mcas
@@ -238,17 +355,32 @@ contains
       kr_gas_max_cum(1) = kr_nactel_in
 
     case ('.KRROOT')
+      ! wave-function input: number of roots (.KRROOTS); in **RESPONSE the
+      ! target root is .KRTARG (rspmai.F)
+      call kr_require_main_keyword(word, lupri)
+      if (kr_nweights_in > 0) then
+        write(lupri, '(/A/A)') &
+          ' KR-SA-GASSCF input ERROR: .KRROOTS after .KRWEIGHT; the weights', &
+          ' were read for the previous number of roots. Give .KRROOTS first.'
+        call quit('KR-SA-GASSCF input: .KRROOTS after .KRWEIGHT')
+      end if
       read(lucmd, *) kr_nroots
 
     case ('.KRWEIG')
+      call kr_require_main_keyword(word, lupri)
       if (kr_nroots < 1 .or. kr_nroots > MAX_KR_ROOTS) then
         call quit('.KRWEIGHT ERROR: specify .KRGASSCF/.KRROOTS before .KRWEIGHT')
       end if
       read(lucmd, *) (kr_weights(g), g = 1, kr_nroots)
+      if (any(kr_weights(1:kr_nroots) < 0.0d0)) then
+        write(lupri, '(/A)') ' KR-SA-GASSCF input ERROR: negative weight in .KRWEIGHT'
+        call quit('KR-SA-GASSCF input: negative .KRWEIGHT weight')
+      end if
       lkr_weights_in = .true.
+      kr_nweights_in = kr_nroots
 
     case ('.GASSPC')
-      lkrgasscf = .true.
+      call kr_require_main_keyword(word, lupri)
       read(lucmd, *) kr_ngas
       if (kr_ngas < 1 .or. kr_ngas > MAX_KR_GAS) call quit('.GASSPC ERROR: invalid NGAS')
       do g = 1, kr_ngas
@@ -256,21 +388,29 @@ contains
       end do
 
     case ('.KUMAG ')
+      call kr_note_option(word)
       lkumag = .true.
 
     case ('.KRFORC')
+      call kr_note_option(word)
       lkrforce = .true.
 
     case ('.BFIELD')
+      call kr_note_option(word)
       read(lucmd, *) kr_bfield(1), kr_bfield(2), kr_bfield(3)
 
     case ('.SOSCAL')
+      call kr_note_option(word)
       read(lucmd, *) kr_so_scale
 
     case ('.MNFSO ')
+      ! use the atomic mean-field spin-orbit integrals X/Y/Z1MNF-SO
+      ! (computed with .MNF-SO in **INTEGRALS) instead of X/Y/Z1SPNORB
+      call kr_note_option(word)
       lkr_mnfso = .true.
 
     case ('.KRCORE')
+      call kr_note_option(word)
       lkr_corehole = .true.
 
     case default
@@ -313,14 +453,54 @@ contains
   ! Finalize & normalize KR-SA-GASSCF input at end of SIRINP
   !---------------------------------------------------------------------------
   subroutine krgasscf_finalize_sirinp()
-    integer :: lupri, nrhfel, i
+    ! Called after every read of the **WAVE FUNCTIONS input (also without a
+    ! KR main keyword, to reject KR options that would have no effect).
+    integer :: lupri, nelec_mol, g
+    logical :: maxmac_def
     real(8) :: wsum
 
-    if (.not. lkrgasscf) return
-    call samc_finalize_kr_sirinp(lupri, nrhfel)
+    if (.not. lkrgasscf) then
+      if (kr_option_seen) then
+        call samc_get_lupri(lupri)
+        write(lupri, '(/3A/A)') ' KR-SA-GASSCF input ERROR: ', kr_option_name, &
+          ' was given without .KRCASSCF, .KRGASSCF or .KRRASSCF,', &
+          ' so it would have no effect.'
+        call quit('KR-SA-GASSCF option '//trim(kr_option_name)//' given without a main keyword')
+      end if
+      call kr_reset_read_bookkeeping()
+      return
+    end if
+
+    call samc_get_lupri(lupri)
+    if (lsamcscf) then
+      write(lupri, '(/A/A)') &
+        ' KR-SA-GASSCF input ERROR: .SAMCSCF cannot be combined with .KRCASSCF,', &
+        ' .KRGASSCF or .KRRASSCF (the KR roots and weights are .KRROOTS and .KRWEIGHT).'
+      call quit('KR-SA-GASSCF input: .SAMCSCF given together with a KR main keyword')
+    end if
+    ! Sets up the SIRIUS placeholder for the KR run, rejects .STATE/.MCAVER, and
+    ! sets the KR default iteration limit if .MAX MACRO ITERATIONS was not given
+    call samc_finalize_kr_sirinp(lupri, nelec_mol, lkr_corehole, maxmac_def)
+    if (maxmac_def) kr_maxmac_default = .true.
 
     if (kr_nroots < 1 .or. kr_nroots > MAX_KR_ROOTS) then
       call quit('.KRGASSCF ERROR: NROOTS out of range 1..64')
+    end if
+
+    if (kr_ninact_in < 0 .or. kr_nactel_in < 0 .or. &
+        2 * kr_ninact_in + kr_nactel_in /= nelec_mol) then
+      write(lupri, '(/A,I5,A,I5,A,I5,A/A,I5,A)') &
+        ' KR-SA-GASSCF input ERROR: 2*M_INACT + N_ACTEL = 2*', kr_ninact_in, &
+        ' +', kr_nactel_in, ' =', 2 * kr_ninact_in + kr_nactel_in, ' electrons,', &
+        ' but the molecule (nuclear charges and Charge= in the .mol file) has', &
+        nelec_mol, ' electrons.'
+      call quit('KR-SA-GASSCF input: electron count does not match the molecule')
+    end if
+
+    if (lkr_weights_in .and. kr_nweights_in /= kr_nroots) then
+      write(lupri, '(/A,I4,A,I4)') ' KR-SA-GASSCF input ERROR: .KRWEIGHT gave', &
+        kr_nweights_in, ' weights, but the number of roots is', kr_nroots
+      call quit('KR-SA-GASSCF input: number of .KRWEIGHT weights /= number of roots')
     end if
 
     if (.not. lkr_weights_in) then
@@ -336,11 +516,22 @@ contains
       lkumag = .true.
     end if
 
-    ! Ensure final GAS cumulative constraint equals kr_nactel_in
+    ! All active electrons are in GAS 1..NGAS, so the accumulated limits of the
+    ! last GAS are set to N_ACTEL; this leaves the determinant space unchanged
+    ! only if the given limits contain N_ACTEL, so reject them otherwise.
     if (kr_ngas >= 1) then
-      kr_gas_min_cum(kr_ngas) = kr_nactel_in
-      kr_gas_max_cum(kr_ngas) = kr_nactel_in
+      g = kr_ngas
+      if (kr_gas_min_cum(g) > kr_nactel_in .or. kr_gas_max_cum(g) < kr_nactel_in) then
+        write(lupri, '(/A,I2,A,I4,A,I4,A/A,I4,A)') &
+          ' KR-SA-GASSCF input ERROR: the accumulated electron limits of the last GAS (', &
+          g, ') are [', kr_gas_min_cum(g), ',', kr_gas_max_cum(g), ']', &
+          ' but must contain N_ACTEL =', kr_nactel_in, ' (all active electrons are in GAS 1..NGAS).'
+        call quit('KR-SA-GASSCF input: last GAS limits exclude N_ACTEL')
+      end if
+      kr_gas_min_cum(g) = kr_nactel_in
+      kr_gas_max_cum(g) = kr_nactel_in
     end if
+    call kr_reset_read_bookkeeping()
   end subroutine krgasscf_finalize_sirinp
 
   subroutine krgasscf_print_input(iwunit)
@@ -368,6 +559,17 @@ contains
         '@      GAS ', g, ' :  pairs =', kr_gas_mpair(g), &
         '   cum_elec = [', kr_gas_min_cum(g), ',', kr_gas_max_cum(g), ']'
     end do
+    if (lkr_mnfso) then
+      write(iwunit, '(A)') &
+        '@      Spin-orbit operator: atomic mean-field X/Y/Z1MNF-SO (.MNFSO)'
+    end if
+    if (kr_maxmac_default) then
+      if (lkr_corehole) then
+        write(iwunit, '(A)') '@      Macro iteration limit: KR-SA-GASSCF default 120 (.KRCORE)'
+      else
+        write(iwunit, '(A)') '@      Macro iteration limit: KR-SA-GASSCF default 80'
+      end if
+    end if
   end subroutine krgasscf_print_input
 
   !---------------------------------------------------------------------------
@@ -475,6 +677,43 @@ contains
       arr(j + 1) = key
     end do
   end subroutine sort_int8
+
+  ! idx(1:n) such that key(idx(1)) <= key(idx(2)) <= ... (heapsort, O(n log n);
+  ! ties keep no particular order)
+  subroutine kr_sort_index(n, key, idx)
+    integer, intent(in)  :: n
+    real(8), intent(in)  :: key(n)
+    integer, intent(out) :: idx(n)
+    integer :: i, iend, itmp
+    do i = 1, n
+      idx(i) = i
+    end do
+    do i = n / 2, 1, -1
+      call sift_down(i, n)
+    end do
+    do iend = n, 2, -1
+      itmp = idx(1); idx(1) = idx(iend); idx(iend) = itmp
+      call sift_down(1, iend - 1)
+    end do
+  contains
+    subroutine sift_down(istart, iend_h)
+      integer, intent(in) :: istart, iend_h
+      integer :: iroot, ichild, iswap
+      iroot = istart
+      do while (2 * iroot <= iend_h)
+        ichild = 2 * iroot
+        if (ichild < iend_h) then
+          if (key(idx(ichild + 1)) > key(idx(ichild))) ichild = ichild + 1
+        end if
+        if (key(idx(ichild)) > key(idx(iroot))) then
+          iswap = idx(iroot); idx(iroot) = idx(ichild); idx(ichild) = iswap
+          iroot = ichild
+        else
+          exit
+        end if
+      end do
+    end subroutine sift_down
+  end subroutine kr_sort_index
 
   pure integer function find_det_idx(mask) result(idx)
     integer(8), intent(in) :: mask
@@ -775,11 +1014,24 @@ contains
     complex(8), intent(in) :: fcore_act(kr_nact_sp, kr_nact_sp)
     complex(8), intent(in) :: g2_act(kr_nact_sp, kr_nact_sp, kr_nact_sp, kr_nact_sp)
 
-    integer :: j, info, lwork_z, max_sub, nsub, iter_dav, nadd, i, idx_min
+    ! Block-Davidson: iteration limit, residual-norm threshold, and the norm
+    ! below which a new direction counts as linearly dependent
+    integer, parameter :: MAX_DAV_ITER = 500
+    real(8), parameter :: DAV_TOL      = 1.0d-10
+    real(8), parameter :: DAV_TOL_BUF  = 1.0d-6
+    real(8), parameter :: DAV_LINDEP   = 1.0d-6
+    ! Determinants in the P space of the Davidson start vectors
+    integer, parameter :: NPSPACE      = 400
+    integer :: j, info, lwork_z, max_sub, nsub, iter_dav, nadd, i, idx_min, lu_w
+    integer :: nkeep, n_restart, n_iter, n_unconv, npsp, n_dav
+    logical :: dav_conv
+    real(8) :: rmax_buf
     complex(8), allocatable :: hmat(:,:), e_col(:), s_col(:), zwork(:)
-    real(8),    allocatable :: evals(:), rwork(:), hdiag(:)
-    complex(8), allocatable :: bsub(:,:), ssub(:,:), hred(:,:), vred(:,:), rvec(:)
-    integer,    allocatable :: used_idx(:)
+    real(8),    allocatable :: evals(:), rwork(:), hdiag(:), r_root(:)
+    complex(8), allocatable :: bsub(:,:), ssub(:,:), hred(:,:), vred(:,:), rvec(:), tvec(:)
+    complex(8), allocatable :: hpp(:,:), vpp(:,:), zwork_p(:)
+    real(8),    allocatable :: evpp(:), rwork_p(:)
+    integer,    allocatable :: idx_sort(:)
     complex(8) :: ovlp
     real(8)    :: dznrm2, rmax, r_norm, denom, emin
 
@@ -845,13 +1097,25 @@ contains
       return
     end if
 
-    ! Complex Hermitian Block-Davidson solver for kr_ndet > MAX_EXACT_DET
+    ! Complex Hermitian block-Davidson solver for kr_ndet > MAX_EXACT_DET.
+    ! When the subspace is full it is collapsed onto the nkeep lowest Ritz
+    ! vectors (thick restart; their sigma vectors follow by linearity, so the
+    ! restart costs no sigma vectors), and the iterations go on until the
+    ! residual norms of all kr_nroots roots are below DAV_TOL.
+    ! The n_dav = kr_nroots + n_buf lowest Ritz pairs are refined: the extra
+    ! (buffer) roots are converged to DAV_TOL_BUF only. Correcting only the
+    ! kr_nroots lowest Ritz pairs lets the iterations converge onto a root
+    ! above one that the subspace still represents poorly (in practice the
+    ! last root of a near-degenerate multiplet), with all residuals small.
     kr_has_full_ci = .false.
-    max_sub = min(kr_ndet, max(6 * kr_nroots + 32, 96))
-    nsub    = min(kr_ndet, max(2 * kr_nroots + 8, 24))
-    allocate(hdiag(kr_ndet), used_idx(nsub), bsub(kr_ndet, max_sub), &
+    n_dav   = min(kr_ndet, kr_nroots + max(4, kr_nroots / 2))
+    max_sub = min(kr_ndet, max(6 * n_dav + 32, 96))
+    nsub    = min(kr_ndet, max(2 * n_dav + 8, 24))
+    nkeep   = min(max_sub - n_dav, max(2 * n_dav, n_dav + 8))
+    allocate(hdiag(kr_ndet), bsub(kr_ndet, max_sub), &
              ssub(kr_ndet, max_sub), hred(max_sub, max_sub), &
              vred(max_sub, max_sub), evals(max_sub), rvec(kr_ndet), &
+             tvec(kr_ndet), r_root(n_dav), &
              zwork(4 * max_sub), rwork(3 * max_sub))
 
     ! Diagonal of H_CI
@@ -870,72 +1134,216 @@ contains
       end do
     end do idet_loop
 
-    bsub = dcmplx(0.0d0, 0.0d0)
-    used_idx = 0
-    do j = 1, nsub
-      emin = 1.0d99
-      idx_min = 1
-      do i = 1, kr_ndet
-        if (any(used_idx(1:j-1) == i)) cycle
-        if (hdiag(i) < emin) then
-          emin = hdiag(i)
-          idx_min = i
-        end if
+    ! Initial subspace: the nsub lowest eigenvectors of H in the P space of
+    ! the npsp determinants with the lowest diagonal elements (extended to all
+    ! determinants degenerate with the last one), not single determinants.
+    ! A block-Davidson never generates a component (a symmetry block, say)
+    ! that is missing from its start vectors, so unit-vector guesses can miss
+    ! a low root even though every residual converges. The P-space matrix
+    ! costs npsp sigma vectors of unit vectors, each of which touches one
+    ! determinant only.
+    allocate(idx_sort(kr_ndet))
+    call kr_sort_index(kr_ndet, hdiag, idx_sort)
+    npsp = min(kr_ndet, max(nsub, NPSPACE))
+    do while (npsp < min(kr_ndet, 2 * NPSPACE))
+      if (hdiag(idx_sort(npsp + 1)) - hdiag(idx_sort(npsp)) > 1.0d-8) exit
+      npsp = npsp + 1
+    end do
+    allocate(hpp(npsp, npsp), vpp(npsp, npsp), evpp(npsp), &
+             e_col(kr_ndet), s_col(kr_ndet), &
+             zwork_p(max(1, 4 * npsp)), rwork_p(max(1, 3 * npsp)))
+    do j = 1, npsp
+      e_col = dcmplx(0.0d0, 0.0d0)
+      e_col(idx_sort(j)) = dcmplx(1.0d0, 0.0d0)
+      call kr_ci_sigma_1body_2body(fcore_act, g2_act, e_col, s_col)
+      do i = 1, npsp
+        hpp(i, j) = s_col(idx_sort(i))
       end do
-      used_idx(j) = idx_min
-      bsub(idx_min, j) = dcmplx(1.0d0, 0.0d0)
+    end do
+    do j = 1, npsp
+      vpp(j, j) = dcmplx(dble(hpp(j, j)), 0.0d0)
+      do i = j + 1, npsp
+        ovlp = 0.5d0 * (hpp(i, j) + conjg(hpp(j, i)))
+        vpp(i, j) = ovlp
+        vpp(j, i) = conjg(ovlp)
+      end do
+    end do
+    call zheev('V', 'U', npsp, vpp, npsp, evpp, zwork_p, 4 * npsp, rwork_p, info)
+    if (info /= 0) call quit('solve_gas_ci: ZHEEV of the Davidson P-space failed')
+    bsub = dcmplx(0.0d0, 0.0d0)
+    do j = 1, nsub
+      do i = 1, npsp
+        bsub(idx_sort(i), j) = vpp(i, j)
+      end do
       call kr_ci_sigma_1body_2body(fcore_act, g2_act, bsub(1, j), ssub(1, j))
     end do
+    deallocate(idx_sort, hpp, vpp, evpp, e_col, s_col, zwork_p, rwork_p)
 
-    do iter_dav = 1, 120
-      hred = dcmplx(0.0d0, 0.0d0)
-      do j = 1, nsub
-        do i = 1, j
-          ovlp = 0.5d0 * (dot_product(bsub(1:kr_ndet, i), ssub(1:kr_ndet, j)) + &
-                          conjg(dot_product(bsub(1:kr_ndet, j), ssub(1:kr_ndet, i))))
-          hred(i, j) = ovlp
-          hred(j, i) = conjg(ovlp)
-        end do
-      end do
-      vred(1:nsub, 1:nsub) = hred(1:nsub, 1:nsub)
-      call zheev('V', 'U', nsub, vred, max_sub, evals, zwork, 4 * max_sub, rwork, info)
-      if (info /= 0) call quit('solve_gas_ci: Davidson ZHEEV failed')
+    n_restart = 0
+    n_iter    = 0
+    dav_conv  = .false.
+    do iter_dav = 1, MAX_DAV_ITER
+      n_iter = iter_dav
+      call kr_dav_rayleigh_ritz()
 
-      rmax = 0.0d0
-      nadd = 0
-      do j = 1, kr_nroots
+      ! Residual norms of the n_dav lowest Ritz pairs (kr_nroots + buffer)
+      n_unconv = 0
+      do j = 1, n_dav
         rvec = matmul(ssub(:, 1:nsub), vred(1:nsub, j)) - &
                evals(j) * matmul(bsub(:, 1:nsub), vred(1:nsub, j))
-        r_norm = dznrm2(kr_ndet, rvec, 1)
-        rmax   = max(rmax, r_norm)
-        if (r_norm > 1.0d-10 .and. nsub + nadd < max_sub) then
-          do i = 1, kr_ndet
-            denom = hdiag(i) - evals(j)
-            if (abs(denom) < 1.0d-3) denom = sign(1.0d-3, denom + 1.0d-16)
-            rvec(i) = -rvec(i) / denom
+        r_root(j) = dznrm2(kr_ndet, rvec, 1)
+        if (r_root(j) > dav_tol_root(j)) n_unconv = n_unconv + 1
+      end do
+      rmax = maxval(r_root(1:kr_nroots))
+      if (n_unconv == 0) then
+        dav_conv = .true.
+        exit
+      end if
+
+      ! Thick restart when there is no room for one new direction per
+      ! unconverged root: keep the nkeep lowest Ritz vectors and their sigma
+      ! vectors (S V by linearity), re-orthonormalized together
+      if (nsub + n_unconv > max_sub) then
+        bsub(:, 1:nkeep) = matmul(bsub(:, 1:nsub), vred(1:nsub, 1:nkeep))
+        ssub(:, 1:nkeep) = matmul(ssub(:, 1:nsub), vred(1:nsub, 1:nkeep))
+        do j = 1, nkeep
+          do i = 1, j - 1
+            ovlp = dot_product(bsub(1:kr_ndet, i), bsub(1:kr_ndet, j))
+            bsub(:, j) = bsub(:, j) - ovlp * bsub(:, i)
+            ssub(:, j) = ssub(:, j) - ovlp * ssub(:, i)
           end do
-          do i = 1, nsub + nadd
-            ovlp = dot_product(bsub(1:kr_ndet, i), rvec(1:kr_ndet))
-            rvec = rvec - ovlp * bsub(:, i)
-          end do
-          r_norm = dznrm2(kr_ndet, rvec, 1)
-          if (r_norm > 1.0d-7) then
-            nadd = nadd + 1
-            bsub(:, nsub + nadd) = rvec / r_norm
-            call kr_ci_sigma_1body_2body(fcore_act, g2_act, &
-                                         bsub(1, nsub + nadd), ssub(1, nsub + nadd))
-          end if
+          r_norm = dznrm2(kr_ndet, bsub(1, j), 1)
+          bsub(:, j) = bsub(:, j) / r_norm
+          ssub(:, j) = ssub(:, j) / r_norm
+        end do
+        nsub = nkeep
+        n_restart = n_restart + 1
+        cycle
+      end if
+
+      ! One new direction per unconverged root: the Davidson (diagonal)
+      ! preconditioned residual, normalized and then orthogonalized twice
+      ! against the subspace; if it lies (numerically) in the subspace, the
+      ! residual itself, which is orthogonal to it
+      nadd = 0
+      do j = 1, n_dav
+        if (r_root(j) <= dav_tol_root(j)) cycle
+        rvec = matmul(ssub(:, 1:nsub), vred(1:nsub, j)) - &
+               evals(j) * matmul(bsub(:, 1:nsub), vred(1:nsub, j))
+        do i = 1, kr_ndet
+          denom = hdiag(i) - evals(j)
+          if (abs(denom) < 1.0d-3) denom = sign(1.0d-3, denom + 1.0d-16)
+          tvec(i) = -rvec(i) / denom
+        end do
+        call kr_dav_orth_new(tvec, nsub + nadd, r_norm)
+        if (r_norm <= DAV_LINDEP) then
+          tvec = rvec
+          call kr_dav_orth_new(tvec, nsub + nadd, r_norm)
+        end if
+        if (r_norm > DAV_LINDEP) then
+          nadd = nadd + 1
+          bsub(:, nsub + nadd) = tvec
+          call kr_ci_sigma_1body_2body(fcore_act, g2_act, &
+                                       bsub(1, nsub + nadd), ssub(1, nsub + nadd))
         end if
       end do
-      if (rmax <= 1.0d-10 .or. nadd == 0) exit
+      if (nadd == 0) exit
       nsub = nsub + nadd
     end do
 
+    ! Ritz pairs of the final subspace (it may just have been collapsed)
+    if (.not. dav_conv) then
+      call kr_dav_rayleigh_ritz()
+      dav_conv = .true.
+      do j = 1, n_dav
+        rvec = matmul(ssub(:, 1:nsub), vred(1:nsub, j)) - &
+               evals(j) * matmul(bsub(:, 1:nsub), vred(1:nsub, j))
+        r_root(j) = dznrm2(kr_ndet, rvec, 1)
+        if (r_root(j) > dav_tol_root(j)) dav_conv = .false.
+      end do
+      rmax = maxval(r_root(1:kr_nroots))
+    end if
+    rmax_buf = 0.0d0
+    if (n_dav > kr_nroots) rmax_buf = maxval(r_root(kr_nroots + 1:n_dav))
+    call samc_get_lupri(lu_w)
+    if (dav_conv) then
+      write(lu_w, '(A,I5,A,I4,A,1P,D10.2)') &
+        ' KR-SA-GASSCF CI block-Davidson converged in', n_iter, &
+        ' iterations,', n_restart, ' subspace restarts, max residual', rmax
+    else
+      write(lu_w, '(A,1P,D10.2,A,D10.2,0P,A,I5,A,I4,A)') &
+        '@  WARNING: KR-SA-GASSCF CI block-Davidson not converged: max residual', rmax, &
+        ' (buffer roots', rmax_buf, ') after', n_iter, ' iterations (', n_restart, &
+        ' subspace restarts)'
+    end if
+
+    ! Same phase convention as the full diagonalization: largest component real > 0
     do j = 1, kr_nroots
       kr_state_eact(j) = evals(j)
-      kr_ci_vecs(:, j) = matmul(bsub(:, 1:nsub), vred(1:nsub, j))
+      rvec = matmul(bsub(:, 1:nsub), vred(1:nsub, j))
+      idx_min = 1
+      do i = 2, kr_ndet
+        if (abs(rvec(i)) > abs(rvec(idx_min))) idx_min = i
+      end do
+      if (abs(rvec(idx_min)) > 1.0d-14) then
+        ovlp = conjg(rvec(idx_min)) / abs(rvec(idx_min))
+        rvec = ovlp * rvec
+      end if
+      kr_ci_vecs(:, j) = rvec
     end do
-    deallocate(hdiag, used_idx, bsub, ssub, hred, vred, evals, rvec, zwork, rwork)
+    deallocate(hdiag, bsub, ssub, hred, vred, evals, rvec, tvec, r_root, &
+               zwork, rwork)
+
+  contains
+
+    ! Residual threshold of Ritz pair j: the kr_nroots roots, then the buffer
+    pure real(8) function dav_tol_root(jroot)
+      integer, intent(in) :: jroot
+      if (jroot <= kr_nroots) then
+        dav_tol_root = DAV_TOL
+      else
+        dav_tol_root = DAV_TOL_BUF
+      end if
+    end function dav_tol_root
+
+    ! Hermitian reduced matrix of the current subspace and its eigenpairs
+    subroutine kr_dav_rayleigh_ritz()
+      integer :: ii, jj, info_rr
+      complex(8) :: hij
+      do jj = 1, nsub
+        do ii = 1, jj
+          hij = 0.5d0 * (dot_product(bsub(1:kr_ndet, ii), ssub(1:kr_ndet, jj)) + &
+                         conjg(dot_product(bsub(1:kr_ndet, jj), ssub(1:kr_ndet, ii))))
+          hred(ii, jj) = hij
+          hred(jj, ii) = conjg(hij)
+        end do
+      end do
+      vred(1:nsub, 1:nsub) = hred(1:nsub, 1:nsub)
+      call zheev('V', 'U', nsub, vred, max_sub, evals, zwork, 4 * max_sub, rwork, info_rr)
+      if (info_rr /= 0) call quit('solve_gas_ci: Davidson ZHEEV failed')
+    end subroutine kr_dav_rayleigh_ritz
+
+    ! Normalize v, orthogonalize it twice (classical Gram-Schmidt) against
+    ! bsub(:, 1:nb), normalize again; v_norm is its norm before the last step
+    subroutine kr_dav_orth_new(v, nb, v_norm)
+      complex(8), intent(inout) :: v(kr_ndet)
+      integer, intent(in)       :: nb
+      real(8), intent(out)      :: v_norm
+      integer :: ipass, ii
+      complex(8) :: proj
+      v_norm = dznrm2(kr_ndet, v, 1)
+      if (v_norm <= 0.0d0) return
+      v = v / v_norm
+      do ipass = 1, 2
+        do ii = 1, nb
+          proj = dot_product(bsub(1:kr_ndet, ii), v(1:kr_ndet))
+          v = v - proj * bsub(:, ii)
+        end do
+      end do
+      v_norm = dznrm2(kr_ndet, v, 1)
+      if (v_norm > DAV_LINDEP) v = v / v_norm
+    end subroutine kr_dav_orth_new
+
   end subroutine solve_gas_ci
 
   !---------------------------------------------------------------------------
@@ -948,7 +1356,7 @@ contains
     complex(8), intent(out) :: z_out(kr_ndet)
 
     integer :: m, it
-    real(8) :: de, dznrm2, rz_old, rz_new, pap, alpha_cg, beta_cg
+    real(8) :: de, dznrm2, rz_old, rz_new, pap, alpha_cg, beta_cg, rhs_nrm, res_fin
     complex(8) :: proj
     complex(8), allocatable :: r(:), p(:), ap(:), fcore_act(:,:), g2_act(:,:,:,:)
     integer :: off_a
@@ -988,6 +1396,7 @@ contains
     r = r - proj * c_ref
     p = r
     rz_old = dble(dot_product(r(1:kr_ndet), r(1:kr_ndet)))
+    rhs_nrm = sqrt(max(0.0d0, rz_old))
 
     do it = 1, min(200, kr_ndet)
       if (sqrt(max(0.0d0, rz_old)) < 1.0d-12) exit
@@ -1012,6 +1421,10 @@ contains
       p = r + beta_cg * p
       rz_old = rz_new
     end do
+    res_fin = dznrm2(kr_ndet, r, 1)
+    if (res_fin > 1.0d-6 * max(1.0d0, rhs_nrm)) then
+      kr_ci_resolvent_unconv = kr_ci_resolvent_unconv + 1
+    end if
     proj  = dot_product(c_ref(1:kr_ndet), z_out(1:kr_ndet))
     z_out = z_out - proj * c_ref
     deallocate(r, p, ap, fcore_act, g2_act)
@@ -1904,6 +2317,7 @@ contains
                            isx, isw, ismo, jwop, muld2h, rep)
 
     call krgasscf_free_arrays()
+    kr_ci_resolvent_unconv = 0
     kr_active   = .true.
     kr_is_ku    = lkumag
     kr_ninact   = kr_ninact_in
@@ -2059,9 +2473,30 @@ contains
     write(lupri, '(//A/A)') &
       ' ====================================================================', &
       '   SIRIUS 2-Component Kramers Spinor SA-GASSCF Optimization Driver'
-    write(lupri, '(A,L2,A,I3,A,I4,A,I7,A,I5/A)') &
+    write(lupri, '(A,L2,A,I3,A,I4,A,I7,A,I5)') &
       '   KU_mode:', kr_is_ku, '   N_GAS:', kr_ngas, '   Roots:', kr_nroots, &
-      '   N_det(spinor):', kr_ndet, '   N_orb_param:', kr_norb_param, &
+      '   N_det(spinor):', kr_ndet, '   N_orb_param:', kr_norb_param
+    if (kr_is_dkh) then
+      write(lupri, '(A)') '   Scalar one-electron Hamiltonian : Douglas-Kroll (.DOUGLAS-KROLL)'
+    else
+      write(lupri, '(A)') '   Scalar one-electron Hamiltonian : non-relativistic'
+    end if
+    if (kr_used_mnfso) then
+      write(lupri, '(A,F10.6)') '   Spin-orbit operator             : atomic mean-field '// &
+        'X/Y/Z1MNF-SO (.MNFSO), times .SOSCAL =', kr_so_scale
+    else
+      write(lupri, '(A,F10.6)') '   Spin-orbit operator             : one-electron Breit-Pauli '// &
+        'X/Y/Z1SPNORB, times .SOSCAL =', kr_so_scale
+    end if
+    write(lupri, '(2A)') '   Hamiltonian label (.wfx)        : ', trim(kr_hamiltonian_label())
+    if (kr_maxmac_default) then
+      write(lupri, '(A,I5,A)') '   Macro iteration limit           :', maxmac, &
+        ' (KR-SA-GASSCF default; .MAX MACRO ITERATIONS not given)'
+    else
+      write(lupri, '(A,I5,A)') '   Macro iteration limit           :', maxmac, &
+        ' (.MAX MACRO ITERATIONS)'
+    end if
+    write(lupri, '(A)') &
       ' ===================================================================='
 
     allocate(u_trial(kr_nspinor, kr_nspinor), x_step(max(1, kr_norb_param)), &
@@ -2076,13 +2511,8 @@ contains
 
     call evaluate_kr_at_unitary(kr_u_spinor, .true.)
 
-    if (maxmac == 25 .or. maxmac == 40) then
-      if (lkr_corehole) then
-        maxmac = 120
-      else
-        maxmac = 80
-      end if
-    end if
+    ! The limit is .MAX MACRO ITERATIONS as given; without it the KR default
+    ! (80, or 120 with .KRCORE) was set in KRGASSCF_FINALIZE_SIRINP.
     do itmac = 1, max(1, maxmac)
       write(lupri, '(/A,I4,A,F22.12,A,1P,D13.5)') &
         ' --- KR-GASSCF Macro', itmac, ' :  E_SA =', kr_e_avg, &
@@ -2170,6 +2600,11 @@ contains
     else
       write(lupri, '(A,I4,A)') &
         '@  WARNING: KR-SA-GASSCF did NOT converge in', maxmac, ' macro iterations!'
+    end if
+    if (kr_ci_resolvent_unconv > 0) then
+      write(lupri, '(A,I8,A/A)') '@  WARNING:', kr_ci_resolvent_unconv, &
+        ' iterative CI resolvent solves ended with a relative residual above 1.0D-06;', &
+        '@           the CI-relaxed orbital Hessian-vector products are not fully converged.'
     end if
     write(lupri, '(A,F22.12)') '@  Final KR-SA-GASSCF energy         :', kr_e_avg
     write(lupri, '(A,1P,D18.8)') '@  Final KR orbital gradient norm    :', kr_grdnrm

@@ -74,8 +74,24 @@ contains
     character(len=*), intent(in) :: op_lbl
     complex(8),       intent(in) :: c_x, c_y, c_z
     real(8) :: fn
+    integer :: ncap
+    integer,           allocatable :: ibuf(:)
+    character(len=20), allocatable :: cbuf(:)
+    real(8),           allocatable :: rbuf(:,:)
 
-    if (krrsp_nsime >= MAX_KR_SIME) return
+    ! Grow the storage instead of dropping matrix elements (the .wfx file and
+    ! **AIM get all of them)
+    if (krrsp_nsime >= size(krrsp_sime_bra)) then
+      ncap = 2 * size(krrsp_sime_bra)
+      allocate(ibuf(ncap)); ibuf(1:krrsp_nsime) = krrsp_sime_bra(1:krrsp_nsime)
+      call move_alloc(ibuf, krrsp_sime_bra)
+      allocate(ibuf(ncap)); ibuf(1:krrsp_nsime) = krrsp_sime_ket(1:krrsp_nsime)
+      call move_alloc(ibuf, krrsp_sime_ket)
+      allocate(cbuf(ncap)); cbuf(1:krrsp_nsime) = krrsp_sime_op(1:krrsp_nsime)
+      call move_alloc(cbuf, krrsp_sime_op)
+      allocate(rbuf(4, ncap)); rbuf(:, 1:krrsp_nsime) = krrsp_sime_val(:, 1:krrsp_nsime)
+      call move_alloc(rbuf, krrsp_sime_val)
+    end if
     fn = sqrt(abs(c_x)**2 + abs(c_y)**2 + abs(c_z)**2)
     krrsp_nsime = krrsp_nsime + 1
     krrsp_sime_bra(krrsp_nsime)   = ibra
@@ -108,7 +124,7 @@ contains
     integer :: nfld
     logical :: found_kr
 
-    integer :: nw, nin_sp, off_a, n_occ_sp, rank_svd, lwork_svd, info
+    integer :: nw, nin_sp, off_a, n_occ_sp, rank_svd, lwork_svd, info, n_zvec_bad
     integer :: ir, jr, m_st, a, b, i, p, q, r, s, ic
     real(8) :: dnrm2, dznrm2, r_zvec, tr_rel, max_w_err, de_ij, f_osc
     complex(8) :: cx, cy, cz, lx, ly, lz, sx, sy, sz
@@ -139,6 +155,26 @@ contains
 
     call krrsp_free_arrays()
     call samc_get_efield_info(nfld, efld, lfld, dipnuc)
+
+    ! Target root of .KRTARG (or the deprecated .KRROOT) in **RESPONSE
+    if (krroot_targ < 1 .or. krroot_targ > kr_nroots) then
+      write(lupri, '(/A,I6,A,I4,A)') ' .KRTARG ERROR: target root', krroot_targ, &
+        ' is outside the', kr_nroots, ' roots of the KR-SA-GASSCF state average.'
+      call quit('.KRTARG: target root out of range')
+    end if
+
+    write(lupri, '(//A/A/A)') &
+      ' ====================================================================', &
+      '   RESPONSE 2c Kramers Quaternion Z-Vector & State-Interaction (.KRRSP)', &
+      ' ===================================================================='
+    ! The Z-vector equations assume a stationary (converged) wave function
+    if (kr_grdnrm > thrmc) then
+      write(lupri, '(/A,1P,D10.3,A,D10.3,A/A)') &
+        '@  WARNING: the KR-SA-GASSCF wave function is not converged (||g_orb^SA|| =', &
+        kr_grdnrm, ' >', thrmc, ');', &
+        '@           the Z-vector relaxed densities below are not reliable.'
+    end if
+    kr_ci_resolvent_unconv = 0
 
     nw       = kr_norb_param
     nin_sp   = 2 * kr_ninact
@@ -206,11 +242,6 @@ contains
       d_sa = d_sa + kr_weights(ir) * kr_dspinor_unrel(:, :, ir)
     end do
 
-    write(lupri, '(//A/A/A)') &
-      ' ====================================================================', &
-      '   RESPONSE 2c Kramers Quaternion Z-Vector & State-Interaction (.KRRSP)', &
-      ' ===================================================================='
-
     if (nw > 0) then
       block
         real(8) :: wk_opt(1)
@@ -271,10 +302,14 @@ contains
 
     d_sum = dcmplx(0.0d0, 0.0d0)
 
+    n_zvec_bad = 0
     do ir = 1, kr_nroots
       if (nw > 0) then
         res_vec = matmul(h_sa, rhs_all(:, ir)) + kr_gorb_state(1:nw, ir)
         r_zvec  = dnrm2(nw, res_vec, 1)
+        if (r_zvec > 1.0d-6 * max(1.0d0, dnrm2(nw, kr_gorb_state(1, ir), 1))) then
+          n_zvec_bad = n_zvec_bad + 1
+        end if
 
         ! (a) Orbital multiplier commutator:
         !     d/dt|_{t=0} sum_{p,q} O(U exp(t K))_{p,q} D_SA(p,q)
@@ -374,14 +409,22 @@ contains
         krrsp_zeem_diag(3, ir), tr_rel
     end do
 
+    if (n_zvec_bad > 0) then
+      write(lupri, '(A,I4,A/A)') '@  WARNING: for', n_zvec_bad, &
+        ' root(s) the Z-vector residual ||Z_res|| exceeds 1.0D-06 relative to ||g_orb^(I)||;', &
+        '@           the Z-vector equations are not solved there (see the table above).'
+    end if
     max_w_err = maxval(abs(d_sum - d_sa))
     write(lupri, '(A,1P,D14.5)') &
       '@  Quaternion Z-Vector ensemble check max|sum_I w_I D_rel^(I) - D_SA| =', max_w_err
-    if (krroot_targ >= 1 .and. krroot_targ <= kr_nroots) then
-      write(lupri, '(A,I3,A,3F16.10)') &
-        '@  Target .KRROOT =', krroot_targ, ' Z-vec relaxed dipole (x,y,z) =', &
-        krrsp_dip_rel(1, krroot_targ), krrsp_dip_rel(2, krroot_targ), &
-        krrsp_dip_rel(3, krroot_targ)
+    write(lupri, '(A,I3,A,3F16.10)') &
+      '@  Target root (.KRTARG) =', krroot_targ, ' Z-vec relaxed dipole (x,y,z) =', &
+      krrsp_dip_rel(1, krroot_targ), krrsp_dip_rel(2, krroot_targ), &
+      krrsp_dip_rel(3, krroot_targ)
+    if (kr_ci_resolvent_unconv > 0) then
+      write(lupri, '(A,I8,A/A)') '@  WARNING:', kr_ci_resolvent_unconv, &
+        ' iterative CI resolvent solves ended with a relative residual above 1.0D-06;', &
+        '@           the CI multipliers of the Z-vector are not fully converged.'
     end if
 
     if (nw > 0) deallocate(h_sa, h_copy, rhs_all, s_vals, work_svd, iwork_svd, res_vec)

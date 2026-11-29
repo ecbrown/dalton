@@ -3,7 +3,8 @@
 #    ----------------
 #    Molecule:         H2O (C2v)
 #    Wave Function:    RHF / STO-3G + **AIM (.WFX, .BCP, .BASINS, .EXTFIELD, .CTOCD)
-#    Test Purpose:     Verify PGA-WFX-2.0 primitive unfolding, BCPs, IAS breathing & basins
+#    Test Purpose:     Verify PGA-WFX-2.0 primitive unfolding, BCPs, IAS breathing & basins;
+#                      .CTOCD gives the current density with a fixed gauge origin (no CTOCD)
 
 import os
 import sys
@@ -21,8 +22,8 @@ f.add(string = 'AIM WFX orthonormality',
 f.add(from_string = '@  QTAIM (3,-1) Bond Critical Points Found:',
       num_lines = 4,
       abs_tolerance = 1.0e-6)
-f.add(from_string = '@  Magnetically Induced Current Density',
-      num_lines = 3,
+f.add(from_string = '@  Induced current density J^(B_z)(r) at the BCPs, fixed gauge origin',
+      num_lines = 4,
       abs_tolerance = 1.0e-6)
 f.add(string = '@  Sum_A N(Omega_A) =',
       abs_tolerance = 1.0e-3)

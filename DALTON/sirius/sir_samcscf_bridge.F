@@ -231,6 +231,8 @@ C
 #include "cbgetdis.h"
       LOGICAL USE_DET_ONLY, FLG27_SV
       DIMENSION INDXCI(*), WRK(LFREE)
+C     (CI string information: REAL*8 work storage, like XNDXCI in SIRIUS)
+      REAL*8 INDXCI
 C
       FLG27_SV = FLAG(27)
       IPRCX_SV = IPRCIX
@@ -353,6 +355,7 @@ C
 #include "implicit.h"
 #include "cbgetdis.h"
       DIMENSION FCAC(*),H2AC(*),INDXCI(*),DIAGC(*),WRK(LFREE)
+      REAL*8 INDXCI
       DISTYP = 1
       IADINT = IADH2
       CALL CIDIAG(ICSYM,.FALSE.,FCAC,H2AC,INDXCI,DIAGC,WRK,LFREE)
@@ -365,6 +368,7 @@ C
 #include "implicit.h"
 #include "cbgetdis.h"
       DIMENSION BCVECS(*),SCVECS(*),FCAC(*),H2AC(*),INDXCI(*),WRK(LFREE)
+      REAL*8 INDXCI
       DISTYP = 1
       IADINT = IADH2
       cref_is_active_bvec_for_sigma = .true.
@@ -381,6 +385,7 @@ C
 #include "inforb.h"
       DIMENSION CSFVEC(*),DETVEC(*),DV_PK(*),PV_PK(*),
      &          UDV_SQ(*),P2_CHEM(*),INDXCI(*),WRK(LFREE)
+      REAL*8 INDXCI
 C
       IF (NASHT .EQ. 0) THEN
          DETVEC(1) = CSFVEC(1)
@@ -436,6 +441,8 @@ C
 #include "dummy.h"
       DIMENSION BOVEC(*),KCO_OUT(*),CMO(*),CREF(*),GORB(*),DV(*),PV(*),
      &          FC(*),FV(*),FCAC(*),H2AC(*),INDXCI(*),WRK(LFREE)
+C     (KCO_OUT holds the real CI part of the linear transformation)
+      REAL*8 KCO_OUT, INDXCI
       KFREE = 1
       CALL LINTRN(0,1,DUMMY,BOVEC,CMO,CREF,EACT,GORB,DV,PV,
      &            FC,FV,FCAC,H2AC,INDXCI,WRK,KFREE,LFREE)
@@ -449,6 +456,8 @@ C
 #include "dummy.h"
       DIMENSION BCVEC(*),KOC_OUT(*),CMO(*),CREF(*),GORB(*),DV(*),PV(*),
      &          FC(*),FV(*),FCAC(*),H2AC(*),INDXCI(*),WRK(LFREE)
+C     (KOC_OUT holds the real orbital part of the linear transformation)
+      REAL*8 KOC_OUT, INDXCI
       KFREE = 1
       CALL LINTRN(1,0,BCVEC,DUMMY,CMO,CREF,EACT,GORB,DV,PV,
      &            FC,FV,FCAC,H2AC,INDXCI,WRK,KFREE,LFREE)
@@ -637,6 +646,7 @@ C
 #include "infpri.h"
 #include "spinfo.h"
       DIMENSION CSFVEC(*),DETVEC(*),INDXCI(*),WRK(LFREE)
+      REAL*8 INDXCI
       IF (NASHT .GT. 1 .AND. MCTYPE .GT. 0 .AND. .NOT.FLAG(27)) THEN
          LSYMSV   = LSYM
          ISPNSV   = ISPIN
@@ -666,8 +676,24 @@ C
       SUBROUTINE SAMC_CISIG1_CROSS(ISYM_KET,ISYM_BRA,ICSPIN,
      &   NCONF_KET_IN,C_KET_CSF,V_ACT,NCONF_BRA_O,SIG_BRA_CSF,
      &   WRK,LFREE)
+C
+C     SIG_BRA = V * C_KET for a one-electron operator V (active block V_ACT)
+C     that takes the CI space of symmetry ISYM_KET to that of ISYM_BRA;
+C     C_KET and SIG_BRA are CSF vectors of spin multiplicity ICSPIN.
+C
+C     The SIRIUS CI routines hold CSF information for one symmetry at a time,
+C     the reference symmetry LSYM (980820-hjaaj, see GETCIX and CISIGD): a CI
+C     vector of any other symmetry must be a determinant vector. When
+C     ISYM_BRA .ne. ISYM_KET the ket is therefore first expanded in
+C     determinants (LSYM = ISYM_KET), and the sigma vector is then formed with
+C     LSYM = ISYM_BRA, so that CISIGD returns it in the CSFs of ISYM_BRA.
+C     (Passing both vectors as CSF vectors made CISIGD stop with
+C     "NCVEC/NHCVEC disagree with NCSASM(:) in cisigd" whenever the active
+C     orbitals span more than one irrep.)
+C
 #include "implicit.h"
 #include "dummy.h"
+#include "priunit.h"
 #include "maxorb.h"
 #include "infinp.h"
 #include "inforb.h"
@@ -705,24 +731,53 @@ C
          GOTO 900
       END IF
 C
+      LSYM  = ISYM_KET
+      MULTS = -999
+      CALL SETCI(NC_KET,ND_KET,ISYM_KET,WRK,LFREE,0)
+      LC_KET = MAX(1,LCINDX)
+      IF (NCONF_KET_IN .NE. NC_KET) THEN
+         WRITE (LUPRI,'(/A,2I3,A,2I10)')
+     &      ' SAMC_CISIG1_CROSS: ket symmetry, spin',ISYM_KET,ICSPIN,
+     &      ': CI vector length and CI space dimension',
+     &      NCONF_KET_IN,NC_KET
+         CALL QUIT('SAMC_CISIG1_CROSS: ket CI vector length mismatch')
+      END IF
+C
 C     Transpose V_ACT because CISIGD evaluates <KET | V_TR | BRA> -> <BRA | V | KET>
 C
       KVTR  = 1
       KINDX = KVTR  + N2ASHX
-      KW1   = KINDX + LC_BRA + 200
+      KDKET = KINDX + MAX(LC_BRA,LC_KET) + 200
+      KW1   = KDKET + MAX(1,ND_KET)
       LW1   = LFREE - KW1 + 1
+      IF (LW1 .LT. 1) CALL ERRWRK('SAMC_CISIG1_CROSS',KW1,LFREE)
       DO J = 1, NASHT
          DO I = 1, NASHT
             WRK(KVTR + (J-1)*NASHT + I - 1) = V_ACT(J,I)
          END DO
       END DO
-      LSYM  = ISYM_KET
-      MULTS = -999
-      CALL SETCI(NC_KET,ND_KET,ISYM_KET,WRK(KW1),LW1,0)
-      CALL GETCIX(WRK(KINDX),ISYM_KET,ISYM_BRA,WRK(KW1),LW1,0)
-      CALL CISIGD(ISYM_KET,ISYM_BRA,NCONF_KET_IN,NC_BRA,C_KET_CSF,
-     &            SIG_BRA_CSF,WRK(KVTR),DUMMY,.TRUE.,.TRUE.,WRK(KINDX),
-     &            0,0,WRK(KW1),LW1)
+      IF (ISYM_BRA .EQ. ISYM_KET .OR. FLAG(27)) THEN
+C        ... both vectors are in the expansion of LSYM = ISYM_KET (CSFs,
+C            or determinants with .DETERMINANTS)
+         CALL GETCIX(WRK(KINDX),ISYM_KET,ISYM_BRA,WRK(KW1),LW1,0)
+         CALL CISIGD(ISYM_KET,ISYM_BRA,NCONF_KET_IN,NC_BRA,C_KET_CSF,
+     &               SIG_BRA_CSF,WRK(KVTR),DUMMY,.TRUE.,.TRUE.,
+     &               WRK(KINDX),0,0,WRK(KW1),LW1)
+      ELSE
+C        ... ket: CSFs -> determinants, with the CSF information of ISYM_KET
+         CALL GETCIX(WRK(KINDX),ISYM_KET,ISYM_KET,WRK(KW1),LW1,0)
+         CALL GETDETS(ISYM_KET,NCONF_KET_IN,ND_KET,WRK(KINDX),
+     &                C_KET_CSF,WRK(KDKET),WRK(KW1),LW1)
+C        ... sigma with LSYM = ISYM_BRA: CISIGD takes the determinant ket
+C            and returns SIG_BRA in the CSFs of ISYM_BRA
+         LSYM  = ISYM_BRA
+         MULTS = -999
+         CALL SETCI(NC_DUM,ND_DUM,ISYM_BRA,WRK(KW1),LW1,0)
+         CALL GETCIX(WRK(KINDX),ISYM_KET,ISYM_BRA,WRK(KW1),LW1,0)
+         CALL CISIGD(ISYM_KET,ISYM_BRA,ND_KET,NC_BRA,WRK(KDKET),
+     &               SIG_BRA_CSF,WRK(KVTR),DUMMY,.TRUE.,.TRUE.,
+     &               WRK(KINDX),0,0,WRK(KW1),LW1)
+      END IF
 C
   900 CONTINUE
       FLAG(27) = FLG27_SV
@@ -803,7 +858,11 @@ C
 #include "spinfo.h"
       DIMENSION CMO(*),CREF_REF(*),CIDIAG_REF(*),ORDIAG_IN(*),OCCUP(*),
      &          DV_AVG(*),PV_AVG(*),FC(*),FV(*),FQ(*),FCAC(*),H2AC(*),
-     &          GORB_AVG(*),INDXCI_REF(*),WRK(LFREE)
+     &          GORB_AVG(*),WRK(LFREE)
+C     The CI index (string information) array is REAL*8 work storage in
+C     both callers (sa_grp_indxci and SAMC_SAVE_KR_SIRIFC); it was
+C     implicitly INTEGER here, a type mismatch with SAMC_SAVE_KR_SIRIFC
+      REAL*8 INDXCI_REF(*)
       CHARACTER*8 LAB123(3), STAKEY
       DATA LAB123 /'********','********','********'/
 C
@@ -926,7 +985,8 @@ C
 #include "dummy.h"
 #include "priunit.h"
 #include "inftap.h"
-      LOGICAL DO_SO, DO_HFC, DO_KIN, FNDLB2
+#include "gnrinf.h"
+      LOGICAL DO_SO, DO_HFC, DO_KIN, FNDLB2, FNDLAB
       DIMENSION WRK(LFREE)
       CHARACTER*8 RTNLBL(2)
 C
@@ -934,6 +994,13 @@ C
          CALL GPOPEN(LUPROP,'AOPROPER','UNKNOWN',' ','UNFORMATTED',
      &               IDUMMY,.FALSE.)
       END IF
+C     Missing integrals are appended to AOPROPER. NEWPRP is .TRUE. after
+C     ABACUS (DALTON_EXEDRV sets it for a following HERMIT run), and with
+C     it WRTPRO would start the file again and lose the integrals already
+C     found on it (XDIPLEN was lost this way when **PROPERTIES ran before
+C     **AIM); it is .TRUE. here only if AOPROPER has no data yet.
+      REWIND LUPROP
+      NEWPRP = .NOT. FNDLAB('EOFLABEL',LUPROP)
       REWIND LUPROP
       IF (.NOT.FNDLB2('XDIPLEN ',RTNLBL,LUPROP)) THEN
          CALL PR1INT('DIPLEN ',WRK,LFREE,IDUMMY,IDUMMY,.FALSE.,.FALSE.,
@@ -951,7 +1018,8 @@ C
       END IF
       IF (DO_KIN) THEN
          REWIND LUPROP
-         IF (.NOT.FNDLB2('KINENER ',RTNLBL,LUPROP)) THEN
+C        ... the kinetic energy integrals are labelled KINENERG
+         IF (.NOT.FNDLB2('KINENERG',RTNLBL,LUPROP)) THEN
             CALL PR1INT('KINENER',WRK,LFREE,IDUMMY,IDUMMY,.FALSE.,
      &                  .FALSE.,0)
          END IF
@@ -1022,14 +1090,17 @@ C
 #include "symmet.h"
 #include "chrnos.h"
 #include "chrxyz.h"
+#include "priunit.h"
       INTEGER MAX_ATM, N_IND_OUT, IND_TO_DEP(MAX_ATM)
       CHARACTER*8 FC_LABELS(MAX_ATM)
+      LOGICAL SD_FULL
       INTEGER MAX_SD, N_SD_OUT, SD_IND_ATM(MAX_SD), SD_C1(MAX_SD),
      &        SD_C2(MAX_SD)
       CHARACTER*8 SD_LABELS(MAX_SD)
 C
       N_IND_OUT = MIN(NUCIND, MAX_ATM)
       N_SD_OUT  = 0
+      SD_FULL   = .FALSE.
       DO IDX = 1, N_IND_OUT
          IND_TO_DEP(IDX) = NUCNUM(IDX, 1)
          JATOM = IPTNUC(IDX, 0)
@@ -1053,12 +1124,20 @@ C
                         SD_IND_ATM(N_SD_OUT) = IDX
                         SD_C1(N_SD_OUT) = ICOOR1
                         SD_C2(N_SD_OUT) = ICOOR2
+                     ELSE
+                        SD_FULL = .TRUE.
                      END IF
                   END DO
                END IF
             END DO
          END DO
       END DO
+C     ... say so when the fixed label arrays drop atoms or operators
+      IF (NUCIND .GT. MAX_ATM .OR. SD_FULL) THEN
+         WRITE (LUPRI,'(/A,I5,A,I5,A)')
+     &   '@ WARNING: hyperfine matrix elements only for the first',
+     &   N_IND_OUT,' atoms and',N_SD_OUT,' spin-dipole operators'
+      END IF
       RETURN
       END
 C
@@ -1237,19 +1316,51 @@ C
       RETURN
       END
 C
-      SUBROUTINE SAMC_FINALIZE_KR_SIRINP(LUPRI_OUT,NRHFEL_OUT)
+      SUBROUTINE SAMC_FINALIZE_KR_SIRINP(LUPRI_OUT,NELEC_OUT,KRCORE_IN,
+     &                                   MAXMAC_DEF_OUT)
 #include "implicit.h"
 #include "priunit.h"
 #include "maxorb.h"
+#include "gnrinf.h"
 #include "infinp.h"
 #include "inforb.h"
 #include "spinfo.h"
-      INTEGER LUPRI_OUT, NRHFEL_OUT, NPC_DUM
+      INTEGER LUPRI_OUT, NELEC_OUT, NPC_DUM
+      LOGICAL KRCORE_IN, MAXMAC_DEF_OUT
       REAL*8 CHRGPC_DUM
 C
+C     Number of electrons of the molecule.  MOLCHR returns the nuclear
+C     charge minus (2*NISHT + NACTEL) of the current CI space, so add
+C     that back; KCHARG is Charge= of the .mol file.
+C
       CALL MOLCHR(ICHARG, CHRGPC_DUM, NPC_DUM)
-      NRHFEL_OUT = ICHARG - KCHARG
+      NELEC_OUT  = ICHARG + 2*NISHT + NACTEL - KCHARG
       LUPRI_OUT  = LUPRI
+C
+C     .STATE and .MCAVER do not apply to KR-SA-GASSCF and would be
+C     overwritten below; the KR roots are set by .KRROOTS/.KRWEIGHT.
+C
+      IF (ISTATE .GT. 1 .OR. NMCAVER .GT. 1) THEN
+         WRITE (LUPRI,'(/A/A)')
+     &   ' KR-SA-GASSCF input ERROR: .STATE and .MCAVER cannot be'//
+     &   ' combined with',
+     &   ' .KRCASSCF/.KRGASSCF/.KRRASSCF (use .KRROOTS, .KRWEIGHT).'
+         CALL QUIT('KR-SA-GASSCF input: .STATE or .MCAVER given')
+      END IF
+C
+C     Macro iteration limit: a value given with .MAX MACRO ITERATIONS
+C     is used as given (MAXMAC .ge. 0).  Without it, the KR-SA-GASSCF
+C     default is 80, or 120 with .KRCORE (set here, before SIRRDI
+C     applies the general MCSCF default of 25/40).
+C
+      MAXMAC_DEF_OUT = MAXMAC .LT. 0
+      IF (MAXMAC_DEF_OUT) THEN
+         IF (KRCORE_IN) THEN
+            MAXMAC = 120
+         ELSE
+            MAXMAC = 80
+         END IF
+      END IF
       DOMC       = .TRUE.
       FLAG(2)    = .TRUE.
       MCTYPE     = 1
@@ -1304,6 +1415,7 @@ C
 #include "codata.h"
       INTEGER NORBT_IN, NBAST_IN, NRHFEL_OUT, LFREE
       LOGICAL USE_MNF_IN, FOUND_MNF_OUT, IS_DKH_OUT, FNDLB2, FND_P
+      LOGICAL FOUND_MNF
       REAL*8 ALPHAC_OUT, POTNUC_OUT, ANTSYM
       REAL*8 CMO_0(*), H1_MO(NORBT_IN,NORBT_IN)
       REAL*8 WSO_MO(NORBT_IN,NORBT_IN,3), DIP_MO(NORBT_IN,NORBT_IN,3)
@@ -1323,7 +1435,7 @@ C
       BP1_L = (/ 'X1SPNORB', 'Y1SPNORB', 'Z1SPNORB' /)
 C
       CALL MOLCHR(ICHARG, CHRGPC_DUM, NPC_DUM)
-      NRHFEL_OUT = ICHARG - KCHARG
+      NRHFEL_OUT = ICHARG + 2*NISHT + NACTEL - KCHARG
       IS_DKH_OUT = DKTRAN
       ALPHAC_OUT = ALPHAC
       POTNUC_OUT = POTNUC
@@ -1364,14 +1476,34 @@ C
 C     3. Property integrals (DIPLEN, ANGMOM, and MNF-SO or SPNORB)
 C
       CALL SAMC_ENSURE_PROP_INTS(.TRUE., .FALSE., .TRUE., WRK, LFREE)
-      FOUND_MNF_OUT = .FALSE.
+      FOUND_MNF = .FALSE.
       IF (LUPROP .LE. 0) THEN
          CALL GPOPEN(LUPROP,'AOPROPER','UNKNOWN',' ','UNFORMATTED',
      &               IDUMMY,.FALSE.)
       END IF
       REWIND LUPROP
-      IF (FNDLB2('X1MNF-SO', RTNLBL, LUPROP)) FOUND_MNF_OUT = .TRUE.
+      IF (FNDLB2('X1MNF-SO', RTNLBL, LUPROP)) FOUND_MNF = .TRUE.
       CALL GPCLOSE(LUPROP, 'KEEP')
+C
+C     Spin-orbit operator: the atomic mean-field integrals X/Y/Z1MNF-SO
+C     (AMFI, .MNF-SO in **INTEGRALS) with .MNFSO, otherwise the
+C     one-electron Breit-Pauli integrals X/Y/Z1SPNORB.  Both are used
+C     with the same prefactor, as in RESPONSE (MNF-SO replaces SPNORB).
+C
+      IF (USE_MNF_IN .AND. .NOT. FOUND_MNF) THEN
+         WRITE (LUPRI,'(/A/A)')
+     &   ' .MNFSO ERROR: the mean-field spin-orbit integrals X1MNF-SO'//
+     &   ' are not on AOPROPER;',
+     &   ' add .MNF-SO to **INTEGRALS to compute them with AMFI.'
+         CALL QUIT('.MNFSO requires .MNF-SO in **INTEGRALS')
+      END IF
+      IF (FOUND_MNF .AND. .NOT. USE_MNF_IN) THEN
+         WRITE (LUPRI,'(/A/A)')
+     &   ' NOTE: the mean-field spin-orbit integrals X/Y/Z1MNF-SO are'//
+     &   ' on AOPROPER but are not used;',
+     &   ' KR-SA-GASSCF uses X/Y/Z1SPNORB unless .MNFSO is given.'
+      END IF
+      FOUND_MNF_OUT = USE_MNF_IN
 C
       WSO_MO = 0.0D0
       DIP_MO = 0.0D0
@@ -1379,14 +1511,18 @@ C
       DO IC = 1, 3
          CALL SAMC_GET_PRPMO(DIP_L(IC), CMO_0, DIP_MO(1,1,IC), KSYMP,
      &                       ANTSYM, FND_P, WRK, LFREE)
+         IF (.NOT. FND_P) CALL SAMC_MISSING_PRPINT(DIP_L(IC))
          CALL SAMC_GET_PRPMO(ANG_L(IC), CMO_0, ANG_MO(1,1,IC), KSYMP,
      &                       ANTSYM, FND_P, WRK, LFREE)
-         IF (FOUND_MNF_OUT) THEN
+         IF (.NOT. FND_P) CALL SAMC_MISSING_PRPINT(ANG_L(IC))
+         IF (USE_MNF_IN) THEN
             CALL SAMC_GET_PRPMO(MNF_L(IC), CMO_0, WSO_MO(1,1,IC), KSYMP,
      &                          ANTSYM, FND_P, WRK, LFREE)
+            IF (.NOT. FND_P) CALL SAMC_MISSING_PRPINT(MNF_L(IC))
          ELSE
             CALL SAMC_GET_PRPMO(BP1_L(IC), CMO_0, WSO_MO(1,1,IC), KSYMP,
      &                          ANTSYM, FND_P, WRK, LFREE)
+            IF (.NOT. FND_P) CALL SAMC_MISSING_PRPINT(BP1_L(IC))
          END IF
       END DO
 C
@@ -1504,5 +1640,120 @@ C
 C
       DEALLOCATE(DV_D, PV_D, FC_D, FV_D, FQ_D, FCAC_D, H2AC_D, GORB_D,
      &           CREF_D, CID_D, ORD_D, INDX_D)
+      RETURN
+      END
+C
+      SUBROUTINE SAMC_MISSING_PRPINT(LABEL)
+C     Stop instead of continuing with zero property integrals
+#include "implicit.h"
+#include "priunit.h"
+      CHARACTER*8 LABEL
+      WRITE (LUPRI,'(/3A)') ' ERROR: property integrals ',LABEL,
+     &   ' not found on AOPROPER'
+      CALL QUIT('Required property integrals not found on AOPROPER')
+      END
+C
+      SUBROUTINE SAMC_GET_LUPRI(LUPRI_OUT)
+#include "implicit.h"
+#include "priunit.h"
+      INTEGER LUPRI_OUT
+      LUPRI_OUT = LUPRI
+      RETURN
+      END
+C
+      SUBROUTINE SAMC_READ_STD_FCFV(FOUND_O,FC_O,FV_O)
+C
+C     Inactive and active Fock matrices FC and FV in the MO basis (packed,
+C     symmetry blocked; records 8 and 9 after the "SIR IPH " label of
+C     SIRIFC, see WR_SIRIFC). FC + FV has the orbital energies on its
+C     diagonal, also for the secondary orbitals, unlike the generalized
+C     Fock matrix FOCK (record 6), whose secondary columns are zero.
+C     FV is zero when there are no active orbitals.
+C
+#include "implicit.h"
+#include "dummy.h"
+#include "priunit.h"
+#include "maxorb.h"
+#include "inforb.h"
+#include "inftap.h"
+      LOGICAL FOUND_O, FNDLAB
+      DIMENSION FC_O(*), FV_O(*)
+C
+      FOUND_O = .FALSE.
+      IF (LUSIFC .LE. 0) THEN
+         CALL GPOPEN(LUSIFC,'SIRIFC','OLD',' ','UNFORMATTED',IDUMMY,
+     &               .FALSE.)
+      END IF
+      REWIND LUSIFC
+      IF (.NOT.FNDLAB('SIR IPH ',LUSIFC)) RETURN
+      DO IREC = 1, 7
+         READ (LUSIFC)
+      END DO
+      CALL READT(LUSIFC,NNORBT,FC_O)
+      CALL READT(LUSIFC,NNORBT,FV_O)
+      FOUND_O = .TRUE.
+      RETURN
+      END
+C
+      SUBROUTINE SAMC_GET_ANGMOM_MO(CMO,ANGMO,KSYM_O,RG_O,WRK,LFREE)
+C
+C     MO integrals of ANGMOM = -(r - R_G) x nabla (X, Y, Z; see Hermit.tex)
+C     about the current gauge origin R_G = GAGORG, computed here, and R_G.
+C     AOPROPER may hold ANGMOM integrals written earlier about another
+C     origin (by **INTEGRALS, before **PROPERTIES moved GAGORG to the
+C     centre of mass, for example), and its records do not say which.
+C     The magnetic response and the diamagnetic current density must use
+C     one origin, so the response takes its ANGMOM integrals from here and
+C     records R_G. The integrals go to a private property file,
+C     AOPROPER.RG, which is deleted afterwards.
+C
+#include "implicit.h"
+#include "dummy.h"
+#include "priunit.h"
+#include "maxorb.h"
+#include "inforb.h"
+#include "inftap.h"
+#include "gnrinf.h"
+#include "orgcom.h"
+      DIMENSION CMO(*), ANGMO(NORBT,NORBT,3), WRK(LFREE), RG_O(3)
+      INTEGER KSYM_O(3)
+      CHARACTER*8 LBL(3)
+      LOGICAL NEWSAV
+      DATA LBL /'XANGMOM ','YANGMOM ','ZANGMOM '/
+C
+      RG_O(1) = GAGORG(1)
+      RG_O(2) = GAGORG(2)
+      RG_O(3) = GAGORG(3)
+      IF (LUPROP .GT. 0) CALL GPCLOSE(LUPROP,'KEEP')
+      NEWSAV = NEWPRP
+      CALL GPOPEN(LUPROP,'AOPROPER.RG','UNKNOWN',' ','UNFORMATTED',
+     &            IDUMMY,.FALSE.)
+C     ... NEWPRP: WRTPRO starts a new property file
+      NEWPRP = .TRUE.
+      CALL PR1INT('ANGMOM ',WRK,LFREE,IDUMMY,IDUMMY,.FALSE.,.FALSE.,0)
+      NEWPRP = NEWSAV
+      CALL GPCLOSE(LUPROP,'KEEP')
+      DO IC = 1, 3
+C        ... PRPGET reads the open LUPROP and closes it
+         CALL GPOPEN(LUPROP,'AOPROPER.RG','OLD',' ','UNFORMATTED',
+     &               IDUMMY,.FALSE.)
+         KSYM_O(IC) = -1
+         CALL PRPGET(LBL(IC),CMO,ANGMO(1,1,IC),KSYM_O(IC),ANTSYM,
+     &               WRK,LFREE,0)
+      END DO
+      CALL GPOPEN(LUPROP,'AOPROPER.RG','OLD',' ','UNFORMATTED',
+     &            IDUMMY,.FALSE.)
+      CALL GPCLOSE(LUPROP,'DELETE')
+      RETURN
+      END
+C
+      SUBROUTINE SAMC_GET_GAGORG(GAGORG_OUT)
+C     Gauge origin of the magnetic one-electron integrals (ANGMOM ...)
+#include "implicit.h"
+#include "orgcom.h"
+      REAL*8 GAGORG_OUT(3)
+      GAGORG_OUT(1) = GAGORG(1)
+      GAGORG_OUT(2) = GAGORG(2)
+      GAGORG_OUT(3) = GAGORG(3)
       RETURN
       END

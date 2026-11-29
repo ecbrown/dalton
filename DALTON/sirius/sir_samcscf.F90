@@ -71,6 +71,9 @@ module sir_samcscf
   real(8), public :: sa_e_avg  = 0.0d0
   real(8), public :: sa_grdnrm = 0.0d0
 
+  ! Iterative CI resolvent solves that ended above the residual tolerance
+  integer, public :: sa_ci_resolvent_unconv = 0
+
   ! Converged wave function & density arrays
   real(8), allocatable, public :: sa_cmo(:)
   real(8), allocatable, public :: sa_natocc(:)
@@ -223,8 +226,11 @@ contains
       end do
     end if
     if (nmc > 1 .and. .not. lsamcscf) then
+      if (nmc > MAX_SAROOT) then
+        call quit('.MCAVER ERROR: more than 64 roots for the state-averaged optimizer')
+      end if
       lmcaver_pending = .true.
-      mcaver_n = min(nmc, MAX_SAROOT)
+      mcaver_n = nmc
       do i = 1, mcaver_n
         mcaver_iroots(i)  = iroot_in(i)
         mcaver_weights(i) = w_inout(i)
@@ -261,6 +267,13 @@ contains
           inperr = inperr + 1
         end if
       end do
+      ! The CI space of *CONFIGURATION INPUT is used for all groups; its
+      ! symmetry and spin are taken from group 1 (say so when they differ)
+      if (lsym /= isasym(1) .or. (mults > 0 .and. mults /= isaspin(1))) then
+        write(lupri, '(/A,2I4,A/A,2I4,A)') &
+          ' NOTE: .SAMCSCF: symmetry and 2S+1 of *CONFIGURATION INPUT (', lsym, mults, ')', &
+          ' are replaced by those of .SAMCSCF group 1 (', isasym(1), isaspin(1), ').'
+      end if
       lsym   = isasym(1)
       mults  = isaspin(1)
       ispin  = isaspin(1)
@@ -277,6 +290,11 @@ contains
           wsum = wsum + weight_mcaver(i)
           rmax = max(rmax, iroot_in(i))
         end do
+        if (rmax > MAX_SAROOT) then
+          write(lupri, '(/A,I5,A,I3,A)') ' .MCAVER ERROR: root', rmax, &
+            ' exceeds the', MAX_SAROOT, ' roots of the state-averaged optimizer'
+          call quit('.MCAVER ERROR: root number above 64')
+        end if
         if (wsum > 0.0d0) then
           do i = 1, nmcaver
             weight_mcaver(i) = weight_mcaver(i) / wsum
@@ -299,6 +317,11 @@ contains
         do i = 1, mcaver_n
           rmax = max(rmax, mcaver_iroots(i))
         end do
+        if (rmax > MAX_SAROOT) then
+          write(lupri, '(/A,I5,A,I3,A)') ' .MCAVER ERROR: root', rmax, &
+            ' exceeds the', MAX_SAROOT, ' roots of the state-averaged optimizer'
+          call quit('.MCAVER ERROR: root number above 64')
+        end if
         nsagrp     = 1
         isasym(1)  = max(1, lsym)
         isaspin(1) = max(1, ispin)
@@ -571,6 +594,12 @@ contains
         nsub = nsub + nadd
       end if
     end do
+    if (rmax > 1.0d-10) then
+      write(lupri, '(A,I3,A,1P,D10.2,0P,A)') &
+        '@  WARNING: SA-MCSCF CI block-Davidson for group', igrp, &
+        ' not converged in 120 iterations: max residual', rmax, &
+        ' (the energies of this group are not converged)'
+    end if
 
     do j = 1, nroot_g
       evals_out(j) = ered(j)
@@ -597,7 +626,7 @@ contains
     real(8), intent(inout) :: wrk(lfree)
 
     integer :: nconf_g, ncdet_g, lcindx_g, m, it, ir, ist
-    real(8) :: ddot, dnrm2, de, coeff, alpha_cg, beta_cg, rz_old, rz_new, pap
+    real(8) :: ddot, dnrm2, de, coeff, alpha_cg, beta_cg, rz_old, rz_new, pap, rhs_nrm
     real(8), allocatable :: r(:), z(:), p(:), ap(:), cdiag(:)
 
     nconf_g = sa_grp_nconf(igrp)
@@ -649,6 +678,7 @@ contains
     z = z - coeff * c_ref(1:nconf_g)
     p = z
     rz_old = ddot(nconf_g, r, 1, z, 1)
+    rhs_nrm = dnrm2(nconf_g, r, 1)
 
     do it = 1, min(200, nconf_g)
       if (dnrm2(nconf_g, r, 1) < 1.0d-11) exit
@@ -682,6 +712,9 @@ contains
       p = z + beta_cg * p
       rz_old = rz_new
     end do
+    if (dnrm2(nconf_g, r, 1) > 1.0d-6 * max(1.0d0, rhs_nrm)) then
+      sa_ci_resolvent_unconv = sa_ci_resolvent_unconv + 1
+    end if
 
     coeff = ddot(nconf_g, c_ref, 1, z_out, 1)
     z_out(1:nconf_g) = z_out(1:nconf_g) - coeff * c_ref(1:nconf_g)
@@ -1223,6 +1256,7 @@ contains
     trust_rad = 0.50d0
     damping   = 0.0d0
     n_lin_tot = 0
+    sa_ci_resolvent_unconv = 0
 
     ! Initial evaluation at macro-iteration 1
     call samc_transform_ints(3, sa_cmo, wrk, lfree)
@@ -1316,6 +1350,11 @@ contains
     else
       write(lupri, '(A,I4,A)') &
         '@  WARNING: SA-MCSCF did NOT converge in', maxmac, ' macro iterations!'
+    end if
+    if (sa_ci_resolvent_unconv > 0) then
+      write(lupri, '(A,I8,A/A)') '@  WARNING:', sa_ci_resolvent_unconv, &
+        ' iterative CI resolvent solves ended with a relative residual above 1.0D-06;', &
+        '@           the CI-relaxed orbital Hessian-vector products are not fully converged.'
     end if
     write(lupri, '(A,F22.12)') '@  Final State-Averaged MCSCF energy :', sa_e_avg
     write(lupri, '(A,1P,D18.8)') '@  Final SA orbital gradient norm    :', sa_grdnrm

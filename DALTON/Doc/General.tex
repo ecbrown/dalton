@@ -2023,7 +2023,8 @@ MPI master process only. The input section is found by scanning \dalinp\ for a l
 begins with \verb|**AIM| in column~1, and it ends at the next line that begins with \verb|*|.
 The test inputs place it after the \Sec{*WAVE FUNCTIONS} and \Sec{*RESPONSE} input, immediately
 before \verb|**END OF DALTON INPUT|; other placements have not been tested.
-Unknown keywords give a warning in the output and are otherwise ignored. Example:
+Keywords are recognized by their first seven characters, and an unknown keyword stops the program with a list of the
+valid ones (test \verb|krsa_input_checks|; it used to be ignored after a warning). Example:
 
 \begin{inputex} \begin{verbatim}
 **AIM
@@ -2038,8 +2039,9 @@ If \verb|SIRIFC| holds a \verb|KRGASSCF| record (from \Key{KRCASSCF}, \Key{KRGAS
 Section~\ref{ref-geninp}), the two-component Kramers wave function is used; otherwise, if it holds a
 \verb|SAMCSCF| record (from \Key{SAMCSCF}, or from \Key{MCAVER} with more than one root), the state-averaged
 ensemble is used; otherwise the ordinary {\sir} HF or MCSCF wave function is used.
-The target state is set by \Key{SAROOT} below, else by \Key{KRROOT} or \Key{SAROOT} in \Sec{*RESPONSE},
-else it is state~1.
+The target state is set by \Key{SAROOT} below, else by \Key{KRTARG} (or the deprecated \Key{KRROOT}) or \Key{SAROOT}
+in \Sec{*RESPONSE}, else it is state~1; a target that is not one of the states of the wave function stops the program.
+A warning is printed if the KR or SA-MCSCF wave function read from \verb|SIRIFC| is not converged.
 If the Z-vector analysis of \Key{KRRSP} or \Key{SAMCRSP} (Section~\ref{sec:rspgeninp}) has not already been done
 in \Sec{*RESPONSE}, the module runs it, and the Z-vector relaxed 1-RDM of the target state is then used for
 all real-space analyses (the unrelaxed 1-RDM where no relaxed one exists).
@@ -2048,7 +2050,14 @@ For an ordinary HF or MCSCF wave function with \Key{EXTFIELD} or \Key{CTOCD} act
 two-electron kernel (no exchange--correlation kernel, no CI response): electric-dipole perturbations
 \verb|EX|, \verb|EY|, \verb|EZ|, and with \Key{CTOCD} also angular-momentum perturbations \verb|BX|, \verb|BY|, \verb|BZ|,
 at the frequencies of \Key{SAFREQ} in \Sec{*RESPONSE}, else those of \Key{FREQUE} in \Sec{LINEAR}
-(default: $\omega = 0$ only). No linear-response 1-RDMs are computed for a Kramers (KR or KU) wave function.
+(default: $\omega = 0$ only); the output states this model and the number of frequencies, and prints the dipole
+polarizability of the model at each frequency. Its zeroth-order Fock matrix is the inactive plus active Fock matrix of
+{\sir}, so for RHF the polarizability is the TDHF (RPA) one of \Key{DIPLEN} in \Sec{LINEAR} (test \verb|aim_current_gauge|;
+before 29 November 2026 the generalized Fock matrix was used, which has no virtual-orbital energies, and the RHF
+polarizability was wrong, 10.42 instead of 6.53~au for $\alpha_{zz}$ of H$_2$/aug-cc-pVDZ). The program stops if
+\verb|SIRIFC| holds no wave function or no Fock matrices.
+No linear-response 1-RDMs are computed for a Kramers (KR or KU) wave function, so the \Key{EXTFIELD} and \Key{CTOCD}
+analyses are skipped for it, with a note in the output.
 
 {\bf Keywords:}
 
@@ -2060,7 +2069,8 @@ at the frequencies of \Key{SAFREQ} in \Sec{*RESPONSE}, else those of \Key{FREQUE
   (evaluated as $\frac{1}{4}\int_{\Omega_A} \nabla^2\rho$), and finally $\sum_A N(\Omega_A)$ and $\sum_A Q(\Omega_A)$.
   Each point of the atom-centred grids (\Key{GRID}) carries a Becke partition weight and is assigned to a nucleus
   by RK2 steepest-ascent tracing along $\nabla\rho$ (step 0.12~bohr, at most 90 steps, capture radius
-  0.35~bohr; points not captured go to the nearest nucleus). Non-nuclear attractors are not detected.
+  0.35~bohr; points not captured go to the nearest nucleus, and their number and the number of electrons they carry
+  are printed). Non-nuclear attractors are not detected.
   Default: on.
 
 \item[\Key{BCP}]
@@ -2068,16 +2078,28 @@ at the frequencies of \Key{SAFREQ} in \Sec{*RESPONSE}, else those of \Key{FREQUE
   internuclear axis is refined by Newton--Raphson steps (limited to 0.15~bohr) on the analytic density,
   gradient, and Hessian. For each BCP the position, the distances to the two nuclei, $\rho$,
   $\nabla^2\rho$, and the ellipticity are printed. Ring and cage critical points are not searched for.
+  At most 256 BCPs are stored; a warning gives the number of further ones found.
   The \Key{EXTFIELD} and \Key{CTOCD} analyses are done at the BCPs found. Default: on.
 
 \item[\Key{CTOCD}]
-  Also compute angular-momentum response 1-RDMs (\verb|BX|, \verb|BY|, \verb|BZ|; at every frequency with the
-  internal solver, at $\omega = 0$ only for an SA-MCSCF ensemble) and print the induced current density
-  $\mathbf{J}^{(B_z)}$ at each BCP, as the paramagnetic part from the $\omega = 0$ \verb|BZ| response 1-RDM plus the
-  diamagnetic part $-\frac{1}{2}\rho_0(\mathbf{r})\,\hat{\mathbf{z}}\times\mathbf{r}$ (nothing is printed if
-  $\omega = 0$ is not among the frequencies).
-  Despite the keyword name, no CTOCD gauge transformation is applied: the gauge origin is the origin
-  of the coordinate system, so the values depend on the position of the molecule. Default: off.
+  Despite its name, this keyword does \emph{not} perform CTOCD (continuous transformation of the origin of the
+  current density): CTOCD is not implemented, and a warning saying so is printed when the input is read.
+  The keyword computes angular-momentum response 1-RDMs (\verb|BX|, \verb|BY|, \verb|BZ|; at every frequency with the
+  internal solver, at $\omega = 0$ only for an SA-MCSCF ensemble) and prints the induced current density
+  $\mathbf{J}^{(B_z)}$ at each BCP with \emph{one fixed gauge origin} $\mathbf{R}_G$: the paramagnetic part from the
+  $\omega = 0$ \verb|BZ| response 1-RDM plus the diamagnetic part
+  $-\frac{1}{2}\rho_0(\mathbf{r})\,\hat{\mathbf{z}}\times(\mathbf{r}-\mathbf{R}_G)$.
+  $\mathbf{R}_G$ is the gauge origin when the magnetic response is computed (\Key{GAUGEO} in \Sec{*INTEGRALS}, else the
+  coordinate origin). \Sec{*PROPERTIES}, which runs after \Sec{*RESPONSE} and before \Sec{*AIM}, moves it to the centre
+  of mass unless \Key{GAUGEO} or \Key{NOCMC} is given, so a response computed in \Sec{*RESPONSE} (\Key{SAMCRSP}) has the
+  origin from before that move, and one computed here by the internal solver has the moved origin. The \verb|ANGMOM|
+  integrals of the response are computed about it, and the diamagnetic part uses the same recorded $\mathbf{R}_G$, also
+  when the gauge origin has been moved since (a note then gives the new origin). $\mathbf{R}_G$ is printed below the
+  heading ``fixed gauge origin, not CTOCD''; the values depend on it (test \verb|aim_current_gauge| checks that a moved
+  origin gives the current of a run with that origin throughout). For an SA-MCSCF ensemble the response
+  1-RDM is that of the ensemble, so $\rho_0$ is the ensemble density. If no $\omega = 0$ \verb|BZ| response
+  1-RDM exists (Kramers wave function, or $\omega = 0$ not among the SA-MCSCF frequencies), a note says that no
+  current density is printed. Default: off.
 
 \item[\Key{EXTFIELD}]
   For each BCP and each real (electric) response 1-RDM, print the first-order displacement of the
@@ -2092,7 +2114,8 @@ at the frequencies of \Key{SAFREQ} in \Sec{*RESPONSE}, else those of \Key{FREQUE
   Basin integration grid: \verb|AIM_NRAD| Gauss--Chebyshev radial points per atom (points beyond
   18~bohr are dropped) and the angular grid. Only two angular grids exist: \verb|AIM_NLEB| $\le 60$
   gives the 50-point Lebedev grid, any larger value a 242-point ($11 \times 22$) Gauss--Legendre
-  product grid. Default: \verb|65 110|, that is, 242 angular points.
+  product grid; a note is printed when \verb|AIM_NLEB| is not the number of points used. Both values must be at
+  least 1. Default: \verb|65 242|.
 
 \item[\Key{NOBASINS}] Switch off \Key{BASINS}.
 
@@ -2103,8 +2126,9 @@ at the frequencies of \Key{SAFREQ} in \Sec{*RESPONSE}, else those of \Key{FREQUE
 \item[\Key{SAROOT}] \ \\
   \verb|READ (LUCMD,*) AIM_SAROOT| \\
   Target state: root number in the SA-MCSCF ensemble (states numbered group by group in the order of the
-  \Key{SAMCSCF} input) or in the KR/KU-SA-GASSCF root list. Overrides \Key{SAROOT} and \Key{KRROOT} of
-  \Sec{*RESPONSE}; a value outside the valid range is ignored. Default: the \Sec{*RESPONSE} target, else 1.
+  \Key{SAMCSCF} input) or in the KR/KU-SA-GASSCF root list. Overrides \Key{SAROOT} and \Key{KRTARG} of
+  \Sec{*RESPONSE}. A value outside the states of the wave function stops the program (an ordinary HF or MCSCF
+  wave function has only state 1). Default: the \Sec{*RESPONSE} target, else 1.
 
 \item[\Key{WFX}] Write the \verb|.wfx| file. Default: on.
 
@@ -2130,7 +2154,11 @@ natural orbitals of the spin-summed target-state 1-RDM with non-zero occupation,
 orbital energies from the Fock matrix. All orbitals have spin type \verb|Alpha and Beta|; spin densities are only given in
 the extended sections. For a Kramers wave function the spin multiplicity is written as 1 (even) or 2 (odd number of
 electrons). The energy is that of the target state, without the interaction of the nuclear dipole moment with an
-external electric field.
+external electric field, and the virial ratio is $-(E - T)/T$ with the kinetic energy $T$ (from the \verb|KINENERG|
+integrals) of the 1-RDM whose natural orbitals are written, the Z-vector relaxed target-state 1-RDM where there is one, so
+that the ratio follows from $E$ and the orbitals in the file (test \verb|krsa_input_checks|). Files written before
+29 November 2026 have a virial ratio of exactly 2 (no kinetic energy integrals were found), and for a relaxed 1-RDM
+files written earlier that day have the $T$ of the unrelaxed 1-RDM.
 
 The extended sections follow:
 
@@ -2157,11 +2185,20 @@ The extended sections follow:
 \item[<Active 2-RDMs>] SA-MCSCF only: the number of active orbitals, their indices, and one
   \verb|<2RDM Block>| per state ($n_{\mathrm{act}}^4$ values, last index fastest); otherwise the count 0.
 \item[<Linear Response 1-RDMs>] \verb|<LR Block>| entries: perturbation (\verb|EX|\ldots, \verb|BX|\ldots),
-  $\omega$, damping (always 0), \verb|REAL| or \verb|IMAG|, then the matrix.
+  $\omega$, damping (always 0), \verb|REAL| or \verb|IMAG|, then the matrix. A magnetic block $\mathbf{D}^{(B_k)}$ (\verb|IMAG|)
+  is the first-order 1-RDM in a uniform field $B_k$, $\mathbf{D}(\mathbf{B}) = \mathbf{D}_0 + iB_k\mathbf{D}^{(B_k)}$, for the
+  orbital Zeeman operator $\frac{1}{2}\mathbf{B}\cdot\hat{\mathbf{L}}$ about the gauge origin $\mathbf{R}_G$ of \Key{CTOCD}, which
+  the file does not record. Files written before 29 November 2026 hold $-2$ times this for an SA-MCSCF ensemble and,
+  for RHF, the response to $-\mathbf{B}$ with the wrong zeroth-order Fock matrix (see above).
 \item[{\normalfont\itshape Kramers wave functions only:}] \
   \begin{itemize}
-  \item \verb|<Relativistic Hamiltonian>|: \verb|2C-BP1E|, \verb|2C-DKH-BP1E|, or \verb|2C-DKH-MNFSO|
-    (the last also when mean-field integrals are used without Douglas--Kroll), and the speed of light;
+  \item \verb|<Relativistic Hamiltonian>|: a label for the Hamiltonian used, and the speed of light. The label is
+    \verb|2C-BP1E| (one-electron Breit--Pauli spin--orbit integrals), \verb|2C-MNFSO| (mean-field integrals, \Key{MNFSO}),
+    or \verb|2C-SF| (\Key{SOSCAL} 0, spin-free), with \verb|DKH-| after \verb|2C-| when the scalar Hamiltonian is
+    Douglas--Kroll (\verb|2C-DKH-BP1E|, \verb|2C-DKH-MNFSO|, \verb|2C-DKH-SF|). A \Key{SOSCAL} $\lambda$ other than 0 or 1
+    is appended as \verb|-SOSCAL|$\lambda$ (\verb|2C-BP1E-SOSCAL0.5|); the label contains no blanks, so a reader that takes
+    the first word of the line as the label and the second as the speed of light still parses it. The label is also printed
+    in the output;
   \item \verb|<Kramers Symmetry Mode>|: \verb|KR| or \verb|KU|;
   \item \verb|<GAS Subspace Specification>| and \verb|<Kramers Spinor Count>|;
   \item \verb|<Quaternion Kramers Spinor Basis>|: for each spinor the real and imaginary parts of the
@@ -2180,7 +2217,9 @@ $10^{-11}$ (output line \texttt{AIM WFX orthonormality}), and likewise for the t
 
 {\bf Not verified.}
 The test inputs (\verb|aim_wfx_extfield|, \verb|krgasscf_multispinor|, \verb|krrsp_zvec_odd_and_4gas|) check only the
-printed output. Whether third-party \verb|.wfx| readers (for example AIMAll or Multiwfn) accept the files with the
+printed output. Test \verb|aim_current_gauge| compares the RHF polarizability of the internal solver with TDHF and checks
+that both parts of the current density use one gauge origin; the current densities themselves have not been compared
+with another program. Whether third-party \verb|.wfx| readers (for example AIMAll or Multiwfn) accept the files with the
 extended sections has not been tested, and the accuracy of the basin integrals has not been assessed beyond the printed
 sum (for H$_2$O/STO-3G with \verb|.GRID 35 50| the reference output, generated before the latest source changes,
 has $\sum_A N(\Omega_A) = 9.99914$ for 10 electrons).

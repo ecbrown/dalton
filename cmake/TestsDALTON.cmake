@@ -704,6 +704,10 @@ endif()
     add_dalton_runtest(aim_wfx_extfield              "dalton;runtest;aim;short")
     add_dalton_runtest(krgasscf_multispinor          "dalton;runtest;mcscf;short")
     add_dalton_runtest(krrsp_zvec_odd_and_4gas       "dalton;runtest;mcscf;rsp;aim;short")
+    add_dalton_runtest(krsa_input_checks             "dalton;runtest;mcscf;rsp;aim;short")
+    add_dalton_runtest(samcrsp_polar_symmetry        "dalton;runtest;mcscf;rsp;short")
+    add_dalton_runtest(krgasscf_davidson_restart     "dalton;runtest;mcscf;medium")
+    add_dalton_runtest(aim_current_gauge             "dalton;runtest;aim;rsp;short")
 
 # some srdft tests
     add_dalton_test(energy_srpbe0_mp2                       "dalton;srdft;energy;short;parallel;essential")
