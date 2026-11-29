@@ -68,8 +68,10 @@ C
 C     Work space for general contraction:
 C
       IF (GEN12) THEN
-         LSCR1 = NUCR1*NORR2*NUC34
-         LSCR2 = NUCR1*NUCR2*NUC34
+C        hjaaj Nov 2026: with primitive screening in ODCGEN we may have
+C        NUCR1 .lt. NORR1 or NUCR2 .lt. NORR2, see C1CONT
+         LSCR1 = MAX(NUCR1,NORR1)*NORR2*NUC34
+         LSCR2 = NUCR1*MAX(NUCR2,NORR2)*NUC34
       ELSE
          LSCR1 = 0
          LSCR2 = 0
@@ -1068,8 +1070,10 @@ C     In:  HCPRIM(NUC34,NUC12,NTUV)
 C
 C     Out: HCCNT(NUC34,NORB12,NTUV)
 C
-C     Scratch: SCR1(NUC34,NUCR1*NORR2)
-C              SCR2(NUCR1*NUCR2*NUC34)
+C     Scratch: SCR1(NUC34,MAX(NUCR1,NORR1)*NORR2)
+C              SCR2(NUC34,NUCR1*MAX(NUCR2,NORR2))
+C              (NUCR1 .lt. NORR1 etc. is possible after screening of
+C               primitives in ODCGEN, hjaaj Nov 2026)
 C
 #include "implicit.h"
       PARAMETER (D1 = 1.0D0, D0 = 0.0D0)
@@ -1077,7 +1081,7 @@ C
       DIMENSION HCPRIM(NUC34,NUC12,NTUV), HCCNT(NUC34,NORB12,NTUV),
      &          CONT1(*), CONT2(*), NPCO1(NSET1,2), NPCO2(NSET2,2),
      &          NUCS12(*), IODDHR(*), NPNT12(NUC1*NUC2,2), NRED12(*),
-     &          SCR1(NUC34,NUCR1*NORR2), SCR2(NUC34,NUCR1*NUCR2)
+     &          SCR1(NUC34,*), SCR2(NUC34,*)
 #include "twoao.h"
 C
 C     Case (i): No contraction
