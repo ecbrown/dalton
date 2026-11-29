@@ -192,9 +192,10 @@ cbs   cont(L) arranges all the contraction coefficients for a given L-value
 cbs   and renormalizes them 
       call cont(lrun,breit,ifinite)
       enddo 
-C     the atomic mean-field orbitals must be orthonormal: say so if not
+C     the mean field needs orthonormal atomic orbitals: Gram-Schmidt
+C     orthonormalize them in the metric of the contracted functions
       if (makemean.and.(.not.oneonly).and.ifinite.le.1)
-     *call chkaos(Lhigh)
+     *call ortaos(Lhigh)
 cbs                        
 cbs        beginning the angular part  
       if (.not.oneonly) then  
@@ -7378,78 +7379,163 @@ c     write(6,*) 'end  to transform second index '
 c     write(6,*) 'end  trans ' 
       return
       end
-      subroutine chkaos(Lhigh)
+      subroutine ortaos(Lhigh)
 C
-C     Check that the atomic orbitals of the mean field are orthonormal.
-C     Without an AO-expansion file, getAOs2 takes the i-th occupied atomic
-C     orbital of angular momentum L to be the i-th contracted function of
-C     that L. That is right for ANO-type basis sets, whose contracted
-C     functions are orthonormal atomic orbitals, but not for segmented
-C     contractions (STO-3G, Pople sets, ...), whose leading functions
-C     overlap. The mean field is then not that of the atom: for Li in
-C     STO-3G <1s|2s> = 0.24, and the 2p mean-field spin-orbit integral is
-C     0.3 % of the one-electron one, against 5 % with orthonormal 1s and
-C     2s. The integrals are computed as before (as in Molcas), but with a
-C     warning, since the manual (.MNF-SO) restricts them to ANO-type sets.
+C     Orthonormalize the atomic orbitals of the mean field.
+C
+C     The mean-field (screening) part of the one-centre spin-orbit
+C     operator is built from the occupied atomic orbitals
+C     AOcoeffs(:,k,L), k = 1, noccorb(L), with occupations occup(k,L),
+C     expanded in the normalized contracted functions of angular
+C     momentum L, and the formula holds for orthonormal orbitals only.
+C     Without an AO-expansion file, getAOs2 takes orbital k to be
+C     contracted function k (core first). That is right for ANO-type
+C     (generally contracted) basis sets, whose contracted functions are
+C     orthonormal atomic orbitals, but not for segmented sets (STO-3G,
+C     Pople sets, ...): for Li in STO-3G <1s|2s> = 0.24, and the Li 2p
+C     mean-field integral was 15 times too small.
+C
+C     The occupied orbitals are therefore Gram-Schmidt orthonormalized
+C     in their order, in the metric S of the contracted functions:
+C     orbital 1 keeps the direction of the first function, orbital 2
+C     becomes the part of the second one orthogonal to it, and so on.
+C     The core orbitals stay the core contractions, the occupations
+C     keep their meaning, and the result depends only on the nested
+C     spans of the leading functions. (A symmetric, Loewdin,
+C     orthonormalization would mix the valence function into the core
+C     orbital; when all occupied orbitals of an L have the same
+C     occupation, as in 1s2 2s2, both give the same density.) Only the
+C     density sum_k occup(k,L) |k><k| changes; the integrals are
+C     computed for, and returned in, the original contracted functions.
+C     Orthonormal orbitals are left as they are. The largest deviation
+C     from orthonormality of the orbitals as given is printed.
 C
 #include "implicit.h"
 #include "priunit.h"
 #include "para.h"
 #include "amfi_param.h"
       common /nucleus/ charge,Exp_finite
-      dimension S(MxcontL,MxcontL)
-      devmax = 0d0
-      ldev = -1
+C     smallest squared norm, relative to the one before, of an orbital
+C     after its projection on the orbitals before it
+      parameter (thrlin = 1.0d-10)
+      dimension S(MxcontL,MxcontL), V(MxcontL)
+      devmax = -1d0
+      ldev   = -1
+      norbt  = 0
       do L = 0, Lhigh
          nocc = noccorb(L)
          nc   = ncontrac(L)
          np   = nprimit(L)
-         if (nocc .gt. 0 .and. nc .gt. 0) then
-C           overlap of the normalized contracted functions of this L
-            do j = 1, nc
+         if (nocc .gt. 0) then
+C           Orbitals beyond the contracted functions of this L (more
+C           occupied shells than functions): their coefficients are
+C           outside the basis, so they have no part in the mean field.
+            ngs = min(nocc,nc)
+            do k = ngs+1, nocc
                do i = 1, nc
-                  sij = 0d0
-                  do ib = 1, np
-                     do ia = 1, np
-                        sij = sij
-     &                      + contrarray(iaddori(L)+(i-1)*np+ia-1)
-     &                      * contrarray(iaddori(L)+(j-1)*np+ib-1)
-     &                      * normovlp(ia,ib,L)
-                     enddo
-                  enddo
-                  S(i,j) = sij
-               enddo
-            enddo
-C           <orbital m | orbital k> - delta(m,k) for the occupied orbitals
-            do k = 1, nocc
-               do m = 1, k
-                  xmk = 0d0
-                  do j = 1, nc
-                     do i = 1, nc
-                        xmk = xmk + AOcoeffs(i,m,L)*S(i,j)
-     &                            * AOcoeffs(j,k,L)
-                     enddo
-                  enddo
-                  if (m .eq. k) xmk = xmk - 1d0
-                  if (abs(xmk) .gt. devmax) then
-                     devmax = abs(xmk)
-                     ldev   = L
+                  if (AOcoeffs(i,k,L) .ne. 0d0) then
+                     write(LUPRI,'(/A,I3,A,I2,A,F6.1,A)')
+     &               ' AMFI: mean-field orbital',k,' of L =',L,
+     &               ' (atom of charge',charge,
+     &               ') exceeds the number of contracted functions'
+                     CALL QUIT('AMFI: more mean-field orbitals than '//
+     &                    'contracted functions')
                   end if
                enddo
             enddo
+            if (nocc .gt. nc) then
+               write(LUPRI,'(A,F6.1,A,I2,A,I2,A,I2,A/A)')
+     &         ' WARNING (AMFI): atom of charge',charge,' has',nocc,
+     &         ' occupied shells of L =',L,' but only',nc,
+     &         ' contracted functions;',
+     &         '  the other shells are left out of the mean field.'
+            end if
+            if (ngs .gt. 0) then
+C              overlap of the normalized contracted functions of this L
+               do j = 1, nc
+                  do i = 1, nc
+                     sij = 0d0
+                     do ib = 1, np
+                        do ia = 1, np
+                           sij = sij
+     &                         + contrarray(iaddori(L)+(i-1)*np+ia-1)
+     &                         * contrarray(iaddori(L)+(j-1)*np+ib-1)
+     &                         * normovlp(ia,ib,L)
+                        enddo
+                     enddo
+                     S(i,j) = sij
+                  enddo
+               enddo
+C              <orbital m|orbital k> - delta(m,k), orbitals as given
+               do k = 1, ngs
+                  do m = 1, k
+                     xmk = 0d0
+                     do j = 1, nc
+                        do i = 1, nc
+                           xmk = xmk + AOcoeffs(i,m,L)*S(i,j)
+     &                               * AOcoeffs(j,k,L)
+                        enddo
+                     enddo
+                     if (m .eq. k) xmk = xmk - 1d0
+                     if (abs(xmk) .gt. devmax) then
+                        devmax = abs(xmk)
+                        ldev   = L
+                     end if
+                  enddo
+               enddo
+C              Gram-Schmidt in orbital order, with a second projection
+C              pass for numerical stability
+               do k = 1, ngs
+                  do i = 1, nc
+                     V(i) = AOcoeffs(i,k,L)
+                  enddo
+                  xnrm0 = 0d0
+                  do j = 1, nc
+                     do i = 1, nc
+                        xnrm0 = xnrm0 + V(i)*S(i,j)*V(j)
+                     enddo
+                  enddo
+                  do ipass = 1, 2
+                     do m = 1, k-1
+                        proj = 0d0
+                        do j = 1, nc
+                           do i = 1, nc
+                              proj = proj + AOcoeffs(i,m,L)*S(i,j)*V(j)
+                           enddo
+                        enddo
+                        do i = 1, nc
+                           V(i) = V(i) - proj*AOcoeffs(i,m,L)
+                        enddo
+                     enddo
+                  enddo
+                  xnrm = 0d0
+                  do j = 1, nc
+                     do i = 1, nc
+                        xnrm = xnrm + V(i)*S(i,j)*V(j)
+                     enddo
+                  enddo
+                  if (xnrm .le. thrlin*xnrm0) then
+                     write(LUPRI,'(/A,I3,A,I2,A,F6.1,A/A)')
+     &               ' AMFI: mean-field orbital',k,' of L =',L,
+     &               ' (atom of charge',charge,') is zero or linearly',
+     &               '  dependent on the orbitals before it'
+                     CALL QUIT('AMFI: linearly dependent mean-field '//
+     &                    'orbitals')
+                  end if
+                  fac = 1d0/sqrt(xnrm)
+                  do i = 1, nc
+                     AOcoeffs(i,k,L) = fac*V(i)
+                  enddo
+               enddo
+               norbt = norbt + ngs
+            end if
          end if
       enddo
-      write(LUPRI,'(A,F6.1,2A,1P,D10.2)')
+      if (norbt .gt. 0) write(LUPRI,'(A,F6.1,2A,1P,D10.2,A,I2,A/A)')
      &   ' AMFI: atom of charge',charge,', largest deviation of',
-     &   ' the mean-field orbitals from orthonormality:',devmax
-      if (devmax .gt. 1.0d-3) then
-         write(LUPRI,'(A,I2,A/A/A/A)')
-     &   ' WARNING (AMFI): the mean-field orbitals (L =',ldev,
-     &   ') are not orthonormal.',
-     &   '  AMFI takes the leading contracted functions as the',
-     &   '  atomic orbitals, which holds for ANO-type basis sets;',
-     &   '  the mean-field SO integrals of this atom are unreliable.'
-      end if
+     &   ' the mean-field orbitals from orthonormality:',devmax,
+     &   ' (L =',ldev,')',
+     &   '       (Gram-Schmidt orthonormalized before use, core first)'
       return
       end
       subroutine transcon(contold,idim1,idim2,ovlp,contnew,nprim,ncont)

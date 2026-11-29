@@ -1763,16 +1763,19 @@ so the program stops.
   integrals are used, also when mean-field integrals are present (a note says so), and the Hamiltonian label is
   \verb|2C-BP1E| instead of \verb|2C-MNFSO|. AMFI needs spherical basis functions. The mean-field integrals hold the whole
   one-centre operator (one-electron term plus the mean-field two-electron screening), in the units and with the prefactor
-  of \verb|X/Y/Z1SPNORB|. OpenMolcas's AMFI gives the same integrals to a relative $10^{-9}$ for HCl with cc-pVDZ
-  (Breit--Pauli) and for LiH and HCl with ANO-RCC (Douglas--Kroll in both programs, \Key{DOUGLAS-KROLL} in \dalton). The
-  largest mean-field element of an atom is then 0.83 (cc-pVDZ) or 0.82 (ANO-RCC) times the largest one-electron Breit--Pauli
-  element \verb|X1SPNORB| for Cl, and 0.55 for Li (ANO-RCC). For
-  LiH/STO-3G they are 1/309 of them: the 1s$^2$ core alone screens the diffuse Li 2p function to 0.091 of its one-electron
-  value and the 2s electron screens it further, and AMFI takes the contracted functions to be orthonormal atomic orbitals
-  although the STO-3G 1s and 2s overlap by 0.24, which gives 0.0034 instead of 0.053 with orthonormal orbitals; the H
-  nucleus adds to the molecular one-electron element a term that a one-centre operator does not have. AMFI prints a warning
-  when its mean-field orbitals are not orthonormal (\Key{MNF-SO} in \Sec{*INTEGRALS}), as for Li and O in STO-3G, so the
-  O$_2$/STO-3G ratio of 0.65 found for this keyword is not reliable either. Default: off.
+  of \verb|X/Y/Z1SPNORB|. OpenMolcas's AMFI gives the same integrals, to $10^{-14}$--$4\cdot 10^{-11}$ of the largest one,
+  when it is given the same exponents and contraction coefficients; with the two programs' own basis-set libraries the
+  agreement is $10^{-9}$ (HCl
+  with cc-pVDZ, Breit--Pauli; LiH and HCl with ANO-RCC, Douglas--Kroll in both programs, \Key{DOUGLAS-KROLL} in \dalton).
+  For segmented basis sets this holds only when OpenMolcas is given the orthonormalized occupied contractions, because its
+  AMFI does not orthonormalize them (\Key{MNF-SO} in \Sec{*INTEGRALS}). The largest mean-field element of an atom is 0.83
+  (cc-pVDZ, and ANO-RCC with Breit--Pauli) or 0.82 (ANO-RCC with Douglas--Kroll) times the largest one-electron
+  Breit--Pauli element \verb|X1SPNORB| for Cl, and 0.55 for Li in ANO-RCC; that Li element belongs to the compact second
+  p function of ANO-RCC, while the Li 2p function itself gives 0.10 in ANO-RCC, 0.066 in cc-pVDZ, 0.053 in STO-3G and
+  0.046 in 3-21G (Li atom). In LiH/STO-3G the ratio is 0.050, and it was 0.0032 before AMFI orthonormalized its
+  mean-field orbitals (29 November 2026): the 1s$^2$ core alone screens the diffuse Li 2p function to 0.091 of its
+  one-electron value and the 2s electron screens it further, and the H nucleus adds to the molecular one-electron element
+  a term that a one-centre operator does not have. For O$_2$/STO-3G the ratio is 0.59 (0.55 before). Default: off.
 
 \item[\Key{SOSCAL}] \ \\
   \kw{READ (LUINP,*) SO\_SCALE} \\

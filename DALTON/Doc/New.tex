@@ -41,6 +41,14 @@ so the tests are regression checks only and do not validate the results independ
   This changes \verb|.wfx| files: the magnetic response blocks of SA-MCSCF ensembles are $-\frac{1}{2}$ times the earlier ones,
   the internal RHF response uses the Fock matrix with virtual-orbital energies (its polarizability now equals TDHF) and the
   right sign of the field, and the virial ratio uses the kinetic energy of the 1-RDM whose natural orbitals are written.
+ \item Third revision of 29 November 2026: AMFI Gram--Schmidt orthonormalizes the occupied atomic orbitals of its mean
+  field, core first, instead of taking the leading contracted functions as orthonormal (\Key{MNF-SO} in
+  \Sec{*INTEGRALS}). This changes the mean-field spin--orbit integrals \verb|X/Y/Z1MNF-SO| for segmented basis sets
+  (STO-3G, Pople sets, Li in cc-pVDZ): for Li in STO-3G they grow by a factor 15, for O and Cl by 1--6\,\%. Results with
+  ANO sets change by about $10^{-8}$, with O and Cl in cc-pVDZ by up to $10^{-7}$. The references of the tests
+  \verb|krsa_input_checks| (\verb|kr_mnfso|, O$_2$/STO-3G), \verb|rsp_exsm| (H$_2$O/6-31G*) and \verb|rsp_mnf|
+  (O$_2$/ano-1), and the reference outputs \verb|trueresult/rsp_cpph.ref| (H$_2$O$_2$/3-21G) and
+  \verb|trueresult/rsp_mnfphosph.ref| (C$_2$H$_4$/ano-1) were regenerated.
  \item \verb|dalton| script defaults: 16000~MB work memory (\verb|DALTON_NODEMEM|), 24 BLAS threads for
   single-process runs, an additional default scratch directory, and \verb|--oversubscribe| for Open MPI
   (Chapter~\ref{ch:starting}); compiled-in work memory 2048000000 words (Chapter~\ref{ch:maintain}).

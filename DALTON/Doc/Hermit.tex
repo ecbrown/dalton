@@ -606,15 +606,34 @@ Set the threshold for which two-electron integrals should be tested
  results can only be expected for generally contracted basis sets such
  as the ANO sets, and in some cases also the correlation-consistent
  basis sets ((aug-)cc-p(C)VXZ)).
- The mean field is built from the atomic ground-state occupations with the
- contracted functions of each atom taken as its atomic orbitals, which
- assumes that the occupied ones are orthonormal. For each atom the
- largest deviation of these orbitals from orthonormality is printed, and
- a warning when it exceeds $10^{-3}$ (local addition in the \verb|ecbrown|
- branch): it is about 0.24 for Li and O in STO-3G, where the
- two-electron screening is then wrong (for Li 2p it gives 0.0034 of the
- one-electron integral instead of 0.053 with orthonormalized orbitals),
- and below $10^{-6}$ for HCl in cc-pVDZ and for LiH and HCl in ANO-RCC.
+ The mean field is built from the atomic ground-state occupations, with
+ the leading contracted functions of each angular momentum taken as the
+ occupied atomic orbitals, core first. The mean-field formula needs these
+ orbitals to be orthonormal, so they are Gram--Schmidt orthonormalized in
+ that order, in the metric of the contracted functions, before the mean
+ field is formed (local change in the \verb|ecbrown| branch, 29 November
+ 2026): the first contraction stays the 1s orbital, and the next one is
+ replaced by its part orthogonal to it. Only the mean-field density
+ changes; the integrals are still those of the original contracted
+ functions. A symmetric (L\"owdin) orthonormalization would mix the valence
+ function into the core orbital; when all occupied orbitals of an angular
+ momentum have the same occupation, as for 1s$^2$2s$^2$, both give the
+ same density. For each atom the largest deviation of the contracted
+ orbitals from orthonormality is printed. It is below $10^{-7}$ for the
+ ANO sets tried (ANO-RCC, ano-1), whose integrals change by about
+ $10^{-8}$ of the largest one or less, and about $10^{-6}$ for O and Cl in
+ cc-pVDZ (changes up to $6\cdot 10^{-8}$). For segmented sets
+ (STO-3G, Pople sets, and Li in cc-pVDZ) it is 0.15 to 0.43, and the mean
+ field of these atoms was wrong before this change: the Li 2p mean-field
+ integral was 15 times too small in STO-3G (0.0034 of the one-electron
+ integral instead of 0.053) and 3 times too small in 3-21G, and the O and
+ Cl integrals were 1--6\,\% too small. The integrals now agree to
+ $2\cdot 10^{-12}$ or better with those of OpenMolcas's AMFI for a basis
+ whose occupied contractions are the orthonormalized ones (LiH, H$_2$O and
+ HCl in STO-3G and 3-21G). In a split-valence set the
+ occupied valence orbital is still the inner valence contraction, made
+ orthogonal to the core, and not the atomic SCF orbital, which is why
+ generally contracted sets remain the recommended choice.
 
 \item[\Key{NELFLD}] Nuclear electric field integrals\index{electric
  field at nucleus}.

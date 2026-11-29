@@ -158,14 +158,14 @@
   Hans Agren,                  KTH Stockholm,             Sweden      (SIRIUS module, RESPONS, MC-SCRF solvation)
  --------------------------------------------------------------------------------
 
-     Date and time (Linux)  : Sun Nov 29 14:55:36 2026
+     Date and time (Linux)  : Sun Nov 29 17:17:10 2026
      Host name              : omarchy                                 
 
  * Work memory size             :   256000000 =  1.907 gigabytes.
 
  * Directories for basis set searches:
-   1) /tmp/claude-1000/-run-media-ecbrown-wd20t-ecbrown-Google-Drive-Documents-Mathematics-Geometric-Algebra/9352ef40-5261-4623-96db-afc15dbcc8b6/scratchpad/fork-dalton2/refgen/krsa
-   2) /tmp/claude-1000/-run-media-ecbrown-wd20t-ecbrown-Google-Drive-Documents-Mathematics-Geometric-Algebra/9352ef40-5261-4623-96db-afc15dbcc8b6/scratchpad/fork-dalton2/bin_new/basis
+   1) /home/ecbrown/src/dalton/DALTON/test/krsa_input_checks
+   2) /home/ecbrown/src/dalton/build_ecbrown/basis
 
 
 Compilation information
@@ -187,7 +187,7 @@ Compilation information
  Static linking           | OFF
  Last Git revision        | f9f870d7bd5afb8bcd0891c9a97ee3feffe9ea96
  Git branch               | ecbrown
- Configuration time       | 2026-11-29 14:41:54.170152
+ Configuration time       | 2026-11-29 16:58:00.995572
 
  * Sequential calculation.
 
@@ -258,7 +258,7 @@ O      0.00000   0.00000   1.14050
   Number of symmetry independent centers:    1
   Number of basis sets to read;    2
   Basis set file used for this atomic type with Z =   8 :
-     "/tmp/claude-1000/-run-media-ecbrown-wd20t-ecbrown-Google-Drive-Documents-Mathematics-Geometric-Algebra/9352ef40-5261-4623-96db-afc15dbcc8b6/scratchpad/fork-dalton2/bin_new/basis/STO-3G"
+     "/home/ecbrown/src/dalton/build_ecbrown/basis/STO-3G"
 
 
                          SYMGRP: Point group information
@@ -533,13 +533,10 @@ Calculation of 2-electron integrals are postponed until they are needed.
 
 
 SO-integrals are calculated for  O: [He]2s^2 2p^4             
- AMFI: atom of charge   8.0, largest deviation of the mean-field orbitals from orthonormality:  2.37D-01
- WARNING (AMFI): the mean-field orbitals (L = 0) are not orthonormal.
-  AMFI takes the leading contracted functions as the
-  atomic orbitals, which holds for ANO-type basis sets;
-  the mean-field SO integrals of this atom are unreliable.
+ AMFI: atom of charge   8.0, largest deviation of the mean-field orbitals from orthonormality:  2.37D-01 (L = 0)
+       (Gram-Schmidt orthonormalized before use, core first)
   Total CPU  time used in HERMIT:   0.00 seconds
-  Total wall time used in HERMIT:   0.00 seconds
+  Total wall time used in HERMIT:   0.01 seconds
 
 
                         .----------------------------------.
@@ -584,7 +581,7 @@ SO-integrals are calculated for  O: [He]2s^2 2p^4
  **********************************************************************
 
  
-     Date and time (Linux)  : Sun Nov 29 14:55:36 2026
+     Date and time (Linux)  : Sun Nov 29 17:17:10 2026
      Host name              : omarchy                                 
 
  Title lines from ".mol" input file:
@@ -725,7 +722,7 @@ SO-integrals are calculated for  O: [He]2s^2 2p^4
 Sorry, EKT is not implemented for High-spin restricted open-shell SCF yet
 
 
- CPU and wall time for SCF :       0.003       0.003
+ CPU and wall time for SCF :       0.005       0.009
 
 
  SO integrals use charges:
@@ -747,30 +744,30 @@ Sorry, EKT is not implemented for High-spin restricted open-shell SCF yet
    Macro iteration limit           :   80 (KR-SA-GASSCF default; .MAX MACRO ITERATIONS not given)
  ====================================================================
 
- --- KR-GASSCF Macro   1 :  E_SA =     -147.245593249624   ||g_orb^SA|| =  9.72590D-02
+ --- KR-GASSCF Macro   1 :  E_SA =     -147.245593249624   ||g_orb^SA|| =  9.72604D-02
 
- --- KR-GASSCF Macro   2 :  E_SA =     -147.246890429727   ||g_orb^SA|| =  1.69366D-03
+ --- KR-GASSCF Macro   2 :  E_SA =     -147.246892160178   ||g_orb^SA|| =  1.71846D-03
 
- --- KR-GASSCF Macro   3 :  E_SA =     -147.247087651869   ||g_orb^SA|| =  3.02140D-02
+ --- KR-GASSCF Macro   3 :  E_SA =     -147.247093167932   ||g_orb^SA|| =  2.98397D-02
 
- --- KR-GASSCF Macro   4 :  E_SA =     -147.247363187985   ||g_orb^SA|| =  6.85535D-04
+ --- KR-GASSCF Macro   4 :  E_SA =     -147.247376354464   ||g_orb^SA|| =  6.85917D-04
 
- --- KR-GASSCF Macro   5 :  E_SA =     -147.247370596964   ||g_orb^SA|| =  4.19114D-05
+ --- KR-GASSCF Macro   5 :  E_SA =     -147.247383718502   ||g_orb^SA|| =  4.13621D-05
 
- --- KR-GASSCF Macro   6 :  E_SA =     -147.247370629508   ||g_orb^SA|| =  2.19959D-07
+ --- KR-GASSCF Macro   6 :  E_SA =     -147.247383749896   ||g_orb^SA|| =  2.10229D-07
 
- --- KR-GASSCF Macro   7 :  E_SA =     -147.247370629509   ||g_orb^SA|| =  6.16444D-12
+ --- KR-GASSCF Macro   7 :  E_SA =     -147.247383749896   ||g_orb^SA|| =  5.52342D-12
 
  ====================================================================
 @  KR-SA-GASSCF converged in   7 macro iterations (   292 Hessian-vector products).
-@  Final KR-SA-GASSCF energy         :     -147.247370629509
-@  Final KR orbital gradient norm    :    6.16443679D-12
+@  Final KR-SA-GASSCF energy         :     -147.247383749896
+@  Final KR orbital gradient norm    :    5.52342002D-12
 
 @  Root    Weight          Total Energy (au)       dE (cm^-1)       <L_z>        <S_z>        <J_z>
-@    1   0.250000        -147.562465912955          0.0000     0.000000     0.000000     0.000000
-@    2   0.250000        -147.145710502780      91467.2400     0.000000    -0.000000    -0.000000
-@    3   0.250000        -147.145709922840      91467.3673    -0.000000     0.000000     0.000000
-@    4   0.250000        -147.135596179459      93687.0774    -0.000000     0.000000    -0.000000
+@    1   0.250000        -147.562555549821          0.0000     0.000000     0.000000     0.000000
+@    2   0.250000        -147.145721117778      91484.5833    -0.000000     0.000000     0.000000
+@    3   0.250000        -147.145720459963      91484.7277     0.000000    -0.000000    -0.000000
+@    4   0.250000        -147.135537872024      93719.5474    -0.000000     0.000000    -0.000000
  ====================================================================
 
 
@@ -816,7 +813,7 @@ Sorry, EKT is not implemented for High-spin restricted open-shell SCF yet
 --------------------------------------------------------------------------------
 
 
- CPU and wall time for MCSCF :       0.561       1.362
+ CPU and wall time for MCSCF :       0.726       3.384
 
 
                        .------------------------------------.
@@ -828,9 +825,9 @@ POPANA: Occupation of active orbitals:
 
                        Energy analysis
         ----------------------------------------------------------
-           Total energy                   -147.2473706295
+           Total energy                   -147.2473837499
            Kinetic energy                   28.7150085964
-           Potential energy               -175.9623792259
+           Potential energy               -175.9623923463
            Nuclear repulsion energy         28.0578693555
            -V/T                              6.127889
         ----------------------------------------------------------
@@ -876,11 +873,11 @@ POPANA: Occupation of active orbitals:
                Total dipole moment (a.u.)  =   0.000000
                Total dipole moment (Debye) =   0.000000
 
-  Total CPU  time used in SIRIUS :   0.57 seconds
-  Total wall time used in SIRIUS :   1.37 seconds
+  Total CPU  time used in SIRIUS :   0.73 seconds
+  Total wall time used in SIRIUS :   3.40 seconds
 
  
-     Date and time (Linux)  : Sun Nov 29 14:55:38 2026
+     Date and time (Linux)  : Sun Nov 29 17:17:13 2026
      Host name              : omarchy                                 
 
 
@@ -888,9 +885,9 @@ POPANA: Occupation of active orbitals:
                      | End of Wave Function Section (SIRIUS) |
                      `---------------------------------------'
 
-  Total CPU  time used in DALTON:   0.57 seconds
-  Total wall time used in DALTON:   1.38 seconds
+  Total CPU  time used in DALTON:   0.74 seconds
+  Total wall time used in DALTON:   3.41 seconds
 
  
-     Date and time (Linux)  : Sun Nov 29 14:55:38 2026
+     Date and time (Linux)  : Sun Nov 29 17:17:13 2026
      Host name              : omarchy                                 

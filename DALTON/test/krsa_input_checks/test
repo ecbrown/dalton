@@ -12,8 +12,9 @@
 #                        Hamiltonian label names the Hamiltonian used (2C-BP1E, 2C-MNFSO,
 #                        2C-DKH-SF with .DOUGLAS-KROLL and .SOSCAL 0, 2C-BP1E-SOSCAL0.5
 #                        with .SOSCAL 0.5)
-#                      - AMFI warns that its mean-field orbitals are not orthonormal in
-#                        STO-3G (O2), where the mean-field integrals are unreliable
+#                      - AMFI Gram-Schmidt orthonormalizes its mean-field orbitals: in
+#                        STO-3G (O2) the 1s and 2s contractions overlap by 0.24, which
+#                        is printed, and the KR energies are those of the orthonormal 1s, 2s
 #                      - the virial ratio of a .wfx file equals -(E - T)/T with T
 #                        recomputed from the natural orbitals in the file (SA-MCSCF with
 #                        .SAMCRSP: they are those of the Z-vector relaxed density); it was
@@ -90,7 +91,8 @@ def kr_filter(with_aim):
 test.run(['kr_limit_target.dal', 'kr_sf_dkh_krcore.dal', 'kr_soscal_half.dal'],
          ['LiH_STO-3G.mol'], f={'out': kr_filter(with_aim=True)})
 f_mnf = kr_filter(with_aim=False)
-f_mnf.add(string = 'WARNING (AMFI): the mean-field orbitals')
+f_mnf.add(string = 'largest deviation of the mean-field orbitals from orthonormality',
+          rel_tolerance = 1.0e-2)
 test.run(['kr_mnfso.dal'], ['O2_STO-3G.mol'], f={'out': f_mnf})
 
 # Input that would be ignored, overridden or contradictory must stop the program
