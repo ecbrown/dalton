@@ -27,7 +27,7 @@ foreach(_util IN ITEMS aces2dalton xyz2dalton distances)
   )
 endforeach()
 
-add_executable(FChk2HES FChk2HES.f)
+add_executable(FChk2HES FChk2HES.F)
 
 set_target_properties(
   FChk2HES
