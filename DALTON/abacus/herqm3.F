@@ -1630,18 +1630,18 @@ C
           END IF
 C
         ELSE IF (MDLWRD(L) .EQ. 'SPC    ') THEN
-          DO 97 M = NSYSBG(L), NSYSED(L)
-C
-            LTEMP = 0
-            KURT1 = KURT1 + 1
-C
-            DO 98 J=1,NCTOT
-              IF (ISUBSY(J) .EQ. M) THEN
-                LTEMP = LTEMP + 1
-              END IF
-  98        CONTINUE
-  97      CONTINUE
-C
+C         Number of sites in a system of this type, as before taken
+C         from the last system NSYSED(L).
+C         hjaaj Nov 2026: was a loop over all systems M with LTEMP reset
+C         for each M, which nvfortran 25.3 -O2/-O3 miscompiled (LTEMP was
+C         summed over all systems, giving NSISY too large).
+          KURT1 = KURT1 + MAX(0, NSYSED(L) - NSYSBG(L) + 1)
+          LTEMP = 0
+          DO 98 J=1,NCTOT
+            IF (ISUBSY(J) .EQ. NSYSED(L)) THEN
+              LTEMP = LTEMP + 1
+            END IF
+  98      CONTINUE
           NSISY(L) = LTEMP
         END IF
 C
