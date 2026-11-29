@@ -137,10 +137,14 @@ C
          CALL QUIT('Illegal value of NSET in ODCGEN.')
       END IF
 C
+C     hjaaj Nov 2026: screening thresholds as in ODCSEG, but with factor
+C     1/1000 instead of 1/100: with 1/100 a few integrals had errors up to
+C     2.4*THRESH for ANO-RCC on Cr O5 (no loss of speed with 1/1000)
+C
       IF (ITYPE .EQ. 12) THEN
          IELCTR = 1
          SRFMAX = D0
-         THRSH  = THRESH
+         THRSH  = 0.001D0*THRESH
       ELSE
          IELCTR = 2
 C
@@ -148,7 +152,7 @@ C     This adjustment of screening thresholds seems to lead to stalling and
 C     odd convergence behaviour. Disabled. kr-230106
 C     hjaaj-071017: reenabled; I think the problem was SRFMAX was not saved
 C
-         THRSH  = THRESH/OLDMAX
+         THRSH  = 0.001D0*THRESH/OLDMAX
 Chj      THRSH  = THRESH
       END IF
 C
@@ -175,8 +179,17 @@ C  has been included sometimes and sometimes not. Therefore I change
 C  the test to an absolute CFMAX test instead of for each primitive,
 C  this must be safe, and reactivate screening.
 C  - inserted CFMX1 and CFMX2 and CFMAX = CFMX1*CFMX2
+C hjaaj Nov 2026: screening reactivated (DOTHIS = .FALSE. below), now
+C  with CFMAX = CFMAX1(IPRM1)*CFMAX2(IPRM2), the largest contraction
+C  coefficients of the two primitives, as in ODCSEG. A primitive pair is
+C  kept for all symmetry operations if it is needed for one of them, and
+C  the reduced primitive sets (NREDP1, NREDP2, NPNT12, RPRI12) are used
+C  in the contraction step (C1CONT, C2CONT).
+C  The reason for the wrong integrals with screening was that we can get
+C  fewer primitives than contracted functions after screening (e.g.
+C  NUCR1 .lt. NORR1), and then the scratch arrays for C1CONT and C2CONT
+C  were too short; their dimensions have now been fixed.
 C
-      CFMX1 = D0
       DO 200 I = 1, NUC1
          II = JSTR1(1) + I
          CFMAX = D0
@@ -185,10 +198,8 @@ C
             CNT1(J,I) = CCF
             CFMAX = MAX(CFMAX,ABS(CCF))
   210    CONTINUE
-Chj      CFMAX1(I) = CFMAX
-         CFMX1 = MAX(CFMX1,CFMAX)
+         CFMAX1(I) = CFMAX
   200 CONTINUE
-      CFMX2 = D0
       DO 205 I = 1, NUC2
          II = JSTR2(1) + I
          CFMAX = D0
@@ -197,10 +208,8 @@ Chj      CFMAX1(I) = CFMAX
             CNT2(I,J) = CCF
             CFMAX = MAX(CFMAX,ABS(CCF))
   215    CONTINUE
-Chj      CFMAX2(I) = CFMAX
-         CFMX2 = MAX(CFMX2,CFMAX)
+         CFMAX2(I) = CFMAX
   205 CONTINUE
-      CFMAX = CFMX1*CFMX2
 C
 C     Primitive vectors
 C     =================
@@ -216,14 +225,14 @@ C
          CRY20  = PRICRY(IPRIM2)
          CRZ20  = PRICRZ(IPRIM2)
          EXP2   = PRIEXP(IPRIM2)
-Chj      CFMX2  = CFMAX2(IPRM2)
+         CFMX2  = CFMAX2(IPRM2)
          DO 310 IPRM1 = 1, NUC1
             IPRIM1 = JSTR1(1) + IPRM1
             CRX1   = PRICRX(IPRIM1)
             CRY1   = PRICRY(IPRIM1)
             CRZ1   = PRICRZ(IPRIM1)
             EXP1   = PRIEXP(IPRIM1)
-Chj         CFMAX  = CFMAX1(IPRM1)*CFMX2
+            CFMAX  = CFMAX1(IPRM1)*CFMX2
             EXPP   = EXP1 + EXP2
             EXPPI  = D1/EXPP
             EXPQ   = EXP1*EXP2*EXPPI
@@ -231,12 +240,12 @@ Chj         CFMAX  = CFMAX1(IPRM1)*CFMX2
 C
 C           screening test
 C
-C           DOTHIS = .FALSE.
-C dothis set to .true. 
+C dothis set to .true.
 C Must not be futher changed without extensive
 C testing on large molecules! tuh 08.12.05
+C hjaaj Nov 2026: screening reactivated, see above.
 C
-            DOTHIS = .TRUE.
+            DOTHIS = .FALSE.
             DO 315 ISYM = 1, NODC12
 Chj: next line moved from 320 loop to here
                NPRI12(ISYM) = NPRI12(ISYM) + 1
@@ -300,8 +309,11 @@ Chj            END IF
   320       CONTINUE
   310    CONTINUE
   300 CONTINUE
-      IF (ISUM(NODC12,NUCT12,1) .EQ. 0) RETURN
       IF (ITYPE .EQ. 12) OLDMAX = SRFMAX
+      IF (ISUM(NODC12,NUCT12,1) .EQ. 0) THEN
+         CALL IZERO(NORT12,NODC12)
+         RETURN
+      END IF
 C
 C     NPNT12
 C     ======
@@ -369,6 +381,7 @@ c            END IF
       NORR2 = ISUM(NORB2,NREDC2,1)
       IF ((NORR1.EQ.0) .OR. (NORR2.EQ.0)) THEN
          CALL IZERO(NUCT12,NODC12)
+         CALL IZERO(NORT12,NODC12)
          RETURN
       END IF
 C

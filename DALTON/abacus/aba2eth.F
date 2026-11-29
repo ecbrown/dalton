@@ -239,8 +239,10 @@ C
             LCCONT = 0
          END IF
          IF (GEN34) THEN
-            LSCR1= NUCR3*NUCR4*NHCMAX*NORB12
-            LSCR2= NORR3*NUCR4*NHCMAX*NORB12
+C           hjaaj Nov 2026: with primitive screening in ODCGEN we may
+C           have NUCR3 .lt. NORR3 or NUCR4 .lt. NORR4, see C2CONT
+            LSCR1= MAX(NUCR3,NORR3)*NUCR4*NHCMAX*NORB12
+            LSCR2= NORR3*MAX(NUCR4,NORR4)*NHCMAX*NORB12
          ELSE
             LSCR1 = 0
             LSCR2 = 0

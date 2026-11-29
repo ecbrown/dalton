@@ -324,8 +324,10 @@ C
             LCCONT = 0
          END IF
          IF (GEN34) THEN
-            LSCR1= NUCR3*NUCR4*NHCMAX*NORB12
-            LSCR2= NORR3*NUCR4*NHCMAX*NORB12
+C           hjaaj Nov 2026: with primitive screening in ODCGEN we may
+C           have NUCR3 .lt. NORR3 or NUCR4 .lt. NORR4, see C2CONT
+            LSCR1= MAX(NUCR3,NORR3)*NUCR4*NHCMAX*NORB12
+            LSCR2= NORR3*MAX(NUCR4,NORR4)*NHCMAX*NORB12
          ELSE
             LSCR1 = 0
             LSCR2 = 0
@@ -1225,8 +1227,10 @@ C
             LCSINT = 0
          END IF
          IF (GEN34) THEN
-            LSCR1= NUCR3*NUCR4*NHCMAX*NORB12
-            LSCR2= NORR3*NUCR4*NHCMAX*NORB12
+C           hjaaj Nov 2026: with primitive screening in ODCGEN we may
+C           have NUCR3 .lt. NORR3 or NUCR4 .lt. NORR4, see C2CONT
+            LSCR1= MAX(NUCR3,NORR3)*NUCR4*NHCMAX*NORB12
+            LSCR2= NORR3*MAX(NUCR4,NORR4)*NHCMAX*NORB12
          ELSE
             LSCR1 = 0
             LSCR2 = 0
@@ -1569,8 +1573,10 @@ C          COEF4(NORR3*NUC3)
 C
 C     Out: CCONT(NINT12*NORR3*NORR4)
 C
-C     Scratch: SCR1(NUCR3*NUCR4*NINT12)
-C              SCR2(NORR3*NUCR4*NINT12)
+C     Scratch: SCR1(MAX(NUCR3,NORR3)*NUCR4*NINT12)
+C              SCR2(NORR3*MAX(NUCR4,NORR4)*NINT12)
+C              (NUCR3 .lt. NORR3 etc. is possible after screening of
+C               primitives in ODCGEN, hjaaj Nov 2026)
 C
 C     DM1 and THRESH are added for antihermitean 
 C     integrals (WK/UniKA/18-11-2002).
