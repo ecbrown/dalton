@@ -441,14 +441,35 @@ C
                      DO 520 J = 1, NUC34
                         HCPRIM(IJ+J,TUV) = D0
   520                CONTINUE
-                     DO 530 KK = 1, NK
-                        ECOEFI = EK(I,KLIST(KK))
-                        INDT   = INDTK(KK)
+C                    hjaaj Nov 2026: four terms per pass over J (unroll
+C                    and jam), i.e. HCPRIM is loaded and stored once per
+C                    four FMAs; same summation order.
+                     NK4 = NK - MOD(NK,4)
+                     DO 530 KK = 1, NK4, 4
+                        E1 = EK(I,KLIST(KK  ))
+                        E2 = EK(I,KLIST(KK+1))
+                        E3 = EK(I,KLIST(KK+2))
+                        E4 = EK(I,KLIST(KK+3))
+                        IT1 = INDTK(KK  )
+                        IT2 = INDTK(KK+1)
+                        IT3 = INDTK(KK+2)
+                        IT4 = INDTK(KK+3)
                         DO 540 J = 1, NUC34
                            HCPRIM(IJ+J,TUV) = HCPRIM(IJ+J,TUV)
-     &                                      + ECOEFI*HERINT(IJ+J,INDT)
+     &                                      + E1*HERINT(IJ+J,IT1)
+     &                                      + E2*HERINT(IJ+J,IT2)
+     &                                      + E3*HERINT(IJ+J,IT3)
+     &                                      + E4*HERINT(IJ+J,IT4)
   540                   CONTINUE
   530                CONTINUE
+                     DO 535 KK = NK4 + 1, NK
+                        ECOEFI = EK(I,KLIST(KK))
+                        INDT   = INDTK(KK)
+                        DO 545 J = 1, NUC34
+                           HCPRIM(IJ+J,TUV) = HCPRIM(IJ+J,TUV)
+     &                                      + ECOEFI*HERINT(IJ+J,INDT)
+  545                   CONTINUE
+  535                CONTINUE
   510             CONTINUE
   500          CONTINUE
 C
