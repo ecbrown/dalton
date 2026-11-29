@@ -68,7 +68,9 @@ if(CMAKE_Fortran_COMPILER_ID MATCHES NVHPC)
 # Simen: added to include c++ libraries needed for the final linking
     set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -c++libs")
     set(CMAKE_Fortran_FLAGS_DEBUG   "-g -O0 -Mframe -traceback")
-    set(CMAKE_Fortran_FLAGS_RELEASE "-O3")
+    # -Mnoinline: nvfortran 25.3 internal compiler errors caused by inlining
+    # with -O2/-O3 (e.g. cc3_fmat.F, cc_qmmm.F)
+    set(CMAKE_Fortran_FLAGS_RELEASE "-O3 -Mnoinline")
     set(CMAKE_Fortran_FLAGS_PROFILE "${CMAKE_Fortran_FLAGS_RELEASE} -g -pg")
     if(ENABLE_64BIT_INTEGERS)
         set(CMAKE_Fortran_FLAGS
