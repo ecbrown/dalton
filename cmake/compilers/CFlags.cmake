@@ -58,6 +58,18 @@ if(CMAKE_C_COMPILER_ID MATCHES Cray)
     set(CMAKE_C_FLAGS_PROFILE "-g")
 endif()
 
+if(ENABLE_NATIVE_ARCH)
+    # optimize for the CPU of the build machine (also instruction set extensions
+    # such as AVX-512); the executable may not run on other (older) CPUs
+    if(CMAKE_C_COMPILER_ID MATCHES GNU OR CMAKE_C_COMPILER_ID MATCHES Clang)
+        set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -march=native")
+    elseif(CMAKE_C_COMPILER_ID MATCHES Intel)
+        set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -xHost")
+    else()
+        message(WARNING "ENABLE_NATIVE_ARCH: no native-architecture flag known for C compiler ${CMAKE_C_COMPILER_ID}")
+    endif()
+endif()
+
 if(DEFINED EXTRA_C_FLAGS)
     set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${EXTRA_C_FLAGS}")
 endif()
