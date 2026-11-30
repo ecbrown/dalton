@@ -214,11 +214,9 @@ Chj:              redl(1+i,j) = redh(i,j)
             END DO
             CALL WRITT(LUIT1,NNRED4,WRK(KREDL))
          END IF
-C
-         IF (NWOPT.GT.0) THEN
-            WRITE (LUIT1) LAB123,TABLE(5)
-            CALL WRITT(LUIT1,NW4,XKAP)
-         END IF
+C        ... Nov 2026 hjaaj: ROTKAPPA is now written in Section 3000,
+C            XKAP is calculated below in Section 3 for NEOSAVE and NRSAVE
+C            (here XKAP was the gradient from SIRNEO, used in UPDST).
       ELSE IF (ICTL.EQ.2) THEN
          WRITE (LUIT1) LAB123,TABLE(8)
          WRITE (LUIT1) EMCOLD,DEPRED,REJWMI,REJWMA
@@ -646,6 +644,11 @@ C Section 3:     Rotate orbitals and write the new rotated orbitals
 C                on LUIT1 with label NEWORB.
 C
  3000 CONTINUE
+      IF ((ICTL .EQ. 1 .OR. ICTL .EQ. 6) .AND. NWOPT.GT.0) THEN
+C        "NEOSAVE" or "NRSAVE": save orbital step for UPDST
+         WRITE (LUIT1) LAB123,TABLE(5)
+         CALL WRITT(LUIT1,NW4,XKAP)
+      END IF
       CALL MO_ROTATE(XKAP,CMO,WRK,LFREE)
       IF (NCONF .GT. 1) THEN
          LAB123(3) = '(MCOPT) '

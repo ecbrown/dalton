@@ -140,6 +140,7 @@ add_dalton_runtest(energy_fcktra                 "dalton;runtest;energy;mcscf;sh
 add_dalton_runtest(energy_restart                "dalton;runtest;energy;mcscf;multistep;short")
 add_dalton_runtest(energy_restart_scf            "dalton;runtest;energy;multistep;short;essential")
 add_dalton_runtest(energy_symm                   "dalton;runtest;energy;mcscf;short;essential")
+add_dalton_runtest(energy_1storder               "dalton;runtest;energy;mcscf;short;essential")
 add_dalton_runtest(energy_nosymm                 "dalton;runtest;energy;mcscf;short")
 add_dalton_runtest(energy_zmat                   "dalton;runtest;energy;short")
 add_dalton_runtest(energy_stex                   "dalton;runtest;energy;multistep;short")

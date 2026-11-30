@@ -3388,7 +3388,7 @@ C
 C 1-Oct 1987 Hans Agren
 C
 #include "implicit.h"
-      PARAMETER (NTABLE = 37)
+      PARAMETER (NTABLE = 38)
       CHARACTER WORD*7, WORD1*7, PROMPT*1, TABLE(NTABLE)*7,
      *          REWORD*12
       LOGICAL ALLOPT
@@ -3419,7 +3419,7 @@ C
      *            '.ORB_TR','.MCAVER','.SIMULT','.THRESH','.OLSEN ',
      *            '.TRACI ','.FOCKDI','.NOTRAC','.CI PHP','.NO ACT',
      *            '.DETERM','.NATONL','.FOCKON','.CI PRO','.SUPSYM',
-     &            '.THRSSY','.MAXRL '/
+     &            '.THRSSY','.MAXRL ','.1STORD'/
 C
 C Internal flags
       IFNSIM = 0
@@ -3439,7 +3439,7 @@ C
                   GO TO (101,102,103,104,105,106,107,108,109,110,
      *                   111,112,113,114,115,116,117,118,119,120,
      *                   121,122,123,124,125,126,127,128,129,130,
-     *                   131,132,133,134,135,136,137), II
+     *                   131,132,133,134,135,136,137,138), II
                END IF
             END DO
             IF (WORD .EQ. '.OPTION') THEN
@@ -3743,6 +3743,10 @@ C *** Option 36 >THRSSY< threshold for degeneracy when SUPSYM
 C
 C *** Option 37 >MAXRL < Maximum dimension of reduced L matrix
   137 READ(LUCMD,*) MAXRL
+      GO TO 100
+C
+C *** Option 38 >1STORD< Use first order MCSCF optimizations
+  138 FLAG(19) = .TRUE.
       GO TO 100
 C
  9000 CONTINUE

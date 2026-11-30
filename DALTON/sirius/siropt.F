@@ -104,7 +104,7 @@ C
 C *** local:
       CHARACTER*8 STAR8, RTNLBL(2)
       CHARACTER*8 WF_TYPE
-      LOGICAL ABSORP, UPDATE, SOLVNT, GEOWLK, RHF_CALC
+      LOGICAL ABSORP, UPDATE, SOLVNT, GEOWLK, RHF_CALC, FIRSTO, TRACIS
       LOGICAL CHKSTP, DONR, NRALW,   LOCAL
 C *** data:
       DATA STAR8/'********'/
@@ -197,6 +197,11 @@ C     it may be reset to true in local region
       NRALW  = FLAG(39)
       DONR   = NRALW
       UPDATE = FLAG(19)
+C     FIRSTO: first order optimization from start (.1STORDER),
+C             i.e. no second order NEO iteration before SIRUPD
+      FIRSTO = FLAG(19)
+C     TRACIS: .TRACI temporarily switched off for UPDATE in local region
+      TRACIS = .FALSE.
       ITRLSV = ITRLVL
       LTRLVL = -999
       NWOPS  = NWOPH
@@ -273,7 +278,9 @@ C        3*NVAR space for one Bvec, one Svec, and diagonal)
       END IF
 C.. 1.3 .. (SIRNEO)
 C.. 1.4 .. (SIRUPD)
-      KREFU  = KWRK10
+C     Nov 2026 hjaaj: was KREFU = KWRK10 = KGTOT, then the CREF copy
+C     destroyed the CI gradient before it was copied to KGRDU.
+      KREFU  = KWRK12
       KGRDU  = KREFU + NVAR
       KWU    = KGRDU + NVAR
       LWU    = LFREE - KWU
@@ -401,8 +408,9 @@ C
 C
       CALL FLSHFO(LUW4)
       IF (LUPRI.NE.LUW4) CALL FLSHFO(LUPRI)
-      CALL DZERO(DINFO,LDINFO)
-      CALL IZERO(IINFO,LIINFO)
+      DINFO(:) = 0
+      IINFO(:) = 0
+      IINFO(1) = ITMAC
       SHFLVL = D0
 C
 C     First retrieve orbitals :
@@ -507,7 +515,8 @@ C
      &   ' Fock matrix screening setting for this macro iteration: 10^('
      &   ,-IFTHRS,')'
       END IF
-      IF (.NOT.UPDATE) THEN
+      IF (.NOT.UPDATE .OR. FIRSTO) THEN
+C        ... FIRSTO: GRAD writes diagonal Hessian to LUIT2 for SIRUPD
          CALL GRAD (WRK(KCREF),WRK(KCMO),WRK(KCINDX),WRK(KDV),
      &              WRK(KPV),WRK(KFC),WRK(KFV),WRK(KFQ),WRK(KFCAC),
      &              WRK(KH2AC),WRK(KGTOT),EMY,EACTIV,
@@ -859,24 +868,49 @@ C
          ITRLVL = 0
          NWOPH  = NWOPT
          NVARH  = NVAR
+C        Nov 2026 hjaaj: restore .TRACI, SIRUPD transforms to natural
+C        orbitals after the last update iteration
+         IF (TRACIS) FLAG(15) = .TRUE.
+         TRACIS = .FALSE.
          CALL DCOPY(NCONF,WRK(KCREF),1,WRK(KREFU),1)
          CALL DCOPY(NVAR,WRK(KGTOT),1,WRK(KGRDU),1)
+C        write statistics record for this macro iteration now,
+C        SIRUPD writes records for the update iterations
+         DINFO(1)  = EMY
+         DINFO(2)  = EACTIV
+         DINFO(3)  = EMCSCF
+         DINFO(16) = SECOND() - TIMMAC
+         DINFO(18) = TIMITR
+         WRITE (LUINF) DINFO,IINFO
          CALL SIRUPD(ICONV,MAXUIT,WRK(KREFU),WRK(KGRDU),WRK(KCMO),
-     &               WRK(KCINDX),WRK(KWU),LWU)
-C        CALL SIRUPD(ICONV,MAXIT,REF1,GRD,CMO1,INDXCI,WRK,LFREE)
+     &               WRK(KCINDX),FIRSTO,EACTIV,WRK(KWU),LWU)
+C        CALL SIRUPD(ICONV,MAXIT,REF1,GRD,CMO1,INDXCI,FIRST1,EACT0,
+C    &               WRK,LFREE)
+         FIRSTO = .FALSE.
          LTRLVL = ITRLVL
          ITRLVL = ITRLSV
          NWOPH  = NWOPS
          NVARH  = NVARS
          NREDL  = 0
          UPDATE = .FALSE.
+         IINFO(1) = -999 ! do not write record at 700,
+!        record for this macro iteration written before SIRUPD
          IF (ICONV .GT. 0) THEN
             IF (FLAG(25)) THEN
                WRITE (LUPRI,'(//A/)')
-     &            ' --- after UPDATE: recalculating gradient for SIRIFC'
+     &            ' ==> after UPDATE: recalculating gradient for SIRIFC'
                ICONV    = 0
                UPDATE   = .FALSE.
-               IF (.NOT. RHF_CALC) FLAG(14) = .TRUE.
+C              Nov 2026 hjaaj: the level 0 integrals from the last
+C              update iteration are OK for GRAD, unless SIRSAV in SIRUPD
+C              has transformed to natural orbitals (FLAG(15)). In that case
+C              a level 0 transformation for these orbitals is done here.
+C              (MCSCF is converged, so higher levels are not needed.)
+               IF (FLAG(15)) THEN
+                  JTRLVL = 0
+                  CALL TRACTL(JTRLVL,WRK(KCMO),WRK(KWU),LWU)
+               END IF
+               FLAG(14) =.TRUE. ! integral transformation not needed
                GO TO 700
             END IF
             GO TO 800
@@ -977,7 +1011,17 @@ C     If (not noupdate or not neo_always or not nr_always) then
          LOCAL = LOCAL .AND. (ABS(SHFLVL) .LT. SHFLCL)
          LOCAL = LOCAL .AND. ITBCK .EQ. 0
          IF ( LOCAL ) THEN
-            IF (.NOT. FLAG(37)) THEN
+            IF (.NOT. FLAG(37) .AND. FLAG(15)) THEN
+C              Nov 2026 hjaaj: UPDST needs NEWORB = exp(-ROTKAPPA) OLDORB,
+C              which is not true after transformation to natural orbitals
+C              in SIRSAV; switch off .TRACI and activate UPDATE after
+C              the next NEO iteration.
+               WRITE (LUPRI,'(/A/A)') ' Local region, transformation'//
+     &         ' to natural orbitals (.TRACI) switched off,',
+     &         ' UPDATE will be activated after next NEO iteration'
+               FLAG(15) = .FALSE.
+               TRACIS   = .TRUE.
+            ELSE IF (.NOT. FLAG(37)) THEN
                WRITE (LUPRI,'(/A)') ' Local region, UPDATE activated'
                UPDATE = .TRUE.
                DONR   = .FALSE.
@@ -1003,13 +1047,14 @@ C
       IF (IPRI6 .GT. 0) WRITE (LUPRI,'(/A,F15.2,A)')
      *   ' --- Time used in this macro iteration :',TIMMAC,' seconds.'
 C
-      IINFO(1)  = ITMAC
-      DINFO(1)  = EMY
-      DINFO(2)  = EACTIV
-      DINFO(3)  = EMCSCF
-      DINFO(16) = TIMMAC
-      DINFO(18) = TIMITR
-      WRITE (LUINF) DINFO,IINFO
+      IF (IINFO(1) .NE. -999) THEN ! code for not writing info record after UPDATE
+         DINFO(1)  = EMY
+         DINFO(2)  = EACTIV
+         DINFO(3)  = EMCSCF
+         DINFO(16) = TIMMAC
+         DINFO(18) = TIMITR
+         WRITE (LUINF) DINFO,IINFO
+      END IF
 C
       IF (IPRSTAT .GT. 1) THEN
          WRITE (LUSTAT,'(//A/A/)')
@@ -1091,6 +1136,9 @@ C
 C We have converged...
 C
   800 CONTINUE
+C     restore .TRACI if switched off for an UPDATE which was not started
+      IF (TRACIS) FLAG(15) = .TRUE.
+      TRACIS = .FALSE.
       CALL GETTIM(T_opt, W_opt)
       T_opt = T_opt - T_start
       W_opt = W_opt - W_start
