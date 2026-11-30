@@ -159,8 +159,8 @@ C
             GO TO 9999
          END IF
 
-         CALL TRA_MO_TO_NO(DV,WRK(KFREE),WRK(KCMO),AOCC) ! NO or diagonalizing FDAC
-C        CALL TRA_MO_TO_NO(DV,UNO,CMO,AOCC)
+         CALL TRA_MO_TO_NO(DV,WRK(KFREE),WRK(KCMO),AOCC,IPRMUL) ! NO or diagonalizing FDAC
+C        CALL TRA_MO_TO_NO(DV,UNO,CMO,AOCC,IPRINT)
 
          DO I = 1, NASHT
             IX = ISX(NISHT+I)
@@ -1167,10 +1167,10 @@ C
       QQsum = DASUM(3,QQFAC,1)
       also_CMXYZ = QQsum .gt. 1.d-6 ! only calculate for CMXYZ if DIPORG is not center-of-mass
       IF (also_CMXYZ) THEN
-         WRITE(LUPRI,'(A,3F10.5,A)') ' Origin of second order moments:',
-     &   DIPORG(1:3), ' bohr'
+         WRITE(LUPRI,'(A,3(1X,F10.5),A)')
+     &   ' Origin of second order moments:', DIPORG(1:3), ' bohr'
       ELSE
-         WRITE(LUPRI,'(A,3F10.5,A)')
+         WRITE(LUPRI,'(A,3(1X,F10.5),A)')
      &   ' Second order moments are relative to center-of-mass:',
      &   CMXYZ(1:3), ' bohr'
       END IF
@@ -1179,8 +1179,8 @@ C
 !     END IF
  1002 FORMAT(/' Occupation weighted orbital second order moments',
      *       /' (except <r2> which shows spatial extent of orbital)'
-     *      //' Orbital',5X,'XX',7X,'YY',7X,'ZZ',7X,'XY',7X,'XZ',
-     *         7X,'YZ',7X,'RR         <r2>',/)
+     *      //' Orbital',6X,'XX',8X,'YY',8X,'ZZ',8X,'XY',8X,'XZ',
+     *         8X,'YZ',8X,'RR         <r2>',/)
 C
       ELQPOL(1:6) = 0.0D0
 C
@@ -1229,7 +1229,7 @@ C
             IF (IPRMUL .GE. 0) THEN
                IP = IORBI + ICC
                WRITE (LUPRI,1003) IP,(QUPOL(ICOMP),ICOMP=1,6),RR,R2
- 1003          FORMAT(I5,6X,7F9.4,F11.4)
+ 1003          FORMAT(I5,6X,7(1X,F9.4),1X,F11.4)
             END IF
 C
    80    CONTINUE ! ICC = 1, NOCCI
@@ -1252,7 +1252,7 @@ C     *****     Print out the total electronic quadrupole moments
 C     *****     Print out the nuclear quadrupole moments
 C     *****     Print out the total quadrupole moments
 C
- 1004 FORMAT(A,6F9.4,'    trace =',F9.4)
+ 1004 FORMAT(A,6(1X,F9.4),'    trace =',1X,F9.4)
       SUM_e = ELQPOL(1) + ELQPOL(2) + ELQPOL(3)
       SUM_n = QPOL_nuc(1) + QPOL_nuc(2) + QPOL_nuc(3)
       QPOL_tot(1:6) = QPOL_nuc(1:6) + ELQPOL(1:6)
@@ -1273,8 +1273,8 @@ C
          QOPOL(6)=QPOL_tot(6)-  QQFAC(2)*DIPOL(3)-QQFAC(3)*DIPOL(2)
          SUMR    =QOPOL(1) + QOPOL(2) + QOPOL(3)
          WRITE(LUPRI,1007) CMXYZ(1:3),QOPOL,SUMR
- 1007 FORMAT(/10X,'Quadrupole moments relative to mass center',3F10.6,
-     *       //8X,6F9.4,'; Trace',F9.4)
+ 1007 FORMAT(/10X,'Quadrupole moments relative to mass center',
+     *       3(1X,F10.6),//10X,6(1X,F9.4),'; Trace',1X,F9.4)
       end if ! also_CMXYZ
 C
 C     *****     Diagonalize quadrupole moment tensor
@@ -1296,9 +1296,10 @@ C
       ELSE
          WRITE(LUPRI,1009) CMXYZ(1:3)
       END IF
- 1008 FORMAT(/6X,'Diagonalization of quadrupole tensor, origin',3F10.6)
+ 1008 FORMAT(/6X,'Diagonalization of quadrupole tensor, origin',
+     &          3(1X,F10.6))
  1009 FORMAT(/6X,'Diagonalization of quadrupole tensor relative',
-     &          ' to mass center',3F9.6)
+     &          ' to mass center',3(1X,F10.6))
       WRITE(LUPRI,'(6X,A)') 'The quadrupole tensor:'
       call outpak(a,3,1,lupri)
       CALL DUNIT(EIVR,3)

@@ -68,8 +68,10 @@ C
 C     Work space for general contraction:
 C
       IF (GEN12) THEN
-         LSCR1 = NUCR1*NORR2*NUC34
-         LSCR2 = NUCR1*NUCR2*NUC34
+C        hjaaj Nov 2026: with primitive screening in ODCGEN we may have
+C        NUCR1 .lt. NORR1 or NUCR2 .lt. NORR2, see C1CONT
+         LSCR1 = MAX(NUCR1,NORR1)*NORR2*NUC34
+         LSCR2 = NUCR1*MAX(NUCR2,NORR2)*NUC34
       ELSE
          LSCR1 = 0
          LSCR2 = 0
@@ -319,6 +321,9 @@ C
       DIMENSION INCDPT(3,3), ITYDPT(3,3)
       DATA INCDPT/2, 0, 0, 0, 2, 0, 0, 0, 2/
       DATA ITYDPT/5, 1, 1, 1, 5, 1, 1, 1, 5/
+C     scratch for E-coefficients and term lists (kept between calls)
+      REAL*8,  ALLOCATABLE, SAVE :: EK(:,:)
+      INTEGER, ALLOCATABLE, SAVE :: KTUVK(:), KLIST(:), INDTK(:)
 C
 
 C
@@ -387,36 +392,86 @@ C
                   WRITE (LUPRI,'(1X,A,3I5)')'Loop parameters V:',
      &                                       MINV,MAXV,INCRMV
                END IF
-               CALL DZERO(HCPRIM,NTUV34*NU1234)
 C
+C              hjaaj Nov 2026: loop order changed for better cache use
+C              (was: for each (T,U,V) term, loop over all TUV and all
+C              NU1234 primitive quartets, i.e. HCPRIM was read and written
+C              once per term). Now: E-coefficients EK(I,K) for each
+C              primitive pair I and term K are calculated first, then for
+C              each TUV and I the terms are summed for the NUC34 elements
+C              of HCPRIM(1+(I-1)*NUC34 : I*NUC34, TUV), which stay in cache.
+C              The terms are summed in the same order as before.
+C
+               NTERMX = ((MAXT-MINT)/INCRMT + 1)
+     &                * ((MAXU-MINU)/INCRMU + 1)
+     &                * ((MAXV-MINV)/INCRMV + 1)
+               IF (ALLOCATED(EK)) THEN
+                  IF (SIZE(EK,1) .LT. NUC12 .OR. SIZE(EK,2) .LT. NTERMX)
+     &               DEALLOCATE(EK, KTUVK, KLIST, INDTK)
+               END IF
+               IF (.NOT. ALLOCATED(EK)) THEN
+                  ALLOCATE(EK(MAX(NUC12,MXUC12),NTERMX), KTUVK(NTERMX),
+     &                     KLIST(NTERMX), INDTK(NTERMX))
+               END IF
+               NTERM = 0
                DO 300 V = MINV, MAXV, INCRMV
                DO 300 U = MINU, MAXU, INCRMU
                DO 300 T = MINT, MAXT, INCRMT
-C
+                  NTERM = NTERM + 1
+                  KTUVK(NTERM) = INDHER(T,U,V)
                   DO 400 I = 1, NUC12
-                     ECOEFI = COEF12(I,T,L1,L2,1,1)
-     &                      * COEF12(I,U,M1,M2,2,1)
-     &                      * COEF12(I,V,N1,N2,3,1)
-                     IJ = (I - 1)*NUC34
-                     DO 410 J = 1, NUC34
-                        ETUV(IJ + J) = ECOEFI
-  410                CONTINUE
+                     EK(I,NTERM) = COEF12(I,T,L1,L2,1,1)
+     &                           * COEF12(I,U,M1,M2,2,1)
+     &                           * COEF12(I,V,N1,N2,3,1)
   400             CONTINUE
-C
-                  ITUV = INDHER(T,U,V)
-                  IODD = IODDHR(ITUV)
-                  INDS = INDHSQ(ITUV)
-                  DO 500 TUV = 1, NTUV34
-                  IF (IODD .EQ. IODDHR(TUV)) THEN
-                     INDT = INDHVC(INDS + INDHSQ(TUV))
-                     DO 510 I = 1, NU1234
-                        HCPRIM(I,TUV) = HCPRIM(I,TUV)
-     &                        + ETUV(I)*HERINT(I,INDT)
-  510                CONTINUE
-                  END IF
-C
-  500             CONTINUE
   300          CONTINUE
+C
+               DO 500 TUV = 1, NTUV34
+                  NK = 0
+                  DO 450 K = 1, NTERM
+                     ITUV = KTUVK(K)
+                     IF (IODDHR(ITUV) .EQ. IODDHR(TUV)) THEN
+                        NK = NK + 1
+                        KLIST(NK) = K
+                        INDTK(NK) = INDHVC(INDHSQ(ITUV) + INDHSQ(TUV))
+                     END IF
+  450             CONTINUE
+                  DO 510 I = 1, NUC12
+                     IJ = (I - 1)*NUC34
+                     DO 520 J = 1, NUC34
+                        HCPRIM(IJ+J,TUV) = D0
+  520                CONTINUE
+C                    hjaaj Nov 2026: four terms per pass over J (unroll
+C                    and jam), i.e. HCPRIM is loaded and stored once per
+C                    four FMAs; same summation order.
+                     NK4 = NK - MOD(NK,4)
+                     DO 530 KK = 1, NK4, 4
+                        E1 = EK(I,KLIST(KK  ))
+                        E2 = EK(I,KLIST(KK+1))
+                        E3 = EK(I,KLIST(KK+2))
+                        E4 = EK(I,KLIST(KK+3))
+                        IT1 = INDTK(KK  )
+                        IT2 = INDTK(KK+1)
+                        IT3 = INDTK(KK+2)
+                        IT4 = INDTK(KK+3)
+                        DO 540 J = 1, NUC34
+                           HCPRIM(IJ+J,TUV) = HCPRIM(IJ+J,TUV)
+     &                                      + E1*HERINT(IJ+J,IT1)
+     &                                      + E2*HERINT(IJ+J,IT2)
+     &                                      + E3*HERINT(IJ+J,IT3)
+     &                                      + E4*HERINT(IJ+J,IT4)
+  540                   CONTINUE
+  530                CONTINUE
+                     DO 535 KK = NK4 + 1, NK
+                        ECOEFI = EK(I,KLIST(KK))
+                        INDT   = INDTK(KK)
+                        DO 545 J = 1, NUC34
+                           HCPRIM(IJ+J,TUV) = HCPRIM(IJ+J,TUV)
+     &                                      + ECOEFI*HERINT(IJ+J,INDT)
+  545                   CONTINUE
+  535                CONTINUE
+  510             CONTINUE
+  500          CONTINUE
 C
                IF (FINDPT .OR. DPTINT) THEN
 C
@@ -1036,8 +1091,10 @@ C     In:  HCPRIM(NUC34,NUC12,NTUV)
 C
 C     Out: HCCNT(NUC34,NORB12,NTUV)
 C
-C     Scratch: SCR1(NUC34,NUCR1*NORR2)
-C              SCR2(NUCR1*NUCR2*NUC34)
+C     Scratch: SCR1(NUC34,MAX(NUCR1,NORR1)*NORR2)
+C              SCR2(NUC34,NUCR1*MAX(NUCR2,NORR2))
+C              (NUCR1 .lt. NORR1 etc. is possible after screening of
+C               primitives in ODCGEN, hjaaj Nov 2026)
 C
 #include "implicit.h"
       PARAMETER (D1 = 1.0D0, D0 = 0.0D0)
@@ -1045,7 +1102,7 @@ C
       DIMENSION HCPRIM(NUC34,NUC12,NTUV), HCCNT(NUC34,NORB12,NTUV),
      &          CONT1(*), CONT2(*), NPCO1(NSET1,2), NPCO2(NSET2,2),
      &          NUCS12(*), IODDHR(*), NPNT12(NUC1*NUC2,2), NRED12(*),
-     &          SCR1(NUC34,NUCR1*NORR2), SCR2(NUC34,NUCR1*NUCR2)
+     &          SCR1(NUC34,*), SCR2(NUC34,*)
 #include "twoao.h"
 C
 C     Case (i): No contraction

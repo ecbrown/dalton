@@ -31,6 +31,7 @@ option(ENABLE_BOUNDS_CHECK   "Enable bounds check"                              
 option(ENABLE_CODE_COVERAGE  "Enable code coverage"                             OFF)
 option(ENABLE_MPI            "Enable MPI parallelization"                       OFF)
 option(ENABLE_STATIC_LINKING "Enable static libraries linking"                  OFF)
+option(ENABLE_NATIVE_ARCH    "Optimize for the CPU of this machine (-march=native, -xHost, -tp=native); executable may not run on other CPUs" ON)
 option(ENABLE_GEN1INT        "Enable Gen1Int library"                           ON)
 option(ENABLE_PELIB          "Enable Polarizable Embedding (PE) library"        ON)
 option(ENABLE_PDE            "Enable PDE calculations (requires HDF5)"          OFF)

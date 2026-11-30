@@ -44,22 +44,12 @@ C
 #include "ccfield.h"      
 #include "r12int.h"       
 #include "eribuf.h"        
+#include "ccslvinf.h"
 Cholesky
 #include "chodbg.h"       
-CSPAS:8/11-13: The following common blocks are probably not needed
-C#include "inftap.h"
-C#include "ccfop.h"
-C#include "leinf.h"
-C#include "cbieri.h"
-C#include "cch2d.h"
-CCholesky
-C#include "cc_cho.h"
-C#include "ccdeco.h"
-C#include "chomp2.h"
-C#include "chocc2.h"
-CC
-C#include "center.h"
-CKeinSPASmehr
+! ccom.h : DOCART
+#include "maxaqn.h"
+#include "ccom.h"
 C
       CHARACTER WORD*7
 C
@@ -166,12 +156,14 @@ C
       FREEZE = .FALSE.
       ONLYMO = .FALSE.
       CCSLV  = .FALSE.
-CSPAS:8/11-13: NCCSLV of ccslvinf.h is initialized here, but this common block
-C              was not included in CC_INPUT
-C     NCCSLV = 0
-CKeinSPASmehr
 
-      HERDIR = .FALSE.
+      NCCSLV = 0 ! in ccslvinf.h
+
+      IF (DOCART) THEN ! Cartesian basis functions are not implemented in eri
+         HERDIR = .TRUE.
+      ELSE
+         HERDIR = .FALSE.
+      END IF
 
       NOSORT = .FALSE.
 

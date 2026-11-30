@@ -40,8 +40,17 @@
   Previously all MPI workers read the grid from their own DALTON.QUAD.nnnnn file - this change removes an I/O bottleneck if you run with many workers. (H. J. Aa. Jensen)
 - Performance improvement for .FCKTRA integral transformation: the second order integral transformation (gg|aa) plus (ga|ga)=\<gg|aa\> has been implemented.
   Used in MCSCF, MC-srDFT wave function optimization and linear response. Previously a third order transformation (gg|ga) was necessary. (H. J. Aa. Jensen)
-- Possibility to speed-up MP2-NO by neglecting two-electron MO integrals abs value less than new threhshold \.THR2EL. (H. J. Aa. Jensen)
+- Possibility to speed-up MP2-NO by neglecting two-electron MO integrals abs value less than new threshold \.THR2EL. (H. J. Aa. Jensen)
 - New option \.MP2special for cheaper, approximate MP2 initial guess orbitals for MCSCF/MCsrDFT, without compromising MCSCF convergence. (H. J. Aa. Jensen)
+- Faster two-electron integrals (HERMIT), in particular for generally contracted basis sets (e.g. ANO-RCC, and cc-pVXZ from the Dalton basis library):
+  screening of negligible primitive pairs for generally contracted shells reactivated (it had been disabled since 2005 because it gave wrong integrals;
+  the scratch arrays were too short when screening leaves fewer primitives than contracted functions in a shell),
+  and better cache use and fewer memory accesses in the transformation of the primitive integrals (C10INT) and in the Hermite recursion (HERI).
+  Together with the compiler flag changes below approx. factor 4 faster integral generation for a test case with 604 primitive / 209 contracted functions. (H. J. Aa. Jensen)
+- New cmake option ENABLE\_NATIVE\_ARCH, default ON: optimize for the CPU of the build machine (-march=native for GNU, -xHost for Intel, -tp=native for NVHPC compilers),
+  e.g. 15% faster two-electron integrals with gfortran. Use setup --portable (-DENABLE\_NATIVE\_ARCH=OFF) if the executable will be used on other (older) CPUs,
+  e.g. for Docker images, clusters with different node types, or distributed executables (with NVHPC, --portable gives -tp=x86-64-v3). (H. J. Aa. Jensen)
+- Removed legacy compiler flags, most importantly -ffloat-store for GNU compilers (only useful for 32-bit x87 floating point); ca. 20% less total CPU time for the test suite with gfortran. (H. J. Aa. Jensen)
 
 ### Basis set changes
 - Corrected exponents and/or coefficients in the following cases (thanks to AI):

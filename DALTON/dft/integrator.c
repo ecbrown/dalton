@@ -857,10 +857,16 @@ void dft_block_invariants(const DftIntegratorBl *grid, integer start, integer en
             v->tau[spin]=grid->needtau ? scale*grid->tau[q] : 0;
             v->lapl[spin]=grid->needlap ? scale*grid->lapl[q] : 0;
         }
-        if (grid->dogga) for (int k=0;k<3;++k) {
-            v->sigma[0]+=scale*scale*a[k]*a[k];
-            v->sigma[1]+=scale*scale*a[k]*b[k];
-            v->sigma[2]+=scale*scale*b[k]*b[k];
+        if (grid->dogga) {
+            for (int k=0;k<3;++k) {
+                v->sigma[0]+=scale*scale*a[k]*a[k];
+                v->sigma[1]+=scale*scale*a[k]*b[k];
+                v->sigma[2]+=scale*scale*b[k]*b[k];
+            }
+            /* Closed shell: the singlet code requires bitwise identical spin
+             * channels, which FMA/vectorization (e.g. -march=native) does not
+             * guarantee for the three sums above. */
+            if (b==a) v->sigma[1]=v->sigma[2]=v->sigma[0];
         }
     }
 }

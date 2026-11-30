@@ -2124,10 +2124,10 @@ C      GO TO 1200
  2700  CALL HAMINP(WORD,INPERR,ALLOPT)
        GO TO 910
  2800  MSYM = NSYM
-       CALL CC_INPUT(WORD,IREST,MSYM)
+       CALL CC_INPUT(WORD,IREST,MSYM)   ! *CC INPUT
        IF (NSYM .NE. MSYM) THEN
           CALL QUIT(
-     &       'CC_INPUT ERROR: NSYM from SIRIFC .ne. NSYM in this run')
+     &       '*CC INPUT ERROR: NSYM from SIRIFC .ne. NSYM in this run')
        END IF
        GOTO 910
  2900  CALL DFTINP(WORD,ALLOPT)

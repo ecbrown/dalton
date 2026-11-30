@@ -1,15 +1,5 @@
 if(CMAKE_C_COMPILER_ID MATCHES GNU)
-    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -std=c99 -DRESTRICT=restrict -DFUNDERSCORE=1 -DHAVE_NO_LSEEK64 -ffloat-store -Wall")
-    if(${CMAKE_SYSTEM_PROCESSOR} MATCHES "i386")
-        set(CMAKE_C_FLAGS
-            "${CMAKE_C_FLAGS} -m32"
-            )
-    endif()
-    if(${CMAKE_SYSTEM_PROCESSOR} MATCHES "x86_64")
-        set(CMAKE_C_FLAGS
-            "${CMAKE_C_FLAGS} -m64"
-            )
-    endif()
+    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -std=c99 -DRESTRICT=restrict -DFUNDERSCORE=1 -DHAVE_NO_LSEEK64 -Wall")
     set(CMAKE_C_FLAGS_DEBUG   "-Og -g3")
     set(CMAKE_C_FLAGS_RELEASE "-g1 -O3 -ffast-math -funroll-loops -ftree-vectorize -Wno-unused")
     set(CMAKE_C_FLAGS_PROFILE "${CMAKE_C_FLAGS_RELEASE} -g -pg")
@@ -56,6 +46,25 @@ if(CMAKE_C_COMPILER_ID MATCHES Cray)
     set(CMAKE_C_FLAGS_DEBUG   "-g -O0")
     set(CMAKE_C_FLAGS_RELEASE " ")
     set(CMAKE_C_FLAGS_PROFILE "-g")
+endif()
+
+if(ENABLE_NATIVE_ARCH)
+    # optimize for the CPU of the build machine (also instruction set extensions
+    # such as AVX-512); the executable may not run on other (older) CPUs
+    if(CMAKE_C_COMPILER_ID MATCHES GNU OR CMAKE_C_COMPILER_ID MATCHES Clang)
+        set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -march=native")
+    elseif(CMAKE_C_COMPILER_ID MATCHES Intel)
+        set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -xHost")
+    elseif(CMAKE_C_COMPILER_ID MATCHES NVHPC)
+        set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -tp=native")
+    else()
+        message(WARNING "ENABLE_NATIVE_ARCH: no native-architecture flag known for C compiler ${CMAKE_C_COMPILER_ID}")
+    endif()
+elseif(CMAKE_C_COMPILER_ID MATCHES NVHPC AND CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64")
+    # NVHPC compiles for the CPU of the build machine by default (-tp=host);
+    # x86-64-v3 (AVX2, e.g. Intel Haswell and newer) is portable to all
+    # recent x86-64 CPUs (and the minimum for nvfortran 25.3)
+    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -tp=x86-64-v3")
 endif()
 
 if(DEFINED EXTRA_C_FLAGS)
