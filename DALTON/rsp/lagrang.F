@@ -327,7 +327,7 @@ C     CALL RSPEVE(IBTYP,EIVAL,EIVEC,BVECS,WRK,NBX,IBOFF)
       END IF
       CALL DCOPY(KZYVAR,WRK(KBVECS),1,WRK(1),1)
       IF ( IPRRSP.GE.10 ) THEN
-         CALL HEADER(LABEL, LUPRI)
+         CALL HEADER(LABEL, -1)
          CALL OUTPUT(WRK, 1, KZVAR, 1, 2, KZVAR, 2, 1, LUPRI)
       END IF
       CALL WRTRSP(                                                      &
