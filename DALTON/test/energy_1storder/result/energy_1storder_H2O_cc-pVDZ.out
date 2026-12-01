@@ -158,7 +158,7 @@
   Hans Agren,                  KTH Stockholm,             Sweden      (SIRIUS module, RESPONS, MC-SCRF solvation)
  --------------------------------------------------------------------------------
 
-     Date and time (Linux)  : Mon Nov 30 23:59:49 2026
+     Date and time (Linux)  : Wed Dec  2 11:48:04 2026
      Host name              : adm-110765.pc.sdu.dk                    
 
  * Work memory size             :    64000000 =  488.28 megabytes.
@@ -194,9 +194,9 @@ Compilation information
                           | pack95_lp64.a;/opt/intel/oneapi/mkl/2026.2/lib/int
                           | el64/libmkl_intel_lp64.so
  Static linking           | OFF
- Last Git revision        | c231f0e21870555df21110df2027fb117cd953e6
+ Last Git revision        | 96d6e09308cce99958ba8504049ff01a9b77d61f
  Git branch               | hj-update-master
- Configuration time       | 2026-11-30 23:59:17.742400
+ Configuration time       | 2026-12-02 11:47:53.622049
 
  * Sequential calculation.
 
@@ -611,7 +611,7 @@ Calculation of 2-electron integrals are postponed until they are needed.
  **********************************************************************
 
  
-     Date and time (Linux)  : Mon Nov 30 23:59:49 2026
+     Date and time (Linux)  : Wed Dec  2 11:48:04 2026
      Host name              : adm-110765.pc.sdu.dk                    
 
  Title lines from ".mol" input file:
@@ -800,7 +800,7 @@ Calculating AOSUPINT
 --------------------------------------------------------------------------------
 
 
- CPU and wall time for SCF :       0.017       0.017
+ CPU and wall time for SCF :       0.016       0.015
 
 
  ----- Output from SIRIUS MP2 module -----
@@ -845,7 +845,7 @@ Calculating AOSUPINT
 
  - Neglecting MO integrals abs value less than  1.00D-06
 
- 2-el. integral transformation level 5: Total CPU and WALL times (sec)       0.004       0.004
+ 2-el. integral transformation level 5: Total CPU and WALL times (sec)       0.004       0.005
 
  MP2 move   0.099313 electrons to unoccupied HF orbitals
 
@@ -892,7 +892,7 @@ Calculating AOSUPINT
  ----- Output from SIRIUS CI module (CICTL) -----
 
 
- 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.002
+ 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.003
 
  (CIST1) 8 lowest diagonal elements:
 
@@ -1062,7 +1062,7 @@ Occupation numbers of the active natural orbitals:
  - CSF AND ORBITAL STEP LENGTHS        0.004712954348    0.019022063050
  - STEP REDUCED TO                     0.008138600261
 
- 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.002
+ 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.001
 
 
  Total MCSCF energy       :      -76.147572176704330       (UPD      5)
@@ -1144,7 +1144,7 @@ Occupation numbers of the active natural orbitals:
  - CSF AND ORBITAL STEP LENGTHS        0.004009897139    0.023911477949
  - STEP REDUCED TO                     0.005233621750
 
- 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.001
+ 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.002
 
 
  Total MCSCF energy       :      -76.147599956360921       (UPD      8)
@@ -1168,7 +1168,7 @@ Occupation numbers of the active natural orbitals:
  UPDATE STEP LENGTH, MAX STEP          0.010241875278    0.010467243501
  - CSF AND ORBITAL STEP LENGTHS        0.003691324638    0.009553540266
 
- 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.001
+ 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.002
 
 
  Total MCSCF energy       :      -76.147601339365238       (UPD      9)
@@ -1220,7 +1220,7 @@ Occupation numbers of the active natural orbitals:
  UPDATE STEP LENGTH, MAX STEP          0.003743610672    0.004096750111
  - CSF AND ORBITAL STEP LENGTHS        0.001638391953    0.003366050011
 
- 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.002
+ 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.001
 
 
  Total MCSCF energy       :      -76.147613925265077       (UPD     11)
@@ -1268,7 +1268,7 @@ Occupation numbers of the active natural orbitals:
  UPDATE STEP LENGTH, MAX STEP          0.000271745747    0.002021813277
  - CSF AND ORBITAL STEP LENGTHS        0.000168320589    0.000213339941
 
- 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.002
+ 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.001
 
 
  Total MCSCF energy       :      -76.147614153337969       (UPD     13)
@@ -1292,7 +1292,7 @@ Occupation numbers of the active natural orbitals:
  UPDATE STEP LENGTH, MAX STEP          0.000068000549    0.001268112272
  - CSF AND ORBITAL STEP LENGTHS        0.000026608606    0.000062578405
 
- 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.001
+ 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.002
 
 
  Total MCSCF energy       :      -76.147614156525094       (UPD     14)
@@ -1340,7 +1340,7 @@ Occupation numbers of the active natural orbitals:
  UPDATE STEP LENGTH, MAX STEP          0.000039049660    0.000097426786
  - CSF AND ORBITAL STEP LENGTHS        0.000024431126    0.000030463027
 
- 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.002
+ 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.001
 
 
  Total MCSCF energy       :      -76.147614159003155       (UPD     16)
@@ -1364,7 +1364,7 @@ Occupation numbers of the active natural orbitals:
  UPDATE STEP LENGTH, MAX STEP          0.000013273390    0.000077941429
  - CSF AND ORBITAL STEP LENGTHS        0.000009266391    0.000009503519
 
- 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.001
+ 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.002
 
 
  Total MCSCF energy       :      -76.147614159327105       (UPD     17)
@@ -1388,13 +1388,13 @@ Active orbitals have been transformed to natural orbitals
 Occupation numbers of the active natural orbitals:
        1.989081  1.976437  0.024209  0.011251  1.981381       0.017799  1.974628  0.025215
 
- Total time for update:                        0.07
+ Total time for update:                        0.06
 
 
  ==> after UPDATE: recalculating gradient for SIRIFC
 
 
- 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.001
+ 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.002
 
 
  --- MACRO ITERATION  2 ---
@@ -1482,7 +1482,7 @@ Occupation numbers of the active natural orbitals:
 --------------------------------------------------------------------------------
 
 
- CPU and wall time for MCSCF :       0.081       0.081
+ CPU and wall time for MCSCF :       0.078       0.078
 
 
                      .----------------------------------------.
@@ -1491,8 +1491,10 @@ Occupation numbers of the active natural orbitals:
 
 
  
-     Date and time (Linux)  : Mon Nov 30 23:59:49 2026
+     Date and time (Linux)  : Wed Dec  2 11:48:04 2026
      Host name              : adm-110765.pc.sdu.dk                    
+
+ Negative iteration numbers are first-order iterations.
 
 
   ITER ITMIC     EMCSCF           GRDNRM        RATIO      STPLNG
@@ -1544,7 +1546,7 @@ Occupation numbers of the active natural orbitals:
   ITER ITMIC NCLIN NOLIN   TIMMAC    TIMITR    TIMMIC    TIMLIN    TIMMIC/ITMIC
  ------------------------------------------------------------------------------
 
-    1     0     0     0      0.00      0.00      0.00      0.00
+    1     0     0     0      0.01      0.00      0.00      0.00
    -1     0     0     0      0.00      0.00      0.00      0.00
    -2     0     0     0      0.00      0.00      0.00      0.00
    -3     0     0     0      0.00      0.00      0.00      0.00
@@ -1653,7 +1655,7 @@ Occupation numbers of the active natural orbitals:
 @    Final gradient norm:           0.000004408808
 
  
-     Date and time (Linux)  : Mon Nov 30 23:59:49 2026
+     Date and time (Linux)  : Wed Dec  2 11:48:04 2026
      Host name              : adm-110765.pc.sdu.dk                    
 
  Occupancies of natural orbitals
@@ -1708,7 +1710,7 @@ H_a _2 2pz    -0.0000    0.0061    0.0001    0.0038    0.0055    0.0000    0.000
 
       End of orbital population output
 
-File label for MO orbitals:  30Nov26   (CNOORB)
+File label for MO orbitals:   2Dec26   (CNOORB)
 
  (Only coefficients > 0.0100 are printed.)
 
@@ -1896,7 +1898,7 @@ POPANA: Occupation of active orbitals:
   Total wall time used in SIRIUS :   0.11 seconds
 
  
-     Date and time (Linux)  : Mon Nov 30 23:59:49 2026
+     Date and time (Linux)  : Wed Dec  2 11:48:04 2026
      Host name              : adm-110765.pc.sdu.dk                    
 
 
@@ -1908,5 +1910,5 @@ POPANA: Occupation of active orbitals:
   Total wall time used in DALTON:   0.13 seconds
 
  
-     Date and time (Linux)  : Mon Nov 30 23:59:49 2026
+     Date and time (Linux)  : Wed Dec  2 11:48:04 2026
      Host name              : adm-110765.pc.sdu.dk                    

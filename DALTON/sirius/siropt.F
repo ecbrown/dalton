@@ -279,8 +279,9 @@ C        3*NVAR space for one Bvec, one Svec, and diagonal)
 C.. 1.3 .. (SIRNEO)
 C.. 1.4 .. (SIRUPD)
 C     Nov 2026 hjaaj: was KREFU = KWRK10 = KGTOT, then the CREF copy
-C     destroyed the CI gradient before it was copied to KGRDU.
-      KREFU  = KWRK12
+C     destroyed the CI gradient before it was copied to KGRDU;
+C     KWRKG: after ERLM (solvent)
+      KREFU  = KWRKG
       KGRDU  = KREFU + NVAR
       KWU    = KGRDU + NVAR
       LWU    = LFREE - KWU
@@ -531,38 +532,15 @@ C        CALL UPDGRD(IGRTYP,REF1,CMO1,DV,PV,GRD,EMY,
 C    *               EACTIV,FC,FV,DIAOR,INDXCI,WRK,LFREE)
       END IF
 C
-C     hj-861130 solvent contribution, ESOLT is saved in /INFOPT/
+C     Embedding contributions to energy and gradient
+C     (ESOLT is saved in /INFOPT/)
 C
-      IF (SOLVNT) THEN
-         CALL SOLGRD(WRK(KCREF),WRK(KCMO),WRK(KCINDX),WRK(KDV),
+      IF (EMBEDDING) THEN
+         CALL GRAD_EMBEDDING(WRK(KCREF),WRK(KCMO),WRK(KCINDX),WRK(KDV),
      &               WRK(KGTOT),ESOLT,WRK(KERLM),WRK(KWRKG),LWRKG)
-C        CALL SOLGRD(CREF,CMO,INDXCI,DV,G,ESOLT,ERLM,WRK,LFREE)
-      ELSEIF (PCM) THEN
-         CALL PCMGRD(WRK(KCREF),WRK(KCMO),WRK(KCINDX),WRK(KDV),
-     %               WRK(KGTOT),ESOLT,WRK(KWRKG),LWRKG)
-      ELSEIF (QMMM) THEN
-         CALL PEGRD(WRK(KCREF),WRK(KCMO),WRK(KCINDX),WRK(KDV),
-     &               WRK(KGTOT),ESOLT,WRK(KWRKG),LWRKG)
-      ELSE IF (USE_PELIB()) THEN
-         CALL PELIB_IFC_GRAD(WRK(KCREF), WRK(KCMO), WRK(KCINDX),
-     &                       WRK(KDV), WRK(KGTOT), ESOLT,
-     &                       WRK(KWRKG), LWRKG)
       ELSE
          ESOLT = D0
       END IF
-C----------------
-C CBN+JK 03.01.06
-C----------------
-      IF (QM3) THEN
-         CALL QM3GRAD(WRK(KCREF),WRK(KCMO),
-     &                WRK(KCINDX),WRK(KGTOT),
-     &                EQM3,WRK(KWRKG),LWRKG,IPRSOL)
-      ELSE
-         EQM3=D0
-      END IF
-C----------------
-C CBN+JK 03.01.06
-C----------------
       GNRMSV = GNORM(3)
       CALL GRDINF(GNORM,WRK(KGTOT))
 C
@@ -576,7 +554,7 @@ C
       END IF
 C
 C----------------
-      EMCSCF = POTNUC + EMY + EACTIV + ESOLT + EQM3 + ESRDFTY + EDFTY
+      EMCSCF = POTNUC + EMY + EACTIV + ESOLT + ESRDFTY + EDFTY
 C----------------
 C
       IF (ITABS .GT. 0) THEN
@@ -600,14 +578,14 @@ chj   IF (P6FLAG(1)) THEN
 chj   END IF
       IF (SOLVNT)      WRITE (LUW4,1016) ESOLT
       IF (PCM)         WRITE (LUW4,1019) ESOLT
-      IF (QM3)         WRITE (LUW4,1017) EQM3
+      IF (QM3)         WRITE (LUW4,1017) ESOLT
       IF (QMMM)        WRITE (LUW4,1017) ESOLT
       IF (USE_PELIB()) WRITE (LUW4,1021) ESOLT
       WRITE (LUW4,1020) GNORM(3),GNORM(1),GNORM(2)
       IF (LUPRI.NE.LUW4) THEN
          IF (SOLVNT)      WRITE (LUPRI,1016) ESOLT
          IF (PCM)         WRITE (LUPRI,1019) ESOLT
-         IF (QM3)         WRITE (LUPRI,1017) EQM3
+         IF (QM3)         WRITE (LUPRI,1017) ESOLT
          IF (QMMM)        WRITE (LUPRI,1017) ESOLT
          IF (USE_PELIB()) WRITE(LUPRI,1021) ESOLT
          WRITE (LUPRI,1020) GNORM(3),GNORM(1),GNORM(2)
@@ -745,24 +723,9 @@ C                    need higher int. transf. level for NEO/NR
      *                  WRK(KPV),WRK(KFC),WRK(KFV),WRK(KFQ),WRK(KFCAC),
      *                  WRK(KH2AC),WRK(KGTOT),EMY,EACTIV,
      &                  WRK(KWRKG),LWRKG)
-                  IF (SOLVNT) THEN
-                     CALL SOLGRD(WRK(KCREF),WRK(KCMO),WRK(KCINDX),
-     *                  WRK(KDV),WRK(KGTOT),ESOLT,
-     *                  WRK(KERLM),WRK(KWRKG),LWRKG)
-                  ELSEIF (PCM) THEN
-                     CALL PCMGRD(WRK(KCREF),WRK(KCMO),WRK(KCINDX),
-     *                  WRK(KDV),WRK(KGTOT),ESOLT,
-     *                  WRK(KWRKG),LWRKG)
-                  ELSEIF (QMMM) THEN
-                     CALL PEGRD(WRK(KCREF),WRK(KCMO),WRK(KCINDX),
-     *                  WRK(KDV),WRK(KGTOT),ESOLT,
-     *                  WRK(KWRKG),LWRKG)
-                  ELSE IF (USE_PELIB()) THEN
-                    CALL PELIB_IFC_GRAD(WRK(KCREF), WRK(KCMO),
-     &                                  WRK(KCINDX), WRK(KDV),
-     &                                  WRK(KGTOT), ESOLT,
-     &                                  WRK(KWRKG), LWRKG)
-                  END IF
+                  IF (EMBEDDING) CALL GRAD_EMBEDDING(WRK(KCREF),
+     &               WRK(KCMO),WRK(KCINDX),WRK(KDV),WRK(KGTOT),
+     &               ESOLT,WRK(KERLM),WRK(KWRKG),LWRKG)
 #endif
                ELSE IF (ISTATE .EQ. 1) THEN
                ! we cannot go back to NEO if excited state - info about
@@ -1344,6 +1307,63 @@ C     (e.g. MCSCF after QCHF or geometry optimization)
 C *** end of subroutine SIROPT
       CALL QEXIT('SIROPT')
       RETURN
+      END
+C  /* Deck grad_embedding */
+      SUBROUTINE GRAD_EMBEDDING(CREF,CMO,XINDX,DV,G,ESOLT,ERLM,
+     &                          WRK,LFREE)
+C
+C Dec 2026 hjaaj: moved from SIROPT, so it also can be used in SIRUPD
+C
+C Purpose: add embedding contributions to the MCSCF gradient G
+C          (in C representation) and return the embedding energies.
+C          GRAD (or UPDGRD) must have been called first (DV).
+C
+C Input:  CREF, CMO, XINDX (CI index information),
+C         DV (active one-electron density matrix)
+C Output: G     gradient with embedding contributions added
+C         ESOLT solvation/embedding energy (SOLVNT, PCM, QMMM, PElib,
+C               QM3)
+C         ERLM  solvent multipole energy contributions (SOLVNT only,
+C               dimension 2*NLMSOL)
+C         The embedding contributions to the Hessian diagonal are
+C         written on LUIT2 with label SOLVDIAG.
+C
+      use pelib_interface, only: use_pelib, pelib_ifc_grad
+#include "implicit.h"
+      DIMENSION CREF(*),CMO(*),XINDX(*),DV(*),G(*),ERLM(*),WRK(LFREE)
+      PARAMETER (D0 = 0.0D0)
+C
+#include "maxorb.h"
+#include "priunit.h"
+#include "infinp.h"
+#include "pcmlog.h"
+#include "infpri.h"
+#include "gnrinf.h"
+#include "mxcent.h"
+C     qm3.h : MMPCM
+#include "qm3.h"
+C
+      CALL QENTER('GRAD_EMBEDDING')
+      IF (MMPCM) THEN
+C        ... only implemented in DIIS (SIRDIIS)
+         CALL QUIT('.MMPCM (QM3 and PCM) is only implemented for DIIS')
+      ELSE IF (FLAG(16)) THEN
+         CALL SOLGRD(CREF,CMO,XINDX,DV,G,ESOLT,ERLM,WRK,LFREE)
+      ELSE IF (PCM) THEN
+         CALL PCMGRD(CREF,CMO,XINDX,DV,G,ESOLT,WRK,LFREE)
+      ELSE IF (QMMM) THEN
+         CALL PEGRD(CREF,CMO,XINDX,DV,G,ESOLT,WRK,LFREE)
+      ELSE IF (USE_PELIB()) THEN
+         CALL PELIB_IFC_GRAD(CREF,CMO,XINDX,DV,G,ESOLT,WRK,LFREE)
+      ELSE IF (QM3) THEN
+C        CBN+JK 03.01.06
+         CALL QM3GRAD(CREF,CMO,XINDX,G,ESOLT,WRK,LFREE,IPRSOL)
+      ELSE
+         ESOLT = D0
+      END IF
+      CALL QEXIT('GRAD_EMBEDDING')
+      RETURN
+C     end of GRAD_EMBEDDING
       END
 C  /* Deck rhfenr */
       SUBROUTINE RHFENR(IPRINT,LUPRI,FD,SCRA,LSCRA)

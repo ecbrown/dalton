@@ -286,6 +286,7 @@ C    INFPRI : P4FLAG(*),P6FLAG(*)
 C    INFTAP : LUINF, ...
 C    dfterg.h : EDFTY, ESRDFTY
 C    itinfo.h : IINFO, DINFO
+C    gnrinf.h : EMBEDDING
 C
 #include "maxorb.h"
 #include "priunit.h"
@@ -298,6 +299,7 @@ C
 #include "inftap.h"
 #include "dfterg.h"
 #include "itinfo.h"
+#include "gnrinf.h"
 C
       LOGICAL BCKSTP, BROYIT, DOTRA, HESFIX, LSAVE
 C
@@ -342,7 +344,12 @@ C
       KFV   =KFC    +NNORBT
       KFQ   =KFV    +NNORBT
       KXKAP =KFQ    +NASHT*NORBT
-      KCORX =KXKAP  +NWOPT
+      KERLM =KXKAP  +NWOPT
+      IF (FLAG(16)) THEN
+         KCORX =KERLM +2*NLMSOL
+      ELSE
+         KCORX =KERLM
+      END IF
       LCORX =LFREE  -KCORX
 C
 C     SET UP INITIAL CONDITIONS IN UPDST
@@ -508,10 +515,17 @@ C
       CALL UPDGRD(IGRTYP,REF1,CMO1,WRK(KDV),WRK(KPV),GRD,EMY,EACTIV,
      *            WRK(KFC),WRK(KFV),WRK(KFQ),
      *            DUMMY,INDXCI,WRK(KCORX),LCORX)
+C     Dec 2026 hjaaj: embedding contributions to energy and gradient
+      IF (EMBEDDING) THEN
+         CALL GRAD_EMBEDDING(REF1,CMO1,INDXCI,WRK(KDV),GRD,ESOLT,
+     &                       WRK(KERLM),WRK(KCORX),LCORX)
+      ELSE
+         ESOLT = D0
+      END IF
       CALL GRDINF(GNORM,GRD) ! calculate GNORM and store gradient info for statistics.
 C
       EMCOLD = EMCSCF
-      EMCSCF = POTNUC + EMY + EACTIV + EDFTY + ESRDFTY
+      EMCSCF = POTNUC + EMY + EACTIV + EDFTY + ESRDFTY + ESOLT
       DEMC   = EMCSCF - EMCOLD
       D1RAT  = DEMC / DP1EMC
       WRITE (LUW4,1010) EMCSCF,KIT
@@ -1084,12 +1098,15 @@ C
 C
 C   INFINP : FLAG(*)
 C   INFTAP : LUIT1,?
+C   pcmlog.h, gnrinf.h : PCM, QM3
 C
 #include "maxorb.h"
 #include "infinp.h"
 #include "infvar.h"
 #include "infopt.h"
 #include "inftap.h"
+#include "pcmlog.h"
+#include "gnrinf.h"
 C
 C
       LOGICAL HESIVD
@@ -1189,6 +1206,25 @@ C
          CALL READT(LUIT2,NCONF,G0(1))
       ELSE
          G0(1) = D0
+      END IF
+C
+C     Dec 2026 hjaaj: add embedding contributions to the Hessian
+C     diagonal (label SOLVDIAG on LUIT2, written in GRAD_EMBEDDING).
+C     CI part: half is added, because G0(1:NCONF) is half the
+C     CI Hessian diagonal plus EACT (see DO 1025 below), as in SIRPHP.
+C     Orbital part: as in SIRNEO.
+C
+      IF (EMBEDDING) THEN
+         REWIND LUIT2
+         CALL MOLLAB('SOLVDIAG',LUIT2,lupri)
+         IF (NCONF .GT. 1) THEN
+            CALL READT(LUIT2,NCONF,WRK)
+            CALL DAXPY(NCONF,0.5D0,WRK,1,G0(1),1)
+         END IF
+         IF (NWOPT .GT. 0) THEN
+            CALL READT(LUIT2,NWOPT,WRK)
+            CALL DAXPY(NWOPT,D1,WRK,1,G0(NCONF+1),1)
+         END IF
       END IF
       IF (IPRSTAT .GT. 12) THEN
          WRITE(LUSTAT,'(/A)') ' Diagonal L matrix'

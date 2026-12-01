@@ -2359,14 +2359,13 @@ C   INFTAP : LUIT2
 C   INFPRI : IPRI6
 C
 #include "maxorb.h"
-Clf#include "pcmdef.h"
-Clf#include "pcm.h"
-#include "pcmlog.h"
 #include "infinp.h"
 #include "infvar.h"
 #include "infdim.h"
 #include "inftap.h"
 #include "infpri.h"
+C   gnrinf.h : EMBEDDING
+#include "gnrinf.h"
 C
       CHARACTER*8 LABIT2(3)
       DATA LABIT2/'CIDIAG2 ','ORBDIAG ','SOLVDIAG'/
@@ -2382,15 +2381,6 @@ C        Find label CIDIAG2, for diagonal of CI Ham. matrix.
 C        Hessian diagonal is 2 * (CIDIAG2 - EACTVN).
          CALL MOLLAB(LABIT2(1),LUIT2,LUPRI)
          CALL READT(LUIT2,NCONF,DIAGL)
-         IF (FLAG(16) .OR. PCM) THEN
-C        IF (SOLVNT) THEN
-            MAXPHP = 0
-CPHPMAERKE  ... PHP not implemented for SOLVNT in this version.
-            IF (LWRK .LT. NCONF) CALL ERRWRK('SIRPHP',NCONF,LWRK)
-            CALL MOLLAB(LABIT2(3),LUIT2,LUPRI)
-            CALL READT (LUIT2,NCONF,WRK)
-            CALL DAXPY (NCONF,DP5,WRK,1,DIAGL,1)
-         END IF
          DO I = 1,NCONF
             DIAGL(I) = DIAGL(I) - EACTVN
          END DO
@@ -2404,6 +2394,23 @@ C        Find label ORBDIAG, for diagonal of orbital Hessian.
          CALL MOLLAB(LABIT2(2),LUIT2,LUPRI)
          CALL READT(LUIT2,NWOPT,DIAGL(1+NCONF))
       END IF
+
+      IF (EMBEDDING) THEN
+         MAXPHP = 0
+C        ... PHP not implemented for EMBEDDING in this version.
+         LNEED = MAX(NCONF,NWOPT)
+         IF (LWRK .LT. LNEED) CALL ERRWRK('SIRPHP',LNEED,LWRK)
+         CALL MOLLAB(LABIT2(3),LUIT2,LUPRI)
+         IF (NCONF .gt. 1) THEN
+            CALL READT (LUIT2,NCONF,WRK)
+            CALL DAXPY (NCONF,DP5,WRK,1,DIAGL,1)
+         END IF
+         IF (NWOPT .gt. 0) THEN
+            CALL READT (LUIT2,NWOPT,WRK)
+            CALL DAXPY (NWOPT,1.0d0,WRK,1,DIAGL(1+NCONF),1)
+         END IF
+      END IF
+
       IF (MAXPHP .GT. 0 .AND. NCONF .GT. 1) THEN
          ESHIFT = -EACTVN
          IPWAY  = 1

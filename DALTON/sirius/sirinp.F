@@ -215,6 +215,8 @@ C
 #include "scbrhf.h"
 #include "infmp2.h"
 #include "pcmlog.h"
+C     qm3.h : MMPCM
+#include "qm3.h"
 #include "huckel.h"
 #include "cbihrs.h"
 #include "spinfo.h"
@@ -1668,6 +1670,25 @@ C
       END IF
       EMBEDDING = FLAG(16) .or. PCM .or. QM3 .or. QMMM .OR. QMNPMM
      &            .OR. USE_PELIB()
+C     Dec 2026 hjaaj: only one embedding model in a calculation
+C     (e.g. GRAD_EMBEDDING returns the energy of one model in ESOLT);
+C     the combined QM3 and PCM model .MMPCM counts as one model.
+      IF (EMBEDDING) THEN
+         NEMBED = 0
+         IF (FLAG(16))    NEMBED = NEMBED + 1
+         IF (PCM)         NEMBED = NEMBED + 1
+         IF (QM3 .AND. .NOT. (MMPCM .AND. PCM)) NEMBED = NEMBED + 1
+         IF (QMMM)        NEMBED = NEMBED + 1
+         IF (QMNPMM)      NEMBED = NEMBED + 1
+         IF (USE_PELIB()) NEMBED = NEMBED + 1
+         IF (NEMBED .GT. 1) THEN
+            WRITE (LUPRI,'(/A/A,6L2)')
+     &      ' ERROR: only one embedding model allowed in a calculation',
+     &      ' SOLVENT, PCM, QM3, QMMM, QMNPMM, PElib :',
+     &      FLAG(16), PCM, QM3, QMMM, QMNPMM, USE_PELIB()
+            CALL QUIT('Only one embedding model allowed')
+         END IF
+      END IF
 C
 C ***  PRINT INPUT DATA *****
 C

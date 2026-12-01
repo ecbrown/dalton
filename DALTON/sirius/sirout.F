@@ -181,6 +181,14 @@ C
            GO TO 2000
         END IF
 C
+        do I = 1, itm
+           if (iinfo(1,I) .lt. 0) then
+              write(lupri,'(/A)')
+     &        ' Negative iteration numbers are first-order iterations.'
+              exit
+           end if
+        end do
+C
         EMCSCF = DINFO(3,ITM)
         GRDNRM = DINFO(13,ITM)
 C
