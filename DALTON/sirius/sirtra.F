@@ -953,11 +953,19 @@ C
 #include "inttra.h"
 #include "inftra.h"
 C
-      LOGICAL SKIPR
+      PARAMETER (D0 = 0.0D0, D1 = 1.0D0)
+      REAL*8, ALLOCATABLE :: SRS(:), XDR(:), YDC(:)
 C
 #include "ibtdef.h"
 C
       CALL QENTER('TRACD ')
+      MXBAS = 0
+      MXORB = 0
+      DO ISYM = 1, MSYM
+         MXBAS = MAX(MXBAS,MBAS(ISYM))
+         MXORB = MAX(MXORB,MORB(ISYM))
+      END DO
+      ALLOCATE(SRS(MXBAS*MXBAS),XDR(MXORB*MXBAS),YDC(MXORB*MXORB))
       IF (ITRLVL.EQ.2 .OR. ITRLVL.EQ.3 .OR. ITRLVL.EQ.6) THEN
 CHJ-840726: skip (some) inactive orbitals
          NXISHT = MORBT-MSSHT-MASHT
@@ -1001,8 +1009,6 @@ C     space than was available when SORTA was called (first call).
       ICHAIN = 0
       IPQ    = 0
       LPQ    = NPQ
-      ISROLD = 0
-      SKIPR  = .FALSE.
       DO 100 NP = 1,MBAST
          ISP = ITSAO(NP)
          DO 100 NQ = 1,NP
@@ -1046,133 +1052,119 @@ C     ***** LOOP OVER THIRD INDEX R    *****
 C
             CALL DZERO(PQCD,MORBT*MORBT)
             NTPQ = NMBASX*(LPQ-1)
-            DO 150 NR = 1,MBAST
-               ISR = ITSAO(NR)
-               IF (ISR .NE. ISROLD) THEN
-                  ISROLD = ISR
-                  SKIPR  = .FALSE.
-C                 ***** DETERMINE SYMMETRY FOR FOURTH INDEX *****
-                  ISS = MUL(ISPQ,ISR)
-                  IF (ISS .GT. ISR) THEN
-                     IF (ITRLVL .EQ. 0 .OR. ITRLVL .EQ. 10) GO TO 149
-                  END IF
 C
-C                 ***** NUMBER OF BASIS FUNCTIONS AND ORBITALS *****
-                  IF (ITRLVL .EQ. 10) THEN
-                     NENDD = MORB(ISS)
-                  ELSE
-                     NENDD = MOCC(ISS)
-                  END IF
-                  IF (ITRLVL.EQ.0) THEN
-                     MASHC = MASH(ISR)
-                     MASHD = MASH(ISS)
-                     IF (MASHC.EQ.0 .OR. MASHD.EQ.0) GO TO 149
-C      V------------------------------------------------
-                     NENDC=MOCC(ISR)
-                  ELSE
-                     NENDC=MORB(ISR)
-                     IF (NENDC.EQ.0 .OR. NENDD.EQ.0) GO TO 149
-C      V------------------------------------------------
-                  END IF
-                  MORBR=MORB(ISR)
-                  MORBS=MORB(ISS)
-                  MBASS=MBAS(ISS)
-C                 ***** NUMBER OF ORBITALS IN PRECEDING SYMMETRIES ***
-C                 ***** NUMBER OF BASIS FUNCTIONS OF EARLIER SYMMETRIES
-                  JORBC=JORB(ISR)
-                  JORBD=JORB(ISS)
-                  JBASR=JBAS(ISR)
-                  JBASS=JBAS(ISS)
-C                 ***** SET LOOP LIMITS FOR ORBITAL C *****
-                  NCRMAX=NENDC
-                  IF (ITRLVL.EQ.0) THEN
-                     NCRMIN = MISH(ISR)+1
+C     Dec 2026: for each symmetry ISR of the third index, the
+C     transformation of the last index pair is done with two DGEMMs,
+C        X(d,r)  = sum_s CMOT(d,s) (PQ/RS),   r in ISR, s in ISS,
+C        Y(d,c)  = sum_r X(d,r) CMOT(c,r),
+C     and Y is added to PQCD(d,c) (only d .le. c if ISS .eq. ISR).
+C     (Before: DAXPY over s and rank one updates for each r, with
+C     screening of single integrals and MO coefficients below THRP.)
+C
+            DO 150 ISR = 1,MSYM
+C              ***** DETERMINE SYMMETRY FOR FOURTH INDEX *****
+               ISS = MUL(ISPQ,ISR)
+               IF (ISS .GT. ISR) THEN
+                  IF (ITRLVL .EQ. 0 .OR. ITRLVL .EQ. 10) GO TO 150
+               END IF
+C
+C              ***** NUMBER OF BASIS FUNCTIONS AND ORBITALS *****
+               IF (ITRLVL .EQ. 10) THEN
+                  NENDD = MORB(ISS)
+               ELSE
+                  NENDD = MOCC(ISS)
+               END IF
+               IF (ITRLVL.EQ.0) THEN
+                  MASHC = MASH(ISR)
+                  MASHD = MASH(ISS)
+                  IF (MASHC.EQ.0 .OR. MASHD.EQ.0) GO TO 150
+                  NENDC=MOCC(ISR)
+               ELSE
+                  NENDC=MORB(ISR)
+                  IF (NENDC.EQ.0 .OR. NENDD.EQ.0) GO TO 150
+               END IF
+               MORBR=MORB(ISR)
+               MORBS=MORB(ISS)
+               MBASR=MBAS(ISR)
+               MBASS=MBAS(ISS)
+               IF (MBASR.EQ.0 .OR. MBASS.EQ.0) GO TO 150
+               JORBC=JORB(ISR)
+               JORBD=JORB(ISS)
+               JBASR=JBAS(ISR)
+               JBASS=JBAS(ISS)
+C              ***** SET LOOP LIMITS FOR ORBITAL C *****
+               NCRMAX=NENDC
+               IF (ITRLVL.EQ.0) THEN
+                  NCRMIN = MISH(ISR)+1
+                  NDRMIN = MISH(ISS)+1
+               ELSE IF (ITRLVL.EQ.10) THEN
+                  NCRMIN = 1
+                  NDRMIN = 1
+               ELSE IF (ITRLVL.EQ.2 .OR. ITRLVL.EQ.3) THEN
+                  IF (ISS.GT.ISR) THEN
+                     NCRMIN = MOCC(ISR)+1
                      NDRMIN = MISH(ISS)+1
-                  ELSE IF (ITRLVL.EQ.10) THEN
+C                   (we only need (ai/ integrals
+C                    where ITSMO(a) = ITSMO(i) )
+                  ELSE
                      NCRMIN = 1
                      NDRMIN = 1
-                  ELSE IF (ITRLVL.EQ.2 .OR. ITRLVL.EQ.3) THEN
-                     IF (ISS.GT.ISR) THEN
-                        NCRMIN = MOCC(ISR)+1
-                        NDRMIN = MISH(ISS)+1
-C                      (we only need (ai/ integrals
-C                       where ITSMO(a) = ITSMO(i) )
-                     ELSE
-                        NCRMIN = 1
-                        NDRMIN = 1
-C                      (we only need (ii/ integrals when
-C                       ISP=ISQ=ISR=ISS, but we always
-C                       need (iu/ and (ui/, so no gain here )
-                     END IF
-                  ELSE
-C                 -- ITRLVL.EQ.1 or 4 or 5 or 6:
-                     IF (ISS.GT.ISR) THEN
-                        NCRMIN = MOCC(ISR)+1
-                     ELSE
-                        NCRMIN = 1
-                     END IF
-                     NDRMIN = 1
+C                   (we only need (ii/ integrals when
+C                    ISP=ISQ=ISR=ISS, but we always
+C                    need (iu/ and (ui/, so no gain here )
                   END IF
-                  NNDR = 1 + NENDD - NDRMIN
-                  IF (NCRMIN.GT.NCRMAX) GO TO 149
-                  IF (NNDR .LE. 0) GO TO 149
-            ELSE IF (SKIPR) THEN
-               GO TO 150
-            END IF
-C
-C     ***** START ADDRESSES FOR MOs    *****
-C     ***** SET THE ARRAY PQRD TO ZERO *****
-            IMOR = JCMO(ISR) + NCRMIN + (NR-JBASR-1)*MORBR
-            IMOS = JCMO(ISS) + NDRMIN
-            CALL DZERO(PQRD,NENDD)
-C           ***** LOOP OVER RELATIVE INDEX S IN SYMMETRY ISS *****
-            IPQRS1 = NTPQ + NR
-            IPQRS2 = NTPQ + IT(NR)
-            DO 130 NS = (JBASS+1),(JBASS+MBASS)
-C              ***** COMPUTE POSITION OF APPROPRIATE INTEGRAL *****
-               IF (NS.GT.NR) THEN
-                  IPQRS = IPQRS1 + IT(NS)
                ELSE
-                  IPQRS = IPQRS2 + NS
+C              -- ITRLVL.EQ.1 or 4 or 5 or 6:
+                  IF (ISS.GT.ISR) THEN
+                     NCRMIN = MOCC(ISR)+1
+                  ELSE
+                     NCRMIN = 1
+                  END IF
+                  NDRMIN = 1
                END IF
-               PQRS = TRI(IPQRS)
-C              ***** LOOP OVER MOs OF SYMMETRY ISS *****
-               IF (ABS(PQRS).GE.THRP)
-     *         CALL DAXPY(NNDR,PQRS,CMOT(IMOS),1,PQRD(NDRMIN),1)
-               IMOS = IMOS + MORBS
-  130       CONTINUE
+               NNDR = 1 + NENDD - NDRMIN
+               NNCR = 1 + NCRMAX - NCRMIN
+               IF (NNCR .LE. 0) GO TO 150
+               IF (NNDR .LE. 0) GO TO 150
 C
-C     ***** PQRD NOW CONTAINS INTEGRALS (PQ/RD) FOR A GIVEN *****
-C     ***** TRIPLE PQR AND ALL SYMMETRY ALLOWED VALUES OF D *****
-C     ***** USE THESE TO COMPUTE CONTRIBUTIONS TO (PQ/CD)   *****
+C              ***** SRS(s,r) = (PQ/RS) *****
+               DO JR = 1, MBASR
+                  NR = JBASR + JR
+                  IPQRS1 = NTPQ + NR
+                  IPQRS2 = NTPQ + IT(NR)
+                  JSR = (JR-1)*MBASS - JBASS
+                  DO NS = (JBASS+1),(JBASS+MBASS)
+                     IF (NS.GT.NR) THEN
+                        IPQRS = IPQRS1 + IT(NS)
+                     ELSE
+                        IPQRS = IPQRS2 + NS
+                     END IF
+                     SRS(JSR+NS) = TRI(IPQRS)
+                  END DO
+               END DO
+               CALL DGEMM('N','N',NNDR,MBASR,MBASS,D1,
+     &                    CMOT(JCMO(ISS)+NDRMIN),MORBS,SRS,MBASS,
+     &                    D0,XDR,NNDR)
+               CALL DGEMM('N','T',NNDR,NNCR,MBASR,D1,XDR,NNDR,
+     &                    CMOT(JCMO(ISR)+NCRMIN),MORBR,D0,YDC,NNDR)
 C
-C
-C           ***** LOOP OVER ORBITALS C *****
-            DO 140 NCR = NCRMIN,NCRMAX
-               CMOR = CMOT(IMOR)
-               IMOR = IMOR + 1
-            IF (ABS(CMOR) .LE. THRP) GO TO 140
-               NC   = NCR + JORBC
-C              ***** SET LOOP LIMITS FOR ORBITALS D *****
-               IF (ISS.EQ.ISR) THEN
-                  NDRMAX = MIN(NCR,NENDD)
-               ELSE
-                  NDRMAX = NENDD
-               END IF
-               DO 135 NDR = NDRMIN,NDRMAX
-                  PQCD(JORBD+NDR,NC) = PQCD(JORBD+NDR,NC)
-     *                               + CMOR*PQRD(NDR)
-  135          CONTINUE
-  140       CONTINUE
-C           END DO NCR
-            GO TO 150
-C
-  149       CONTINUE
-C           ***** NOTHING NEEDED FROM THIS SYMMETRY OF R (C)
-            SKIPR = .TRUE.
-C
-  150    CONTINUE
-C        END DO NR
+C              ***** ADD TO (PQ/CD) *****
+               DO JC = 1, NNCR
+                  NCR = NCRMIN - 1 + JC
+                  NC  = NCR + JORBC
+                  IF (ISS.EQ.ISR) THEN
+                     NDRMAX = MIN(NCR,NENDD)
+                  ELSE
+                     NDRMAX = NENDD
+                  END IF
+                  JYC = (JC-1)*NNDR + 1 - NDRMIN
+                  DO NDR = NDRMIN,NDRMAX
+                     PQCD(JORBD+NDR,NC) = PQCD(JORBD+NDR,NC)
+     &                                  + YDC(JYC+NDR)
+                  END DO
+               END DO
+  150       CONTINUE
+C           END DO ISR
 C
 C        ***** ALL INTEGRALS (PQ/CD) FOR A GIVEN PAIR PQ HAVE *****
 C        ***** BEEN CREATED. WRITE THEM ON UNIT LUHALF WITH   *****
@@ -1273,6 +1265,7 @@ C
  1000 FORMAT(/,' NUMBER OF INTEGRALS (PQ/CD) WRITTEN ON UNIT',
      1       I3,' IS',I10)
  1100 FORMAT(/'  THRESHOLD FOR DISCARDING INTEGRALS',1P,D10.2)
+      DEALLOCATE(SRS,XDR,YDC)
       CALL QEXIT('TRACD ')
       RETURN
       END
@@ -1332,10 +1325,19 @@ C
 C
 #include "ibtdef.h"
 C
+      PARAMETER (D0 = 0.0D0, D1 = 1.0D0)
+      REAL*8, ALLOCATABLE :: SQP(:), XBP(:), YBA(:)
       DATA TABLE /'MOLTWOEL','END INTM'/
       DATA LAB123/'********','********','********'/
 C
       CALL QENTER('TRAAB ')
+      MXBAS = 0
+      MXORB = 0
+      DO ISYM = 1, MSYM
+         MXBAS = MAX(MXBAS,MBAS(ISYM))
+         MXORB = MAX(MXORB,MORB(ISYM))
+      END DO
+      ALLOCATE(SQP(MXBAS*MXBAS),XBP(MXORB*MXBAS),YBA(MXORB*MXORB))
       DST=SECOND()
       IF (IPRTRA .GE. 100) THEN
          WRITE (LUPRI,*) 'Test output from TRAAB'
@@ -1481,9 +1483,16 @@ C           ***** SET THE ARRAY ABCD TO ZERO *****
 C           ***** SET START ADDRESS IN TRI FOR INTEGRALS WITH *****
 C           ***** FIRST PAIR INDEX EQUAL TO ICD.              *****
             NTCD=NMBASX*(LCD-1)
-C           ***** LOOP OVER FIRST INDEX P *****
-            DO 150 NP=1,MBAST
-               ISPA=ITSAO(NP)
+C
+C     Dec 2026: for each symmetry ISPA of the first index, the
+C     transformation of the first index pair is done with two DGEMMs,
+C        X(b,p) = sum_q CMOT(b,q) (PQ/CD),
+C        Y(b,a) = sum_p X(b,p) CMOT(a,p)
+C     (before: DAXPY over q and rank one updates for each p, with
+C     screening of single integrals and MO coefficients below THRP).
+C
+            DO 150 ISPA=1,MSYM
+               IF (MBAS(ISPA).EQ.0) GO TO 150
 C              ***** DETERMINE SYMMETRY FOR SECOND INDEX *****
                ISQB=MUL(ISPA,ISCD)
 C              ***** NUMBER OF ORBITALS AND BASIS FUNCTIONS *****
@@ -1569,44 +1578,37 @@ C     *****SET ABSOLUTE LOOP LIMITS FOR B *****
                IF (NBRMAX.LT.NBRMIN) GO TO 150
 CHJ-S-841125
   145          CONTINUE
-CHJ-E-841125
                NNBR = 1 + NBRMAX - NBRMIN
-C     ***** NUMBER OF ORBITALS OF PRECEDING SYMMETRIES *****
+               NNAR = 1 + NARMAX - NARMIN
+               IF (NNAR.LE.0) GO TO 150
                JORBA=JORB(ISPA)
                JORBB=JORB(ISQB)
                JBASP=JBAS(ISPA)
                JBASQ=JBAS(ISQB)
+               MBASP=MBAS(ISPA)
+               IF (MBASQ.EQ.0) GO TO 150
                NSAB = IT(MAX(ISPA,ISQB)) + MIN(ISPA,ISQB)
-C     ***** START ADDRESSES FOR MO*S *****
-C     ***** SET THE ARRAY PBCD TO ZERO *****
-               IMOP = JCMO(ISPA) + NARMIN-1 + (NP-JBASP-1)*MORBP
-               IMOQ = JCMO(ISQB) + NBRMIN
-               CALL DZERO(PBCD(NBRMIN),NNBR)
-               NCDITP = NTCD + IT(NP)
-               NCDP   = NTCD + NP
-C     ***** LOOP OVER RELATIVE INDICES Q IN SYMMETRY ISQB *****
-      DO 130 NQ = (JBASQ+1),(JBASQ+MBASQ)
-C        ***** FIND POSITION OF INTEGRAL (PQ/CD) *****
-         IF (NP.GE.NQ) THEN
-            IPQCD = NCDITP + NQ
-         ELSE
-            IPQCD = NCDP   + IT(NQ)
-         END IF
-         PQCD=TRI(IPQCD)
-C        ***** LOOP OVER MOs OF SYMMETRY ISQB  *****
-C        ***** AND TRANSFORM SECOND INDEX      *****
-         IF (ABS(PQCD) .GE. THRP)
-     *      CALL DAXPY(NNBR,PQCD,CMOT(IMOQ),1,PBCD(NBRMIN),1)
-         IMOQ = IMOQ + MORBQ
-  130 CONTINUE
-C     ***** PBCD NOW CONTAINS INTEGRALS (PB/CD) FOR A *****
-C     ***** GIVEN TRIPLE PCD AND ALL APPROPRIATE B    *****
-C     ***** LOOP OVER ORBITALS A AND ADD CONTRIBUTIONS*****
-C     ***** TO INTEGRALS (AB/CD) FOR THIS TRIPLE      *****
+C              ***** SQP(q,p) = (PQ/CD) *****
+               DO JP = 1, MBASP
+                  NP = JBASP + JP
+                  NCDITP = NTCD + IT(NP)
+                  NCDP   = NTCD + NP
+                  JQP = (JP-1)*MBASQ - JBASQ
+                  DO NQ = (JBASQ+1),(JBASQ+MBASQ)
+                     IF (NP.GE.NQ) THEN
+                        IPQCD = NCDITP + NQ
+                     ELSE
+                        IPQCD = NCDP   + IT(NQ)
+                     END IF
+                     SQP(JQP+NQ) = TRI(IPQCD)
+                  END DO
+               END DO
+               CALL DGEMM('N','N',NNBR,MBASP,MBASQ,D1,
+     &                    CMOT(JCMO(ISQB)+NBRMIN),MORBQ,SQP,MBASQ,
+     &                    D0,XBP,NNBR)
+               CALL DGEMM('N','T',NNBR,NNAR,MBASP,D1,XBP,NNBR,
+     &                    CMOT(JCMO(ISPA)+NARMIN),MORBP,D0,YBA,NNBR)
       DO 140 NAR=NARMIN,NARMAX
-         IMOP = IMOP + 1
-         CMOP = CMOT(IMOP)
-      IF (ABS(CMOP) .LE. THRP) GO TO 140
 C        ***** SET ABSOLUTE INDEX *****
          NA   = NAR  + JORBA
 C        ***** SET LOOP LIMITS FOR ORBITAL B *****
@@ -1642,9 +1644,11 @@ C        ( (ii/aa) case, symmetry etc. has already been checked)
 CHJ-E-841125
 C        ***** LOOP OVER ORBITALS B AND ADD CONTRIBUTION *****
 C        ***** TO INTEGRALS (AB/CD)                      *****
+         NBRS = MAX(NBRS,NBRMIN)
+         NBRE = MIN(NBRE,NBRMAX)
+         JYA  = (NAR-NARMIN)*NNBR + 1 - NBRMIN
          DO 135 NBR = NBRS,NBRE
-!           that could be done with daxpy, could not it?
-            ABCD(JORBB+NBR,NA) = ABCD(JORBB+NBR,NA) + CMOP*PBCD(NBR)
+            ABCD(JORBB+NBR,NA) = ABCD(JORBB+NBR,NA) + YBA(JYA+NBR)
   135    CONTINUE
   140 CONTINUE
   150 CONTINUE
@@ -1720,6 +1724,7 @@ C     ***** WRITE LAST BUFFER *****
      1       ,I3,' IS',I10,
      2       /,' USING',I6,' + 1 RECORDS WITH BUFFER LENGTH',I6)
  1100 FORMAT(/'  THRESHOLD FOR DISCARDING INTEGRALS',1P,D10.2)
+      DEALLOCATE(SQP,XBP,YBA)
       CALL QEXIT('TRAAB ')
       RETURN
       END
