@@ -438,14 +438,42 @@ C
   450             CONTINUE
                   DO 510 I = 1, NUC12
                      IJ = (I - 1)*NUC34
-                     DO 520 J = 1, NUC34
-                        HCPRIM(IJ+J,TUV) = D0
-  520                CONTINUE
 C                    hjaaj Nov 2026: four terms per pass over J (unroll
 C                    and jam), i.e. HCPRIM is loaded and stored once per
 C                    four FMAs; same summation order.
+C                    Dec 2026: the first pass stores instead of adding
+C                    to zero (no separate zeroing pass; same result).
                      NK4 = NK - MOD(NK,4)
-                     DO 530 KK = 1, NK4, 4
+                     IF (NK4 .GE. 4) THEN
+                        E1 = EK(I,KLIST(1))
+                        E2 = EK(I,KLIST(2))
+                        E3 = EK(I,KLIST(3))
+                        E4 = EK(I,KLIST(4))
+                        IT1 = INDTK(1)
+                        IT2 = INDTK(2)
+                        IT3 = INDTK(3)
+                        IT4 = INDTK(4)
+                        DO 525 J = 1, NUC34
+                           HCPRIM(IJ+J,TUV) = E1*HERINT(IJ+J,IT1)
+     &                                      + E2*HERINT(IJ+J,IT2)
+     &                                      + E3*HERINT(IJ+J,IT3)
+     &                                      + E4*HERINT(IJ+J,IT4)
+  525                   CONTINUE
+                        KSTRT = 5
+                     ELSE IF (NK .GE. 1) THEN
+                        ECOEFI = EK(I,KLIST(1))
+                        INDT   = INDTK(1)
+                        DO 526 J = 1, NUC34
+                           HCPRIM(IJ+J,TUV) = ECOEFI*HERINT(IJ+J,INDT)
+  526                   CONTINUE
+                        KSTRT = 2
+                     ELSE
+                        DO 520 J = 1, NUC34
+                           HCPRIM(IJ+J,TUV) = D0
+  520                   CONTINUE
+                        KSTRT = 1
+                     END IF
+                     DO 530 KK = KSTRT, NK4, 4
                         E1 = EK(I,KLIST(KK  ))
                         E2 = EK(I,KLIST(KK+1))
                         E3 = EK(I,KLIST(KK+2))
@@ -462,7 +490,7 @@ C                    four FMAs; same summation order.
      &                                      + E4*HERINT(IJ+J,IT4)
   540                   CONTINUE
   530                CONTINUE
-                     DO 535 KK = NK4 + 1, NK
+                     DO 535 KK = MAX(NK4 + 1, KSTRT), NK
                         ECOEFI = EK(I,KLIST(KK))
                         INDT   = INDTK(KK)
                         DO 545 J = 1, NUC34
