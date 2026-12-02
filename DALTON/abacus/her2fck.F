@@ -122,6 +122,7 @@ C*****************************************************************************
 
 !       module dependencies
         use rma_windows
+        use fckil, only: fckil_is_active, fckil_contract
 
 #ifdef VAR_MPI
         use parallel_communication_models_mpi
@@ -147,6 +148,9 @@ C*****************************************************************************
      &          DNSBUF(2,NDMAT),IND(NNBUF,4),DINTSKP(2,4)
        real(8), intent(inout)         :: dmat_tmp(nbasis**2)
        real(8), intent(inout)         :: fmat_tmp(nbasis**2)
+       integer :: IXIL(NDMAT), IYIL(NDMAT)
+       real(8) :: FACIL(NDMAT)
+       logical :: USEIL
 #ifdef VAR_MPI
        integer (kind=mpi_offset_kind) :: offset_mat
        integer (kind=mpi_address_kind):: address_mat
@@ -398,6 +402,14 @@ C
 C We keep to outer loop over NDMAT, but the actual work is
 C transfered to FCKCON, which is also used by eri and sirius.
 C
+      USEIL = fckil_is_active()
+      IF (USEIL) THEN
+         DO I = 1, NDMAT
+            IXIL(I)  = 0
+            IYIL(I)  = 0
+            FACIL(I) = D1
+         END DO
+      END IF
       DO 400 I = 1,NDMAT
         FCM = DNSBUF(1,I)*AOMAX
         FEM = DNSBUF(2,I)*AOMAX
@@ -429,6 +441,13 @@ C        Compute exchange operator for auxiliary basis set
 C        in R12 calculations (WK/UniKA/04-11-2002).
          FAC = -D1
          IY  =   2
+      END IF
+      IF (USEIL) THEN
+C        ... all densities are contracted together after this loop
+         IXIL(I)  = IX
+         IYIL(I)  = IY
+         FACIL(I) = FAC
+         GO TO 400
       END IF
 
 
@@ -483,6 +502,8 @@ C        in R12 calculations (WK/UniKA/04-11-2002).
       end if
 C
  400  CONTINUE
+      IF (USEIL) CALL FCKIL_CONTRACT(AOINT2,IND,NNBUF,NBUF,NDMAT,
+     &                    IXIL,IYIL,FACIL,HFXFAC,HFXMU)
 C
       END
 C  /* Deck dsotao */

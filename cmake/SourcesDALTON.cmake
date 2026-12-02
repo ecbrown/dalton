@@ -875,6 +875,7 @@ set(DALTON_FREE_FORTRAN_SOURCES
     DALTON/gp/one_sided_communication_wrappers.F90
     DALTON/gp/memory_parallel.F90
     DALTON/abacus/rma_windows.F90
+    DALTON/abacus/her2fck_il.F90
     DALTON/cc/dyn_index.F90
     DALTON/soppa/so_parutils.F90
     DALTON/soppa/so_info.F90

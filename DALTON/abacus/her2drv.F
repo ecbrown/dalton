@@ -337,6 +337,7 @@ C  /* Deck twocal */
      &            RELCAL_in)
       use pelib_interface, only: pelib_ifc_do_twoints,
      &                           pelib_ifc_do_lao_twoints
+      use fckil, only: fckil_setup, fckil_finish
 #include "implicit.h"
 #include "iratdef.h"
 #include "mxcent.h"
@@ -448,6 +449,13 @@ C
 C        All integrals
 C        =============
 C
+C        Several density matrices in direct Fock build: contract them
+C        all at once using density-interleaved copies (module fckil).
+C        The Fock matrices are completed by FCKIL_FINISH, in PARLOP
+C        before they are sent to the master, or after TWOLOP below.
+C
+         IF (DIRFCK .AND. .NOT.rma_model .AND. NDMAT.GE.2)
+     &      CALL FCKIL_SETUP(DMAT,NDMAT,NBASIS)
 #if defined (VAR_MPI)
          IF (SLAVE .AND. PARHER) THEN
             KTKCPU = KLAST
@@ -480,6 +488,7 @@ C
      &           IREPDM,IFCTYP,ADISTR,I2TYP,JSTRSH,NPRIMS,NCONTS,
      &           IORBSH,ICEDIF,IFTHRS, GABRAO,DMRAO,DMRSO,
      &           DINTSKP,RELCAL_in,WORK(KTFMAT))
+            CALL FCKIL_FINISH(FMAT,NDMAT,NBASIS)
 #if defined (VAR_MPI)
          END IF
 #endif
