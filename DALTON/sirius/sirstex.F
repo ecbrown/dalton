@@ -172,9 +172,9 @@ C
       CALL QENTER('STXCTL')
       CALL TIMER('START ',STXSTA,STXEND)
       CALL TITLER('Static exchange calculation','*',105)
-      IF (XAS) CALL HEADER('X-ray absorption spectrum',lupri)
-      IF (XES) CALL HEADER('X-ray emission spectrum',lupri)
-      IF (SHAKE) CALL HEADER('Shake-up/shake-off spectrum',lupri)
+      IF (XAS) CALL HEADER('X-ray absorption spectrum',-1)
+      IF (XES) CALL HEADER('X-ray emission spectrum',-1)
+      IF (SHAKE) CALL HEADER('Shake-up/shake-off spectrum',-1)
       IF (AUGER) THEN
          CALL AUGCTL(WORK,LWORK)
          GO TO 9000
@@ -198,7 +198,7 @@ C
             END IF
          END DO
       END IF
-      CALL FLSHFO(LUPRI)
+      flush(LUPRI)
 C
 C  Allocate memory
 C
@@ -286,7 +286,7 @@ c ground state -> icall=0
       icall=0
       CALL STXAUGORB(FILE,EMC,ENUC,CMO,WORK,KFREE,LFREE,icall)
       IF (IPRSTX.GT.1) THEN
-         CALL HEADER('Augmented initial state',LUPRI)
+         CALL HEADER('Augmented initial state',-1)
          DO ISYM=1,NSYM
             ICMOI=ICMO(ISYM)+1
             NBASI=NBAS(ISYM)
@@ -312,7 +312,7 @@ c final ionic state -> icall=1
       icall=1
       CALL STXAUGORB(FILE,EMC,ENUC,CMO,WORK,KFREE,LFREE,icall)
       IF (IPRSTX.GT.1) THEN
-         CALL HEADER('Augmented final state',LUPRI)
+         CALL HEADER('Augmented final state',-1)
          DO ISYM=1,NSYM
             ICMOI=ICMO(ISYM)+1
             NBASI=NBAS(ISYM)
@@ -467,8 +467,8 @@ C
 C Print orbitals
 C
       IF (IPRSTX.GT.10) THEN
-CVC         CALL HEADER('Augmented orbitals from '//FILE,LUPRI)
-         CALL HEADER('Augmented orbitals from ... ',LUPRI)
+CVC         CALL HEADER('Augmented orbitals from '//FILE,-1)
+         CALL HEADER('Augmented orbitals from ... ',-1)
          CALL PRORB(CMO,.FALSE.,LUPRI)
          CALL FLSHFO(LUPRI)
       END IF
@@ -481,8 +481,8 @@ C
       CALL ORTHO(CMO,WORK(KS),WORK(KFREE),LFREE)
       FLAG(32) = OLFLAG
       IF (IPRSTX.GT.10) THEN
-CVC         CALL HEADER('Renormalized orbitals from '//FILE,LUPRI)
-         CALL HEADER('Renormalized orbitals from ... ',LUPRI)
+CVC         CALL HEADER('Renormalized orbitals from '//FILE,-1)
+         CALL HEADER('Renormalized orbitals from ... ',-1)
          CALL PRORB(CMO,.FALSE.,LUPRI)
          CALL FLSHFO(LUPRI)
       END IF
@@ -580,7 +580,7 @@ C
       CALL MEMGET2('REAL','MOOCC',KMOOCC,NBAST*NOCCT,WORK,KFREE,LFREE)
       CALL DZERO(WORK(KMOOCC),NBAST*NOCCT)
       IF (IPRSTX.GT.10) THEN
-         call header('STXAPPOCC input:occupied orbitals  ',LUPRI)
+         call header('STXAPPOCC input:occupied orbitals  ',-1)
          call prorb(cmo,.true.,LUPRI)
       END IF
       JOFF = 0
@@ -658,7 +658,7 @@ C
       END IF
       CALL GPCLOSE(LUSIFC,'KEEP')
       IF (IPRSTX.GT.10) THEN
-         CALL HEADER('STXAPPENE:F',LUPRI)
+         CALL HEADER('STXAPPENE:F',-1)
          CALL OUTPTB(WORK(KF),NORB_,NSYM_,1,LUPRI)
       END IF
       CALL MEMGET2('REAL','EVEC',KEVEC,NORB_(1)*NBAS_(1),
@@ -770,7 +770,7 @@ C
          CALL MEMGET2('REAL','AOSQ',KAOSQ,N2BAST,WORK,KFREE,LFREE)
          CALL RDONEL('OVERLAP ',.TRUE.,WORK(KAOTR),NNBAST)
          IF (IPRSTX.GT.0) THEN
-            CALL HEADER('AO overlap from RDONEL',LUPRI)
+            CALL HEADER('AO overlap from RDONEL',-1)
             CALL OUTPKB(WORK(KAOTR),NBAS,NSYM,1,LUPRI)
          END IF
          ITROFF = 0
@@ -848,7 +848,7 @@ C
       KDC=1
       KDX=1+N2BASX
       IF (IPRSTX.GT.10) THEN
-         CALL HEADER('STXDEN|Scaled MO coefficients',LUPRI)
+         CALL HEADER('STXDEN|Scaled MO coefficients',-1)
          SQRT2=SQRT(D2)
          SQRTH=1/SQRT2
          CALL DSCAL(NCMOT,SQRT2,CMO,1)
@@ -858,7 +858,7 @@ C
       CALL FCKDEN(GETDC,GETDV,DEN(1,1),DUM,CMO,DUM,WORK(KFREE),LFREE)
       CALL DCOPY(N2BASX,DEN(1,1),1,DEN(1,2),1)
       IF (IPRSTX.GT.1) THEN
-         CALL HEADER('Density matrix from FCKDEN',LUPRI)
+         CALL HEADER('Density matrix from FCKDEN',-1)
          CALL OUTPUT(DEN,1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
       END IF
 C
@@ -909,9 +909,9 @@ C
 C Final densities
 C
       IF (IPRSTX.GT.1) THEN
-         CALL HEADER('Final density matrices, coulomb ',LUPRI)
+         CALL HEADER('Final density matrices, coulomb ',-1)
          CALL OUTPUT(DEN(1,1),1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
-         CALL HEADER('Final density matrices, exchange ',LUPRI)
+         CALL HEADER('Final density matrices, exchange ',-1)
          CALL OUTPUT(DEN(1,2),1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
       END IF
 C
@@ -1132,7 +1132,7 @@ c     IF (NASHT2.EQ.1.or.NASHT2.EQ.2) THEN
      &      .FALSE.
      &      )
          if (iprstx.gt.0) then
-            call header('Static exchange Fock matrix in mo basis',lupri)
+            call header('Static exchange Fock matrix in mo basis',-1)
             call outpak(work(ktri),norbt,1,lupri)
          end if
       END IF
@@ -1409,7 +1409,7 @@ C#######################################################################
 
       CALL RDONEL('OVERLAP ',.TRUE.,WORK(KAONNT),NNBAST)
       CALL DZERO(WORK(KAONNX),NNBASX)
-      if (debug) call header('STXAPPPRP:nt2nx for overlap',LUPRI)
+      if (debug) call header('STXAPPPRP:nt2nx for overlap',-1)
       CALL NT2NX(WORK(KAONNT),WORK(KAONNX))
       IF (STEXMO) THEN
          CALL PRPTRA(
@@ -1430,7 +1430,7 @@ C#######################################################################
             CALL READT(LUPROP,NNBASX,WORK(KPRP))
             IF (STEXMO) THEN
                if (debug) 
-     &            call header('Transforming '//prop(iprop),LUPRI)
+     &            call header('Transforming '//prop(iprop),-1)
                CALL PRPTRA('SIRIFC1 ',WORK(KPRP),SYMPRP(IPROP),
      &                     WORK(KFREE),LFREE,ANTISY(IPROP))
                CALL WRITT(LUSTXF,NNORBX,WORK(KPRP))
@@ -1480,7 +1480,7 @@ C#######################################################################
 #include "priunit.h"
       DIMENSION A(M,N)
       CHARACTER TEXT*(*)
-      CALL HEADER(TEXT,LUPRI)
+      CALL HEADER(TEXT,-1)
       CALL OUTPUT(A,1,M,1,N,M,N,1,LUPRI)
       CALL FLSHFO(LUPRI)
       END
@@ -1582,7 +1582,7 @@ C
       CALL MEMGET2('REAL','AOTR',KAOTR,NNBAST,WORK,KFREE,LFREE)
       CALL RDONEL('OVERLAP ',.TRUE.,WORK(KAOTR),NNBAST)
       IF (DEBUG) THEN
-         call header('LTRA:overlap',LUPRI)
+         call header('LTRA:overlap',-1)
          call outpkb(WORK(KAOTR),NBAS,NSYM,1,LUPRI)
       END IF
 C
@@ -1603,7 +1603,7 @@ C
          CALL DCOPY(NBASI*NORBI,WORK(KFREE),1,WORK(KCMO+ICMOI),1)
       END DO
       IF (DEBUG) THEN
-         call header('LTRA:overlap square packed',LUPRI)
+         call header('LTRA:overlap square packed',-1)
          call outptb(WORK(KAOSQ),NBAS,NSYM,1,LUPRI)
          call header('after   S*cmo',LUPRI)
          call prorb(work(kcmo),.false.,LUPRI)
@@ -2247,7 +2247,7 @@ cvc
       LOGICAL DEBUG/.TRUE./
 C
       CALL QENTER('AUGCTL')
-      CALL HEADER('Auger calculation',LUPRI)
+      CALL HEADER('Auger calculation',-1)
       WRITE(LUPRI,*)'   Number of orbital pairs ', NAUGER
       IF (NAUGER.GT.NOPMAX) THEN
          WRITE(LUPRI,*)' Specified number of pairs ',NAUGER
@@ -2314,7 +2314,7 @@ C
       CALL GPCLOSE (luaumo,'KEEP')
 !D    write(lupri,*)' UNIT ',luaumo,' is closed'
 c
-      CALL HEADER('AUGCTL: Orbitali gs aumentati ',LUPRI)
+      CALL HEADER('AUGCTL: Orbitali gs aumentati ',-1)
       CALL PRORB(vgs,.true.,LUPRI)
 C
 c legge gli orbitali per calcolo Auger (aumentati)
@@ -2328,7 +2328,7 @@ c
             CALL DUNIT(WORK(KCMO+ICMO(I)),NBAS(I))
          END DO
       ELSE IF (FNDLAB(LABEL,LUIT1)) THEN
-            CALL HEADER('AUGCTL: Trovata la label',LUPRI)
+            CALL HEADER('AUGCTL: Trovata la label',-1)
             write (LUPRI,*) LABEL
          CALL READT(LUIT1,NCMOT,WORK(KCMO))
 c
@@ -2338,7 +2338,7 @@ c
 c       call hj(WORK(KCMO),NORBT,NBAST)
 c
 cvc     IF (DEBUG) THEN
-           CALL HEADER('AUGCTL: Orbitali per  matrici Auger',LUPRI)
+           CALL HEADER('AUGCTL: Orbitali per  matrici Auger',-1)
 cvc 
 cvc   TRUE=  stampa solo orbitali occupati
 cvc   FALSE= stampa tutti gli orbitali
@@ -2376,7 +2376,7 @@ C
       nom=nom+1
 !D    write(LUPRI,*) ' nbast,nnn,nom =',nbast,nnn,nom
       CALL RDONEL('OVERLAP ',.TRUE.,over,nnn)
-!D    call header('matrice over AO ',LUPRI)
+!D    call header('matrice over AO ',-1)
 !D    call outpkb(over,NBAS,NSYM,1,LUPRI)
       do jjj=1,nom
         do iii=1,jjj
@@ -2455,7 +2455,7 @@ cvc
 C
 C Build matrices
 C
-      CALL HEADER('AUGCTL: costruisce le matrici',LUPRI)
+      CALL HEADER('AUGCTL: costruisce le matrici',-1)
       CALL SCA_VW(
      &   NAUGER,IJLIST,WORK(KVWMAT),WORK(KCMO),WORK,KFREE,LFREE
      &   )

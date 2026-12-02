@@ -1269,13 +1269,17 @@ C  /* Deck qm3grad */
       DIMENSION G(*),WRK(LWRK)
       LOGICAL FIRST, FNDLAB
       PARAMETER ( D0 = 0.0D0, D2 = 2.0D0, DCVAL = D2 )
-      CHARACTER*8 STAR8, SOLVDI, EODATA
+      CHARACTER*8 STAR8, EODATA
       SAVE        FIRST
-      DATA        FIRST/.TRUE./, STAR8/'********'/
-      DATA        SOLVDI/'SOLVDIAG'/, EODATA/'EODATA  '/
+      DATA        FIRST/.TRUE./, STAR8/'********'/, EODATA/'EODATA  '/
 
       CALL QENTER('QM3GRAD')
 
+      ! hjaaj Nov 2026 - note that GETDV is .false. in FCKDEN call
+      ! thus density will be wrong if nasht .gt. 0
+      IF (NASHT .GT. 0) THEN
+         CALL QUIT('Error, QM3 cannot handle active orbitals.')
+      END IF
       KDIASH  = 1
       KGRDLM  = KDIASH  + NVAR
       KUCMO   = KGRDLM  + NVARH
@@ -1302,6 +1306,7 @@ C     coefficients.
 
       CALL DZERO(WRK(KDIASH),NVAR)
       CALL DZERO(WRK(KGRDLM),NVARH)
+      CALL DZERO(WRK(KDIALM),NVAR)
 
       EQM3T = 0.0D0
       ENSEL = 0.0D0
@@ -1336,11 +1341,17 @@ C     Calculate gradients
       FAC=1.0D0
       CALL DAXPY(NVARH,FAC,WRK(KGRDLM),1,G,1)
 
+C     Write QM3 contribution to Hessian diagonal on LUIT2,
+C     with the same record layout as in SOLGRD and PCMGRD.
+C     Dec 2026 hjaaj: CI part added; it is zero because
+C     QM3 is only implemented for HF and DFT (inactive density).
       IF (LUIT2 .GT. 0) THEN
+         NC4 = MAX(NCONF,4)
          NW4 = MAX(NWOPT,4)
          REWIND LUIT2
          IF (FNDLAB(EODATA,LUIT2)) BACKSPACE LUIT2
-         WRITE (LUIT2) STAR8,STAR8,STAR8,SOLVDI
+         WRITE (LUIT2) STAR8,STAR8,'QM3     SOLVDIAG'
+         IF (NCONF .GT. 1) CALL WRITT(LUIT2,NC4,WRK(KDIASH))
          IF (NWOPT .GT. 0) CALL WRITT(LUIT2,NW4,WRK(KDIASH+NCONF))
          WRITE (LUIT2) STAR8,STAR8,STAR8,EODATA
       END IF

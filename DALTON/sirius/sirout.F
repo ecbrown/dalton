@@ -27,19 +27,23 @@ C
 #include "iratdef.h"
 C
 C Used from common blocks:
-C  INFINP : MAXMAC
+C  INFINP : MAXMAC, MAXUIT
 #include "maxorb.h"
 #include "infinp.h"
 C
+C     +10: saving space for up to 10 backsteps,
+C     +MAXUIT: (Nov 2026) update iterations in SIRUPD
+      MAXITM = MAXMAC + 10 + MAXUIT
       KIINFO = 1
-      KDINFO = KIINFO + (MAXMAC+10)*((LIINFO-1)/IRAT + 1)  ! +10: saving space for up to 10 backsteps
-      KWRK1  = KDINFO + (MAXMAC+10)*  LIINFO
+      KDINFO = KIINFO + MAXITM*((LIINFO-1)/IRAT + 1)
+      KWRK1  = KDINFO + MAXITM*LDINFO
       LWRK1  = LWRK   - KWRK1
-      CALL SIROUT_1(ICONV,WRK(KIINFO),WRK(KDINFO),WRK(KWRK1),LWRK1)
+      CALL SIROUT_1(ICONV,MAXITM,WRK(KIINFO),WRK(KDINFO),
+     &              WRK(KWRK1),LWRK1)
       RETURN
       END
 C/* Deck sirout_1 */
-      SUBROUTINE SIROUT_1(ICONV,IINFO,DINFO,WRK,LWRK)
+      SUBROUTINE SIROUT_1(ICONV,MAXITM,IINFO,DINFO,WRK,LWRK)
 C
 C Hans Agren 8-apr-1984
 C Revised 4-Jun-1991 hjaaj (check DOCINO)
@@ -157,6 +161,12 @@ C
         REWIND LUINF
         ITM = 0
  1910   CONTINUE
+           IF (ITM .EQ. MAXITM) THEN
+              WRITE(LUPRI,'(//A,I5,A)') ' Only the first',MAXITM,
+     &           ' records on the info file are printed.'
+              ITM = ITM + 1
+              GO TO 1920
+           END IF
            ITM = ITM + 1
            READ (LUINF,ERR=1915,END=1920)
      &          (DINFO(I,ITM),I=1,LDINFO), (IINFO(I,ITM),I=1,LIINFO)
@@ -170,6 +180,14 @@ C
      &        ' INFO: No statistics found on SIRIUS.ITINFO file.'
            GO TO 2000
         END IF
+C
+        do I = 1, itm
+           if (iinfo(1,I) .lt. 0) then
+              write(lupri,'(/A)')
+     &        ' Negative iteration numbers are first-order iterations.'
+              exit
+           end if
+        end do
 C
         EMCSCF = DINFO(3,ITM)
         GRDNRM = DINFO(13,ITM)

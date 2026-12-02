@@ -215,6 +215,8 @@ C
 #include "scbrhf.h"
 #include "infmp2.h"
 #include "pcmlog.h"
+C     qm3.h : MMPCM
+#include "qm3.h"
 #include "huckel.h"
 #include "cbihrs.h"
 #include "spinfo.h"
@@ -1668,6 +1670,25 @@ C
       END IF
       EMBEDDING = FLAG(16) .or. PCM .or. QM3 .or. QMMM .OR. QMNPMM
      &            .OR. USE_PELIB()
+C     Dec 2026 hjaaj: only one embedding model in a calculation
+C     (e.g. GRAD_EMBEDDING returns the energy of one model in ESOLT);
+C     the combined QM3 and PCM model .MMPCM counts as one model.
+      IF (EMBEDDING) THEN
+         NEMBED = 0
+         IF (FLAG(16))    NEMBED = NEMBED + 1
+         IF (PCM)         NEMBED = NEMBED + 1
+         IF (QM3 .AND. .NOT. (MMPCM .AND. PCM)) NEMBED = NEMBED + 1
+         IF (QMMM)        NEMBED = NEMBED + 1
+         IF (QMNPMM)      NEMBED = NEMBED + 1
+         IF (USE_PELIB()) NEMBED = NEMBED + 1
+         IF (NEMBED .GT. 1) THEN
+            WRITE (LUPRI,'(/A/A,6L2)')
+     &      ' ERROR: only one embedding model allowed in a calculation',
+     &      ' SOLVENT, PCM, QM3, QMMM, QMNPMM, PElib :',
+     &      FLAG(16), PCM, QM3, QMMM, QMNPMM, USE_PELIB()
+            CALL QUIT('Only one embedding model allowed')
+         END IF
+      END IF
 C
 C ***  PRINT INPUT DATA *****
 C
@@ -3388,7 +3409,7 @@ C
 C 1-Oct 1987 Hans Agren
 C
 #include "implicit.h"
-      PARAMETER (NTABLE = 37)
+      PARAMETER (NTABLE = 38)
       CHARACTER WORD*7, WORD1*7, PROMPT*1, TABLE(NTABLE)*7,
      *          REWORD*12
       LOGICAL ALLOPT
@@ -3419,7 +3440,7 @@ C
      *            '.ORB_TR','.MCAVER','.SIMULT','.THRESH','.OLSEN ',
      *            '.TRACI ','.FOCKDI','.NOTRAC','.CI PHP','.NO ACT',
      *            '.DETERM','.NATONL','.FOCKON','.CI PRO','.SUPSYM',
-     &            '.THRSSY','.MAXRL '/
+     &            '.THRSSY','.MAXRL ','.1STORD'/
 C
 C Internal flags
       IFNSIM = 0
@@ -3439,7 +3460,7 @@ C
                   GO TO (101,102,103,104,105,106,107,108,109,110,
      *                   111,112,113,114,115,116,117,118,119,120,
      *                   121,122,123,124,125,126,127,128,129,130,
-     *                   131,132,133,134,135,136,137), II
+     *                   131,132,133,134,135,136,137,138), II
                END IF
             END DO
             IF (WORD .EQ. '.OPTION') THEN
@@ -3743,6 +3764,10 @@ C *** Option 36 >THRSSY< threshold for degeneracy when SUPSYM
 C
 C *** Option 37 >MAXRL < Maximum dimension of reduced L matrix
   137 READ(LUCMD,*) MAXRL
+      GO TO 100
+C
+C *** Option 38 >1STORD< Use first order MCSCF optimizations
+  138 FLAG(19) = .TRUE.
       GO TO 100
 C
  9000 CONTINUE

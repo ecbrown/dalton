@@ -1,0 +1,71 @@
+#!/usr/bin/env python
+#    energy_1storder
+#    ---------------
+#    Molecule:         H2O
+#    Wave Functions:   RHF, SOS-MP2, and MCSCF (CAS) / cc-pVDZ
+#    Test Purpose:     Check first order MCSCF optimization (.1STORDER,
+#                      Broyden update in SIRUPD) from the start,
+#                      in vacuum and with dielectric solvent
+#                      (energy_1storder_solv.dal, based on energy_solv)
+
+import os
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+from runtest_dalton import Filter, TestRun
+
+test = TestRun(__file__, sys.argv)
+
+
+def add_common_filters(f):
+    f.add(re = r'Basis set used is \"cc-pVDZ\" from the basis set library\.')
+
+    f.add(string = 'Nuclear repulsion energy :',
+          rel_tolerance = 1.0e-10)
+
+    f.add(from_string = 'Wave function specification',
+          num_lines = 20)
+
+    f.add(string = 'Number of coordinates in each symmetry')
+    f.add(string = 'Number of orbitals in each symmetry')
+
+    f.add(string = 'Neglecting MO integrals abs value', # testing .THR2EL option
+          rel_tolerance = 1.0e-2)
+
+    f.add(re = 'Hartree-Fock .*total energy',
+          rel_tolerance = 1.0e-9)
+    f.add(string = 'MP2 second order energy',
+          rel_tolerance = 1.0e-9)
+
+    # check that the first order (update) optimization has been used
+    f.add(string = 'MC optimization control switched to first-order method')
+
+    f.add(string = 'Final MCSCF energy:',
+          rel_tolerance = 1.0e-9)
+
+    f.add(from_string = 'Occupancies of natural orbitals',
+          to_string = 'Head-Gordon',
+          ignore_sign = True,
+          abs_tolerance = 1.0e-5)
+
+    f.add(from_string = 'MO gross populations of atomic GTO shells',
+          to_string = 'End of orbital population output',
+          abs_tolerance = 1.0e-5)
+
+    f.add(from_string = 'Dipole moment analysis',
+          to_string = 'Total dipole moment (Debye)',
+          abs_tolerance = 1.0e-5)
+
+
+f = Filter()
+add_common_filters(f)
+test.run(['energy_1storder.dal'], ['H2O_cc-pVDZ.mol'], f={'out': f})
+
+# with dielectric solvent: also checks the embedding contributions in SIRUPD
+fsolv = Filter()
+add_common_filters(fsolv)
+fsolv.add(string = 'Solvation  energy:',
+          rel_tolerance = 1.0e-6)
+test.run(['energy_1storder_solv.dal'], ['H2O_cc-pVDZ.mol'], f={'out': fsolv})
+
+sys.exit(test.return_code)

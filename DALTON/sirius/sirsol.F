@@ -640,10 +640,9 @@ C
       LOGICAL     FIRST, FNDLAB
       PARAMETER  (MXLMAX = 50)
       DIMENSION   ISYRLM(2*MXLMAX+1)
-      CHARACTER*8 STAR8, SOLVDI, EODATA
+      CHARACTER*8 STAR8, EODATA
       SAVE        FIRST
-      DATA        FIRST/.TRUE./, STAR8/'********'/
-      DATA        SOLVDI/'SOLVDIAG'/, EODATA/'EODATA  '/
+      DATA        FIRST/.TRUE./, STAR8/'********'/, EODATA/'EODATA  '/
 C
 C     Statement functions;
 C     define automatic arrays (dynamic core allocation)
@@ -1003,7 +1002,7 @@ C
          NW4 = MAX(NWOPT,4)
          REWIND LUIT2
          IF (FNDLAB(EODATA,LUIT2)) BACKSPACE LUIT2
-         WRITE (LUIT2) STAR8,STAR8,STAR8,SOLVDI
+         WRITE (LUIT2) STAR8,STAR8,'CAVITY  SOLVDIAG'
          IF (NCONF .GT. 1) CALL WRITT(LUIT2,NC4,WRK(KDIASH))
          IF (NWOPT .GT. 0) CALL WRITT(LUIT2,NW4,WRK(KDIASH+NCONF))
          WRITE (LUIT2) STAR8,STAR8,STAR8,EODATA

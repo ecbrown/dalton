@@ -16,11 +16,12 @@
 !
 !
 C
+! Original version Oct 2985 by Poul Jørgensen and Hans Jørgen Aa. Jensen
 C  /* Deck broydn */
       SUBROUTINE BROYDN(LUIT7,KIT,NTVAR,VECK,VECG,VECT,VECQ,
      *                  WRK1,WRK2,BROYIT,BCKSTP)
 C
-C LAST REVISION 23-OCT-1985
+C ORIGINAL VERSION 23-OCT-1985 PJ + HJAaJ
 C
 C PURPOSE:
 C  Carry out Broyden inverse update iteration no. k
@@ -253,15 +254,23 @@ C
       RETURN
       END
 C  /* Deck sirupd */
-      SUBROUTINE SIRUPD(ICONV,MAXIT,REF1,GRD,CMO1,INDXCI,WRK,LFREE)
+      SUBROUTINE SIRUPD(ICONV,MAXIT,REF1,GRD,CMO1,INDXCI,FIRST1,EACT0,
+     &                  WRK,LFREE)
 C
-C LAST REVISION 23-OCT-1985
+C ORIGINAL VERSION 23-OCT-1985 PJ + HJAaJ
+C               Nov 2026 hjaaj: FIRST1 for first order optimization
 C
 C PURPOSE:
 C  Do a Broyden inverse update optimization.
 C
+C  If (FIRST1) then first order optimization from current point
+C     (REF1 = CREF, GRD = gradient, CMO1 = orbitals, EACT0 = active energy),
+C     starting with the projected inverse diagonal Hessian;
+C  else start from a second order NEO iteration (local region).
+C
 #include "implicit.h"
       DIMENSION REF1(*),GRD(*),CMO1(*),INDXCI(*),WRK(*)
+      LOGICAL   FIRST1
 C
       PARAMETER ( D0=0.0D0, D1=1.0D0, DM1=-1.0D0, DP5=0.5D0 )
       PARAMETER ( XRNEG=1.D-3, XRED=0.8D0, XRBCK=0.5D0 )
@@ -274,6 +283,10 @@ C    INFINP : ISTATE,POTNUC,FLAG(*),?
 C    INFOPT : EMCOLD,EMCSCF,GNORM(3)
 C    INFDIM : MAXRL
 C    INFPRI : P4FLAG(*),P6FLAG(*)
+C    INFTAP : LUINF, ...
+C    dfterg.h : EDFTY, ESRDFTY
+C    itinfo.h : IINFO, DINFO
+C    gnrinf.h : EMBEDDING
 C
 #include "maxorb.h"
 #include "priunit.h"
@@ -284,18 +297,27 @@ C
 #include "infdim.h"
 #include "infpri.h"
 #include "inftap.h"
+#include "dfterg.h"
+#include "itinfo.h"
+#include "gnrinf.h"
 C
       LOGICAL BCKSTP, BROYIT, DOTRA, HESFIX, LSAVE
 C
       CALL QENTER('SIRUPD')
       TIMUPD = SECOND()
-      WRITE (LUW4,'(///A//)')
-     *   '   ----- MC optimization control switched to update -----'
-      IF (LUPRI .NE. LUW4) WRITE (LUPRI,'(A//)')
-     *   '1  ----- MC optimization control switched to update -----'
+      call header(
+     &   'MC optimization control switched to first-order method',10)
 C
 C
       HESFIX = FLAG(56)
+      IF (HESFIX) THEN
+         write(lupri,'(10X,A/)')
+     &   'Method: fixed Hessian diagonal; step = - H0(inv) * g'
+      ELSE
+         write(lupri,'(10X,A/)')
+     &   'Method: Broyden update of Jacobian '//
+     &   ' (approximate inverse Hessian matrix)'
+      END IF
 C
 C     ALLOCATE WORK SPACE
 C
@@ -322,7 +344,12 @@ C
       KFV   =KFC    +NNORBT
       KFQ   =KFV    +NNORBT
       KXKAP =KFQ    +NASHT*NORBT
-      KCORX =KXKAP  +NWOPT
+      KERLM =KXKAP  +NWOPT
+      IF (FLAG(16)) THEN
+         KCORX =KERLM +2*NLMSOL
+      ELSE
+         KCORX =KERLM
+      END IF
       LCORX =LFREE  -KCORX
 C
 C     SET UP INITIAL CONDITIONS IN UPDST
@@ -331,11 +358,24 @@ C
       CALL GPOPEN(LUIT7,'BROYDEN','UNKNOWN',' ','UNFORMATTED',IDUMMY,
      &            .FALSE.)
       TIM = SECOND()
-      CALL UPDST(LUIT7,WRK(KREDI),WRK(KIBNDX),WRK(KREF0),WRK(KCMO0),
+      IF (FIRST1) THEN
+         CALL DCOPY(NCMOT,CMO1,1,WRK(KCMO0),1)
+         CALL UPDST1(LUIT7,WRK(KREDI),WRK(KIBNDX),WRK(KREF0),
+     $           REF1,GRD,EACT0,WRK(KVECT),WRK(KVECQ),
+     $           WRK(KWRK1),WRK(KWRK2),CSCAL,GSCAL)
+C        CALL UPDST1(LUIT7,REDINV,IBNDX,REF0,CREF,VECG,EACT,
+C    &               VECT,VECQ,G0,VECX,CSCAL,GSCAL)
+C        ... no t,q pairs yet
+         KIT = 0
+      ELSE
+         CALL UPDST(LUIT7,WRK(KREDI),WRK(KIBNDX),WRK(KREF0),WRK(KCMO0),
      $           REF1,GRD,WRK(KVECT),WRK(KVECQ),
      $           WRK(KWRK1),WRK(KWRK2),CSCAL,GSCAL)
-C     CALL UPDST(LUIT7,REDINV,IBNDX,REF0,CMO,VECK,VECG,
-C    *           VECT,VECQ,G0,VECX,CSCAL,GSCAL)
+C        CALL UPDST(LUIT7,REDINV,IBNDX,REF0,CMO,VECK,VECG,
+C    *              VECT,VECQ,G0,VECX,CSCAL,GSCAL)
+C        ... one t,q pair from the NEO iteration
+         KIT = 1
+      END IF
 C
       TIM = SECOND() - TIM
       WRITE (LUPRI,'(/A,T40,F12.2)') ' Time for UPDST: ',TIM
@@ -343,7 +383,6 @@ C
 C     INITIALIZE VARIABLES USED IN BROYDEN ITERATIONS;
 C     NO INTEGRAL TRANSFORMATION IF RHF.
 C
-      KIT    = 1
       IGRTYP = 0
       DP1EC  = D0
       DP1EO  = D0
@@ -366,7 +405,12 @@ C DETERMINE INITIAL MAXIMUM ALLOWED STEP IN UPDATE
 C (= norm of step squared because iteration 1 was a second order step
 C    provided gradient also has gone down).
 C
-      XSTP = DNRM2(NVAR,REF1,1) ** 2
+      IF (FIRST1) THEN
+C        first order: first step is - H0(inv) g
+         XSTP = DNRM2(NVAR,WRK(KVECT),1) ** 2
+      ELSE
+         XSTP = DNRM2(NVAR,REF1,1) ** 2
+      END IF
       XSTP = MAX(XSTP,GNORM(3))
       XSTP = XRSTP * XSTP
       XMAX = XSTP
@@ -376,8 +420,11 @@ C
 C START NEXT UPDATE ITERATION
 C
  500  KIT = KIT + 1
-      TIMIT = SECOND()
+      TIMKIT = SECOND()
       WRITE(LUPRI,'(/A,I5)')' *** MCSCF UPDATE ITERATION NUMBER',KIT
+
+      DINFO(:) = 0.0D0
+      IINFO(:) = 0
 C
 C     CALCULATE FIRST ORDER PREDICTED ENERGY CHANGE, NO SCALING
 C     TEST IF STEP IS SMALLER THAN XSTP
@@ -445,8 +492,7 @@ C
 C
 C     Save current expansion point
 C     890705: disable SIRCNO call, transformation to natural orbitals,
-C     which would make update algorithm meaningless.  Thus INDXCI not
-C     needed in SIRSAV.
+C     which would make update algorithm meaningless.
 C
 C     CMO1 is updated to new MO coefficients in SIRSAV, based on CMO0.
 C     We must therefore restore CMO0 in CMO1 before calling SIRSAV.
@@ -456,20 +502,30 @@ C
       LSAVE = FLAG(15)
       FLAG(15) = .FALSE.
       CALL SIRSAV('UPDSAVE',CMO1,DUMMY,DUMMY,DUMMY,WRK(KXKAP),
-     1            DUMMY,WRK(KCORX),LCORX)
+     &            INDXCI,WRK(KCORX),LCORX)
       FLAG(15) = LSAVE
 C     CALL SIRSAV(KEYWRD,CMO,IBNDX,REDL,EVEC,XKAP,INDXCI,WRK,LFREE)
 C
+      TIMITR = SECOND()
       IF (DOTRA) CALL TRACTL(ITRLVL,CMO1,WRK(KCORX),LCORX)
 C                CALL TRACTL(ITRLVL,CMO,WRK,LFREE)
+      TIMITR = SECOND() - TIMITR
 C
       IF (.NOT. BCKSTP) GNOLD = GNORM(3)
       CALL UPDGRD(IGRTYP,REF1,CMO1,WRK(KDV),WRK(KPV),GRD,EMY,EACTIV,
      *            WRK(KFC),WRK(KFV),WRK(KFQ),
      *            DUMMY,INDXCI,WRK(KCORX),LCORX)
+C     Dec 2026 hjaaj: embedding contributions to energy and gradient
+      IF (EMBEDDING) THEN
+         CALL GRAD_EMBEDDING(REF1,CMO1,INDXCI,WRK(KDV),GRD,ESOLT,
+     &                       WRK(KERLM),WRK(KCORX),LCORX)
+      ELSE
+         ESOLT = D0
+      END IF
+      CALL GRDINF(GNORM,GRD) ! calculate GNORM and store gradient info for statistics.
 C
       EMCOLD = EMCSCF
-      EMCSCF = POTNUC + EMY + EACTIV + EDFTY + ESRDFTY
+      EMCSCF = POTNUC + EMY + EACTIV + EDFTY + ESRDFTY + ESOLT
       DEMC   = EMCSCF - EMCOLD
       D1RAT  = DEMC / DP1EMC
       WRITE (LUW4,1010) EMCSCF,KIT
@@ -501,6 +557,22 @@ C
          WRITE (LUW4,'(/A/A)') ' Ratio reset to one because energy'//
      *      ' difference unreliable',' this close to convergence.'
       END IF
+C
+C     Statistics for this update iteration (before EMCSCF is reset
+C     if back step, and before convergence test so the last iteration
+C     is included); DINFO(11:15) set in GRDINF.
+C
+      IINFO(1)  = -KIT ! negative number for update iterations
+      DINFO(1)  = EMY
+      DINFO(2)  = EACTIV
+      DINFO(3)  = EMCSCF
+      DINFO(4)  = DP1EMC
+      DINFO(5)  = DEMC
+      DINFO(6)  = D1RAT
+      DINFO(8)  = XUPD
+      DINFO(16) = SECOND() - TIMKIT
+      DINFO(18) = TIMITR
+      WRITE (LUINF) DINFO,IINFO
 C
 C CHECK IF BACKSTEP
 C
@@ -597,7 +669,6 @@ C
 C        CALL BROYDN(LUIT7,KIT,NTVAR,VECK,VECG,VECT,VECQ,
 C    *               WRK1,WRK2,BROYIT,BCKSTP)
       END IF
-      CALL GPCLOSE(LUIT7,'KEEP')
 C
 C
 C IF (XCFROZ*GCINORM .LT. GORBNORM) THEN FREEZE CI
@@ -614,11 +685,11 @@ C     ELSE
          BROYIT = .TRUE.
 C     END IF
 CHJ-E
-      TIMIT = SECOND() - TIMIT
+      TIMKIT = SECOND() - TIMKIT
       WRITE (LUPRI,'(/A,T40,F12.2)')
-     *   ' Time for this update iteration:',TIMIT
-      GO TO 500
+     &   ' CPU time for this update iteration:',TIMKIT
 C
+      GO TO 500
 C
  8000 CONTINUE
       WRITE(LUW4,7000) KIT,GNORM(3)
@@ -641,6 +712,15 @@ C
 C
 C
  9000 CONTINUE
+      CALL GPCLOSE(LUIT7,'DELETE') ! delete Broyden information
+
+! Nov 2026 hjaaj: save the final values, and do now a transformation to
+!  natural or canonical orbitals (unless .NOTRACI), because we have now finished update iterations.
+      if (nwopt .gt. 0) call dzero(wrk(kXKAP),NWOPT) ! no orbital rotation
+      if (nconf .gt. 0) call dcopy(NCONF,REF1,1,WRK(KCORX),1) ! restore CREF in WRK(KCORX)
+      CALL SIRSAV('UPDSAVE',CMO1,DUMMY,DUMMY,DUMMY,WRK(KXKAP),
+     &            INDXCI,WRK(KCORX),LCORX)
+
       TIMUPD = SECOND() - TIMUPD
       WRITE (LUPRI,'(/A,T40,F12.2)')
      *    ' Total time for update: ',TIMUPD
@@ -677,6 +757,7 @@ C
       DIMENSION REDINV(*),IBNDX(*),REF0(*),CMO(*)
       DIMENSION VECK(*),VECG(*),VECT(*),VECQ(*),VECX(*),G0(*)
       PARAMETER ( D0=0.0D0 , D1=1.0D0, D2=2.0D0, DM1=-1.0D0)
+#include "dummy.h"
 C
 C  INFINP : FLAG(*)
 C  INFTAP : LUIT1,?
@@ -741,8 +822,8 @@ C
 C CONSTRUCT INFORMATION WHICH ARE REQUIRED BEFORE UPDATE CAN BE STARTED
 C
 C
-      CALL UPDINI(LUIT7,REDINV,IBNDX,G0,VECX)
-C     CALL UPDINI(LUIT7,REDINV,IBNDX,G0,WRK)
+      CALL UPDINI(LUIT7,REDINV,IBNDX,G0,VECX,.FALSE.,DUMMY)
+C     CALL UPDINI(LUIT7,REDINV,IBNDX,G0,WRK,FIRST1,EACT0)
 C
 C CONSTRUCT T AND Q VECTORS AND WRITE ON LUIT3 AND LUIT5
 C
@@ -803,6 +884,86 @@ C
 C
       RETURN
 C     End of UPDST.
+      END
+C  /* Deck updst1 */
+      SUBROUTINE UPDST1(LUIT7,REDINV,IBNDX,REF0,CREF,VECG,EACT,
+     &                  VECT,VECQ,G0,VECX,CSCAL,GSCAL)
+C
+C Nov 2026 hjaaj
+C
+C PURPOSE:
+C   Start first order (Broyden update) MCSCF optimization from the
+C   current point, without a previous second order NEO iteration.
+C   (UPDST assumes a NEO iteration has been carried out.)
+C
+C   The current point is the expansion point, thus the PC and kappa
+C   parameters are zero.  The approximate inverse Hessian H0 is the
+C   inverse diagonal Hessian with the reference vector projected out;
+C   CREF is the only "reduced space" vector.
+C
+C INPUT:
+C   CREF  : CI vector at the current point
+C   VECG  : gradient at the current point (C representation)
+C   EACT  : active energy at the current point
+C   GRAD must have written the diagonal Hessian to LUIT2
+C
+C OUTPUT:
+C   REF0  : zero (current point in PC representation)
+C   VECG  : gradient in PC representation
+C   VECT  : first step, - H0(inv) g
+C   CREF  : destroyed (the CI part is zero in PC representation)
+C   LUIT3 : CREF;  LUIT5 : H0(diag inv) CREF;  NREDL = 1
+C   LUIT7 : H0(diag inv), the step, and the gradient
+C
+#include "implicit.h"
+#include "priunit.h"
+C
+      DIMENSION REDINV(*),IBNDX(*),REF0(*),CREF(*)
+      DIMENSION VECG(*),VECT(*),VECQ(*),VECX(*),G0(*)
+C
+#include "ibndxdef.h"
+#include "maxorb.h"
+#include "infopt.h"
+#include "inftap.h"
+#include "infvar.h"
+C
+C     CREF is the reference vector in the projections (UPDH0, GCTOPC)
+C
+      REWIND LUIT3
+      CALL WRITT(LUIT3,NCONF,CREF)
+      NREDL    = 1
+      IBNDX(1) = JBCNDX
+C
+C     Gradient to PC representation (VECX is scratch here)
+C
+      CALL DCOPY(NCONF,CREF,1,VECX,1)
+      CALL GCTOPC(NCONF,VECX,CREF,VECG,CSCAL,GSCAL)
+C
+C     H0(diag inv) on LUIT7, H0(diag inv) CREF on LUIT5,
+C     and < CREF | H0(diag inv) | CREF > in REDINV
+C
+      CALL UPDINI(LUIT7,REDINV,IBNDX,G0,VECX,.TRUE.,EACT)
+C     CALL UPDINI(LUIT7,REDINV,IBNDX,G0,WRK,FIRST1,EACT0)
+C
+C     First step = - H0(inv) g  (REF0 is zero step, VECQ not used)
+C
+      CALL DZERO(REF0,NVAR)
+      CALL UPDH0(LUIT7,IBNDX,REDINV,REF0,VECG,VECT,VECQ,G0,VECX)
+C     CALL UPDH0(LUIT7,IBNDX,REDINV,VECK,VECG,VECT,VECQ,WRKX,WRK)
+      CALL DSCAL(NVAR,-1.0D0,VECT,1)
+C
+C     Step as second and gradient as third record on LUIT7 (for BROYDN)
+C
+      REWIND(LUIT7)
+      READ  (LUIT7)
+      CALL WRITT(LUIT7,NVAR,VECT)
+      CALL WRITT(LUIT7,NVAR,VECG)
+      IF (IPRSTAT .GT. 11) THEN
+         WRITE(LUSTAT,'(/A)')' UPDST1: STEP VECTOR 1 WRITTEN ON LUIT7'
+         WRITE(LUSTAT,'(1X,5F15.8)')(VECT(I),I=1,NVAR)
+      END IF
+      RETURN
+C     End of UPDST1.
       END
 C  /* Deck updh0 */
       SUBROUTINE UPDH0(LUIT7,IBNDX,REDINV,VECK,VECG,VECT,VECQ,WRKX,WRK)
@@ -910,9 +1071,12 @@ C
 C     End of UPDH0.
       END
 C  /* Deck updini */
-      SUBROUTINE UPDINI(LUIT7,REDINV,IBNDX,G0,WRK)
+      SUBROUTINE UPDINI(LUIT7,REDINV,IBNDX,G0,WRK,FIRST1,EACT0)
 C
 C 17-Oct-1985 PJ
+C Nov 2026 hjaaj: FIRST1 for start of first order optimization (UPDST1):
+C    NREDL = 1 (CREF on LUIT3) and active energy EACT0 from input
+C    instead of reduced Hessian and RESTART information on LUIT1.
 C
 C PURPOSE:
 C  1) STORE THE INVERSE DIAGONAL HESSIAN AS FIRST RECORD ON LUIT7
@@ -925,6 +1089,7 @@ C
 #include "priunit.h"
 C
       DIMENSION REDINV(*),IBNDX(*),G0(*),WRK(*)
+      LOGICAL   FIRST1
 C
 #include "ibndxdef.h"
 C
@@ -933,12 +1098,15 @@ C
 C
 C   INFINP : FLAG(*)
 C   INFTAP : LUIT1,?
+C   pcmlog.h, gnrinf.h : PCM, QM3
 C
 #include "maxorb.h"
 #include "infinp.h"
 #include "infvar.h"
 #include "infopt.h"
 #include "inftap.h"
+#include "pcmlog.h"
+#include "gnrinf.h"
 C
 C
       LOGICAL HESIVD
@@ -950,6 +1118,11 @@ C
 C
 C
       HESIVD = FLAG(57)
+      IF (FIRST1) THEN
+         NREDL = 1
+         EACT  = EACT0
+         GO TO 525
+      END IF
 C
 C     RECOVER REDUCED (PROJECTED) HESSIAN FROM PREVIOUS MACRO ITERATION
 C
@@ -1033,6 +1206,25 @@ C
          CALL READT(LUIT2,NCONF,G0(1))
       ELSE
          G0(1) = D0
+      END IF
+C
+C     Dec 2026 hjaaj: add embedding contributions to the Hessian
+C     diagonal (label SOLVDIAG on LUIT2, written in GRAD_EMBEDDING).
+C     CI part: half is added, because G0(1:NCONF) is half the
+C     CI Hessian diagonal plus EACT (see DO 1025 below), as in SIRPHP.
+C     Orbital part: as in SIRNEO.
+C
+      IF (EMBEDDING) THEN
+         REWIND LUIT2
+         CALL MOLLAB('SOLVDIAG',LUIT2,lupri)
+         IF (NCONF .GT. 1) THEN
+            CALL READT(LUIT2,NCONF,WRK)
+            CALL DAXPY(NCONF,0.5D0,WRK,1,G0(1),1)
+         END IF
+         IF (NWOPT .GT. 0) THEN
+            CALL READT(LUIT2,NWOPT,WRK)
+            CALL DAXPY(NWOPT,D1,WRK,1,G0(NCONF+1),1)
+         END IF
       END IF
       IF (IPRSTAT .GT. 12) THEN
          WRITE(LUSTAT,'(/A)') ' Diagonal L matrix'

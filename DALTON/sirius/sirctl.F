@@ -50,6 +50,7 @@ C
       use lucita_mcscf_ci_cfg
       use mcscf_or_gasci_2_define_cfg
       use lucita_orbital_spaces, only: set_inforb_lucita
+      use pelib_interface, only: use_pelib
       use lucita_setup, only: setup_lucita_mcci_wrkspc_dimensions
       use lucita_mcscf_ci_interface_procedures
 #ifdef HAS_PCMSOLVER
@@ -97,7 +98,7 @@ C
 
 
 C
-      LOGICAL   FLAGSV(NFLAG), OLDWOP, RHFWOP, PCM_save
+      LOGICAL   FLAGSV(NFLAG), OLDWOP, RHFWOP, PCM_save, EMBEDDING_save
       LOGICAL   SRDFT_SPINDNS_save, SRDFT_LOCALSPIN_save
       LOGICAL   SRDFT_ONTOP_save, USEDRC_save
       LOGICAL   dftadd_s, addsri_s
@@ -186,6 +187,7 @@ C     Do some solvent initializations
 C
 Cbm initialized PCM_save
       PCM_save   = PCM
+      EMBEDDING_save = EMBEDDING
       IF (PCM) THEN
          CALL PCMSOLVNT(WORK,LWORK)
       END IF
@@ -193,6 +195,27 @@ C
       SRDFT_SPINDNS_save   = SRDFT_SPINDNS
       SRDFT_LOCALSPIN_save = SRDFT_LOCALSPIN
       SRDFT_ONTOP_save     = SRDFT_ONTOP
+
+      ! is a requested embedding calculation possible?
+      IF (EMBEDDING) THEN
+         IF (DOLUCITA) THEN
+            CALL QUIT('@ ERROR: Dalton aborts because embedding is'//
+     &      ' not implemented in LUCITA.')
+         END IF
+         IF (DONEVPT) THEN
+            CALL QUIT('@ ERROR: Dalton aborts because embedding is'//
+     &      ' not implemented in NEVPT2.')
+         END IF
+         IF (DOSTEX) THEN
+            CALL QUIT('@ ERROR: Dalton aborts because embedding is'//
+     &      ' not implemented for STEX.')
+         END IF
+         IF (DOCI .AND. .NOT. DOMC .AND. .NOT. USE_PELIB()) THEN
+C        ... CI before MCSCF (e.g. CINO) is for initial orbitals
+            CALL QUIT('@ ERROR: Dalton aborts because embedding is'//
+     &      ' only implemented for PElib in CI.')
+         END IF
+      END IF
 C
 C ***************************************************
 C        *** set SCF parameters for RHF/DFT and MP2 ***
@@ -206,9 +229,12 @@ C        Enforce high-spin Fock matrices for all open-shell calcs with DFT
             FLAG(25) = .TRUE. ! SIRIFC from RHF needed for MP2 if embedding
          END IF
          IF (DOCI .OR. DOMC .OR. DOLUCITA) THEN
-C        ... no continuum models if RHF followed by MP2 and CI or MC
+C        ... no continuum models if RHF followed by CI or MC
             FLAG(16) = .FALSE.
             PCM = .FALSE.
+C           Dec 2026 hjaaj: EMBEDDING consistent with FLAG(16) and PCM
+C           (otherwise e.g. SIRPHP looks for a SOLVDIAG record)
+            EMBEDDING = QM3 .OR. QMMM .OR. QMNPMM .OR. USE_PELIB()
          END IF
 C
 C
@@ -694,16 +720,18 @@ C ***************************************************
 C        *** MCSCF ***
 C
       IF (DOMC) THEN
+
          DOHFSRDFT = .FALSE.
          DOCISRDFT = .FALSE.
 C        ... no more HFSRDFT nor CISRDFT
          NUMRUN = NUMRUN + 1
 C
 C Recover MCSCF flags and settings
-         DO 3 IFLAG = 1, NFLAG
-            FLAG(IFLAG) = FLAGSV(IFLAG)
-    3    CONTINUE
-         PCM    = PCM_save
+         FLAG(1:NFLAG) = FLAGSV(1:NFLAG)
+C        ... restore embedding flags (continuum models were
+C            turned off for RHF, MP2 and CI before MCSCF)
+         PCM        = PCM_save
+         EMBEDDING  = EMBEDDING_save
          MCTYPE = MCTYPE_save
 C
          FLAG( 2) = .TRUE.  ! MCSCF
