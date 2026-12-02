@@ -2785,10 +2785,15 @@ C                         non-symmetric density matrices
                       DNSMAX   = D0
                       DO I = 1,NDMAT
 C Largest Coulomb contribution
+C (none in the attenuated exchange-only pass, HFXMU .ne. 0)
+                        IF (HFXMU .EQ. 0.0D0) THEN
                         DNSBUF(1,I) = MAX(DMRAO(ISYBLA,ISYBLB,I),
      &                                    DMRAO(ISYBLB,ISYBLA,I),
      &                                    DMRAO(ISYBLC,ISYBLD,I),
      &                                    DMRAO(ISYBLD,ISYBLC,I))
+                        ELSE
+                          DNSBUF(1,I) = 0.0D0
+                        END IF
                         DNSMAX = MAX(DNSMAX,D4*DNSBUF(1,I))
 C Largest exchange contribution
                         IF (HFXFAC .NE. 0.0D0) THEN
