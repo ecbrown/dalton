@@ -1,0 +1,8 @@
+BASIS
+cc-pVDZ
+B2- anion (11e, 2Pi_u) at equilibrium R = 3.07 Bohr
+D2h Abelian subgroups with B atoms along z at +/- 1.535 Bohr
+Atomtypes=1 Charge=-1
+Charge=5.0 Atoms=2
+B1     0.000000000000     0.000000000000    -1.535000000000
+B2     0.000000000000     0.000000000000     1.535000000000

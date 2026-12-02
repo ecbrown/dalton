@@ -1,0 +1,101 @@
+#!/usr/bin/env python
+#    aim_qtaim_iqa3d
+#    ---------------
+#    Molecule:         B2- (11e, Z_A = Z_B = 5, D2h) at R = 3.07 and R = 8.00 bohr
+#    Wave Function:    SA-MCSCF CAS(7e,8o)/cc-pVDZ (^2Pi_u = ^2B_3u (+) ^2B_2u);
+#                      2c KR-SA-GASSCF GAS(7e,8o)/STO-3G
+#    Test Purpose:     Verify direct in-memory ISO C17 QTAIM + 3D punctured-Maxwell
+#                      IQA execution (**AIM .QTAIM) with active-space 2-RDM cumulant
+#                      closure:
+#                      - pure in-memory (.NOWFX) vs QTAIM-WFX-3.0 (.WFX) parity
+#                        (|dN| < 1e-11, |dE_IQA| < 1e-11)
+#                      - cylindrical symmetry preservation of state-averaged ^2Pi_u
+#                        (BCP ellipticity < 1e-10)
+#                      - symmetric -0.5 | -0.5 negative-charge sharing across B2-
+#                        dissociation (N(B1) = N(B2) ~ 5.500, Q ~ -0.500)
+
+import os
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+from runtest_dalton import Filter, TestRun
+
+test = TestRun(__file__, sys.argv)
+
+f = Filter()
+f.add(string = '@  QTAIM Active 2-RDM Cumulant:', abs_tolerance = 1.0e-8)
+f.add(from_string = '@  QTAIM Atomic Basins & 3D Punctured-Maxwell IQA Decomposition (au):',
+      num_lines = 8, abs_tolerance = 1.0e-6)
+
+test.run(['samc_nowfx.dal', 'samc_wfx.dal'], ['B2m_R307.mol', 'B2m_R800.mol'], f={'out': f})
+test.run(['krgas_wfx.dal'], ['B2m_STO3G_R800.mol'], f={'out': f})
+
+
+def read_text(path):
+    with open(path, errors='replace') as fh:
+        return fh.read()
+
+
+def parse_atoms(text):
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        if '@  Atom       N(Omega_A)' in line:
+            a1 = [float(x.replace('D', 'E')) for x in lines[i + 1].split()[3:]]
+            a2 = [float(x.replace('D', 'E')) for x in lines[i + 2].split()[3:]]
+            return a1, a2
+    return None, None
+
+
+def parse_bcp_ellip(text):
+    for line in text.splitlines():
+        if '@  QTAIM Certified (3,-1) BCP' in line and 'ellip =' in line:
+            part = line.split('ellip =')[1].split()[0]
+            return float(part.replace('D', 'E'))
+    return None
+
+
+def parse_wfx_diff(text):
+    for line in text.splitlines():
+        if '@  QTAIM In-Memory vs WFX' in line:
+            dn = float(line.split('max|dN| =')[1].split()[0].replace('D', 'E'))
+            de = float(line.split('max|dE_IQA| =')[1].split()[0].replace('D', 'E'))
+            return dn, de
+    return None, None
+
+
+if not test.skip_run:
+    for geom in ('B2m_R307', 'B2m_R800'):
+        t_mem = read_text('samc_nowfx_%s.out' % geom)
+        t_wfx = read_text('samc_wfx_%s.out' % geom)
+        a1_m, a2_m = parse_atoms(t_mem)
+        a1_w, a2_w = parse_atoms(t_wfx)
+        ell = parse_bcp_ellip(t_mem)
+        dn_rt, de_rt = parse_wfx_diff(t_wfx)
+        if a1_m is None or a1_w is None or ell is None or dn_rt is None:
+            sys.stderr.write('ERROR: missing QTAIM table in %s\n' % geom)
+            test.return_code += 1
+            continue
+        dn_runs = max(abs(a1_m[0] - a1_w[0]), abs(a2_m[0] - a2_w[0]), dn_rt)
+        de_runs = max(abs(a1_m[6] - a1_w[6]), abs(a2_m[6] - a2_w[6]), de_rt)
+        sym_err = abs(a1_m[0] - a2_m[0])
+        if dn_runs > 1.0e-11 or de_runs > 1.0e-11:
+            sys.stderr.write('ERROR: %s .NOWFX vs .WFX diff dN=%.2e dE=%.2e\n' % (geom, dn_runs, de_runs))
+            test.return_code += 1
+        if ell > 1.0e-10 or sym_err > 1.0e-10 or abs(a1_m[1] + 0.5) > 1.0e-4:
+            sys.stderr.write('ERROR: %s symmetry/charge check failed ellip=%.2e sym=%.2e Q=%.6f\n'
+                             % (geom, ell, sym_err, a1_m[1]))
+            test.return_code += 1
+
+    t_kr = read_text('krgas_wfx_B2m_STO3G_R800.out')
+    a1_k, a2_k = parse_atoms(t_kr)
+    ell_k = parse_bcp_ellip(t_kr)
+    dn_k, de_k = parse_wfx_diff(t_kr)
+    if a1_k is None or ell_k is None or dn_k is None:
+        sys.stderr.write('ERROR: missing QTAIM table in krgas_wfx_B2m_STO3G_R800.out\n')
+        test.return_code += 1
+    elif dn_k > 1.0e-11 or de_k > 1.0e-11 or ell_k > 1.0e-10 or abs(a1_k[1] + 0.5) > 1.0e-4:
+        sys.stderr.write('ERROR: KR-GASSCF check failed dN=%.2e dE=%.2e ellip=%.2e Q=%.6f\n'
+                         % (dn_k, de_k, ell_k, a1_k[1]))
+        test.return_code += 1
+
+sys.exit(test.return_code)

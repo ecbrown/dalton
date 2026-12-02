@@ -72,7 +72,16 @@ set(DALTON_C_SOURCES
     DALTON/dft/quad-open.c
     DALTON/dft/quad-strict.c
     DALTON/pdpack/scatter-io.c
+    DALTON/aim/QTAIM.c
     )
+set_source_files_properties(DALTON/aim/QTAIM.c PROPERTIES
+    C_STANDARD 17
+    C_STANDARD_REQUIRED ON
+    COMPILE_DEFINITIONS "QTAIM_FORCE_INTERNAL_MATHLIB=1")
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang|IntelLLVM")
+    set_source_files_properties(DALTON/aim/QTAIM.c PROPERTIES
+        COMPILE_FLAGS "-std=c17 -Werror=vla -O3 -fno-fast-math -fno-float-store -DQTAIM_FORCE_INTERNAL_MATHLIB=1")
+endif()
 if(ENABLE_LIBXC)
     list(APPEND DALTON_C_SOURCES DALTON/dft/xc-libxc.c)
     list(APPEND DALTON_C_SOURCES DALTON/dft/xc-mgga-hessian.c)
@@ -955,6 +964,7 @@ endif()
         DALTON/rsp/rsp_samcscf.F90
         DALTON/sirius/sir_krgasscf.F90
         DALTON/rsp/rsp_krgasscf.F90
+        DALTON/aim/qtaim_dalton_bridge.F90
         DALTON/aim/dalton_aim_wfx.F90)
     set(DALTON_FIXED_FORTRAN_SOURCES
         ${DALTON_FIXED_FORTRAN_SOURCES}

@@ -36,6 +36,11 @@ endif()
 
 add_dependencies(dalton generate_binary_info)
 
+find_package(Threads QUIET)
+if(Threads_FOUND)
+    target_link_libraries(dalton Threads::Threads)
+endif()
+
 if(ENABLE_MPI AND TARGET MPI::MPI_C AND TARGET MPI::MPI_Fortran)
     # FindMPI's modern imported targets carry both C and Fortran MPI linkage.
     # This is needed for lifecycle tests and library consumers as well.

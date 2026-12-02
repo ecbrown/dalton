@@ -708,6 +708,7 @@ endif()
     add_dalton_runtest(samcrsp_polar_symmetry        "dalton;runtest;mcscf;rsp;short")
     add_dalton_runtest(krgasscf_davidson_restart     "dalton;runtest;mcscf;medium")
     add_dalton_runtest(aim_current_gauge             "dalton;runtest;aim;rsp;short")
+    add_dalton_runtest(aim_qtaim_iqa3d               "dalton;runtest;aim;mcscf;rsp;short")
 
 # some srdft tests
     add_dalton_test(energy_srpbe0_mp2                       "dalton;srdft;energy;short;parallel;essential")

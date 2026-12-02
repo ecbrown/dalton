@@ -6,6 +6,8 @@
 !  PGA-WFX-2.0 Backward-Compatible Expanded .wfx Writer (**AIM).
 !
 module dalton_aim_wfx
+  use, intrinsic :: iso_c_binding
+  use qtaim_dalton_bridge
   use sir_samcscf
   use rsp_samcscf
   use sir_krgasscf
@@ -23,9 +25,17 @@ module dalton_aim_wfx
   logical, public :: laim_basins   = .true.
   logical, public :: laim_extfield = .true.
   logical, public :: laim_ctocd    = .false.
+  logical, public :: laim_qtaim    = .false.
+  logical, public :: laim_iqa3d    = .true.
+  logical, public :: laim_saens    = .false.
+  logical         :: laim_basins_explicit = .false.
   integer, public :: aim_saroot    = 0
   integer, public :: aim_nrad      = 65
   integer, public :: aim_nleb      = 242   ! the grid used for any request > 60
+  integer, public :: qtaim_ntheta  = 36
+  integer, public :: qtaim_nphi    = 36
+  integer, public :: qtaim_nrad    = 72
+  integer, public :: qtaim_nthreads = 6
   character(len=512), public :: aim_wfx_file = 'DALTON.wfx'
 
   ! Set by trace_qtaim_attractor when the gradient path was not captured by a
@@ -57,9 +67,17 @@ contains
     laim_basins   = .true.
     laim_extfield = .true.
     laim_ctocd    = .false.
+    laim_qtaim    = .false.
+    laim_iqa3d    = .true.
+    laim_saens    = .false.
+    laim_basins_explicit = .false.
     aim_saroot    = 0
     aim_nrad      = 65
     aim_nleb      = 242
+    qtaim_ntheta  = 36
+    qtaim_nphi    = 36
+    qtaim_nrad    = 72
+    qtaim_nthreads = 6
     aim_wfx_file  = 'DALTON.wfx'
   end subroutine aim_reset_job
 
@@ -97,14 +115,42 @@ contains
             read(lucmd, '(A)', iostat=ios) aim_wfx_file
             aim_wfx_file = adjustl(aim_wfx_file)
             laim_wfx = .true.
+          case ('.QTAIM ')
+            laim_qtaim = .true.
+            laim_iqa3d = .true.
+          case ('.NOQTAI')
+            laim_qtaim = .false.
+          case ('.IQA3D ')
+            laim_qtaim = .true.
+            laim_iqa3d = .true.
+          case ('.NOIQA3')
+            laim_iqa3d = .false.
+          case ('.SAENS ', '.ENSEMB')
+            laim_saens = .true.
+          case ('.QGRID ')
+            read(lucmd, *) qtaim_ntheta, qtaim_nphi, qtaim_nrad
+            if (qtaim_ntheta < 2 .or. qtaim_nphi < 4 .or. qtaim_nrad < 4) then
+              write(lupri, '(/A,3I8)') ' **AIM .QGRID ERROR: invalid (ntheta,nphi,nrad) =', &
+                qtaim_ntheta, qtaim_nphi, qtaim_nrad
+              call quit('**AIM .QGRID: invalid grid')
+            end if
+          case ('.QTHREA')
+            read(lucmd, *) qtaim_nthreads
+            if (qtaim_nthreads < 1) then
+              write(lupri, '(/A,I8)') ' **AIM .QTHREA ERROR: nthreads must be >= 1, got', &
+                qtaim_nthreads
+              call quit('**AIM .QTHREA: invalid thread count')
+            end if
           case ('.BCP   ')
             laim_bcp = .true.
           case ('.NOBCP ')
             laim_bcp = .false.
           case ('.BASINS')
             laim_basins = .true.
+            laim_basins_explicit = .true.
           case ('.NOBASI')
             laim_basins = .false.
+            laim_basins_explicit = .false.
           case ('.EXTFIE')
             laim_extfield = .true.
           case ('.CTOCD ')
@@ -132,9 +178,10 @@ contains
           case default
             ! like any other input section: a misspelled keyword must not
             ! leave the run to continue with defaults
-            write(lupri, '(/3A/A/A)') ' **AIM ERROR: keyword "', trim(adjustl(line)), &
+            write(lupri, '(/3A/A/A/A)') ' **AIM ERROR: keyword "', trim(adjustl(line)), &
               '" is not recognized.', &
-              ' Valid keywords: .WFX .NOWFX .WFXFILE .BCP .NOBCP .BASINS .NOBASINS', &
+              ' Valid keywords: .WFX .NOWFX .WFXFILE .QTAIM .NOQTAIM .IQA3D .NOIQA3D', &
+              '                 .SAENS .QGRID .QTHREADS .BCP .NOBCP .BASINS .NOBASINS', &
               '                 .EXTFIELD .CTOCD .SAROOT .GRID'
             call quit('**AIM: keyword not recognized')
           end select
@@ -145,13 +192,15 @@ contains
   end subroutine aim_scan_input
 
   !---------------------------------------------------------------------------
-  ! Map Cartesian (lx, my, nz) to PGA-WFX-2.0 <Primitive Types> code (1..35)
+  ! Map Cartesian (lx, my, nz) to canonical Keith <Primitive Types> (1..84, s..i)
+  ! with high-shell reverse-lexicographic switch at l >= 5 (QTAIM-WFX-3.0)
   !---------------------------------------------------------------------------
   pure integer function lmn_to_wfx_type(lx, my, nz) result(icode)
     integer, intent(in) :: lx, my, nz
     integer :: ltot
 
     icode = 0
+    if (lx < 0 .or. my < 0 .or. nz < 0) return
     ltot = lx + my + nz
     select case (ltot)
     case (0)
@@ -231,6 +280,17 @@ contains
         icode = 34
       else
         icode = 35
+      end if
+    case (5)
+      ! Keith reverse-lexicographic switch for h-shells (36..56): (0,0,5) .. (5,0,0)
+      icode = 36 + (lx * (13 - lx)) / 2 + my
+    case (6)
+      ! Reverse-lexicographic continuation for i-shells (57..84): (0,0,6) .. (6,0,0)
+      icode = 57 + (lx * (15 - lx)) / 2 + my
+    case default
+      if (ltot >= 7) then
+        icode = 1 + (ltot * (ltot + 1) * (ltot + 2)) / 6 + &
+                (lx * (2 * ltot + 3 - lx)) / 2 + my
       end if
     end select
   end function lmn_to_wfx_type
@@ -1043,6 +1103,414 @@ contains
   end subroutine kr_spinor_rdm_to_scalar
 
   !---------------------------------------------------------------------------
+  ! Project 2-component Kramers occupied (inactive + active) spinor 2-RDM
+  ! onto the real spatial reference MO basis c_prim(:, 1:norbt) for exact
+  ! correlated 2-RDM cumulant 3D punctured-Maxwell IQA & QTAIM-WFX-3.0 export.
+  !---------------------------------------------------------------------------
+  subroutine kr_spinor_rdm2_to_scalar(norbt, d_scal_ref, rdm1_sp_act, rdm2_sp_act, &
+                                      n_act_out, act_idx_out, p2_act_out)
+    integer,    intent(in)  :: norbt
+    real(8),    intent(in)  :: d_scal_ref(norbt, norbt)
+    complex(8), intent(in)  :: rdm1_sp_act(max(1, kr_nact_sp), max(1, kr_nact_sp))
+    complex(8), intent(in)  :: rdm2_sp_act(max(1, kr_nact_sp), max(1, kr_nact_sp), &
+                                           max(1, kr_nact_sp), max(1, kr_nact_sp))
+    integer,    intent(out) :: n_act_out
+    integer,    intent(out) :: act_idx_out(norbt)
+    real(8), allocatable, intent(out) :: p2_act_out(:,:,:,:)
+
+    integer :: nin_sp, n_occ_sp, m_sub, m2, occ2
+    integer :: a, b, pa, i, j, t, u, v, w, p, q, uv, vu, xy, yx, pq
+    integer :: inv_perm(norbt)
+    real(8) :: orb_w(norbt)
+    complex(8), allocatable :: g2_occ(:,:,:,:), m_pair(:,:), t_mid(:,:), p_flat(:,:)
+
+    nin_sp   = 2 * kr_ninact
+    n_occ_sp = nin_sp + kr_nact_sp
+    n_act_out   = 0
+    act_idx_out = 0
+    if (n_occ_sp <= 0 .or. kr_nelec_tot < 1) then
+      allocate(p2_act_out(1, 1, 1, 1))
+      p2_act_out = 0.0d0
+      return
+    end if
+
+    inv_perm = 1
+    orb_w    = 0.0d0
+    do a = 1, kr_norbt
+      pa = kr_orb_perm(a)
+      inv_perm(pa) = a
+      do p = 1, n_occ_sp
+        orb_w(pa) = orb_w(pa) + abs(kr_u_spinor(2*a - 1, p))**2 + &
+                                abs(kr_u_spinor(2*a,     p))**2
+      end do
+      orb_w(pa) = orb_w(pa) + sum(abs(d_scal_ref(:, pa)))
+    end do
+
+    do pa = 1, norbt
+      if (orb_w(pa) > 1.0d-14) then
+        n_act_out = n_act_out + 1
+        act_idx_out(n_act_out) = pa
+      end if
+    end do
+
+    if (n_act_out <= 0) then
+      allocate(p2_act_out(1, 1, 1, 1))
+      p2_act_out = 0.0d0
+      return
+    end if
+
+    allocate(g2_occ(n_occ_sp, n_occ_sp, n_occ_sp, n_occ_sp))
+    g2_occ = dcmplx(0.0d0, 0.0d0)
+
+    ! 1. Inactive-inactive spinor Coulomb & exchange
+    do j = 1, nin_sp
+      do i = 1, nin_sp
+        if (i == j) cycle
+        g2_occ(i, i, j, j) = g2_occ(i, i, j, j) + dcmplx(1.0d0, 0.0d0)
+        g2_occ(i, j, j, i) = g2_occ(i, j, j, i) - dcmplx(1.0d0, 0.0d0)
+      end do
+    end do
+
+    ! 2. Inactive-active spinor Coulomb & exchange
+    if (nin_sp > 0 .and. kr_nact_sp > 0) then
+      do u = 1, kr_nact_sp
+        do t = 1, kr_nact_sp
+          if (abs(dble(rdm1_sp_act(t, u))) + abs(aimag(rdm1_sp_act(t, u))) <= 1.0d-18) cycle
+          do i = 1, nin_sp
+            g2_occ(i, i, nin_sp + t, nin_sp + u) = &
+              g2_occ(i, i, nin_sp + t, nin_sp + u) + rdm1_sp_act(t, u)
+            g2_occ(nin_sp + t, nin_sp + u, i, i) = &
+              g2_occ(nin_sp + t, nin_sp + u, i, i) + rdm1_sp_act(t, u)
+            g2_occ(i, nin_sp + u, nin_sp + t, i) = &
+              g2_occ(i, nin_sp + u, nin_sp + t, i) - rdm1_sp_act(t, u)
+            g2_occ(nin_sp + t, i, i, nin_sp + u) = &
+              g2_occ(nin_sp + t, i, i, nin_sp + u) - rdm1_sp_act(t, u)
+          end do
+        end do
+      end do
+    end if
+
+    ! 3. Correlated active-active spinor 2-RDM
+    if (kr_nact_sp > 0) then
+      do w = 1, kr_nact_sp
+        do v = 1, kr_nact_sp
+          do u = 1, kr_nact_sp
+            do t = 1, kr_nact_sp
+              g2_occ(nin_sp + t, nin_sp + u, nin_sp + v, nin_sp + w) = &
+                rdm2_sp_act(t, u, v, w)
+            end do
+          end do
+        end do
+      end do
+    end if
+
+    m_sub = n_act_out
+    m2    = m_sub * m_sub
+    occ2  = n_occ_sp * n_occ_sp
+    allocate(m_pair(m2, occ2), t_mid(m2, occ2), p_flat(m2, m2), &
+             p2_act_out(m_sub, m_sub, m_sub, m_sub))
+
+    do q = 1, n_occ_sp
+      do p = 1, n_occ_sp
+        pq = (q - 1) * n_occ_sp + p
+        do v = 1, m_sub
+          b = inv_perm(act_idx_out(v))
+          do u = 1, m_sub
+            a  = inv_perm(act_idx_out(u))
+            uv = (v - 1) * m_sub + u
+            m_pair(uv, pq) = conjg(kr_u_spinor(2*a - 1, p)) * kr_u_spinor(2*b - 1, q) + &
+                             conjg(kr_u_spinor(2*a,     p)) * kr_u_spinor(2*b,     q)
+          end do
+        end do
+      end do
+    end do
+
+    call zgemm('N', 'N', m2, occ2, occ2, dcmplx(1.0d0, 0.0d0), m_pair, m2, &
+               g2_occ, occ2, dcmplx(0.0d0, 0.0d0), t_mid, m2)
+    call zgemm('N', 'T', m2, m2, occ2, dcmplx(1.0d0, 0.0d0), t_mid, m2, &
+               m_pair, m2, dcmplx(0.0d0, 0.0d0), p_flat, m2)
+
+    do v = 1, m_sub
+      do u = 1, m_sub
+        xy = (v - 1) * m_sub + u
+        yx = (u - 1) * m_sub + v
+        do j = 1, m_sub
+          do i = 1, m_sub
+            uv = (j - 1) * m_sub + i
+            vu = (i - 1) * m_sub + j
+            p2_act_out(i, j, u, v) = 0.25d0 * dble( &
+              p_flat(uv, xy) + p_flat(vu, xy) + p_flat(uv, yx) + p_flat(vu, yx))
+          end do
+        end do
+      end do
+    end do
+
+    deallocate(g2_occ, m_pair, t_mid, p_flat)
+  end subroutine kr_spinor_rdm2_to_scalar
+
+  !---------------------------------------------------------------------------
+  ! Execute ISO C17 QTAIM topology + zero-flux basin + 3D punctured-Maxwell IQA
+  ! directly in memory via qtaim_wfn_create_raw_prims + qtaim_wfn_set_active_2rdm
+  ! (even when .NOWFX is active; optionally cross-checks DALTON.wfx roundtrip).
+  !---------------------------------------------------------------------------
+  subroutine run_inmemory_qtaim_iqa(norbt, c_prim, d_target, n_elec, e_tot_ref, &
+                                    has_2rdm, n_inact_q, inact_idx_1b, &
+                                    n_act_q, act_idx_1b, p2_chem_4d, lupri)
+    integer, intent(in) :: norbt, n_elec, n_inact_q, n_act_q, lupri
+    real(8), intent(in) :: c_prim(n_prim, norbt), d_target(norbt, norbt), e_tot_ref
+    logical, intent(in) :: has_2rdm
+    integer, intent(in) :: inact_idx_1b(max(1, n_inact_q)), act_idx_1b(max(1, n_act_q))
+    real(8), intent(in) :: p2_chem_4d(max(1, n_act_q), max(1, n_act_q), &
+                                      max(1, n_act_q), max(1, n_act_q))
+
+    type(c_ptr) :: ctx, wfn_mem, wfn_wfx, inact_ptr
+    integer(c_int32_t) :: rep_c, st_c, rc_c, do_iqa_c, n_cps_c, nbrc_c(4), euler_c
+    integer(c_int32_t) :: fmt_wfx_c, rep_wfx_c, st_wfx_c
+    real(c_double)     :: oerr_c, oerr_wfx_c, summary_c(4), summary_wfx_c(4)
+
+    real(c_double),     allocatable         :: z_c(:), xyz_c(:), exp_c(:), occ_ext_c(:)
+    integer(c_int32_t), allocatable         :: pcent0_c(:)
+    integer(c_int32_t), allocatable, target :: ptype_c(:), plmn_c(:)
+    integer(c_int32_t), allocatable, target :: inact0_c(:), act0_c(:)
+    real(c_double),     allocatable, target :: c_prim_c(:), rdm1_mo_c(:)
+    real(c_double),     allocatable, target :: d1_act_c(:), p2_act_c(:)
+    type(qtaim_atom_result_t), allocatable  :: atoms_mem(:), atoms_wfx(:)
+    type(qtaim_cp_t),          allocatable  :: cps_mem(:)
+
+    integer :: i, j, k, l, idx
+    real(8) :: sum_n, sum_q, sum_g, sum_v_iqa, sum_e_iqa, ellip_cp
+    real(8) :: max_dn_wfx, max_deiqa_wfx, tr_p2
+    character(len=20) :: fmt_label
+
+    allocate(z_c(n_nuc), xyz_c(3 * n_nuc), pcent0_c(n_prim), ptype_c(n_prim), &
+             plmn_c(3 * n_prim), exp_c(n_prim), occ_ext_c(norbt), &
+             c_prim_c(norbt * n_prim), rdm1_mo_c(norbt * norbt), &
+             atoms_mem(n_nuc), cps_mem(256))
+
+    do i = 1, n_nuc
+      z_c(i) = nuc_chg(i)
+      xyz_c(3*(i - 1) + 1) = nuc_xyz(1, i)
+      xyz_c(3*(i - 1) + 2) = nuc_xyz(2, i)
+      xyz_c(3*(i - 1) + 3) = nuc_xyz(3, i)
+    end do
+
+    do i = 1, n_prim
+      pcent0_c(i) = int(prim_cent(i) - 1, c_int32_t)
+      ptype_c(i)  = int(prim_type(i), c_int32_t)
+      plmn_c(3*(i - 1) + 1) = int(prim_lmn(1, i), c_int32_t)
+      plmn_c(3*(i - 1) + 2) = int(prim_lmn(2, i), c_int32_t)
+      plmn_c(3*(i - 1) + 3) = int(prim_lmn(3, i), c_int32_t)
+      exp_c(i) = prim_exp(i)
+    end do
+
+    do i = 1, norbt
+      occ_ext_c(i) = d_target(i, i)
+      do j = 1, n_prim
+        c_prim_c((i - 1) * n_prim + j) = c_prim(j, i)
+      end do
+      do j = 1, norbt
+        rdm1_mo_c((i - 1) * norbt + j) = d_target(i, j)
+      end do
+    end do
+
+    ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, int(qtaim_nthreads, c_int32_t))
+    if (.not. c_associated(ctx)) then
+      call quit('**AIM .QTAIM: qtaim_ctx_create failed')
+    end if
+
+    wfn_mem = qtaim_wfn_create_raw_prims( &
+                int(n_nuc, c_int32_t), z_c, xyz_c, &
+                int(n_prim, c_int32_t), pcent0_c, &
+                c_loc(ptype_c(1)), c_loc(plmn_c(1)), exp_c, &
+                int(norbt, c_int32_t), occ_ext_c, c_prim_c, &
+                c_loc(rdm1_mo_c(1)), 1_c_int32_t, &
+                oerr_c, rep_c, st_c)
+    if (.not. c_associated(wfn_mem) .or. st_c /= QTAIM_OK) then
+      call qtaim_ctx_destroy(ctx)
+      write(lupri, '(/A,I6,A,1P,D14.5)') &
+        ' **AIM .QTAIM ERROR: qtaim_wfn_create_raw_prims failed, status =', &
+        st_c, ' ortho_err =', oerr_c
+      call quit('**AIM .QTAIM: qtaim_wfn_create_raw_prims failed')
+    end if
+
+    tr_p2 = 0.0d0
+    if (has_2rdm .and. n_act_q > 0) then
+      allocate(inact0_c(max(1, n_inact_q)), act0_c(n_act_q), &
+               d1_act_c(n_act_q * n_act_q), p2_act_c(n_act_q**4))
+      do i = 1, n_inact_q
+        inact0_c(i) = int(inact_idx_1b(i) - 1, c_int32_t)
+      end do
+      do i = 1, n_act_q
+        act0_c(i) = int(act_idx_1b(i) - 1, c_int32_t)
+      end do
+      do i = 1, n_act_q
+        do j = 1, n_act_q
+          d1_act_c((i - 1) * n_act_q + j) = d_target(act_idx_1b(i), act_idx_1b(j))
+        end do
+      end do
+      idx = 0
+      do i = 1, n_act_q
+        do j = 1, n_act_q
+          do k = 1, n_act_q
+            do l = 1, n_act_q
+              idx = idx + 1
+              p2_act_c(idx) = p2_chem_4d(i, j, k, l)
+              if (i == j .and. k == l) tr_p2 = tr_p2 + p2_chem_4d(i, j, k, l)
+            end do
+          end do
+        end do
+      end do
+
+      inact_ptr = c_null_ptr
+      if (n_inact_q > 0) inact_ptr = c_loc(inact0_c(1))
+      rc_c = qtaim_wfn_set_active_2rdm( &
+               wfn_mem, int(n_inact_q, c_int32_t), inact_ptr, &
+               int(n_act_q, c_int32_t), c_loc(act0_c(1)), &
+               c_loc(c_prim_c(1)), c_loc(d1_act_c(1)), c_loc(p2_act_c(1)))
+      deallocate(inact0_c, act0_c, d1_act_c, p2_act_c)
+      if (rc_c /= QTAIM_OK) then
+        call qtaim_wfn_destroy(wfn_mem)
+        call qtaim_ctx_destroy(ctx)
+        write(lupri, '(/A,I6)') &
+          ' **AIM .QTAIM ERROR: qtaim_wfn_set_active_2rdm failed, status =', rc_c
+        call quit('**AIM .QTAIM: qtaim_wfn_set_active_2rdm failed')
+      end if
+    end if
+
+    write(lupri, '(/A)') &
+      ' --------------------------------------------------------------------'
+    write(lupri, '(A,I2,A,I3,A,I3,A,I3,A,I2,A)') &
+      '@  QTAIM In-Memory C17 Engine (linalg_tier=', qtaim_linalg_tier(), &
+      ', grid=', qtaim_ntheta, 'x', qtaim_nphi, 'x', qtaim_nrad, &
+      ', threads=', qtaim_nthreads, ')'
+    write(lupri, '(A,1P,D14.5,A,L1)') &
+      '@  QTAIM Raw-Prim Orthonorm. max|C S C^T - I| =', oerr_c, &
+      '   Disk-Free(.NOWFX) =', (.not. laim_wfx)
+    if (has_2rdm .and. n_act_q > 0) then
+      write(lupri, '(A,I4,A,I4,A,F16.10)') &
+        '@  QTAIM Active 2-RDM Cumulant: N_inact =', n_inact_q, &
+        '   N_act =', n_act_q, '   Tr(P2_act) =', tr_p2
+    end if
+
+    n_cps_c = qtaim_find_critical_points(ctx, wfn_mem, 256_c_int32_t, cps_mem, nbrc_c, euler_c)
+    if (n_cps_c > 0) then
+      write(lupri, '(A,4I4,A,I3)') &
+        '@  QTAIM Certified Topology (n, b, r, c) =', &
+        nbrc_c(1), nbrc_c(2), nbrc_c(3), nbrc_c(4), &
+        '   Euler (n-b+r-c) =', euler_c
+      do i = 1, n_cps_c
+        if (cps_mem(i)%cp_type == QTAIM_CP_BOND) then
+          if (abs(cps_mem(i)%hess_eig(2)) > 1.0d-14) then
+            ellip_cp = abs(cps_mem(i)%hess_eig(1) / cps_mem(i)%hess_eig(2) - 1.0d0)
+          else
+            ellip_cp = 0.0d0
+          end if
+          write(lupri, '(A,3F11.6,A,F13.8,A,F13.8,A,1P,D11.3,A,D10.2)') &
+            '@  QTAIM Certified (3,-1) BCP r_b =', &
+            cps_mem(i)%xyz(1), cps_mem(i)%xyz(2), cps_mem(i)%xyz(3), &
+            '  rho =', cps_mem(i)%rho, '  lap =', cps_mem(i)%laplacian, &
+            '  ellip =', ellip_cp, '  r_K =', cps_mem(i)%krawczyk_radius
+        end if
+      end do
+    end if
+
+    do_iqa_c = merge(1_c_int32_t, 0_c_int32_t, laim_iqa3d)
+    rc_c = qtaim_integrate_basins( &
+             ctx, wfn_mem, int(qtaim_ntheta, c_int32_t), &
+             int(qtaim_nphi, c_int32_t), int(qtaim_nrad, c_int32_t), &
+             do_iqa_c, atoms_mem, c_null_ptr, summary_c)
+    if (rc_c /= QTAIM_OK) then
+      call qtaim_wfn_destroy(wfn_mem)
+      call qtaim_ctx_destroy(ctx)
+      write(lupri, '(/A,I6)') &
+        ' **AIM .QTAIM ERROR: qtaim_integrate_basins failed, status =', rc_c
+      call quit('**AIM .QTAIM: qtaim_integrate_basins failed')
+    end if
+
+    if (laim_iqa3d) then
+      write(lupri, '(/A)') &
+        '@  QTAIM Atomic Basins & 3D Punctured-Maxwell IQA Decomposition (au):'
+      write(lupri, '(A)') &
+        '@  Atom       N(Omega_A)        Q(Omega_A)       M_1z(Omega_A)      G(Omega_A)' // &
+        '        L(Omega_A)       V_IQA(Omega_A)     E_IQA(Omega_A)'
+      do i = 1, n_nuc
+        write(lupri, '(A,I3,1X,A4,7F18.10)') &
+          '@', i, nuc_nam(i)(1:4), atoms_mem(i)%N, atoms_mem(i)%q, &
+          atoms_mem(i)%dipole(3), atoms_mem(i)%G, atoms_mem(i)%L, &
+          atoms_mem(i)%V_IQA, atoms_mem(i)%E_IQA
+      end do
+    else
+      write(lupri, '(/A)') &
+        '@  QTAIM Atomic Basin Properties (au):'
+      write(lupri, '(A)') &
+        '@  Atom       N(Omega_A)        Q(Omega_A)       M_1z(Omega_A)      G(Omega_A)' // &
+        '        K(Omega_A)        L(Omega_A)'
+      do i = 1, n_nuc
+        write(lupri, '(A,I3,1X,A4,6F18.10)') &
+          '@', i, nuc_nam(i)(1:4), atoms_mem(i)%N, atoms_mem(i)%q, &
+          atoms_mem(i)%dipole(3), atoms_mem(i)%G, atoms_mem(i)%K, atoms_mem(i)%L
+      end do
+    end if
+
+    sum_n     = sum(atoms_mem(1:n_nuc)%N)
+    sum_q     = sum(atoms_mem(1:n_nuc)%q)
+    sum_g     = sum(atoms_mem(1:n_nuc)%G)
+    sum_v_iqa = sum(atoms_mem(1:n_nuc)%V_IQA)
+    sum_e_iqa = sum(atoms_mem(1:n_nuc)%E_IQA)
+
+    write(lupri, '(A,F18.12,A,I5,A,1P,D14.5)') &
+      '@  QTAIM Sum_A N(Omega_A)  =', sum_n, '   N_elec =', n_elec, &
+      '   dN =', sum_n - dble(n_elec)
+    write(lupri, '(A,F18.12,A,1P,D14.5,A,D14.5)') &
+      '@  QTAIM Sum_A Q(Omega_A)  =', sum_q, &
+      '   Sum_A L =', summary_c(2), '   max|L| =', summary_c(4)
+    if (laim_iqa3d) then
+      write(lupri, '(A,F18.12,A,F18.12)') &
+        '@  QTAIM Sum_A G(Omega_A)  =', sum_g, &
+        '   Sum_A V_IQA(Omega_A) =', sum_v_iqa
+      write(lupri, '(A,F18.12,A,F18.12,A,1P,D14.5)') &
+        '@  QTAIM Sum_A E_IQA(A)    =', sum_e_iqa, &
+        '   E_ref(Dalton) =', e_tot_ref, '   dE_IQA =', sum_e_iqa - e_tot_ref
+    end if
+
+    ! If .WFX also wrote aim_wfx_file, verify exact in-memory vs disk QTAIM-WFX-3.0 parity
+    if (laim_wfx) then
+      allocate(atoms_wfx(n_nuc))
+      wfn_wfx = qtaim_load_file_f(trim(aim_wfx_file), fmt_wfx_c, oerr_wfx_c, &
+                                  rep_wfx_c, st_wfx_c)
+      if (c_associated(wfn_wfx) .and. st_wfx_c == QTAIM_OK) then
+        rc_c = qtaim_integrate_basins( &
+                 ctx, wfn_wfx, int(qtaim_ntheta, c_int32_t), &
+                 int(qtaim_nphi, c_int32_t), int(qtaim_nrad, c_int32_t), &
+                 do_iqa_c, atoms_wfx, c_null_ptr, summary_wfx_c)
+        if (rc_c == QTAIM_OK) then
+          if (fmt_wfx_c == QTAIM_FMT_QTAIM_WFX_3) then
+            fmt_label = 'QTAIM-WFX-3.0'
+          else if (fmt_wfx_c == QTAIM_FMT_PGA_WFX_2_0) then
+            fmt_label = 'PGA-WFX-2.0'
+          else
+            fmt_label = 'WFX-1.0'
+          end if
+          max_dn_wfx    = maxval(abs(atoms_mem(1:n_nuc)%N     - atoms_wfx(1:n_nuc)%N))
+          max_deiqa_wfx = maxval(abs(atoms_mem(1:n_nuc)%E_IQA - atoms_wfx(1:n_nuc)%E_IQA))
+          write(lupri, '(A,A,A,1P,D14.5,A,D14.5)') &
+            '@  QTAIM In-Memory vs WFX  : fmt = ', trim(fmt_label), &
+            '   max|dN| =', max_dn_wfx, '   max|dE_IQA| =', max_deiqa_wfx
+        end if
+        call qtaim_wfn_destroy(wfn_wfx)
+      end if
+      deallocate(atoms_wfx)
+    end if
+    write(lupri, '(A)') &
+      ' --------------------------------------------------------------------'
+
+    call qtaim_wfn_destroy(wfn_mem)
+    call qtaim_ctx_destroy(ctx)
+    deallocate(z_c, xyz_c, pcent0_c, ptype_c, plmn_c, exp_c, occ_ext_c, &
+               c_prim_c, rdm1_mo_c, atoms_mem, cps_mem)
+  end subroutine run_inmemory_qtaim_iqa
+
+  !---------------------------------------------------------------------------
   ! Main **AIM Execution Driver (called from EXEAIM in dalgnr.F)
   !---------------------------------------------------------------------------
   subroutine aim_drv(wrk, lfree)
@@ -1062,8 +1530,9 @@ contains
 
     integer :: nfld, i, j, k, isym, p_i, q_j, iu_wfx, ios, info
     integer :: k_target, n_elec, n_alpha, n_beta, mult_ref, n_pert, n_no_occ
-    integer :: n_act_orb, n2_sp
-    real(8) :: efld(32), dipnuc(3), e_ext(3), b_ext(3), efg_ext(6)
+    integer :: n_act_orb, n2_sp, n_inact_q, n_act_q, n_ens_deg
+    logical :: use_ens_avg, has_qtaim_2rdm
+    real(8) :: efld(32), dipnuc(3), e_ext(3), b_ext(3), efg_ext(6), w_sum
     character(len=8) :: lfld(32)
     character(len=16) :: st_label, wfx_model
     real(8) :: max_so_err, max_mo_err, max_sp_err, net_chg, e_tot_ref, t_kin_ref, virial_ref
@@ -1075,8 +1544,10 @@ contains
     real(8), allocatable :: d_target(:,:), d_unrel_k(:,:), f_mo(:,:), kin_mo(:,:)
     real(8), allocatable :: u_no(:,:), occ_no(:), eps_no(:), c_no(:,:), work_ev(:)
     real(8), allocatable :: row_buf(:), sp_qbuf(:), sp_rdm_buf(:)
+    real(8), allocatable :: ens_w(:), p2_qtaim(:,:,:,:)
     complex(8), allocatable :: c_sp_alpha(:,:), c_sp_beta(:,:), s_sp_chk(:,:), s_raw_z(:,:), tmp_sp(:,:)
-    integer, allocatable :: idx_no(:), act_idx(:)
+    complex(8), allocatable :: kr_rdm1_use(:,:), kr_rdm2_use(:,:,:,:)
+    integer, allocatable :: idx_no(:), act_idx(:), inact_idx_q(:), act_idx_q(:)
     integer :: myrank_mpi, nprocs_mpi
 
     ! QTAIM BCP, IAS wall-breathing & Basin arrays
@@ -1172,7 +1643,7 @@ contains
     do k = 1, n_prim
       prim_type(k) = lmn_to_wfx_type(prim_lmn(1, k), prim_lmn(2, k), prim_lmn(3, k))
       if (prim_type(k) <= 0) then
-        call quit('AIM WFX: unsupported angular momentum > G in primitive unfolding')
+        call quit('AIM WFX: invalid negative angular momentum in primitive unfolding')
       end if
     end do
 
@@ -1315,28 +1786,90 @@ contains
     d_unrel_k = 0.0d0
     f_mo      = 0.0d0
 
+    use_ens_avg    = .false.
+    has_qtaim_2rdm = .false.
+    n_inact_q      = 0
+    n_act_q        = 0
+
     if (is_kr_mode) then
       ! target: **AIM .SAROOT, else .KRTARG of **RESPONSE (default 1, checked
-      ! against the number of roots in KRRSP_DRV)
+      ! against the number of roots in KRRSP_DRV), or degenerate multiplet / .SAENS
       if (aim_saroot > kr_nroots) then
         write(lupri, '(/A,I6,A,I4,A)') ' **AIM .SAROOT ERROR: target state', aim_saroot, &
           ' is outside the', kr_nroots, ' KR-SA-GASSCF roots.'
         call quit('**AIM .SAROOT: target state out of range')
       end if
-      if (aim_saroot >= 1) then
+      allocate(ens_w(kr_nroots), d_kr_tmp(norbt, norbt), &
+               kr_rdm1_use(max(1, kr_nact_sp), max(1, kr_nact_sp)), &
+               kr_rdm2_use(max(1, kr_nact_sp), max(1, kr_nact_sp), &
+                           max(1, kr_nact_sp), max(1, kr_nact_sp)))
+      ens_w = 0.0d0
+      if (laim_saens) then
+        k_target = 1
+        w_sum = sum(kr_weights(1:kr_nroots))
+        if (w_sum > 1.0d-14) then
+          ens_w(1:kr_nroots) = kr_weights(1:kr_nroots) / w_sum
+        else
+          ens_w(1:kr_nroots) = 1.0d0 / dble(kr_nroots)
+        end if
+        use_ens_avg = (count(ens_w > 1.0d-12) > 1)
+      else if (aim_saroot >= 1) then
         k_target = aim_saroot
-      else
+        ens_w(k_target) = 1.0d0
+      else if (krroot_targ > 1) then
         k_target = krroot_targ
-      end if
-      call kr_spinor_rdm_to_scalar(norbt, kr_dspinor_unrel(1, 1, k_target), d_unrel_k)
-      if (krrsp_ready .and. allocated(krrsp_dspinor_rel)) then
-        call kr_spinor_rdm_to_scalar(norbt, krrsp_dspinor_rel(1, 1, k_target), d_target)
+        ens_w(k_target) = 1.0d0
       else
-        d_target = d_unrel_k
+        k_target = 1
+        n_ens_deg = 0
+        w_sum = 0.0d0
+        do i = 1, kr_nroots
+          if (kr_weights(i) > 1.0d-12 .and. &
+              abs(kr_state_etot(i) - kr_state_etot(1)) < 1.0d-8) then
+            ens_w(i) = kr_weights(i)
+            w_sum    = w_sum + kr_weights(i)
+            n_ens_deg = n_ens_deg + 1
+          end if
+        end do
+        if (n_ens_deg > 1 .and. w_sum > 1.0d-14) then
+          ens_w = ens_w / w_sum
+          use_ens_avg = .true.
+        else
+          ens_w = 0.0d0
+          ens_w(1) = 1.0d0
+        end if
       end if
+
+      d_unrel_k   = 0.0d0
+      d_target    = 0.0d0
+      e_tot_ref   = 0.0d0
+      kr_rdm1_use = dcmplx(0.0d0, 0.0d0)
+      kr_rdm2_use = dcmplx(0.0d0, 0.0d0)
+      do i = 1, kr_nroots
+        if (ens_w(i) <= 1.0d-15) cycle
+        call kr_spinor_rdm_to_scalar(norbt, kr_dspinor_unrel(1, 1, i), d_kr_tmp)
+        d_unrel_k = d_unrel_k + ens_w(i) * d_kr_tmp
+        if (krrsp_ready .and. allocated(krrsp_dspinor_rel)) then
+          call kr_spinor_rdm_to_scalar(norbt, krrsp_dspinor_rel(1, 1, i), d_kr_tmp)
+          d_target = d_target + ens_w(i) * d_kr_tmp
+        else
+          d_target = d_target + ens_w(i) * d_kr_tmp
+        end if
+        e_tot_ref = e_tot_ref + ens_w(i) * (kr_state_etot(i) - dot_product(dipnuc, e_ext))
+        if (kr_nact_sp > 0) then
+          kr_rdm1_use = kr_rdm1_use + ens_w(i) * kr_rdm1_act(:, :, i)
+          kr_rdm2_use = kr_rdm2_use + ens_w(i) * kr_rdm2_act(:, :, :, :, i)
+        end if
+      end do
+      if (use_ens_avg) then
+        write(lupri, '(A,I3,A)') &
+          '@  AIM Target State    : gauge-invariant ensemble average over', &
+          count(ens_w > 1.0d-12), ' KR-SA-GASSCF roots'
+      end if
+      deallocate(d_kr_tmp)
+
       mult_ref  = mod(kr_nelec_tot, 2) + 1
       n_elec    = kr_nelec_tot
-      e_tot_ref = kr_state_etot(k_target) - dot_product(dipnuc, e_ext)
       if (kr_is_ku) then
         wfx_model = 'KU-SA-GASSCF'
       else
@@ -1346,29 +1879,80 @@ contains
         p_i = kr_orb_perm(i)
         f_mo(p_i, p_i) = 0.5d0 * (kr_eps_spinor(2*i - 1) + kr_eps_spinor(2*i))
       end do
+
+      allocate(inact_idx_q(1), act_idx_q(norbt))
+      inact_idx_q = 1
+      n_inact_q   = 0
+      call kr_spinor_rdm2_to_scalar(norbt, d_target, kr_rdm1_use, kr_rdm2_use, &
+                                    n_act_q, act_idx_q, p2_qtaim)
+      has_qtaim_2rdm = (n_act_q > 0)
+      deallocate(ens_w, kr_rdm1_use, kr_rdm2_use)
     else if (is_sa_mode) then
       ! target: **AIM .SAROOT, else .SAROOT of **RESPONSE (checked against the
-      ! ensemble in SAMCRSP_DRV), else state 1
+      ! ensemble in SAMCRSP_DRV), else degenerate multiplet / state 1
       if (aim_saroot > sa_nstates) then
         write(lupri, '(/A,I6,A,I4,A)') ' **AIM .SAROOT ERROR: target state', aim_saroot, &
           ' is outside the', sa_nstates, ' states of the SA-MCSCF ensemble.'
         call quit('**AIM .SAROOT: target state out of range')
       end if
+      allocate(ens_w(sa_nstates))
+      ens_w = 0.0d0
       k_target = 1
-      if (aim_saroot >= 1) then
+      if (laim_saens) then
+        w_sum = sum(sa_state_w(1:sa_nstates))
+        if (w_sum > 1.0d-14) then
+          ens_w(1:sa_nstates) = sa_state_w(1:sa_nstates) / w_sum
+        else
+          ens_w(1:sa_nstates) = 1.0d0 / dble(sa_nstates)
+        end if
+        use_ens_avg = (count(ens_w > 1.0d-12) > 1)
+      else if (aim_saroot >= 1) then
         k_target = aim_saroot
+        ens_w(k_target) = 1.0d0
       else if (saroot_target >= 1 .and. saroot_target <= sa_nstates) then
         k_target = saroot_target
-      end if
-      d_unrel_k = sa_dmo_unrel(:, :, k_target)
-      if (rsp_samc_ready .and. allocated(rsp_dmo_rel)) then
-        d_target = rsp_dmo_rel(:, :, k_target)
+        ens_w(k_target) = 1.0d0
       else
-        d_target = d_unrel_k
+        n_ens_deg = 0
+        w_sum = 0.0d0
+        do i = 1, sa_nstates
+          if (sa_state_w(i) > 1.0d-12 .and. &
+              abs(sa_state_etot(i) - sa_state_etot(1)) < 1.0d-8) then
+            ens_w(i) = sa_state_w(i)
+            w_sum    = w_sum + sa_state_w(i)
+            n_ens_deg = n_ens_deg + 1
+          end if
+        end do
+        if (n_ens_deg > 1 .and. w_sum > 1.0d-14) then
+          ens_w = ens_w / w_sum
+          use_ens_avg = .true.
+        else
+          ens_w = 0.0d0
+          ens_w(1) = 1.0d0
+        end if
       end if
+
+      d_unrel_k = 0.0d0
+      d_target  = 0.0d0
+      e_tot_ref = 0.0d0
+      do i = 1, sa_nstates
+        if (ens_w(i) <= 1.0d-15) cycle
+        d_unrel_k = d_unrel_k + ens_w(i) * sa_dmo_unrel(:, :, i)
+        if (rsp_samc_ready .and. allocated(rsp_dmo_rel)) then
+          d_target = d_target + ens_w(i) * rsp_dmo_rel(:, :, i)
+        else
+          d_target = d_target + ens_w(i) * sa_dmo_unrel(:, :, i)
+        end if
+        e_tot_ref = e_tot_ref + ens_w(i) * (sa_state_etot(i) - dot_product(dipnuc, e_ext))
+      end do
+      if (use_ens_avg) then
+        write(lupri, '(A,I3,A)') &
+          '@  AIM Target State    : gauge-invariant ensemble average over', &
+          count(ens_w > 1.0d-12), ' SA-MCSCF states'
+      end if
+
       mult_ref  = sa_state_spin(k_target)
       n_elec    = 2 * sa_nisht + sa_nactel
-      e_tot_ref = sa_state_etot(k_target) - dot_product(dipnuc, e_ext)
       wfx_model = 'SA-CASSCF'
       do isym = 1, nsym
         do i = 1, norb(isym)
@@ -1379,6 +1963,35 @@ contains
           end do
         end do
       end do
+
+      if (sa_nasht > 0) then
+        n_inact_q = sa_nisht
+        n_act_q   = sa_nasht
+        allocate(inact_idx_q(max(1, n_inact_q)), act_idx_q(n_act_q), &
+                 p2_qtaim(n_act_q, n_act_q, n_act_q, n_act_q))
+        inact_idx_q = 1
+        k = 0
+        do isym = 1, nsym
+          do i = 1, nish(isym)
+            k = k + 1
+            inact_idx_q(k) = iorb(isym) + i
+          end do
+        end do
+        k = 0
+        do isym = 1, nsym
+          do i = 1, nash(isym)
+            k = k + 1
+            act_idx_q(k) = iorb(isym) + nish(isym) + i
+          end do
+        end do
+        p2_qtaim = 0.0d0
+        do i = 1, sa_nstates
+          if (ens_w(i) <= 1.0d-15) cycle
+          p2_qtaim = p2_qtaim + ens_w(i) * sa_p2_chem(:, :, :, :, i)
+        end do
+        has_qtaim_2rdm = .true.
+      end if
+      deallocate(ens_w)
     else
       ! an ordinary HF/MCSCF wave function has only the one state
       if (aim_saroot > 1) then
@@ -1502,6 +2115,10 @@ contains
       write(iu_wfx, '(A)') ' GTO'
       write(iu_wfx, '(A)') '</Keywords>'
 
+      write(iu_wfx, '(A)') '<Format Version>'
+      write(iu_wfx, '(A)') ' QTAIM-WFX-3.0'
+      write(iu_wfx, '(A)') '</Format Version>'
+
       write(iu_wfx, '(A)') '<Number of Nuclei>'
       write(iu_wfx, '(1X,I10)') n_nuc
       write(iu_wfx, '(A)') '</Number of Nuclei>'
@@ -1580,6 +2197,12 @@ contains
       call write_wfx_reals(iu_wfx, n_prim, prim_exp(1:n_prim))
       write(iu_wfx, '(A)') '</Primitive Exponents>'
 
+      write(iu_wfx, '(A)') '<Primitive Exponents Lx Ly Lz>'
+      do i = 1, n_prim
+        write(iu_wfx, '(3(1X,I6))') prim_lmn(1, i), prim_lmn(2, i), prim_lmn(3, i)
+      end do
+      write(iu_wfx, '(A)') '</Primitive Exponents Lx Ly Lz>'
+
       write(iu_wfx, '(A)') '<Molecular Orbital Occupation Numbers>'
       call write_wfx_reals(iu_wfx, n_no_occ, occ_no(1:n_no_occ))
       write(iu_wfx, '(A)') '</Molecular Orbital Occupation Numbers>'
@@ -1612,8 +2235,12 @@ contains
       write(iu_wfx, '(A)') '</Virial Ratio (-V/T)>'
 
       !-----------------------------------------------------------------------
-      ! PGA-WFX-2.0 Standardized <Extended ...> Tags
+      ! QTAIM-WFX-3.0 & PGA-WFX-2.0 Standardized <Extended ...> Tags
       !-----------------------------------------------------------------------
+      write(iu_wfx, '(A)') '<QTAIM Extended WFX Version>'
+      write(iu_wfx, '(A)') ' QTAIM-WFX-3.0 DALTON'
+      write(iu_wfx, '(A)') '</QTAIM Extended WFX Version>'
+
       write(iu_wfx, '(A)') '<PGA Extended WFX Version>'
       write(iu_wfx, '(A)') ' PGA-WFX-2.0 DALTON'
       write(iu_wfx, '(A)') '</PGA Extended WFX Version>'
@@ -1676,6 +2303,33 @@ contains
       write(iu_wfx, '(A)') '</State Ensemble Metadata>'
 
       write(iu_wfx, '(A)') '<State Specific 1-RDMs>'
+      if (is_kr_mode .or. is_sa_mode) then
+        if (use_ens_avg .or. k_target > 1) then
+          write(iu_wfx, '(A)') '<RDM Block>'
+          write(iu_wfx, '(1X,I6,2X,A)') 0, 'CI_UNRELAXED'
+          k = 0
+          do p_i = 1, norbt
+            do q_j = 1, norbt
+              k = k + 1
+              row_buf(k) = d_unrel_k(p_i, q_j)
+            end do
+          end do
+          call write_wfx_reals(iu_wfx, norbt * norbt, row_buf)
+          write(iu_wfx, '(A)') '</RDM Block>'
+
+          write(iu_wfx, '(A)') '<RDM Block>'
+          write(iu_wfx, '(1X,I6,2X,A)') 0, 'ZVEC_RELAXED'
+          k = 0
+          do p_i = 1, norbt
+            do q_j = 1, norbt
+              k = k + 1
+              row_buf(k) = d_target(p_i, q_j)
+            end do
+          end do
+          call write_wfx_reals(iu_wfx, norbt * norbt, row_buf)
+          write(iu_wfx, '(A)') '</RDM Block>'
+        end if
+      end if
       if (is_kr_mode) then
         allocate(d_kr_tmp(norbt, norbt))
         do i = 1, kr_nroots
@@ -1842,6 +2496,23 @@ contains
         deallocate(act_idx)
         deallocate(row_buf)
         allocate(row_buf(sa_nasht**4))
+        if ((use_ens_avg .or. k_target > 1) .and. has_qtaim_2rdm) then
+          write(iu_wfx, '(A)') '<2RDM Block>'
+          write(iu_wfx, '(1X,I6)') 0
+          k = 0
+          do p_i = 1, sa_nasht
+            do q_j = 1, sa_nasht
+              do isym = 1, sa_nasht
+                do j = 1, sa_nasht
+                  k = k + 1
+                  row_buf(k) = p2_qtaim(p_i, q_j, isym, j)
+                end do
+              end do
+            end do
+          end do
+          call write_wfx_reals(iu_wfx, sa_nasht**4, row_buf)
+          write(iu_wfx, '(A)') '</2RDM Block>'
+        end if
         do i = 1, sa_nstates
           write(iu_wfx, '(A)') '<2RDM Block>'
           write(iu_wfx, '(1X,I6)') i
@@ -1859,6 +2530,26 @@ contains
           call write_wfx_reals(iu_wfx, sa_nasht**4, row_buf)
           write(iu_wfx, '(A)') '</2RDM Block>'
         end do
+      else if (is_kr_mode .and. has_qtaim_2rdm .and. n_act_q > 0 .and. n_act_q <= 36) then
+        write(iu_wfx, '(1X,I10)') n_act_q
+        call write_wfx_ints(iu_wfx, n_act_q, act_idx_q(1:n_act_q))
+        deallocate(row_buf)
+        allocate(row_buf(n_act_q**4))
+        write(iu_wfx, '(A)') '<2RDM Block>'
+        write(iu_wfx, '(1X,I6)') 0
+        k = 0
+        do p_i = 1, n_act_q
+          do q_j = 1, n_act_q
+            do isym = 1, n_act_q
+              do j = 1, n_act_q
+                k = k + 1
+                row_buf(k) = p2_qtaim(p_i, q_j, isym, j)
+              end do
+            end do
+          end do
+        end do
+        call write_wfx_reals(iu_wfx, n_act_q**4, row_buf)
+        write(iu_wfx, '(A)') '</2RDM Block>'
       else
         write(iu_wfx, '(1X,I10)') 0
       end if
@@ -2110,7 +2801,22 @@ contains
       end if
     end if
 
-    if (laim_basins) then
+    if (laim_qtaim) then
+      if (.not. allocated(inact_idx_q)) then
+        allocate(inact_idx_q(1)); inact_idx_q = 1
+      end if
+      if (.not. allocated(act_idx_q)) then
+        allocate(act_idx_q(1)); act_idx_q = 1
+      end if
+      if (.not. allocated(p2_qtaim)) then
+        allocate(p2_qtaim(1, 1, 1, 1)); p2_qtaim = 0.0d0
+      end if
+      call run_inmemory_qtaim_iqa(norbt, c_prim, d_target, n_elec, e_tot_ref, &
+                                  has_qtaim_2rdm, n_inact_q, inact_idx_q, &
+                                  n_act_q, act_idx_q, p2_qtaim, lupri)
+    end if
+
+    if (laim_basins .and. (.not. laim_qtaim .or. laim_basins_explicit)) then
       allocate(n_pop(n_nuc), q_net(n_nuc), dip_basin(3, n_nuc), &
                g_basin(n_nuc), k_basin(n_nuc), gk_diff(n_nuc))
       call integrate_qtaim_basins(norbt, c_prim, d_target, n_pop, q_net, &
@@ -2121,8 +2827,11 @@ contains
     write(lupri, '(A/)') &
       ' ===================================================================='
 
-    if (allocated(c_sp_alpha)) deallocate(c_sp_alpha)
-    if (allocated(c_sp_beta))  deallocate(c_sp_beta)
+    if (allocated(inact_idx_q)) deallocate(inact_idx_q)
+    if (allocated(act_idx_q))   deallocate(act_idx_q)
+    if (allocated(p2_qtaim))    deallocate(p2_qtaim)
+    if (allocated(c_sp_alpha))  deallocate(c_sp_alpha)
+    if (allocated(c_sp_beta))   deallocate(c_sp_beta)
     deallocate(cmo_use, dv_std, fock_std, t_prim_so, s_so, c_so, &
                c_prim, s_raw, s_chk, s_mo, d_target, d_unrel_k, &
                f_mo, kin_mo, u_no, occ_no, eps_no, c_no, idx_no, work_ev)
