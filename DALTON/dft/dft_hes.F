@@ -758,7 +758,7 @@ C
 #include "nuclei.h"
 #include "inforb.h"
 #include "dftmolhes.h"
-      PARAMETER (D0 = 0.0D0, D2 = 2.0D0, DP5 = 0.5D0)
+      PARAMETER (D0 = 0.0D0, D1 = 1.0D0, D2 = 2.0D0, DP5 = 0.5D0)
       LOGICAL ACTIVE(NBAST)
       DIMENSION GAO(NBLEN,NBAST,*), COORD(3,NBLEN), WGHT(NBLEN),
      &          RHOA(NBLEN), GRADA(3,NBLEN), NBLCNT(8),
@@ -768,7 +768,8 @@ C
       DIMENSION RHODER(NBLEN,3*NUCDEP), ZETDER(NBLEN,3*NUCDEP),
      &          GDRHOD(NBLEN,3*NUCDEP,3)
       DIMENSION TMP1(NBLEN), TMP2(NBLEN), TMP3(NBLEN), TMP4(NBLEN)
-      DIMENSION GMP1(NBLEN), GMP2(NBLEN), GMP3(NBLEN), GMP4(NBLEN)
+      INTEGER, ALLOCATABLE :: LB(:)
+      REAL*8,  ALLOCATABLE :: A(:,:,:), B(:,:,:), R(:,:)
       DIMENSION GD1(NBLEN,NBAST), GD2(NBLEN,NBAST), GD3(NBLEN,NBAST),
      &          GD4(NBLEN,NBAST)
       DIMENSION VXCR(NBLEN), VXCRR(NBLEN),
@@ -799,124 +800,121 @@ C
 C
 C     GGA
 C
+C
+C     Dec 2026: the sums over grid points for all pairs of active AOs
+C     are done by DGEMM, R = A^T B, with B(r,c,B) = GAO(r,B,c) and
+C     A(r,c,A) the weighted AO values below (c = 1 for LDA, 1:4 for
+C     GGA).  (Before: one dot product over the grid per pair of AOs.)
+C
       IF (DOGGA) THEN
-         DO ISYM = 1, NSYM
-         DO IX = 1, 3
-            ISCORN = IPTCNT(3*(IATOM - 1) + IX,0,1)
-            DO I = 1, NBLEN
-               TMP1(I) = RHODER(I,ISCORN)*VXCRR(I)
-     &                        + ZETDER(I,ISCORN)*VXCRZ(I)*DP5
-               FAC = ZETDER(I,ISCORN)*VXCZZ(I)+RHODER(I,ISCORN)*VXCRZ(I)
-               TMP2(I) = FAC*GRADAT(I,1) + GDRHOD(I,ISCORN,1)*VXCZ(I)
-               TMP3(I) = FAC*GRADAT(I,2) + GDRHOD(I,ISCORN,2)*VXCZ(I)
-               TMP4(I) = FAC*GRADAT(I,3) + GDRHOD(I,ISCORN,3)*VXCZ(I)
-            END DO
-            DO IBLA = 1, NBLCNT(ISYM)
-            DO IA = NBLOCKS(1,IBLA,ISYM), NBLOCKS(2,IBLA,ISYM)
-               DO I = 1, NBLEN
-                  GMP1(I) = GAO(I,IA,1)*TMP1(I)
-     &                    + GAO(I,IA,2)*TMP2(I)
-     &                    + GAO(I,IA,3)*TMP3(I)
-     &                    + GAO(I,IA,4)*TMP4(I)
-                  GMP2(I) = GAO(I,IA,1)*TMP2(I)
-                  GMP3(I) = GAO(I,IA,1)*TMP3(I)
-                  GMP4(I) = GAO(I,IA,1)*TMP4(I)
-               END DO
-               DO IBLB = 1, NBLCNT(ISYM)
-               DO IB = NBLOCKS(1,IBLB,ISYM), NBLOCKS(2,IBLB,ISYM)
-                  IF (IB.GE.IA) THEN
-                     TRM = D0
-                     DO I = 1, NBLEN
-                        TRM = TRM + GMP1(I)*GAO(I,IB,1)
-     &                            + GMP2(I)*GAO(I,IB,2)
-     &                            + GMP3(I)*GAO(I,IB,3)
-     &                            + GMP4(I)*GAO(I,IB,4)
-                     END DO
-                     DFTFDX(IA,IB,IX) = DFTFDX(IA,IB,IX) + TRM
-                  END IF
-               END DO
-               END DO
-            END DO
+         NC = 4
+      ELSE
+         NC = 1
+      END IF
+      LDAB = NC*NBLEN
+      NCORE = KACTCOR(IATOM)
+      ALLOCATE(LB(NBAST),A(NBLEN,NC,NBAST),B(NBLEN,NC,NBAST),
+     &         R(NBAST,NBAST))
+      DO ISYM = 1, NSYM
+         CALL DFTHESLST(ISYM,NBLCNT,NBLOCKS,LDAIB,LB,NB)
+         IF (NB .EQ. 0) CYCLE
+         DO J = 1, NB
+            DO IC = 1, NC
+               CALL DCOPY(NBLEN,GAO(1,LB(J),IC),1,B(1,IC,J),1)
             END DO
          END DO
 C
-         DO I = 1,NBLEN
-            TMP2(I) = VXCZ(I)*GRADAT(I,1)
-            TMP3(I) = VXCZ(I)*GRADAT(I,2)
-            TMP4(I) = VXCZ(I)*GRADAT(I,3)
+C        DFTFDX(A,B,IX), B .ge. A
+C
+         DO IX = 1, 3
+            ISCORN = IPTCNT(3*(IATOM - 1) + IX,0,1)
+            IF (DOGGA) THEN
+               DO I = 1, NBLEN
+                  TMP1(I) = RHODER(I,ISCORN)*VXCRR(I)
+     &                    + ZETDER(I,ISCORN)*VXCRZ(I)*DP5
+                  FAC = ZETDER(I,ISCORN)*VXCZZ(I)
+     &                + RHODER(I,ISCORN)*VXCRZ(I)
+                  TMP2(I) = FAC*GRADAT(I,1) + GDRHOD(I,ISCORN,1)*VXCZ(I)
+                  TMP3(I) = FAC*GRADAT(I,2) + GDRHOD(I,ISCORN,2)*VXCZ(I)
+                  TMP4(I) = FAC*GRADAT(I,3) + GDRHOD(I,ISCORN,3)*VXCZ(I)
+               END DO
+               DO J = 1, NB
+                  IA = LB(J)
+                  DO I = 1, NBLEN
+                     A(I,1,J) = GAO(I,IA,1)*TMP1(I)
+     &                        + GAO(I,IA,2)*TMP2(I)
+     &                        + GAO(I,IA,3)*TMP3(I)
+     &                        + GAO(I,IA,4)*TMP4(I)
+                     A(I,2,J) = GAO(I,IA,1)*TMP2(I)
+                     A(I,3,J) = GAO(I,IA,1)*TMP3(I)
+                     A(I,4,J) = GAO(I,IA,1)*TMP4(I)
+                  END DO
+               END DO
+            ELSE
+               DO J = 1, NB
+                  IA = LB(J)
+                  DO I = 1, NBLEN
+                     A(I,1,J) = GAO(I,IA,1)*RHODER(I,ISCORN)*VXCRR(I)
+                  END DO
+               END DO
+            END IF
+            CALL DGEMM('T','N',NB,NB,LDAB,D1,A,LDAB,B,LDAB,
+     &                 D0,R,NBAST)
+            DO J = 1, NB
+               IB = LB(J)
+               DO I = 1, NB
+                  IA = LB(I)
+                  IF (IB.GE.IA) DFTFDX(IA,IB,IX) = DFTFDX(IA,IB,IX)
+     &                                           + R(I,J)
+               END DO
+            END DO
          END DO
+C
+C        DFTFCD(A,B,IX), A on atom IATOM
+C
+         IF (NCORE .EQ. 0) CYCLE
+         IF (DOGGA) THEN
+            DO I = 1,NBLEN
+               TMP2(I) = VXCZ(I)*GRADAT(I,1)
+               TMP3(I) = VXCZ(I)*GRADAT(I,2)
+               TMP4(I) = VXCZ(I)*GRADAT(I,3)
+            END DO
+         END IF
          DO IX = 1,3
             IAX0 = IX + 1
             IXA1 = IXY2(3*IX - 2)
             IXA2 = IXY2(3*IX - 1)
             IXA3 = IXY2(3*IX)
-            DO LAC = 1, KACTCOR(IATOM)
+            DO LAC = 1, NCORE
                IA = IACTCOR(LAC,IATOM)
-               DO I = 1, NBLEN
-                  GMP1(I) = VXCR(I)*GAO(I,IA,IAX0)
-     &                    + TMP2(I)*GAO(I,IA,IXA1)
-     &                    + TMP3(I)*GAO(I,IA,IXA2)
-     &                    + TMP4(I)*GAO(I,IA,IXA3)
-                  GMP2(I) = TMP2(I)*GAO(I,IA,IAX0)
-                  GMP3(I) = TMP3(I)*GAO(I,IA,IAX0)
-                  GMP4(I) = TMP4(I)*GAO(I,IA,IAX0)
-               END DO
-               DO IBLB = 1, NBLCNT(ISYM)
-               DO IB = NBLOCKS(1,IBLB,ISYM), NBLOCKS(2,IBLB,ISYM)
-                  TRM = D0
+               IF (DOGGA) THEN
                   DO I = 1, NBLEN
-                     TRM = TRM - GMP1(I)*GAO(I,IB,1)
-     &                         - GMP2(I)*GAO(I,IB,2)
-     &                         - GMP3(I)*GAO(I,IB,3)
-     &                         - GMP4(I)*GAO(I,IB,4)
+                     A(I,1,LAC) = VXCR(I)*GAO(I,IA,IAX0)
+     &                          + TMP2(I)*GAO(I,IA,IXA1)
+     &                          + TMP3(I)*GAO(I,IA,IXA2)
+     &                          + TMP4(I)*GAO(I,IA,IXA3)
+                     A(I,2,LAC) = TMP2(I)*GAO(I,IA,IAX0)
+                     A(I,3,LAC) = TMP3(I)*GAO(I,IA,IAX0)
+                     A(I,4,LAC) = TMP4(I)*GAO(I,IA,IAX0)
                   END DO
-                  DFTFCD(IA,IB,IX) = DFTFCD(IA,IB,IX) + D2*TRM
-               END DO
+               ELSE
+                  DO I = 1, NBLEN
+                     A(I,1,LAC) = VXCR(I)*GAO(I,IA,IAX0)
+                  END DO
+               END IF
+            END DO
+            CALL DGEMM('T','N',NCORE,NB,LDAB,D1,A,LDAB,B,LDAB,
+     &                 D0,R,NBAST)
+            DO J = 1, NB
+               IB = LB(J)
+               DO LAC = 1, NCORE
+                  IA = IACTCOR(LAC,IATOM)
+                  DFTFCD(IA,IB,IX) = DFTFCD(IA,IB,IX) - D2*R(LAC,J)
                END DO
             END DO
          END DO
-         END DO
-C
-C     LDA
-C
-      ELSE
-         DO ISYM = 1, NSYM
-         DO IX = 1, 3
-            ISCORN = IPTCNT(3*(IATOM - 1) + IX,0,1)
-            DO I = 1, NBLEN
-               TMP1(I) = RHODER(I,ISCORN)*VXCRR(I)
-            END DO
-            DO IBLA = 1, NBLCNT(ISYM)
-            DO IA = NBLOCKS(1,IBLA,ISYM), NBLOCKS(2,IBLA,ISYM)
-               DO I = 1, NBLEN
-                  GMP1(I) = GAO(I,IA,1)*TMP1(I)
-               END DO
-               DO IBLB = 1, NBLCNT(ISYM)
-               DO IB = NBLOCKS(1,IBLB,ISYM), NBLOCKS(2,IBLB,ISYM)
-                  IF (IB.GE.IA) THEN
-                     DFTFDX(IA,IB,IX) = DFTFDX(IA,IB,IX) +
-     &                    DDOT(NBLEN,GMP1,1,GAO(1,IB,1),1)
-                  END IF
-               END DO
-               END DO
-            END DO
-            END DO
-C
-            DO LAC = 1, KACTCOR(IATOM)
-               IA = IACTCOR(LAC,IATOM)
-               DO I = 1, NBLEN
-                  GMP1(I) = VXCR(I)*GAO(I,IA,IX + 1)
-               END DO
-               DO IBLB = 1, NBLCNT(ISYM)
-               DO IB = NBLOCKS(1,IBLB,ISYM), NBLOCKS(2,IBLB,ISYM)
-                  DFTFCD(IA,IB,IX) = DFTFCD(IA,IB,IX)
-     &                 - D2*DDOT(NBLEN,GMP1,1,GAO(1,IB,1),1)
-               END DO
-               END DO
-            END DO
-         END DO
-         END DO
-      END IF
+      END DO
+      DEALLOCATE(LB,A,B,R)
       RETURN
       END
 C
@@ -1007,7 +1005,7 @@ C
 #include "mxcent.h"
 #include "nuclei.h"
 #include "inforb.h"
-      PARAMETER (D2 = 2.0D0)
+      PARAMETER (D0 = 0.0D0, D1 = 1.0D0, D2 = 2.0D0)
       DIMENSION GAO(NBLEN,NBAST,*), NBLCNT(8), NBLOCKS(2,LDAIB,8)
       DIMENSION GRADAT(NBLEN,3)
       DIMENSION DMAT(NBAST,NBAST),V1MAT(NBAST,NBAST,3,NUCDEP)
@@ -1015,8 +1013,9 @@ C
      &          GDRHOD(NBLEN,3*NUCDEP,3)
       DIMENSION GD1(NBLEN,NBAST), GD2(NBLEN,NBAST), GD3(NBLEN,NBAST),
      &          GD4(NBLEN,NBAST)
-      DIMENSION TMP1(NBLEN,3*NUCDEP), TMP2(NBLEN,3*NUCDEP)
-      DIMENSION IXY2(9), IDONEB(3*NUCDEP)
+      DIMENSION IXY2(9)
+      INTEGER, ALLOCATABLE :: LB(:)
+      REAL*8,  ALLOCATABLE :: G(:,:), DS(:,:), T(:,:), T2(:,:)
       DIMENSION KACTCOR(NUCDEP), IACTCOR(NBAST,NUCDEP)
       DATA IXY2 /5, 6, 7, 6, 8, 9, 7, 9, 10/
 #include "symmet.h"
@@ -1026,54 +1025,50 @@ C
 C     GD = DMAT*GAO
 C     =============
 C
-C     GGA
+C     Dec 2026: one DGEMM per AO component and symmetry over the active
+C     AOs (before: DAXPY for each pair of AOs).
 C
       IF (DOGGA) THEN
-         DO ISYM = 1, NSYM
-            CALL DZERO(GD1,NBLEN*NBAST)
+         NC = 4
+      ELSE
+         NC = 1
+      END IF
+      ALLOCATE(LB(NBAST),G(NBLEN,NBAST),DS(NBAST,NBAST),
+     &         T(NBLEN,NBAST),T2(NBLEN,NBAST))
+      DO ISYM = 1, NSYM
+         CALL DZERO(GD1,NBLEN*NBAST)
+         IF (DOGGA) THEN
             CALL DZERO(GD2,NBLEN*NBAST)
             CALL DZERO(GD3,NBLEN*NBAST)
             CALL DZERO(GD4,NBLEN*NBAST)
-            DO IBLA = 1, NBLCNT(ISYM)
-               ISTRA = NBLOCKS(1,IBLA,ISYM)
-               IENDA = NBLOCKS(2,IBLA,ISYM)
-               DO IA = ISTRA, IENDA
-                  DO IBLB = 1, NBLCNT(ISYM)
-                     ISTRB = NBLOCKS(1,IBLB,ISYM)
-                     IENDB = NBLOCKS(2,IBLB,ISYM)
-                     DO IB = ISTRB, IENDB
-                        DBA = DMAT(IB,IA)
-                        CALL DAXPY(NBLEN,DBA,GAO(1,IB,1),1,GD1(1,IA),1)
-                        CALL DAXPY(NBLEN,DBA,GAO(1,IB,2),1,GD2(1,IA),1)
-                        CALL DAXPY(NBLEN,DBA,GAO(1,IB,3),1,GD3(1,IA),1)
-                        CALL DAXPY(NBLEN,DBA,GAO(1,IB,4),1,GD4(1,IA),1)
-                     END DO
-                  END DO
-               END DO
+         END IF
+         CALL DFTHESLST(ISYM,NBLCNT,NBLOCKS,LDAIB,LB,NB)
+         IF (NB .EQ. 0) CYCLE
+         DO J = 1, NB
+            DO K = 1, NB
+               DS(K,J) = DMAT(LB(K),LB(J))
             END DO
          END DO
-C
-C     LDA
-C
-      ELSE
-         DO ISYM = 1, NSYM
-            CALL DZERO(GD1,NBLEN*NBAST)
-            DO IBLA = 1, NBLCNT(ISYM)
-               ISTRA = NBLOCKS(1,IBLA,ISYM)
-               IENDA = NBLOCKS(2,IBLA,ISYM)
-               DO IA = ISTRA, IENDA
-                  DO IBLB = 1, NBLCNT(ISYM)
-                     ISTRB = NBLOCKS(1,IBLB,ISYM)
-                     IENDB = NBLOCKS(2,IBLB,ISYM)
-                     DO IB = ISTRB, IENDB
-                        CALL DAXPY(NBLEN,DMAT(IB,IA),GAO(1,IB,1),1,
-     &                                               GD1(1,IA),1)
-                     END DO
-                  END DO
-               END DO
+         DO IC = 1, NC
+            DO J = 1, NB
+               CALL DCOPY(NBLEN,GAO(1,LB(J),IC),1,G(1,J),1)
+            END DO
+            CALL DGEMM('N','N',NBLEN,NB,NB,D1,G,NBLEN,DS,NBAST,
+     &                 D0,T,NBLEN)
+            DO J = 1, NB
+               IA = LB(J)
+               IF (IC .EQ. 1) THEN
+                  CALL DCOPY(NBLEN,T(1,J),1,GD1(1,IA),1)
+               ELSE IF (IC .EQ. 2) THEN
+                  CALL DCOPY(NBLEN,T(1,J),1,GD2(1,IA),1)
+               ELSE IF (IC .EQ. 3) THEN
+                  CALL DCOPY(NBLEN,T(1,J),1,GD3(1,IA),1)
+               ELSE
+                  CALL DCOPY(NBLEN,T(1,J),1,GD4(1,IA),1)
+               END IF
             END DO
          END DO
-      END IF
+      END DO
 C
 C     Construct rho and zeta derivatives
 C     Also construct grad*(rho derivative)
@@ -1151,56 +1146,60 @@ C
       END DO
       END DO
 C
-C     GGA
+C     Dec 2026: sum_B V1MAT(B,A) GAO(r,B) (and V1MAT(A,B) for GGA) for
+C     all active A of a symmetry by DGEMM (before: DAXPY for each pair).
 C
-      IF (DOGGA) THEN
-         DO ISYM = 1, NSYM
+      DO ISYM = 1, NSYM
+         CALL DFTHESLST(ISYM,NBLCNT,NBLOCKS,LDAIB,LB,NB)
+         IF (NB .EQ. 0) CYCLE
+         DO J = 1, NB
+            CALL DCOPY(NBLEN,GAO(1,LB(J),1),1,G(1,J),1)
+         END DO
          DO LATOM = 1, NUCDEP
-            IF (KACTCOR(LATOM).GT.0) THEN
-               DO IX = 1, 3
-                  ISCORN = IPTCNT(3*(LATOM - 1) + IX,0,1)
-                  DO IBLA = 1, NBLCNT(ISYM)
-                     ISTRA = NBLOCKS(1,IBLA,ISYM)
-                     IENDA = NBLOCKS(2,IBLA,ISYM)
-                     DO IA = ISTRA, IENDA
-                        CALL IZERO(IDONEB,3*NUCDEP)
-                        DO IBLB = 1, NBLCNT(ISYM)
-                           ISTRB = NBLOCKS(1,IBLB,ISYM)
-                           IENDB = NBLOCKS(2,IBLB,ISYM)
-                           DO IB = ISTRB, IENDB
-                              VBA = - V1MAT(IB,IA,IX,LATOM)
-                              VAB = - V1MAT(IA,IB,IX,LATOM)
-                              IF (IDONEB(ISCORN).EQ.0) THEN
-                                 IDONEB(ISCORN) = 1
-                                 DO I = 1, NBLEN
-                                    TMP1(I,ISCORN) = VBA*GAO(I,IB,1)
-                                    TMP2(I,ISCORN) = VAB*GAO(I,IB,1)
-                                 END DO
-                              ELSE
-                                 CALL DAXPY(NBLEN,VBA,GAO(1,IB,1),1,
-     &                                                TMP1(1,ISCORN),1)
-                                 CALL DAXPY(NBLEN,VAB,GAO(1,IB,1),1,
-     &                                                TMP2(1,ISCORN),1)
-                              END IF
-                           END DO
-                        END DO
-                        DO I = 1, NBLEN
-                           TMP2(I,ISCORN)=TMP2(I,ISCORN)+TMP1(I,ISCORN)
-                           RHODER(I,ISCORN)   = RHODER(I,ISCORN)
-     &                                 + TMP1(I,ISCORN)*GAO(I,IA,1)
-                           GDRHOD(I,ISCORN,1) = GDRHOD(I,ISCORN,1)
-     &                                 + TMP2(I,ISCORN)*GAO(I,IA,2)
-                           GDRHOD(I,ISCORN,2) = GDRHOD(I,ISCORN,2)
-     &                                 + TMP2(I,ISCORN)*GAO(I,IA,3)
-                           GDRHOD(I,ISCORN,3) = GDRHOD(I,ISCORN,3)
-     &                                 + TMP2(I,ISCORN)*GAO(I,IA,4)
-                        END DO
-                     END DO
+         IF (KACTCOR(LATOM).GT.0) THEN
+            DO IX = 1, 3
+               ISCORN = IPTCNT(3*(LATOM - 1) + IX,0,1)
+               DO J = 1, NB
+                  DO K = 1, NB
+                     DS(K,J) = V1MAT(LB(K),LB(J),IX,LATOM)
                   END DO
                END DO
-            END IF
+C              T(r,A) = sum_B GAO(r,B) V1MAT(B,A)
+               CALL DGEMM('N','N',NBLEN,NB,NB,D1,G,NBLEN,DS,NBAST,
+     &                    D0,T,NBLEN)
+               IF (DOGGA) THEN
+C                 T2(r,A) = sum_B GAO(r,B) V1MAT(A,B)
+                  CALL DGEMM('N','T',NBLEN,NB,NB,D1,G,NBLEN,DS,NBAST,
+     &                       D0,T2,NBLEN)
+                  DO J = 1, NB
+                     IA = LB(J)
+                     DO I = 1, NBLEN
+                        T1 = T(I,J)
+                        T12 = T2(I,J) + T1
+                        RHODER(I,ISCORN)   = RHODER(I,ISCORN)
+     &                                     - T1*GAO(I,IA,1)
+                        GDRHOD(I,ISCORN,1) = GDRHOD(I,ISCORN,1)
+     &                                     - T12*GAO(I,IA,2)
+                        GDRHOD(I,ISCORN,2) = GDRHOD(I,ISCORN,2)
+     &                                     - T12*GAO(I,IA,3)
+                        GDRHOD(I,ISCORN,3) = GDRHOD(I,ISCORN,3)
+     &                                     - T12*GAO(I,IA,4)
+                     END DO
+                  END DO
+               ELSE
+                  DO J = 1, NB
+                     IA = LB(J)
+                     DO I = 1, NBLEN
+                        RHODER(I,ISCORN) = RHODER(I,ISCORN)
+     &                                   - T(I,J)*GAO(I,IA,1)
+                     END DO
+                  END DO
+               END IF
+            END DO
+         END IF
          END DO
-         END DO
+      END DO
+      IF (DOGGA) THEN
          DO I = 1, 3*NUCDEP
             DO K = 1, NBLEN
                ZETDER(K,I) = D2*(GDRHOD(K,I,1)*GRADAT(K,1)
@@ -1208,47 +1207,23 @@ C
      &                         + GDRHOD(K,I,3)*GRADAT(K,3))
             END DO
          END DO
-C
-C     LDA
-C
-      ELSE
-         DO ISYM = 1, NSYM
-         DO LATOM = 1 , NUCDEP
-            IF (KACTCOR(LATOM).GT.0) THEN
-               DO IX = 1, 3
-                  ISCORN = IPTCNT(3*(LATOM - 1) + IX,0,1)
-                  DO IBLA = 1, NBLCNT(ISYM)
-                     ISTRA = NBLOCKS(1,IBLA,ISYM)
-                     IENDA = NBLOCKS(2,IBLA,ISYM)
-                     DO IA = ISTRA, IENDA
-                        CALL IZERO(IDONEB,3*NUCDEP)
-                        DO IBLB = 1, NBLCNT(ISYM)
-                           ISTRB = NBLOCKS(1,IBLB,ISYM)
-                           IENDB = NBLOCKS(2,IBLB,ISYM)
-                           DO IB = ISTRB, IENDB
-                              VBA = V1MAT(IB,IA,IX,LATOM)
-                              IF (IDONEB(ISCORN).EQ.0) THEN
-                                 IDONEB(ISCORN) = 1
-                                 DO I = 1, NBLEN
-                                    TMP1(I,ISCORN) = VBA*GAO(I,IB,1)
-                                 END DO
-                              ELSE
-                                 CALL DAXPY(NBLEN,VBA,GAO(1,IB,1),1,
-     &                                                TMP1(1,ISCORN),1)
-                              END IF
-                           END DO
-                        END DO
-                        DO I = 1, NBLEN
-                           RHODER(I,ISCORN) = RHODER(I,ISCORN)
-     &                                      - TMP1(I,ISCORN)*GAO(I,IA,1)
-                        END DO
-                     END DO
-                  END DO
-               END DO
-            END IF
-         END DO
-         END DO
       END IF
+      DEALLOCATE(LB,G,DS,T,T2)
+      RETURN
+      END
+C
+C /* Deck dftheslst */
+      SUBROUTINE DFTHESLST(ISYM,NBLCNT,NBLOCKS,LDAIB,LB,NB)
+C     Dec 2026: list LB(1:NB) of the active AOs of symmetry ISYM.
+      INTEGER ISYM, NBLCNT(8), LDAIB, NBLOCKS(2,LDAIB,8), LB(*), NB
+      INTEGER IBL, IB
+      NB = 0
+      DO IBL = 1, NBLCNT(ISYM)
+         DO IB = NBLOCKS(1,IBL,ISYM), NBLOCKS(2,IBL,ISYM)
+            NB = NB + 1
+            LB(NB) = IB
+         END DO
+      END DO
       RETURN
       END
 C
