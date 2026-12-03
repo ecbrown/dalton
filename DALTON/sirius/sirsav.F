@@ -874,6 +874,22 @@ C
      *              WRK(KCPNEW),NORBI)
 C        CALL MCOPY(NROWA,NCOLA,A,NRDIMA,B,NRDIMB)
 C
+C        Dec 2026 hjaaj: The N-R iterations converge to the symmetric
+C        orthonormalization only if all singular values of (1+X) are
+C        less than sqrt(3); between sqrt(3) and sqrt(5) they silently
+C        converge to a wrong result (sign change of singular vectors),
+C        and above sqrt(5) they diverge. X is antisymmetric with
+C        eigenvalues +/- i lambda, the singular values of (1+X) are
+C        sqrt(1 + lambda**2) .le. SMAX = sqrt(1 + |X|**2/2),
+C        where |X| is the Frobenius norm of X.
+C        The symmetric orthonormalization of c(1+X) is the same
+C        for any c .gt. 0, thus we start with (1+X)/SMAX if SMAX
+C        is not small, which converges correctly for any X.
+C
+         XNRM2 = DNRM2(N2ORBI,WRK(KCPNEW),1)**2 - NORBI
+         SMAX  = SQRT(D1 + DP5*MAX(D0,XNRM2))
+         IF (SMAX .GE. D1P5) CALL DSCAL(N2ORBI,D1/SMAX,WRK(KCPNEW),1)
+C
          DMX = D0
          ITS = 0
   100    CONTINUE
