@@ -73,13 +73,14 @@ set(DALTON_C_SOURCES
     DALTON/dft/quad-strict.c
     DALTON/pdpack/scatter-io.c
     DALTON/aim/QTAIM.c
+    DALTON/aim/qtaim_host_basins.c
     )
-set_source_files_properties(DALTON/aim/QTAIM.c PROPERTIES
+set_source_files_properties(DALTON/aim/QTAIM.c DALTON/aim/qtaim_host_basins.c PROPERTIES
     C_STANDARD 17
     C_STANDARD_REQUIRED ON
     COMPILE_DEFINITIONS "QTAIM_FORCE_INTERNAL_MATHLIB=1")
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang|IntelLLVM")
-    set_source_files_properties(DALTON/aim/QTAIM.c PROPERTIES
+    set_source_files_properties(DALTON/aim/QTAIM.c DALTON/aim/qtaim_host_basins.c PROPERTIES
         COMPILE_FLAGS "-std=c17 -Werror=vla -O3 -fno-fast-math -fno-float-store -DQTAIM_FORCE_INTERNAL_MATHLIB=1")
 endif()
 if(ENABLE_LIBXC)

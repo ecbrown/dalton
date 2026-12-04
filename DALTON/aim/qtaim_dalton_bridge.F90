@@ -221,6 +221,22 @@ module qtaim_dalton_bridge
       real(c_double),           intent(out) :: summary_out(4)
       integer(c_int32_t) :: rc
     end function qtaim_integrate_basins_sym
+
+    function qtaim_host_integrate_basins( &
+         ctx, wfn, atomic_Z, atom_xyz, n_theta, n_phi, n_rad, compute_iqa, sym_mode, unfold_full_orbit, &
+         atoms_out, n_unique_computed_out, delta_pair_out, summary_out, report_out9, n_unconverged_atoms_out) &
+         bind(C, name='qtaim_host_integrate_basins') result(rc)
+      import :: c_ptr, c_int32_t, c_double, qtaim_atom_result_t
+      type(c_ptr), value :: ctx, wfn
+      real(c_double), intent(in) :: atomic_Z(*), atom_xyz(*)
+      integer(c_int32_t), value :: n_theta, n_phi, n_rad, compute_iqa, sym_mode, unfold_full_orbit
+      type(qtaim_atom_result_t), intent(out) :: atoms_out(*)
+      integer(c_int32_t), intent(out) :: n_unique_computed_out
+      type(c_ptr), value :: delta_pair_out
+      real(c_double), intent(out) :: summary_out(4), report_out9(9, *)
+      integer(c_int32_t), intent(out) :: n_unconverged_atoms_out
+      integer(c_int32_t) :: rc
+    end function qtaim_host_integrate_basins
   end interface
 
   public :: qtaim_linalg_tier
@@ -238,6 +254,7 @@ module qtaim_dalton_bridge
   public :: qtaim_refine_and_certify_cp
   public :: qtaim_integrate_basins
   public :: qtaim_integrate_basins_sym
+  public :: qtaim_host_integrate_basins
 
 contains
 

@@ -1267,6 +1267,8 @@ contains
     integer(c_int32_t) :: rep_c, st_c, rc_c, do_iqa_c, n_cps_c, nbrc_c(4), euler_c
     integer(c_int32_t) :: fmt_wfx_c, rep_wfx_c, st_wfx_c
     real(c_double)     :: oerr_c, oerr_wfx_c, summary_c(4), summary_wfx_c(4)
+    real(c_double),     allocatable         :: report_c(:,:), report_wfx_c(:,:)
+    integer(c_int32_t) :: n_unique_c, n_unconv_c, n_unconv_wfx_c
 
     real(c_double),     allocatable         :: z_c(:), xyz_c(:), exp_c(:), occ_ext_c(:)
     integer(c_int32_t), allocatable         :: pcent0_c(:)
@@ -1415,16 +1417,20 @@ contains
     end if
 
     do_iqa_c = merge(1_c_int32_t, 0_c_int32_t, laim_iqa3d)
-    rc_c = qtaim_integrate_basins( &
-             ctx, wfn_mem, int(qtaim_ntheta, c_int32_t), &
+    ! same atoms and summary as qtaim_integrate_basins (maximal symmetry),
+    ! with each basin's convergence report kept
+    allocate(report_c(9, n_nuc))
+    rc_c = qtaim_host_integrate_basins( &
+             ctx, wfn_mem, z_c, xyz_c, int(qtaim_ntheta, c_int32_t), &
              int(qtaim_nphi, c_int32_t), int(qtaim_nrad, c_int32_t), &
-             do_iqa_c, atoms_mem, c_null_ptr, summary_c)
+             do_iqa_c, QTAIM_SYM_MAXIMAL, 1_c_int32_t, atoms_mem, n_unique_c, &
+             c_null_ptr, summary_c, report_c, n_unconv_c)
     if (rc_c /= QTAIM_OK) then
       call qtaim_wfn_destroy(wfn_mem)
       call qtaim_ctx_destroy(ctx)
       write(lupri, '(/A,I6)') &
-        ' **AIM .QTAIM ERROR: qtaim_integrate_basins failed, status =', rc_c
-      call quit('**AIM .QTAIM: qtaim_integrate_basins failed')
+        ' **AIM .QTAIM ERROR: basin integration failed, status =', rc_c
+      call quit('**AIM .QTAIM: basin integration failed')
     end if
 
     if (laim_iqa3d) then
@@ -1473,16 +1479,46 @@ contains
         '   E_ref(Dalton) =', e_tot_ref, '   dE_IQA =', sum_e_iqa - e_tot_ref
     end if
 
+    write(lupri, '(A)') &
+      '@  QTAIM Basin Convergence (tol_N = 5.0D-05 e, tol_E = 3.0D-03 Ha, max. 400000 rays/atom):'
+    write(lupri, '(A)') &
+      '@  Atom  Conv   AngErr N    AngErr E    RadErr N    RadErr L    RadErr E   BadPanels      Rays'
+    do i = 1, n_nuc
+      write(lupri, '(A,I4,1X,L2,1P,5D12.2,I12,I10)') &
+        '@', i, report_c(9, i) > 0.5d0, report_c(4, i), report_c(5, i), &
+        report_c(1, i), report_c(2, i), report_c(3, i), &
+        nint(report_c(8, i)), nint(report_c(6, i))
+    end do
+    if (sum(report_c(8, 1:n_nuc)) > 0.5d0) then
+      write(lupri, '(A,I0,A)') '@  QTAIM NOTE: ', nint(sum(report_c(8, 1:n_nuc))), &
+        ' radial panels (or rays with over 16 segments) were accepted unconverged'
+    end if
+    if (n_unconv_c > 0) then
+      write(lupri, '(A,I0,A)') '@  QTAIM WARNING: ', n_unconv_c, &
+        ' atomic basins did NOT converge; their values and the sums are outside tolerance'
+    else
+      write(lupri, '(A)') '@  QTAIM: all atomic basins met the angular tolerances'
+    end if
+
     ! If .WFX also wrote aim_wfx_file, verify exact in-memory vs disk QTAIM-WFX-3.0 parity
     if (laim_wfx) then
       allocate(atoms_wfx(n_nuc))
       wfn_wfx = qtaim_load_file_f(trim(aim_wfx_file), fmt_wfx_c, oerr_wfx_c, &
                                   rep_wfx_c, st_wfx_c)
       if (c_associated(wfn_wfx) .and. st_wfx_c == QTAIM_OK) then
-        rc_c = qtaim_integrate_basins( &
-                 ctx, wfn_wfx, int(qtaim_ntheta, c_int32_t), &
+        allocate(report_wfx_c(9, n_nuc))
+        rc_c = qtaim_host_integrate_basins( &
+                 ctx, wfn_wfx, z_c, xyz_c, int(qtaim_ntheta, c_int32_t), &
                  int(qtaim_nphi, c_int32_t), int(qtaim_nrad, c_int32_t), &
-                 do_iqa_c, atoms_wfx, c_null_ptr, summary_wfx_c)
+                 do_iqa_c, QTAIM_SYM_MAXIMAL, 1_c_int32_t, atoms_wfx, n_unique_c, &
+                 c_null_ptr, summary_wfx_c, report_wfx_c, n_unconv_wfx_c)
+        if (rc_c /= QTAIM_OK) then
+          write(lupri, '(A,I6)') '@  QTAIM WARNING: basin integration of the WFX re-read failed, status =', rc_c
+        else if (n_unconv_wfx_c > 0) then
+          write(lupri, '(A,I0,A)') '@  QTAIM WARNING: ', n_unconv_wfx_c, &
+            ' atomic basins of the WFX re-read did NOT converge'
+        end if
+        deallocate(report_wfx_c)
         if (rc_c == QTAIM_OK) then
           if (fmt_wfx_c == QTAIM_FMT_QTAIM_WFX_3) then
             fmt_label = 'QTAIM-WFX-3.0'
@@ -1507,7 +1543,7 @@ contains
     call qtaim_wfn_destroy(wfn_mem)
     call qtaim_ctx_destroy(ctx)
     deallocate(z_c, xyz_c, pcent0_c, ptype_c, plmn_c, exp_c, occ_ext_c, &
-               c_prim_c, rdm1_mo_c, atoms_mem, cps_mem)
+               c_prim_c, rdm1_mo_c, atoms_mem, cps_mem, report_c)
   end subroutine run_inmemory_qtaim_iqa
 
   !---------------------------------------------------------------------------
