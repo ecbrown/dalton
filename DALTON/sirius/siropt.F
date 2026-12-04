@@ -126,17 +126,29 @@ C
             len_WF_TYPE = 8
          ELSE IF (DODFT) THEN
 C           Libxc supplies the second-order LDA/GGA or meta-GGA kernel.
-            CALL DFT_REQUIRE_QC()
+C           (Dec 2026 hjaaj: not needed for first order optimization,
+C            which only needs energy and gradient)
+            IF (.NOT. FLAG(19)) CALL DFT_REQUIRE_QC()
             IF (NASHT.GT.0 .AND. .NOT.HSROHF)
      &         CALL QUIT('QC-DFT requires HSROHF orbitals')
-            WF_TYPE = 'QC-DFT'
-            len_WF_TYPE = 6
+            IF (flag(19)) THEN ! first-order
+               WF_TYPE = 'DFT'
+               len_WF_TYPE = 3
+            ELSE
+               WF_TYPE = 'QC-DFT'
+               len_WF_TYPE = 6
+            END IF
          ELSE IF (HSROHF) THEN
             WF_TYPE = 'HSROHF'
             len_WF_TYPE = 6
          ELSE
-            WF_TYPE = 'QC-HF'
-            len_WF_TYPE = 5
+            IF (flag(19)) THEN ! first-order
+               WF_TYPE = 'RHF'
+               len_WF_TYPE = 3
+            ELSE
+               WF_TYPE = 'QC-HF'
+               len_WF_TYPE = 5
+            END IF
          END IF
       ELSE IF (DOMCSRDFT) THEN
          WF_TYPE = 'MC-srDFT'

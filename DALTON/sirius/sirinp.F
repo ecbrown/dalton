@@ -653,6 +653,7 @@ C
       STPINC = 1.2D0
       STPRED = 0.67D0
       RTRUST = STPMAX
+      STPMXU = 0.40D0
       THQMIN = 0.1D0
       THQLIN = 0.2D0
       THQKVA = -1.0D0
@@ -3409,7 +3410,7 @@ C
 C 1-Oct 1987 Hans Agren
 C
 #include "implicit.h"
-      PARAMETER (NTABLE = 38)
+      PARAMETER (NTABLE = 39)
       CHARACTER WORD*7, WORD1*7, PROMPT*1, TABLE(NTABLE)*7,
      *          REWORD*12
       LOGICAL ALLOPT
@@ -3440,7 +3441,7 @@ C
      *            '.ORB_TR','.MCAVER','.SIMULT','.THRESH','.OLSEN ',
      *            '.TRACI ','.FOCKDI','.NOTRAC','.CI PHP','.NO ACT',
      *            '.DETERM','.NATONL','.FOCKON','.CI PRO','.SUPSYM',
-     &            '.THRSSY','.MAXRL ','.1STORD'/
+     &            '.THRSSY','.MAXRL ','.1STORD','.MAX UP'/
 C
 C Internal flags
       IFNSIM = 0
@@ -3460,7 +3461,7 @@ C
                   GO TO (101,102,103,104,105,106,107,108,109,110,
      *                   111,112,113,114,115,116,117,118,119,120,
      *                   121,122,123,124,125,126,127,128,129,130,
-     *                   131,132,133,134,135,136,137,138), II
+     *                   131,132,133,134,135,136,137,138,139), II
                END IF
             END DO
             IF (WORD .EQ. '.OPTION') THEN
@@ -3768,6 +3769,13 @@ C *** Option 37 >MAXRL < Maximum dimension of reduced L matrix
 C
 C *** Option 38 >1STORD< Use first order MCSCF optimizations
   138 FLAG(19) = .TRUE.
+      GO TO 100
+C
+C *** Option 39 >MAX UP< max # of first order (update) iterations
+  139 READ(LUCMD,*) MAXUIT
+      IF (MAXUIT .NE. 48) WRITE(LUPRI,'(/A,I0)')
+     &   ' Maximum number of first order (update) iterations'//
+     &   ' changed from default 48 to ',MAXUIT
       GO TO 100
 C
  9000 CONTINUE
@@ -4768,19 +4776,21 @@ C
 C
 C -- local variables and constants
 C
-      PARAMETER (NTABLE = 2)
+      PARAMETER (NTABLE = 3)
       CHARACTER WORD*7, WORD1*7, PROMPT*1, TABLE(NTABLE)*7
       LOGICAL ALLOPT
 C
 C Used from common:
 C
 C INFINP : FLAG(*)
+C INFOPT : STPMXU
 C
 #include "maxorb.h"
 #include "priunit.h"
 #include "infinp.h"
+#include "infopt.h"
 C
-      DATA TABLE /'.FIXED ','.INVERS'/
+      DATA TABLE /'.FIXED ','.INVERS','.MAX ST'/
 C
       FLAG(37) = .FALSE.
 C
@@ -4793,11 +4803,11 @@ C
          CALL UPCASE(WORD)
          PROMPT = WORD(1:1)
          IF (PROMPT .EQ. '.') THEN
-            DO 1102 II = 1, NTABLE
+            DO II = 1, NTABLE
                IF (TABLE(II) .EQ. WORD) THEN
-                  GO TO (101,102), II
+                  GO TO (101,102,103), II
                END IF
- 1102       CONTINUE
+            END DO
             IF (WORD .EQ. '.OPTION') THEN
                IF (.NOT.ALLOPT)
      &            CALL PRTAB(NTABLE,TABLE,WORD1//' input keywords',
@@ -4822,8 +4832,17 @@ C *** Option 1 >FIXED <  Use fixed hessian
   101 FLAG(56) = .TRUE.
       GO TO 100
 C
-C *** Option 2 >INVERS<  Use inverse start inverse hessian diagonal
+C *** Option 2 >INVERS<  Use inverse hessian diagonal as start for update
   102 FLAG(57) = .TRUE.
+      GO TO 100
+C
+C *** Option 3 >MAX ST<  Maximum step length (trust radius) in update
+  103 READ (LUCMD,*) STPMXU
+      IF (STPMXU .LT.0.01D0) THEN
+         WRITE(LUPRI,*) 'Fatal error, *UPDATE .MAX ST of',STPMXU,
+     &      ' does not make sense, calculation aborted'
+         INPERR = INPERR + 1
+      END IF
       GO TO 100
 C
       END
@@ -5935,6 +5954,7 @@ C
      &         ' for the specified symmetry and spin species.'
          END IF
          WRITE(IWUNIT,2500) MAXJT
+         IF (FLAG(19)) WRITE(IWUNIT,2510) MAXUIT
          IF (JOLSEN) WRITE(IWUNIT,2550)
          IF (MAXPHP.GT.1) THEN
             WRITE(IWUNIT,2560) MAXPHP
@@ -5958,6 +5978,7 @@ C
          END IF
       ELSE IF (DOSCF) THEN
          WRITE(IWUNIT,1900) MAXFCK,MXDIIS,MXHFMA, THRRHF
+         IF (FLAG(19)) WRITE(IWUNIT,2510) MAXUIT
       END IF
       IF (DOCCSD) CALL CC_PRTINP(IWUNIT)
  1600 FORMAT(/5X,'Maximum number of macro iterations',I8,
@@ -5974,6 +5995,7 @@ C
      &       /5X,'Maximum number of QC-SCF iterations',I7,
      &       /5X,'Threshold for SCF convergence ',1P,D12.2)
  2500 FORMAT(/5X,'Maximum number of NEO/NR iterations',I4)
+ 2510 FORMAT(/5X,'Maximum number of update iterations (.1STORDER)',I6)
  2550 FORMAT(/5X,'CI trial vectors are generated with the Olsen',
      &       ' algorithm.')
  2560 FORMAT(/5X,'Dimension of CI PHP subspace' :,I6)

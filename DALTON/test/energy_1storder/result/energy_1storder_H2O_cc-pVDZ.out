@@ -158,13 +158,13 @@
   Hans Agren,                  KTH Stockholm,             Sweden      (SIRIUS module, RESPONS, MC-SCRF solvation)
  --------------------------------------------------------------------------------
 
-     Date and time (Linux)  : Wed Dec  2 11:48:04 2026
+     Date and time (Linux)  : Sat Dec  5 13:48:28 2026
      Host name              : adm-110765.pc.sdu.dk                    
 
  * Work memory size             :    64000000 =  488.28 megabytes.
 
  * Directories for basis set searches:
-   1) /home/hjj/progs/gitDalton_hjaaj-apsg/build_master_newintelmpi32/test/energy_1storder
+   1) /home/hjj/progs/gitDalton_hjaaj-apsg/build_master_newintelmpi32/tmp_e1s
    2) /home/hjj/progs/gitDalton_hjaaj-apsg/build_master_newintelmpi32/basis
 
 
@@ -194,9 +194,9 @@ Compilation information
                           | pack95_lp64.a;/opt/intel/oneapi/mkl/2026.2/lib/int
                           | el64/libmkl_intel_lp64.so
  Static linking           | OFF
- Last Git revision        | 96d6e09308cce99958ba8504049ff01a9b77d61f
+ Last Git revision        | 31b56ab62787ea514244079045a4eed53d941067
  Git branch               | hj-update-master
- Configuration time       | 2026-12-02 11:47:53.622049
+ Configuration time       | 2026-12-05 13:47:44.908216
 
  * Sequential calculation.
 
@@ -210,6 +210,8 @@ Compilation information
 .HF
 .MP2
 .MCSCF
+*SCF INPUT
+.NODIIS ! check 1storder QN convergence of SCF
 *MP2 INPUT
 .SOSMP2
 .THR2EL
@@ -611,7 +613,7 @@ Calculation of 2-electron integrals are postponed until they are needed.
  **********************************************************************
 
  
-     Date and time (Linux)  : Wed Dec  2 11:48:04 2026
+     Date and time (Linux)  : Sat Dec  5 13:48:28 2026
      Host name              : adm-110765.pc.sdu.dk                    
 
  Title lines from ".mol" input file:
@@ -678,17 +680,12 @@ Calculation of 2-electron integrals are postponed until they are needed.
 
      Maximum number of NEO/NR iterations 100
 
+     Maximum number of update iterations (.1STORDER)    48
 
- ***********************************************
- ***** DIIS acceleration of SCF iterations *****
- ***********************************************
 
- C1-DIIS algorithm; max error vectors =    8
+        SIRIUS RHF optimization (SIROPT)
+ ================================================
 
- Automatic occupation of symmetries with  10 electrons.
-
- Iter     Total energy    Error norm  Delta(E)    SCF occupation
- -----------------------------------------------------------------------------
 
 Calculating AOSUPINT
 
@@ -709,53 +706,321 @@ Calculating AOSUPINT
      (Precalculated AO two-electron integrals are transformed to P-supermatrix elements.
       Threshold for discarding integrals :  1.00D-12 )
 
-@  1  -75.8080240525       2.26D+00  -7.58D+01     3   1   1   0
+
+
+ --- MACRO ITERATION  1 ---
+ --------------------------
+
+ Total RHF energy         :           -75.808024052534179  (MACRO    1)
+
+ - Nuclear repulsion      :             9.055004525637894
+ - Inactive energy        :           -84.863028578172077
+ - Active energy          :             0.000000000000000
+
+ Norm of total gradient   :             2.256285533958
+ -    of CI gradient      :             0.000000000000
+ -    of orbital gradient :             2.256285533958
       Virial theorem: -V/T =      1.999834
 @    MULPOP   O      -0.43; H_a _1  0.22; H_a _2  0.22; 
-   1  Level shift: doubly occupied orbital energies shifted by -2.00D-01
- -----------------------------------------------------------------------------
-@  2  -76.0131367633       3.85D-01  -2.05D-01     3   1   1   0
-      Virial theorem: -V/T =      2.001399
-@    MULPOP   O      -0.28; H_a _1  0.14; H_a _2  0.14; 
-   2  Level shift: doubly occupied orbital energies shifted by -5.00D-02
- -----------------------------------------------------------------------------
-@  3  -76.0247463356       9.98D-02  -1.16D-02     3   1   1   0
-      Virial theorem: -V/T =      2.002098
-@    MULPOP   O      -0.29; H_a _1  0.15; H_a _2  0.15; 
-   3  Level shift: doubly occupied orbital energies shifted by -2.50D-02
- -----------------------------------------------------------------------------
-@  4  -76.0256349904       2.81D-02  -8.89D-04     3   1   1   0
-      Virial theorem: -V/T =      2.000751
-@    MULPOP   O      -0.32; H_a _1  0.16; H_a _2  0.16; 
-   4  Level shift: doubly occupied orbital energies shifted by -1.25D-02
- -----------------------------------------------------------------------------
-@  5  -76.0256787758       6.64D-03  -4.38D-05     3   1   1   0
-      Virial theorem: -V/T =      2.001310
-@    MULPOP   O      -0.32; H_a _1  0.16; H_a _2  0.16; 
- -----------------------------------------------------------------------------
-@  6  -76.0256813975       8.77D-04  -2.62D-06     3   1   1   0
-      Virial theorem: -V/T =      2.001205
-@    MULPOP   O      -0.32; H_a _1  0.16; H_a _2  0.16; 
- -----------------------------------------------------------------------------
-@  7  -76.0256814803       1.61D-04  -8.29D-08     3   1   1   0
-      Virial theorem: -V/T =      2.001216
-@    MULPOP   O      -0.32; H_a _1  0.16; H_a _2  0.16; 
- -----------------------------------------------------------------------------
-@  8  -76.0256814839       1.92D-05  -3.55D-09     3   1   1   0
+
+
+           MC optimization control switched to first-order quasi-Newton method
+           -------------------------------------------------------------------
+
+          Method: quasi-Newton update (SR1) of approximate inverse Hessian matrix
+
+          Fresh Hessian diagonal at restart
+          Restart of update if uphill step
+          Restart if cos(step,-gradient) .le.  0.0500
+
+ Time for UPDST:                               0.00
+
+ Initial trust radius in update   0.40000
+
+ ***** SCF UPDATE ITERATION NUMBER    1 *****
+
+ UPDATE STEP LENGTH, MAX STEP          0.238825512092    0.400000000000
+ - CSF AND ORBITAL STEP LENGTHS        0.000000000000    0.238825512092
+ - cos(step, -gradient)                0.753107513131
+
+
+ Total SCF energy         :      -76.018666286317881       (UPD      1)
+
+ Norm of total gradient   :        0.347230134990
+ -    of CI gradient      :        0.000000000000
+ -    of orbital gradient :        0.347230134990
+
+ First order predicted energy change                   :  -0.405818421068002
+ Ratio between energy change and first order prediction:   0.51906
+ Ratio from approximate second order prediction        :   1.03811
+
+ New trust radius:   0.34391
+
+ SIRUPD: using symmetric rank-one (SR1) update, skip threshold is  1.00D-08
+
+ CPU time for this update iteration:           0.00
+
+ ***** SCF UPDATE ITERATION NUMBER    2 *****
+
+ UPDATE STEP LENGTH, MAX STEP          0.135928218261    0.343908737412
+ - CSF AND ORBITAL STEP LENGTHS        0.000000000000    0.135928218261
+ - cos(step, -gradient)                0.887140813580
+
+
+ Total SCF energy         :      -75.994796159730868       (UPD      2)
+
+ Norm of total gradient   :        0.836926111791
+ -    of CI gradient      :        0.000000000000
+ -    of orbital gradient :        0.836926111791
+
+ First order predicted energy change                   :  -0.041871603533769
+ Ratio between energy change and first order prediction:  -0.57008
+ Ratio from approximate second order prediction        :  -1.14016
+
+
+ *** BACK STEP -- THIS UPDATE STEP IS REJECTED ***
+
+
+ New trust radius:   0.04088
+
+ CPU time for this update iteration:           0.00
+
+ ***** SCF UPDATE ITERATION NUMBER    3 *****
+
+ UPDATE STEP LENGTH, MAX STEP          0.049247569199    0.040882178709
+ - CSF AND ORBITAL STEP LENGTHS        0.000000000000    0.049247569199
+ - cos(step, -gradient)                0.346798909130
+ - STEP REDUCED TO                     0.040882178709
+
+
+ Total SCF energy         :      -76.025459820284055       (UPD      3)
+
+ Norm of total gradient   :        0.058966004084
+ -    of CI gradient      :        0.000000000000
+ -    of orbital gradient :        0.058966004084
+
+ First order predicted energy change                   :  -0.011865850518286
+ Ratio between energy change and first order prediction:   0.57253
+ Ratio from approximate second order prediction        :   0.97879
+
+ New trust radius:   0.04906
+
+ CPU time for this update iteration:           0.00
+
+ ***** SCF UPDATE ITERATION NUMBER    4 *****
+
+ UPDATE STEP LENGTH, MAX STEP          0.008302121822    0.049058614451
+ - CSF AND ORBITAL STEP LENGTHS        0.000000000000    0.008302121822
+ - cos(step, -gradient)                0.877792548637
+
+
+ Total SCF energy         :      -76.025678170598653       (UPD      4)
+
+ Norm of total gradient   :        0.006475763665
+ -    of CI gradient      :        0.000000000000
+ -    of orbital gradient :        0.006475763665
+
+ First order predicted energy change                   :  -0.000429717153102
+ Ratio between energy change and first order prediction:   0.50813
+ Ratio from approximate second order prediction        :   1.01625
+
+ New trust radius:   0.01196
+
+ CPU time for this update iteration:           0.00
+
+ ***** SCF UPDATE ITERATION NUMBER    5 *****
+
+ UPDATE STEP LENGTH, MAX STEP          0.001305891796    0.011955055424
+ - CSF AND ORBITAL STEP LENGTHS        0.000000000000    0.001305891796
+ - cos(step, -gradient)                0.765390281065
+
+
+ Total SCF energy         :      -76.025681429313181       (UPD      5)
+
+ Norm of total gradient   :        0.000923244265
+ -    of CI gradient      :        0.000000000000
+ -    of orbital gradient :        0.000923244265
+
+ First order predicted energy change                   :  -0.000006472635150
+ Ratio between energy change and first order prediction:   0.50346
+ Ratio from approximate second order prediction        :   1.00692
+
+ New trust radius:   0.00188
+
+ CPU time for this update iteration:           0.00
+
+ ***** SCF UPDATE ITERATION NUMBER    6 *****
+
+ UPDATE STEP LENGTH, MAX STEP          0.000450877489    0.001880484186
+ - CSF AND ORBITAL STEP LENGTHS        0.000000000000    0.000450877489
+ - cos(step, -gradient)                0.738664226588
+
+
+ Total SCF energy         :      -76.025681301518929       (UPD      6)
+
+ Norm of total gradient   :        0.001922731418
+ -    of CI gradient      :        0.000000000000
+ -    of orbital gradient :        0.001922731418
+
+ First order predicted energy change                   :  -0.000000307483799
+ Ratio between energy change and first order prediction:  -0.41561
+ Ratio from approximate second order prediction        :  -0.83123
+
+
+ *** BACK STEP -- THIS UPDATE STEP IS REJECTED ***
+
+
+ New trust radius:   0.00020
+
+ CPU time for this update iteration:           0.00
+
+ ***** SCF UPDATE ITERATION NUMBER    7 *****
+
+ UPDATE STEP LENGTH, MAX STEP          0.000172629359    0.000202398905
+ - CSF AND ORBITAL STEP LENGTHS        0.000000000000    0.000172629359
+ - cos(step, -gradient)                0.332229469180
+
+
+ Total SCF energy         :      -76.025681483881115       (UPD      7)
+
+ Norm of total gradient   :        0.000024768954
+ -    of CI gradient      :        0.000000000000
+ -    of orbital gradient :        0.000024768954
+
+ First order predicted energy change                   :  -0.000000110273569
+ Ratio between energy change and first order prediction:   0.49484
+ Ratio from approximate second order prediction        :   0.98968
+
+ New trust radius:   0.00025
+
+ CPU time for this update iteration:           0.00
+
+ ***** SCF UPDATE ITERATION NUMBER    8 *****
+
+ UPDATE STEP LENGTH, MAX STEP          0.000005807221    0.000248586276
+ - CSF AND ORBITAL STEP LENGTHS        0.000000000000    0.000005807221
+ - cos(step, -gradient)                0.883819826027
+
+
+ Total SCF energy         :      -76.025681483942634       (UPD      8)
+
+ Norm of total gradient   :        0.000003352969
+ -    of CI gradient      :        0.000000000000
+ -    of orbital gradient :        0.000003352969
+
+ First order predicted energy change                   :  -0.000000000127128
+ Ratio between energy change and first order prediction:   0.48391
+ Ratio from approximate second order prediction        :   0.96783
+
+ Both ratios reset to one because energy difference unreliable this close to convergence.
+
+ New trust radius:   0.00001
+
+ CPU time for this update iteration:           0.00
+
+ ***** SCF UPDATE ITERATION NUMBER    9 *****
+
+ UPDATE STEP LENGTH, MAX STEP          0.000000316574    0.000008362398
+ - CSF AND ORBITAL STEP LENGTHS        0.000000000000    0.000000316574
+ - cos(step, -gradient)                0.849707805909
+
+
+ Total SCF energy         :      -76.025681483943359       (UPD      9)
+
+ Norm of total gradient   :        0.000001805947
+ -    of CI gradient      :        0.000000000000
+ -    of orbital gradient :        0.000001805947
+
+ First order predicted energy change                   :  -0.000000000000902
+ Ratio between energy change and first order prediction:   0.80356
+ Ratio from approximate second order prediction        :   1.60711
+
+ Both ratios reset to one because energy difference unreliable this close to convergence.
+
+ New trust radius:   0.00000
+
+ CPU time for this update iteration:           0.00
+
+ ***** SCF UPDATE ITERATION NUMBER   10 *****
+
+ UPDATE STEP LENGTH, MAX STEP          0.000000503233    0.000000455866
+ - CSF AND ORBITAL STEP LENGTHS        0.000000000000    0.000000503233
+ - cos(step, -gradient)                0.819905914774
+ - STEP REDUCED TO                     0.000000455866
+
+
+ Total SCF energy         :      -76.025681483943700       (UPD     10)
+
+ Norm of total gradient   :        0.000000173709
+ -    of CI gradient      :        0.000000000000
+ -    of orbital gradient :        0.000000173709
+
+ First order predicted energy change                   :  -0.000000000000675
+ Ratio between energy change and first order prediction:   0.50527
+ Ratio from approximate second order prediction        :   0.92361
+
+ Both ratios reset to one because energy difference unreliable this close to convergence.
+
+ New trust radius:   0.00000
+
+ First order SCF optimization converged.
+ SCF has converged in 10 update iterations, norm of gradient is =  1.737D-07
+
+ Total time for update:                        0.01
+
+
+ ==> after UPDATE: recalculating gradient for SIRIFC
+
+
+ --- NO NON-ZERO MO INTEGRALS ---
+
+ 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.002
+
+
+ --- MACRO ITERATION  2 ---
+ --------------------------
+
+ Total RHF energy         :           -76.025681483943686  (MACRO    2)
+
+ - Nuclear repulsion      :             9.055004525637894
+ - Inactive energy        :           -85.080686009581584
+ - Active energy          :             0.000000000000000
+
+ Norm of total gradient   :             0.000000173709
+ -    of CI gradient      :             0.000000000000
+ -    of orbital gradient :             0.000000173709
       Virial theorem: -V/T =      2.001217
 @    MULPOP   O      -0.32; H_a _1  0.16; H_a _2  0.16; 
- -----------------------------------------------------------------------------
-@  9  -76.0256814839       3.76D-06  -4.98D-11     3   1   1   0
-      Virial theorem: -V/T =      2.001217
-@    MULPOP   O      -0.32; H_a _1  0.16; H_a _2  0.16; 
- -----------------------------------------------------------------------------
-@ 10  -76.0256814839       9.58D-07  -2.59D-12     3   1   1   0
 
-@ *** DIIS converged in  10 iterations !
-@     Converged SCF energy, gradient:    -76.025681483944    9.58D-07
-    - total time used in SIRFCK :              0.00 seconds
+ *** Optimization control: RHF converged ***
+     Number of macro iterations used            2
+     Number of micro iterations used            0
+     Total number of CPU seconds used         0.02
+     Total WALL time used (seconds)           0.02
 
- --- Writing SIRIFC interface file
+
+ *** SCF orbital energy analysis ***
+
+ Number of electrons        :   10
+ Closed shell orbitals      :    3    1    1    0
+
+ Sym       Hartree-Fock orbital energies
+
+1 A1    -20.55301998    -1.32934104    -0.56387095     0.18304191     0.84069366
+          1.16451079     1.44696810     1.87052766     2.45391737     3.49100501
+          3.85003077
+
+2 B1     -0.49212361     1.20008016     1.67196076     3.27277144
+
+3 B2     -0.69144631     0.25403523     0.77887080     1.25426151     1.91890924
+          2.41834248     4.13079458
+
+4 A2      1.47255804     3.32446048
+
+    E(LUMO) :     0.18304191 au (symmetry 1)
+  - E(HOMO) :    -0.49212361 au (symmetry 2)
+  ------------------------------------------
+    gap     :     0.67516552 au
 
 --------------------------------------------------------------------------------
 
@@ -769,7 +1034,7 @@ Calculating AOSUPINT
 
    ============  ============  ============
       20.553020      1.329341      0.563871
-     559.276125     36.173211     15.343708
+     559.276123     36.173210     15.343709
    ============  ============  ============
 
      HF-SCF KT symmetry 2 ( B1 ) in point group C2v -- 1 principal poles with pole strength 1
@@ -783,7 +1048,7 @@ Calculating AOSUPINT
 
    ============
        0.691446
-      18.815213
+      18.815211
    ============
 
 @ Summary of HF-SCF KT ionization potentials [eV]:
@@ -800,7 +1065,7 @@ Calculating AOSUPINT
 --------------------------------------------------------------------------------
 
 
- CPU and wall time for SCF :       0.016       0.015
+ CPU and wall time for SCF :       0.019       0.019
 
 
  ----- Output from SIRIUS MP2 module -----
@@ -815,37 +1080,37 @@ Calculating AOSUPINT
 
  Generating Fock matrix
 
- Hartree-Fock electronic energy:         -85.080686009581
+ Hartree-Fock electronic energy:         -85.080686009582
  Hartree-Fock total      energy:         -76.025681483944
 
  Hartree-Fock orbital energies, symmetry 1 ( A1 ),    3 occupied SCF orbitals
 
-       -20.55302006    -1.32934107    -0.56387092     0.18304192     0.84069368
-         1.16451080     1.44696809     1.87052764     2.45391736     3.49100499
-         3.85003075
+       -20.55301998    -1.32934104    -0.56387095     0.18304191     0.84069366
+         1.16451079     1.44696810     1.87052766     2.45391737     3.49100501
+         3.85003077
 
  Hartree-Fock orbital energies, symmetry 2 ( B1 ),    1 occupied SCF orbitals
 
-        -0.49212363     1.20008014     1.67196076     3.27277142
+        -0.49212361     1.20008016     1.67196076     3.27277144
 
  Hartree-Fock orbital energies, symmetry 3 ( B2 ),    1 occupied SCF orbitals
 
-        -0.69144637     0.25403521     0.77887078     1.25426148     1.91890925
-         2.41834246     4.13079455
+        -0.69144631     0.25403523     0.77887080     1.25426151     1.91890924
+         2.41834248     4.13079458
 
  Hartree-Fock orbital energies, symmetry 4 ( A2 ),    0 occupied SCF orbitals
 
-         1.47255804     3.32446046
+         1.47255804     3.32446048
 
-    E(LUMO) :     0.18304192   (in symmetry 1)
-  - E(HOMO) :    -0.49212363   (in symmetry 2)
+    E(LUMO) :     0.18304191   (in symmetry 1)
+  - E(HOMO) :    -0.49212361   (in symmetry 2)
   --------------------------
-    gap     :     0.67516556
+    gap     :     0.67516552
 
 
  - Neglecting MO integrals abs value less than  1.00D-06
 
- 2-el. integral transformation level 5: Total CPU and WALL times (sec)       0.004       0.005
+ 2-el. integral transformation level 5: Total CPU and WALL times (sec)       0.003       0.003
 
  MP2 move   0.099313 electrons to unoccupied HF orbitals
 
@@ -855,13 +1120,13 @@ Calculating AOSUPINT
 
 
 @   Hartree-Fock total energy        :           -76.0256814839
-@   + Scaled MP2 contribution        :            -0.1992969368
-@   = Scaled MP2 second order energy :           -76.2249784207
+@   + Scaled MP2 contribution        :            -0.1992969360
+@   = Scaled MP2 second order energy :           -76.2249784199
 
  Natural orbital occupation numbers, symmetry 1 (irrep A1 )
- Sum =     5.99953726; RHF =     6.00000000; Difference =    -0.00046274
+ Sum =     5.99953727; RHF =     6.00000000; Difference =    -0.00046273
 
-    1:  1.99992466  1.98635873  1.97070026  0.02169203  0.01019381 /  0.00471720  0.00381963  0.00104057  0.00057923  0.00045453
+    1:  1.99992466  1.98635873  1.97070026  0.02169202  0.01019382 /  0.00471720  0.00381963  0.00104057  0.00057923  0.00045453
    11:  0.00005661
 
  Natural orbital occupation numbers, symmetry 2 (irrep B1 )
@@ -879,9 +1144,9 @@ Calculating AOSUPINT
 
     1:  0.00417704  0.00068995
 
- Time used for MP2 natural orbitals :       0.005 CPU seconds,       0.005 wall seconds.
+ Time used for MP2 natural orbitals :       0.004 CPU seconds,       0.004 wall seconds.
 
- CPU and wall time for MP2 :       0.005       0.005
+ CPU and wall time for MP2 :       0.004       0.004
 
 
         SIRIUS MCSCF optimization (SIROPT)
@@ -892,20 +1157,20 @@ Calculating AOSUPINT
  ----- Output from SIRIUS CI module (CICTL) -----
 
 
- 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.003
+ 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.002
 
  (CIST1) 8 lowest diagonal elements:
 
  Element no. Config.no.    Active energy      Total energy
 
-         1 :         20    -23.8021365404    -76.0250280969
-         2 :        131    -22.8484203466    -75.0713119030
-         3 :         80    -22.8220736749    -75.0449652314
-         4 :        120    -22.6041893019    -74.8270808584
-         5 :        132    -22.3611890727    -74.5840806291
-         6 :         56    -22.3190891250    -74.5419806815
-         7 :        134    -22.2968029780    -74.5196945344
-         8 :         16    -22.1638823872    -74.3867739437
+         1 :         20    -23.8021365339    -76.0250280971
+         2 :        131    -22.8484201689    -75.0713117321
+         3 :         80    -22.8220737590    -75.0449653222
+         4 :        120    -22.6041893017    -74.8270808649
+         5 :        132    -22.3611892019    -74.5840807651
+         6 :         56    -22.3190893672    -74.5419809304
+         7 :        134    -22.2968028226    -74.5196943858
+         8 :         16    -22.1638819855    -74.3867735487
 
 Lowest 1 elements are used as separate start CI vectors.
 
@@ -921,7 +1186,7 @@ Lowest 1 elements are used as separate start CI vectors.
 
 
 @ Final CI energies and residuals in symmetry 1 (irrep A1 )
-@    1      -76.145526988792113       9.60D-03
+@    1      -76.145526989674849       9.60D-03
 
 Active orbitals have been transformed to natural orbitals
 Occupation numbers of the active natural orbitals:
@@ -933,462 +1198,340 @@ Occupation numbers of the active natural orbitals:
 
  2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.003       0.003
 
- Total MCSCF energy       :           -76.145526988791715  (MACRO    1)
+ Total MCSCF energy       :           -76.145526989674423  (MACRO    1)
 
  - Nuclear repulsion      :             9.055004525637894
- - Inactive energy        :           -61.277896082106395
- - Active energy          :           -23.922635432323219
+ - Inactive energy        :           -61.277896088818800
+ - Active energy          :           -23.922635426493517
 
- Norm of total gradient   :             0.043233671986
- -    of CI gradient      :             0.019207831244
- -    of orbital gradient :             0.038732539450
+ Norm of total gradient   :             0.043233757627
+ -    of CI gradient      :             0.019207824908
+ -    of orbital gradient :             0.038732638186
       Virial theorem: -V/T =      2.001013
 @    MULPOP   O      -0.30; H_a _1  0.15; H_a _2  0.15; 
 
 
-           MC optimization control switched to first-order method
-           ------------------------------------------------------
+           MC optimization control switched to first-order quasi-Newton method
+           -------------------------------------------------------------------
 
-          Method: Broyden update of Jacobian  (approximate inverse Hessian matrix)
+          Method: quasi-Newton update (SR1) of approximate inverse Hessian matrix
 
+          Fresh Hessian diagonal at restart
+          Restart of update if uphill step
+          Restart if cos(step,-gradient) .le.  0.0500
 
  Time for UPDST:                               0.00
 
- *** MCSCF UPDATE ITERATION NUMBER    1
+ Initial trust radius in update   0.40000
 
- UPDATE STEP LENGTH, MAX STEP          0.121362195368    0.432336719861
- - CSF AND ORBITAL STEP LENGTHS        0.002004819461    0.121345635123
+ ***** MCSCF UPDATE ITERATION NUMBER    1 *****
+
+ UPDATE STEP LENGTH, MAX STEP          0.121362183891    0.400000000000
+ - CSF AND ORBITAL STEP LENGTHS        0.002004818381    0.121345623663
+ - cos(step, -gradient)                0.456601996035
 
  2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.002
 
 
- Total MCSCF energy       :      -76.147039673148782       (UPD      1)
+ Total MCSCF energy       :      -76.147039673855460       (UPD      1)
 
+ Norm of total gradient   :        0.041624978718
+ -    of CI gradient      :        0.039869519827
+ -    of orbital gradient :        0.011960779326
 
- Norm of total gradient   :        0.041625008246
- -    of CI gradient      :        0.039869533646
- -    of orbital gradient :        0.011960836022
-
- First order predicted energy change                   :  -0.002395764417949
+ First order predicted energy change                   :  -0.002395764758045
  Ratio between energy change and first order prediction:   0.63140
- Value predicted if Jacobian was energy Hessian        :   0.50000
+ Ratio from approximate second order prediction        :   1.26280
+ Norm of wave function in PC representation            :   1.00000
 
- Norm of wave function in PC representation            :   1.000000000000018
-
-
- CPU time for this update iteration:           0.00
-
- *** MCSCF UPDATE ITERATION NUMBER    2
-
- UPDATE STEP LENGTH, MAX STEP          0.053694925411    0.043233671986
- - CSF AND ORBITAL STEP LENGTHS        0.010873865517    0.052582355059
- - STEP REDUCED TO                     0.043233671986
-
- 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.002
-
-
- Total MCSCF energy       :      -76.147442956352251       (UPD      2)
-
-
- Norm of total gradient   :        0.017016109576
- -    of CI gradient      :        0.015816008514
- -    of orbital gradient :        0.006277090071
-
- First order predicted energy change                   :  -0.000582764850964
- Ratio between energy change and first order prediction:   0.69202
- Value predicted if Jacobian was energy Hessian        :   0.59741
-
- Norm of wave function in PC representation            :   1.000002009648525
-
+ New trust radius:   0.17476
 
  CPU time for this update iteration:           0.00
 
- *** MCSCF UPDATE ITERATION NUMBER    3
+ ***** MCSCF UPDATE ITERATION NUMBER    2 *****
 
- UPDATE STEP LENGTH, MAX STEP          0.109921211302    0.043233671986
- - CSF AND ORBITAL STEP LENGTHS        0.012571020022    0.109200009843
- - STEP REDUCED TO                     0.043233671986
+ UPDATE STEP LENGTH, MAX STEP          0.202730465138    0.174761544804
+ - CSF AND ORBITAL STEP LENGTHS        0.041055386880    0.198529838320
+ - cos(step, -gradient)                0.323830056943
+ - STEP REDUCED TO                     0.174761544804
 
- 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.002
-
-
- Total MCSCF energy       :      -76.147580980142394       (UPD      3)
+ 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.001
 
 
- Norm of total gradient   :        0.016277200522
- -    of CI gradient      :        0.015883868308
- -    of orbital gradient :        0.003556681653
+ Total MCSCF energy       :      -76.146307511765158       (UPD      2)
 
- First order predicted energy change                   :  -0.000244628691006
- Ratio between energy change and first order prediction:   0.56422
- Value predicted if Jacobian was energy Hessian        :   0.80334
+ Norm of total gradient   :        0.125019790099
+ -    of CI gradient      :        0.122808592996
+ -    of orbital gradient :        0.023409344348
 
- Norm of wave function in PC representation            :   1.000041129013145
-
-
- CPU time for this update iteration:           0.00
-
- *** MCSCF UPDATE ITERATION NUMBER    4
-
- UPDATE STEP LENGTH, MAX STEP          0.015194185974    0.043233671986
- - CSF AND ORBITAL STEP LENGTHS        0.004932832799    0.014371167245
-
- 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.002
-
-
- Total MCSCF energy       :      -76.147575284806734       (UPD      4)
-
-
- Norm of total gradient   :        0.025822412262
- -    of CI gradient      :        0.025702966572
- -    of orbital gradient :        0.002480823335
-
- First order predicted energy change                   :  -0.000088502680621
- Ratio between energy change and first order prediction:  -0.06435
- Value predicted if Jacobian was energy Hessian        :   0.50000
-
- Norm of wave function in PC representation            :   1.000080483214438
-
+ First order predicted energy change                   :  -0.002355684127449
+ Ratio between energy change and first order prediction:  -0.31081
+ Ratio from approximate second order prediction        :  -0.54625
+ Norm of wave function in PC representation            :   1.00000
 
 
  *** BACK STEP -- THIS UPDATE STEP IS REJECTED ***
 
 
+ New trust radius:   0.07845
+
  CPU time for this update iteration:           0.00
 
- *** MCSCF UPDATE ITERATION NUMBER    5
+ ***** MCSCF UPDATE ITERATION NUMBER    3 *****
 
- UPDATE STEP LENGTH, MAX STEP          0.019597214633    0.008138600261
- - CSF AND ORBITAL STEP LENGTHS        0.004712954348    0.019022063050
- - STEP REDUCED TO                     0.008138600261
+ UPDATE STEP LENGTH, MAX STEP          0.092701256241    0.078450457462
+ - CSF AND ORBITAL STEP LENGTHS        0.014137738753    0.091616850260
+ - cos(step, -gradient)                0.089189494030
+ - STEP REDUCED TO                     0.078450457462
 
  2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.001
 
 
- Total MCSCF energy       :      -76.147572176704330       (UPD      5)
+ Total MCSCF energy       :      -76.147568736521990       (UPD      3)
 
+ Norm of total gradient   :        0.015131934689
+ -    of CI gradient      :        0.014640131386
+ -    of orbital gradient :        0.003826486698
 
- Norm of total gradient   :        0.024988745007
- -    of CI gradient      :        0.024805593652
- -    of orbital gradient :        0.003019917319
+ First order predicted energy change                   :  -0.000874758046401
+ Ratio between energy change and first order prediction:   0.60481
+ Ratio from approximate second order prediction        :   1.04844
+ Norm of wave function in PC representation            :   1.00063
 
- First order predicted energy change                   :  -0.000002653106761
- Ratio between energy change and first order prediction:  -3.31816
- Value predicted if Jacobian was energy Hessian        :   0.79235
+ New trust radius:   0.11297
 
- Norm of wave function in PC representation            :   1.000112912074814
+ *** Restart no.   1 of update, predicted energy change   8.656D-04, cos(step,-gradient) -0.4013
 
+ CPU time for this update iteration:           0.01
 
+ ***** MCSCF UPDATE ITERATION NUMBER    4 *****
 
- *** BACK STEP -- THIS UPDATE STEP IS REJECTED ***
-
-
- CPU time for this update iteration:           0.00
-
- *** MCSCF UPDATE ITERATION NUMBER    6
-
- UPDATE STEP LENGTH, MAX STEP          0.028192943833    0.004069300130
- - CSF AND ORBITAL STEP LENGTHS        0.007655059115    0.027133782484
- - STEP REDUCED TO                     0.004069300130
+ UPDATE STEP LENGTH, MAX STEP          0.012895083085    0.112968658746
+ - CSF AND ORBITAL STEP LENGTHS        0.003980092564    0.012265481277
+ - cos(step, -gradient)                0.391063382213
 
  2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.002
 
 
- Total MCSCF energy       :      -76.147594960733471       (UPD      6)
+ Total MCSCF energy       :      -76.147580978818013       (UPD      4)
 
+ Norm of total gradient   :        0.018925501243
+ -    of CI gradient      :        0.018812781684
+ -    of orbital gradient :        0.002062484569
 
- Norm of total gradient   :        0.010467243501
- -    of CI gradient      :        0.010064326934
- -    of orbital gradient :        0.002876197119
+ First order predicted energy change                   :  -0.000076307241644
+ Ratio between energy change and first order prediction:   0.16043
+ Ratio from approximate second order prediction        :   0.32087
+ Norm of wave function in PC representation            :   1.00000
 
- First order predicted energy change                   :  -0.000018877830149
- Ratio between energy change and first order prediction:   0.74058
- Value predicted if Jacobian was energy Hessian        :   0.92783
-
- Norm of wave function in PC representation            :   1.000098342444602
-
+ New trust radius:   0.00864
 
  CPU time for this update iteration:           0.00
 
- *** MCSCF UPDATE ITERATION NUMBER    7
+ ***** MCSCF UPDATE ITERATION NUMBER    5 *****
 
- UPDATE STEP LENGTH, MAX STEP          0.013728147769    0.016277200522
- - CSF AND ORBITAL STEP LENGTHS        0.003810077352    0.013188834358
+ UPDATE STEP LENGTH, MAX STEP          0.002927037857    0.008639705667
+ - CSF AND ORBITAL STEP LENGTHS        0.001871549472    0.002250522870
+ - cos(step, -gradient)                0.633929517957
 
  2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.002
 
 
- Total MCSCF energy       :      -76.147588281457629       (UPD      7)
+ Total MCSCF energy       :      -76.147603073148844       (UPD      5)
 
+ Norm of total gradient   :        0.005650700271
+ -    of CI gradient      :        0.005272965085
+ -    of orbital gradient :        0.002031317987
 
- Norm of total gradient   :        0.020296699828
- -    of CI gradient      :        0.020004100007
- -    of orbital gradient :        0.003433949157
+ First order predicted energy change                   :  -0.000035116943156
+ Ratio between energy change and first order prediction:   0.62916
+ Ratio from approximate second order prediction        :   1.25833
+ Norm of wave function in PC representation            :   1.00001
 
- First order predicted energy change                   :  -0.000032693238247
- Ratio between energy change and first order prediction:  -0.20430
- Value predicted if Jacobian was energy Hessian        :   0.50000
-
- Norm of wave function in PC representation            :   1.000084749800530
-
-
-
- *** BACK STEP -- THIS UPDATE STEP IS REJECTED ***
-
+ New trust radius:   0.00421
 
  CPU time for this update iteration:           0.00
 
- *** MCSCF UPDATE ITERATION NUMBER    8
+ ***** MCSCF UPDATE ITERATION NUMBER    6 *****
 
- UPDATE STEP LENGTH, MAX STEP          0.024245371780    0.005233621750
- - CSF AND ORBITAL STEP LENGTHS        0.004009897139    0.023911477949
- - STEP REDUCED TO                     0.005233621750
+ UPDATE STEP LENGTH, MAX STEP          0.017543853242    0.004214934514
+ - CSF AND ORBITAL STEP LENGTHS        0.002484150897    0.017367089017
+ - cos(step, -gradient)                0.260414369069
+ - STEP REDUCED TO                     0.004214934514
 
  2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.002
 
 
- Total MCSCF energy       :      -76.147599956360921       (UPD      8)
+ Total MCSCF energy       :      -76.147608269658690       (UPD      6)
 
+ Norm of total gradient   :        0.004133501016
+ -    of CI gradient      :        0.003853706732
+ -    of orbital gradient :        0.001494916411
 
- Norm of total gradient   :        0.011460669910
- -    of CI gradient      :        0.011119705288
- -    of orbital gradient :        0.002774726849
+ First order predicted energy change                   :  -0.000006202375382
+ Ratio between energy change and first order prediction:   0.83783
+ Ratio from approximate second order prediction        :   0.95221
+ Norm of wave function in PC representation            :   1.00000
 
- First order predicted energy change                   :  -0.000008029722931
- Ratio between energy change and first order prediction:   0.62214
- Value predicted if Jacobian was energy Hessian        :   0.89207
-
- Norm of wave function in PC representation            :   1.000121151035107
-
+ New trust radius:   0.01300
 
  CPU time for this update iteration:           0.00
 
- *** MCSCF UPDATE ITERATION NUMBER    9
+ ***** MCSCF UPDATE ITERATION NUMBER    7 *****
 
- UPDATE STEP LENGTH, MAX STEP          0.010241875278    0.010467243501
- - CSF AND ORBITAL STEP LENGTHS        0.003691324638    0.009553540266
+ UPDATE STEP LENGTH, MAX STEP          0.010608202629    0.012995079932
+ - CSF AND ORBITAL STEP LENGTHS        0.001589108922    0.010488503032
+ - cos(step, -gradient)                0.259717878658
 
  2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.002
 
 
- Total MCSCF energy       :      -76.147601339365238       (UPD      9)
+ Total MCSCF energy       :      -76.147613935515395       (UPD      7)
 
+ Norm of total gradient   :        0.000998838525
+ -    of CI gradient      :        0.000761843971
+ -    of orbital gradient :        0.000645966070
 
- Norm of total gradient   :        0.015377798685
- -    of CI gradient      :        0.014742763289
- -    of orbital gradient :        0.004373513803
+ First order predicted energy change                   :  -0.000011388373507
+ Ratio between energy change and first order prediction:   0.49751
+ Ratio from approximate second order prediction        :   0.99502
+ Norm of wave function in PC representation            :   1.00000
 
- First order predicted energy change                   :  -0.000040734616760
- Ratio between energy change and first order prediction:   0.03395
- Value predicted if Jacobian was energy Hessian        :   0.50000
-
- Norm of wave function in PC representation            :   1.000092079689439
-
-
- CPU time for this update iteration:           0.00
-
- *** MCSCF UPDATE ITERATION NUMBER   10
-
- UPDATE STEP LENGTH, MAX STEP          0.007193250724    0.010241875278
- - CSF AND ORBITAL STEP LENGTHS        0.004023697244    0.005962609870
-
- 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.002
-
-
- Total MCSCF energy       :      -76.147593812240288       (UPD     10)
-
-
- Norm of total gradient   :        0.019829224905
- -    of CI gradient      :        0.019043998968
- -    of orbital gradient :        0.005524876799
-
- First order predicted energy change                   :  -0.000056575461211
- Ratio between energy change and first order prediction:  -0.13305
- Value predicted if Jacobian was energy Hessian        :   0.50000
-
- Norm of wave function in PC representation            :   1.000121311153426
-
-
-
- *** BACK STEP -- THIS UPDATE STEP IS REJECTED ***
-
+ New trust radius:   0.01528
 
  CPU time for this update iteration:           0.00
 
- *** MCSCF UPDATE ITERATION NUMBER   11
+ ***** MCSCF UPDATE ITERATION NUMBER    8 *****
 
- UPDATE STEP LENGTH, MAX STEP          0.003743610672    0.004096750111
- - CSF AND ORBITAL STEP LENGTHS        0.001638391953    0.003366050011
+ UPDATE STEP LENGTH, MAX STEP          0.000128728762    0.015275811785
+ - CSF AND ORBITAL STEP LENGTHS        0.000036424416    0.000123468037
+ - cos(step, -gradient)                0.348481427682
 
  2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.001
 
 
- Total MCSCF energy       :      -76.147613925265077       (UPD     11)
+ Total MCSCF energy       :      -76.147613976268133       (UPD      8)
 
+ Norm of total gradient   :        0.000814673960
+ -    of CI gradient      :        0.000569744205
+ -    of orbital gradient :        0.000582310228
 
- Norm of total gradient   :        0.002021813277
- -    of CI gradient      :        0.001964202347
- -    of orbital gradient :        0.000479205663
+ First order predicted energy change                   :  -0.000000044807480
+ Ratio between energy change and first order prediction:   0.90951
+ Ratio from approximate second order prediction        :   1.81901
+ Norm of wave function in PC representation            :   1.00001
 
- First order predicted energy change                   :  -0.000023775068375
- Ratio between energy change and first order prediction:   0.52937
- Value predicted if Jacobian was energy Hessian        :   0.50000
-
- Norm of wave function in PC representation            :   1.000120952653934
-
+ New trust radius:   0.00019
 
  CPU time for this update iteration:           0.00
 
- *** MCSCF UPDATE ITERATION NUMBER   12
+ ***** MCSCF UPDATE ITERATION NUMBER    9 *****
 
- UPDATE STEP LENGTH, MAX STEP          0.000619032507    0.006554800178
- - CSF AND ORBITAL STEP LENGTHS        0.000412118217    0.000461908887
+ UPDATE STEP LENGTH, MAX STEP          0.001703322140    0.000185369418
+ - CSF AND ORBITAL STEP LENGTHS        0.000485011222    0.001632810592
+ - cos(step, -gradient)                0.308492505292
+ - STEP REDUCED TO                     0.000185369418
 
  2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.002
 
 
- Total MCSCF energy       :      -76.147614057893492       (UPD     12)
+ Total MCSCF energy       :      -76.147614019641367       (UPD      9)
 
+ Norm of total gradient   :        0.000726989497
+ -    of CI gradient      :        0.000520127763
+ -    of orbital gradient :        0.000507918142
 
- Norm of total gradient   :        0.001268112272
- -    of CI gradient      :        0.001235477223
- -    of orbital gradient :        0.000285840456
+ First order predicted energy change                   :  -0.000000046587192
+ Ratio between energy change and first order prediction:   0.93101
+ Ratio from approximate second order prediction        :   0.98459
+ Norm of wave function in PC representation            :   1.00001
 
- First order predicted energy change                   :  -0.000000728961841
- Ratio between energy change and first order prediction:   0.18194
- Value predicted if Jacobian was energy Hessian        :   0.50000
-
- Norm of wave function in PC representation            :   1.000120170476718
-
-
- CPU time for this update iteration:           0.00
-
- *** MCSCF UPDATE ITERATION NUMBER   13
-
- UPDATE STEP LENGTH, MAX STEP          0.000271745747    0.002021813277
- - CSF AND ORBITAL STEP LENGTHS        0.000168320589    0.000213339941
-
- 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.001
-
-
- Total MCSCF energy       :      -76.147614153337969       (UPD     13)
-
-
- Norm of total gradient   :        0.000153235450
- -    of CI gradient      :        0.000110675133
- -    of orbital gradient :        0.000105981687
-
- First order predicted energy change                   :  -0.000000185200561
- Ratio between energy change and first order prediction:   0.51536
- Value predicted if Jacobian was energy Hessian        :   0.50000
-
- Norm of wave function in PC representation            :   1.000119528123908
-
+ New trust radius:   0.00134
 
  CPU time for this update iteration:           0.00
 
- *** MCSCF UPDATE ITERATION NUMBER   14
+ ***** MCSCF UPDATE ITERATION NUMBER   10 *****
 
- UPDATE STEP LENGTH, MAX STEP          0.000068000549    0.001268112272
- - CSF AND ORBITAL STEP LENGTHS        0.000026608606    0.000062578405
+ UPDATE STEP LENGTH, MAX STEP          0.001176201066    0.001343489765
+ - CSF AND ORBITAL STEP LENGTHS        0.000344599789    0.001124588785
+ - cos(step, -gradient)                0.321129794011
 
  2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.002
 
 
- Total MCSCF energy       :      -76.147614156525094       (UPD     14)
+ Total MCSCF energy       :      -76.147614157688494       (UPD     10)
 
+ Norm of total gradient   :        0.000065690284
+ -    of CI gradient      :        0.000050704793
+ -    of orbital gradient :        0.000041764067
 
- Norm of total gradient   :        0.000097426786
- -    of CI gradient      :        0.000066400790
- -    of orbital gradient :        0.000071294556
+ First order predicted energy change                   :  -0.000000274593534
+ Ratio between energy change and first order prediction:   0.50273
+ Ratio from approximate second order prediction        :   1.00547
+ Norm of wave function in PC representation            :   1.00001
 
- First order predicted energy change                   :  -0.000000004498466
- Ratio between energy change and first order prediction:   0.70849
- Value predicted if Jacobian was energy Hessian        :   0.50000
-
- Norm of wave function in PC representation            :   1.000119962659345
-
+ New trust radius:   0.00169
 
  CPU time for this update iteration:           0.00
 
- *** MCSCF UPDATE ITERATION NUMBER   15
+ ***** MCSCF UPDATE ITERATION NUMBER   11 *****
 
- UPDATE STEP LENGTH, MAX STEP          0.000123976890    0.000153235450
- - CSF AND ORBITAL STEP LENGTHS        0.000049367761    0.000113723759
+ UPDATE STEP LENGTH, MAX STEP          0.000229515448    0.001693729536
+ - CSF AND ORBITAL STEP LENGTHS        0.000038582496    0.000226249270
+ - cos(step, -gradient)                0.308903972378
 
  2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.002
 
 
- Total MCSCF energy       :      -76.147614158483862       (UPD     15)
+ Total MCSCF energy       :      -76.147614157730601       (UPD     11)
 
+ Norm of total gradient   :        0.000124184890
+ -    of CI gradient      :        0.000113427535
+ -    of orbital gradient :        0.000050557703
 
- Norm of total gradient   :        0.000122743595
- -    of CI gradient      :        0.000121650254
- -    of orbital gradient :        0.000016346434
+ First order predicted energy change                   :  -0.000000004657325
+ Ratio between energy change and first order prediction:   0.00904
+ Ratio from approximate second order prediction        :   0.01808
+ Norm of wave function in PC representation            :   1.00001
 
- First order predicted energy change                   :  -0.000000005153856
- Ratio between energy change and first order prediction:   0.38006
- Value predicted if Jacobian was energy Hessian        :   0.50000
+ Both ratios reset to one because energy difference unreliable this close to convergence.
 
- Norm of wave function in PC representation            :   1.000120078341829
-
-
- CPU time for this update iteration:           0.00
-
- *** MCSCF UPDATE ITERATION NUMBER   16
-
- UPDATE STEP LENGTH, MAX STEP          0.000039049660    0.000097426786
- - CSF AND ORBITAL STEP LENGTHS        0.000024431126    0.000030463027
-
- 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.001
-
-
- Total MCSCF energy       :      -76.147614159003155       (UPD     16)
-
-
- Norm of total gradient   :        0.000079487979
- -    of CI gradient      :        0.000079297531
- -    of orbital gradient :        0.000005499123
-
- First order predicted energy change                   :  -0.000000002698606
- Ratio between energy change and first order prediction:   0.19243
- Value predicted if Jacobian was energy Hessian        :   0.50000
-
- Norm of wave function in PC representation            :   1.000120334749161
-
+ New trust radius:   0.00033
 
  CPU time for this update iteration:           0.00
 
- *** MCSCF UPDATE ITERATION NUMBER   17
+ ***** MCSCF UPDATE ITERATION NUMBER   12 *****
 
- UPDATE STEP LENGTH, MAX STEP          0.000013273390    0.000077941429
- - CSF AND ORBITAL STEP LENGTHS        0.000009266391    0.000009503519
+ UPDATE STEP LENGTH, MAX STEP          0.000097515920    0.000330502246
+ - CSF AND ORBITAL STEP LENGTHS        0.000018332539    0.000095777204
+ - cos(step, -gradient)                0.211400409167
 
  2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.002
 
 
- Total MCSCF energy       :      -76.147614159327105       (UPD     17)
+ Total MCSCF energy       :      -76.147614159013742       (UPD     12)
 
+ Norm of total gradient   :        0.000008379996
+ -    of CI gradient      :        0.000006530897
+ -    of orbital gradient :        0.000005250877
 
- Norm of total gradient   :        0.000004408808
- -    of CI gradient      :        0.000003687439
- -    of orbital gradient :        0.000002416689
+ First order predicted energy change                   :  -0.000000002560060
+ Ratio between energy change and first order prediction:   0.50122
+ Ratio from approximate second order prediction        :   1.00243
+ Norm of wave function in PC representation            :   1.00001
 
- First order predicted energy change                   :  -0.000000000676308
- Ratio between energy change and first order prediction:   0.47900
- Value predicted if Jacobian was energy Hessian        :   0.50000
+ Both ratios reset to one because energy difference unreliable this close to convergence.
 
- Norm of wave function in PC representation            :   1.000120374927813
+ New trust radius:   0.00014
 
-
- MCSCF has converged in   17 update iterations 
- norm of gradient is =    4.408808D-06
+ First order MCSCF optimization converged.
+ MCSCF has converged in 12 update iterations, norm of gradient is =  8.380D-06
 
 Active orbitals have been transformed to natural orbitals
 Occupation numbers of the active natural orbitals:
        1.989081  1.976437  0.024209  0.011251  1.981381       0.017799  1.974628  0.025215
 
- Total time for update:                        0.06
+ Total time for update:                        0.05
 
 
  ==> after UPDATE: recalculating gradient for SIRIFC
@@ -1400,23 +1543,23 @@ Occupation numbers of the active natural orbitals:
  --- MACRO ITERATION  2 ---
  --------------------------
 
- Total MCSCF energy       :           -76.147614159327048  (MACRO    2)
+ Total MCSCF energy       :           -76.147614159013685  (MACRO    2)
 
  - Nuclear repulsion      :             9.055004525637894
- - Inactive energy        :           -61.283287619966742
- - Active energy          :           -23.919331064998207
+ - Inactive energy        :           -61.283287771892930
+ - Active energy          :           -23.919330912758653
 
- Norm of total gradient   :             0.000004408808
- -    of CI gradient      :             0.000003687439
- -    of orbital gradient :             0.000002416689
+ Norm of total gradient   :             0.000008379996
+ -    of CI gradient      :             0.000006530897
+ -    of orbital gradient :             0.000005250877
       Virial theorem: -V/T =      2.000973
 @    MULPOP   O      -0.30; H_a _1  0.15; H_a _2  0.15; 
 
  *** Optimization control: MCSCF converged ***
      Number of macro iterations used            2
      Number of micro iterations used            0
-     Total number of CPU seconds used         0.08
-     Total WALL time used (seconds)           0.08
+     Total number of CPU seconds used         0.06
+     Total WALL time used (seconds)           0.06
 
 --------------------------------------------------------------------------------
 
@@ -1429,23 +1572,23 @@ Occupation numbers of the active natural orbitals:
      MCSCF EKT symmetry 1 ( A1 ) in point group C2v -- 3 principal poles
 
    ============  ============  ============  ============  ============
-      20.549878      1.281170      0.524617      2.737172      2.303973
-     559.190638     34.862419     14.275544     74.482243     62.694294
+      20.549878      1.281169      0.524617      2.737161      2.303972
+     559.190637     34.862379     14.275546     74.481936     62.694276
    ------------  ------------  ------------  ------------  ------------
-       1.000000      0.945325      0.951502      0.061824      0.041838
+       1.000000      0.945324      0.951502      0.061826      0.041838
    ============  ============  ============  ============  ============
-       0.999998     -0.000600      0.001941      0.000176     -0.000081
-       0.001447      0.851878     -0.458256     -0.235068      0.059886
-      -0.001399      0.468288      0.860910     -0.023289     -0.164969
-       0.000020     -0.010803     -0.014689     -0.036539     -0.102162
-      -0.000016     -0.014768      0.010874     -0.068479      0.024491
+       0.999998     -0.000601      0.001941      0.000176     -0.000081
+       0.001448      0.851875     -0.458262     -0.235072      0.059880
+      -0.001399      0.468293      0.860907     -0.023288     -0.164970
+       0.000020     -0.010803     -0.014689     -0.036539     -0.102163
+      -0.000016     -0.014769      0.010874     -0.068480      0.024490
    ============  ============  ============  ============  ============
 
      MCSCF EKT symmetry 2 ( B1 ) in point group C2v -- 1 principal poles
 
    ============  ============
-       0.438245      2.285869
-      11.925246     62.201652
+       0.438245      2.285866
+      11.925250     62.201579
    ------------  ------------
        0.946932      0.052657
    ============  ============
@@ -1456,8 +1599,8 @@ Occupation numbers of the active natural orbitals:
      MCSCF EKT symmetry 3 ( B2 ) in point group C2v -- 1 principal poles
 
    ============  ============
-       0.691166      2.321092
-      18.807596     63.160132
+       0.691167      2.321092
+      18.807599     63.160114
    ------------  ------------
        0.964886      0.035035
    ============  ============
@@ -1482,7 +1625,7 @@ Occupation numbers of the active natural orbitals:
 --------------------------------------------------------------------------------
 
 
- CPU and wall time for MCSCF :       0.078       0.078
+ CPU and wall time for MCSCF :       0.064       0.064
 
 
                      .----------------------------------------.
@@ -1491,7 +1634,7 @@ Occupation numbers of the active natural orbitals:
 
 
  
-     Date and time (Linux)  : Wed Dec  2 11:48:04 2026
+     Date and time (Linux)  : Sat Dec  5 13:48:28 2026
      Host name              : adm-110765.pc.sdu.dk                    
 
  Negative iteration numbers are first-order iterations.
@@ -1499,53 +1642,79 @@ Occupation numbers of the active natural orbitals:
 
   ITER ITMIC     EMCSCF           GRDNRM        RATIO      STPLNG
  ---------------------------------------------------------------------
-    1    0    -76.145526988792   0.0432336720  0.000000   0.0000000000
-   -1    0    -76.147039673149   0.0416250082  0.631399   0.1213621954
-   -2    0    -76.147442956352   0.0170161096  0.692017   0.0432336720
-   -3    0    -76.147580980142   0.0162772005  0.564218   0.0432336720
-   -4    0    -76.147575284807   0.0258224123 -0.064352   0.0151941860
-   -5    0    -76.147572176704   0.0249887450 -3.318162   0.0081386003
-   -6    0    -76.147594960733   0.0104672435  0.740583   0.0040693001
-   -7    0    -76.147588281458   0.0202966998 -0.204301   0.0137281478
-   -8    0    -76.147599956361   0.0114606699  0.622142   0.0052336218
-   -9    0    -76.147601339365   0.0153777987  0.033952   0.0102418753
-  -10    0    -76.147593812240   0.0198292249 -0.133046   0.0071932507
-  -11    0    -76.147613925265   0.0020218133  0.529374   0.0037436107
-  -12    0    -76.147614057893   0.0012681123  0.181942   0.0006190325
-  -13    0    -76.147614153338   0.0001532354  0.515357   0.0002717457
-  -14    0    -76.147614156525   0.0000974268  0.708492   0.0000680005
-  -15    0    -76.147614158484   0.0001227436  0.380059   0.0001239769
-  -16    0    -76.147614159003   0.0000794880  0.192430   0.0000390497
-  -17    0    -76.147614159327   0.0000044088  0.478999   0.0000132734
-    2    0    -76.147614159327   0.0000044088  0.000000   0.0000000000
+    1    0    -75.808024052534   2.2562855340  0.000000   0.0000000000
+   -1    0    -76.018666286318   0.3472301350  0.519055   0.2388255121
+   -2    0    -75.994796159731   0.8369261118 -0.570079   0.1359282183
+   -3    0    -76.025459820284   0.0589660041  0.572528   0.0408821787
+   -4    0    -76.025678170599   0.0064757637  0.508126   0.0083021218
+   -5    0    -76.025681429313   0.0009232443  0.503460   0.0013058918
+   -6    0    -76.025681301519   0.0019227314 -0.415613   0.0004508775
+   -7    0    -76.025681483881   0.0000247690  0.494841   0.0001726294
+   -8    0    -76.025681483943   0.0000033530  1.000000   0.0000058072
+   -9    0    -76.025681483943   0.0000018059  1.000000   0.0000003166
+  -10    0    -76.025681483944   0.0000001737  1.000000   0.0000004559
+    2    0    -76.025681483944   0.0000001737  0.000000   0.0000000000
+    1    0    -76.145526989674   0.0432337576  0.000000   0.0000000000
+   -1    0    -76.147039673855   0.0416249787  0.631399   0.1213621839
+   -2    0    -76.146307511765   0.1250197901 -0.310807   0.1747615448
+   -3    0    -76.147568736522   0.0151319347  0.604810   0.0784504575
+   -4    0    -76.147580978818   0.0189255012  0.160434   0.0128950831
+   -5    0    -76.147603073149   0.0056507003  0.629164   0.0029270379
+   -6    0    -76.147608269659   0.0041335010  0.837826   0.0042149345
+   -7    0    -76.147613935515   0.0009988385  0.497512   0.0106082026
+   -8    0    -76.147613976268   0.0008146740  0.909507   0.0001287288
+   -9    0    -76.147614019641   0.0007269895  0.931012   0.0001853694
+  -10    0    -76.147614157688   0.0000656903  0.502733   0.0011762011
+  -11    0    -76.147614157731   0.0001241849  1.000000   0.0002295154
+  -12    0    -76.147614159014   0.0000083800  1.000000   0.0000975159
+    2    0    -76.147614159014   0.0000083800  0.000000   0.0000000000
 
 
   ITER  INDGCM  GCIMAX      GCINRM     INDGOM  GOBMAX      GOBNRM      GRDNRM
  ------------------------------------------------------------------------------
+    1      0    0.000000    0.000000      1    1.219351    2.256286    2.256286
+   -1      0    0.000000    0.000000     27   -0.158339    0.347230    0.347230
+   -2      0    0.000000    0.000000     23   -0.376678    0.836926    0.836926
+   -3      0    0.000000    0.000000     25   -0.033677    0.058966    0.058966
+   -4      0    0.000000    0.000000     25   -0.003496    0.006476    0.006476
+   -5      0    0.000000    0.000000     23    0.000475    0.000923    0.000923
+   -6      0    0.000000    0.000000     23   -0.001038    0.001923    0.001923
+   -7      0    0.000000    0.000000     30   -0.000013    0.000025    0.000025
+   -8      0    0.000000    0.000000     29   -0.000001    0.000003    0.000003
+   -9      0    0.000000    0.000000     28   -0.000001    0.000002    0.000002
+  -10      0    0.000000    0.000000     28   -0.000000    0.000000    0.000000
+    2      0    0.000000    0.000000     28   -0.000000    0.000000    0.000000
     1    306    0.004896    0.019208     16   -0.015062    0.038733    0.043234
    -1    275   -0.013962    0.039870     43   -0.005358    0.011961    0.041625
-   -2    219   -0.005073    0.015816     48    0.002316    0.006277    0.017016
-   -3    268   -0.004514    0.015884     11   -0.001744    0.003557    0.016277
-   -4    268    0.008662    0.025703     17    0.001044    0.002481    0.025822
-   -5    268   -0.008599    0.024806     11   -0.001413    0.003020    0.024989
-   -6    275   -0.002458    0.010064     11   -0.001486    0.002876    0.010467
-   -7    268   -0.007543    0.020004     42    0.001581    0.003434    0.020297
-   -8     80    0.002854    0.011120     11   -0.001369    0.002775    0.011461
-   -9    403    0.004874    0.014743     20   -0.001791    0.004374    0.015378
-  -10    403   -0.006745    0.019044     20    0.002114    0.005525    0.019829
-  -11    403    0.000635    0.001964     20   -0.000195    0.000479    0.002022
-  -12    403   -0.000402    0.001235     43   -0.000112    0.000286    0.001268
-  -13    132   -0.000032    0.000111     17    0.000052    0.000106    0.000153
-  -14    135    0.000022    0.000066     17    0.000036    0.000071    0.000097
-  -15    268   -0.000043    0.000122     20   -0.000007    0.000016    0.000123
-  -16    268    0.000029    0.000079     20    0.000003    0.000005    0.000079
-  -17    131   -0.000001    0.000004     17    0.000001    0.000002    0.000004
-    2    491    0.000001    0.000004     11   -0.000001    0.000002    0.000004
+   -2    274    0.042001    0.122809     43    0.010156    0.023409    0.125020
+   -3    268   -0.004796    0.014640     11   -0.001443    0.003826    0.015132
+   -4    268    0.006588    0.018813     17    0.000859    0.002062    0.018926
+   -5    269    0.001451    0.005273     20   -0.000778    0.002031    0.005651
+   -6    268    0.001048    0.003854     11   -0.000622    0.001495    0.004134
+   -7    132   -0.000202    0.000762     17    0.000290    0.000646    0.000999
+   -8    132   -0.000176    0.000570     17    0.000267    0.000582    0.000815
+   -9    132   -0.000156    0.000520     17    0.000237    0.000508    0.000727
+  -10     17   -0.000014    0.000051     40    0.000018    0.000042    0.000066
+  -11    492   -0.000033    0.000113     14   -0.000026    0.000051    0.000124
+  -12    269    0.000002    0.000007     14   -0.000003    0.000005    0.000008
+    2    269    0.000002    0.000007     14   -0.000003    0.000005    0.000008
 
 
   ITER ITMIC NCLIN NOLIN   TIMMAC    TIMITR    TIMMIC    TIMLIN    TIMMIC/ITMIC
  ------------------------------------------------------------------------------
 
+    1     0     0     0      0.00      0.00      0.00      0.00
+   -1     0     0     0      0.00      0.00      0.00      0.00
+   -2     0     0     0      0.00      0.00      0.00      0.00
+   -3     0     0     0      0.00      0.00      0.00      0.00
+   -4     0     0     0      0.00      0.00      0.00      0.00
+   -5     0     0     0      0.00      0.00      0.00      0.00
+   -6     0     0     0      0.00      0.00      0.00      0.00
+   -7     0     0     0      0.00      0.00      0.00      0.00
+   -8     0     0     0      0.00      0.00      0.00      0.00
+   -9     0     0     0      0.00      0.00      0.00      0.00
+  -10     0     0     0      0.00      0.00      0.00      0.00
+    2     0     0     0      0.00      0.00      0.00      0.00
     1     0     0     0      0.01      0.00      0.00      0.00
    -1     0     0     0      0.00      0.00      0.00      0.00
    -2     0     0     0      0.00      0.00      0.00      0.00
@@ -1559,80 +1728,96 @@ Occupation numbers of the active natural orbitals:
   -10     0     0     0      0.00      0.00      0.00      0.00
   -11     0     0     0      0.00      0.00      0.00      0.00
   -12     0     0     0      0.00      0.00      0.00      0.00
-  -13     0     0     0      0.00      0.00      0.00      0.00
-  -14     0     0     0      0.00      0.00      0.00      0.00
-  -15     0     0     0      0.00      0.00      0.00      0.00
-  -16     0     0     0      0.00      0.00      0.00      0.00
-  -17     0     0     0      0.00      0.00      0.00      0.00
     2     0     0     0      0.00      0.00      0.00      0.00
 
 
  ITER         EMY                 EACTIV              EMCSCF
 
-    1    -61.277896082106    -23.922635432323    -76.145526988792
-   -1    -61.284236360150    -23.917807838636    -76.147039673149
-   -2    -61.283826076903    -23.918621405087    -76.147442956352
-   -3    -61.283175590617    -23.919409915164    -76.147580980142
-   -4    -61.283411095492    -23.919168714952    -76.147575284807
-   -5    -61.283212231407    -23.919364470935    -76.147572176704
-   -6    -61.283184442659    -23.919415043712    -76.147594960733
-   -7    -61.283359234091    -23.919233573004    -76.147588281458
-   -8    -61.283184903894    -23.919419578105    -76.147599956361
-   -9    -61.283339736299    -23.919266128704    -76.147601339365
-  -10    -61.283248644655    -23.919349693223    -76.147593812240
-  -11    -61.283283379773    -23.919335071130    -76.147613925265
-  -12    -61.283293887405    -23.919324696126    -76.147614057893
-  -13    -61.283288309403    -23.919330369573    -76.147614153338
-  -14    -61.283288336291    -23.919330345872    -76.147614156525
-  -15    -61.283287234277    -23.919331449845    -76.147614158484
-  -16    -61.283287877293    -23.919330807348    -76.147614159003
-  -17    -61.283287619967    -23.919331064998    -76.147614159327
-    2    -61.283287619967    -23.919331064998    -76.147614159327
+    1    -84.863028578172      0.000000000000    -75.808024052534
+   -1    -85.073670811956      0.000000000000    -76.018666286318
+   -2    -85.049800685369      0.000000000000    -75.994796159731
+   -3    -85.080464345922      0.000000000000    -76.025459820284
+   -4    -85.080682696237      0.000000000000    -76.025678170599
+   -5    -85.080685954951      0.000000000000    -76.025681429313
+   -6    -85.080685827157      0.000000000000    -76.025681301519
+   -7    -85.080686009519      0.000000000000    -76.025681483881
+   -8    -85.080686009581      0.000000000000    -76.025681483943
+   -9    -85.080686009581      0.000000000000    -76.025681483943
+  -10    -85.080686009582      0.000000000000    -76.025681483944
+    2    -85.080686009582      0.000000000000    -76.025681483944
+    1    -61.277896088819    -23.922635426494    -76.145526989674
+   -1    -61.284236362957    -23.917807836536    -76.147039673855
+   -2    -61.281150955573    -23.920161081830    -76.146307511765
+   -3    -61.283388603897    -23.919184658263    -76.147568736522
+   -4    -61.283410771380    -23.919174733076    -76.147580978818
+   -5    -61.283387438999    -23.919220159788    -76.147603073149
+   -6    -61.283356828064    -23.919255967233    -76.147608269659
+   -7    -61.283288684908    -23.919329776246    -76.147613935515
+   -8    -61.283289514177    -23.919328987730    -76.147613976268
+   -9    -61.283288295789    -23.919330249491    -76.147614019641
+  -10    -61.283286621153    -23.919332062173    -76.147614157688
+  -11    -61.283288125057    -23.919330558311    -76.147614157731
+  -12    -61.283287771893    -23.919330912759    -76.147614159014
+    2    -61.283287771893    -23.919330912759    -76.147614159014
 
 
  ITER         DEPRED              DEACT               RATIO
 
     1      0.000000000000      0.000000000000      0.000000000000
-   -1     -0.002395764418     -0.001512684357      0.631399458867
-   -2     -0.000582764851     -0.000403283203      0.692017033631
-   -3     -0.000244628691     -0.000138023790      0.564217506848
-   -4     -0.000088502681      0.000005695336     -0.064352126050
-   -5     -0.000002653107      0.000008803438     -3.318162010597
-   -6     -0.000018877830     -0.000013980591      0.740582522864
-   -7     -0.000032693238      0.000006679276     -0.204301445802
-   -8     -0.000008029723     -0.000004995627      0.622141945885
-   -9     -0.000040734617     -0.000001383004      0.033951573067
-  -10     -0.000056575461      0.000007527125     -0.133045754978
-  -11     -0.000023775068     -0.000012585900      0.529373865096
-  -12     -0.000000728962     -0.000000132628      0.181941505681
-  -13     -0.000000185201     -0.000000095444      0.515357387565
-  -14     -0.000000004498     -0.000000003187      0.708491558639
-  -15     -0.000000005154     -0.000000001959      0.380058635721
-  -16     -0.000000002699     -0.000000000519      0.192430144021
-  -17     -0.000000000676     -0.000000000324      0.478998589910
+   -1     -0.405818421068     -0.210642233784      0.519055377598
+   -2     -0.041871603534      0.023870126587     -0.570079112632
+   -3     -0.011865850518     -0.006793533966      0.572528193888
+   -4     -0.000429717153     -0.000218350315      0.508125665967
+   -5     -0.000006472635     -0.000003258715      0.503460252700
+   -6     -0.000000307484      0.000000127794     -0.415612959164
+   -7     -0.000000110274     -0.000000054568      0.494841460882
+   -8     -0.000000000127     -0.000000000062      1.000000000000
+   -9     -0.000000000001     -0.000000000001      1.000000000000
+  -10     -0.000000000001     -0.000000000000      1.000000000000
+    2      0.000000000000      0.000000000000      0.000000000000
+    1      0.000000000000      0.000000000000      0.000000000000
+   -1     -0.002395764758     -0.001512684181      0.631399295760
+   -2     -0.002355684127      0.000732162090     -0.310806564331
+   -3     -0.000874758046     -0.000529062667      0.604810288636
+   -4     -0.000076307242     -0.000012242296      0.160434262325
+   -5     -0.000035116943     -0.000022094331      0.629164410248
+   -6     -0.000006202375     -0.000005196510      0.837825756501
+   -7     -0.000011388374     -0.000005665857      0.497512370957
+   -8     -0.000000044807     -0.000000040753      0.909507484294
+   -9     -0.000000046587     -0.000000043373      0.931011972437
+  -10     -0.000000274594     -0.000000138047      0.502732622790
+  -11     -0.000000004657     -0.000000000042      1.000000000000
+  -12     -0.000000002560     -0.000000001283      1.000000000000
     2      0.000000000000      0.000000000000      0.000000000000
 
 
  ITER    BETA           GAMMA             STPLNG              RTRUST
 
     1      0.00000000  0.00000000      0.000000000000      0.700000000000
-   -1      0.00000000  0.00000000      0.121362195368      0.000000000000
-   -2      0.00000000  0.00000000      0.043233671986      0.000000000000
-   -3      0.00000000  0.00000000      0.043233671986      0.000000000000
-   -4      0.00000000  0.00000000      0.015194185974      0.000000000000
-   -5      0.00000000  0.00000000      0.008138600261      0.000000000000
-   -6      0.00000000  0.00000000      0.004069300130      0.000000000000
-   -7      0.00000000  0.00000000      0.013728147769      0.000000000000
-   -8      0.00000000  0.00000000      0.005233621750      0.000000000000
-   -9      0.00000000  0.00000000      0.010241875278      0.000000000000
-  -10      0.00000000  0.00000000      0.007193250724      0.000000000000
-  -11      0.00000000  0.00000000      0.003743610672      0.000000000000
-  -12      0.00000000  0.00000000      0.000619032507      0.000000000000
-  -13      0.00000000  0.00000000      0.000271745747      0.000000000000
-  -14      0.00000000  0.00000000      0.000068000549      0.000000000000
-  -15      0.00000000  0.00000000      0.000123976890      0.000000000000
-  -16      0.00000000  0.00000000      0.000039049660      0.000000000000
-  -17      0.00000000  0.00000000      0.000013273390      0.000000000000
+   -1      0.00000000  0.00000000      0.238825512092      0.000000000000
+   -2      0.00000000  0.00000000      0.135928218261      0.000000000000
+   -3      0.00000000  0.00000000      0.040882178709      0.000000000000
+   -4      0.00000000  0.00000000      0.008302121822      0.000000000000
+   -5      0.00000000  0.00000000      0.001305891796      0.000000000000
+   -6      0.00000000  0.00000000      0.000450877489      0.000000000000
+   -7      0.00000000  0.00000000      0.000172629359      0.000000000000
+   -8      0.00000000  0.00000000      0.000005807221      0.000000000000
+   -9      0.00000000  0.00000000      0.000000316574      0.000000000000
+  -10      0.00000000  0.00000000      0.000000455866      0.000000000000
+    2      0.00000000  0.00000000      0.000000000000      0.700000000000
+    1      0.00000000  0.00000000      0.000000000000      0.700000000000
+   -1      0.00000000  0.00000000      0.121362183891      0.000000000000
+   -2      0.00000000  0.00000000      0.174761544804      0.000000000000
+   -3      0.00000000  0.00000000      0.078450457462      0.000000000000
+   -4      0.00000000  0.00000000      0.012895083085      0.000000000000
+   -5      0.00000000  0.00000000      0.002927037857      0.000000000000
+   -6      0.00000000  0.00000000      0.004214934514      0.000000000000
+   -7      0.00000000  0.00000000      0.010608202629      0.000000000000
+   -8      0.00000000  0.00000000      0.000128728762      0.000000000000
+   -9      0.00000000  0.00000000      0.000185369418      0.000000000000
+  -10      0.00000000  0.00000000      0.001176201066      0.000000000000
+  -11      0.00000000  0.00000000      0.000229515448      0.000000000000
+  -12      0.00000000  0.00000000      0.000097515920      0.000000000000
     2      0.00000000  0.00000000      0.000000000000      0.700000000000
 
 
@@ -1648,34 +1833,34 @@ Occupation numbers of the active natural orbitals:
 @    This was an MCSCF calculation.
 @    State number:                1
 
-@    Final MCSCF energy:          -76.147614159327                 
+@    Final MCSCF energy:          -76.147614159014                 
 @    Nuclear repulsion:             9.055004525638
-@    Electronic energy:           -85.202618684965
+@    Electronic energy:           -85.202618684652
 
-@    Final gradient norm:           0.000004408808
+@    Final gradient norm:           0.000008379996
 
  
-     Date and time (Linux)  : Wed Dec  2 11:48:04 2026
+     Date and time (Linux)  : Sat Dec  5 13:48:28 2026
      Host name              : adm-110765.pc.sdu.dk                    
 
  Occupancies of natural orbitals
  -------------------------------
 
- Symmetry 1  ( A1 ) -- Total occupation in this symmetry is   6.000978000
+ Symmetry 1  ( A1 ) -- Total occupation in this symmetry is   6.000978102
 
-   2.000000000   1.989080792   1.976436785   0.024209346   0.011251078
+   2.000000000   1.989080783   1.976436739   0.024209440   0.011251139
 
   Effective numbers of unpaired electrons this symmetry Eqs. 1) and 2):  0.14  0.01
 
- Symmetry 2  ( B1 ) -- Total occupation in this symmetry is   1.999179404
+ Symmetry 2  ( B1 ) -- Total occupation in this symmetry is   1.999179384
 
-   1.981380829   0.017798576
+   1.981380769   0.017798615
 
   Effective numbers of unpaired electrons this symmetry Eqs. 1) and 2):  0.07  0.00
 
- Symmetry 3  ( B2 ) -- Total occupation in this symmetry is   1.999842595
+ Symmetry 3  ( B2 ) -- Total occupation in this symmetry is   1.999842514
 
-   1.974627809   0.025214786
+   1.974627735   0.025214779
 
   Effective numbers of unpaired electrons this symmetry Eqs. 1) and 2):  0.10  0.00
 
@@ -1710,7 +1895,7 @@ H_a _2 2pz    -0.0000    0.0061    0.0001    0.0038    0.0055    0.0000    0.000
 
       End of orbital population output
 
-File label for MO orbitals:   2Dec26   (CNOORB)
+File label for MO orbitals:   5Dec26   (CNOORB)
 
  (Only coefficients > 0.0100 are printed.)
 
@@ -1718,14 +1903,14 @@ File label for MO orbitals:   2Dec26   (CNOORB)
  ------------------------------------------------
 
     Orbital         1        2        3        4        5        6        7
-   1 O   :1s     1.0004  -0.0070   0.0003   0.0953   0.5206   0.2039  -0.3553
-   2 O   :1s     0.0013   0.9097   0.1277   0.7366   2.6204   0.7913  -1.4292
+   1 O   :1s     1.0004  -0.0070   0.0003   0.0954   0.5206   0.2039  -0.3553
+   2 O   :1s     0.0013   0.9097   0.1278   0.7367   2.6204   0.7913  -1.4292
    3 O   :1s    -0.0020  -0.0270  -0.2215  -0.1477  -2.6096  -1.7142   2.3482
    4 O   :2pz    0.0039  -0.2408   0.7686   1.2797  -0.5909   0.0965  -0.1792
-   5 O   :2pz   -0.0016  -0.0640  -0.0326  -0.8871   0.8987  -0.2739   0.4585
+   5 O   :2pz   -0.0016  -0.0640  -0.0326  -0.8871   0.8988  -0.2739   0.4585
    6 O   :3d0    0.0000  -0.0067   0.0163  -0.0080   0.0263  -0.0081   0.0660
    7 O   :3d2+  -0.0001  -0.0005  -0.0060  -0.0194   0.0148   0.0657   0.0691
-   8 H_a :1s     0.0002   0.1400   0.4566  -0.8034  -0.2690  -0.8063  -0.8509
+   8 H_a :1s     0.0002   0.1400   0.4566  -0.8035  -0.2690  -0.8063  -0.8509
    9 H_a :1s     0.0004  -0.0775  -0.1832   0.3045   0.1620   1.4286   0.1877
   10 H_a :2py    0.0005  -0.0190  -0.0405   0.0528   0.0032  -0.1546  -0.2644
   11 H_a :2pz    0.0005  -0.0216   0.0008  -0.0147   0.0536  -0.0694   0.4383
@@ -1777,7 +1962,7 @@ File label for MO orbitals:   2Dec26   (CNOORB)
  Printout of coefficients in interval  3.1623E-01 to  1.0000E+00
  ===============================================================
 
-  Coefficient of CSF no.        20 is      0.98066475    9.80664755E-01
+  Coefficient of CSF no.        20 is      0.98066470    9.80664702E-01
   Orbital          1   2   5   7
   Spin coupling    2   2   2   2
 
@@ -1788,43 +1973,43 @@ File label for MO orbitals:   2Dec26   (CNOORB)
  Printout of coefficients in interval  5.0000E-02 to  1.0000E-01
  ===============================================================
 
-  Coefficient of CSF no.        21 is     -0.06242374   -6.24237398E-02
+  Coefficient of CSF no.        21 is     -0.06242395   -6.24239519E-02
   Orbital          1   3   5   7
   Spin coupling    2   2   2   2
 
-  Coefficient of CSF no.        26 is     -0.05175993   -5.17599283E-02
+  Coefficient of CSF no.        26 is     -0.05176007   -5.17600696E-02
   Orbital          1   2   6   7
   Spin coupling    2   2   2   2
 
-  Coefficient of CSF no.        40 is     -0.06584933   -6.58493345E-02
+  Coefficient of CSF no.        40 is     -0.06584941   -6.58494145E-02
   Orbital          1   2   5   8
   Spin coupling    2   2   2   2
 
-  Coefficient of CSF no.       236 is     -0.06269899   -6.26989862E-02
+  Coefficient of CSF no.       236 is     -0.06269894   -6.26989386E-02
   Orbital          1   2   5   6   7   8
   Spin coupling    2   2   1  -1   1  -1
 
-  Coefficient of CSF no.       268 is      0.06957267    6.95726700E-02
+  Coefficient of CSF no.       268 is      0.06957254    6.95725444E-02
   Orbital          1   5   2   3   7   8
   Spin coupling    2   2   1  -1   1  -1
 
-  Coefficient of CSF no.       330 is      0.06103395    6.10339544E-02
+  Coefficient of CSF no.       330 is      0.06103386    6.10338606E-02
   Orbital          1   7   2   3   5   6
   Spin coupling    2   2   1  -1   1  -1
 
- Norm of printed CI vector ..      0.98511197
+ Norm of printed CI vector ..      0.98511189
 
  Magnitude of CI coefficients
  ============================
  ( Ranges are relative to norm of vector :  1.00E+00 )
 
-  10- 1 to 10- 0         1    0.96170336E+00      0.9617033608
-  10- 2 to 10- 1        31    0.36871455E-01      0.9985748158
-  10- 3 to 10- 2        89    0.13778539E-02      0.9999526697
-  10- 4 to 10- 3       220    0.47010156E-04      0.9999996798
-  10- 5 to 10- 4       115    0.31902740E-06      0.9999999989
-  10- 6 to 10- 5        35    0.11296730E-08      1.0000000000
-  10- 7 to 10- 6         1    0.50439854E-12      1.0000000000
+  10- 1 to 10- 0         1    0.96170326E+00      0.9617032579
+  10- 2 to 10- 1        31    0.36871565E-01      0.9985748225
+  10- 3 to 10- 2        89    0.13778466E-02      0.9999526691
+  10- 4 to 10- 3       220    0.47010753E-04      0.9999996798
+  10- 5 to 10- 4       115    0.31903520E-06      0.9999999989
+  10- 6 to 10- 5        35    0.11294601E-08      1.0000000000
+  10- 7 to 10- 6         1    0.51828688E-12      1.0000000000
 
 
                        .------------------------------------.
@@ -1836,9 +2021,9 @@ POPANA: Occupation of active orbitals:
 
                        Energy analysis
         ----------------------------------------------------------
-           Total energy                    -76.1476141593
-           Kinetic energy                   76.0735616845
-           Potential energy               -152.2211758439
+           Total energy                    -76.1476141590
+           Kinetic energy                   76.0735609091
+           Potential energy               -152.2211750681
            Nuclear repulsion energy          9.0550045256
            -V/T                              2.000973
         ----------------------------------------------------------
@@ -1887,18 +2072,18 @@ POPANA: Occupation of active orbitals:
       ----------------------
 
 
-         Electronic    0.000000    0.000000   -0.196072
+         Electronic    0.000000    0.000000   -0.196070
          Nuclear       0.000000    0.000000    0.990543
-         Total         0.000000    0.000000    0.794470
+         Total         0.000000    0.000000    0.794472
 
-               Total dipole moment (a.u.)  =   0.794470
-               Total dipole moment (Debye) =   2.019147
+               Total dipole moment (a.u.)  =   0.794472
+               Total dipole moment (Debye) =   2.019151
 
-  Total CPU  time used in SIRIUS :   0.11 seconds
-  Total wall time used in SIRIUS :   0.11 seconds
+  Total CPU  time used in SIRIUS :   0.09 seconds
+  Total wall time used in SIRIUS :   0.09 seconds
 
  
-     Date and time (Linux)  : Wed Dec  2 11:48:04 2026
+     Date and time (Linux)  : Sat Dec  5 13:48:28 2026
      Host name              : adm-110765.pc.sdu.dk                    
 
 
@@ -1906,9 +2091,9 @@ POPANA: Occupation of active orbitals:
                      | End of Wave Function Section (SIRIUS) |
                      `---------------------------------------'
 
-  Total CPU  time used in DALTON:   0.13 seconds
-  Total wall time used in DALTON:   0.13 seconds
+  Total CPU  time used in DALTON:   0.11 seconds
+  Total wall time used in DALTON:   0.11 seconds
 
  
-     Date and time (Linux)  : Wed Dec  2 11:48:04 2026
+     Date and time (Linux)  : Sat Dec  5 13:48:28 2026
      Host name              : adm-110765.pc.sdu.dk                    

@@ -2,6 +2,7 @@
       real(8) :: RTRUST,RTTOL,RATMIN,RATGOD,EPOT,EMY,EACTIV,RATREJ
       real(8) :: SHFLVL,REJWMI,REJWMA,STPLEN,STPMAX,STPINC,STPRED
       real(8) :: THQMIN,THQLIN,THQKVA,GAMMA,RBETA,STPC,STPO,ESOLT,ECORR
+      real(8) :: STPMXU
       integer :: ITMAC,ITMICT,NREDL,NROOTC,JROOT
       COMMON /INFOPT/ EMCSCF,EMCOLD,DEPRED,BETA,BETMIN,BETMAX,          &
      &                GNORM(3),RTRUST,RTTOL,RATMIN,RATGOD,              &
@@ -9,5 +10,5 @@
      &                STPLEN,STPMAX,STPINC,STPRED,                      &
      &                THQMIN,THQLIN,THQKVA,GAMMA,RBETA,                 &
      &                ITMAC,ITMICT,NREDL,NROOTC,JROOT(10),              &
-     &                STPC,STPO, ESOLT, ECORR
+     &                STPC,STPO, ESOLT, ECORR, STPMXU
       EQUIVALENCE (GRDNRM,GNORM(3))

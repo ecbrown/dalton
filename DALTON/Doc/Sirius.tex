@@ -1771,13 +1771,21 @@ Some of the options also affect a QC-HF optimization.
   First order MCSCF\index{MCSCF!first order optimization} optimization.
   Instead of the default second order (NEO) algorithm, the MCSCF
   optimization is carried out with a quasi-Newton method:
-  a Broyden update\index{Broyden update} of the inverse Hessian,
-  starting from the inverse of the diagonal of the orbital and CI Hessian
-  (with the reference CI vector projected out).
+  a symmetric rank-one (SR1) update\index{SR1 update} of the inverse
+  Hessian, starting from the inverse of the diagonal of the orbital and
+  CI Hessian (with the reference CI vector projected out).
+  The update is restarted from the current point with a new Hessian
+  diagonal if the new step is uphill or nearly orthogonal to the gradient.
   Each iteration requires only the energy and the gradient,
   and thus only a simple integral transformation
   (one Fock matrix construction and one CI sigma vector),
   but more iterations are needed than with the second order algorithm.
+  The step is controlled by a trust radius, updated as in the second
+  order algorithm (see section~\ref{ref-stpinp}), but the maximum step length is
+  0.4 instead of 0.7, as the first order model is reliable in a smaller
+  region. The maximum step length can be changed with
+  \Key{MAX STEP} under \Sec{UPDATE}:\\
+  \kw{READ (LUINP,*) STPMXU}\\
   If not converged in 48 iterations, the optimization continues
   with the second order algorithm.
   For ground states only (one CI root).
@@ -1894,6 +1902,13 @@ Some of the options also affect a QC-HF optimization.
   \kw{READ (LUINP,*) MAXJT} \\
   maximum number of micro iterations per macro iteration in MCSCF optimization
   (default = 100).
+
+\item[\Key{MAX UPDATE ITERATIONS}] \ \\
+  \kw{READ (LUINP,*) MAXUIT} \\
+  Maximum number of update iterations in first order optimization
+  (\Key{1STORDER}); default = 48.
+  If not converged, the optimization continues with the second order
+  algorithm (ground states only).
 
 \item[\Key{MAXABS}] \ \\
   \kw{READ (LUINP,*) MAXABS} \\
