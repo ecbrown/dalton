@@ -32,6 +32,14 @@
 - Static and dynamic distributed polarizabilities using MBIS, the minimal basis iterative stockholder definition of atoms (Jonas Mikkelsen)
   - J. E. S. Mikkelsen, S. Reine, T. B. Pedersen, F. Jensen, ChemRxiv (2026) https://doi.org/10.26434/chemrxiv.15002905/v1 (Jonas Mikkelsen)
 - Added interface to libxc (https://gitlab.com/libxc/libxc) for a wider selection of DFT functionals, including meta-GGAs. (Peter Reinholdt)
+- First order MCSCF optimization (H. J. Aa. Jensen)
+  - New keyword .1STORDER in \*OPTIMIZATION: quasi-Newton (SR1 update of the inverse Hessian) optimization from the start,
+    with restarts from a fresh Hessian diagonal for uphill steps, and trust radius control as for NEO.
+  - New keyword .UPDATE in \*OPTIMIZATION: switch from second order NEO to the update method in the local region,
+    replacing the most expensive NEO iterations with many micro iterations close to convergence.
+    The optimization returns to NEO if the update stagnates.
+  - \*UPDATE input section revised: .INVERSE (now default), .NEOHES, .MAX STEP, and new .BFGS (BFGS instead of SR1 update).
+  - Works for MCSCF and MC-srDFT (also open-shell), with all embedding models (PCM, PElib, QM3, dielectric continuum).
 
 ### Technical improvements
 - Performance improvement for CPP Magneto-Chiral Dichroism and Birefringence (.MCHD under \*ABSORP): only the 15 quadratic response functions per frequency contributing to the physical orientational averages are now evaluated by default.
@@ -109,11 +117,21 @@
 - Fixed parallel calculation of molecular gradient with CAMB3LYP
 - Abort if basis= option used in .mol file with BASIS (previously it was just ignored)
 - Use correct atomic symbols in final\_geometry.xyz output file instead of those user had specified in .mol file (H. J. Aa. Jensen)
+- Fixed exact orbital Hessian diagonal (.EXACTDIAGONAL): crash (out-of-bounds index) for inactive-secondary rotations,
+  and wrong active-active contributions (also used in the default approximate diagonal, i.e. for RAS and .ACTROT),
+  since 2001 or earlier. (H. J. Aa. Jensen)
+- Fixed symmetric orthonormalization in MO\_ROTATE for big orbital rotations (wrong orbitals or divergence
+  for rotation eigenvalues above sqrt(2)). (H. J. Aa. Jensen)
+- Fixed .RESTART after converged update iterations, and the CI-only energy in update iterations. (H. J. Aa. Jensen)
+- Fixed meta-GGA libxc closed shell calculations failing with -march=native/-xHost ("LIBXC: response ground block failed"). (H. J. Aa. Jensen)
+- Fixed FNDLB2 label length (test failures on some machines).
 
 ### Changed
 - Select FCKTRA for MO transformation by default if > 255 basis functions and parallel. (H. J. Aa. Jensen)
 - Abort if molecular charge is -4 or lower (it is probably an input error). Can be overridden with new .MINCHA keyword. (H. J. Aa. Jensen)
 - Default is now to always write SIRIFC interface file in \*\*WAVE FUNCTION module, except for .MP2 (for MP2 only write to SIRIFC if requested or if SOPPA or HIRPA is requested in \*\*RESPONSE module) (H. J. Aa. Jensen)
+- Abort if embedding is requested for LUCITA, NEVPT2, STEX, or for CI not followed by MCSCF (only PElib implemented for CI),
+  and only one embedding model per calculation. (H. J. Aa. Jensen)
 
 
 ## [2020.1] (2022-01-20)
