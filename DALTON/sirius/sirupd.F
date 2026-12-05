@@ -87,7 +87,7 @@ C
 ! method (Dec 2026); not yet investigated.
 !
 C  /* Deck updqn */
-      SUBROUTINE UPDQN(LUIT7,KIT,NTVAR,VECK,VECG,VECT,VECQ,
+      SUBROUTINE UPDQN(LUIT7,KIT,NPAIR0,NTVAR,VECK,VECG,VECT,VECQ,
      *                 WRK1,WRK2,BROYIT,BCKSTP)
 C
 C ORIGINAL VERSION BROYDN 23-OCT-1985 PJ + HJAaJ, implemented Broyden updates
@@ -132,6 +132,20 @@ C  The SR1 inverse Hessian may be indefinite; the calling routine
 C  (SIRUPD) restarts the update if the new step is uphill or nearly
 C  orthogonal to the gradient.
 C
+C  BFGS (if FLAG(60), keyword .BFGS under *UPDATE, Dec 2026):
+C  with y(k) = l(k), s(k) = k(k), rho = 1 / s(k)T y(k)
+C
+C    H(k) = (1 - rho s yT) H(k-1) (1 - rho y sT) + rho s sT
+C         = H(k-1) - s q1T - (H(k-1) y) q2T
+C
+C  with q1 = rho H(k-1) y - rho (1 + rho yT H(k-1) y) s, q2 = rho s,
+C  i.e. two t,q pairs, t1 = s and t2 = H(k-1) y, per update.
+C  H(k) stays positive definite if H(k-1) is and sT y .gt. 0;
+C  the update is skipped (q1 = q2 = 0) if sT y .le. 1.0D-8 |s| |y|.
+C  In the 79 MCSCF tests BFGS used about the same number of
+C  iterations as SR1 (fixed rsp_dckerr, where SR1 got stuck, but
+C  did not converge energy_1storder HFstart cas3220).
+C
 C   and where
 C
 C   H(0) IS THE INITIAL APPROXIMATION TO THE INVERSE JACOBIAN
@@ -156,6 +170,8 @@ C   and evaluate a revised step, k(k+1), from x(k) = x(k-1).
 C
 C INPUT:
 C   KIT   = k, THE ITERATION NUMBER IN BROYDEN UPDATE
+C   NPAIR0 = number of t,q pairs on LUIT3/LUIT5 from UPDST (one pair
+C           from the NEO iteration, also for BFGS), zero after UPDST1
 C   NTVAR = DIMENSIONS OF VECTOR SPACE
 C   VECK  = k(k), THE STEP INCREMENT TO REACH ITERATION POINT
 C   VECG  = g(k), THE GRADIENT AT ITERATION POINT KIT
@@ -182,19 +198,28 @@ C
 C
       DIMENSION VECK(*),VECG(*),VECT(*),VECQ(*),WRK1(*),WRK2(*)
       LOGICAL BROYIT,BCKSTP
-      PARAMETER ( D1 = 1.0D0, DM1 = -1.0D0 )
+      PARAMETER ( D1 = 1.0D0, DM1 = -1.0D0, THRBFG = 1.0D-8 )
 C     Dec 2026 hjaaj: SR1 update always used, unless SIRUPD_DEBUG > 0
 C     and environment variable DALTON_UPD_SR1 = 0 (see top of file,
 C     also for DALTON_UPD_THRSR1 and DALTON_UPD_SR1SKIP).
-      LOGICAL     FIRST, USE_SR1, SR1SKP
+      LOGICAL     FIRST, USE_SR1, SR1SKP, USEBFG
       CHARACTER*40 ENVVAL
       SAVE        FIRST, USE_SR1, THRSR1, SR1SKP
       DATA        FIRST /.TRUE./
 C
+#include "maxorb.h"
+#include "infinp.h"
 #include "inftap.h"
 C
       IF (IPRSTAT .GE. 5)
      *   WRITE(LUSTAT,'(/A,I4)')' ******** UPDQN BEGIN, KIT =',KIT
+      USEBFG = FLAG(60)
+C     number of t,q pairs on LUIT3/LUIT5 (two per BFGS update)
+      IF (USEBFG) THEN
+         NPAIR = NPAIR0 + 2*(KIT-1-NPAIR0)
+      ELSE
+         NPAIR = KIT-1
+      END IF
       IF (IPRSTAT .GT. 16) THEN
          WRITE(LUSTAT,'(/A,I5)')' VECK, NTVAR=',NTVAR
          WRITE(LUSTAT,'(1X,5F15.8)')(VECK(I),I=1,NTVAR)
@@ -208,7 +233,7 @@ C
 C
 C     CONSTRUCT VECT = H(k-1) * g(k) AND VECQ = H(k-1)T * k(k)
 C
-      DO 200 I = 1, (KIT-1)
+      DO 200 I = 1, NPAIR
          CALL READT(LUIT3,NTVAR,WRK1)
          CALL READT(LUIT5,NTVAR,WRK2)
          XT = -DDOT(NTVAR,WRK2,1,VECG,1)
@@ -267,6 +292,64 @@ C
          IF (USE_SR1) WRITE (LUPRI,'(/A,1P,D10.2)')
      &   ' SIRUPD: using symmetric rank-one (SR1) update,'//
      &   ' skip threshold is',THRSR1
+      END IF
+      IF (USEBFG) THEN
+C        BFGS update, see above.
+C        H(k-1) g(k) in WRK1 (if BROYIT, t(k) = VECT = H(k-1) g(k))
+         IF (BROYIT) CALL DCOPY(NTVAR,VECT,1,WRK1,1)
+C        H(k-1) y = t(k) + k(k) in VECT
+         CALL DAXPY(NTVAR,D1,VECK,1,VECT,1)
+C        stored step in WRK2, y = g(k) - g(k-1) in VECQ
+         REWIND(LUIT7)
+         READ  (LUIT7)
+         CALL READT(LUIT7,NTVAR,WRK2)
+         CALL READT(LUIT7,NTVAR,VECQ)
+         CALL DSCAL(NTVAR,DM1,VECQ,1)
+         CALL DAXPY(NTVAR,D1,VECG,1,VECQ,1)
+         XSY  = DDOT(NTVAR,VECK,1,VECQ,1)
+         XYHY = DDOT(NTVAR,VECQ,1,VECT,1)
+         XSN  = DNRM2(NTVAR,VECK,1)
+         XYN  = DNRM2(NTVAR,VECQ,1)
+         IF (XSY .GT. THRBFG*XSN*XYN) THEN
+            RHO = D1/XSY
+         ELSE
+            WRITE (LUPRI,'(/A,1P,3D12.3)')
+     &      ' SIRUPD: BFGS update skipped, sT y, |s|, |y| =',
+     &      XSY,XSN,XYN
+            RHO = 0.0D0
+         END IF
+         IF (IPRSTAT .GE. 5) WRITE(LUSTAT,*) 'BFGS: sT y =',XSY
+C        new step from x(k), or from x(k-1) if back step:
+C        gv = g(k) or g(k-1), - H(k) gv = - H(k-1) gv + C1 s + C2 H y
+         IF (BCKSTP) THEN
+C           H(k-1) g(k-1) = - stored step
+            CALL DCOPY(NTVAR,WRK2,1,WRK1,1)
+            CALL DSCAL(NTVAR,DM1,WRK1,1)
+            REWIND(LUIT7)
+            READ  (LUIT7)
+            READ  (LUIT7)
+            CALL READT(LUIT7,NTVAR,VECG)
+         END IF
+         XHYG = DDOT(NTVAR,VECT,1,VECG,1)
+         XSG  = DDOT(NTVAR,VECK,1,VECG,1)
+         C1   = RHO*XHYG - RHO*(D1+RHO*XYHY)*XSG
+         C2   = RHO*XSG
+C        pair 1: t1 = s, q1
+         CALL WRITT(LUIT3,NTVAR,VECK)
+         CALL DCOPY(NTVAR,VECT,1,VECQ,1)
+         CALL DSCAL(NTVAR,RHO,VECQ,1)
+         CALL DAXPY(NTVAR,-RHO*(D1+RHO*XYHY),VECK,1,VECQ,1)
+         CALL WRITT(LUIT5,NTVAR,VECQ)
+C        pair 2: t2 = H(k-1) y, q2 = rho s
+         CALL WRITT(LUIT3,NTVAR,VECT)
+         CALL DCOPY(NTVAR,VECK,1,VECQ,1)
+         CALL DSCAL(NTVAR,RHO,VECQ,1)
+         CALL WRITT(LUIT5,NTVAR,VECQ)
+C        new step in VECT
+         CALL DSCAL(NTVAR,C2,VECT,1)
+         CALL DAXPY(NTVAR,C1,VECK,1,VECT,1)
+         CALL DAXPY(NTVAR,DM1,WRK1,1,VECT,1)
+         GO TO 700
       END IF
       IF (USE_SR1) THEN
 C        l(k) = g(k) - g(k-1) in VECQ (g(k-1) is third record on LUIT7)
@@ -355,6 +438,7 @@ C
 C
 C     WRITE BROYDEN STEP VECTOR AND THE GRADIENT ON LUIT7
 C
+  700 CONTINUE
       REWIND(LUIT7)
       READ  (LUIT7)
       CALL WRITT(LUIT7,NTVAR,VECT)
@@ -429,6 +513,10 @@ C     (REF1 = CREF, GRD = gradient, CMO1 = orbitals, EACT0 = active energy),
 C     starting with the projected inverse diagonal Hessian;
 C  else start from a second order NEO iteration (local region).
 C
+C  ICONV = 1 converged, 0 not converged in MAXIT iterations,
+C         -1 (only if not FIRST1) update stopped because of stagnation
+C            (Dec 2026), SIROPT continues with NEO iterations.
+C
 #include "implicit.h"
       DIMENSION REF1(*),GRD(*),CMO1(*),INDXCI(*),WRK(*)
       LOGICAL   FIRST1
@@ -467,6 +555,9 @@ C     extrapolation factor for trust radius), COSMIN (restart if
 C     cos(step,-gradient) .le. COSMIN); defaults below, environment
 C     variables if SIRUPD_DEBUG > 0, see top of file.
       LOGICAL UPDRST, RSTDIA, RSTNO
+C     RSTSTG: stagnation if gradient norm at a restart is more than
+C     RSTSTG times the gradient norm two restarts before (*UPDATE)
+      PARAMETER ( RSTSTG = 0.75D0 )
       CHARACTER*40 ENVVAL
 C
       CALL QENTER('SIRUPD')
@@ -484,6 +575,10 @@ C
       IF (HESFIX) THEN
          write(lupri,'(10X,A/)')
      &   'Method: fixed Hessian diagonal; step = - H0(inv) * g'
+      ELSE IF (FLAG(60)) THEN
+         write(lupri,'(10X,A/)')
+     &   'Method: quasi-Newton update (BFGS) of'//
+     &   ' approximate inverse Hessian matrix'
       ELSE
          write(lupri,'(10X,A/)')
      &   'Method: quasi-Newton update (SR1) of'//
@@ -532,6 +627,8 @@ C     (Without restart nothing in *UPDATE catches an uphill step.)
       IF (UPDRST .AND. COSMIN .GT. D0) WRITE (LUPRI,'(10X,A,F8.4)')
      &   'Restart if cos(step,-gradient) .le.',COSMIN
       NRST = 0
+      GRST1 = D0
+      GRST2 = D0
 C
 C     ALLOCATE WORK SPACE
 C
@@ -585,6 +682,7 @@ C    &               VECT,VECQ,G0,VECX,CSCAL,GSCAL)
 C        ... no t,q pairs yet
          KIT = 0
          KITB = 0
+         NPAIR0 = 0
       ELSE
          CALL UPDST(LUIT7,WRK(KREDI),WRK(KIBNDX),WRK(KREF0),WRK(KCMO0),
      $           REF1,GRD,WRK(KVECT),WRK(KVECQ),
@@ -594,6 +692,7 @@ C    *              VECT,VECQ,G0,VECX,CSCAL,GSCAL)
 C        ... one t,q pair from the NEO iteration
          KIT = 1
          KITB = 1
+         NPAIR0 = 1
       END IF
 C
       TIM = SECOND() - TIM
@@ -931,9 +1030,9 @@ C
       IF ( HESFIX ) THEN
          CALL DSCAL(NVAR,DM1,WRK(KVECT),1)
       ELSE
-         CALL UPDQN(LUIT7,KITB,NVAR,REF1,GRD,WRK(KVECT),WRK(KVECQ),
-     $              WRK(KWRK1),WRK(KWRK2),BROYIT,BCKSTP)
-C        CALL UPDQN(LUIT7,KIT,NTVAR,VECK,VECG,VECT,VECQ,
+         CALL UPDQN(LUIT7,KITB,NPAIR0,NVAR,REF1,GRD,WRK(KVECT),
+     $              WRK(KVECQ),WRK(KWRK1),WRK(KWRK2),BROYIT,BCKSTP)
+C        CALL UPDQN(LUIT7,KIT,NPAIR0,NTVAR,VECK,VECG,VECT,VECQ,
 C    *              WRK1,WRK2,BROYIT,BCKSTP)
       END IF
 C
@@ -977,6 +1076,30 @@ C              restore orbitals (and integrals) of the accepted point
                FLAG(15) = LSAVE
                IF (DOTRA) CALL TRACTL(ITRLVL,CMO1,WRK(KCORX),LCORX)
             END IF
+C           Dec 2026 hjaaj: stagnation test for *UPDATE after NEO
+C           (not for .1STORDER, there is no NEO to return to):
+C           if the gradient norm at this restart point is more than
+C           RSTSTG times the gradient norm two restarts ago, then
+C           the update is stuck in a cycle of restarts (rsp_dckerr:
+C           restart every second iteration, uphill SR1 steps, the
+C           gradient norm decreased only 5 percent per cycle).
+C           Exit with the current (accepted) point and let SIROPT
+C           continue with NEO iterations.
+            IF (BCKSTP) THEN
+               GRSTN = GNOLD
+            ELSE
+               GRSTN = GNORM(3)
+            END IF
+            IF (.NOT. FIRST1 .AND. NRST .GE. 3 .AND.
+     &          GRSTN .GT. RSTSTG*GRST2) THEN
+               WRITE (LUPRI,'(/A,1P,D10.2,A,D10.2,A)')
+     &         ' *** Update stagnates: gradient norm',GRSTN,
+     &         ' at this restart,',GRST2,' two restarts ago.'
+               CALL DCOPY(NVAR,WRK(KRSTC),1,REF1,1)
+               GO TO 8020
+            END IF
+            GRST2 = GRST1
+            GRST1 = GRSTN
             IF (RSTNO) THEN
 C              transform CMO1 and CI vector to natural orbitals
                CALL DZERO(WRK(KXKAP),NWOPT)
@@ -1016,6 +1139,7 @@ C              fresh gradient and Hessian diagonal (on LUIT2)
      $           REF1,GRD,EACTST,WRK(KVECT),WRK(KVECQ),
      $           WRK(KWRK1),WRK(KWRK2),CSCAL,GSCAL)
             KITB   = 0
+            NPAIR0 = 0
             BROYIT = .FALSE.
          END IF
       END IF
@@ -1054,6 +1178,15 @@ C
  7011 FORMAT(/' **WARNING**  SCF did not converge in ',I0,
      &        ' update iterations, norm of gradient is = ',1P,D10.3)
       ICONV = 0
+C
+C     Dec 2026 hjaaj: stagnation of update, return to NEO (ICONV = -1)
+C
+ 8020 CONTINUE
+      WRITE (LUPRI,'(/A,I0,A/A)')
+     &   ' Update iterations stopped after ',KIT,
+     &   ' iterations because of stagnation,',
+     &   ' the optimization continues with NEO iterations.'
+      ICONV = -1
 C
 C
 C

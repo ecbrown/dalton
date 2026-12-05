@@ -2063,7 +2063,12 @@ Default: ICHECK = 2 when either \quotekw{\Key{STATE}} or \quotekw{\Key{SIMULT}} 
   see section~\ref{ref-updinp}.
   If the update iterations have not converged after
   \quotekw{\Key{MAX UPDATE ITERATIONS}}, the optimization continues
-  with NEO. Default: no switch to update.
+  with NEO. The optimization also continues with NEO if the update
+  stagnates, i.e.\ if the gradient norm at a restart of the update is
+  more than 0.75 times the gradient norm two restarts before; the
+  update may be activated again when NEO reaches the local region
+  again, but not after a second stagnation. Default: no switch to
+  update.
 \end{description}
 
 
@@ -3096,6 +3101,12 @@ is restarted with a fresh Hessian diagonal if a step is uphill or
 nearly orthogonal to the gradient (ground states only).
 
 \begin{description}
+\item[\Key{BFGS}]
+  Use BFGS updates of the inverse Hessian instead of SR1 updates.
+  The BFGS inverse Hessian stays positive definite, thus fewer
+  restarts; in tests the number of iterations was about the same as
+  with SR1, with fewer iterations in some cases and more in others.
+
 \item[\Key{FIXED}]
   Use a fixed approximate (diagonal) Hessian, no update.
   Only linear convergence; for tests.

@@ -1971,15 +1971,15 @@ C 9          (was CALL MP2CTL, now controlled by DOMP2 variable)
 C 10
 C 11 SIRSET  Calculate non-symmetric orbital rotations
 C            and write them to LUINDX (labeled)
-C 12 GRAD    Exact orbital Hessian diagonal                WAV : FOCKDI
-C            (otherwise only Fock matrix contributions)
+C 12 GRAD    Exact orbital Hessian diagonal                OPT : EXACTD
+C            (otherwise only Fock matrix contributions)    OPT : FOCKDI
 C 13 various CALL READMO for initial orbitals              ORB : vario
 C 14 various Integral transformation not needed.           TRA : OLD TR
 C 15 SIRSAV  transformation to NO's each macro iteration.  OPT : TRACI
 C 16 SIROPT  Spherical cavity solvent calculation          SOL : genera
 C 17 various SUPSYM : find and use 'super symmetry'        OPT : SUPSYM
 C 18 SIROUT  Punch MO:s (canonical if flag 3) to LUPNCH    ORB : PUNCHO
-C 19 SIROPT  Use UPDATE from the beginning /990821-hjaaj test option/
+C 19 SIROPT  Use update from the beginning (first order)   OPT : 1STORD
 C 20 SIROPT  No MC optimization, just calculate energy and GEN : STOP
 C            gradient.
 C 21 various Restricted Hartree-Fock optimization (QC-SCF)
@@ -1999,7 +1999,8 @@ C 33 SIRINP  Delete orbitals based on AO overlap matrix    ORB : AODEL
 C 34 intern. MO integrals not needed in MCSCF optimization
 C 35 SIRSTP  tight step control for ground state also      STP : TIGHT
 C 36 SIRNEO  Dont use additional termination tests.        STP : NO EXT
-C 37 SIROPT  Dont switch to Broydn update in local region. UPD : genera
+C 37 SIROPT  Dont switch to update in local region        OPT : NO UPD
+C            (default true; false: switch to update)       OPT : UPDATE
 C 38 SIROPT  Dont switch from NEO to NR in local region.   OPT : NEO AL
 C 39 SIROPT  Only NR local optimization, no NEO steps.     OPT : NR ALW
 C 40
@@ -2021,10 +2022,11 @@ C 54 SIROPT  Do not switch absorption off in local region. OPT : ALWAYS
 C 55 NEO,NR  include g(orb) H(diag)  ??
 C 56 var.UPD Fixed Hessian                                 UPD : FIXED
 C 57 UPDINI  Inverse Hess, diag. is initial approx. to     UPD : INVER
-C            inverse Hess
+C            inverse Hess (default true; false: start      UPD : NEOHES
+C            from inverse of NEO reduced Hessian)
 C 58 CIST    Take plus combination of degenerate roots     CIV : PLUS C
 C 59
-C 60
+C 60 UPDQN   BFGS instead of SR1 update of inverse Hess.   UPD : BFGS
 C 61 SIRNEO  Construct E[2] explicitly and quit
 C 62
 C 63
@@ -4791,7 +4793,7 @@ C
 C
 C -- local variables and constants
 C
-      PARAMETER (NTABLE = 4)
+      PARAMETER (NTABLE = 5)
       CHARACTER WORD*7, WORD1*7, PROMPT*1, TABLE(NTABLE)*7
       LOGICAL ALLOPT
 C
@@ -4805,7 +4807,7 @@ C
 #include "infinp.h"
 #include "infopt.h"
 C
-      DATA TABLE /'.FIXED ','.INVERS','.MAX ST','.NEOHES'/
+      DATA TABLE /'.FIXED ','.INVERS','.MAX ST','.NEOHES','.BFGS  '/
 C
 C     Dec 2026 hjaaj: *UPDATE only modifies the settings for the
 C     update method, which is activated with .UPDATE (local region)
@@ -4822,7 +4824,7 @@ C
          IF (PROMPT .EQ. '.') THEN
             DO II = 1, NTABLE
                IF (TABLE(II) .EQ. WORD) THEN
-                  GO TO (101,102,103,104), II
+                  GO TO (101,102,103,104,105), II
                END IF
             END DO
             IF (WORD .EQ. '.OPTION') THEN
@@ -4858,6 +4860,11 @@ C *** Option 4 >NEOHES<  Use the inverse of the NEO reduced hessian
 C                        (+ inverse hessian diagonal in the orthogonal
 C                        complement) as start for update
   104 FLAG(57) = .FALSE.
+      GO TO 100
+C
+C *** Option 5 >BFGS  <  BFGS instead of SR1 update of the inverse
+C                        Hessian (Dec 2026)
+  105 FLAG(60) = .TRUE.
       GO TO 100
 C
 C *** Option 3 >MAX ST<  Maximum step length (trust radius) in update

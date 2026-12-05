@@ -65,6 +65,7 @@ C
       PARAMETER (MAXBCK = 5)
       PARAMETER (FAKABS = 0.40D0, STPABS = 0.20D0)
       PARAMETER (STPLCL = 0.15D0, SHFLCL = 1.D-3, RATTRC = 0.1D0)
+      PARAMETER (MXUPST = 2) ! max. number of update stagnations
       PARAMETER (D0 = 0.D0, D1 = 1.D0, D2 = 2.0D0)
 #include "iratdef.h"
 #include "dummy.h"
@@ -207,6 +208,10 @@ C     If FLAG(39) always NR (e.g. for core hole calculations /860515-hj)
 C     921028-hjaaj: FLAG(39) copied to local variable, because
 C     it may be reset to true in local region
       NRALW  = FLAG(39)
+C     NUPDST: number of stagnations of update (SIRUPD); after a
+C     stagnation NEO iterations until the local region is reached
+C     again, after MXUPST stagnations no more switches to UPDATE
+      NUPDST = 0
       DONR   = NRALW
       UPDATE = FLAG(19)
 C     FIRSTO: first order optimization from start (.1STORDER),
@@ -876,6 +881,11 @@ C    &               WRK,LFREE)
          UPDATE = .FALSE.
          IINFO(1) = -999 ! do not write record at 700,
 !        record for this macro iteration written before SIRUPD
+         IF (ICONV .LT. 0) THEN
+C           Dec 2026 hjaaj: stagnation of update (SIRUPD)
+            ICONV  = 0
+            NUPDST = NUPDST + 1
+         END IF
          IF (ICONV .GT. 0) THEN
             IF (FLAG(25)) THEN
                WRITE (LUPRI,'(//A/)')
@@ -929,8 +939,10 @@ C     Dec 2026 hjaaj: UPDOK: switch to UPDATE in local region requested
 C     (.UPDATE) and possible: ground state, one root, no core hole
 C     (NEO cannot be resumed after UPDATE for more roots, and
 C     the update would not stay on an excited or core hole state),
-C     and not .NR ALWAYS (e.g. for saddle points).
+C     and not .NR ALWAYS (e.g. for saddle points), and not after
+C     MXUPST stagnations of the update in this optimization.
       UPDOK = .NOT. FLAG(37) .AND. ISTATE .EQ. 1 .AND. NROOTS .EQ. 1
+     &        .AND. NUPDST .LT. MXUPST
      &        .AND. .NOT. CORHOL .AND. .NOT. CORRLX .AND. .NOT. NRALW
       IF (UPDOK .AND. FLAG(15)
      &    .AND. CHKSTP .AND. ITMACN .GT. 1 .AND. ITBCK .EQ. 0) THEN
