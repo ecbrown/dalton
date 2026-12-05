@@ -1,0 +1,82 @@
+#!/usr/bin/env python
+#    walk_polar2
+#    -----------
+#    Molecule:         O3
+#    Wave Function:    MCSCF (CAS) / aug-cc-pVDZ
+#    Test Purpose:     Geometry optimization using .WALK module (2nd order),
+#                      with a calculation of static and dynamic
+#                      polarizabilities using all three different ways of
+#                      calculating them, vibrational analysis and Cioslowski
+#                      population analysis
+
+import os
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+from runtest_dalton import Filter, TestRun
+
+test = TestRun(__file__, sys.argv)
+
+f = Filter()
+
+# input geometry, symmetry, and basis
+f.add(from_string = 'Total number of coordinates',
+      num_lines = 10,
+      abs_tolerance = 1.0e-9)
+f.add(string = 'Number of coordinates in each symmetry')
+f.add(string = 'Number of orbitals in each symmetry')
+f.add(string = 'Nuclear repulsion energy :',
+      rel_tolerance = 1.0e-10)
+
+# energies at the start geometry
+f.add(re = 'Hartree-Fock .*total energy',
+      rel_tolerance = 1.0e-9)
+f.add(string = 'MP2 second order energy',
+      rel_tolerance = 1.0e-9)
+
+# final MCSCF energy for each geometry
+f.add(string = 'Final MCSCF energy:',
+      rel_tolerance = 1.0e-9)
+
+# converged geometry optimization
+f.add(string = 'Geometry optimization has converged')
+f.add(from_string = 'Final geometry',
+      num_lines = 12,
+      abs_tolerance = 1.0e-4)
+
+# properties at the final geometry
+f.add(from_string = 'Dipole moment gradient (au)',
+      to_string = 'APT Population Analysis',
+      abs_tolerance = 1.0e-4)
+f.add(from_string = 'Reference : J. Cioslowski',
+      num_lines = 5,
+      abs_tolerance = 1.0e-4)
+f.add(from_string = 'Static polarizabilities (au)',
+      num_lines = 9,
+      rel_tolerance = 1.0e-4,
+      ignore_below = 1.0e-5)
+f.add(from_string = 'Frequency dependent polarizabilities',
+      to_string = 'Interatomic separations',
+      rel_tolerance = 1.0e-4,
+      ignore_below = 1.0e-5)
+f.add(from_string = 'Total Polarizabilities (angstroms**3)',
+      num_lines = 11,
+      rel_tolerance = 1.0e-4,
+      ignore_below = 1.0e-5)
+f.add(string = 'Value of linear response',
+      rel_tolerance = 1.0e-4)
+
+# vibrational analysis
+f.add(from_string = 'Rotational constants',
+      num_lines = 9,
+      rel_tolerance = 1.0e-4)
+f.add(from_string = 'Vibrational Frequencies and IR Intensities',
+      num_lines = 11,
+      rel_tolerance = 1.0e-3)
+f.add(from_string = 'Temp.(K)  Translational',
+      num_lines = 17,
+      rel_tolerance = 1.0e-3)
+
+test.run(['walk_polar2.dal'], ['walk_polar2.mol'], f={'out': f})
+
+sys.exit(test.return_code)

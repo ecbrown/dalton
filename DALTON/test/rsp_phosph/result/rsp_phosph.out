@@ -1,0 +1,2175 @@
+
+
+     ************************************************************************
+     *************** Dalton - An Electronic Structure Program ***************
+     ************************************************************************
+
+    This is output from DALTON release Dalton2026.0-dev (2026)
+         ( Web site: http://daltonprogram.org )
+
+   ----------------------------------------------------------------------------
+
+    NOTE:
+     
+    Dalton is an experimental code for the evaluation of molecular
+    properties using (MC)SCF, DFT, CI, and CC wave functions.
+    The authors accept no responsibility for the performance of
+    the code or for the correctness of the results.
+     
+    The code (in whole or part) is provided under a licence and
+    is not to be reproduced for further distribution without
+    the written permission of the authors or their representatives.
+     
+    See the home page "http://daltonprogram.org" for further information.
+     
+    If results obtained with this code are published,
+    the appropriate citations would be both of:
+     
+       K. Aidas, C. Angeli, K. L. Bak, V. Bakken,
+       R. Bast, L. Boman, O. Christiansen, R. Cimiraglia,
+       S. Coriani, P. Dahle, E. K. Dalskov, U. Ekstroem,
+       T. Enevoldsen, J. J. Eriksen, P. Ettenhuber, B. Fernandez,
+       L. Ferrighi, H. Fliegl, L. Frediani, K. Hald, A. Halkier,
+       C. Haettig, H. Heiberg, T. Helgaker, A. C. Hennum,
+       H. Hettema, E. Hjertenaes, S. Hoest, I.-M. Hoeyvik,
+       M. F. Iozzi, B. Jansik, H. J. Aa. Jensen, D. Jonsson,
+       P. Joergensen, J. Kauczor, S. Kirpekar,
+       T. Kjaergaard, W. Klopper, S. Knecht, R. Kobayashi, H. Koch,
+       J. Kongsted, A. Krapp, K. Kristensen, A. Ligabue,
+       O. B. Lutnaes, J. I. Melo, K. V. Mikkelsen, R. H. Myhre,
+       C. Neiss, C. B. Nielsen, P. Norman, J. Olsen,
+       J. M. H. Olsen, A. Osted, M. J. Packer, F. Pawlowski,
+       T. B. Pedersen, P. F. Provasi, S. Reine, Z. Rinkevicius,
+       T. A. Ruden, K. Ruud, V. Rybkin, P. Salek, C. C. M. Samson,
+       A. Sanchez de Meras, T. Saue, S. P. A. Sauer,
+       B. Schimmelpfennig, K. Sneskov, A. H. Steindal,
+       K. O. Sylvester-Hvid, P. R. Taylor, A. M. Teale,
+       E. I. Tellgren, D. P. Tew, A. J. Thorvaldsen, L. Thoegersen,
+       O. Vahtras, M. A. Watson, D. J. D. Wilson, M. Ziolkowski
+       and H. Agren,
+       "The Dalton quantum chemistry program system",
+       WIREs Comput. Mol. Sci. 2014, 4:269-284 (doi: 10.1002/wcms.1172)
+     
+    and
+     
+       Dalton, a molecular electronic structure program,
+       Release Dalton2026.0-dev (2026), see https://daltonprogram.org
+   ----------------------------------------------------------------------------
+
+    Authors in alphabetical order (Major contribution(s) in parenthesis):
+
+  Kestutis Aidas,              Vilnius University,        Lithuania   (QM/MM)
+  Celestino Angeli,            University of Ferrara,     Italy       (NEVPT2)
+  Juan J. Aucar,               Northeast National UniversiArgentina   (LRESC, Relativistic Effects on NMR Shieldings and EFG)
+  Keld L. Bak,                 UNI-C,                     Denmark     (AOSOPPA, non-adiabatic coupling, magnetic properties)
+  Vebjoern Bakken,             University of Oslo,        Norway      (DALTON; geometry optimizer, symmetry detection)
+  Radovan Bast,                UiT The Arctic U. of NorwayNorway      (DALTON installation and execution frameworks)
+  Pablo Baudin,                University of Valencia,    Spain       (Cholesky excitation energies)
+  Linus Boman,                 NTNU,                      Norway      (Cholesky decomposition and subsystems)
+  Bruno N. Cabral Tenorio,     Technical Univ. of Denmark,Denmark     (Lanczos-based CC methods)
+  Ove Christiansen,            Aarhus University,         Denmark     (CC module)
+  Renzo Cimiraglia,            University of Ferrara,     Italy       (NEVPT2)
+  Sonia Coriani,               Technical Univ. of Denmark,Denmark     (CC and RESPONS modules)
+  Janusz Cukras,               University of Warsaw,      Poland      (MChD in RESPONS)
+  Paal Dahle,                  University of Oslo,        Norway      (Parallelization)
+  Erik K. Dalskov,             UNI-C,                     Denmark     (SOPPA)
+  Thomas Enevoldsen,           Univ. of Southern Denmark, Denmark     (SOPPA)
+  Janus J. Eriksen,            Aarhus University,         Denmark     (Polarizable embedding, TDA)
+  Rasmus Faber,                Technical Univ. of Denmark,Denmark     (Vib.avg. NMR w. SOPPA, parallel AO-SOPPA, CVS-CC and EOMCC)
+  Tobias Fahleson,             KTH Stockholm,             Sweden      (Damped cubic response)
+  Berta Fernandez,             U. of Santiago de CompostelSpain       (Doublet spin, ESR in RESPONS)
+  Lara Ferrighi,               Aarhus University,         Denmark     (PCM Cubic response)
+  Heike Fliegl,                University of Oslo,        Norway      (CCSD(R12))
+  Luca Frediani,               UiT The Arctic U. of NorwayNorway      (PCM)
+  Emmanuel Fromager,           Univ. Strasbourg,          France      (MC-srDFT)
+  Bin Gao,                     UiT The Arctic U. of NorwayNorway      (Gen1Int library)
+  Andre S. P. Gomes,           CNRS/Universite de Lille,  France      (Frozen density embedding)
+  Christof Haettig,            Ruhr-University Bochum,    Germany     (CC module)
+  Kasper Hald,                 Aarhus University,         Denmark     (CC module)
+  Asger Halkier,               Aarhus University,         Denmark     (CC module)
+  Frederik Beyer Hansen,       University of Copenhagen,  Denmark     (Parallel AO-SOPPA)
+  Erik D. Hedegaard,           Univ. of Southern Denmark, Denmark     (Polarizable embedding, QM/MM, and MC-srDFT)
+  Hanne Heiberg,               University of Oslo,        Norway      (Geometry analysis, selected one-electron integrals)
+  Trygve Helgaker,             University of Oslo,        Norway      (DALTON; ABACUS, ERI, DFT modules, London, and much more)
+  Alf Christian Hennum,        University of Oslo,        Norway      (Parity violation)
+  Hinne Hettema,               University of Auckland,    New Zealand (Quadratic response in RESPONS; SIRIUS supersymmetry)
+  Andreas E. Hillers-Bendtsen, University of Copenhagen,  Denmark     (MP3)
+  Eirik Hjertenaes,            NTNU,                      Norway      (Cholesky decomposition)
+  Nicolai Machholdt Hoeyer,    Aarhus University,         Denmark     (MP3)
+  Pi A. B. Haase,              University of Copenhagen,  Denmark     (Triplet AO-SOPPA)
+  Maria Francesca Iozzi,       University of Oslo,        Norway      (RPA)
+  Christoph Jacob,             TU Braunschweig            Germany     (Frozen density embedding)
+  Brano Jansik,                Technical Univ. of Ostrava Czech Rep.  (DFT cubic response)
+  Hans Joergen Aa. Jensen,     Univ. of Southern Denmark, Denmark     (DALTON; SIRIUS, RESPONS, ABACUS, MC-srDFT, and much more)
+  Dan Jonsson,                 UiT The Arctic U. of NorwayNorway      (Cubic response in RESPONS module)
+  Poul Joergensen,             Aarhus University,         Denmark     (RESPONS, ABACUS, and CC modules)
+  Maciej Kaminski,             University of Warsaw,      Poland      (CPPh in RESPONS)
+  Joanna Kauczor,              Linkoeping University,     Sweden      (Complex polarization propagator (CPP) module)
+  Sheela Kirpekar,             Univ. of Southern Denmark, Denmark     (Mass-velocity & Darwin integrals)
+  Frederik Oersted Kjeldal,    Technical Univ. of Denmark,Denmark     (MP3)
+  Erik Kjellgren,              Univ. of Southern Denmark, Denmark     (MC-srDFT)
+  Wim Klopper,                 KIT Karlsruhe,             Germany     (R12 code in CC, SIRIUS, and ABACUS modules)
+  Stefan Knecht,               ETH Zurich,                Switzerland (Parallel CI and MCSCF, MC-srDFT)
+  Rika Kobayashi,              Australian National Univ., Australia   (DIIS in CC, London in MCSCF)
+  Henrik Koch,                 NTNU,                      Norway      (CC module, Cholesky decomposition)
+  Jacob Kongsted,              Univ. of Southern Denmark, Denmark     (Polarizable embedding, polarizable density embedding, QM/MM)
+  Andrea Ligabue,              University of Modena,      Italy       (CTOCD, AOSOPPA)
+  Nanna H. List,               Univ. of Southern Denmark, Denmark     (Polarizable embedding)
+  Ola B. Lutnaes,              University of Oslo,        Norway      (DFT Hessian)
+  Juan I. Melo,                University of Buenos Aires,Argentina   (LRESC, Relativistic Effects on NMR Shieldings)
+  Jonas Mikkelsen,             Aarhus University,         Denmark     (MBIS pop.ana. and ATMMOM)
+  Kurt V. Mikkelsen,           University of Copenhagen,  Denmark     (MC-SCRF, QM/MM, and MP3)
+  Rolf H. Myhre,               NTNU,                      Norway      (Subsystems and CC3)
+  Christian Neiss,             Univ. Erlangen-Nuernberg,  Germany     (CCSD(R12))
+  Christian B. Nielsen,        University of Copenhagen,  Denmark     (QM/MM)
+  Patrick Norman,              KTH Stockholm,             Sweden      (Cubic response and complex frequency response in RESPONS)
+  Jeppe Olsen,                 Aarhus University,         Denmark     (SIRIUS CI/density modules)
+  Jogvan Magnus H. Olsen,      Aarhus University,         Denmark     (Polarizable embedding and polarizable density embedding)
+  Anders Osted,                Copenhagen University,     Denmark     (QM/MM)
+  Martin J. Packer,            University of Sheffield,   UK          (SOPPA)
+  Filip Pawlowski,             Kazimierz Wielki UniversityPoland      (CC3)
+  Morten N. Pedersen,          Univ. of Southern Denmark, Denmark     (Polarizable embedding)
+  Thomas B. Pedersen,          University of Oslo,        Norway      (Cholesky decomposition)
+  Patricio F. Provasi,         University of Northeastern,Argentina   (Analysis of coupling constants in localized orbitals)
+  Peter Reinholdt,             Univ. of Southern Denmark, Denmark     (Polarizable embedding and polarizable density embedding)
+  Zilvinas Rinkevicius,        KTH Stockholm,             Sweden      (open-shell DFT, ESR)
+  Elias Rudberg,               KTH Stockholm,             Sweden      (DFT grid and basis info)
+  Torgeir A. Ruden,            University of Oslo,        Norway      (Numerical derivatives in ABACUS)
+  Kenneth Ruud,                UiT The Arctic U. of NorwayNorway      (DALTON; ABACUS magnetic properties and much more)
+  Pawel Salek,                 KTH Stockholm,             Sweden      (DALTON; DFT code)
+  Claire C. M. Samson,         University of Karlsruhe    Germany     (Boys localization, r12 integrals in ERI)
+  Alfredo Sanchez de Meras,    University of Valencia,    Spain       (CC module, Cholesky decomposition)
+  Trond Saue,                  Paul Sabatier University,  France      (direct Fock matrix construction)
+  Stephan P. A. Sauer,         University of Copenhagen,  Denmark     (SOPPA(CCSD), SOPPA prop., AOSOPPA, vibrational g-factors)
+  Bernd Schimmelpfennig,       Forschungszentrum KarlsruheGermany     (AMFI module)
+  Anna K. Schnack-Petersen,    University of Copenhagen,  Denmark     (RPA(D) and HRPA(D) properties in AOSOPPA)
+  Kristian Sneskov,            Aarhus University,         Denmark     (Polarizable embedding, QM/MM)
+  Arnfinn H. Steindal,         UiT The Arctic U. of NorwayNorway      (parallel QM/MM, polarizable embedding)
+  Casper Steinmann,            Aalborg University,        Denmark     (QFIT, polarizable embedding)
+  K. O. Sylvester-Hvid,        University of Copenhagen,  Denmark     (MC-SCRF)
+  Peter R. Taylor,             VLSCI/Univ. of Melbourne,  Australia   (Symmetry handling ABACUS, integral transformation)
+  Andrew M. Teale,             University of Nottingham,  England     (DFT-AC, DFT-D)
+  David P. Tew,                University of Bristol,     England     (CCSD(R12))
+  Julien Toulouse,             Sorbonne Univ.,            France      (MC-srDFT)
+  Olav Vahtras,                KTH Stockholm,             Sweden      (Triplet response, spin-orbit, ESR, TDDFT, open-shell DFT)
+  Lucas Visscher,              Vrije Universiteit AmsterdaNetherlands (Frozen density embedding)
+  David J. Wilson,             La Trobe University,       Australia   (DFT Hessian and DFT magnetizabilities)
+  Luna Zamok,                  University of Copenhagen,  Denmark     (Block Lanczos RPA solver in SOPPA module)
+  Hans Agren,                  KTH Stockholm,             Sweden      (SIRIUS module, RESPONS, MC-SCRF solvation)
+ --------------------------------------------------------------------------------
+
+     Date and time (Linux)  : Sat Dec  5 15:31:51 2026
+     Host name              : adm-110765.pc.sdu.dk                    
+
+ * Work memory size             :    64000000 =  488.28 megabytes.
+
+ * Directories for basis set searches:
+   1) /home/hjj/progs/gitDalton_hjaaj-apsg/build_master_newintelmpi32/test/rsp_phosph
+   2) /home/hjj/progs/gitDalton_hjaaj-apsg/build_master_newintelmpi32/basis
+
+
+Compilation information
+-----------------------
+
+ Who compiled             | hjj
+ Host                     | adm-110765.pc.sdu.dk
+ System                   | Linux-7.0.0-38-generic
+ CMake generator          | Unix Makefiles
+ Processor                | x86_64
+ 64-bit integers          | OFF
+ MPI                      | ON
+ Fortran compiler         | /opt/intel/oneapi/mpi/2021.19/bin/mpiifx
+ Fortran compiler version | ifx (IFX) 2026.2.1 20261118
+ C compiler               | /opt/intel/oneapi/mpi/2021.19/bin/mpiicx
+ C compiler version       | unknown
+ C++ compiler             | /opt/intel/oneapi/mpi/2021.19/bin/mpiicpx
+ C++ compiler version     | unknown
+ BLAS                     | /opt/intel/oneapi/mkl/2026.2/lib/intel64/libmkl_in
+                          | tel_lp64.so;/opt/intel/oneapi/mkl/2026.2/lib/intel
+                          | 64/libmkl_sequential.so;/opt/intel/oneapi/mkl/2026
+                          | .2/lib/intel64/libmkl_core.so;/usr/lib/x86_64-linu
+                          | x-gnu/libpthread.a;/usr/lib/x86_64-linux-gnu/libm.
+                          | so
+ LAPACK                   | /opt/intel/oneapi/mkl/2026.2/lib/intel64/libmkl_la
+                          | pack95_lp64.a;/opt/intel/oneapi/mkl/2026.2/lib/int
+                          | el64/libmkl_intel_lp64.so
+ Static linking           | OFF
+ Last Git revision        | 01bbe6faea527a73a129e62c13d302e17b76f954
+ Git branch               | hj-update-master
+ Configuration time       | 2026-12-05 15:31:46.266242
+
+ * Sequential calculation.
+
+
+   Content of the .dal input file
+ ----------------------------------
+
+**DALTON INPUT
+.RUN RESPONS
+**INTEGRALS
+.SPIN-ORBIT
+**WAVE FUNCTIONS
+.HF
+.MP2
+.MCSCF
+*SCF INPUT
+.DOUBLY OCCUPIED
+ 2 0 0 0
+*CONFIGURATION INPUT
+.INACTIVE
+ 1 0 0 0
+.ELECTRONS
+ 2
+.CAS SPACE
+ 2 0 0 0
+.SYMMET
+ 1
+.SPIN MULT
+ 1
+**RESPONS
+*QUADRATIC
+.PHOSPHORESENCE
+.ROOTS
+ 1 1 0 0
+**END OF DALTON INPUT
+
+
+   Content of the .mol file
+ ----------------------------
+
+BASIS Sadlej-pVTZ
+Calculation of phosphorescence
+
+    2    2  X  Y    1 1.00D-12
+        1.0   1
+H           .0000000000             .0000000000            2.0969699107
+        3.0   1
+Li          .0000000000             .0000000000            -.9969699107
+
+
+       *******************************************************************
+       *********** Output from DALTON general input processing ***********
+       *******************************************************************
+
+ --------------------------------------------------------------------------------
+   Overall default print level:    0
+   Print level for DALTON.STAT:    1
+
+    HERMIT 1- and 2-electron integral sections will be executed
+    "Old" integral transformation used (limited to max 255 basis functions)
+    Wave function sections will be executed (SIRIUS module)
+    Dynamic molecular response properties section will be executed (RESPONSE module)
+ --------------------------------------------------------------------------------
+
+
+   ****************************************************************************
+   *************** Output of molecule and basis set information ***************
+   ****************************************************************************
+
+
+    The two title cards from your ".mol" input:
+    --------------------------------------------------------------------------------
+ 1: Calculation of phosphorescence
+ 2: 
+    --------------------------------------------------------------------------------
+
+  Atomic type no.    1
+  --------------------
+  Nuclear charge:   1.00000
+  Number of symmetry independent centers:    1
+  Number of basis sets to read;    2
+  Basis set file used for this atomic type with Z =   1 :
+     "/home/hjj/progs/gitDalton_hjaaj-apsg/build_master_newintelmpi32/basis/Sadlej-pVTZ"
+
+  Atomic type no.    2
+  --------------------
+  Nuclear charge:   3.00000
+  Number of symmetry independent centers:    1
+  Number of basis sets to read;    2
+  Basis set file used for this atomic type with Z =   3 :
+     "/home/hjj/progs/gitDalton_hjaaj-apsg/build_master_newintelmpi32/basis/Sadlej-pVTZ"
+
+
+                         SYMGRP: Point group information
+                         -------------------------------
+
+@    Point group: C2v
+
+@  * The irrep name for each symmetry:    1: A1     2: B1     3: B2     4: A2 
+
+   * The point group was generated by:
+
+      Reflection in the yz-plane
+      Reflection in the xz-plane
+
+   * Group multiplication table
+
+        |  E   C2z  Oxz  Oyz
+   -----+--------------------
+     E  |  E   C2z  Oxz  Oyz
+    C2z | C2z   E   Oyz  Oxz
+    Oxz | Oxz  Oyz   E   C2z
+    Oyz | Oyz  Oxz  C2z   E 
+
+   * Character table
+
+        |  E   C2z  Oxz  Oyz
+   -----+--------------------
+    A1  |   1    1    1    1
+    B1  |   1   -1    1   -1
+    B2  |   1   -1   -1    1
+    A2  |   1    1   -1   -1
+
+   * Direct product table
+
+        | A1   B1   B2   A2 
+   -----+--------------------
+    A1  | A1   B1   B2   A2 
+    B1  | B1   A1   A2   B2 
+    B2  | B2   A2   A1   B1 
+    A2  | A2   B2   B1   A1 
+
+
+                                 Isotopic Masses
+                                 ---------------
+
+                           H           1.007825
+                           Li          7.016005
+
+                       Total mass:     8.023830 amu
+                       Natural abundance:  92.486 %
+
+ Center-of-mass coordinates (a.u.):    0.000000    0.000000   -0.608359
+ Center-of-mass coordinates (Angs):    0.000000    0.000000   -0.321930
+
+
+  Atoms and basis sets
+  --------------------
+
+  Number of atom types :    2
+  Total number of atoms:    2
+
+  Basis set used is "Sadlej-pVTZ" from the basis set library.
+
+  label    atoms   charge   prim   cont     basis
+  ----------------------------------------------------------------------
+  H           1    1.0000    18     9      [6s4p|3s2p]                                        
+  Li          1    3.0000    48    24      [10s6p4d|5s3p2d]                                   
+  ----------------------------------------------------------------------
+  total:      2    4.0000    66    33
+  ----------------------------------------------------------------------
+  Spherical harmonic basis used.
+
+  Threshold for neglecting AO integrals:  1.10D-11
+
+
+  Cartesian Coordinates (bohr)
+  ----------------------------
+
+  Total number of coordinates:    6
+  H       :     1  x   0.0000000000    2  y   0.0000000000    3  z   2.0969699107
+  Li      :     4  x   0.0000000000    5  y   0.0000000000    6  z  -0.9969699107
+
+
+  Cartesian Coordinates (xyz format; angstrom)
+  --------------------------------------------
+
+    2
+
+  H        0.0000000000            0.0000000000            1.1096686885
+ Li        0.0000000000            0.0000000000           -0.5275737566
+
+
+  Symmetry Coordinates
+  --------------------
+
+  Number of coordinates in each symmetry:     2    2    2    0
+
+  Symmetry  A1  ( 1)
+
+    1   H     z    3
+    2   Li    z    6
+
+  Symmetry  B1  ( 2)
+
+    3   H     x    1
+    4   Li    x    4
+
+  Symmetry  B2  ( 3)
+
+    5   H     y    2
+    6   Li    y    5
+
+
+   Interatomic separations (in Angstrom):
+   --------------------------------------
+
+            H           Li    
+            ------      ------
+ H     :    0.000000
+ Li    :    1.637242    0.000000
+
+
+  Max    interatomic separation is    1.6372 Angstrom (    3.0939 Bohr)
+  between atoms    2 and    1, "Li    " and "H     ".
+
+  Min HX interatomic separation is    1.6372 Angstrom (    3.0939 Bohr)
+
+
+  Bond distances (Angstrom):
+  --------------------------
+
+                  atom 1     atom 2       distance
+                  ------     ------       --------
+  bond distance:  Li         H            1.637242
+
+
+
+
+ Principal moments of inertia (u*A**2) and principal axes
+ --------------------------------------------------------
+
+   IA       0.000000          0.000000    0.000000    1.000000
+   IB       2.362214          0.000000    1.000000    0.000000
+   IC       2.362214          1.000000    0.000000    0.000000
+
+
+ Rotational constants
+ --------------------
+
+@    The molecule is linear.
+
+               B =       213942.91 MHz     (    7.136367 cm-1)
+
+
+@  Nuclear repulsion energy :    0.969637476220 Hartree
+
+
+  Symmetry Orbitals
+  -----------------
+
+  Number of orbitals in each symmetry:          17    7    7    2
+
+
+  Symmetry  A1 ( 1)
+
+    1     H        1s         1
+    2     H        1s         2
+    3     H        1s         3
+    4     H        2pz        6
+    5     H        2pz        9
+    6     Li       1s        10
+    7     Li       1s        11
+    8     Li       1s        12
+    9     Li       1s        13
+   10     Li       1s        14
+   11     Li       2pz       17
+   12     Li       2pz       20
+   13     Li       2pz       23
+   14     Li       3d0       26
+   15     Li       3d2+      28
+   16     Li       3d0       31
+   17     Li       3d2+      33
+
+
+  Symmetry  B1 ( 2)
+
+   18     H        2px        4
+   19     H        2px        7
+   20     Li       2px       15
+   21     Li       2px       18
+   22     Li       2px       21
+   23     Li       3d1+      27
+   24     Li       3d1+      32
+
+
+  Symmetry  B2 ( 3)
+
+   25     H        2py        5
+   26     H        2py        8
+   27     Li       2py       16
+   28     Li       2py       19
+   29     Li       2py       22
+   30     Li       3d1-      25
+   31     Li       3d1-      30
+
+
+  Symmetry  A2 ( 4)
+
+   32     Li       3d2-      24
+   33     Li       3d2-      29
+
+  Symmetries of electric field:  B1 (2)  B2 (3)  A1 (1)
+
+  Symmetries of magnetic field:  B2 (3)  B1 (2)  A2 (4)
+
+
+                     .---------------------------------------.
+                     | Starting in Integral Section (HERMIT) |
+                     `---------------------------------------'
+
+
+
+ ***************************************************************************************
+ ****************** Output from **INTEGRALS input processing (HERMIT) ******************
+ ***************************************************************************************
+
+
+
+    *************************************************************************
+    ****************** Output from HERMIT input processing ******************
+    *************************************************************************
+
+
+ Default print level:        1
+
+ Calculation of one- and two-electron Hamiltonian integrals.
+
+ Calculate two-electron spin-orbit integrals
+
+ The following one-electron property integrals are calculated as requested:
+          - overlap integrals
+          - spatial spin-orbit integrals
+
+ Center of mass  (bohr):      0.000000000000      0.000000000000     -0.608358748636
+ Operator center (bohr):      0.000000000000      0.000000000000      0.000000000000
+ Gauge origin    (bohr):      0.000000000000      0.000000000000      0.000000000000
+ Dipole origin   (bohr):      0.000000000000      0.000000000000      0.000000000000
+
+Calculation of 2-electron integrals are postponed until they are needed.
+
+
+     ************************************************************************
+     ************************** Output from HERINT **************************
+     ************************************************************************
+
+
+
+                      Nuclear contribution to dipole moments
+                      --------------------------------------
+
+                 au               Debye          C m (/(10**-30)
+
+      z     -0.89393982        -2.27216824        -7.57913743
+
+
+  Total CPU  time used in HERMIT:   0.01 seconds
+  Total wall time used in HERMIT:   0.01 seconds
+
+
+                        .----------------------------------.
+                        | End of Integral Section (HERMIT) |
+                        `----------------------------------'
+
+
+
+                   .--------------------------------------------.
+                   | Starting in Wave Function Section (SIRIUS) |
+                   `--------------------------------------------'
+
+
+ *** Output from Huckel module :
+
+     Using EWMO model:          T
+     Using EHT  model:          F
+     Number of Huckel orbitals each symmetry:    4    1    1    0
+
+ EWMO - Energy Weighted Maximum Overlap - is a Huckel type method,
+        which normally is better than Extended Huckel Theory.
+ Reference: Linderberg and Ohrn, Propagators in Quantum Chemistry (Wiley, 1973)
+
+ Huckel EWMO eigenvalues for symmetry :  1
+           -2.482706      -0.579861      -0.170222      -0.071212
+
+ Huckel EWMO eigenvalues for symmetry :  2
+           -0.130000
+
+ Huckel EWMO eigenvalues for symmetry :  3
+           -0.130000
+
+ **********************************************************************
+ *SIRIUS* a direct, restricted step, second order MCSCF program       *
+ **********************************************************************
+
+ 
+     Date and time (Linux)  : Sat Dec  5 15:31:51 2026
+     Host name              : adm-110765.pc.sdu.dk                    
+
+ Title lines from ".mol" input file:
+     Calculation of phosphorescence
+     
+
+ Print level on unit LUPRI =   2 is   0
+ Print level on unit LUW4  =   2 is   5
+
+@    MCSCF optimization.
+
+@    MCSCF response calculation.
+@              Type: complete active space calculation (CAS).
+
+@    This is a combination run starting with
+@              a restricted, closed shell Hartree-Fock calculation
+@              an MP2 calculation
+
+
+ Initial molecular orbitals are obtained according to
+ ".MOSTART EWMO  " input option
+
+     Wave function specification
+     ============================
+@    Wave function type        --- MC-SCF ---
+@    Number of closed shell electrons           2
+@    Number of electrons in active shells       2
+@    Total charge of the molecule               0
+
+@    Spin multiplicity and 2 M_S                1         0
+@    Total number of symmetries                 4 (point group: C2v)
+@    Reference state symmetry                   1 (irrep name : A1 )
+
+     Orbital specifications
+     ======================
+@    Abelian symmetry species          All |    1    2    3    4
+@                                          |  A1   B1   B2   A2 
+                                       --- |  ---  ---  ---  ---
+@    Inactive orbitals                   1 |    1    0    0    0
+@    Active orbitals                     2 |    2    0    0    0
+@    Secondary orbitals                 30 |   14    7    7    2
+@    Total number of orbitals           33 |   17    7    7    2
+@    Number of basis functions          33 |   17    7    7    2
+
+      -- Initial occupation of symmetries is determined from user input.                      
+      -- Initial occupation of symmetries is :
+@    Occupied SCF orbitals               2 |    2    0    0    0
+
+     Optimization information
+     ========================
+@    Number of configurations                 3
+@    Number of orbital rotations             44
+     ------------------------------------------
+@    Total number of variables               47
+
+     Maximum number of macro iterations      25
+     Maximum number of micro iterations     750
+     Threshold for MCSCF gradient      1.00D-05
+     Number of initial trial vectors          1
+     Number of initial CI iterations         -1
+     Number of simultaneous trial vectors     1
+
+@    This calculation converges to the lowest state for the specified symmetry and spin species.
+
+     Maximum number of NEO/NR iterations 100
+
+
+ ***********************************************
+ ***** DIIS acceleration of SCF iterations *****
+ ***********************************************
+
+ C1-DIIS algorithm; max error vectors =    8
+
+ Iter      Total energy        Error norm    Delta(E)  DIIS dim.
+ -----------------------------------------------------------------------------
+
+Calculating AOSUPINT
+
+---> (Re)generating AOTWOINT
+
+
+     ************************************************************************
+     ************************** Output from HERINT **************************
+     ************************************************************************
+
+
+***  INFO  GETGAB: GABSO--- not found on AOGABINT. Regenerating.
+
+ Threshold for neglecting two-electron integrals:  1.10D-11
+ HERMIT - Number of two-electron integrals written:       34324 ( 21.8% )
+ HERMIT - Megabytes written:                              0.412
+
+
+   Two-electron spin-orbit integrals
+   =================================
+   Spin-orbit 2-electron CPU  time      0. seconds
+   Spin-orbit 2-electron wall time      0. seconds
+     (Precalculated AO two-electron integrals are transformed to P-supermatrix elements.
+      Threshold for discarding integrals :  1.10D-11 )
+
+@  1    -7.94094511822        5.67720D-01   -7.94D+00    1
+      Virial theorem: -V/T =      1.968400
+@    MULPOP   H      -0.72; Li      0.72; 
+   1  Level shift: doubly occupied orbital energies shifted by -2.00D-01
+ -----------------------------------------------------------------------------
+@  2    -7.98209457365        1.52775D-01   -4.11D-02    2
+      Virial theorem: -V/T =      1.995044
+@    MULPOP   H      -0.08; Li      0.08; 
+   2  Level shift: doubly occupied orbital energies shifted by -1.00D-01
+ -----------------------------------------------------------------------------
+@  3    -7.98569772930        2.30784D-02   -3.60D-03    3
+      Virial theorem: -V/T =      2.000761
+@    MULPOP   H       0.12; Li     -0.12; 
+   3  Level shift: doubly occupied orbital energies shifted by -2.50D-02
+ -----------------------------------------------------------------------------
+@  4    -7.98583544908        3.61450D-03   -1.38D-04    4
+      Virial theorem: -V/T =      2.001223
+@    MULPOP   H       0.13; Li     -0.13; 
+ -----------------------------------------------------------------------------
+@  5    -7.98584153894        8.83632D-04   -6.09D-06    5
+      Virial theorem: -V/T =      2.001159
+@    MULPOP   H       0.13; Li     -0.13; 
+ -----------------------------------------------------------------------------
+@  6    -7.98584205657        1.48777D-04   -5.18D-07    6
+      Virial theorem: -V/T =      2.001143
+@    MULPOP   H       0.13; Li     -0.13; 
+ -----------------------------------------------------------------------------
+@  7    -7.98584206964        1.98237D-05   -1.31D-08    7
+      Virial theorem: -V/T =      2.001139
+@    MULPOP   H       0.13; Li     -0.13; 
+ -----------------------------------------------------------------------------
+@  8    -7.98584206983        2.71446D-06   -1.88D-10    8
+      Virial theorem: -V/T =      2.001139
+@    MULPOP   H       0.13; Li     -0.13; 
+ -----------------------------------------------------------------------------
+@  9    -7.98584206983        3.29084D-07   -2.75D-12    8
+
+@ *** DIIS converged in   9 iterations !
+@     Converged SCF energy, gradient:     -7.985842069828    3.29D-07
+    - total time used in SIRFCK :              0.00 seconds
+
+ --- Writing SIRIFC interface file
+
+--------------------------------------------------------------------------------
+
+
+     .--------------------------------------------------.
+     | HF-SCF KT IPs [a.u. & eV] from Koopmans' theorem |
+     `--------------------------------------------------'
+
+
+     HF-SCF KT symmetry 1 ( A1 ) in point group C2v -- 2 principal poles with pole strength 1
+
+   ============  ============
+       2.447990      0.298594
+      66.613183      8.125158
+   ============  ============
+
+@ Summary of HF-SCF KT ionization potentials [eV]:
+
+@ Symmetry 1 (A1 ) :    66.613       8.125
+
+@ Symmetry 2 (B1 ) :  No IPs in this symmetry
+
+@ Symmetry 3 (B2 ) :  No IPs in this symmetry
+
+@ Symmetry 4 (A2 ) :  No IPs in this symmetry
+
+  === End of HF-SCF KT output ===
+--------------------------------------------------------------------------------
+
+
+ CPU and wall time for SCF :       0.045       0.045
+
+
+ ----- Output from SIRIUS MP2 module -----
+
+ Reference: H.J.Aa.Jensen, P.Jørgensen, H.Ågren, and J.Olsen,
+            J. Chem. Phys. 88, 3834 (1988); 89, 5354 (1988)
+
+ Checking that the closed shell orbitals are canonical Hartree-Fock orbitals
+
+    Number of electrons  :    4
+    Closed shell orbitals:    2    0    0    0
+
+ Generating Fock matrix
+
+ Hartree-Fock electronic energy:          -8.955479546049
+ Hartree-Fock total      energy:          -7.985842069828
+
+ Hartree-Fock orbital energies, symmetry 1 ( A1 ),    2 occupied SCF orbitals
+
+        -2.44798952    -0.29859408    -0.00757695     0.02265744     0.03585997
+         0.06941571     0.08078011     0.10591357     0.16903262     0.20902626
+         0.28908505     0.34213725     0.45569078     0.78286528     0.88514132
+         1.51584893     5.82447049
+
+ Hartree-Fock orbital energies, symmetry 2 ( B1 ),    0 occupied SCF orbitals
+
+         0.01383150     0.05418999     0.08807509     0.21020220     0.33390071
+         0.44917979     1.24831539
+
+ Hartree-Fock orbital energies, symmetry 3 ( B2 ),    0 occupied SCF orbitals
+
+         0.01383150     0.05418999     0.08807509     0.21020220     0.33390071
+         0.44917979     1.24831539
+
+ Hartree-Fock orbital energies, symmetry 4 ( A2 ),    0 occupied SCF orbitals
+
+         0.08078011     0.34213725
+
+    E(LUMO) :    -0.00757695   (in symmetry 1)
+  - E(HOMO) :    -0.29859408   (in symmetry 1)
+  --------------------------
+    gap     :     0.29101714
+
+
+ 2-el. integral transformation level 5: Total CPU and WALL times (sec)       0.005       0.005
+
+ MP2 move   0.031354 electrons to unoccupied HF orbitals
+
+
+@   Hartree-Fock total energy   :            -7.9858420698
+@   + MP2 contribution          :            -0.0375314384
+@   = MP2 second order energy   :            -8.0233735082
+
+ Natural orbital occupation numbers, symmetry 1 (irrep A1 )
+ Sum =     3.98859264; RHF =     4.00000000; Difference =    -0.01140736
+
+    1:  1.99805615  1.97063761  0.01271422  0.00465564  0.00153586 /  0.00039240  0.00030095  0.00020221  0.00005143  0.00003820
+   11:  0.00000532  0.00000217  0.00000025  0.00000022  0.00000009 /  0.00000000 -0.00000008
+
+ Natural orbital occupation numbers, symmetry 2 (irrep B1 )
+ Sum =     0.00567784; RHF =     0.00000000; Difference =     0.00567784
+
+    1:  0.00508584  0.00043151  0.00014829  0.00000668  0.00000503 /  0.00000049  0.00000000
+
+ Natural orbital occupation numbers, symmetry 3 (irrep B2 )
+ Sum =     0.00567784; RHF =     0.00000000; Difference =     0.00567784
+
+    1:  0.00508584  0.00043151  0.00014829  0.00000668  0.00000503 /  0.00000049  0.00000000
+
+ Natural orbital occupation numbers, symmetry 4 (irrep A2 )
+ Sum =     0.00005168; RHF =     0.00000000; Difference =     0.00005168
+
+    1:  0.00005143  0.00000025
+
+
+ WARNING: Some MP2 occupation numbers are slightly >2 or <0
+ WARNING: but MP2 NOs are probably still OK as initial orbitals for MCSCF/MC-srDFT
+
+ Time used for MP2 natural orbitals :       0.006 CPU seconds,       0.006 wall seconds.
+
+ CPU and wall time for MP2 :       0.006       0.006
+
+
+        SIRIUS MCSCF optimization (SIROPT)
+ ================================================
+
+
+
+ ----- Output from SIRIUS CI module (CICTL) -----
+
+
+ 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.002       0.002
+
+ (CIST1) 3 lowest diagonal elements:
+
+ Element no. Config.no.    Active energy      Total energy
+
+         1 :          1     -1.0750927594     -7.9858034160
+         2 :          3     -0.6396899866     -7.5504006433
+         3 :          2     -0.1703284152     -7.0810390718
+
+Lowest 1 elements are used as separate start CI vectors.
+
+
+ Convergence threshold for CI optimization :     0.01000000
+
+
+ The requested root number is now converged.
+
+
+ *** CI converged in 2 iterations.
+
+
+
+@ Final CI energies and residuals in symmetry 1 (irrep A1 )
+@    1       -8.001663253286889       1.98D-03
+
+Active orbitals have been transformed to natural orbitals
+Occupation numbers of the active natural orbitals:
+       1.966194  0.033806
+
+
+ --- MACRO ITERATION  1 ---
+ --------------------------
+
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.003       0.003
+
+ Total MCSCF energy       :            -8.001663253286889  (MACRO    1)
+
+ - Nuclear repulsion      :             0.969637476220371
+ - Inactive energy        :            -7.880348132843197
+ - Active energy          :            -1.090952596664063
+
+ Norm of total gradient   :             0.040350262140
+ -    of CI gradient      :             0.003952843291
+ -    of orbital gradient :             0.040156178661
+      Virial theorem: -V/T =      2.000289
+@    MULPOP   H       0.13; Li     -0.13; 
+
+ Residual norm when dim(red L) =   5
+ NEO root     CSF        orbital          total
+    1     0.00755492     0.00262431     0.00799773 converged
+
+ (NEONEX) NEO vector is converged.
+
+Active orbitals have been transformed to natural orbitals
+Occupation numbers of the active natural orbitals:
+       1.955240  0.044760
+
+
+ --- MACRO ITERATION  2 ---
+ --------------------------
+
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.004       0.003
+
+ Total MCSCF energy       :            -8.002224129630914  (MACRO    2)
+
+ - Nuclear repulsion      :             0.969637476220371
+ - Inactive energy        :            -7.881191439423757
+ - Active energy          :            -1.090670166427527
+
+ Norm of total gradient   :             0.013449843819
+ -    of CI gradient      :             0.008801977335
+ -    of orbital gradient :             0.010169734202
+      Virial theorem: -V/T =      1.999297
+@    MULPOP   H       0.12; Li     -0.12; 
+
+ Residual norm when dim(red L) =   6
+ NEO root     CSF        orbital          total
+    1     0.00000000     0.00061080     0.00061080 converged
+
+ (NEONEX) NEO vector is converged.
+
+Active orbitals have been transformed to natural orbitals
+Occupation numbers of the active natural orbitals:
+       1.958845  0.041155
+
+
+ --- MACRO ITERATION  3 ---
+ --------------------------
+
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.004       0.003
+
+ Total MCSCF energy       :            -8.002309607462132  (MACRO    3)
+
+ - Nuclear repulsion      :             0.969637476220371
+ - Inactive energy        :            -7.881133161569094
+ - Active energy          :            -1.090813922113409
+
+ Norm of total gradient   :             0.000612626570
+ -    of CI gradient      :             0.000210655410
+ -    of orbital gradient :             0.000575270035
+      Virial theorem: -V/T =      1.999791
+@    MULPOP   H       0.13; Li     -0.13; 
+
+ Residual norm when dim(red L) =   8
+ NEO root     CSF        orbital          total
+    1     0.00000000     0.00000305     0.00000305 converged
+
+ (NEONEX) NEO vector is converged.
+
+Active orbitals have been transformed to natural orbitals
+Occupation numbers of the active natural orbitals:
+       1.959139  0.040861
+
+
+ --- MACRO ITERATION  4 ---
+ --------------------------
+
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.003       0.004
+
+ Total MCSCF energy       :            -8.002310207670316  (MACRO    4)
+
+ - Nuclear repulsion      :             0.969637476220371
+ - Inactive energy        :            -7.881121893849233
+ - Active energy          :            -1.090825790041454
+
+ Norm of total gradient   :             0.000010727475
+ -    of CI gradient      :             0.000004010142
+ -    of orbital gradient :             0.000009949748
+      Virial theorem: -V/T =      1.999796
+@    MULPOP   H       0.13; Li     -0.13; 
+
+ Residual norm when dim(red L) =   4
+ NEO root     CSF        orbital          total
+    1     0.00000000     0.00000198     0.00000198 converged
+
+ (NEONEX) NEO vector is converged.
+
+Active orbitals have been transformed to natural orbitals
+Occupation numbers of the active natural orbitals:
+       1.959140  0.040860
+
+
+ --- MACRO ITERATION  5 ---
+ --------------------------
+
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.003       0.003
+
+ Total MCSCF energy       :            -8.002310207703236  (MACRO    5)
+
+ - Nuclear repulsion      :             0.969637476220371
+ - Inactive energy        :            -7.881121845552911
+ - Active energy          :            -1.090825838370695
+
+ Norm of total gradient   :             0.000001975849
+ -    of CI gradient      :             0.000000000175
+ -    of orbital gradient :             0.000001975849
+      Virial theorem: -V/T =      1.999796
+@    MULPOP   H       0.13; Li     -0.13; 
+
+ (SIRSTP) Energy difference; actual, predicted and ratio:  -0.000000000032919  -0.000000000032917    1.000081
+ Close to convergence, ratio set to one.
+
+ *** Optimization control: MCSCF converged ***
+     Number of macro iterations used            5
+     Number of micro iterations used           17
+     Total number of CPU seconds used         0.03
+     Total WALL time used (seconds)           0.03
+
+--------------------------------------------------------------------------------
+
+
+     .---------------------------------------------------------------.
+     | MCSCF EKT IPs [a.u. & eV], pole strengths, and Dyson orbitals |
+     `---------------------------------------------------------------'
+
+
+     MCSCF EKT symmetry 1 ( A1 ) in point group C2v -- 2 principal poles
+
+   ============  ============  ============
+       2.448729      0.275926      0.794183
+      66.633310      7.508317     21.610829
+   ------------  ------------  ------------
+       0.999995      0.899418      0.100588
+   ============  ============  ============
+       0.999996     -0.000599      0.002606
+       0.001313      0.947476     -0.286109
+       0.000332     -0.041319     -0.136830
+   ============  ============  ============
+
+@ Summary of MCSCF EKT ionization potentials [eV] and pole strengths:
+
+@ Symmetry 1 (A1 ) :    66.633       7.508      21.611
+@ Pole strengths   :     1.000       0.899       0.101
+
+@ Symmetry 2 (B1 ) :  No IPs in this symmetry
+
+@ Symmetry 3 (B2 ) :  No IPs in this symmetry
+
+@ Symmetry 4 (A2 ) :  No IPs in this symmetry
+
+  === End of MCSCF EKT output ===
+--------------------------------------------------------------------------------
+
+
+ CPU and wall time for MCSCF :       0.035       0.036
+
+
+                     .----------------------------------------.
+                     | --- SIRIUS OPTIMIZATION STATISTICS --- |
+                     `----------------------------------------'
+
+
+ 
+     Date and time (Linux)  : Sat Dec  5 15:31:51 2026
+     Host name              : adm-110765.pc.sdu.dk                    
+
+
+  ITER ITMIC     EMCSCF           GRDNRM        RATIO      STPLNG
+ ---------------------------------------------------------------------
+    1    4     -8.001663253287   0.0403502621  0.000000   0.1378407887
+    2    4     -8.002224129631   0.0134498438  0.772161   0.0344527846
+    3    7     -8.002309607462   0.0006126266  1.028269   0.0046181646
+    4    2     -8.002310207670   0.0000107275  1.002858   0.0000199491
+    5    0     -8.002310207703   0.0000019758  1.000000   0.0000000000
+
+
+  ITER  INDGCM  GCIMAX      GCINRM     INDGOM  GOBMAX      GOBNRM      GRDNRM
+ ------------------------------------------------------------------------------
+    1      3   -0.003950    0.003953     27   -0.030958    0.040156    0.040350
+    2      3    0.007139    0.008802     27    0.006605    0.010170    0.013450
+    3      2   -0.000176    0.000211     44    0.000312    0.000575    0.000613
+    4      3    0.000004    0.000004     27    0.000007    0.000010    0.000011
+    5      2   -0.000000    0.000000     30    0.000001    0.000002    0.000002
+
+
+  ITER ITMIC NCLIN NOLIN   TIMMAC    TIMITR    TIMMIC    TIMLIN    TIMMIC/ITMIC
+ ------------------------------------------------------------------------------
+
+    1     4     1     3      0.01      0.00      0.00      0.00      0.00
+    2     4     2     3      0.01      0.00      0.00      0.00      0.00
+    3     7     2     5      0.01      0.00      0.00      0.00      0.00
+    4     2     2     1      0.01      0.00      0.00      0.00      0.00
+    5     0     0     0      0.00      0.00      0.00      0.00
+
+
+ ITER         EMY                 EACTIV              EMCSCF
+
+    1     -7.880348132843     -1.090952596664     -8.001663253287
+    2     -7.881191439424     -1.090670166428     -8.002224129631
+    3     -7.881133161569     -1.090813922113     -8.002309607462
+    4     -7.881121893849     -1.090825790041     -8.002310207670
+    5     -7.881121845553     -1.090825838371     -8.002310207703
+
+
+ ITER         DEPRED              DEACT               RATIO
+
+    1      0.000000000000      0.000000000000      0.000000000000
+    2     -0.000726372105     -0.000560876344      0.772161183079
+    3     -0.000083127929     -0.000085477831      1.028268509931
+    4     -0.000000598498     -0.000000600208      1.002858282122
+    5     -0.000000000033     -0.000000000033      1.000000000000
+
+
+ ITER    BETA           GAMMA             STPLNG              RTRUST
+
+    1      0.20000000  1.00000000      0.137840788672      0.700000000000
+    2      0.20000000  1.00000000      0.034452784645      0.700000000000
+    3      0.20000000  1.00000000      0.004618164601      0.700000000000
+    4      0.20000000  1.00000000      0.000019949060      0.700000000000
+    5      0.00000000  0.00000000      0.000000000000      0.700000000000
+
+
+ Reduced L root no.  1
+ ITER         EVAL              EVEC(1)           EVEC(2)           EVEC(3)
+ ----------------------------------------------------------------------------
+    1   -0.000058065638    0.999620214804   -0.020147653023   -0.005638325073
+    2   -0.000006649919    0.999976260958   -0.001256354569   -0.006566379575
+    3   -0.000000047880    0.999999573451   -0.000863044626   -0.000155992639
+    4   -0.000000000003    0.999999999992   -0.000000099321   -0.000003971490
+    5    0.000000000000    0.000000000000    0.000000000000    0.000000000000
+
+
+                       .-----------------------------------.
+                       | --- Final results from SIRIUS --- |
+                       `-----------------------------------'
+
+
+@    Spin multiplicity:           1
+@    Spatial symmetry:            1 ( irrep  A1  in C2v )
+@    Total charge of molecule:    0
+
+@    This was an MCSCF calculation.
+@    State number:                1
+
+@    Final MCSCF energy:           -8.002310207703                 
+@    Nuclear repulsion:             0.969637476220
+@    Electronic energy:            -8.971947683924
+
+@    Final gradient norm:           0.000001975849
+
+ 
+     Date and time (Linux)  : Sat Dec  5 15:31:51 2026
+     Host name              : adm-110765.pc.sdu.dk                    
+
+ Occupancies of natural orbitals
+ -------------------------------
+
+ Symmetry 1  ( A1 ) -- Total occupation in this symmetry is   4.000000000
+
+   2.000000000   1.959140432   0.040859568
+
+  Effective numbers of unpaired electrons this symmetry Eqs. 1) and 2):  0.16  0.01
+
+ Symmetry 2  ( B1 ) -- No occupied orbitals
+
+ Symmetry 3  ( B2 ) -- No occupied orbitals
+
+ Symmetry 4  ( A2 ) -- No occupied orbitals
+
+  Total effective number of unpaired electrons :
+  Eq. 1) sum(i) [(2 - n_i) n_i]    =  0.1601
+  Eq. 2) sum(i) [(2 - n_i) n_i]**2 =  0.0128
+ (Reference: M. Head-Gordon, Chemical Physics Letters 372 (2003) 508-511)
+
+
+      MO gross populations of atomic GTO shells >5.00D-03
+      Type:   MULPOP   
+
+MO number         1         2         3
+Symmetry          1         1         1
+Occupation   2.000000  1.959140  0.040860
+==========   ========  ========  ========
+H      1s      0.0142    0.4162    0.6658
+H      2pz     0.0076   -0.0088   -0.0013
+Li     1s      0.9781    0.3732    0.3672
+Li     2pz     0.0002    0.1994   -0.0134
+Li     3d0    -0.0000    0.0201   -0.0183
+
+      End of orbital population output
+
+File label for MO orbitals:   5Dec26   (CNOORB)
+
+ (Only coefficients > 0.0100 are printed.)
+
+ Molecular orbitals for symmetry species 1  (A1 )
+ ------------------------------------------------
+
+    Orbital         1        2        3        4        5        6        7
+   1 H   :1s    -0.0015  -0.4778  -1.0762  -0.0387  -0.0053  -0.0629   0.0434
+   2 H   :1s    -0.0629  -0.0171   0.0827  -0.1016  -0.1695  -0.2217  -0.2852
+   3 H   :1s    -0.0316   0.0133   0.2095   1.4190  -0.1104  -2.8641  10.8757
+   4 H   :2pz    0.0033   0.0213   0.0241   0.0042   0.0013  -0.0032   0.0127
+   5 H   :2pz    0.0256  -0.0993  -0.0093  -0.0325  -0.0457   0.1049  -0.0290
+   6 Li  :1s    -0.4141   0.0467  -0.0468   0.0030  -0.0132   0.0144  -0.0027
+   7 Li  :1s    -0.6780   0.1342  -0.1621   0.0080  -0.0355   0.0383  -0.0143
+   8 Li  :1s     0.0508  -0.4647   0.6117  -0.0431  -0.2062   0.2801   0.3084
+   9 Li  :1s     0.0247  -0.1394   0.1452  -0.6285   1.7259   1.6581  -8.8900
+  10 Li  :1s     0.0005   0.0064  -0.0284  -0.9069  -1.7539   0.5446  -0.5813
+  11 Li  :2pz    0.0444  -0.3078   0.3662   0.0486  -0.0320   0.1916   0.0104
+  12 Li  :2pz    0.0122  -0.0541   0.0256  -0.5456   0.3387   2.5001  -5.3935
+  13 Li  :2pz   -0.0003   0.0054  -0.0089   0.7997  -0.5972  -0.9076   0.1929
+  14 Li  :3d0    0.0139  -0.0610   0.0474  -0.0137   0.0238  -0.0357   0.1085
+  16 Li  :3d0    0.0020  -0.0055  -0.0032  -0.3469   0.1737   0.2084  -2.4532
+
+    Orbital         8        9       10       11       12       13
+   1 H   :1s    -0.0000  -0.0593  -0.0129  -0.1423  -0.0000  -0.0182
+   2 H   :1s     0.0000  -0.4280  -0.7845   1.1451   0.0000  -1.4906
+   3 H   :1s    -0.0000  17.7872  11.9666  -1.2163  -0.0000  10.4243
+   4 H   :2pz    0.0000   0.0471   0.0170  -0.0532   0.0000   0.1533
+   5 H   :2pz   -0.0000  -0.5590   0.2187  -0.2019  -0.0000  -1.8709
+   6 Li  :1s     0.0000   0.0341  -0.0574  -0.0246   0.0000  -0.0331
+   7 Li  :1s     0.0000   0.1056  -0.2362  -0.0886   0.0000  -0.1448
+   8 Li  :1s    -0.0000  -0.8430   2.9071   0.2912  -0.0000  -0.6625
+   9 Li  :1s     0.0000 -13.6882 -12.8563  -0.6711   0.0000  -7.5668
+  10 Li  :1s    -0.0000  -1.0887   0.6370   0.6267  -0.0000  -0.5561
+  11 Li  :2pz   -0.0000   0.0480  -0.3175   0.3451  -0.0000   0.2088
+  12 Li  :2pz    0.0000  -8.1903  -5.2363  -0.4733   0.0000  -3.8979
+  13 Li  :2pz   -0.0000   0.2996   0.0853   0.3292  -0.0000   0.0036
+  14 Li  :3d0   -0.0000  -0.1360   0.1577  -0.7702  -0.0000   1.0902
+  15 Li  :3d2+   0.0820  -0.0000   0.0000   0.0000   1.1438   0.0000
+  16 Li  :3d0    0.0000  -1.9461  -1.6244   0.3677   0.0000  -1.1922
+  17 Li  :3d2+  -1.0376   0.0000  -0.0000  -0.0000  -0.4883  -0.0000
+
+ Molecular orbitals for symmetry species 2  (B1 )
+ ------------------------------------------------
+
+    Orbital         1        2        3        4        5        6        7
+   1 H   :2px    0.0020  -0.0113   0.0385   0.0222  -0.0745   0.0819  -1.3532
+   2 H   :2px   -0.0297   0.0268  -0.1981  -0.4110   0.5910  -2.0732   1.0150
+   3 Li  :2px   -0.0572  -0.0966   0.1518  -1.0585  -0.1731   1.1881  -0.0545
+   4 Li  :2px    0.0637  -1.1323   0.4443   1.1637  -0.1444   0.3267  -0.3110
+   5 Li  :2px   -1.0126   0.7713  -0.1403  -0.4058   0.0220  -0.0572   0.0788
+   6 Li  :3d1+   0.0112   0.0213  -0.0183   0.3334   0.8100   1.3834   0.0680
+   7 Li  :3d1+   0.1468   0.3331   0.9977   0.0052  -0.5172   0.0461  -0.2258
+
+ Molecular orbitals for symmetry species 3  (B2 )
+ ------------------------------------------------
+
+    Orbital         1        2        3        4        5        6        7
+   1 H   :2py    0.0020  -0.0113   0.0385   0.0222  -0.0745   0.0819  -1.3532
+   2 H   :2py   -0.0297   0.0268  -0.1981  -0.4110   0.5910  -2.0732   1.0150
+   3 Li  :2py   -0.0572  -0.0966   0.1518  -1.0585  -0.1731   1.1881  -0.0545
+   4 Li  :2py    0.0637  -1.1323   0.4443   1.1637  -0.1444   0.3267  -0.3110
+   5 Li  :2py   -1.0126   0.7713  -0.1403  -0.4058   0.0220  -0.0572   0.0788
+   6 Li  :3d1-   0.0112   0.0213  -0.0183   0.3334   0.8100   1.3834   0.0680
+   7 Li  :3d1-   0.1468   0.3331   0.9977   0.0052  -0.5172   0.0461  -0.2258
+
+ Molecular orbitals for symmetry species 4  (A2 )
+ ------------------------------------------------
+
+    Orbital         1        2
+   1 Li  :3d2-   0.0820   1.1438
+   2 Li  :3d2-  -1.0376  -0.4883
+
+ Printout of CI-coefficients abs greater than 0.05000 for root  1
+ *** NOTE: this root is the reference state ***
+
+ Printout of coefficients in interval  3.1623E-01 to  1.0000E+00
+ ===============================================================
+
+  Coefficient of CSF no.         1 is      0.98973240    9.89732396E-01
+  Orbital          1
+  Spin coupling    2
+
+ Printout of coefficients in interval  1.0000E-01 to  3.1623E-01
+ ===============================================================
+
+  Coefficient of CSF no.         2 is     -0.14293279   -1.42932795E-01
+  Orbital          2
+  Spin coupling    2
+
+ Printout of coefficients in interval  5.0000E-02 to  1.0000E-01
+ ===============================================================
+   ( no coefficients )
+
+ Norm of printed CI vector ..      1.00000000
+
+ Magnitude of CI coefficients
+ ============================
+ ( Ranges are relative to norm of vector :  1.00E+00 )
+
+  10- 1 to 10- 0         2    0.10000000E+01      1.0000000000
+ Number of coefficients less than 10^-11 times norm is 1
+
+
+                       .------------------------------------.
+                       | --- SIRIUS Population Analysis --- |
+                       `------------------------------------'
+
+POPANA: Occupation of active orbitals:
+  1.959140  0.040860
+
+                       Energy analysis
+        ----------------------------------------------------------
+           Total energy                     -8.0023102077
+           Kinetic energy                    8.0039435677
+           Potential energy                -16.0062537754
+           Nuclear repulsion energy          0.9696374762
+           -V/T                              1.999796
+        ----------------------------------------------------------
+
+
+      Total net, overlap, and gross populations, summed over all MOs
+      Type:   MULPOP   
+
+           H         Li        Gross 
+
+ H         0.5322    0.3365    0.8687
+ Li        0.3365    2.7948    3.1313
+
+      Total gross population of AO basis functions, summed over all MOs
+      distributed over AO types for each center
+      Type:   MULPOP   
+
+           H         Li    
+
+      s    0.8709    2.7024
+
+   2pz    -0.0022    0.3904
+      p   -0.0022    0.3904
+
+   3d0     0.0000    0.0385
+      d    0.0000    0.0385
+
+    All    0.8687    3.1313
+
+
+      Total atomic gross populations
+      ------------------------------
+
+@    MULPOP   H       0.13; Li     -0.13; 
+
+     Sum = total charge:   -0.0000
+
+
+      Dipole moment analysis
+      ----------------------
+
+
+         Electronic    0.000000    0.000000   -1.376450
+         Nuclear       0.000000    0.000000   -0.893940
+         Total         0.000000    0.000000   -2.270390
+
+               Total dipole moment (a.u.)  =   2.270390
+               Total dipole moment (Debye) =   5.770196
+
+  Total CPU  time used in SIRIUS :   0.09 seconds
+  Total wall time used in SIRIUS :   0.09 seconds
+
+ 
+     Date and time (Linux)  : Sat Dec  5 15:31:51 2026
+     Host name              : adm-110765.pc.sdu.dk                    
+
+
+                     .---------------------------------------.
+                     | End of Wave Function Section (SIRIUS) |
+                     `---------------------------------------'
+
+
+
+                 .------------------------------------------------.
+                 | Starting in Dynamic Property Section (RESPONS) |
+                 `------------------------------------------------'
+
+
+ ----------------------------------------------------------------------------------------
+  RESPONSE  -  an MCSCF, MC-srDFT, DFT, SOPPA and SOPPA-srDFT response property program
+ ----------------------------------------------------------------------------------------
+
+
+ -------- OUTPUT FROM RESPONSE INPUT PROCESSING --------
+
+
+
+
+ Quadratic Response single residue calculation
+ ---------------------------------------------
+
+ That is, calculation of second order moments.
+
+ Phosphorescence calculation requested with full spin-orbit operator.
+
+  1 B-frequencies  0.000000D+00
+
+ Spin of operator A , ISPINA=    0
+ Spin of operator B , ISPINB=    1
+ Spin of operator C , (Excitation energy) ISPINC=    1
+
+ Print level                                    : IPRSMO =    2
+ Threshold for convergence in RSPPP             : THCPP  = 1.000D-03
+ Maximum number of iterations in RSPPP          : MAXITP =   60
+ Threshold for convergence in RSPLR             : THCLR  = 1.000D-03
+ Maximum number of iterations in RSPLR          : MAXITL =   60
+ Maximum iterations in optimal orbital algorithm: MAXITO =    5
+
+    1 A OPERATORS OF SYMMETRY NO:    1 AND LABELS:
+
+          ZDIPLEN 
+
+    1 A OPERATORS OF SYMMETRY NO:    2 AND LABELS:
+
+          XDIPLEN 
+
+    1 A OPERATORS OF SYMMETRY NO:    3 AND LABELS:
+
+          YDIPLEN 
+
+    1 B OPERATORS OF SYMMETRY NO:    2 AND LABELS:
+
+          Y SPNORB
+
+    1 B OPERATORS OF SYMMETRY NO:    3 AND LABELS:
+
+          X SPNORB
+
+    1 B OPERATORS OF SYMMETRY NO:    4 AND LABELS:
+
+          Z SPNORB
+
+ Old direct access AO file found, SORTA skipped.
+
+ 2-el. integral transformation level 10: Total CPU and WALL times (sec)       0.010       0.010
+
+ Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.001       0.001
+
+
+ MCSCF energy         :       -8.002310207703236
+ -- inactive part     :       -7.881121845552911
+ --   active part     :       -1.090825838370695
+ -- nuclear repulsion :        0.969637476220371
+
+
+                        **********************************
+                        *** MCSCF response calculation ***
+                        **********************************
+
+
+
+ Linear response excitations for quadratic response
+ - symmetry of excitation operator    1  ( A1 )
+ - is the operator a triplet operator ?     T
+
+
+ Perturbation symmetry.     KSYMOP:           1
+ Perturbation spin symmetry.TRPLET:           T
+ Orbital variables.         KZWOPT:          44
+ Configuration variables.   KZCONF:           4
+ Total number of variables. KZVAR :          48
+
+
+
+ --- EXCITATION ENERGIES AND TRANSITION MOMENT CALCULATION (MCTDHF) ---
+
+ Operator symmetry = 1  ( A1 ); triplet =   T
+
+
+ ** RSPCTL MICROITERATION NUMBER    1
+
+      Root  Residual tot.,    conf., and orb.    Bnorm      Eigenvalue
+      ----------------------------------------------------------------
+         1    5.65207D-02  2.08D-02  5.26D-02  7.14D-01    2.40237D-01
+
+ ** RSPCTL MICROITERATION NUMBER    2
+
+      Root  Residual tot.,    conf., and orb.    Bnorm      Eigenvalue
+      ----------------------------------------------------------------
+         1    4.45458D-02  3.42D-02  2.86D-02  1.64D+00    1.84532D-01
+
+ ** RSPCTL MICROITERATION NUMBER    3
+
+      Root  Residual tot.,    conf., and orb.    Bnorm      Eigenvalue
+      ----------------------------------------------------------------
+         1    1.08739D-01  8.97D-17  1.09D-01  1.66D+00    1.73923D-01
+
+ ** RSPCTL MICROITERATION NUMBER    4
+
+      Root  Residual tot.,    conf., and orb.    Bnorm      Eigenvalue
+      ----------------------------------------------------------------
+         1    2.34640D-02  9.95D-17  2.35D-02  1.53D+00    1.06027D-01
+
+ ** RSPCTL MICROITERATION NUMBER    5
+
+      Root  Residual tot.,    conf., and orb.    Bnorm      Eigenvalue
+      ----------------------------------------------------------------
+         1    1.61569D-02  1.68D-16  1.62D-02  1.33D+00    1.00806D-01
+
+ ** RSPCTL MICROITERATION NUMBER    6
+
+      Root  Residual tot.,    conf., and orb.    Bnorm      Eigenvalue
+      ----------------------------------------------------------------
+         1    3.05058D-03  1.27D-16  3.05D-03  1.36D+00    9.99915D-02
+
+ ** RSPCTL MICROITERATION NUMBER    7
+
+      Root  Residual tot.,    conf., and orb.    Bnorm      Eigenvalue
+      ----------------------------------------------------------------
+         1    6.37869D-04  8.02D-17  6.38D-04  1.36D+00    9.99660D-02
+
+ *** THE REQUESTED    1 SOLUTION VECTORS CONVERGED
+
+ Convergence of RSP solution vectors, threshold = 1.00D-03
+ ---------------------------------------------------------------
+ (dimension of paired reduced space:   14)
+ RSP solution vector no.    1; norm of residual   4.69D-04
+
+ *** RSPCTL MICROITERATIONS CONVERGED SYMMETRY 1
+
+@ QRPPVE: TRIPLET EXCITATION VECTOR    1    SYMMETRY    1  ( A1 )
+@ Triplet excitation energy  9.996601D-02
+
+
+ Linear response excitations for quadratic response
+ - symmetry of excitation operator    2  ( B1 )
+ - is the operator a triplet operator ?     T
+
+
+ Perturbation symmetry.     KSYMOP:           2
+ Perturbation spin symmetry.TRPLET:           T
+ Orbital variables.         KZWOPT:          21
+ Configuration variables.   KZCONF:           0
+ Total number of variables. KZVAR :          21
+
+
+
+ --- EXCITATION ENERGIES AND TRANSITION MOMENT CALCULATION (MCTDHF) ---
+
+ Operator symmetry = 2  ( B1 ); triplet =   T
+
+
+ ** RSPCTL MICROITERATION NUMBER    1
+
+      Root  Residual tot.,    conf., and orb.    Bnorm      Eigenvalue
+      ----------------------------------------------------------------
+         1    5.74493D-02  0.00D+00  5.74D-02  7.14D-01    2.46401D-01
+
+ ** RSPCTL MICROITERATION NUMBER    2
+
+      Root  Residual tot.,    conf., and orb.    Bnorm      Eigenvalue
+      ----------------------------------------------------------------
+         1    4.45611D-02  0.00D+00  4.46D-02  1.67D+00    1.87029D-01
+
+ ** RSPCTL MICROITERATION NUMBER    3
+
+      Root  Residual tot.,    conf., and orb.    Bnorm      Eigenvalue
+      ----------------------------------------------------------------
+         1    3.56122D-02  0.00D+00  3.56D-02  1.86D+00    1.46099D-01
+
+ ** RSPCTL MICROITERATION NUMBER    4
+
+      Root  Residual tot.,    conf., and orb.    Bnorm      Eigenvalue
+      ----------------------------------------------------------------
+         1    2.64084D-02  0.00D+00  2.64D-02  1.47D+00    1.36882D-01
+
+ ** RSPCTL MICROITERATION NUMBER    5
+
+      Root  Residual tot.,    conf., and orb.    Bnorm      Eigenvalue
+      ----------------------------------------------------------------
+         1    6.24734D-03  0.00D+00  6.25D-03  1.52D+00    1.33849D-01
+
+ ** RSPCTL MICROITERATION NUMBER    6
+
+      Root  Residual tot.,    conf., and orb.    Bnorm      Eigenvalue
+      ----------------------------------------------------------------
+         1    3.04988D-03  0.00D+00  3.05D-03  1.57D+00    1.33675D-01
+
+ ** RSPCTL MICROITERATION NUMBER    7
+
+      Root  Residual tot.,    conf., and orb.    Bnorm      Eigenvalue
+      ----------------------------------------------------------------
+         1    1.46279D-03  0.00D+00  1.46D-03  1.59D+00    1.33622D-01
+
+ *** THE REQUESTED    1 SOLUTION VECTORS CONVERGED
+
+ Convergence of RSP solution vectors, threshold = 1.00D-03
+ ---------------------------------------------------------------
+ (dimension of paired reduced space:   14)
+ RSP solution vector no.    1; norm of residual   9.19D-04
+
+ *** RSPCTL MICROITERATIONS CONVERGED SYMMETRY 2
+
+@ QRPPVE: TRIPLET EXCITATION VECTOR    1    SYMMETRY    2  ( B1 )
+@ Triplet excitation energy  1.336221D-01
+
+
+ Linear response calculations for quadratic response
+ - singlet property operator of symmetry    1  ( A1 )
+
+
+ Perturbation symmetry.     KSYMOP:           1
+ Perturbation spin symmetry.TRPLET:           F
+ Orbital variables.         KZWOPT:          44
+ Configuration variables.   KZCONF:           4
+ Total number of variables. KZVAR :          48
+
+
+ QRLRVE -- linear response calculation for symmetry  1  ( A1 )
+ QRLRVE -- operator label : ZDIPLEN 
+ QRLRVE -- operator spin  :   0
+ QRLRVE -- frequencies :  0.133622
+
+
+
+ ---  SOLVING SETS OF LINEAR EQUATIONS FOR LINEAR RESPONSE PROPERTIES ---
+
+ Operator symmetry = 1  ( A1 ); triplet =   F
+
+
+ ** RSPCTL MICROITERATION NUMBER    1
+
+       No.  Residual tot.,    conf., and orb.    Bnorm      Frequency 
+      ----------------------------------------------------------------
+         1    2.93409D+00  4.85D-01  2.89D+00  1.44D+01    1.33622D-01
+
+ ** RSPCTL MICROITERATION NUMBER    2
+
+       No.  Residual tot.,    conf., and orb.    Bnorm      Frequency 
+      ----------------------------------------------------------------
+         1    6.66845D+00  4.05D+00  5.30D+00  1.33D+02    1.33622D-01
+
+ ** RSPCTL MICROITERATION NUMBER    3
+
+ *** INFO, negative eigenvalues in reduced matrix. Symmetry  1,  triplet       F Dimension of reduced matrix =     8
+
+ GP * SOLUTION vector at frequency     0.13362 a.u.
+ after    4 linear transformations is     -2.78305636D+02
+ INERTIA (POS,ZER,NEG) of reduced matrix is    7    0    1
+ Determinant of reduced matrix is -3.14 * 10 ** -8.0
+
+       No.  Residual tot.,    conf., and orb.    Bnorm      Frequency 
+      ----------------------------------------------------------------
+         1    1.96430D+01  1.69D+01  1.01D+01  3.88D+02    1.33622D-01
+
+ ** RSPCTL MICROITERATION NUMBER    4
+
+ *** INFO, negative eigenvalues in reduced matrix. Symmetry  1,  triplet       F Dimension of reduced matrix =    10
+
+ GP * SOLUTION vector at frequency     0.13362 a.u.
+ after    5 linear transformations is     -1.04734653D+02
+ INERTIA (POS,ZER,NEG) of reduced matrix is    9    0    1
+ Determinant of reduced matrix is -4.87 * 10 ** -8.0
+
+       No.  Residual tot.,    conf., and orb.    Bnorm      Frequency 
+      ----------------------------------------------------------------
+         1    4.85913D+00  3.71D-15  4.86D+00  1.65D+02    1.33622D-01
+
+ ** RSPCTL MICROITERATION NUMBER    5
+
+ *** INFO, negative eigenvalues in reduced matrix. Symmetry  1,  triplet       F Dimension of reduced matrix =    12
+
+ GP * SOLUTION vector at frequency     0.13362 a.u.
+ after    6 linear transformations is     -5.61561372D+01
+ INERTIA (POS,ZER,NEG) of reduced matrix is   11    0    1
+ Determinant of reduced matrix is -2.10 * 10 **-10.0
+
+       No.  Residual tot.,    conf., and orb.    Bnorm      Frequency 
+      ----------------------------------------------------------------
+         1    1.46573D+00  2.22D-15  1.47D+00  1.17D+02    1.33622D-01
+
+ ** RSPCTL MICROITERATION NUMBER    6
+
+ *** INFO, negative eigenvalues in reduced matrix. Symmetry  1,  triplet       F Dimension of reduced matrix =    14
+
+ GP * SOLUTION vector at frequency     0.13362 a.u.
+ after    7 linear transformations is     -4.68642409D+01
+ INERTIA (POS,ZER,NEG) of reduced matrix is   13    0    1
+ Determinant of reduced matrix is -1.42 * 10 **-12.0
+
+       No.  Residual tot.,    conf., and orb.    Bnorm      Frequency 
+      ----------------------------------------------------------------
+         1    7.96469D-01  2.82D-15  7.96D-01  1.07D+02    1.33622D-01
+
+ ** RSPCTL MICROITERATION NUMBER    7
+
+ *** INFO, negative eigenvalues in reduced matrix. Symmetry  1,  triplet       F Dimension of reduced matrix =    16
+
+ GP * SOLUTION vector at frequency     0.13362 a.u.
+ after    8 linear transformations is     -4.55933531D+01
+ INERTIA (POS,ZER,NEG) of reduced matrix is   15    0    1
+ Determinant of reduced matrix is -8.11 * 10 **-15.0
+
+       No.  Residual tot.,    conf., and orb.    Bnorm      Frequency 
+      ----------------------------------------------------------------
+         1    2.35716D-01  4.47D-15  2.36D-01  1.05D+02    1.33622D-01
+
+ ** RSPCTL MICROITERATION NUMBER    8
+
+ *** INFO, negative eigenvalues in reduced matrix. Symmetry  1,  triplet       F Dimension of reduced matrix =    18
+
+ GP * SOLUTION vector at frequency     0.13362 a.u.
+ after    9 linear transformations is     -4.54291787D+01
+ INERTIA (POS,ZER,NEG) of reduced matrix is   17    0    1
+ Determinant of reduced matrix is -4.03 * 10 **-17.0
+
+       No.  Residual tot.,    conf., and orb.    Bnorm      Frequency 
+      ----------------------------------------------------------------
+         1    8.71414D-02  2.21D-15  8.71D-02  1.05D+02    1.33622D-01
+
+ *** THE REQUESTED    1 SOLUTION VECTORS CONVERGED
+
+ Convergence of RSP solution vectors, threshold = 1.00D-03
+ ---------------------------------------------------------------
+ (dimension of paired reduced space:   18)
+ RSP solution vector no.    1; norm of residual   8.27D-04
+
+ *** RSPCTL MICROITERATIONS CONVERGED SYMMETRY 1
+
+@ QRLRVE: SINGLET SOLUTION FOR SYMMETRY    1  ( A1 )    LABEL   ZDIPLEN     FREQUENCY   0.133622D+00
+
+@ QRLRVE:  << ZDIPLEN  ; ZDIPLEN  >> (   0.13362):    -45.4291787298    
+
+
+ Linear response calculations for quadratic response
+ - singlet property operator of symmetry    2  ( B1 )
+
+
+ Perturbation symmetry.     KSYMOP:           2
+ Perturbation spin symmetry.TRPLET:           F
+ Orbital variables.         KZWOPT:          21
+ Configuration variables.   KZCONF:           0
+ Total number of variables. KZVAR :          21
+
+
+ QRLRVE -- linear response calculation for symmetry  2  ( B1 )
+ QRLRVE -- operator label : XDIPLEN 
+ QRLRVE -- operator spin  :   0
+ QRLRVE -- frequencies :  0.099966
+
+
+
+ ---  SOLVING SETS OF LINEAR EQUATIONS FOR LINEAR RESPONSE PROPERTIES ---
+
+ Operator symmetry = 2  ( B1 ); triplet =   F
+
+
+ ** RSPCTL MICROITERATION NUMBER    1
+
+       No.  Residual tot.,    conf., and orb.    Bnorm      Frequency 
+      ----------------------------------------------------------------
+         1    1.93482D+00  0.00D+00  1.93D+00  1.31D+01    9.99660D-02
+
+ ** RSPCTL MICROITERATION NUMBER    2
+
+       No.  Residual tot.,    conf., and orb.    Bnorm      Frequency 
+      ----------------------------------------------------------------
+         1    1.02005D+00  0.00D+00  1.02D+00  5.12D+01    9.99660D-02
+
+ ** RSPCTL MICROITERATION NUMBER    3
+
+       No.  Residual tot.,    conf., and orb.    Bnorm      Frequency 
+      ----------------------------------------------------------------
+         1    6.79862D-01  0.00D+00  6.80D-01  6.26D+01    9.99660D-02
+
+ ** RSPCTL MICROITERATION NUMBER    4
+
+       No.  Residual tot.,    conf., and orb.    Bnorm      Frequency 
+      ----------------------------------------------------------------
+         1    1.98313D-01  0.00D+00  1.98D-01  6.65D+01    9.99660D-02
+
+ ** RSPCTL MICROITERATION NUMBER    5
+
+       No.  Residual tot.,    conf., and orb.    Bnorm      Frequency 
+      ----------------------------------------------------------------
+         1    4.57579D-02  0.00D+00  4.58D-02  6.71D+01    9.99660D-02
+
+ *** THE REQUESTED    1 SOLUTION VECTORS CONVERGED
+
+ Convergence of RSP solution vectors, threshold = 1.00D-03
+ ---------------------------------------------------------------
+ (dimension of paired reduced space:   10)
+ RSP solution vector no.    1; norm of residual   6.82D-04
+
+ *** RSPCTL MICROITERATIONS CONVERGED SYMMETRY 2
+
+@ QRLRVE: SINGLET SOLUTION FOR SYMMETRY    2  ( B1 )    LABEL   XDIPLEN     FREQUENCY   0.999660D-01
+
+@ QRLRVE:  << XDIPLEN  ; XDIPLEN  >> (   0.09997):     66.1232314520    
+
+
+ Linear response calculations for quadratic response
+ - singlet property operator of symmetry    3  ( B2 )
+
+
+ Perturbation symmetry.     KSYMOP:           3
+ Perturbation spin symmetry.TRPLET:           F
+ Orbital variables.         KZWOPT:          21
+ Configuration variables.   KZCONF:           0
+ Total number of variables. KZVAR :          21
+
+
+ QRLRVE -- linear response calculation for symmetry  3  ( B2 )
+ QRLRVE -- operator label : YDIPLEN 
+ QRLRVE -- operator spin  :   0
+ QRLRVE -- frequencies :  0.099966  0.133622
+
+
+
+ ---  SOLVING SETS OF LINEAR EQUATIONS FOR LINEAR RESPONSE PROPERTIES ---
+
+ Operator symmetry = 3  ( B2 ); triplet =   F
+
+
+ ** RSPCTL MICROITERATION NUMBER    1
+
+       No.  Residual tot.,    conf., and orb.    Bnorm      Frequency 
+      ----------------------------------------------------------------
+         1    1.63075D+00  0.00D+00  1.63D+00  1.32D+01    9.99660D-02
+         2    2.18702D+00  0.00D+00  2.19D+00  1.83D+01    1.33622D-01
+
+ ** RSPCTL MICROITERATION NUMBER    2
+
+       No.  Residual tot.,    conf., and orb.    Bnorm      Frequency 
+      ----------------------------------------------------------------
+         1    1.13454D+00  0.00D+00  1.13D+00  5.15D+01    9.99660D-02
+         2    2.81485D+00  0.00D+00  2.81D+00  1.27D+02    1.33622D-01
+
+ ** RSPCTL MICROITERATION NUMBER    3
+
+       No.  Residual tot.,    conf., and orb.    Bnorm      Frequency 
+      ----------------------------------------------------------------
+         1    6.41523D-01  0.00D+00  6.42D-01  6.63D+01    9.99660D-02
+         2    2.26487D+00  0.00D+00  2.26D+00  2.00D+02    1.33622D-01
+
+ ** RSPCTL MICROITERATION NUMBER    4
+
+       No.  Residual tot.,    conf., and orb.    Bnorm      Frequency 
+      ----------------------------------------------------------------
+         1    6.52912D-02  0.00D+00  6.53D-02  6.71D+01    9.99660D-02
+         2    2.74007D-01  0.00D+00  2.74D-01  2.13D+02    1.33622D-01
+
+ ** RSPCTL MICROITERATION NUMBER    5
+
+       No.  Residual tot.,    conf., and orb.    Bnorm      Frequency 
+      ----------------------------------------------------------------
+         1    3.82224D-02  0.00D+00  3.82D-02  6.71D+01    9.99660D-02
+         2    1.41429D-01  0.00D+00  1.41D-01  2.13D+02    1.33622D-01
+
+ *** THE REQUESTED    2 SOLUTION VECTORS CONVERGED
+
+ Convergence of RSP solution vectors, threshold = 1.00D-03
+ ---------------------------------------------------------------
+ (dimension of paired reduced space:   18)
+ RSP solution vector no.    1; norm of residual   5.70D-04
+ RSP solution vector no.    2; norm of residual   6.63D-04
+
+ *** RSPCTL MICROITERATIONS CONVERGED SYMMETRY 3
+
+@ QRLRVE: SINGLET SOLUTION FOR SYMMETRY    3  ( B2 )    LABEL   YDIPLEN     FREQUENCY   0.999660D-01
+
+@ QRLRVE:  << YDIPLEN  ; YDIPLEN  >> (   0.09997):     66.1283759955    
+
+@ QRLRVE: SINGLET SOLUTION FOR SYMMETRY    3  ( B2 )    LABEL   YDIPLEN     FREQUENCY   0.133622D+00
+
+@ QRLRVE:  << YDIPLEN  ; YDIPLEN  >> (   0.13362):     182.484665165    
+
+
+ Linear response calculations for quadratic response
+ - triplet property operator of symmetry    2  ( B1 )
+
+
+ Perturbation symmetry.     KSYMOP:           2
+ Perturbation spin symmetry.TRPLET:           T
+ Orbital variables.         KZWOPT:          21
+ Configuration variables.   KZCONF:           0
+ Total number of variables. KZVAR :          21
+
+
+ QRTRVE -- linear response calculation for symmetry  2
+ QRTRVE -- operator label : Y SPNORB
+ QRTRVE -- frequencies :  0.000000
+
+
+
+ ---  SOLVING SETS OF LINEAR EQUATIONS FOR LINEAR RESPONSE PROPERTIES ---
+
+ Operator symmetry = 2  ( B1 ); triplet =   T
+
+
+ ** RSPCTL MICROITERATION NUMBER    1
+
+       No.  Residual tot.,    conf., and orb.    Bnorm      Frequency 
+      ----------------------------------------------------------------
+         1    1.12027D-06  0.00D+00  1.12D-06  8.35D-06    0.00000D+00
+
+ ** RSPCTL MICROITERATION NUMBER    2
+
+       No.  Residual tot.,    conf., and orb.    Bnorm      Frequency 
+      ----------------------------------------------------------------
+         1    2.15294D-07  0.00D+00  2.15D-07  1.25D-05    0.00000D+00
+
+ ** RSPCTL MICROITERATION NUMBER    3
+
+       No.  Residual tot.,    conf., and orb.    Bnorm      Frequency 
+      ----------------------------------------------------------------
+         1    8.69039D-08  0.00D+00  8.69D-08  1.38D-05    0.00000D+00
+
+ ** RSPCTL MICROITERATION NUMBER    4
+
+       No.  Residual tot.,    conf., and orb.    Bnorm      Frequency 
+      ----------------------------------------------------------------
+         1    5.24231D-08  0.00D+00  5.24D-08  1.43D-05    0.00000D+00
+
+ ** RSPCTL MICROITERATION NUMBER    5
+
+       No.  Residual tot.,    conf., and orb.    Bnorm      Frequency 
+      ----------------------------------------------------------------
+         1    2.36863D-08  0.00D+00  2.37D-08  1.45D-05    0.00000D+00
+
+ ** RSPCTL MICROITERATION NUMBER    6
+
+       No.  Residual tot.,    conf., and orb.    Bnorm      Frequency 
+      ----------------------------------------------------------------
+         1    3.38095D-09  0.00D+00  3.38D-09  1.45D-05    0.00000D+00
+
+ *** THE REQUESTED    1 SOLUTION VECTORS CONVERGED
+
+ Convergence of RSP solution vectors, threshold = 1.00D-03
+ ---------------------------------------------------------------
+ (dimension of paired reduced space:   12)
+ RSP solution vector no.    1; norm of residual   2.33D-04
+
+ *** RSPCTL MICROITERATIONS CONVERGED SYMMETRY 2
+
+
+ Linear response calculations for quadratic response
+ - triplet property operator of symmetry    3  ( B2 )
+
+
+ Perturbation symmetry.     KSYMOP:           3
+ Perturbation spin symmetry.TRPLET:           T
+ Orbital variables.         KZWOPT:          21
+ Configuration variables.   KZCONF:           0
+ Total number of variables. KZVAR :          21
+
+
+ QRTRVE -- linear response calculation for symmetry  3
+ QRTRVE -- operator label : X SPNORB
+ QRTRVE -- frequencies :  0.000000
+
+
+
+ ---  SOLVING SETS OF LINEAR EQUATIONS FOR LINEAR RESPONSE PROPERTIES ---
+
+ Operator symmetry = 3  ( B2 ); triplet =   T
+
+
+ ** RSPCTL MICROITERATION NUMBER    1
+
+       No.  Residual tot.,    conf., and orb.    Bnorm      Frequency 
+      ----------------------------------------------------------------
+         1    1.12027D-06  0.00D+00  1.12D-06  8.35D-06    0.00000D+00
+
+ ** RSPCTL MICROITERATION NUMBER    2
+
+       No.  Residual tot.,    conf., and orb.    Bnorm      Frequency 
+      ----------------------------------------------------------------
+         1    2.15294D-07  0.00D+00  2.15D-07  1.25D-05    0.00000D+00
+
+ ** RSPCTL MICROITERATION NUMBER    3
+
+       No.  Residual tot.,    conf., and orb.    Bnorm      Frequency 
+      ----------------------------------------------------------------
+         1    8.69039D-08  0.00D+00  8.69D-08  1.38D-05    0.00000D+00
+
+ ** RSPCTL MICROITERATION NUMBER    4
+
+       No.  Residual tot.,    conf., and orb.    Bnorm      Frequency 
+      ----------------------------------------------------------------
+         1    5.24231D-08  0.00D+00  5.24D-08  1.43D-05    0.00000D+00
+
+ ** RSPCTL MICROITERATION NUMBER    5
+
+       No.  Residual tot.,    conf., and orb.    Bnorm      Frequency 
+      ----------------------------------------------------------------
+         1    2.36863D-08  0.00D+00  2.37D-08  1.45D-05    0.00000D+00
+
+ ** RSPCTL MICROITERATION NUMBER    6
+
+       No.  Residual tot.,    conf., and orb.    Bnorm      Frequency 
+      ----------------------------------------------------------------
+         1    3.38095D-09  0.00D+00  3.38D-09  1.45D-05    0.00000D+00
+
+ *** THE REQUESTED    1 SOLUTION VECTORS CONVERGED
+
+ Convergence of RSP solution vectors, threshold = 1.00D-03
+ ---------------------------------------------------------------
+ (dimension of paired reduced space:   12)
+ RSP solution vector no.    1; norm of residual   2.33D-04
+
+ *** RSPCTL MICROITERATIONS CONVERGED SYMMETRY 3
+
+
+ Linear response calculations for quadratic response
+ - triplet property operator of symmetry    4  ( A2 )
+
+
+ Perturbation symmetry.     KSYMOP:           4
+ Perturbation spin symmetry.TRPLET:           T
+ Orbital variables.         KZWOPT:           6
+ Configuration variables.   KZCONF:           0
+ Total number of variables. KZVAR :           6
+
+
+ QRTRVE -- linear response calculation for symmetry  4
+ QRTRVE -- operator label : Z SPNORB
+ QRTRVE -- frequencies :  0.000000
+  --- RSPCTL skipped because norm of
+      property vector is only  7.629946989556299E-022
+
+ X2HSO: Transforming 2-el. spin-orbit component  2
+
+
+ Second order moment in a.u. for
+ A operator label,  symmetry, spin:      XDIPLEN     2    0
+ B operator label,  symmetry, spin:      Y SPNORB    2    1
+ Excited state no., symmetry, spin:             1    1    1
+
+ omega B, excitation energy, moment :    0.000000    0.099966   -0.000015
+
+@    <<XDIPLEN; Y SPNORB, wb = 0.000, w1 = 0.100>> =  -0.000015
+
+ X2HSO: Transforming 2-el. spin-orbit component  1
+
+
+ Second order moment in a.u. for
+ A operator label,  symmetry, spin:      YDIPLEN     3    0
+ B operator label,  symmetry, spin:      X SPNORB    3    1
+ Excited state no., symmetry, spin:             1    1    1
+
+ omega B, excitation energy, moment :    0.000000    0.099966    0.000015
+
+@    <<YDIPLEN; X SPNORB, wb = 0.000, w1 = 0.100>> =   0.000015
+
+
+
+ Phosphorescence electric dipole transition rates
+ from excited states of symmetry  1  ( A1 )
+ to the ground state of symmetry  1
+ ----------------------------------
+
+ (H_SO: Full spin-orbit integrals used.)
+
+ Phosphorescence transition rate from excited state no.  1
+ (Triplet->singlet transition, high-temperature limit)
+
+
+ Transition energy:  2.720 eV
+    or   455.788 nm
+
+  Length gauge: 
+ Partial rates (H_SO): X-polarization 5.07944E-03 Transition moment :  1.541E-05
+  Length gauge: 
+ Partial rates (H_SO): Y-polarization 5.10077E-03 Transition moment :  1.544E-05
+  Length gauge: 
+ Partial rates (H_SO): Z-polarization  0.0000     Transition moment :   0.00    
+
+  Phosphorescence - length gauge: 
+ Oscillator strength (/2PI)     (H_SO)    5.046163E-12
+ Dipole strength [a.u.]         (H_SO)    4.757513E-10
+ Dipole strength E-40 [esu**2 cm**2]      3.073579E-05
+ Total transition rate          (H_SO)    3.393403E-03 s-1
+ Total phosphorescence lifetime (H_SO)    2.946894E+02 s
+
+ X2HSO: Transforming 2-el. spin-orbit component  2
+
+
+ Second order moment in a.u. for
+ A operator label,  symmetry, spin:      ZDIPLEN     1    0
+ B operator label,  symmetry, spin:      Y SPNORB    2    1
+ Excited state no., symmetry, spin:             1    2    1
+
+ omega B, excitation energy, moment :    0.000000    0.133622   -0.000028
+
+@    <<ZDIPLEN; Y SPNORB, wb = 0.000, w1 = 0.134>> =  -0.000028
+
+ X2HSO: Transforming 2-el. spin-orbit component  3
+
+
+ Second order moment in a.u. for
+ A operator label,  symmetry, spin:      YDIPLEN     3    0
+ B operator label,  symmetry, spin:      Z SPNORB    4    1
+ Excited state no., symmetry, spin:             1    2    1
+
+ omega B, excitation energy, moment :    0.000000    0.133622   -0.000115
+
+@    <<YDIPLEN; Z SPNORB, wb = 0.000, w1 = 0.134>> =  -0.000115
+
+
+
+ Phosphorescence electric dipole transition rates
+ from excited states of symmetry  2  ( B1 )
+ to the ground state of symmetry  1
+ ----------------------------------
+
+ (H_SO: Full spin-orbit integrals used.)
+
+ Phosphorescence transition rate from excited state no.  1
+ (Triplet->singlet transition, high-temperature limit)
+
+
+ Transition energy:  3.636 eV
+    or   340.987 nm
+
+  Length gauge: 
+ Partial rates (H_SO): X-polarization  0.0000     Transition moment :   0.00    
+  Length gauge: 
+ Partial rates (H_SO): Y-polarization 0.67797     Transition moment :  1.152E-04
+  Length gauge: 
+ Partial rates (H_SO): Z-polarization 4.08235E-02 Transition moment :  2.826E-05
+
+  Phosphorescence - length gauge: 
+ Oscillator strength (/2PI)     (H_SO)    1.994138E-10
+ Dipole strength [a.u.]         (H_SO)    1.406527E-08
+ Dipole strength E-40 [esu**2 cm**2]      9.086834E-04
+ Total transition rate          (H_SO)    2.395969E-01 s-1
+ Total phosphorescence lifetime (H_SO)    4.173676E+00 s
+
+
+
+ Phosphorescence electric dipole transition rates
+ from excited states of symmetry  3  ( B2 )
+ to the ground state of symmetry  1
+ ----------------------------------
+
+ (H_SO: Full spin-orbit integrals used.)
+
+ No excited states calculated of this symmetry.
+
+
+
+ Phosphorescence electric dipole transition rates
+ from excited states of symmetry  4  ( A2 )
+ to the ground state of symmetry  1
+ ----------------------------------
+
+ (H_SO: Full spin-orbit integrals used.)
+
+ No excited states calculated of this symmetry.
+
+  Total CPU  time used in RESPONSE:   0.27 seconds
+  Total wall time used in RESPONSE:   0.27 seconds
+
+
+                   .-------------------------------------------.
+                   | End of Dynamic Property Section (RESPONS) |
+                   `-------------------------------------------'
+
+  Total CPU  time used in DALTON:   0.38 seconds
+  Total wall time used in DALTON:   0.38 seconds
+
+ NOTE:    1 warnings have been issued.
+ Check output, result, and error files for "WARNING".
+
+ 
+     Date and time (Linux)  : Sat Dec  5 15:31:52 2026
+     Host name              : adm-110765.pc.sdu.dk                    

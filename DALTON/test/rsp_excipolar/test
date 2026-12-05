@@ -1,0 +1,54 @@
+#!/usr/bin/env python
+#    rsp_excipolar
+#    -------------
+#    Molecule:         O3
+#    Wave Function:    MCSCF (CAS)
+#    Test Purpose:     Excited-state polarizability (double residue of cubic response)
+
+import os
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+from runtest_dalton import Filter, TestRun
+
+test = TestRun(__file__, sys.argv)
+
+f = Filter()
+
+# basis set
+f.add(from_string = 'label    atoms   charge   prim   cont     basis',
+      num_lines = 5,
+      abs_tolerance = 1.0e-4)
+
+# geometry
+f.add(from_string = 'Total number of coordinates:',
+      num_lines = 4,
+      abs_tolerance = 1.0e-9)
+
+# symmetry
+f.add(string = 'Number of coordinates in each symmetry:')
+f.add(string = 'Number of orbitals in each symmetry:')
+
+# energies
+f.add(string = 'Nuclear repulsion energy :',
+      rel_tolerance = 1.0e-10)
+f.add(re = 'Hartree-Fock .*total energy',
+      rel_tolerance = 1.0e-9)
+f.add(string = 'MP2 second order energy',
+      rel_tolerance = 1.0e-9)
+f.add(string = 'Final MCSCF energy:',
+      rel_tolerance = 1.0e-9)
+
+# response setup
+f.add(string = 'Excited state polarizability requested TPALP=T')
+
+# excitation energies and excited state polarizabilities;
+# response equations are converged to 1.0D-03 only, hence the loose tolerances
+f.add(string = '@ State no., symmetry, excitation energy:',
+      rel_tolerance = 1.0e-4)
+f.add(string = '@ < e | AB | f >  =',
+      rel_tolerance = 5.0e-3)
+
+test.run(['rsp_excipolar.dal'], ['rsp_excipolar.mol'], f={'out': f})
+
+sys.exit(test.return_code)
