@@ -1791,6 +1791,9 @@ Some of the options also affect a QC-HF optimization.
   For ground states only (one CI root).
   The orbitals are not transformed to natural orbitals during the
   update iterations, only after convergence (unless \Key{NOTRACI}).
+  Not used (NEO is used instead) if there are active-active orbital
+  rotations (RAS or \quotekw{\Key{ACTROT}}): they are nearly redundant
+  with the CI parameters, and the update method converges poorly.
 
 \item[\Key{ABSORPTION}] \ \\
   \kw{READ (LUINP,'(A8)') RWORD} \\
@@ -2067,8 +2070,9 @@ Default: ICHECK = 2 when either \quotekw{\Key{STATE}} or \quotekw{\Key{SIMULT}} 
   stagnates, i.e.\ if the gradient norm at a restart of the update is
   more than 0.75 times the gradient norm two restarts before; the
   update may be activated again when NEO reaches the local region
-  again, but not after a second stagnation. Default: no switch to
-  update.
+  again, but not after a second stagnation. No switch to update if
+  there are active-active orbital rotations (see \Key{1STORDER}).
+  Default: no switch to update.
 \end{description}
 
 

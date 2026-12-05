@@ -1809,6 +1809,12 @@ C
             G0(J)=D1/D
          END IF
  1025 CONTINUE
+C     Dec 2026 hjaaj: a floor of 0.05 (instead of DTEST) for the
+C     orbital diagonal elements, to limit the steps along flat
+C     inactive-active / active-secondary directions (extreme active
+C     occupations), was tested: clearly worse, e.g. for MC-srDFT with
+C     .1STORDER (rsp_srdft_fermi_medium 7 -> 29 iterations,
+C     energy_srpbe_nevpt2 and pemcsrdft not converged).
       DO 1026 J=(1+NCONF),NVAR
          D=G0(J)
          IF (ABS(D).LT.DTEST) THEN

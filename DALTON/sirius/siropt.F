@@ -97,6 +97,7 @@ C
 #include "cbihr2.h"
 #include "cbirea.h"
 #include "r12int.h"
+#include "infind.h"
 C------------------------
 #include "dfterg.h"
 #include "dftcom.h"
@@ -107,6 +108,7 @@ C *** local:
       CHARACTER*8 WF_TYPE
       LOGICAL ABSORP, UPDATE, SOLVNT, GEOWLK, RHF_CALC, FIRSTO, TRACIS
       LOGICAL CHKSTP, DONR, NRALW,   LOCAL, UPDOK, AFTUPD, LSAV12
+      LOGICAL ACTACT
 C *** data:
       DATA STAR8/'********'/
 C
@@ -215,10 +217,27 @@ C     again, after MXUPST stagnations no more switches to UPDATE
 C     AFTUPD: gradient for SIRIFC after converged update iterations
       AFTUPD = .FALSE.
       DONR   = NRALW
-      UPDATE = FLAG(19)
+C     Dec 2026 hjaaj: ACTACT true if active-active orbital rotations
+C     (RAS, .ACTROT). They are nearly redundant with the CI parameters,
+C     giving soft coupled directions which the diagonal preconditioner
+C     of the update method does not describe (rsp_dckerr, geoopt_dckerr:
+C     stagnation of .UPDATE, no convergence with .1STORDER). Therefore
+C     no update method (.1STORDER or .UPDATE) with such rotations.
+      ACTACT = .FALSE.
+      DO IG = 1, NWOPT
+         IF (IOBTYP(JWOP(1,IG)) .EQ. JTACT .AND.
+     &       IOBTYP(JWOP(2,IG)) .EQ. JTACT) ACTACT = .TRUE.
+      END DO
+      IF (ACTACT .AND. (FLAG(19) .OR. .NOT. FLAG(37))) THEN
+         WRITE (LUPRI,'(/A/A)')
+     &   ' INFO: first order (update) optimization is not used because'
+     &   //' of active-active',' orbital rotations (RAS or .ACTROT);'
+     &   //' NEO optimization is used.'
+      END IF
+      UPDATE = FLAG(19) .AND. .NOT. ACTACT
 C     FIRSTO: first order optimization from start (.1STORDER),
 C             i.e. no second order NEO iteration before SIRUPD
-      FIRSTO = FLAG(19)
+      FIRSTO = UPDATE
 C     TRACIS: .TRACI temporarily switched off for UPDATE in local region
       TRACIS = .FALSE.
       ITRLSV = ITRLVL
@@ -951,9 +970,10 @@ C     (.UPDATE) and possible: ground state, one root, no core hole
 C     (NEO cannot be resumed after UPDATE for more roots, and
 C     the update would not stay on an excited or core hole state),
 C     and not .NR ALWAYS (e.g. for saddle points), and not after
-C     MXUPST stagnations of the update in this optimization.
+C     MXUPST stagnations of the update in this optimization, and
+C     not with active-active rotations (ACTACT, see above).
       UPDOK = .NOT. FLAG(37) .AND. ISTATE .EQ. 1 .AND. NROOTS .EQ. 1
-     &        .AND. NUPDST .LT. MXUPST
+     &        .AND. NUPDST .LT. MXUPST .AND. .NOT. ACTACT
      &        .AND. .NOT. CORHOL .AND. .NOT. CORRLX .AND. .NOT. NRALW
       IF (UPDOK .AND. FLAG(15)
      &    .AND. CHKSTP .AND. ITMACN .GT. 1 .AND. ITBCK .EQ. 0) THEN
