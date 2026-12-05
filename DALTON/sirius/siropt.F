@@ -64,7 +64,7 @@ C
 #include "thrldp.h"
       PARAMETER (MAXBCK = 5)
       PARAMETER (FAKABS = 0.40D0, STPABS = 0.20D0)
-      PARAMETER (STPLCL = 0.15D0, SHFLCL = 1.D-3)
+      PARAMETER (STPLCL = 0.15D0, SHFLCL = 1.D-3, RATTRC = 0.1D0)
       PARAMETER (D0 = 0.D0, D1 = 1.D0, D2 = 2.0D0)
 #include "iratdef.h"
 #include "dummy.h"
@@ -105,7 +105,7 @@ C *** local:
       CHARACTER*8 STAR8, RTNLBL(2)
       CHARACTER*8 WF_TYPE
       LOGICAL ABSORP, UPDATE, SOLVNT, GEOWLK, RHF_CALC, FIRSTO, TRACIS
-      LOGICAL CHKSTP, DONR, NRALW,   LOCAL
+      LOGICAL CHKSTP, DONR, NRALW,   LOCAL, UPDOK
 C *** data:
       DATA STAR8/'********'/
 C
@@ -718,6 +718,9 @@ C           otherwise CHKSTP would be false
      &            RATCHK, ' We must therefore recalculate gradient.'
                   UPDATE = .FALSE.
                   DONR = NRALW
+C                 Dec 2026 hjaaj: restore .TRACI switched off for UPDATE
+                  IF (TRACIS) FLAG(15) = .TRUE.
+                  TRACIS = .FALSE.
 Chj-sep99: next 3 lines work, the rest from go to 100 to 'ELSE' does not, why???
                   CHKSTP = .FALSE.
                   itrlvl = itrlsv
@@ -766,6 +769,9 @@ C
          ISTEP  = 0
          UPDATE = .FALSE.
          DONR   = NRALW
+C        Dec 2026 hjaaj: restore .TRACI switched off for UPDATE
+         IF (TRACIS) FLAG(15) = .TRUE.
+         TRACIS = .FALSE.
          ITRLVL = ITRLSV
          ITBCK  = ITBCK + 1
          IF (ITBCK.LE.MAXBCK) THEN
@@ -911,6 +917,29 @@ C     second order step
 C ************************************************************
 C
 C
+C     Dec 2026 hjaaj: UPDST needs NEWORB = exp(-ROTKAPPA) OLDORB for
+C     the step of this macro iteration, i.e. no transformation to
+C     natural orbitals (.TRACI) in SIRSAV. If the ratio of the last
+C     step is good, we may reach the local region with this step:
+C     switch .TRACI off tentatively, such that UPDATE can be activated
+C     already in next macro iteration. .TRACI is restored below
+C     if the local region is not reached.
+C
+C     Dec 2026 hjaaj: UPDOK: switch to UPDATE in local region requested
+C     (.UPDATE) and possible: ground state, one root, no core hole
+C     (NEO cannot be resumed after UPDATE for more roots, and
+C     the update would not stay on an excited or core hole state),
+C     and not .NR ALWAYS (e.g. for saddle points).
+      UPDOK = .NOT. FLAG(37) .AND. ISTATE .EQ. 1 .AND. NROOTS .EQ. 1
+     &        .AND. .NOT. CORHOL .AND. .NOT. CORRLX .AND. .NOT. NRALW
+      IF (UPDOK .AND. FLAG(15)
+     &    .AND. CHKSTP .AND. ITMACN .GT. 1 .AND. ITBCK .EQ. 0) THEN
+         IF (ABS(DINFO(6) - D1) .LT. RATTRC) THEN
+            FLAG(15) = .FALSE.
+            TRACIS   = .TRUE.
+         END IF
+      END IF
+C
       IF (DONR) THEN
          CALL SIRNR (WRK(KCREF),WRK(KGTOT),WRK(KCMO),WRK(KCINDX),
      *               WRK(KDV),WRK(KPV),
@@ -974,8 +1003,8 @@ C
 C     Test if switch to update method or switch to NR linear equations
 C     (condition: local region, defined as step .le. STPLCL*RTRUST)
 C
-      IF (.NOT. DOMCSRDFT) THEN
       ! Oct 2019 hjaaj: DONR is not working for excited state MCsrDFT ...
+      ! Dec 2026 hjaaj: ... but UPDATE is (gradient fully implemented)
       IF (.NOT.FLAG(37) .OR. .NOT.FLAG(38) .OR. .NOT.NRALW) THEN
 C     If (not noupdate or not neo_always or not nr_always) then
          LOCAL = (STPLEN .LT. STPLCL*RTRUST .AND. STPC .LT. STPO)
@@ -986,7 +1015,7 @@ C     If (not noupdate or not neo_always or not nr_always) then
          LOCAL = LOCAL .AND. (ABS(SHFLVL) .LT. SHFLCL)
          LOCAL = LOCAL .AND. ITBCK .EQ. 0
          IF ( LOCAL ) THEN
-            IF (.NOT. FLAG(37) .AND. FLAG(15)) THEN
+            IF (UPDOK .AND. FLAG(15)) THEN
 C              Nov 2026 hjaaj: UPDST needs NEWORB = exp(-ROTKAPPA) OLDORB,
 C              which is not true after transformation to natural orbitals
 C              in SIRSAV; switch off .TRACI and activate UPDATE after
@@ -996,12 +1025,16 @@ C              the next NEO iteration.
      &         ' UPDATE will be activated after next NEO iteration'
                FLAG(15) = .FALSE.
                TRACIS   = .TRUE.
-            ELSE IF (.NOT. FLAG(37)) THEN
+            ELSE IF (UPDOK) THEN
                WRITE (LUPRI,'(/A)') ' Local region, UPDATE activated'
+               IF (TRACIS) WRITE (LUPRI,'(A)')
+     &         ' (transformation to natural orbitals (.TRACI)'//
+     &         ' was switched off for this step)'
                UPDATE = .TRUE.
                DONR   = .FALSE.
                ITRLVL = 0
-            ELSE IF (.NOT. FLAG(38) .AND. ISTATE .GT. 1) THEN
+            ELSE IF (.NOT. FLAG(38) .AND. ISTATE .GT. 1
+     &               .AND. .NOT. DOMCSRDFT) THEN
 C              ... no reason to switch to NR for ground state
                IF (.NOT.DONR)
      &            WRITE (LUPRI,'(/A)') ' Local region, DONR activated'
@@ -1012,8 +1045,13 @@ C              ... no reason to switch to NR for ground state
                ! because info about lower lying roots have been lost
             END IF
          END IF
+         IF (.NOT. LOCAL .AND. TRACIS) THEN
+C           Dec 2026 hjaaj: local region not reached,
+C           restore .TRACI switched off tentatively above
+            FLAG(15) = .TRUE.
+            TRACIS   = .FALSE.
+         END IF
       END IF
-      END IF ! IF (.NOT. DOMCSRDFT) THEN
 C
 C save information for final summary print-out
 C
@@ -1051,6 +1089,34 @@ C
      *       /T11,'CI electronic energy:',F30.15,
      *       /T11,'CI total energy:     ',F30.15)
 C
+      IF (ICONV .GT. 0 .AND. TRACIS) THEN
+C        Dec 2026 hjaaj: converged with .TRACI switched off for the
+C        switch to UPDATE: transform to natural orbitals now, as
+C        SIRUPD does after the last update iteration.
+         FLAG(15) = .TRUE.
+         TRACIS   = .FALSE.
+         UPDATE   = .FALSE.
+         KXKAPU = KWU
+         KCREFU = KXKAPU + NWOPT
+         LCREFU = LWU    - NWOPT
+         IF (NWOPT .GT. 0) CALL DZERO(WRK(KXKAPU),NWOPT)
+         IF (NCONF .GT. 0)
+     &      CALL DCOPY(NCONF,WRK(KCREF),1,WRK(KCREFU),1)
+         CALL SIRSAV('UPDSAVE',WRK(KCMO),DUMMY,DUMMY,DUMMY,WRK(KXKAPU),
+     &               WRK(KCINDX),WRK(KCREFU),LCREFU)
+         IF (FLAG(25)) THEN
+C           recalculate gradient etc. for SIRIFC in the natural
+C           orbitals (level 0 integrals are sufficient, converged)
+            WRITE (LUPRI,'(//A/)') ' ==> after transformation to'//
+     &         ' natural orbitals: recalculating gradient for SIRIFC'
+            ICONV  = 0
+            CHKSTP = .FALSE.
+            JTRLVL = 0
+            CALL TRACTL(JTRLVL,WRK(KCMO),WRK(KWU),LWU)
+            FLAG(14) = .TRUE. ! integral transformation not needed
+            GO TO 100
+         END IF
+      END IF
       IF (ICONV .GT. 0) GO TO 800
       IF (FLAG(20))     GO TO 890
       IF (ITBCK .GT. 0 .AND. ITBCK.LE.MAXBCK) GO TO 100

@@ -1942,6 +1942,10 @@ Some of the options also affect a QC-HF optimization.
 \item[\Key{NO ACTIVE-ACTIVE ROTATIONS}]
   No active-active rotations in RAS optimization.
 
+\item[\Key{NO UPDATE}]
+  No switch to first order (update) optimization in the local region
+  (cancels \quotekw{\Key{UPDATE}}).
+
 \item[\Key{NOTRACI}]
   Disable TRACI option (default : program decides).
 
@@ -2046,6 +2050,20 @@ Default: ICHECK = 2 when either \quotekw{\Key{STATE}} or \quotekw{\Key{SIMULT}} 
   p.~\pageref{ref-priinp})   to control output from this
   transformation.
 
+
+\item[\Key{UPDATE}]
+  Switch to first order (quasi-Newton update) optimization when the
+  local region of the second order (NEO) optimization has been reached,
+  i.e.\ when the NEO step is short compared to the trust radius and
+  the ratio between actual and predicted energy change is close to one.
+  The update iterations need only the energy and the gradient
+  (see \Key{1STORDER}), and thus replace the most expensive NEO
+  iterations with many micro iterations close to convergence.
+  The update optimization is controlled by \Sec{UPDATE},
+  see section~\ref{ref-updinp}.
+  If the update iterations have not converged after
+  \quotekw{\Key{MAX UPDATE ITERATIONS}}, the optimization continues
+  with NEO. Default: no switch to update.
 \end{description}
 
 
@@ -3061,6 +3079,43 @@ specified by the two transformation level keywords.
   \item[10:] Full transformation.
 \end{itemize}
 
+
+\pagebreak[3]
+\subsection{\label{ref-updinp}\Sec{UPDATE}}
+
+{\bf Purpose:}
+
+Settings for the first order (quasi-Newton update) optimization,
+which is activated with \quotekw{\Key{UPDATE}} (switch from NEO in the
+local region) or \quotekw{\Key{1STORDER}} (from the start) in
+\Sec{OPTIMIZATION}, see section~\ref{ref-optinp}.
+The \Sec{UPDATE} section does not itself activate the update
+optimization.
+The inverse Hessian is updated with SR1 updates, and the update
+is restarted with a fresh Hessian diagonal if a step is uphill or
+nearly orthogonal to the gradient (ground states only).
+
+\begin{description}
+\item[\Key{FIXED}]
+  Use a fixed approximate (diagonal) Hessian, no update.
+  Only linear convergence; for tests.
+
+\item[\Key{INVERSE}]
+  Start the update from the inverse of the diagonal Hessian
+  (with the reference CI vector projected out). This is the default.
+
+\item[\Key{MAX STEP}] Default: 0.4\\
+  \kw{READ (LUINP,*) STPMXU} \\
+  Maximum step length (trust radius) in the update iterations.
+
+\item[\Key{NEOHES}]
+  Only for \quotekw{\Key{UPDATE}}: start the update from the inverse of
+  the reduced Hessian of the last NEO iteration, completed with the
+  inverse diagonal Hessian outside the NEO reduced space.
+  Before December 2026 this was the default; in tests it gave slower
+  convergence than \quotekw{\Key{INVERSE}}.
+  After a restart of the update, the inverse diagonal Hessian is used.
+\end{description}
 
 \pagebreak[3]
 \subsection{\label{ref-cube}\Sec{CUBE}}

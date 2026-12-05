@@ -689,8 +689,12 @@ C
 C
 C********** Default values section UPDINP *****
 C
-C Default : do not switch to update
+C Default : do not switch to update (.UPDATE in *OPTIMIZATION)
       FLAG(37) = .TRUE.
+C Dec 2026 hjaaj: default is to start the update from the inverse
+C     diagonal Hessian (faster convergence in tests); *UPDATE .NEOHES
+C     for the old default (NEO reduced Hessian)
+      FLAG(57) = .TRUE.
       MAXUIT = 48
 C
 C********** Default values section SOLINP *****
@@ -3410,7 +3414,7 @@ C
 C 1-Oct 1987 Hans Agren
 C
 #include "implicit.h"
-      PARAMETER (NTABLE = 39)
+      PARAMETER (NTABLE = 41)
       CHARACTER WORD*7, WORD1*7, PROMPT*1, TABLE(NTABLE)*7,
      *          REWORD*12
       LOGICAL ALLOPT
@@ -3441,7 +3445,8 @@ C
      *            '.ORB_TR','.MCAVER','.SIMULT','.THRESH','.OLSEN ',
      *            '.TRACI ','.FOCKDI','.NOTRAC','.CI PHP','.NO ACT',
      *            '.DETERM','.NATONL','.FOCKON','.CI PRO','.SUPSYM',
-     &            '.THRSSY','.MAXRL ','.1STORD','.MAX UP'/
+     &            '.THRSSY','.MAXRL ','.1STORD','.MAX UP','.UPDATE',
+     &            '.NO UPD'/
 C
 C Internal flags
       IFNSIM = 0
@@ -3461,7 +3466,8 @@ C
                   GO TO (101,102,103,104,105,106,107,108,109,110,
      *                   111,112,113,114,115,116,117,118,119,120,
      *                   121,122,123,124,125,126,127,128,129,130,
-     *                   131,132,133,134,135,136,137,138,139), II
+     *                   131,132,133,134,135,136,137,138,139,140,
+     *                   141), II
                END IF
             END DO
             IF (WORD .EQ. '.OPTION') THEN
@@ -3776,6 +3782,15 @@ C *** Option 39 >MAX UP< max # of first order (update) iterations
       IF (MAXUIT .NE. 48) WRITE(LUPRI,'(/A,I0)')
      &   ' Maximum number of first order (update) iterations'//
      &   ' changed from default 48 to ',MAXUIT
+      GO TO 100
+C
+C *** Option 40 >UPDATE< switch to first order (update) optimization
+C                        in the local region (settings in *UPDATE)
+  140 FLAG(37) = .FALSE.
+      GO TO 100
+C
+C *** Option 41 >NO UPD< no switch to update in the local region
+  141 FLAG(37) = .TRUE.
       GO TO 100
 C
  9000 CONTINUE
@@ -4776,7 +4791,7 @@ C
 C
 C -- local variables and constants
 C
-      PARAMETER (NTABLE = 3)
+      PARAMETER (NTABLE = 4)
       CHARACTER WORD*7, WORD1*7, PROMPT*1, TABLE(NTABLE)*7
       LOGICAL ALLOPT
 C
@@ -4790,9 +4805,11 @@ C
 #include "infinp.h"
 #include "infopt.h"
 C
-      DATA TABLE /'.FIXED ','.INVERS','.MAX ST'/
+      DATA TABLE /'.FIXED ','.INVERS','.MAX ST','.NEOHES'/
 C
-      FLAG(37) = .FALSE.
+C     Dec 2026 hjaaj: *UPDATE only modifies the settings for the
+C     update method, which is activated with .UPDATE (local region)
+C     or .1STORDER (from start) in *OPTIMIZATION.
 C
 C     ***** PROCESS INPUT FOR UPDINP *****
 C
@@ -4805,7 +4822,7 @@ C
          IF (PROMPT .EQ. '.') THEN
             DO II = 1, NTABLE
                IF (TABLE(II) .EQ. WORD) THEN
-                  GO TO (101,102,103), II
+                  GO TO (101,102,103,104), II
                END IF
             END DO
             IF (WORD .EQ. '.OPTION') THEN
@@ -4833,7 +4850,14 @@ C *** Option 1 >FIXED <  Use fixed hessian
       GO TO 100
 C
 C *** Option 2 >INVERS<  Use inverse hessian diagonal as start for update
+C                        (default since Dec 2026)
   102 FLAG(57) = .TRUE.
+      GO TO 100
+C
+C *** Option 4 >NEOHES<  Use the inverse of the NEO reduced hessian
+C                        (+ inverse hessian diagonal in the orthogonal
+C                        complement) as start for update
+  104 FLAG(57) = .FALSE.
       GO TO 100
 C
 C *** Option 3 >MAX ST<  Maximum step length (trust radius) in update
@@ -5955,6 +5979,8 @@ C
          END IF
          WRITE(IWUNIT,2500) MAXJT
          IF (FLAG(19)) WRITE(IWUNIT,2510) MAXUIT
+         IF (.NOT. FLAG(19) .AND. .NOT. FLAG(37))
+     &      WRITE(IWUNIT,2520) MAXUIT
          IF (JOLSEN) WRITE(IWUNIT,2550)
          IF (MAXPHP.GT.1) THEN
             WRITE(IWUNIT,2560) MAXPHP
@@ -5996,6 +6022,9 @@ C
      &       /5X,'Threshold for SCF convergence ',1P,D12.2)
  2500 FORMAT(/5X,'Maximum number of NEO/NR iterations',I4)
  2510 FORMAT(/5X,'Maximum number of update iterations (.1STORDER)',I6)
+ 2520 FORMAT(/5X,'Switch to first order (update) optimization in',
+     &       ' the local region (.UPDATE);',
+     &       /5X,'maximum number of update iterations',I6)
  2550 FORMAT(/5X,'CI trial vectors are generated with the Olsen',
      &       ' algorithm.')
  2560 FORMAT(/5X,'Dimension of CI PHP subspace' :,I6)

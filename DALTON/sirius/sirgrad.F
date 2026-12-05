@@ -2744,7 +2744,21 @@ C
       CALL GETTIM (T0,W0)
 C
       IF (ADDSRI) THEN
-         call quit('UPDGRD not implemented yet for srDFT')
+         IF (ICTL .NE. 0) THEN
+            call quit('UPDGRD not implemented yet for srDFT')
+         END IF
+C        Dec 2026 hjaaj: for srDFT use GRAD, which has the
+C        srDFT contributions to energy and gradient.
+C        (GRAD also writes the Hessian diagonal to LUIT2.)
+         KFCAC = 1
+         KH2AC = KFCAC + 2*NNASHX
+         KWG   = KH2AC + NNASHX*NNASHX
+         LWG   = LFREE - KWG
+         IF (LWG .LE. 0) CALL ERRWRK('UPDGRD srDFT',KWG,LFREE)
+         CALL GRAD(CREF,CMO,INDXCI,DV,PV,FC,FV,FQ,WRK(KFCAC),
+     &             WRK(KH2AC),G,EMCMY,EMCACT,WRK(KWG),LWG)
+         CALL QEXIT('UPDGRD')
+         RETURN
       END IF
 C
       IF (ICTL.EQ.0) THEN

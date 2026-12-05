@@ -40,25 +40,26 @@ f.add(from_string = 'Occupancies of natural orbitals',
       ignore_sign = True,
       abs_tolerance = 1.0e-5)
 
+# populations etc. are linear in the wave function error (gradient threshold 1.0e-5)
 f.add(from_string = 'MO gross populations of atomic GTO shells',
       to_string = 'End of orbital population output',
-      abs_tolerance = 1.0e-5)
+      abs_tolerance = 2.0e-4)
 
 f.add(from_string = 'SIRIUS Population Analysis',
       to_string = 'Net, overlap, and gross populations',
-      abs_tolerance = 1.0e-5)
+      abs_tolerance = 2.0e-4)
 
 f.add(from_string = 'Total gross populations of AO basis',
       to_string = 'Sum = total electronic charge',
-      abs_tolerance = 1.0e-5)
+      abs_tolerance = 2.0e-4)
 
 f.add(from_string = 'Dipole moment analysis',
       to_string = 'Total dipole moment (Debye)',
-      abs_tolerance = 1.0e-5)
+      abs_tolerance = 2.0e-4)
 
 f.add(from_string = 'Quadrupole moment analysis',
       to_string = 'End of quadrupole',
-      abs_tolerance = 1.0e-5)
+      abs_tolerance = 2.0e-4)
 
 
 test.run(['energy_symm.dal'], ['H2O_cc-pVDZ.mol'], f={'out': f})

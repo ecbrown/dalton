@@ -20,9 +20,10 @@ f.add(string = 'Final MCSCF',
       rel_tolerance = 1.0e-8)
 
 # dipole
+# linear in the wave function error (gradient threshold 1.0e-5)
 f.add(from_string = 'Dipole moment components',
       num_lines = 8,
-      abs_tolerance = 1.0e-5)
+      abs_tolerance = 1.0e-4)
 
 # nuc
 f.add(string = 'Nuclear repulsion energy :',

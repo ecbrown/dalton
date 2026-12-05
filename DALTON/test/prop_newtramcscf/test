@@ -31,8 +31,9 @@ f.add(re = 'Hartree-Fock .*total energy',
       rel_tolerance = 1.0e-10)
 f.add(string = 'MP2 second order energy',
       rel_tolerance = 1.0e-10)
-f.add(string = 'Total MCSCF energy',
-      rel_tolerance = 1.0e-8)
+# final energy only (never check intermediate iteration energies)
+f.add(string = 'Final MCSCF energy',
+      rel_tolerance = 1.0e-10)
 
 f.add(string = '"New" (from 1988!) integral transformation used',
       rel_tolerance = 1.0e-2)

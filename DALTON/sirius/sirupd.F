@@ -515,8 +515,14 @@ C
      &   STATUS=ISTAT)
       IF (ISTAT .EQ. 0) READ (ENVVAL,*) COSMIN
 #endif
-      UPDRST = UPDRST .AND. FIRST1
-C     ... EACT0 (for diagonal on LUIT2) only defined if FIRST1
+C     ... EACT0 (for diagonal on LUIT2) only defined if FIRST1;
+C     Dec 2026 hjaaj: also restart in *UPDATE after NEO (not FIRST1)
+C     if fresh diagonal (RSTDIA: GRAD gives EACT and the diagonal on
+C     LUIT2), ground state only: for excited states the CI diagonal
+C     has negative elements and every step would give a restart.
+C     (Without restart nothing in *UPDATE catches an uphill step.)
+      UPDRST = UPDRST .AND.
+     &        (FIRST1 .OR. (RSTDIA .AND. ISTATE .EQ. 1))
       IF (UPDRST .AND. RSTDIA) WRITE (LUPRI,'(10X,A)')
      &   'Fresh Hessian diagonal at restart'
       IF (UPDRST .AND. RSTNO) WRITE (LUPRI,'(10X,A)')
@@ -768,7 +774,10 @@ C
       IF (NCONF .GT. 1) WRITE (LUPRI,'(A,F10.5)')
      *' Norm of wave function in PC representation            :',CSCAL
 
-      IF (ABS(DP1EMC) .LT. DP1LIM_local*ABS(EMCSCF)) THEN
+C     Dec 2026 hjaaj: reset only if also the actual energy change is
+C     small; a reliable uphill energy change must give a back step.
+      IF (ABS(DP1EMC) .LT. DP1LIM_local*ABS(EMCSCF) .AND.
+     &    ABS(DEMC)   .LT. DP1LIM_local*ABS(EMCSCF)) THEN
          D1RAT = D1
          RATIO = D1
          WRITE (LUPRI,'(/A)') ' Both ratios reset to one because'//
