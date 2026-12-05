@@ -1136,10 +1136,17 @@ C              fresh gradient and Hessian diagonal (on LUIT2)
                KWG   = KH2AC + NNASHX*NNASHX
                LWG   = LFREE - KWG
                IF (LWG .LE. 0) CALL ERRWRK('SIRUPD restart',KWG,LFREE)
+C              Dec 2026 hjaaj: the exact orbital Hessian diagonal
+C              (.EXACTDIAGONAL, FLAG(12)) needs more MO integrals than
+C              the level 0 transformation in update iterations; use
+C              the Fock type diagonal at restart (NXTH2M error before).
+               LSAVE = FLAG(12)
+               FLAG(12) = .FALSE.
                CALL GRAD(WRK(KRSTC),CMO1,INDXCI,WRK(KDV),WRK(KPV),
      &                   WRK(KFC),WRK(KFV),WRK(KFQ),WRK(KFCAC),
      &                   WRK(KH2AC),WRK(KRSTG),EMY,EACTIV,.FALSE.,
      &                   WRK(KWG),LWG)
+               FLAG(12) = LSAVE
                IF (EMBEDDING) CALL GRAD_EMBEDDING(WRK(KRSTC),CMO1,
      &            INDXCI,WRK(KDV),WRK(KRSTG),ESOLT,WRK(KERLM),
      &            WRK(KWG),LWG)

@@ -3,7 +3,8 @@
 #    -----------
 #    Molecule:         H2O
 #    Wave Functions:   RHF, SOS-MP2, and MCSCF (CAS) / cc-pVDZ
-#    Test Purpose:     Check MCSCF energy calculation and popana with symmetry and .NUCMOD, .SOSMP2 options
+#    Test Purpose:     Check MCSCF energy calculation and popana with symmetry and .NUCMOD, .SOSMP2,
+#                      and .EXACTDIAGONAL options
 
 import os
 import sys

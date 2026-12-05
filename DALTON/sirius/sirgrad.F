@@ -1206,7 +1206,10 @@ C
       IF (NSSHA .GT. 0) THEN
          IOFFA = IORB(ISYMA) + NOCC(ISYMA)
          DO 105 IA = IOFFA + 1, IOFFA + NSSHA
-            INDXO = KLWOP(ICW,ICH(IA))
+C           Dec 2026 hjaaj: was KLWOP(ICW,ICH(IA)), but ICH is zero
+C           for secondary orbitals (out-of-bounds index, SIGSEGV);
+C           second index of KLWOP is ISW - NISHT (see MAKE_KLWOP).
+            INDXO = KLWOP(ICW,ISW(IA)-NISHT)
             IF (INDXO.GT.0) THEN
                ORDIAG(INDXO) = ORDIAG(INDXO) - D4*H2CD(IA,IA)
             END IF
