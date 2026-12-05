@@ -58,6 +58,10 @@ def parse_wfx_diff(text):
     for line in text.splitlines():
         if '@  QTAIM In-Memory vs WFX' in line:
             dn = float(line.split('max|dN| =')[1].split()[0].replace('D', 'E'))
+            if 'dE_IQA not available' in line:
+                # (in-memory status, file status) in place of the energy difference
+                words = line.split('status in memory =')[1].replace(',', ' ').split()
+                return dn, (int(words[0]), int(words[-1]))
             de = float(line.split('max|dE_IQA| =')[1].split()[0].replace('D', 'E'))
             return dn, de
     return None, None
@@ -73,6 +77,10 @@ if not test.skip_run:
         dn_rt, de_rt = parse_wfx_diff(t_wfx)
         if a1_m is None or a1_w is None or ell is None or dn_rt is None:
             sys.stderr.write('ERROR: missing QTAIM table in %s\n' % geom)
+            test.return_code += 1
+            continue
+        if isinstance(de_rt, tuple):
+            sys.stderr.write('ERROR: %s IQA unavailable, status %s\n' % (geom, de_rt))
             test.return_code += 1
             continue
         dn_runs = max(abs(a1_m[0] - a1_w[0]), abs(a2_m[0] - a2_w[0]), dn_rt)
@@ -93,8 +101,10 @@ if not test.skip_run:
     if a1_k is None or ell_k is None or dn_k is None:
         sys.stderr.write('ERROR: missing QTAIM table in krgas_wfx_B2m_STO3G_R800.out\n')
         test.return_code += 1
-    elif dn_k > 1.0e-11 or de_k > 1.0e-11 or ell_k > 1.0e-10 or abs(a1_k[1] + 0.5) > 1.0e-4:
-        sys.stderr.write('ERROR: KR-GASSCF check failed dN=%.2e dE=%.2e ellip=%.2e Q=%.6f\n'
+    # 2C-BP1E has spin-orbit coupling: libqtaim >= 1.7.0 takes no pair density from such a
+    # file (-8), so only the in-memory analysis (status 0) carries IQA energies
+    elif dn_k > 1.0e-11 or de_k != (0, -8) or ell_k > 1.0e-10 or abs(a1_k[1] + 0.5) > 1.0e-4:
+        sys.stderr.write('ERROR: KR-GASSCF check failed dN=%.2e IQA status=%s ellip=%.2e Q=%.6f\n'
                          % (dn_k, de_k, ell_k, a1_k[1]))
         test.return_code += 1
 

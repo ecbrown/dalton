@@ -709,6 +709,9 @@ endif()
     add_dalton_runtest(krgasscf_davidson_restart     "dalton;runtest;mcscf;medium")
     add_dalton_runtest(aim_current_gauge             "dalton;runtest;aim;rsp;short")
     add_dalton_runtest(aim_qtaim_iqa3d               "dalton;runtest;aim;mcscf;rsp;short")
+    # the adaptive basin integration of libqtaim takes far longer than the CTest default of 1500 s
+    set_tests_properties(aim_qtaim_iqa3d PROPERTIES TIMEOUT 28800)
+    add_dalton_runtest(aim_qtaim_asym                "dalton;runtest;aim;short")
 
 # some srdft tests
     add_dalton_test(energy_srpbe0_mp2                       "dalton;srdft;energy;short;parallel;essential")

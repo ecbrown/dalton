@@ -30,6 +30,7 @@ module qtaim_dalton_bridge
 
   ! Status codes (QTAIM.h enum qtaim_status)
   integer(c_int32_t), parameter, public :: QTAIM_OK           =  0_c_int32_t
+  integer(c_int32_t), parameter, public :: QTAIM_ERR_UNSUPPORTED = -8_c_int32_t
   integer(c_int32_t), parameter, public :: QTAIM_ERR_ARG      = -1_c_int32_t
   integer(c_int32_t), parameter, public :: QTAIM_ERR_NOMEM    = -2_c_int32_t
   integer(c_int32_t), parameter, public :: QTAIM_ERR_RANGE    = -3_c_int32_t

@@ -158,7 +158,7 @@
   Hans Agren,                  KTH Stockholm,             Sweden      (SIRIUS module, RESPONS, MC-SCRF solvation)
  --------------------------------------------------------------------------------
 
-     Date and time (Linux)  : Fri Dec  4 13:22:30 2026
+     Date and time (Linux)  : Fri Dec  4 21:16:58 2026
      Host name              : omarchy                                 
 
  * Work memory size             :  2048000000 = 15.259 gigabytes.
@@ -185,9 +185,9 @@ Compilation information
  C++ compiler             | /usr/bin/mpicxx
  C++ compiler version     | unknown
  Static linking           | OFF
- Last Git revision        | 7609081232148a5682a400313da66fa80b545cf1
+ Last Git revision        | d7402df1725da12cd3ff41469bd019fb498aa3bd
  Git branch               | ecbrown
- Configuration time       | 2026-12-04 12:20:25.239560
+ Configuration time       | 2026-12-04 20:43:58.920159
 
  * Sequential calculation.
 
@@ -599,7 +599,7 @@ Calculation of 2-electron integrals are postponed until they are needed.
  **********************************************************************
 
  
-     Date and time (Linux)  : Fri Dec  4 13:22:30 2026
+     Date and time (Linux)  : Fri Dec  4 21:16:58 2026
      Host name              : omarchy                                 
 
  Title lines from ".mol" input file:
@@ -789,7 +789,7 @@ Calculating AOSUPINT
 --------------------------------------------------------------------------------
 
 
- CPU and wall time for SCF :       0.005       0.006
+ CPU and wall time for SCF :       0.004       0.006
 
 
  SO integrals use charges:
@@ -870,7 +870,7 @@ Calculating AOSUPINT
 --------------------------------------------------------------------------------
 
 
- CPU and wall time for MCSCF :       4.235       8.631
+ CPU and wall time for MCSCF :       3.972       4.672
 
 
                        .------------------------------------.
@@ -930,11 +930,11 @@ POPANA: Occupation of active orbitals:
                Total dipole moment (a.u.)  =   0.000000
                Total dipole moment (Debye) =   0.000000
 
-  Total CPU  time used in SIRIUS :   4.24 seconds
-  Total wall time used in SIRIUS :   8.64 seconds
+  Total CPU  time used in SIRIUS :   3.98 seconds
+  Total wall time used in SIRIUS :   4.68 seconds
 
  
-     Date and time (Linux)  : Fri Dec  4 13:22:39 2026
+     Date and time (Linux)  : Fri Dec  4 21:17:02 2026
      Host name              : omarchy                                 
 
 
@@ -986,8 +986,8 @@ POPANA: Occupation of active orbitals:
  ====================================================================
 
 
-  Total CPU  time used in RESPONSE:   3.80 seconds
-  Total wall time used in RESPONSE:   5.09 seconds
+  Total CPU  time used in RESPONSE:   3.60 seconds
+  Total wall time used in RESPONSE:   3.61 seconds
 
 
                    .-------------------------------------------.
@@ -1022,22 +1022,22 @@ POPANA: Occupation of active orbitals:
 @  QTAIM Raw-Prim Orthonorm. max|C S C^T - I| =   1.33227D-15   Disk-Free(.NOWFX) =F
 @  QTAIM Active 2-RDM Cumulant: N_inact =   0   N_act =  10   Tr(P2_act) =  110.0000000000
 @  QTAIM Certified Topology (n, b, r, c) =   2   1   0   0   Euler (n-b+r-c) =  1
-@  QTAIM Certified (3,-1) BCP r_b =   0.000000   0.000000   0.000000  rho =   0.00086681  lap =   0.00224750  ellip =  2.220D-15  r_K =  6.94D-12
+@  QTAIM Certified (3,-1) BCP r_b =   0.000000   0.000000  -0.000000  rho =   0.00086681  lap =   0.00224750  ellip =  2.220D-15  r_K =  6.93D-12
 
 @  QTAIM Atomic Basins & 3D Punctured-Maxwell IQA Decomposition (au):
 @  Atom       N(Omega_A)        Q(Omega_A)       M_1z(Omega_A)      G(Omega_A)        L(Omega_A)       V_IQA(Omega_A)     E_IQA(Omega_A)
-@  1 B2        5.4999999970     -0.4999999970     -0.0670429097     25.8547756653      0.0000000049    -49.8629285815    -24.0081529162
-@  2 B2        5.4999999970     -0.4999999970      0.0670429097     25.8547756653      0.0000000049    -49.8629285815    -24.0081529162
-@  QTAIM Sum_A N(Omega_A)  =   10.999999994085   N_elec =   11   dN =  -5.91522D-09
-@  QTAIM Sum_A Q(Omega_A)  =   -0.999999994085   Sum_A L =   9.70832D-09   max|L| =   4.85416D-09
-@  QTAIM Sum_A G(Omega_A)  =   51.709551330689   Sum_A V_IQA(Omega_A) =  -99.725857163032
-@  QTAIM Sum_A E_IQA(A)    =  -48.016305832343   E_ref(Dalton) =  -48.016315016867   dE_IQA =   9.18452D-06
-@  QTAIM Basin Convergence (tol_N = 5.0D-05 e, tol_E = 3.0D-03 Ha, max. 400000 rays/atom):
+@  1 B2        5.5000000065     -0.5000000065     -0.0670428720     25.8547756712     -0.0000000058    -49.8629287899    -24.0081531187
+@  2 B2        5.5000000065     -0.5000000065      0.0670428720     25.8547756712     -0.0000000058    -49.8629287899    -24.0081531187
+@  QTAIM Sum_A N(Omega_A)  =   11.000000013025   N_elec =   11   dN =   1.30248D-08
+@  QTAIM Sum_A Q(Omega_A)  =   -1.000000013025   Sum_A L =  -1.16316D-08   max|L| =   5.81580D-09
+@  QTAIM Sum_A G(Omega_A)  =   51.709551342405   Sum_A V_IQA(Omega_A) =  -99.725857579783
+@  QTAIM Sum_A E_IQA(A)    =  -48.016306237378   E_ref(Dalton) =  -48.016315016867   dE_IQA =   8.77949D-06
+@  QTAIM Basin Convergence (tol_N = 5.0D-05 e, tol_E = 3.0D-04 Ha, max. 400000 rays/atom):
 @  Atom  Conv   AngErr N    AngErr E    RadErr N    RadErr L    RadErr E   BadPanels      Rays
-@   1  T    1.63D-07    7.96D-07    1.80D-08    8.07D-07    1.99D-07           0     10240
-@   2  T    1.63D-07    7.96D-07    1.80D-08    8.07D-07    1.99D-07           0     10240
+@   1  T    1.05D-09    9.62D-08    2.08D-08    8.19D-07    2.11D-07           0      3330
+@   2  T    1.05D-09    9.62D-08    2.08D-08    8.19D-07    2.11D-07           0      3330
 @  QTAIM: all atomic basins met the angular tolerances
-@  QTAIM In-Memory vs WFX  : fmt = QTAIM-WFX-3.0   max|dN| =   0.00000D+00   max|dE_IQA| =   3.55271D-15
+@  QTAIM In-Memory vs WFX  : fmt = QTAIM-WFX-3.0   max|dN| =   2.71783D-13   dE_IQA not available; status in memory =   0, file =  -8
  --------------------------------------------------------------------
  ====================================================================
 
@@ -1047,9 +1047,9 @@ POPANA: Occupation of active orbitals:
                    | End of QTAIM & Expanded WFX Section (AIM) |
                    `-------------------------------------------'
 
-  Total CPU  time used in DALTON:  5 minutes 49 seconds
-  Total wall time used in DALTON:  7 minutes 40 seconds
+  Total CPU  time used in DALTON:  2 minutes 20 seconds
+  Total wall time used in DALTON:  1 minute  45 seconds
 
  
-     Date and time (Linux)  : Fri Dec  4 13:30:11 2026
+     Date and time (Linux)  : Fri Dec  4 21:18:42 2026
      Host name              : omarchy                                 

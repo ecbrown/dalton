@@ -1268,7 +1268,7 @@ contains
     integer(c_int32_t) :: fmt_wfx_c, rep_wfx_c, st_wfx_c
     real(c_double)     :: oerr_c, oerr_wfx_c, summary_c(4), summary_wfx_c(4)
     real(c_double),     allocatable         :: report_c(:,:), report_wfx_c(:,:)
-    integer(c_int32_t) :: n_unique_c, n_unconv_c, n_unconv_wfx_c
+    integer(c_int32_t) :: n_unique_c, n_unconv_c, n_unconv_wfx_c, rc_basin_c
 
     real(c_double),     allocatable         :: z_c(:), xyz_c(:), exp_c(:), occ_ext_c(:)
     integer(c_int32_t), allocatable         :: pcent0_c(:)
@@ -1395,6 +1395,11 @@ contains
     end if
 
     n_cps_c = qtaim_find_critical_points(ctx, wfn_mem, 256_c_int32_t, cps_mem, nbrc_c, euler_c)
+    if (n_cps_c < 0) then
+      write(lupri, '(A,I6)') '@  QTAIM WARNING: critical-point search failed, status =', n_cps_c
+    else if (euler_c /= 1) then
+      write(lupri, '(A)') '@  QTAIM WARNING: Poincare-Hopf sum is not 1: critical points are missing'
+    end if
     if (n_cps_c > 0) then
       write(lupri, '(A,4I4,A,I3)') &
         '@  QTAIM Certified Topology (n, b, r, c) =', &
@@ -1417,15 +1422,19 @@ contains
     end if
 
     do_iqa_c = merge(1_c_int32_t, 0_c_int32_t, laim_iqa3d)
-    ! same atoms and summary as qtaim_integrate_basins (maximal symmetry),
-    ! with each basin's convergence report kept
+    ! every atom is integrated by itself (no symmetry reuse), to tol_E = 3e-4 hartree,
+    ! keeping each basin's convergence report
     allocate(report_c(9, n_nuc))
     rc_c = qtaim_host_integrate_basins( &
              ctx, wfn_mem, z_c, xyz_c, int(qtaim_ntheta, c_int32_t), &
              int(qtaim_nphi, c_int32_t), int(qtaim_nrad, c_int32_t), &
              do_iqa_c, QTAIM_SYM_MAXIMAL, 1_c_int32_t, atoms_mem, n_unique_c, &
              c_null_ptr, summary_c, report_c, n_unconv_c)
-    if (rc_c /= QTAIM_OK) then
+    rc_basin_c = rc_c
+    if (rc_c == QTAIM_ERR_UNSUPPORTED) then
+      write(lupri, '(/A)') '@  QTAIM WARNING: IQA not available (status -8): the data do not determine the'
+      write(lupri, '(A)')  '@  pair density (e.g. fractional occupations without an active 2-RDM); V_IQA, E_IQA are NaN'
+    else if (rc_c /= QTAIM_OK) then
       call qtaim_wfn_destroy(wfn_mem)
       call qtaim_ctx_destroy(ctx)
       write(lupri, '(/A,I6)') &
@@ -1480,7 +1489,7 @@ contains
     end if
 
     write(lupri, '(A)') &
-      '@  QTAIM Basin Convergence (tol_N = 5.0D-05 e, tol_E = 3.0D-03 Ha, max. 400000 rays/atom):'
+      '@  QTAIM Basin Convergence (tol_N = 5.0D-05 e, tol_E = 3.0D-04 Ha, max. 400000 rays/atom):'
     write(lupri, '(A)') &
       '@  Atom  Conv   AngErr N    AngErr E    RadErr N    RadErr L    RadErr E   BadPanels      Rays'
     do i = 1, n_nuc
@@ -1512,14 +1521,14 @@ contains
                  int(qtaim_nphi, c_int32_t), int(qtaim_nrad, c_int32_t), &
                  do_iqa_c, QTAIM_SYM_MAXIMAL, 1_c_int32_t, atoms_wfx, n_unique_c, &
                  c_null_ptr, summary_wfx_c, report_wfx_c, n_unconv_wfx_c)
-        if (rc_c /= QTAIM_OK) then
+        if (rc_c /= QTAIM_OK .and. rc_c /= QTAIM_ERR_UNSUPPORTED) then
           write(lupri, '(A,I6)') '@  QTAIM WARNING: basin integration of the WFX re-read failed, status =', rc_c
         else if (n_unconv_wfx_c > 0) then
           write(lupri, '(A,I0,A)') '@  QTAIM WARNING: ', n_unconv_wfx_c, &
             ' atomic basins of the WFX re-read did NOT converge'
         end if
         deallocate(report_wfx_c)
-        if (rc_c == QTAIM_OK) then
+        if (rc_c == QTAIM_OK .or. rc_c == QTAIM_ERR_UNSUPPORTED) then
           if (fmt_wfx_c == QTAIM_FMT_QTAIM_WFX_3) then
             fmt_label = 'QTAIM-WFX-3.0'
           else if (fmt_wfx_c == QTAIM_FMT_PGA_WFX_2_0) then
@@ -1529,11 +1538,20 @@ contains
           end if
           max_dn_wfx    = maxval(abs(atoms_mem(1:n_nuc)%N     - atoms_wfx(1:n_nuc)%N))
           max_deiqa_wfx = maxval(abs(atoms_mem(1:n_nuc)%E_IQA - atoms_wfx(1:n_nuc)%E_IQA))
-          write(lupri, '(A,A,A,1P,D14.5,A,D14.5)') &
-            '@  QTAIM In-Memory vs WFX  : fmt = ', trim(fmt_label), &
-            '   max|dN| =', max_dn_wfx, '   max|dE_IQA| =', max_deiqa_wfx
+          if (rc_c == QTAIM_OK .and. rc_basin_c == QTAIM_OK) then
+            write(lupri, '(A,A,A,1P,D14.5,A,D14.5)') &
+              '@  QTAIM In-Memory vs WFX  : fmt = ', trim(fmt_label), &
+              '   max|dN| =', max_dn_wfx, '   max|dE_IQA| =', max_deiqa_wfx
+          else
+            write(lupri, '(A,A,A,1P,D14.5,A,I4,A,I4)') &
+              '@  QTAIM In-Memory vs WFX  : fmt = ', trim(fmt_label), '   max|dN| =', max_dn_wfx, &
+              '   dE_IQA not available; status in memory =', rc_basin_c, ', file =', rc_c
+          end if
         end if
         call qtaim_wfn_destroy(wfn_wfx)
+      else
+        write(lupri, '(A,I6)') '@  QTAIM WARNING: the WFX file could not be re-read by libqtaim, status =', st_wfx_c
+        if (c_associated(wfn_wfx)) call qtaim_wfn_destroy(wfn_wfx)
       end if
       deallocate(atoms_wfx)
     end if
