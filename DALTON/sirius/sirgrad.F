@@ -2998,6 +2998,10 @@ C
      *               INDXCI,G,EMCACX,WRK(KWRK4),LWRK4)
 C        CALL CIGRAD(CREF,FCAC,H2AC,INDXCI,
 C    *               GCI,EMCACT,WRK,LFREE)
+C        Dec 2026 hjaaj: no orbital rotations: DV and PV are not
+C        calculated above (zero), use the active energy from CIGRAD
+C        (EMCACT was zero, giving wrong energies in update iterations).
+         IF (NWOPT .EQ. 0) EMCACT = EMCACX
          IF (SRDFT_SPINDNS) THEN
             KGS_CI = KWRK4
             KWRK5  = KGS_CI + NCONF

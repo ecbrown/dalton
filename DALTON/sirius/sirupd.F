@@ -532,6 +532,7 @@ C    INFDIM : MAXRL
 C    INFPRI : P4FLAG(*),P6FLAG(*)
 C    INFTAP : LUINF, ...
 C    dfterg.h : EDFTY, ESRDFTY
+C    dftcom.h : SRDFT_SPINDNS
 C    itinfo.h : IINFO, DINFO
 C    gnrinf.h : EMBEDDING
 C
@@ -545,6 +546,7 @@ C
 #include "infpri.h"
 #include "inftap.h"
 #include "dfterg.h"
+#include "dftcom.h"
 #include "itinfo.h"
 #include "gnrinf.h"
 C
@@ -638,8 +640,15 @@ C
       KCMO0 =KREF0+NVAR
       KRSTC =KCMO0+NCMOT
       KRSTG =KRSTC+NVAR
+C     Dec 2026 hjaaj: DV(:,2) = DS for open-shell srDFT
+C     (SRDFT_SPINDNS), as in SIROPT
+      IF (SRDFT_SPINDNS) THEN
+         NDV = 2
+      ELSE
+         NDV = 1
+      END IF
       KDV   =KRSTG+NVAR
-      KPV   =KDV  +NNASHX
+      KPV   =KDV  +NDV*NNASHX
       KCOR  =KPV  +NNASHX*NNASHX
       LCOR  =LFREE -KCOR
 C
@@ -655,7 +664,11 @@ C
       KCREF0=KCOR
       KFC   =KCREF0 +NVAR
       KFV   =KFC    +NNORBT
-      KFQ   =KFV    +NNORBT
+C     Dec 2026 hjaaj: as in SIROPT, FV(:,2) = FS if SRDFT_SPINDNS, and
+C     one more NNORBT matrix after FV (and FS) if SRHYBR and MCTYPE > 0
+      NFV   = NDV
+      IF (SRHYBR .AND. MCTYPE .GT. 0) NFV = NFV + 1
+      KFQ   =KFV    +NFV*NNORBT
       KXKAP =KFQ    +NASHT*NORBT
       KERLM =KXKAP  +NWOPT
       IF (FLAG(16)) THEN

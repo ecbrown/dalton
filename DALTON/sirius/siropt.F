@@ -2114,6 +2114,15 @@ C        2) if (absorption) check if absorption switched off
           CALL QUIT(
      &    '(OPTST) Error, restart information not found on SIRIUS.RST.')
          END IF
+         IF (LBLINF(2) .EQ. 'UPDSAVE ') THEN
+C           Dec 2026 hjaaj: restart after update iterations (SIRSAV
+C           'UPDSAVE'): the RESTART record contains only EMCOLD
+C           (previously "input statement requires too much data")
+            READ (LUIT1) EMCOLD
+            WRITE (LUPRI,'(/A,T50,F30.15)')
+     &      ' (OPTST) RESTART after update, Old MCSCF energy:',EMCOLD
+            GO TO 496
+         END IF
          READ (LUIT1) EMCOLD,DEPRED,BETA,RDUMMY,RTRUST,ITMAC
          WRITE (LUPRI,5000) EMCOLD,ITMAC,BETA,RTRUST,EMCOLD+DEPRED
       IF (LBLINF(2) .NE. STAR8) THEN
@@ -2135,6 +2144,7 @@ C           if (not always neo and not always nr) then
      *          ' *** Switched from NEO to NR in a previous iteration.'
          END IF
       END IF
+  496    CONTINUE
          TRCNO = .FALSE.
 C        ... no TRCNO when restart, presumably done in prev. iteration
       ELSE IF (ICSTRT.EQ.6) THEN

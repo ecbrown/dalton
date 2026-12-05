@@ -43,11 +43,14 @@ f.add(string = 'Final MCSCF energy:',
 f.add(string = 'Excited state polarizability requested TPALP=T')
 
 # excitation energies and excited state polarizabilities;
-# response equations are converged to 1.0D-03 only, hence the loose tolerances
+# response equations are converged to 1.0D-03 only, hence the loose tolerances;
+# the polarizabilities range up to 75 a.u., the errors scale with the largest
+# values, therefore the small values (below 1 a.u.) are not checked
 f.add(string = '@ State no., symmetry, excitation energy:',
       rel_tolerance = 1.0e-4)
 f.add(string = '@ < e | AB | f >  =',
-      rel_tolerance = 5.0e-3)
+      rel_tolerance = 5.0e-3,
+      ignore_below = 1.0)
 
 test.run(['rsp_excipolar.dal'], ['rsp_excipolar.mol'], f={'out': f})
 
