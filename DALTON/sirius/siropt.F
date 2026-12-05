@@ -106,7 +106,7 @@ C *** local:
       CHARACTER*8 STAR8, RTNLBL(2)
       CHARACTER*8 WF_TYPE
       LOGICAL ABSORP, UPDATE, SOLVNT, GEOWLK, RHF_CALC, FIRSTO, TRACIS
-      LOGICAL CHKSTP, DONR, NRALW,   LOCAL, UPDOK
+      LOGICAL CHKSTP, DONR, NRALW,   LOCAL, UPDOK, AFTUPD, LSAV12
 C *** data:
       DATA STAR8/'********'/
 C
@@ -212,6 +212,8 @@ C     NUPDST: number of stagnations of update (SIRUPD); after a
 C     stagnation NEO iterations until the local region is reached
 C     again, after MXUPST stagnations no more switches to UPDATE
       NUPDST = 0
+C     AFTUPD: gradient for SIRIFC after converged update iterations
+      AFTUPD = .FALSE.
       DONR   = NRALW
       UPDATE = FLAG(19)
 C     FIRSTO: first order optimization from start (.1STORDER),
@@ -535,10 +537,18 @@ C
       END IF
       IF (.NOT.UPDATE .OR. FIRSTO) THEN
 C        ... FIRSTO: GRAD writes diagonal Hessian to LUIT2 for SIRUPD
+C        Dec 2026 hjaaj: after converged update iterations only level 0
+C        MO integrals are available, not enough for the exact orbital
+C        Hessian diagonal (.EXACTDIAGONAL, FLAG(12)); use the Fock type
+C        diagonal for SIRIFC (NXTH2M error before).
+         LSAV12 = FLAG(12)
+         IF (AFTUPD) FLAG(12) = .FALSE.
          CALL GRAD (WRK(KCREF),WRK(KCMO),WRK(KCINDX),WRK(KDV),
      &              WRK(KPV),WRK(KFC),WRK(KFV),WRK(KFQ),WRK(KFCAC),
      &              WRK(KH2AC),WRK(KGTOT),EMY,EACTIV,.FALSE.,
      &              WRK(KWRKG),LWRKG)
+         FLAG(12) = LSAV12
+         AFTUPD   = .FALSE.
 C        CALL GRAD (CREF,CMO,INDXCI,DV,PV,FC,FV,FQ,
 C    *              FCAC,H2AC,G,EMY,EACTIV,NODIAG,WRK,LFREE)
       ELSE
@@ -902,6 +912,7 @@ C              (MCSCF is converged, so higher levels are not needed.)
                   CALL TRACTL(JTRLVL,WRK(KCMO),WRK(KWU),LWU)
                END IF
                FLAG(14) =.TRUE. ! integral transformation not needed
+               AFTUPD   =.TRUE.
                GO TO 700
             END IF
             GO TO 800

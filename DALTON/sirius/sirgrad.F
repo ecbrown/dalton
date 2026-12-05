@@ -2293,11 +2293,13 @@ C                      - PV(kx,ly) (kx|ly) - PV(lx,ky) (lx|ky)
 C                      - PV(kl,xy) (kl|xy) )
 C                  + 4 ( PV(ll,xy) (kk|xy) + PV(kk,xy) (ll|xy) ) ]
 C
+C         Dec 2026 hjaaj: the parenthesis was closed after the third
+C         term, i.e. the last two terms were not multiplied by 8.
           TERM = TERM +  D8*(PV(NLY,NLX)*H2AC(NKY,NKX)
      &                     + PV(NKY,NKX)*H2AC(NLY,NLX)
-     &                     - PV(NLY,NKX)*H2AC(NKY,NLX))
+     &                     - PV(NLY,NKX)*H2AC(NKY,NLX)
      &                     - PV(NKY,NLX)*H2AC(NLY,NKX)
-     &                     - PV(NXY,NLK)*H2AC(NXY,NLK)
+     &                     - PV(NXY,NLK)*H2AC(NXY,NLK))
      &                +  D4*(PV(NXY,NLL)*H2AC(NXY,NKK)
      &                     + PV(NXY,NKK)*H2AC(NXY,NLL))
   200     CONTINUE
