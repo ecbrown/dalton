@@ -1002,7 +1002,8 @@ C              fresh gradient and Hessian diagonal (on LUIT2)
                IF (LWG .LE. 0) CALL ERRWRK('SIRUPD restart',KWG,LFREE)
                CALL GRAD(WRK(KRSTC),CMO1,INDXCI,WRK(KDV),WRK(KPV),
      &                   WRK(KFC),WRK(KFV),WRK(KFQ),WRK(KFCAC),
-     &                   WRK(KH2AC),WRK(KRSTG),EMY,EACTIV,WRK(KWG),LWG)
+     &                   WRK(KH2AC),WRK(KRSTG),EMY,EACTIV,.FALSE.,
+     &                   WRK(KWG),LWG)
                IF (EMBEDDING) CALL GRAD_EMBEDDING(WRK(KRSTC),CMO1,
      &            INDXCI,WRK(KDV),WRK(KRSTG),ESOLT,WRK(KERLM),
      &            WRK(KWG),LWG)

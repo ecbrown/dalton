@@ -532,10 +532,10 @@ C
 C        ... FIRSTO: GRAD writes diagonal Hessian to LUIT2 for SIRUPD
          CALL GRAD (WRK(KCREF),WRK(KCMO),WRK(KCINDX),WRK(KDV),
      &              WRK(KPV),WRK(KFC),WRK(KFV),WRK(KFQ),WRK(KFCAC),
-     &              WRK(KH2AC),WRK(KGTOT),EMY,EACTIV,
+     &              WRK(KH2AC),WRK(KGTOT),EMY,EACTIV,.FALSE.,
      &              WRK(KWRKG),LWRKG)
 C        CALL GRAD (CREF,CMO,INDXCI,DV,PV,FC,FV,FQ,
-C    *              FCAC,H2AC,G,EMY,EACTIV,WRK,LFREE)
+C    *              FCAC,H2AC,G,EMY,EACTIV,NODIAG,WRK,LFREE)
       ELSE
          CALL UPDGRD(0,WRK(KCREF),WRK(KCMO),WRK(KDV),WRK(KPV),
      &               WRK(KGTOT),EMY,EACTIV,WRK(KFC),WRK(KFV),WRK(KFQ),
@@ -736,7 +736,7 @@ C                    need higher int. transf. level for NEO/NR
                   END IF
                   CALL GRAD (WRK(KCREF),WRK(KCMO),WRK(KCINDX),WRK(KDV),
      *                  WRK(KPV),WRK(KFC),WRK(KFV),WRK(KFQ),WRK(KFCAC),
-     *                  WRK(KH2AC),WRK(KGTOT),EMY,EACTIV,
+     *                  WRK(KH2AC),WRK(KGTOT),EMY,EACTIV,.FALSE.,
      &                  WRK(KWRKG),LWRKG)
                   IF (EMBEDDING) CALL GRAD_EMBEDDING(WRK(KCREF),
      &               WRK(KCMO),WRK(KCINDX),WRK(KDV),WRK(KGTOT),
