@@ -1953,9 +1953,11 @@ C
              END IF
            END IF
          END DO
-         WRITE(LUPRI,'(5X,A21,7X,3F10.6,2F16.6)')
-     &                 'Orientational average',(QRFFRQ(NQRF,I), I=1,3),
-     &                 BTERM,RMORD
+         IF (NQRF .GT. 0) THEN
+            WRITE(LUPRI,'(5X,A21,7X,3F10.6,2F16.6)')
+     &            'Orientational average',(QRFFRQ(NQRF,I), I=1,3),
+     &            BTERM,RMORD
+         END IF
          WRITE(LUPRI,'(A)')' '
          CALL PRSYMB(LUPRI,'-',94,1)
          WRITE (LUPRI,'(A,F10.6,A,F7.4,A,F7.1,A)')
@@ -2866,11 +2868,18 @@ C
 C
       DOHYP = .TRUE.
 C
-C     Operator requirement for magnetic circular dichroism
+C     Operator and Cartesian index requirements for MCD:
+C     keep only the 6 Levi-Civita permutations.
 C
       IF (ABS_MCD .OR. ABSLRS_MCD) THEN
          IF (ALAB(2:8).NE.'DIPLEN' .OR. BLAB(2:8).NE.'DIPLEN' .OR.
-     &       CLAB(2:8).NE.'ANGMOM') DOHYP = .FALSE.
+     &       CLAB(2:8).NE.'ANGMOM') THEN
+            DOHYP = .FALSE.
+         ELSE IF (ALAB(1:1).EQ.BLAB(1:1) .OR.
+     &            ALAB(1:1).EQ.CLAB(1:1) .OR.
+     &            BLAB(1:1).EQ.CLAB(1:1)) THEN
+            DOHYP = .FALSE.
+         END IF
       END IF
 C
 C     Operator and Cartesian index requirements for MChD/MChB:
