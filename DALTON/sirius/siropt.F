@@ -64,7 +64,7 @@ C
 #include "thrldp.h"
       PARAMETER (MAXBCK = 5)
       PARAMETER (FAKABS = 0.40D0, STPABS = 0.20D0)
-      PARAMETER (STPLCL = 0.15D0, SHFLCL = 1.D-3, RATTRC = 0.1D0)
+      PARAMETER (STPLCL = 0.15D0, SHFLCL = 1.D-3)
       PARAMETER (MXUPST = 2) ! max. number of update stagnations
       PARAMETER (D0 = 0.D0, D1 = 1.D0, D2 = 2.0D0)
 #include "iratdef.h"
@@ -106,9 +106,10 @@ C
 C *** local:
       CHARACTER*8 STAR8, RTNLBL(2)
       CHARACTER*8 WF_TYPE
-      LOGICAL ABSORP, UPDATE, SOLVNT, GEOWLK, RHF_CALC, FIRSTO, TRACIS
+      LOGICAL ABSORP, UPDATE, SOLVNT, GEOWLK, RHF_CALC, FIRSTO, TRCNO1
       LOGICAL CHKSTP, DONR, NRALW,   LOCAL, UPDOK, AFTUPD, LSAV12
       LOGICAL ACTACT
+      CHARACTER*6 CNOLB1
 C *** data:
       DATA STAR8/'********'/
 C
@@ -259,8 +260,6 @@ C     higher states (abort).
 C     FIRSTO: first order optimization from start (.1STORDER),
 C             i.e. no second order NEO iteration before SIRUPD
       FIRSTO = UPDATE
-C     TRACIS: .TRACI temporarily switched off for UPDATE in local region
-      TRACIS = .FALSE.
       ITRLSV = ITRLVL
       LTRLVL = -999
       NWOPS  = NWOPH
@@ -386,8 +385,8 @@ C
             flush(LUPRI)
          END IF
       END IF
-      CALL OPTST(WRK(KCINDX),WRK(KWRK10),LWRK10)
-C     CALL OPTST(INDXCI,WRK,LFREE)
+      CALL OPTST(WRK(KCINDX),WRK(KWRK10),LWRK10,TRCNO1,CNOLB1)
+C     CALL OPTST(INDXCI,WRK,LFREE,TRCNO,CNOLBL)
       ITRLVL = JTRLVL
 C
 C     set parameters
@@ -472,6 +471,24 @@ C
       IINFO(:) = 0
       IINFO(1) = ITMAC
       SHFLVL = D0
+C
+C     Dec 2026 hjaaj: transformation to natural orbitals (.TRACI) of
+C     the CI vectors and orbitals on SIRIUS.RST from previous macro
+C     iteration (or from OPTST: TRCNO1), before the integral
+C     transformation, if NEO or NR iteration, or the first iteration
+C     of .1STORDER (FIRSTO, SIRUPD starts with diagonal Hessian);
+C     not for UPDATE after NEO, which needs NEWORB = exp(-ROTKAPPA)
+C     OLDORB, nor after absorption.
+C
+      IF ((.NOT. UPDATE .OR. FIRSTO) .AND. ITABS .LE. 0) THEN
+         IF (TRCNO1) THEN
+            CALL SIRTRC(CNOLB1,WRK(KCMO),WRK(KCINDX),WRK(KWRK10),LWRK10)
+         ELSE IF (FLAG(15)) THEN
+            CALL SIRTRC('      ',WRK(KCMO),WRK(KCINDX),
+     &                  WRK(KWRK10),LWRK10)
+         END IF
+      END IF
+      TRCNO1 = .FALSE.
 C
 C     First retrieve orbitals :
 C
@@ -773,9 +790,6 @@ C           otherwise CHKSTP would be false
      &            RATCHK, ' We must therefore recalculate gradient.'
                   UPDATE = .FALSE.
                   DONR = NRALW
-C                 Dec 2026 hjaaj: restore .TRACI switched off for UPDATE
-                  IF (TRACIS) FLAG(15) = .TRUE.
-                  TRACIS = .FALSE.
 Chj-sep99: next 3 lines work, the rest from go to 100 to 'ELSE' does not, why???
                   CHKSTP = .FALSE.
                   itrlvl = itrlsv
@@ -824,9 +838,6 @@ C
          ISTEP  = 0
          UPDATE = .FALSE.
          DONR   = NRALW
-C        Dec 2026 hjaaj: restore .TRACI switched off for UPDATE
-         IF (TRACIS) FLAG(15) = .TRUE.
-         TRACIS = .FALSE.
          ITRLVL = ITRLSV
          ITBCK  = ITBCK + 1
          IF (ITBCK.LE.MAXBCK) THEN
@@ -904,10 +915,6 @@ C
          ITRLVL = 0
          NWOPH  = NWOPT
          NVARH  = NVAR
-C        Nov 2026 hjaaj: restore .TRACI, SIRUPD transforms to natural
-C        orbitals after the last update iteration
-         IF (TRACIS) FLAG(15) = .TRUE.
-         TRACIS = .FALSE.
          CALL DCOPY(NCONF,WRK(KCREF),1,WRK(KREFU),1)
          CALL DCOPY(NVAR,WRK(KGTOT),1,WRK(KGRDU),1)
 C        write statistics record for this macro iteration now,
@@ -943,7 +950,7 @@ C           Dec 2026 hjaaj: stagnation of update (SIRUPD)
                ICONV    = 0
                UPDATE   = .FALSE.
 C              Nov 2026 hjaaj: the level 0 integrals from the last
-C              update iteration are OK for GRAD, unless SIRSAV in SIRUPD
+C              update iteration are OK for GRAD, unless SIRTRC in SIRUPD
 C              has transformed to natural orbitals (FLAG(15)). In that case
 C              a level 0 transformation for these orbitals is done here.
 C              (MCSCF is converged, so higher levels are not needed.)
@@ -978,14 +985,6 @@ C     second order step
 C ************************************************************
 C
 C
-C     Dec 2026 hjaaj: UPDST needs NEWORB = exp(-ROTKAPPA) OLDORB for
-C     the step of this macro iteration, i.e. no transformation to
-C     natural orbitals (.TRACI) in SIRSAV. If the ratio of the last
-C     step is good, we may reach the local region with this step:
-C     switch .TRACI off tentatively, such that UPDATE can be activated
-C     already in next macro iteration. .TRACI is restored below
-C     if the local region is not reached.
-C
 C     Dec 2026 hjaaj: UPDOK: switch to UPDATE in local region requested
 C     (.UPDATE) and possible: ground state, one root, no core hole
 C     (NEO cannot be resumed after UPDATE for more roots, and
@@ -996,13 +995,6 @@ C     not with active-active rotations (ACTACT, see above).
       UPDOK = .NOT. FLAG(37) .AND. ISTATE .EQ. 1 .AND. NROOTS .EQ. 1
      &        .AND. NUPDST .LT. MXUPST .AND. .NOT. ACTACT
      &        .AND. .NOT. CORHOL .AND. .NOT. CORRLX .AND. .NOT. NRALW
-      IF (UPDOK .AND. FLAG(15)
-     &    .AND. CHKSTP .AND. ITMACN .GT. 1 .AND. ITBCK .EQ. 0) THEN
-         IF (ABS(DINFO(6) - D1) .LT. RATTRC) THEN
-            FLAG(15) = .FALSE.
-            TRACIS   = .TRUE.
-         END IF
-      END IF
 C
       IF (DONR) THEN
          CALL SIRNR (WRK(KCREF),WRK(KGTOT),WRK(KCMO),WRK(KCINDX),
@@ -1079,21 +1071,8 @@ C     If (not noupdate or not neo_always or not nr_always) then
          LOCAL = LOCAL .AND. (ABS(SHFLVL) .LT. SHFLCL)
          LOCAL = LOCAL .AND. ITBCK .EQ. 0
          IF ( LOCAL ) THEN
-            IF (UPDOK .AND. FLAG(15)) THEN
-C              Nov 2026 hjaaj: UPDST needs NEWORB = exp(-ROTKAPPA) OLDORB,
-C              which is not true after transformation to natural orbitals
-C              in SIRSAV; switch off .TRACI and activate UPDATE after
-C              the next NEO iteration.
-               WRITE (LUPRI,'(/A/A)') ' Local region, transformation'//
-     &         ' to natural orbitals (.TRACI) switched off,',
-     &         ' UPDATE will be activated after next NEO iteration'
-               FLAG(15) = .FALSE.
-               TRACIS   = .TRUE.
-            ELSE IF (UPDOK) THEN
+            IF (UPDOK) THEN
                WRITE (LUPRI,'(/A)') ' Local region, UPDATE activated'
-               IF (TRACIS) WRITE (LUPRI,'(A)')
-     &         ' (transformation to natural orbitals (.TRACI)'//
-     &         ' was switched off for this step)'
                UPDATE = .TRUE.
                DONR   = .FALSE.
                ITRLVL = 0
@@ -1108,12 +1087,6 @@ C              ... no reason to switch to NR for ground state
                ! cannot go back to NEO if excited state,
                ! because info about lower lying roots have been lost
             END IF
-         END IF
-         IF (.NOT. LOCAL .AND. TRACIS) THEN
-C           Dec 2026 hjaaj: local region not reached,
-C           restore .TRACI switched off tentatively above
-            FLAG(15) = .TRUE.
-            TRACIS   = .FALSE.
          END IF
       END IF
 C
@@ -1153,34 +1126,6 @@ C
      *       /T11,'CI electronic energy:',F30.15,
      *       /T11,'CI total energy:     ',F30.15)
 C
-      IF (ICONV .GT. 0 .AND. TRACIS) THEN
-C        Dec 2026 hjaaj: converged with .TRACI switched off for the
-C        switch to UPDATE: transform to natural orbitals now, as
-C        SIRUPD does after the last update iteration.
-         FLAG(15) = .TRUE.
-         TRACIS   = .FALSE.
-         UPDATE   = .FALSE.
-         KXKAPU = KWU
-         KCREFU = KXKAPU + NWOPT
-         LCREFU = LWU    - NWOPT
-         IF (NWOPT .GT. 0) CALL DZERO(WRK(KXKAPU),NWOPT)
-         IF (NCONF .GT. 0)
-     &      CALL DCOPY(NCONF,WRK(KCREF),1,WRK(KCREFU),1)
-         CALL SIRSAV('UPDSAVE',WRK(KCMO),DUMMY,DUMMY,DUMMY,WRK(KXKAPU),
-     &               WRK(KCINDX),WRK(KCREFU),LCREFU)
-         IF (FLAG(25)) THEN
-C           recalculate gradient etc. for SIRIFC in the natural
-C           orbitals (level 0 integrals are sufficient, converged)
-            WRITE (LUPRI,'(//A/)') ' ==> after transformation to'//
-     &         ' natural orbitals: recalculating gradient for SIRIFC'
-            ICONV  = 0
-            CHKSTP = .FALSE.
-            JTRLVL = 0
-            CALL TRACTL(JTRLVL,WRK(KCMO),WRK(KWU),LWU)
-            FLAG(14) = .TRUE. ! integral transformation not needed
-            GO TO 100
-         END IF
-      END IF
       IF (ICONV .GT. 0) GO TO 800
       IF (FLAG(20))     GO TO 890
       IF (ITBCK .GT. 0 .AND. ITBCK.LE.MAXBCK) GO TO 100
@@ -1241,9 +1186,6 @@ C
 C We have converged...
 C
   800 CONTINUE
-C     restore .TRACI if switched off for an UPDATE which was not started
-      IF (TRACIS) FLAG(15) = .TRUE.
-      TRACIS = .FALSE.
       CALL GETTIM(T_opt, W_opt)
       T_opt = T_opt - T_start
       W_opt = W_opt - W_start
@@ -1732,7 +1674,7 @@ C *** end of subroutine RHFENR
 C
       END
 C  /* Deck optst */
-      SUBROUTINE OPTST (INDXCI,WRK,LFREE)
+      SUBROUTINE OPTST (INDXCI,WRK,LFREE,TRCNO,CNOLBL)
 C
 C  Written december 83 by Hans Joergen Aa. Jensen and Hans Agren
 C  Revisions:
@@ -1854,6 +1796,9 @@ C *** Go to appropriate section to obtain start guess for CI vectors
 C     (as specified with the input parameter ICI0 (here ICSTRT))
 C     However, if RHF or NCONF.eq.1, simply write CREF(1) = D1 to LUIT1
 C
+C     Dec 2026 hjaaj: transformation to natural orbitals (.TRACI or
+C     ICI0 .ge. 100) is now done by SIRTRC in the first macro
+C     iteration in SIROPT, OPTST only returns TRCNO and CNOLBL.
       IF (HFCALC) THEN
          ICSTRT = MOD(ICSTRT,100)
          IF (ICSTRT .EQ. 1) ICSTRT = -1
@@ -2197,8 +2142,6 @@ C           if (not always neo and not always nr) then
          END IF
       END IF
   496    CONTINUE
-         TRCNO = .FALSE.
-C        ... no TRCNO when restart, presumably done in prev. iteration
       ELSE IF (ICSTRT.EQ.6) THEN
 C        "GEOSAVE" restart
 !hjaaj may2022: NEO also works for excited states
@@ -2269,108 +2212,6 @@ C
          CALL READMO(WRK,7)
          CALL NEWORB(LBLDAT(2),WRK,.FALSE.)
       END IF
-      IF (TRCNO) THEN
-C     -- check if already done, e.g. by CISAVE 900720/hjaaj
-         REWIND (LUIT1)
-         IF (FNDLB2(TABLE(6),LBLINF,LUIT1)) THEN
-            IF (LBLINF(2) .EQ. '(CNOORB)') TRCNO = .FALSE.
-         END IF
-      END IF
-      IF (TRCNO) THEN
-C
-C     -- Transform to natural orbitals --
-C
-         KCMO   = 1
-         KCVECS = KCMO   + NCMOT
-         KAOCC  = KCVECS + LROOTS*NCONF
-         KW31   = KAOCC  + NASHT
-         LW31   = LFREE  - KW31
-         IF (LW31 .LE. 0) CALL ERRWRK('OPTST.SIRCNO',-KW31,LFREE)
-         CALL READMO(WRK(KCMO),9)
-         IF (HFCALC) THEN
-            WRK(KCVECS) = D1
-            ICREF  = 1
-            NCVECS = 1
-            JSTA   = 1
-         ELSE
-            REWIND (LUIT1)
-C           ... search for "STARTVEC"
-            CALL MOLLB2(TABLE(3),LBLINF,LUIT1,LUPRI)
-            READ (LBLINF(1),'(2I4)',ERR=405) LROIT1,JSTA
-            IF (JSTA .LT. 0) THEN
-               ICREF  = 1
-               NCVECS = 1
-               JSTA   = -ISTATE
-            ELSE IF (LROOTS .LT. ISTATE) THEN
-C              ... to handle .NR ALWAYS calculation following
-C                  NEO calculation, e.g. for double core hole.
-               ICREF  = 1
-               NCVECS = 1
-               JSTA   = -ISTATE
-               DO 9005 I = 1,ISTATE-1
-                  READ (LUIT1)
- 9005          CONTINUE
-            ELSE
-               ICREF  = ISTATE
-               NCVECS = LROOTS
-               JSTA   = ISTATE
-            END IF
-            JCVECS = KCVECS
-            DO 9010 I = 1,NCVECS
-               CALL READT(LUIT1,NCONF,WRK(JCVECS))
-               JCVECS = JCVECS + NCONF
- 9010       CONTINUE
-         END IF
-!        set logical flag for new reference CI vector in WRK(KCREF) -
-!        in the interface to lucita we use this info to save/broadcast the new
-!        reference vector on lucita internal sequential/parallel MPI-I/O files
-         vector_exchange_type1                      = 1
-         vector_update_mc2lu_lu2mc((2-1)*vector_exchange_types+
-     &                             vector_exchange_type1) = .true.
-
-         CALL SIRCNO(CNOLBL,NCVECS,ICREF,WRK(KCVECS),
-     *               WRK(KCMO),WRK(KAOCC),INDXCI,WRK(KW31),1,LW31)
-C        CALL SIRCNO(KEYCNO,NCVECS,ICREF,CREF,CMO,AOCC,
-C    *               INDXCI,WRK,KFRSAV,LFRSAV)
-C
-         REWIND (LUIT1)
-         CALL MOLLAB(TABLE(3),LUIT1,LUPRI)
-C        search for "STARTVEC"
-         WRITE (LBLINF(1),'(2I4)') NCVECS,JSTA
-         LBLINF(2) = 'CNOSAVE '
-         BACKSPACE LUIT1
-C        write startvec with new vectors
-         WRITE (LUIT1) STAR8,LBLINF,TABLE(3)
-         JCVECS = KCVECS
-         DO 9020 I = 1,NCVECS
-            CALL WRITT(LUIT1,NC4,WRK(JCVECS))
-            JCVECS = JCVECS + NCONF
- 9020    CONTINUE
-C        write the natural orbitals to LUIT1 label NEWORB
-         LBLINF(2) = '(CNOORB)'
-         WRITE (LUIT1) STAR8,LBLDAT(1),LBLINF(2),TABLE(6)
-         CALL WRITT(LUIT1,NCMOT4,WRK(KCMO))
-         NEWCMO = .TRUE.
-         IF (NASHT .EQ. 1 .OR.
-     &      (CNOLBL .NE. 'ONLYFD' .AND. NASHT .GT. 1)) THEN
-            IF (NASHT.EQ.1) WRK(KAOCC) = NACTEL
-            WRITE (LUIT1) STAR8,LBLDAT(1),LBLINF(2),TABLE(8) ! label NATOCC
-            KOCCUP = KW31
-            CALL DZERO(WRK(KOCCUP),NORBT)
-            DO I = 1, NISHT
-               IX  = ISX(I)
-               WRK(KOCCUP-1+IX) = 2.0D0
-            END DO
-            DO I = 1, NASHT
-               IX = ISX(NISHT+I)
-               WRK(KOCCUP-1+IX) = WRK(KAOCC-1+I)
-            END DO
-            NORBT4 = MAX(NORBT,4)
-            CALL WRITT(LUIT1,NORBT4,WRK(KOCCUP))
-         END IF
-         IF (.NOT.FLAG(34)) FLAG(14) = .FALSE.
-C        if (int.transf. needed in optimization)
-      END IF ! (TRCNO)
 C
 C *** Append label EODATA, if not already there
 C

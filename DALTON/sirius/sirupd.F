@@ -820,19 +820,16 @@ C
       CALL DCOPY(NWOPT,REF1(1+NCONF),1,WRK(KXKAP),1)
 C
 C     Save current expansion point
-C     890705: disable SIRCNO call, transformation to natural orbitals,
-C     which would make update algorithm meaningless.
+C     (SIRSAV does not transform to natural orbitals for UPDSAVE,
+C      which would make update algorithm meaningless.)
 C
 C     CMO1 is updated to new MO coefficients in SIRSAV, based on CMO0.
 C     We must therefore restore CMO0 in CMO1 before calling SIRSAV.
 C
       CALL DCOPY(NCMOT,WRK(KCMO0),1,CMO1,1)
 C
-      LSAVE = FLAG(15)
-      FLAG(15) = .FALSE.
       CALL SIRSAV('UPDSAVE',CMO1,DUMMY,DUMMY,DUMMY,WRK(KXKAP),
      &            INDXCI,WRK(KCORX),LCORX)
-      FLAG(15) = LSAVE
 C     CALL SIRSAV(KEYWRD,CMO,IBNDX,REDL,EVEC,XKAP,INDXCI,WRK,LFREE)
 C
       TIMITR = SECOND()
@@ -1082,11 +1079,8 @@ C              restore orbitals (and integrals) of the accepted point
                CALL DCOPY(NWOPT,WRK(KREF0+NCONF),1,WRK(KXKAP),1)
                CALL DCOPY(NCONF,WRK(KRSTC),1,WRK(KCORX),1)
                CALL DCOPY(NCMOT,WRK(KCMO0),1,CMO1,1)
-               LSAVE = FLAG(15)
-               FLAG(15) = .FALSE.
                CALL SIRSAV('UPDSAVE',CMO1,DUMMY,DUMMY,DUMMY,WRK(KXKAP),
      &                     INDXCI,WRK(KCORX),LCORX)
-               FLAG(15) = LSAVE
                IF (DOTRA) CALL TRACTL(ITRLVL,CMO1,WRK(KCORX),LCORX)
             END IF
 C           Dec 2026 hjaaj: stagnation test for *UPDATE after NEO
@@ -1117,11 +1111,9 @@ C           continue with NEO iterations.
 C              transform CMO1 and CI vector to natural orbitals
                CALL DZERO(WRK(KXKAP),NWOPT)
                CALL DCOPY(NCONF,WRK(KRSTC),1,WRK(KCORX),1)
-               LSAVE = FLAG(15)
-               FLAG(15) = .TRUE.
                CALL SIRSAV('UPDSAVE',CMO1,DUMMY,DUMMY,DUMMY,WRK(KXKAP),
      &                     INDXCI,WRK(KCORX),LCORX)
-               FLAG(15) = LSAVE
+               CALL SIRTRC('      ',CMO1,INDXCI,WRK(KCORX),LCORX)
                IF (NCONF .GT. 1) THEN
                   REWIND LUIT1
                   CALL MOLLAB('STARTVEC',LUIT1,LUPRI)
@@ -1219,6 +1211,7 @@ C
       if (nconf .gt. 0) call dcopy(NCONF,REF1,1,WRK(KCORX),1) ! restore CREF in WRK(KCORX)
       CALL SIRSAV('UPDSAVE',CMO1,DUMMY,DUMMY,DUMMY,WRK(KXKAP),
      &            INDXCI,WRK(KCORX),LCORX)
+      IF (FLAG(15)) CALL SIRTRC('      ',CMO1,INDXCI,WRK(KCORX),LCORX)
 
       TIMUPD = SECOND() - TIMUPD
       WRITE (LUPRI,'(/A,T40,F12.2)')
