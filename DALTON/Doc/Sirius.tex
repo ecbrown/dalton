@@ -1788,7 +1788,10 @@ Some of the options also affect a QC-HF optimization.
   \kw{READ (LUINP,*) STPMXU}\\
   If not converged in 48 iterations, the optimization continues
   with the second order algorithm.
-  For ground states only (one CI root).
+  For ground states (one CI root). For \quotekw{\Key{STATE}} 2 a
+  warning is printed: the method may converge if the state is dominated
+  by a HOMO-LUMO excitation, otherwise it usually collapses towards the
+  ground state. For higher states the calculation is aborted.
   The orbitals are not transformed to natural orbitals during the
   update iterations, only after convergence (unless \Key{NOTRACI}).
   Not used (NEO is used instead) if there are active-active orbital

@@ -235,6 +235,27 @@ C     no update method (.1STORDER or .UPDATE) with such rotations.
      &   //' NEO optimization is used.'
       END IF
       UPDATE = FLAG(19) .AND. .NOT. ACTACT
+C     Dec 2026 hjaaj: .1STORDER for excited states. The update method
+C     minimizes, and for ISTATE .gt. 1 it usually slides towards a lower
+C     state instead of converging. It may work for a second state
+C     dominated by a HOMO-LUMO excitation (warning), but not for
+C     higher states (abort).
+      IF (UPDATE .AND. ISTATE .GT. 2) THEN
+         WRITE (LUPRI,'(/A,I3,A/A)')
+     &   ' ERROR: .1STORDER is not possible for excited state no.',
+     &   ISTATE,'.',
+     &   '   Use the default NEO optimization (remove .1STORDER).'
+         CALL QUIT('.1STORDER not possible for .STATE .gt. 2')
+      ELSE IF (UPDATE .AND. ISTATE .EQ. 2) THEN
+         NWARN = NWARN + 1
+         WRITE (LUPRI,'(/A/A/A/A)')
+     &   ' **WARNING** .1STORDER requested for excited state no. 2.',
+     &   '   The first order method may converge if the state is'//
+     &   ' dominated by a HOMO-LUMO',
+     &   '   excitation, otherwise it usually collapses towards the'//
+     &   ' ground state;',
+     &   '   the default NEO optimization is recommended.'
+      END IF
 C     FIRSTO: first order optimization from start (.1STORDER),
 C             i.e. no second order NEO iteration before SIRUPD
       FIRSTO = UPDATE
