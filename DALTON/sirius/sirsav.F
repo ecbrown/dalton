@@ -386,8 +386,10 @@ C            then this transformation would further change the
 C            x(j) - xkap vector in an unknown way. Thus we skip the
 C            orbital part of the eigenvectors if flag(15).
 C
+C           Dec 2026 hjaaj: index fixed, was KYJ + NCONF + I, which
+C           also destroyed the first CI coefficient of vector j+1
             DO 1405 I = 1,NWOPT
-               WRK(KYJ + NCONF + I) = WRK(KYJ + NCONF + I) - XKAP(I)
+               WRK(KYJ+NCONF-1+I) = WRK(KYJ+NCONF-1+I) - XKAP(I)
  1405       CONTINUE
 !           write(lupri,*) ' bla bla 3 ==> nv4',nv4
 !           call wrtmatmn(wrk(kyj),1,nv4,1,nv4,lupri)
