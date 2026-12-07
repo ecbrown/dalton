@@ -838,6 +838,95 @@ QTAIM_API int32_t qtaim_eval_maxwell_fields_batch(
     double *E_e_out,
     double *u_iqa_A_out);
 
+/* -------------------------------------------------------------------------
+ * 7b. 4D G_chem Spinor-Shell Jet Engine (l0, lx, ly, lz), order <= 4
+ *     Zero _Complex, zero redundant L x S padding, 16-wide SoA tiles
+ * ------------------------------------------------------------------------- */
+#define QTAIM_JET4D_MAX_ORDER 4
+#define QTAIM_JET4D_NCOMP_3D  35
+#define QTAIM_JET4D_NCOMP_4D  70
+#define QTAIM_JET4D_TILE      16
+#define QTAIM_JET4D_AR2_CUT   42.0
+
+#define QTAIM_JET4D_NCOMP4(d) (((d) + 1) * ((d) + 2) * ((d) + 3) * ((d) + 4) / 24)
+#define QTAIM_JET4D_INDEX_3D(lx, ly, lz) QTAIM_AO_JET_INDEX(lx, ly, lz)
+#define QTAIM_JET4D_INDEX_4D(l0, lx, ly, lz)                                                              \
+    (((((l0) + (lx) + (ly) + (lz)) == 0) ? 0 : QTAIM_JET4D_NCOMP4((l0) + (lx) + (ly) + (lz) - 1)) +       \
+     (((l0) == 0) ? 0 : (QTAIM_AO_JET_NCOMP((l0) + (lx) + (ly) + (lz)) -                                  \
+                         QTAIM_AO_JET_NCOMP((lx) + (ly) + (lz)))) +                                       \
+     (((ly) + (lz)) * ((ly) + (lz) + 1) / 2 + (lz)))
+
+QTAIM_STATIC_ASSERT(QTAIM_AO_JET_NCOMP(QTAIM_JET4D_MAX_ORDER) == QTAIM_JET4D_NCOMP_3D, "3D 4th-order jet has 35 slots");
+QTAIM_STATIC_ASSERT(QTAIM_JET4D_NCOMP4(QTAIM_JET4D_MAX_ORDER) == QTAIM_JET4D_NCOMP_4D, "4D 4th-order jet has 70 slots");
+QTAIM_STATIC_ASSERT(QTAIM_JET4D_INDEX_4D(4, 0, 0, 0) == 69, "4D jet last slot is 69");
+
+typedef struct qtaim_spinor4c_spec {
+    const qtaim_wfn *wfn_L;       /* Large-component AO basis (required) */
+    const qtaim_wfn *wfn_S;       /* Small-component AO basis (nullable for 2c/1c limit; zero LxS padding) */
+    int32_t          n_spinors;   /* Number of 4-spinors (>= 1) */
+    int32_t          max_l0;      /* Max x^0 = ct derivative order in 0..4 (0 -> 35 slots, >0 -> 70 slots) */
+    int32_t          deriv_order; /* Max total derivative order in 0..4 */
+    double           c_light;     /* Speed of light in a.u. (<= 0 uses QTAIM_C_AU) */
+    const double    *occ;         /* [n_spinors] occupations */
+    /* [(max_l0 + 1) * n_spinors * 4 * nao_L]: q=0..3 = (Re La, Im La, Re Lb, Im Lb) */
+    const double    *C_L;
+    /* nullable [(max_l0 + 1) * n_spinors * 4 * nao_S]: q=0..3 = (Re Sa, Im Sa, Re Sb, Im Sb) */
+    const double    *C_S;
+} qtaim_spinor4c_spec;
+
+typedef struct qtaim_jet4d_obs {
+    double J0;               /* Dirac electron density sum_p n_p psi_p^+ psi_p */
+    double grad_J0[3];       /* AIM gradient field nabla J0 */
+    double J4[4];            /* 4-current (c * J0, J_x, J_y, J_z), J = c sum_p n_p psi_p^+ alpha psi_p */
+    double gordon_conv[3];   /* Gordon convection current Im(psi_L^+ grad psi_L - psi_S^+ grad psi_S) */
+    double gordon_M[3];      /* Spin magnetization M = 0.5 sum_p n_p psi_p^+ beta Sigma psi_p */
+    double gordon_curl_M[3]; /* curl(M) */
+    double gordon_P[3];      /* Gordon polarization P = (1/(2c)) (-i psi^+ beta alpha psi) */
+    double gordon_dt_P[3];   /* c * partial_{x0} P (zero when max_l0 == 0) */
+    double K_re[9];          /* Re K_{ij} = Re sum_p n_p (d_i psi_p)^+ (d_j psi_p) */
+    double K_im[9];          /* Im K_{ij} = Im sum_p n_p (d_i psi_p)^+ (d_j psi_p) */
+    double Pi_re[3];         /* Re Pi_i = Re sum_p n_p psi_p^+ (d_i psi_p) = 0.5 * grad_J0[i] */
+    double Pi_im[3];         /* Im Pi_i = Im sum_p n_p psi_p^+ (d_i psi_p) */
+} qtaim_jet4d_obs;
+
+QTAIM_STATIC_ASSERT(sizeof(qtaim_jet4d_obs) == 47 * sizeof(double), "qtaim_jet4d_obs packed 47 doubles");
+
+/* Evaluate 4D spacetime spinor-shell jets at spatial points xyz_pts[3 * n_pts].
+ * When max_l0 == 0, J0_jet_out / bound_out have 35 spatial slots per point;
+ * when max_l0 > 0, J0_jet_out / bound_out have 70 spacetime slots per point. */
+QTAIM_API int32_t qtaim_eval_spinor4c_jet_batch(
+    qtaim_ctx *ctx,
+    const qtaim_spinor4c_spec *spec,
+    qtaim_int n_pts,
+    const double *xyz_pts,
+    double *J0_jet_out,
+    qtaim_jet4d_obs *obs_out,
+    double *bound_out,
+    uint64_t *mask_out);
+
+/* Evaluate harmonic time-dependent 4c spinors psi_p(x0, r) = sum_{m=0}^{n_modes-1} exp(-i omega_m x0) phi_{p,m}(r)
+ * at spacetime points xyzt_pts[4 * n_pts] = (x0 = c*t, x, y, z).
+ * C_L_modes has layout [(n_spinors * n_modes) * 4 * nao_L], C_S_modes [(n_spinors * n_modes) * 4 * nao_S]. */
+QTAIM_API int32_t qtaim_eval_spinor4c_harmonic_jet_batch(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn_L,
+    const qtaim_wfn *wfn_S,
+    int32_t n_spinors,
+    int32_t n_modes,
+    int32_t max_l0,
+    int32_t deriv_order,
+    double c_light,
+    const double *occ,
+    const double *omega_x0,
+    const double *C_L_modes,
+    const double *C_S_modes,
+    qtaim_int n_pts,
+    const double *xyzt_pts,
+    double *J0_jet_out,
+    qtaim_jet4d_obs *obs_out,
+    double *bound_out,
+    uint64_t *mask_out);
+
 #ifdef __cplusplus
 }
 #endif
@@ -1512,6 +1601,138 @@ QTAIM_API int32_t qtaim_integrate_basins_zero_ode_flat(
 #endif /* QTAIM_BASIN_H */
 
 /* ==================== END include/qtaim/basin.h ==================== */
+
+/* ==================== BEGIN include/qtaim/octree.h ==================== */
+/*
+ * qtaim/octree.h — 3D Adaptive Morton Octree, CGA Beta-Spheres, exp(tau H) Saddle Escape,
+ *                  & Saye O(h^8) Height-Function Cut-Cell Basin Integrator
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+#ifndef QTAIM_OCTREE_H
+#define QTAIM_OCTREE_H
+
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define QTAIM_OCTREE_TILE      16
+#define QTAIM_OCTREE_MAX_DEPTH 20
+
+enum qtaim_octree_flag {
+    QTAIM_OCTREE_ON_SEPARATRIX = 1, /* quadrature cell delegated to Saye cut-cell root-finder */
+    QTAIM_OCTREE_SADDLE_ESCAPE = 2, /* analytical exp(tau H) saddle escape was triggered */
+    QTAIM_OCTREE_UNCONVERGED   = 4, /* some leaf hit max_depth above tolerance */
+    QTAIM_OCTREE_TRUNCATED     = 8  /* max_basins smaller than n_basins */
+};
+
+/* Unforced error decomposition per basin (zero post-hoc closure or rescaling) */
+typedef struct qtaim_octree_error {
+    double quadrature; /* Gauss-Legendre volume + Lebedev/GK15 quadrature error estimate */
+    double surface;    /* Saye height-function cut-cell surface & placement error estimate */
+    double rounding;   /* compensated summation & floating-point rounding bound */
+    double tail;       /* exterior R^3 \\ D_box quadrature/truncation estimate */
+    double total;      /* exact unforced sum: quadrature + surface + rounding + tail */
+} qtaim_octree_error;
+
+typedef struct qtaim_octree_options {
+    double        box_halfwidth;  /* > 0: R_max bohr; <= 0 selects molecule-adaptive >= 14.0 */
+    double        r_beta;         /* > 0: nuclear beta-sphere cap; <= 0 selects 0.35 bohr clamped */
+    double        r_saddle;       /* > 0: exp(tau H) saddle escape sphere radius; <= 0 selects safe auto */
+    double        tol_N;          /* target population tolerance (<= 0 selects 1e-5) */
+    double        tol_E;          /* target energy tolerance (<= 0 selects 1e-4) */
+    int32_t       base_depth;     /* initial uniform Morton root grid depth (<= 0 selects 3) */
+    int32_t       max_depth;      /* adaptive octree depth cap (<= 0 selects 7, <= 20) */
+    int32_t       lebedev_order;  /* beta-sphere angular rule order (<= 0 selects 194) */
+    int32_t       compute_energy; /* 0: density/N/G/K/L/lambda/delta; 1: + V_atom, E_atom, dV_surf */
+    int32_t       shard_id;       /* deterministic Morton shard index in [0, n_shards - 1] */
+    int32_t       n_shards;       /* number of Morton shards (<= 1 -> 1 shard) */
+    int32_t       nuclear_only;   /* 0: all (3,-3) maxima; 1: nuclear attractors only */
+    int32_t       n_attractors;   /* optional explicit attractors (0 -> search automatically) */
+    const double *attractor_xyz;  /* nullable [3 * n_attractors] */
+    int32_t       n_saddles;      /* optional explicit (3,-1) saddles (0 -> search automatically) */
+    const double *saddle_xyz;     /* nullable [3 * n_saddles] */
+} qtaim_octree_options;
+
+typedef struct qtaim_octree_summary {
+    int32_t n_basins;
+    int32_t n_nuclear;
+    int32_t n_non_nuclear;
+    int32_t status_flags;
+    int64_t n_leaves;
+    int64_t n_cut_cells;
+    int64_t n_beta_points;
+    int64_t n_separatrix_delegated;
+    int64_t n_saddle_escapes;
+    double  sum_N;
+    double  closure_residual;
+    double  sum_L;
+    double  sum_E;
+    double  max_abs_L;
+    double  box_lo[3];
+    double  box_hi[3];
+} qtaim_octree_summary;
+
+typedef struct qtaim_octree_shard qtaim_octree_shard;
+
+/* Encode/decode 21-bit 3D grid indices (ix, iy, iz) into canonical 64-bit Morton Z-order code */
+QTAIM_API uint64_t qtaim_octree_encode_morton3d(uint32_t ix, uint32_t iy, uint32_t iz);
+QTAIM_API void     qtaim_octree_decode_morton3d(uint64_t code, uint32_t *ix_out, uint32_t *iy_out, uint32_t *iz_out);
+
+/* Populate default options */
+QTAIM_API void qtaim_octree_options_init(qtaim_octree_options *opts);
+
+/* Shard lifecycle + MPI-free deterministic shard evaluation & canonical Morton reduction */
+QTAIM_API qtaim_octree_shard *qtaim_octree_shard_create(void);
+QTAIM_API void                qtaim_octree_shard_destroy(qtaim_octree_shard *shard);
+
+QTAIM_API int32_t qtaim_integrate_basins_octree_shard(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    const qtaim_octree_options *opts,
+    qtaim_octree_shard *shard_out);
+
+QTAIM_API int32_t qtaim_octree_reduce_shards(
+    int32_t n_shards,
+    const qtaim_octree_shard * const *shards,
+    int32_t max_basins,
+    qtaim_atom_result *basins_out,
+    double *delta_pair_out,
+    qtaim_octree_error *errors_out,
+    qtaim_octree_summary *summary_out);
+
+QTAIM_API int32_t qtaim_octree_reduce_shards_diag(
+    int32_t n_shards,
+    const qtaim_octree_shard * const *shards,
+    int32_t max_basins,
+    qtaim_atom_result *basins_out,
+    double *delta_pair_out,
+    qtaim_octree_error *errors_out,
+    qtaim_octree_summary *summary_out,
+    double *v_pot_out,
+    double *v_atom_box_out,
+    double *dv_box_out);
+
+/* Convenience single-call entry point (all shards in one deterministic Morton pass across ctx threads) */
+QTAIM_API int32_t qtaim_integrate_basins_octree(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    const qtaim_octree_options *opts,
+    int32_t max_basins,
+    qtaim_atom_result *basins_out,
+    double *delta_pair_out,
+    qtaim_octree_error *errors_out,
+    qtaim_octree_summary *summary_out);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* QTAIM_OCTREE_H */
+
+/* ==================== END include/qtaim/octree.h ==================== */
 
 /* ==================== BEGIN include/qtaim/crystal.h ==================== */
 /*

@@ -81,6 +81,7 @@
 
 #define QTAIM_PI        3.14159265358979323846264338327950288
 #define QTAIM_TWO_PI    6.28318530717958647692528676655900577
+#define QTAIM_FOUR_PI   12.56637061435917295385057353311801154
 #define QTAIM_SQRT_PI   1.77245385090551602729816748334114518
 #define QTAIM_MAX_LPAIR 13
 #define QTAIM_NTUV_MAX  680
@@ -330,6 +331,34 @@ static inline void qtaim_boys_vec(int m_max, double T, double *F)
 
 /* Cross-module internal functions */
 QTAIM_INTERNAL void    qtaim_wfn_mark_pair_unavailable(qtaim_wfn *wfn);
+QTAIM_INTERNAL int32_t qtaim_wfn_try_auto_hf_exchange(qtaim_wfn *wfn);
+QTAIM_INTERNAL double  qtaim_check_occ_mo_orthonormality(const qtaim_wfn *wfn);
+
+/* Real orbital basin overlap S_{ij}(Omega_A) & cumulant-mode specification for lambda(A) / delta(A, B) */
+#define QTAIM_OVLP_NONE    0
+#define QTAIM_OVLP_1E      1
+#define QTAIM_OVLP_MO_DET  2
+#define QTAIM_OVLP_MO_MULL 3
+#define QTAIM_OVLP_XC_MODE 4
+
+typedef struct qtaim_basin_ovlp_spec {
+    int32_t  mode;      /* QTAIM_OVLP_* */
+    int32_t  ovlp_dim;  /* number of scalar accumulators per basin */
+    int32_t  n_occ;     /* number of occupied spatial MOs (when mode is MO_DET or MO_MULL) */
+    int32_t *occ_idx;   /* [n_occ] 0-based indices into wfn->no_C / wfn->no_occ */
+    int32_t *na;        /* [n_occ] alpha spin occupation (0 or 1) for MO_DET */
+    int32_t *nb;        /* [n_occ] beta spin occupation (0 or 1) for MO_DET */
+    double  *mo_occ;    /* [n_occ] total occupation for MO_MULL */
+} qtaim_basin_ovlp_spec;
+
+QTAIM_INTERNAL int32_t qtaim_ovlp_spec_build(const qtaim_wfn *wfn, qtaim_basin_ovlp_spec *spec);
+QTAIM_INTERNAL void    qtaim_ovlp_spec_free(qtaim_basin_ovlp_spec *spec);
+QTAIM_INTERNAL void    qtaim_ovlp_eval_ao(
+    const qtaim_wfn *wfn, const qtaim_basin_ovlp_spec *spec, const double *ao_vals, double *mo_scratch, double *out);
+QTAIM_INTERNAL void    qtaim_ovlp_compute_loc_deloc(
+    const qtaim_wfn *wfn, const qtaim_basin_ovlp_spec *spec, int32_t n_basins,
+    const double *basin_ovlps, const double *basin_N, double *lambda_out, double *delta_pair_out);
+
 QTAIM_INTERNAL void    qtaim_parallel_for(const qtaim_ctx *ctx, qtaim_int n_items, qtaim_range_fn fn, void *arg);
 QTAIM_INTERNAL void    qtaim_parallel_for_grain(
     const qtaim_ctx *ctx, qtaim_int n_items, qtaim_int grain, qtaim_range_fn fn, void *arg);
@@ -361,8 +390,10 @@ typedef struct qtaim_basin_field {
     /* ln(rho) and grad(rho)/rho */
     void         (*log_density)(const void *user, const double x[3], double *scratch, double *ln_rho, double g[3]);
     double       (*density)(const void *user, const double x[3], double *scratch);
-    /* out4 = {rho, G, K, V_IQA (0 without compute_iqa)} */
+    /* out4 = {rho, G, K, V_IQA (0 without compute_iqa)}; if sample_ovlp != NULL and ovlp_dim > 0, fills ovlp_out */
     void         (*sample)(const void *user, const double x[3], double *scratch, double out4[4]);
+    void         (*sample_ovlp)(const void *user, const double x[3], double *scratch, double out4[4], double *ovlp_out);
+    int32_t        ovlp_dim;
     int32_t        n_attr;
     int32_t        target;        /* the attractor whose basin is integrated */
     const double  *attr_xyz;      /* [3 * n_attr] */
@@ -424,9 +455,10 @@ QTAIM_INTERNAL int32_t qtaim_basin_fit_capture(const qtaim_basin_field *fd, doub
 QTAIM_INTERNAL int32_t qtaim_basin_ray(const qtaim_basin_field *fd, const qtaim_ray_tol *tol, const double dir[3],
                                        qtaim_ray_accum *out);
 /* the whole basin: n_scan intervals of each meridian scan, n_sectors initial intervals in phi */
-QTAIM_INTERNAL int32_t qtaim_basin_cubature(qtaim_ctx *ctx, const qtaim_basin_field *fd, const qtaim_ray_tol *tol,
-                                            int32_t n_scan, int32_t n_sectors, int64_t max_rays,
-                                            qtaim_ray_accum *total, qtaim_basin_report *report /* may be NULL */);
+QTAIM_INTERNAL int32_t qtaim_basin_cubature_ovlp(qtaim_ctx *ctx, const qtaim_basin_field *fd, const qtaim_ray_tol *tol,
+                                                 int32_t n_scan, int32_t n_sectors, int64_t max_rays,
+                                                 qtaim_ray_accum *total, double *ovlp_out,
+                                                 qtaim_basin_report *report /* may be NULL */);
 
 QTAIM_INTERNAL void    qtaim_jacobi_sym(int n, const double *A_in, double *evals, double *evecs);
 QTAIM_INTERNAL int     qtaim_inv3x3(const double M[9], double inv[9]);
@@ -476,6 +508,23 @@ QTAIM_INTERNAL void    qtaim_eval_maxwell_point(
     double *phi_e_p,
     double *E_e_p,
     double *u_iqa_p);
+QTAIM_INTERNAL void    qtaim_eval_maxwell_point_ext(
+    const qtaim_wfn *wfn,
+    const double *pt,
+    double rho_pt,
+    int32_t punctured_atom_A,
+    const double *ao_vals,
+    const int idx_xp1[560],
+    const int idx_yp1[560],
+    const int idx_zp1[560],
+    double *mode_scratch,
+    double *phi_tot_p,
+    double *E_tot_p,
+    double *phi_e_p,
+    double *E_e_p,
+    double *u_iqa_p,
+    double *v_pot_p,
+    double *flux_A_p3);
 
 QTAIM_INTERNAL void    qtaim_eval_density_point_buf(
     const qtaim_wfn *wfn,
@@ -524,7 +573,7 @@ QTAIM_INTERNAL qtaim_wfn  *qtaim_parse_wfn_or_wide(
     double *ortho_err_out,
     int32_t *perm_repaired_out,
     int32_t *status_out);
-QTAIM_INTERNAL int32_t     qtaim_integrate_single_atom(
+QTAIM_INTERNAL int32_t     qtaim_integrate_single_atom_ovlp(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,
     int32_t a_idx,
@@ -532,6 +581,8 @@ QTAIM_INTERNAL int32_t     qtaim_integrate_single_atom(
     int32_t n_phi,
     int32_t n_rad,
     int32_t compute_iqa,
+    const qtaim_basin_ovlp_spec *spec,
+    double *ovlp_out,
     qtaim_atom_result *ar_out);
 
 /* Periodic crystal shared representation & evaluators (H03 split) */
@@ -629,6 +680,8 @@ typedef struct qtaim_ray_out {
 
 typedef struct qtaim_ray_ws {
     double        *scratch;
+    double        *ovlp_ray;
+    double        *ovlp_pt;
     qtaim_ray_scan scan_state;
     qtaim_probe    probe_copy[QTAIM_RAY_NPROBE];
 } qtaim_ray_ws;
@@ -649,8 +702,8 @@ static inline void qtaim_ray_accum_add(qtaim_ray_accum *t, const qtaim_ray_accum
 }
 
 QTAIM_INTERNAL double qtaim_basin_reach(const qtaim_basin_field *fd);
-QTAIM_INTERNAL void qtaim_ray_eval_ws(const qtaim_basin_field *fd, const qtaim_ray_tol *tol, const double dir[3],
-                                      int integrate, qtaim_ray_ws *ws, qtaim_ray_out *out);
+QTAIM_INTERNAL void qtaim_ray_eval_ws_ovlp(const qtaim_basin_field *fd, const qtaim_ray_tol *tol, const double dir[3],
+                                           int integrate, qtaim_ray_ws *ws, qtaim_ray_out *out, double *ovlp_out);
 QTAIM_INTERNAL void qtaim_k15(int i, double *x, double *wk, double *wg);
 
 /* H2+/HD+ L_chem internal constants & workspace (H04 split) */
@@ -874,6 +927,163 @@ QTAIM_INTERNAL int32_t qtaim_ias_collocate(
     double *c_vec,
     int32_t *n_iters_out,
     double *rms_cos_out);
+
+/* -------------------------------------------------------------------------
+ * 3D Adaptive Morton Octree, CGA Beta-Spheres, exp(tau H) Saddle Escape,
+ * & Saye O(h^8) Cut-Cell Integrator (H10 split: beta / flow / saye / reduce)
+ * ------------------------------------------------------------------------- */
+#define QTAIM_OCTREE_OWNER_NONE       (-1)
+#define QTAIM_OCTREE_OWNER_SEPARATRIX (-2)
+#define QTAIM_OCTREE_LEB_110          110
+
+typedef struct qtaim_cga_beta_sphere {
+    float   cx, cy, cz, r, r2; /* 5-float CGA dual sphere block */
+    double  center[3];
+    double  radius;
+    double  Z;
+    int32_t basin_idx;
+    int32_t atom_idx;
+    int32_t active;
+} qtaim_cga_beta_sphere;
+
+typedef struct qtaim_octree_saddle {
+    double  xyz[3];
+    double  H[9];
+    double  evals[3]; /* ascending: evals[0] <= evals[1] <= evals[2] */
+    double  evecs[9]; /* orthonormal columns: evecs[comp * 3 + mode] */
+    double  r_saddle;
+    double  eps_seed;
+    double  seed_plus[3];
+    double  seed_minus[3];
+    int32_t owner_plus;
+    int32_t owner_minus;
+    int32_t active;
+} qtaim_octree_saddle;
+
+typedef struct qtaim_octree_node_accum {
+    double  N;
+    double  dip[3];
+    double  vol;
+    double  G;
+    double  K;
+    double  V_atom;
+    double  V_atom_ext;
+    double  V_pot;
+    double  dV_surf;
+    double  dV_box;
+    double  err_quad;
+    double  err_surf;
+    double  err_tail;
+    double  err_round_abs;
+    int64_t n_leaves;
+    int64_t n_cut_cells;
+    int64_t n_sep_delegated;
+    int64_t n_saddle_escapes;
+    int64_t n_beta_points;
+} qtaim_octree_node_accum;
+
+typedef struct qtaim_octree_setup {
+    const qtaim_wfn        *wfn;
+    qtaim_octree_options    opts;
+    int32_t                 n_basins;
+    int32_t                 n_nuclear;
+    int32_t                 n_non_nuclear;
+    double                 *attr_xyz;    /* [3 * n_basins] */
+    int32_t                *attr_atom;   /* [n_basins] (-1 if non-nuclear) */
+    double                 *attr_Z;      /* [n_basins] */
+    qtaim_cga_beta_sphere  *betas;       /* [n_basins] */
+    int32_t                 n_saddles;
+    qtaim_octree_saddle    *saddles;     /* [n_saddles] */
+    int32_t                 n_group;
+    int32_t                *group;       /* [n_terms] */
+    int32_t                *lead;        /* [n_group] */
+    int                     idx_xp1[560];
+    int                     idx_yp1[560];
+    int                     idx_zp1[560];
+    qtaim_basin_ovlp_spec   ovlp_spec;
+    double                  box_lo[3];
+    double                  box_hi[3];
+    double                  box_ctr[3];
+    double                  box_halfwidth;
+    int32_t                 base_depth;
+    int32_t                 max_depth;
+    int64_t                 n_roots;
+    int32_t                 n_leb;
+    double                 *leb_pts;     /* [3 * n_leb] */
+    double                 *leb_wts;     /* [n_leb] */
+} qtaim_octree_setup;
+
+struct qtaim_octree_shard {
+    int32_t                  valid;
+    int32_t                  status;
+    int32_t                  shard_id;
+    int32_t                  n_shards;
+    int32_t                  n_basins;
+    int32_t                  n_nuclear;
+    int32_t                  n_non_nuclear;
+    int32_t                  ovlp_dim;
+    int32_t                  compute_energy;
+    int32_t                  n_leb;
+    int32_t                  base_depth;
+    int64_t                  n_roots;
+    int32_t                  status_flags;
+    double                   nelec;
+    double                   box_lo[3];
+    double                   box_hi[3];
+    double                  *attr_xyz;       /* [3 * n_basins] */
+    int32_t                 *attr_atom;      /* [n_basins] */
+    double                  *attr_Z;         /* [n_basins] */
+    qtaim_basin_ovlp_spec    ovlp_spec;
+    const qtaim_wfn         *wfn;
+    uint8_t                 *root_has;       /* [n_roots] */
+    qtaim_octree_node_accum *root_acc;       /* [n_roots * n_basins] */
+    double                  *root_ovlp;      /* [n_roots * n_basins * ovlp_dim] */
+    uint8_t                 *beta_has;       /* [n_basins * n_leb] */
+    qtaim_octree_node_accum *beta_acc;       /* [n_basins * n_leb] */
+    double                  *beta_ovlp;      /* [n_basins * n_leb * ovlp_dim] */
+};
+
+/* Beta-sphere module (qtaim_octree_beta.c) */
+QTAIM_INTERNAL int     qtaim_octree_cga_inside_beta(const qtaim_cga_beta_sphere *s, const double pt[3]);
+QTAIM_INTERNAL int32_t qtaim_octree_lebedev_build(int32_t requested, int32_t *n_leb_out, double **pts_out, double **wts_out);
+QTAIM_INTERNAL int32_t qtaim_octree_beta_spheres_init(const qtaim_octree_setup *st_ro, qtaim_cga_beta_sphere *betas);
+QTAIM_INTERNAL int32_t qtaim_octree_beta_eval_ang(
+    const qtaim_octree_setup *st, int32_t b, int32_t ia,
+    double *ao_scratch, double *mode_scratch, double *mo_scratch,
+    qtaim_octree_node_accum *acc_out, double *ovlp_out);
+
+/* Flow & exp(tau H) saddle-escape module (qtaim_octree_flow.c) */
+QTAIM_INTERNAL void qtaim_octree_logdensity_tile16(
+    const qtaim_octree_setup *st, int32_t nt,
+    const double *x_t, const double *y_t, const double *z_t,
+    double *ao_scratch, double *ln_rho_out, double *gx_out, double *gy_out, double *gz_out);
+QTAIM_INTERNAL int32_t qtaim_octree_saddles_init(qtaim_octree_setup *st);
+QTAIM_INTERNAL void qtaim_octree_flow_owner_tile16(
+    const qtaim_octree_setup *st, int32_t nt,
+    const double *x0, const double *y0, const double *z0,
+    double *scratch, int32_t *owner_out, int32_t *flags_out, int64_t *n_escapes_out);
+QTAIM_INTERNAL int32_t qtaim_octree_flow_owner(
+    const qtaim_octree_setup *st, const double pt[3], double *scratch,
+    int32_t *flags_out, int64_t *n_escapes_out);
+
+/* Morton Z-order & Saye O(h^8) cut-cell module (qtaim_octree_saye.c) */
+typedef struct qtaim_octree_subtask {
+    int64_t root_idx;
+    double  lo[3];
+    double  hi[3];
+    int32_t depth;
+} qtaim_octree_subtask;
+
+QTAIM_INTERNAL int32_t qtaim_octree_expand_root(
+    const qtaim_octree_setup *st, int64_t root_idx, int32_t exp_depth,
+    double *scratch, int32_t max_tasks, qtaim_octree_subtask *tasks_out, int32_t *n_tasks_out,
+    int64_t *sep_basins_out, int32_t *flags_out);
+QTAIM_INTERNAL int32_t qtaim_octree_eval_subcell(
+    const qtaim_octree_setup *st, const qtaim_octree_subtask *task,
+    double *scratch, qtaim_octree_node_accum *acc_basins, double *ovlp_basins, int32_t *flags_out);
+QTAIM_INTERNAL void qtaim_octree_eval_root_ext(
+    const qtaim_octree_setup *st, int64_t root_idx,
+    double *scratch, qtaim_octree_node_accum *acc_basins, double *ovlp_basins, int32_t *flags_out);
 
 #endif /* QTAIM_INTERNAL_H */
 
@@ -2977,9 +3187,7 @@ qtaim_wfn *qtaim_wfn_create_gto(
         }
     }
 
-    if (fabs(nelec - 1.0) < 1e-12) {
-        qtaim_wfn_set_1e_exact_cumulant(wfn);
-    } else {
+    if (qtaim_wfn_try_auto_hf_exchange(wfn) != QTAIM_OK) {
         qtaim_wfn_rebuild_hermite(wfn);
     }
     return wfn;
@@ -3232,18 +3440,16 @@ int32_t qtaim_wfn_set_active_2rdm(
             return qtaim_setter_failed(wfn, QTAIM_ERR_UNSUPPORTED);
         }
     }
-    wfn->xc_tier = QTAIM_XC_EXACT_2RDM;
-    wfn->xc_trunc_residual = 0.0;
-
-    /* Also refresh wfn->dm1_ao from inactive (occ = 2) + rdm1_act so 1-RDM & 2-RDM use identical orbitals */
-    memset(wfn->dm1_ao, 0, nao * nao * sizeof(double));
+    /* Stage updated 1-RDM in dm1_tmp so an allocation or eigensolve failure preserves prior valid wfn state */
+    double *dm1_tmp = (double *)calloc(nao * nao, sizeof(double));
+    if (!dm1_tmp) return qtaim_setter_failed(wfn, QTAIM_ERR_NOMEM);
     double ne_tot = 2.0 * (double)n_inact;
     for (int32_t ii = 0; ii < n_inact; ++ii) {
         int32_t p = inact_mo_idx ? inact_mo_idx[ii] : ii;
         const double *cp = C_mo + (size_t)p * nao;
         for (size_t mu = 0; mu < nao; ++mu) {
             for (size_t nu = 0; nu < nao; ++nu) {
-                wfn->dm1_ao[mu * nao + nu] += 2.0 * cp[mu] * cp[nu];
+                dm1_tmp[mu * nao + nu] += 2.0 * cp[mu] * cp[nu];
             }
         }
     }
@@ -3259,12 +3465,12 @@ int32_t qtaim_wfn_set_active_2rdm(
             const double *cv = C_mo + (size_t)pv * nao;
             for (size_t mu = 0; mu < nao; ++mu) {
                 for (size_t nu = 0; nu < nao; ++nu) {
-                    wfn->dm1_ao[mu * nao + nu] += duv * cu[mu] * cv[nu];
+                    dm1_tmp[mu * nao + nu] += duv * cu[mu] * cv[nu];
                 }
             }
         }
     }
-    wfn->nelec = ne_tot + n_act_e;
+    double ne_new = ne_tot + n_act_e;
 
     /* chemist 2-RDM normalization: sum_{u,x} P2[u,u,x,x] is N_act (N_act - 1), or half of it (PV scaling) */
     double p2_scale = 1.0;
@@ -3284,15 +3490,22 @@ int32_t qtaim_wfn_set_active_2rdm(
     int32_t n_ap = (n_act * (n_act + 1)) / 2;
     int32_t max_modes = n_ii + n_ia + n_ap;
     if (max_modes <= 0) {
-        return qtaim_wfn_set_cumulant_modes(wfn, 0, NULL, NULL);
+        int32_t rc0 = qtaim_wfn_set_cumulant_modes(wfn, 0, NULL, NULL);
+        if (rc0 == QTAIM_OK) {
+            memcpy(wfn->dm1_ao, dm1_tmp, nao * nao * sizeof(double));
+            wfn->nelec = ne_new;
+            wfn->xc_tier = QTAIM_XC_EXACT_2RDM;
+            wfn->xc_trunc_residual = 0.0;
+        }
+        free(dm1_tmp);
+        return rc0;
     }
 
     double *lams = (double *)calloc((size_t)max_modes, sizeof(double));
     double *mats = (double *)calloc((size_t)max_modes * nao * nao, sizeof(double));
     if (!lams || !mats) {
-        free(lams); free(mats);
-        qtaim_wfn_mark_pair_unavailable(wfn);
-        return QTAIM_ERR_NOMEM;
+        free(dm1_tmp); free(lams); free(mats);
+        return qtaim_setter_failed(wfn, QTAIM_ERR_NOMEM);
     }
     int32_t m_cur = 0;
     int32_t part_rc = QTAIM_OK; /* a missing block of modes is a failure, not a smaller cumulant */
@@ -3419,10 +3632,239 @@ int32_t qtaim_wfn_set_active_2rdm(
     }
 
     int32_t rc = part_rc == QTAIM_OK ? qtaim_wfn_set_cumulant_modes(wfn, m_cur, lams, mats) : part_rc;
-    if (rc != QTAIM_OK) qtaim_wfn_mark_pair_unavailable(wfn);
+    if (rc == QTAIM_OK) {
+        memcpy(wfn->dm1_ao, dm1_tmp, nao * nao * sizeof(double));
+        wfn->nelec = ne_new;
+        wfn->xc_tier = QTAIM_XC_EXACT_2RDM;
+        wfn->xc_trunc_residual = 0.0;
+    } else {
+        rc = qtaim_setter_failed(wfn, rc);
+    }
+    free(dm1_tmp);
     free(lams);
     free(mats);
     return rc;
+}
+
+QTAIM_INTERNAL int32_t qtaim_wfn_try_auto_hf_exchange(qtaim_wfn *wfn)
+{
+    if (!wfn) return QTAIM_ERR_ARG;
+    if (wfn->n_xc_modes > 0 || wfn->pair_unavailable || wfn->no_exchange) return QTAIM_OK;
+    if (fabs(wfn->nelec - 1.0) < 1e-12) return qtaim_wfn_set_1e_exact_cumulant(wfn);
+    if (wfn->n_no <= 0) return QTAIM_ERR_UNSUPPORTED;
+
+    int32_t n_occ = 0, n_single_any = 0, n_labelled = 0;
+    for (int32_t i = 0; i < wfn->n_no; ++i) {
+        int na = 0, nb = 0;
+        if (!qtaim_det_spin_occ(wfn, i, &na, &nb)) return QTAIM_ERR_UNSUPPORTED;
+        if (na + nb == 0) continue;
+        ++n_occ;
+        if (wfn->no_spin && wfn->no_spin[i] != QTAIM_SPIN_ANY) ++n_labelled;
+        else if (na + nb == 1) ++n_single_any;
+    }
+    if (n_occ <= 0 || n_single_any > 1 || (n_single_any == 1 && n_labelled > 0)) {
+        return QTAIM_ERR_UNSUPPORTED;
+    }
+    for (int32_t i = 0; i < wfn->n_no; ++i) {
+        if (fabs(wfn->no_occ[i]) > QTAIM_OCC_TOL &&
+            qtaim_vector_above_density_l(wfn, wfn->no_C + (size_t)i * (size_t)wfn->nao)) {
+            return QTAIM_ERR_UNSUPPORTED;
+        }
+    }
+    if (qtaim_check_occ_mo_orthonormality(wfn) > QTAIM_DET_ORTHO_TOL) {
+        return QTAIM_ERR_UNSUPPORTED;
+    }
+    return qtaim_wfn_set_rhf_exchange_cumulant(wfn);
+}
+
+QTAIM_INTERNAL int32_t qtaim_ovlp_spec_build(const qtaim_wfn *wfn, qtaim_basin_ovlp_spec *spec)
+{
+    if (!spec) return QTAIM_ERR_ARG;
+    memset(spec, 0, sizeof(*spec));
+    if (!wfn || wfn->pair_unavailable || wfn->no_exchange) {
+        spec->mode = QTAIM_OVLP_NONE;
+        return QTAIM_OK;
+    }
+    if (fabs(wfn->nelec - 1.0) < 1e-12) {
+        spec->mode = QTAIM_OVLP_1E;
+        spec->ovlp_dim = 0; /* uses N_A directly: lambda = N_A^2, delta = 2 N_A N_B */
+        return QTAIM_OK;
+    }
+    if ((wfn->xc_tier == QTAIM_XC_EXACT_2RDM || wfn->xc_tier == QTAIM_XC_LOWRANK_MODES) && wfn->n_xc_modes > 0) {
+        spec->mode = QTAIM_OVLP_XC_MODE;
+        spec->ovlp_dim = wfn->n_xc_modes;
+        return QTAIM_OK;
+    }
+    if (wfn->n_no <= 0) return QTAIM_OK;
+
+    int32_t n_occ = 0;
+    for (int32_t i = 0; i < wfn->n_no; ++i) {
+        if (fabs(wfn->no_occ[i]) > 1e-16) ++n_occ;
+    }
+    if (n_occ <= 0) return QTAIM_OK;
+    /* Guard extreme active spaces explicitly rather than returning fabricated zero overlap indices */
+    if (n_occ > 256) return QTAIM_ERR_RANGE;
+
+    spec->n_occ = n_occ;
+    spec->ovlp_dim = (n_occ * (n_occ + 1)) / 2;
+    spec->occ_idx = (int32_t *)malloc((size_t)n_occ * sizeof(int32_t));
+    spec->na      = (int32_t *)calloc((size_t)n_occ, sizeof(int32_t));
+    spec->nb      = (int32_t *)calloc((size_t)n_occ, sizeof(int32_t));
+    spec->mo_occ  = (double *)calloc((size_t)n_occ, sizeof(double));
+    if (!spec->occ_idx || !spec->na || !spec->nb || !spec->mo_occ) {
+        qtaim_ovlp_spec_free(spec);
+        return QTAIM_ERR_NOMEM;
+    }
+    int is_det = 1, n_single_any = 0, n_labelled = 0;
+    int32_t k = 0;
+    for (int32_t i = 0; i < wfn->n_no; ++i) {
+        if (fabs(wfn->no_occ[i]) <= 1e-16) continue;
+        spec->occ_idx[k] = i;
+        spec->mo_occ[k] = wfn->no_occ[i];
+        int na = 0, nb = 0;
+        if (!qtaim_det_spin_occ(wfn, i, &na, &nb)) {
+            is_det = 0;
+        } else {
+            spec->na[k] = na;
+            spec->nb[k] = nb;
+            if (wfn->no_spin && wfn->no_spin[i] != QTAIM_SPIN_ANY) ++n_labelled;
+            else if (na + nb == 1) ++n_single_any;
+        }
+        ++k;
+    }
+    if (n_single_any > 1 || (n_single_any == 1 && n_labelled > 0)) is_det = 0;
+    spec->mode = is_det ? QTAIM_OVLP_MO_DET : QTAIM_OVLP_MO_MULL;
+    return QTAIM_OK;
+}
+
+QTAIM_INTERNAL void qtaim_ovlp_spec_free(qtaim_basin_ovlp_spec *spec)
+{
+    if (!spec) return;
+    free(spec->occ_idx);
+    free(spec->na);
+    free(spec->nb);
+    free(spec->mo_occ);
+    memset(spec, 0, sizeof(*spec));
+}
+
+QTAIM_INTERNAL void qtaim_ovlp_eval_ao(
+    const qtaim_wfn *wfn, const qtaim_basin_ovlp_spec *spec, const double *ao_vals, double *mo_scratch, double *out)
+{
+    if (!wfn || !spec || !ao_vals || !out || spec->ovlp_dim <= 0) return;
+    int32_t nao = wfn->nao;
+    if (spec->mode == QTAIM_OVLP_XC_MODE) {
+        size_t n2 = (size_t)nao * (size_t)nao;
+        for (int32_t m = 0; m < wfn->n_xc_modes; ++m) {
+            const double *M = wfn->xc_ao_mats + (size_t)m * n2;
+            double acc = 0.0;
+            for (int32_t mu = 0; mu < nao; ++mu) {
+                double amu = ao_vals[mu];
+                if (amu == 0.0) continue;
+                const double *row = M + (size_t)mu * (size_t)nao;
+                double s = 0.0;
+                for (int32_t nu = 0; nu < nao; ++nu) s += row[nu] * ao_vals[nu];
+                acc += amu * s;
+            }
+            out[m] = acc;
+        }
+        return;
+    }
+    int32_t n_occ = spec->n_occ;
+    for (int32_t i = 0; i < n_occ; ++i) {
+        const double *ci = wfn->no_C + (size_t)spec->occ_idx[i] * (size_t)nao;
+        double psi = 0.0;
+        for (int32_t mu = 0; mu < nao; ++mu) psi += ci[mu] * ao_vals[mu];
+        mo_scratch[i] = psi;
+    }
+    int32_t idx = 0;
+    for (int32_t i = 0; i < n_occ; ++i) {
+        double pi = mo_scratch[i];
+        for (int32_t j = i; j < n_occ; ++j) {
+            out[idx++] = pi * mo_scratch[j];
+        }
+    }
+}
+
+static inline double qtaim_sym_ovlp_at(const double *ov, int32_t n_occ, int32_t i, int32_t j)
+{
+    if (i > j) { int32_t t = i; i = j; j = t; }
+    int32_t off = i * n_occ - (i * (i - 1)) / 2 + (j - i);
+    return ov[off];
+}
+
+static double qtaim_ovlp_pair_sum(const qtaim_wfn *wfn, const qtaim_basin_ovlp_spec *spec,
+                                  const double *ovA, const double *ovB)
+{
+    if (spec->mode == QTAIM_OVLP_XC_MODE) {
+        double acc = 0.0;
+        for (int32_t m = 0; m < spec->ovlp_dim; ++m) {
+            acc += -wfn->xc_lambdas[m] * ovA[m] * ovB[m];
+        }
+        return acc;
+    }
+    int32_t n_occ = spec->n_occ;
+    double acc = 0.0;
+    if (spec->mode == QTAIM_OVLP_MO_DET) {
+        for (int32_t i = 0; i < n_occ; ++i) {
+            int na_i = spec->na[i], nb_i = spec->nb[i];
+            for (int32_t j = 0; j < n_occ; ++j) {
+                int sh = na_i * spec->na[j] + nb_i * spec->nb[j];
+                if (sh == 0) continue;
+                acc += (double)sh * qtaim_sym_ovlp_at(ovA, n_occ, i, j) * qtaim_sym_ovlp_at(ovB, n_occ, i, j);
+            }
+        }
+    } else if (spec->mode == QTAIM_OVLP_MO_MULL) {
+        for (int32_t i = 0; i < n_occ; ++i) {
+            double ni = spec->mo_occ[i] > 0.0 ? spec->mo_occ[i] : 0.0;
+            for (int32_t j = 0; j < n_occ; ++j) {
+                double nj = spec->mo_occ[j] > 0.0 ? spec->mo_occ[j] : 0.0;
+                double w = sqrt(ni * nj);
+                acc += w * qtaim_sym_ovlp_at(ovA, n_occ, i, j) * qtaim_sym_ovlp_at(ovB, n_occ, i, j);
+            }
+        }
+    }
+    return acc;
+}
+
+QTAIM_INTERNAL void qtaim_ovlp_compute_loc_deloc(
+    const qtaim_wfn *wfn, const qtaim_basin_ovlp_spec *spec, int32_t n_basins,
+    const double *basin_ovlps, const double *basin_N, double *lambda_out, double *delta_pair_out)
+{
+    if (!spec || n_basins <= 0) return;
+    if (delta_pair_out) memset(delta_pair_out, 0, (size_t)n_basins * (size_t)n_basins * sizeof(double));
+    if (spec->mode == QTAIM_OVLP_NONE) {
+        if (lambda_out) {
+            for (int32_t a = 0; a < n_basins; ++a) lambda_out[a] = 0.0;
+        }
+        return;
+    }
+    if (spec->mode == QTAIM_OVLP_1E) {
+        for (int32_t a = 0; a < n_basins; ++a) {
+            double na = basin_N ? basin_N[a] : 0.0;
+            if (lambda_out) lambda_out[a] = na * na;
+            if (delta_pair_out) {
+                for (int32_t b = 0; b < n_basins; ++b) {
+                    if (b == a) continue;
+                    double nb = basin_N ? basin_N[b] : 0.0;
+                    delta_pair_out[(size_t)a * (size_t)n_basins + (size_t)b] = 2.0 * na * nb;
+                }
+            }
+        }
+        return;
+    }
+    if (!basin_ovlps || spec->ovlp_dim <= 0) return;
+    for (int32_t a = 0; a < n_basins; ++a) {
+        const double *ovA = basin_ovlps + (size_t)a * (size_t)spec->ovlp_dim;
+        if (lambda_out) lambda_out[a] = qtaim_ovlp_pair_sum(wfn, spec, ovA, ovA);
+        if (delta_pair_out) {
+            for (int32_t b = a + 1; b < n_basins; ++b) {
+                const double *ovB = basin_ovlps + (size_t)b * (size_t)spec->ovlp_dim;
+                double d = 2.0 * qtaim_ovlp_pair_sum(wfn, spec, ovA, ovB);
+                delta_pair_out[(size_t)a * (size_t)n_basins + (size_t)b] = d;
+                delta_pair_out[(size_t)b * (size_t)n_basins + (size_t)a] = d;
+            }
+        }
+    }
 }
 
 /* ==================== END src/qtaim_wfn_cumulant.c ==================== */
@@ -3977,6 +4419,1377 @@ int32_t qtaim_eval_density_jet(const qtaim_wfn *wfn, const double *xyz, int32_t 
 
 /* ==================== END src/qtaim_jet_3d.c ==================== */
 
+/* ==================== BEGIN src/qtaim_jet_4d.c ==================== */
+/*
+ * qtaim_jet_4d.c — Native 4c (L (+) S) Spacetime Spinor-Shell Jet Engine
+ *
+ * Implements:
+ *   - 4D spacetime multi-index (l0, lx, ly, lz), x^0 = c*t, total order <= 4:
+ *     X-macro specialized max_l0 == 0 (35 spatial slots) vs max_l0 > 0 (70 spacetime slots)
+ *   - Native 4c L (+) S real quaternion/block contraction (zero _Complex, zero L x S padding)
+ *   - _Alignas(64) 16-wide SoA tiles with active_ao radial screening (alpha |r - R_A|^2 <= 42.0)
+ *   - frexp / ldexp underflow/overflow guard and bound_out rounding/screening bounds + bitmasks
+ *   - Produces J^0, grad J^0, 4th-order jets, 4-current (c J^0, J), Gordon (P, curl M), and QGT (K_ij, Pi_i)
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+
+
+#include <limits.h>
+
+#define QTAIM_LN2 0.693147180559945309417232121458176568
+
+QTAIM_STATIC_ASSERT(QTAIM_JET4D_TILE == 16, "4D jet tile width must be 16");
+QTAIM_STATIC_ASSERT(QTAIM_JET4D_MAX_ORDER == 4, "4D jet max order must be 4");
+
+#define QTAIM_JET_XMACRO_TABLES 1
+/*
+ * qtaim_jet_xmacro.inc — X-Macro Specialization for 35-Slot (max_l0 == 0) & 70-Slot (max_l0 > 0) 4D Spinor Jets
+ *
+ * Included with QTAIM_JET_XMACRO_TABLES defined for lookup tables, and with QTAIM_JET_MODE_4D in {0, 1}
+ * to instantiate specialized 35-slot spatial vs 70-slot spacetime Leibniz product-rule contractions.
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+#ifdef QTAIM_JET_XMACRO_TABLES
+
+/* X(slot, n, lx, ly, lz) for 35 spatial slots (max_l0 == 0) */
+#define QTAIM_JET3D_SLOTS(X) \
+    X(0,  0, 0,0,0) \
+    X(1,  1, 1,0,0) X(2,  1, 0,1,0) X(3,  1, 0,0,1) \
+    X(4,  2, 2,0,0) X(5,  2, 1,1,0) X(6,  2, 1,0,1) X(7,  2, 0,2,0) X(8,  2, 0,1,1) X(9,  2, 0,0,2) \
+    X(10, 3, 3,0,0) X(11, 3, 2,1,0) X(12, 3, 2,0,1) X(13, 3, 1,2,0) X(14, 3, 1,1,1) \
+    X(15, 3, 1,0,2) X(16, 3, 0,3,0) X(17, 3, 0,2,1) X(18, 3, 0,1,2) X(19, 3, 0,0,3) \
+    X(20, 4, 4,0,0) X(21, 4, 3,1,0) X(22, 4, 3,0,1) X(23, 4, 2,2,0) X(24, 4, 2,1,1) \
+    X(25, 4, 2,0,2) X(26, 4, 1,3,0) X(27, 4, 1,2,1) X(28, 4, 1,1,2) X(29, 4, 1,0,3) \
+    X(30, 4, 0,4,0) X(31, 4, 0,3,1) X(32, 4, 0,2,2) X(33, 4, 0,1,3) X(34, 4, 0,0,4)
+
+/* X(slot, n, l0, lx, ly, lz) for 70 spacetime slots (max_l0 > 0) */
+#define QTAIM_JET4D_SLOTS(X) \
+    X(0,  0, 0, 0,0,0) \
+    X(1,  1, 0, 1,0,0) X(2,  1, 0, 0,1,0) X(3,  1, 0, 0,0,1) X(4,  1, 1, 0,0,0) \
+    X(5,  2, 0, 2,0,0) X(6,  2, 0, 1,1,0) X(7,  2, 0, 1,0,1) X(8,  2, 0, 0,2,0) X(9,  2, 0, 0,1,1) X(10, 2, 0, 0,0,2) \
+    X(11, 2, 1, 1,0,0) X(12, 2, 1, 0,1,0) X(13, 2, 1, 0,0,1) X(14, 2, 2, 0,0,0) \
+    X(15, 3, 0, 3,0,0) X(16, 3, 0, 2,1,0) X(17, 3, 0, 2,0,1) X(18, 3, 0, 1,2,0) X(19, 3, 0, 1,1,1) \
+    X(20, 3, 0, 1,0,2) X(21, 3, 0, 0,3,0) X(22, 3, 0, 0,2,1) X(23, 3, 0, 0,1,2) X(24, 3, 0, 0,0,3) \
+    X(25, 3, 1, 2,0,0) X(26, 3, 1, 1,1,0) X(27, 3, 1, 1,0,1) X(28, 3, 1, 0,2,0) X(29, 3, 1, 0,1,1) X(30, 3, 1, 0,0,2) \
+    X(31, 3, 2, 1,0,0) X(32, 3, 2, 0,1,0) X(33, 3, 2, 0,0,1) X(34, 3, 3, 0,0,0) \
+    X(35, 4, 0, 4,0,0) X(36, 4, 0, 3,1,0) X(37, 4, 0, 3,0,1) X(38, 4, 0, 2,2,0) X(39, 4, 0, 2,1,1) \
+    X(40, 4, 0, 2,0,2) X(41, 4, 0, 1,3,0) X(42, 4, 0, 1,2,1) X(43, 4, 0, 1,1,2) X(44, 4, 0, 1,0,3) \
+    X(45, 4, 0, 0,4,0) X(46, 4, 0, 0,3,1) X(47, 4, 0, 0,2,2) X(48, 4, 0, 0,1,3) X(49, 4, 0, 0,0,4) \
+    X(50, 4, 1, 3,0,0) X(51, 4, 1, 2,1,0) X(52, 4, 1, 2,0,1) X(53, 4, 1, 1,2,0) X(54, 4, 1, 1,1,1) \
+    X(55, 4, 1, 1,0,2) X(56, 4, 1, 0,3,0) X(57, 4, 1, 0,2,1) X(58, 4, 1, 0,1,2) X(59, 4, 1, 0,0,3) \
+    X(60, 4, 2, 2,0,0) X(61, 4, 2, 1,1,0) X(62, 4, 2, 1,0,1) X(63, 4, 2, 0,2,0) X(64, 4, 2, 0,1,1) X(65, 4, 2, 0,0,2) \
+    X(66, 4, 3, 1,0,0) X(67, 4, 3, 0,1,0) X(68, 4, 3, 0,0,1) X(69, 4, 4, 0,0,0)
+
+#endif /* QTAIM_JET_XMACRO_TABLES */
+
+#ifdef QTAIM_JET_MODE_4D
+
+#if QTAIM_JET_MODE_4D == 0
+#  define QTAIM_JFN_NAME qtaim_jet4d_contract_j0_3d
+#  define QTAIM_JFN_NSLOTS 35
+#else
+#  define QTAIM_JFN_NAME qtaim_jet4d_contract_j0_4d
+#  define QTAIM_JFN_NSLOTS 70
+#endif
+
+static void QTAIM_JFN_NAME(
+    int32_t nt,
+    int32_t deriv_order,
+    int32_t max_l0,
+    double occ,
+    const double *psi_flat,
+    const double *err_flat,
+    double *j0_flat,
+    double *bnd_flat,
+    int track_bound)
+{
+    static const double binom4[5][5] = {
+        {1.0, 0.0, 0.0, 0.0, 0.0},
+        {1.0, 1.0, 0.0, 0.0, 0.0},
+        {1.0, 2.0, 1.0, 0.0, 0.0},
+        {1.0, 3.0, 3.0, 1.0, 0.0},
+        {1.0, 4.0, 6.0, 4.0, 1.0}
+    };
+    const double u_eps = 0.5 * DBL_EPSILON;
+    const double abs_occ = fabs(occ);
+    const size_t stride = (size_t)QTAIM_JFN_NSLOTS * QTAIM_JET4D_TILE;
+#  define QTAIM_PSI_AT(c, s, q) (psi_flat[((size_t)(c) * stride) + ((size_t)(s) * QTAIM_JET4D_TILE) + (size_t)(q)])
+#  define QTAIM_ERR_AT(c, s, q) (err_flat[((size_t)(c) * stride) + ((size_t)(s) * QTAIM_JET4D_TILE) + (size_t)(q)])
+#  define QTAIM_J0_AT(s, q)     (j0_flat[((size_t)(s) * QTAIM_JET4D_TILE) + (size_t)(q)])
+#  define QTAIM_BND_AT(s, q)    (bnd_flat[((size_t)(s) * QTAIM_JET4D_TILE) + (size_t)(q)])
+
+#if QTAIM_JET_MODE_4D == 0
+    (void)max_l0;
+#  define QTAIM_DO_SLOT_3D(slot, ord, lx, ly, lz) \
+    if ((ord) <= deriv_order) { \
+        _Alignas(64) double acc[QTAIM_JET4D_TILE]; \
+        _Alignas(64) double bacc[QTAIM_JET4D_TILE]; \
+        for (int32_t q = 0; q < nt; ++q) { acc[q] = 0.0; bacc[q] = 0.0; } \
+        for (int ax = 0; ax <= (lx); ++ax) { \
+            for (int ay = 0; ay <= (ly); ++ay) { \
+                for (int az = 0; az <= (lz); ++az) { \
+                    int ip = QTAIM_JET4D_INDEX_3D(ax, ay, az); \
+                    int iq = QTAIM_JET4D_INDEX_3D((lx) - ax, (ly) - ay, (lz) - az); \
+                    double cm = binom4[lx][ax] * binom4[ly][ay] * binom4[lz][az]; \
+                    for (int32_t q = 0; q < nt; ++q) { \
+                        double dot = 0.0, eb = 0.0; \
+                        for (int c = 0; c < 8; ++c) { \
+                            double vp = QTAIM_PSI_AT(c, ip, q); \
+                            double vq = QTAIM_PSI_AT(c, iq, q); \
+                            dot += vp * vq; \
+                            if (track_bound) { \
+                                double ep = QTAIM_ERR_AT(c, ip, q); \
+                                double eq = QTAIM_ERR_AT(c, iq, q); \
+                                eb += ep * (fabs(vq) + eq) + fabs(vp) * eq + 2.0 * u_eps * fabs(vp * vq); \
+                            } \
+                        } \
+                        double term = cm * dot; \
+                        acc[q] += term; \
+                        if (track_bound) { \
+                            bacc[q] += cm * eb + u_eps * (2.0 * fabs(term) + fabs(acc[q])); \
+                        } \
+                    } \
+                } \
+            } \
+        } \
+        for (int32_t q = 0; q < nt; ++q) { \
+            double dval = occ * acc[q]; \
+            QTAIM_J0_AT(slot, q) += dval; \
+            if (track_bound) { \
+                QTAIM_BND_AT(slot, q) += abs_occ * bacc[q] + u_eps * (fabs(dval) + fabs(QTAIM_J0_AT(slot, q))); \
+            } \
+        } \
+    }
+    QTAIM_JET3D_SLOTS(QTAIM_DO_SLOT_3D)
+#  undef QTAIM_DO_SLOT_3D
+#else
+#  define QTAIM_DO_SLOT_4D(slot, ord, l0, lx, ly, lz) \
+    if ((ord) <= deriv_order && (l0) <= max_l0) { \
+        _Alignas(64) double acc[QTAIM_JET4D_TILE]; \
+        _Alignas(64) double bacc[QTAIM_JET4D_TILE]; \
+        for (int32_t q = 0; q < nt; ++q) { acc[q] = 0.0; bacc[q] = 0.0; } \
+        for (int a0 = 0; a0 <= (l0); ++a0) { \
+            for (int ax = 0; ax <= (lx); ++ax) { \
+                for (int ay = 0; ay <= (ly); ++ay) { \
+                    for (int az = 0; az <= (lz); ++az) { \
+                        int ip = QTAIM_JET4D_INDEX_4D(a0, ax, ay, az); \
+                        int iq = QTAIM_JET4D_INDEX_4D((l0) - a0, (lx) - ax, (ly) - ay, (lz) - az); \
+                        double cm = binom4[l0][a0] * binom4[lx][ax] * binom4[ly][ay] * binom4[lz][az]; \
+                        for (int32_t q = 0; q < nt; ++q) { \
+                            double dot = 0.0, eb = 0.0; \
+                            for (int c = 0; c < 8; ++c) { \
+                                double vp = QTAIM_PSI_AT(c, ip, q); \
+                                double vq = QTAIM_PSI_AT(c, iq, q); \
+                                dot += vp * vq; \
+                                if (track_bound) { \
+                                    double ep = QTAIM_ERR_AT(c, ip, q); \
+                                    double eq = QTAIM_ERR_AT(c, iq, q); \
+                                    eb += ep * (fabs(vq) + eq) + fabs(vp) * eq + 2.0 * u_eps * fabs(vp * vq); \
+                                } \
+                            } \
+                            double term = cm * dot; \
+                            acc[q] += term; \
+                            if (track_bound) { \
+                                bacc[q] += cm * eb + u_eps * (2.0 * fabs(term) + fabs(acc[q])); \
+                            } \
+                        } \
+                    } \
+                } \
+            } \
+        } \
+        for (int32_t q = 0; q < nt; ++q) { \
+            double dval = occ * acc[q]; \
+            QTAIM_J0_AT(slot, q) += dval; \
+            if (track_bound) { \
+                QTAIM_BND_AT(slot, q) += abs_occ * bacc[q] + u_eps * (fabs(dval) + fabs(QTAIM_J0_AT(slot, q))); \
+            } \
+        } \
+    }
+    QTAIM_JET4D_SLOTS(QTAIM_DO_SLOT_4D)
+#  undef QTAIM_DO_SLOT_4D
+#endif
+#  undef QTAIM_PSI_AT
+#  undef QTAIM_ERR_AT
+#  undef QTAIM_J0_AT
+#  undef QTAIM_BND_AT
+}
+
+#undef QTAIM_JFN_NAME
+#undef QTAIM_JFN_NSLOTS
+
+#endif /* QTAIM_JET_MODE_4D */
+
+#undef QTAIM_JET_XMACRO_TABLES
+
+static const int qtaim_jet3d_ord[35] = {
+    0,
+    1, 1, 1,
+    2, 2, 2, 2, 2, 2,
+    3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+    4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4
+};
+static const int qtaim_jet3d_lx[35] = {
+    0,
+    1, 0, 0,
+    2, 1, 1, 0, 0, 0,
+    3, 2, 2, 1, 1, 1, 0, 0, 0, 0,
+    4, 3, 3, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0
+};
+static const int qtaim_jet3d_ly[35] = {
+    0,
+    0, 1, 0,
+    0, 1, 0, 2, 1, 0,
+    0, 1, 0, 2, 1, 0, 3, 2, 1, 0,
+    0, 1, 0, 2, 1, 0, 3, 2, 1, 0, 4, 3, 2, 1, 0
+};
+static const int qtaim_jet3d_lz[35] = {
+    0,
+    0, 0, 1,
+    0, 0, 1, 0, 1, 2,
+    0, 0, 1, 0, 1, 2, 0, 1, 2, 3,
+    0, 0, 1, 0, 1, 2, 0, 1, 2, 3, 0, 1, 2, 3, 4
+};
+
+/* Instantiate specialized 35-slot (max_l0 == 0) and 70-slot (max_l0 > 0) J0 contractions */
+#define QTAIM_JET_MODE_4D 0
+/*
+ * qtaim_jet_xmacro.inc — X-Macro Specialization for 35-Slot (max_l0 == 0) & 70-Slot (max_l0 > 0) 4D Spinor Jets
+ *
+ * Included with QTAIM_JET_XMACRO_TABLES defined for lookup tables, and with QTAIM_JET_MODE_4D in {0, 1}
+ * to instantiate specialized 35-slot spatial vs 70-slot spacetime Leibniz product-rule contractions.
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+#ifdef QTAIM_JET_XMACRO_TABLES
+
+/* X(slot, n, lx, ly, lz) for 35 spatial slots (max_l0 == 0) */
+#define QTAIM_JET3D_SLOTS(X) \
+    X(0,  0, 0,0,0) \
+    X(1,  1, 1,0,0) X(2,  1, 0,1,0) X(3,  1, 0,0,1) \
+    X(4,  2, 2,0,0) X(5,  2, 1,1,0) X(6,  2, 1,0,1) X(7,  2, 0,2,0) X(8,  2, 0,1,1) X(9,  2, 0,0,2) \
+    X(10, 3, 3,0,0) X(11, 3, 2,1,0) X(12, 3, 2,0,1) X(13, 3, 1,2,0) X(14, 3, 1,1,1) \
+    X(15, 3, 1,0,2) X(16, 3, 0,3,0) X(17, 3, 0,2,1) X(18, 3, 0,1,2) X(19, 3, 0,0,3) \
+    X(20, 4, 4,0,0) X(21, 4, 3,1,0) X(22, 4, 3,0,1) X(23, 4, 2,2,0) X(24, 4, 2,1,1) \
+    X(25, 4, 2,0,2) X(26, 4, 1,3,0) X(27, 4, 1,2,1) X(28, 4, 1,1,2) X(29, 4, 1,0,3) \
+    X(30, 4, 0,4,0) X(31, 4, 0,3,1) X(32, 4, 0,2,2) X(33, 4, 0,1,3) X(34, 4, 0,0,4)
+
+/* X(slot, n, l0, lx, ly, lz) for 70 spacetime slots (max_l0 > 0) */
+#define QTAIM_JET4D_SLOTS(X) \
+    X(0,  0, 0, 0,0,0) \
+    X(1,  1, 0, 1,0,0) X(2,  1, 0, 0,1,0) X(3,  1, 0, 0,0,1) X(4,  1, 1, 0,0,0) \
+    X(5,  2, 0, 2,0,0) X(6,  2, 0, 1,1,0) X(7,  2, 0, 1,0,1) X(8,  2, 0, 0,2,0) X(9,  2, 0, 0,1,1) X(10, 2, 0, 0,0,2) \
+    X(11, 2, 1, 1,0,0) X(12, 2, 1, 0,1,0) X(13, 2, 1, 0,0,1) X(14, 2, 2, 0,0,0) \
+    X(15, 3, 0, 3,0,0) X(16, 3, 0, 2,1,0) X(17, 3, 0, 2,0,1) X(18, 3, 0, 1,2,0) X(19, 3, 0, 1,1,1) \
+    X(20, 3, 0, 1,0,2) X(21, 3, 0, 0,3,0) X(22, 3, 0, 0,2,1) X(23, 3, 0, 0,1,2) X(24, 3, 0, 0,0,3) \
+    X(25, 3, 1, 2,0,0) X(26, 3, 1, 1,1,0) X(27, 3, 1, 1,0,1) X(28, 3, 1, 0,2,0) X(29, 3, 1, 0,1,1) X(30, 3, 1, 0,0,2) \
+    X(31, 3, 2, 1,0,0) X(32, 3, 2, 0,1,0) X(33, 3, 2, 0,0,1) X(34, 3, 3, 0,0,0) \
+    X(35, 4, 0, 4,0,0) X(36, 4, 0, 3,1,0) X(37, 4, 0, 3,0,1) X(38, 4, 0, 2,2,0) X(39, 4, 0, 2,1,1) \
+    X(40, 4, 0, 2,0,2) X(41, 4, 0, 1,3,0) X(42, 4, 0, 1,2,1) X(43, 4, 0, 1,1,2) X(44, 4, 0, 1,0,3) \
+    X(45, 4, 0, 0,4,0) X(46, 4, 0, 0,3,1) X(47, 4, 0, 0,2,2) X(48, 4, 0, 0,1,3) X(49, 4, 0, 0,0,4) \
+    X(50, 4, 1, 3,0,0) X(51, 4, 1, 2,1,0) X(52, 4, 1, 2,0,1) X(53, 4, 1, 1,2,0) X(54, 4, 1, 1,1,1) \
+    X(55, 4, 1, 1,0,2) X(56, 4, 1, 0,3,0) X(57, 4, 1, 0,2,1) X(58, 4, 1, 0,1,2) X(59, 4, 1, 0,0,3) \
+    X(60, 4, 2, 2,0,0) X(61, 4, 2, 1,1,0) X(62, 4, 2, 1,0,1) X(63, 4, 2, 0,2,0) X(64, 4, 2, 0,1,1) X(65, 4, 2, 0,0,2) \
+    X(66, 4, 3, 1,0,0) X(67, 4, 3, 0,1,0) X(68, 4, 3, 0,0,1) X(69, 4, 4, 0,0,0)
+
+#endif /* QTAIM_JET_XMACRO_TABLES */
+
+#ifdef QTAIM_JET_MODE_4D
+
+#if QTAIM_JET_MODE_4D == 0
+#  define QTAIM_JFN_NAME qtaim_jet4d_contract_j0_3d
+#  define QTAIM_JFN_NSLOTS 35
+#else
+#  define QTAIM_JFN_NAME qtaim_jet4d_contract_j0_4d
+#  define QTAIM_JFN_NSLOTS 70
+#endif
+
+static void QTAIM_JFN_NAME(
+    int32_t nt,
+    int32_t deriv_order,
+    int32_t max_l0,
+    double occ,
+    const double *psi_flat,
+    const double *err_flat,
+    double *j0_flat,
+    double *bnd_flat,
+    int track_bound)
+{
+    static const double binom4[5][5] = {
+        {1.0, 0.0, 0.0, 0.0, 0.0},
+        {1.0, 1.0, 0.0, 0.0, 0.0},
+        {1.0, 2.0, 1.0, 0.0, 0.0},
+        {1.0, 3.0, 3.0, 1.0, 0.0},
+        {1.0, 4.0, 6.0, 4.0, 1.0}
+    };
+    const double u_eps = 0.5 * DBL_EPSILON;
+    const double abs_occ = fabs(occ);
+    const size_t stride = (size_t)QTAIM_JFN_NSLOTS * QTAIM_JET4D_TILE;
+#  define QTAIM_PSI_AT(c, s, q) (psi_flat[((size_t)(c) * stride) + ((size_t)(s) * QTAIM_JET4D_TILE) + (size_t)(q)])
+#  define QTAIM_ERR_AT(c, s, q) (err_flat[((size_t)(c) * stride) + ((size_t)(s) * QTAIM_JET4D_TILE) + (size_t)(q)])
+#  define QTAIM_J0_AT(s, q)     (j0_flat[((size_t)(s) * QTAIM_JET4D_TILE) + (size_t)(q)])
+#  define QTAIM_BND_AT(s, q)    (bnd_flat[((size_t)(s) * QTAIM_JET4D_TILE) + (size_t)(q)])
+
+#if QTAIM_JET_MODE_4D == 0
+    (void)max_l0;
+#  define QTAIM_DO_SLOT_3D(slot, ord, lx, ly, lz) \
+    if ((ord) <= deriv_order) { \
+        _Alignas(64) double acc[QTAIM_JET4D_TILE]; \
+        _Alignas(64) double bacc[QTAIM_JET4D_TILE]; \
+        for (int32_t q = 0; q < nt; ++q) { acc[q] = 0.0; bacc[q] = 0.0; } \
+        for (int ax = 0; ax <= (lx); ++ax) { \
+            for (int ay = 0; ay <= (ly); ++ay) { \
+                for (int az = 0; az <= (lz); ++az) { \
+                    int ip = QTAIM_JET4D_INDEX_3D(ax, ay, az); \
+                    int iq = QTAIM_JET4D_INDEX_3D((lx) - ax, (ly) - ay, (lz) - az); \
+                    double cm = binom4[lx][ax] * binom4[ly][ay] * binom4[lz][az]; \
+                    for (int32_t q = 0; q < nt; ++q) { \
+                        double dot = 0.0, eb = 0.0; \
+                        for (int c = 0; c < 8; ++c) { \
+                            double vp = QTAIM_PSI_AT(c, ip, q); \
+                            double vq = QTAIM_PSI_AT(c, iq, q); \
+                            dot += vp * vq; \
+                            if (track_bound) { \
+                                double ep = QTAIM_ERR_AT(c, ip, q); \
+                                double eq = QTAIM_ERR_AT(c, iq, q); \
+                                eb += ep * (fabs(vq) + eq) + fabs(vp) * eq + 2.0 * u_eps * fabs(vp * vq); \
+                            } \
+                        } \
+                        double term = cm * dot; \
+                        acc[q] += term; \
+                        if (track_bound) { \
+                            bacc[q] += cm * eb + u_eps * (2.0 * fabs(term) + fabs(acc[q])); \
+                        } \
+                    } \
+                } \
+            } \
+        } \
+        for (int32_t q = 0; q < nt; ++q) { \
+            double dval = occ * acc[q]; \
+            QTAIM_J0_AT(slot, q) += dval; \
+            if (track_bound) { \
+                QTAIM_BND_AT(slot, q) += abs_occ * bacc[q] + u_eps * (fabs(dval) + fabs(QTAIM_J0_AT(slot, q))); \
+            } \
+        } \
+    }
+    QTAIM_JET3D_SLOTS(QTAIM_DO_SLOT_3D)
+#  undef QTAIM_DO_SLOT_3D
+#else
+#  define QTAIM_DO_SLOT_4D(slot, ord, l0, lx, ly, lz) \
+    if ((ord) <= deriv_order && (l0) <= max_l0) { \
+        _Alignas(64) double acc[QTAIM_JET4D_TILE]; \
+        _Alignas(64) double bacc[QTAIM_JET4D_TILE]; \
+        for (int32_t q = 0; q < nt; ++q) { acc[q] = 0.0; bacc[q] = 0.0; } \
+        for (int a0 = 0; a0 <= (l0); ++a0) { \
+            for (int ax = 0; ax <= (lx); ++ax) { \
+                for (int ay = 0; ay <= (ly); ++ay) { \
+                    for (int az = 0; az <= (lz); ++az) { \
+                        int ip = QTAIM_JET4D_INDEX_4D(a0, ax, ay, az); \
+                        int iq = QTAIM_JET4D_INDEX_4D((l0) - a0, (lx) - ax, (ly) - ay, (lz) - az); \
+                        double cm = binom4[l0][a0] * binom4[lx][ax] * binom4[ly][ay] * binom4[lz][az]; \
+                        for (int32_t q = 0; q < nt; ++q) { \
+                            double dot = 0.0, eb = 0.0; \
+                            for (int c = 0; c < 8; ++c) { \
+                                double vp = QTAIM_PSI_AT(c, ip, q); \
+                                double vq = QTAIM_PSI_AT(c, iq, q); \
+                                dot += vp * vq; \
+                                if (track_bound) { \
+                                    double ep = QTAIM_ERR_AT(c, ip, q); \
+                                    double eq = QTAIM_ERR_AT(c, iq, q); \
+                                    eb += ep * (fabs(vq) + eq) + fabs(vp) * eq + 2.0 * u_eps * fabs(vp * vq); \
+                                } \
+                            } \
+                            double term = cm * dot; \
+                            acc[q] += term; \
+                            if (track_bound) { \
+                                bacc[q] += cm * eb + u_eps * (2.0 * fabs(term) + fabs(acc[q])); \
+                            } \
+                        } \
+                    } \
+                } \
+            } \
+        } \
+        for (int32_t q = 0; q < nt; ++q) { \
+            double dval = occ * acc[q]; \
+            QTAIM_J0_AT(slot, q) += dval; \
+            if (track_bound) { \
+                QTAIM_BND_AT(slot, q) += abs_occ * bacc[q] + u_eps * (fabs(dval) + fabs(QTAIM_J0_AT(slot, q))); \
+            } \
+        } \
+    }
+    QTAIM_JET4D_SLOTS(QTAIM_DO_SLOT_4D)
+#  undef QTAIM_DO_SLOT_4D
+#endif
+#  undef QTAIM_PSI_AT
+#  undef QTAIM_ERR_AT
+#  undef QTAIM_J0_AT
+#  undef QTAIM_BND_AT
+}
+
+#undef QTAIM_JFN_NAME
+#undef QTAIM_JFN_NSLOTS
+
+#endif /* QTAIM_JET_MODE_4D */
+
+#undef QTAIM_JET_MODE_4D
+
+#define QTAIM_JET_MODE_4D 1
+/*
+ * qtaim_jet_xmacro.inc — X-Macro Specialization for 35-Slot (max_l0 == 0) & 70-Slot (max_l0 > 0) 4D Spinor Jets
+ *
+ * Included with QTAIM_JET_XMACRO_TABLES defined for lookup tables, and with QTAIM_JET_MODE_4D in {0, 1}
+ * to instantiate specialized 35-slot spatial vs 70-slot spacetime Leibniz product-rule contractions.
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+#ifdef QTAIM_JET_XMACRO_TABLES
+
+/* X(slot, n, lx, ly, lz) for 35 spatial slots (max_l0 == 0) */
+#define QTAIM_JET3D_SLOTS(X) \
+    X(0,  0, 0,0,0) \
+    X(1,  1, 1,0,0) X(2,  1, 0,1,0) X(3,  1, 0,0,1) \
+    X(4,  2, 2,0,0) X(5,  2, 1,1,0) X(6,  2, 1,0,1) X(7,  2, 0,2,0) X(8,  2, 0,1,1) X(9,  2, 0,0,2) \
+    X(10, 3, 3,0,0) X(11, 3, 2,1,0) X(12, 3, 2,0,1) X(13, 3, 1,2,0) X(14, 3, 1,1,1) \
+    X(15, 3, 1,0,2) X(16, 3, 0,3,0) X(17, 3, 0,2,1) X(18, 3, 0,1,2) X(19, 3, 0,0,3) \
+    X(20, 4, 4,0,0) X(21, 4, 3,1,0) X(22, 4, 3,0,1) X(23, 4, 2,2,0) X(24, 4, 2,1,1) \
+    X(25, 4, 2,0,2) X(26, 4, 1,3,0) X(27, 4, 1,2,1) X(28, 4, 1,1,2) X(29, 4, 1,0,3) \
+    X(30, 4, 0,4,0) X(31, 4, 0,3,1) X(32, 4, 0,2,2) X(33, 4, 0,1,3) X(34, 4, 0,0,4)
+
+/* X(slot, n, l0, lx, ly, lz) for 70 spacetime slots (max_l0 > 0) */
+#define QTAIM_JET4D_SLOTS(X) \
+    X(0,  0, 0, 0,0,0) \
+    X(1,  1, 0, 1,0,0) X(2,  1, 0, 0,1,0) X(3,  1, 0, 0,0,1) X(4,  1, 1, 0,0,0) \
+    X(5,  2, 0, 2,0,0) X(6,  2, 0, 1,1,0) X(7,  2, 0, 1,0,1) X(8,  2, 0, 0,2,0) X(9,  2, 0, 0,1,1) X(10, 2, 0, 0,0,2) \
+    X(11, 2, 1, 1,0,0) X(12, 2, 1, 0,1,0) X(13, 2, 1, 0,0,1) X(14, 2, 2, 0,0,0) \
+    X(15, 3, 0, 3,0,0) X(16, 3, 0, 2,1,0) X(17, 3, 0, 2,0,1) X(18, 3, 0, 1,2,0) X(19, 3, 0, 1,1,1) \
+    X(20, 3, 0, 1,0,2) X(21, 3, 0, 0,3,0) X(22, 3, 0, 0,2,1) X(23, 3, 0, 0,1,2) X(24, 3, 0, 0,0,3) \
+    X(25, 3, 1, 2,0,0) X(26, 3, 1, 1,1,0) X(27, 3, 1, 1,0,1) X(28, 3, 1, 0,2,0) X(29, 3, 1, 0,1,1) X(30, 3, 1, 0,0,2) \
+    X(31, 3, 2, 1,0,0) X(32, 3, 2, 0,1,0) X(33, 3, 2, 0,0,1) X(34, 3, 3, 0,0,0) \
+    X(35, 4, 0, 4,0,0) X(36, 4, 0, 3,1,0) X(37, 4, 0, 3,0,1) X(38, 4, 0, 2,2,0) X(39, 4, 0, 2,1,1) \
+    X(40, 4, 0, 2,0,2) X(41, 4, 0, 1,3,0) X(42, 4, 0, 1,2,1) X(43, 4, 0, 1,1,2) X(44, 4, 0, 1,0,3) \
+    X(45, 4, 0, 0,4,0) X(46, 4, 0, 0,3,1) X(47, 4, 0, 0,2,2) X(48, 4, 0, 0,1,3) X(49, 4, 0, 0,0,4) \
+    X(50, 4, 1, 3,0,0) X(51, 4, 1, 2,1,0) X(52, 4, 1, 2,0,1) X(53, 4, 1, 1,2,0) X(54, 4, 1, 1,1,1) \
+    X(55, 4, 1, 1,0,2) X(56, 4, 1, 0,3,0) X(57, 4, 1, 0,2,1) X(58, 4, 1, 0,1,2) X(59, 4, 1, 0,0,3) \
+    X(60, 4, 2, 2,0,0) X(61, 4, 2, 1,1,0) X(62, 4, 2, 1,0,1) X(63, 4, 2, 0,2,0) X(64, 4, 2, 0,1,1) X(65, 4, 2, 0,0,2) \
+    X(66, 4, 3, 1,0,0) X(67, 4, 3, 0,1,0) X(68, 4, 3, 0,0,1) X(69, 4, 4, 0,0,0)
+
+#endif /* QTAIM_JET_XMACRO_TABLES */
+
+#ifdef QTAIM_JET_MODE_4D
+
+#if QTAIM_JET_MODE_4D == 0
+#  define QTAIM_JFN_NAME qtaim_jet4d_contract_j0_3d
+#  define QTAIM_JFN_NSLOTS 35
+#else
+#  define QTAIM_JFN_NAME qtaim_jet4d_contract_j0_4d
+#  define QTAIM_JFN_NSLOTS 70
+#endif
+
+static void QTAIM_JFN_NAME(
+    int32_t nt,
+    int32_t deriv_order,
+    int32_t max_l0,
+    double occ,
+    const double *psi_flat,
+    const double *err_flat,
+    double *j0_flat,
+    double *bnd_flat,
+    int track_bound)
+{
+    static const double binom4[5][5] = {
+        {1.0, 0.0, 0.0, 0.0, 0.0},
+        {1.0, 1.0, 0.0, 0.0, 0.0},
+        {1.0, 2.0, 1.0, 0.0, 0.0},
+        {1.0, 3.0, 3.0, 1.0, 0.0},
+        {1.0, 4.0, 6.0, 4.0, 1.0}
+    };
+    const double u_eps = 0.5 * DBL_EPSILON;
+    const double abs_occ = fabs(occ);
+    const size_t stride = (size_t)QTAIM_JFN_NSLOTS * QTAIM_JET4D_TILE;
+#  define QTAIM_PSI_AT(c, s, q) (psi_flat[((size_t)(c) * stride) + ((size_t)(s) * QTAIM_JET4D_TILE) + (size_t)(q)])
+#  define QTAIM_ERR_AT(c, s, q) (err_flat[((size_t)(c) * stride) + ((size_t)(s) * QTAIM_JET4D_TILE) + (size_t)(q)])
+#  define QTAIM_J0_AT(s, q)     (j0_flat[((size_t)(s) * QTAIM_JET4D_TILE) + (size_t)(q)])
+#  define QTAIM_BND_AT(s, q)    (bnd_flat[((size_t)(s) * QTAIM_JET4D_TILE) + (size_t)(q)])
+
+#if QTAIM_JET_MODE_4D == 0
+    (void)max_l0;
+#  define QTAIM_DO_SLOT_3D(slot, ord, lx, ly, lz) \
+    if ((ord) <= deriv_order) { \
+        _Alignas(64) double acc[QTAIM_JET4D_TILE]; \
+        _Alignas(64) double bacc[QTAIM_JET4D_TILE]; \
+        for (int32_t q = 0; q < nt; ++q) { acc[q] = 0.0; bacc[q] = 0.0; } \
+        for (int ax = 0; ax <= (lx); ++ax) { \
+            for (int ay = 0; ay <= (ly); ++ay) { \
+                for (int az = 0; az <= (lz); ++az) { \
+                    int ip = QTAIM_JET4D_INDEX_3D(ax, ay, az); \
+                    int iq = QTAIM_JET4D_INDEX_3D((lx) - ax, (ly) - ay, (lz) - az); \
+                    double cm = binom4[lx][ax] * binom4[ly][ay] * binom4[lz][az]; \
+                    for (int32_t q = 0; q < nt; ++q) { \
+                        double dot = 0.0, eb = 0.0; \
+                        for (int c = 0; c < 8; ++c) { \
+                            double vp = QTAIM_PSI_AT(c, ip, q); \
+                            double vq = QTAIM_PSI_AT(c, iq, q); \
+                            dot += vp * vq; \
+                            if (track_bound) { \
+                                double ep = QTAIM_ERR_AT(c, ip, q); \
+                                double eq = QTAIM_ERR_AT(c, iq, q); \
+                                eb += ep * (fabs(vq) + eq) + fabs(vp) * eq + 2.0 * u_eps * fabs(vp * vq); \
+                            } \
+                        } \
+                        double term = cm * dot; \
+                        acc[q] += term; \
+                        if (track_bound) { \
+                            bacc[q] += cm * eb + u_eps * (2.0 * fabs(term) + fabs(acc[q])); \
+                        } \
+                    } \
+                } \
+            } \
+        } \
+        for (int32_t q = 0; q < nt; ++q) { \
+            double dval = occ * acc[q]; \
+            QTAIM_J0_AT(slot, q) += dval; \
+            if (track_bound) { \
+                QTAIM_BND_AT(slot, q) += abs_occ * bacc[q] + u_eps * (fabs(dval) + fabs(QTAIM_J0_AT(slot, q))); \
+            } \
+        } \
+    }
+    QTAIM_JET3D_SLOTS(QTAIM_DO_SLOT_3D)
+#  undef QTAIM_DO_SLOT_3D
+#else
+#  define QTAIM_DO_SLOT_4D(slot, ord, l0, lx, ly, lz) \
+    if ((ord) <= deriv_order && (l0) <= max_l0) { \
+        _Alignas(64) double acc[QTAIM_JET4D_TILE]; \
+        _Alignas(64) double bacc[QTAIM_JET4D_TILE]; \
+        for (int32_t q = 0; q < nt; ++q) { acc[q] = 0.0; bacc[q] = 0.0; } \
+        for (int a0 = 0; a0 <= (l0); ++a0) { \
+            for (int ax = 0; ax <= (lx); ++ax) { \
+                for (int ay = 0; ay <= (ly); ++ay) { \
+                    for (int az = 0; az <= (lz); ++az) { \
+                        int ip = QTAIM_JET4D_INDEX_4D(a0, ax, ay, az); \
+                        int iq = QTAIM_JET4D_INDEX_4D((l0) - a0, (lx) - ax, (ly) - ay, (lz) - az); \
+                        double cm = binom4[l0][a0] * binom4[lx][ax] * binom4[ly][ay] * binom4[lz][az]; \
+                        for (int32_t q = 0; q < nt; ++q) { \
+                            double dot = 0.0, eb = 0.0; \
+                            for (int c = 0; c < 8; ++c) { \
+                                double vp = QTAIM_PSI_AT(c, ip, q); \
+                                double vq = QTAIM_PSI_AT(c, iq, q); \
+                                dot += vp * vq; \
+                                if (track_bound) { \
+                                    double ep = QTAIM_ERR_AT(c, ip, q); \
+                                    double eq = QTAIM_ERR_AT(c, iq, q); \
+                                    eb += ep * (fabs(vq) + eq) + fabs(vp) * eq + 2.0 * u_eps * fabs(vp * vq); \
+                                } \
+                            } \
+                            double term = cm * dot; \
+                            acc[q] += term; \
+                            if (track_bound) { \
+                                bacc[q] += cm * eb + u_eps * (2.0 * fabs(term) + fabs(acc[q])); \
+                            } \
+                        } \
+                    } \
+                } \
+            } \
+        } \
+        for (int32_t q = 0; q < nt; ++q) { \
+            double dval = occ * acc[q]; \
+            QTAIM_J0_AT(slot, q) += dval; \
+            if (track_bound) { \
+                QTAIM_BND_AT(slot, q) += abs_occ * bacc[q] + u_eps * (fabs(dval) + fabs(QTAIM_J0_AT(slot, q))); \
+            } \
+        } \
+    }
+    QTAIM_JET4D_SLOTS(QTAIM_DO_SLOT_4D)
+#  undef QTAIM_DO_SLOT_4D
+#endif
+#  undef QTAIM_PSI_AT
+#  undef QTAIM_ERR_AT
+#  undef QTAIM_J0_AT
+#  undef QTAIM_BND_AT
+}
+
+#undef QTAIM_JFN_NAME
+#undef QTAIM_JFN_NSLOTS
+
+#endif /* QTAIM_JET_MODE_4D */
+
+#undef QTAIM_JET_MODE_4D
+
+/* 1D monomial-Gaussian polynomial factor P^(n)(x) = exp(+a x^2) d^n/dx^n [x^k exp(-a x^2)],
+ * and its absolute-value bound sum B^(n)(x), for n = 0 .. order <= 4. */
+static inline void qtaim_jet4d_poly1d(int k, double a, double x, int order, double P_out[5], double B_out[5])
+{
+    double h[5], hb[5];
+    double ax = fabs(x);
+    h[0] = 1.0;
+    hb[0] = 1.0;
+    if (order >= 1) {
+        h[1] = -2.0 * a * x;
+        hb[1] = 2.0 * a * ax;
+        for (int m = 1; m < order; ++m) {
+            h[m + 1] = -2.0 * a * (x * h[m] + (double)m * h[m - 1]);
+            hb[m + 1] = 2.0 * a * (ax * hb[m] + (double)m * hb[m - 1]);
+        }
+    }
+    for (int n = 0; n <= order; ++n) {
+        double s = 0.0, sb = 0.0, binom = 1.0, falling = 1.0;
+        for (int j = 0; j <= n && j <= k; ++j) {
+            double xp = 1.0, xpb = 1.0;
+            for (int i = 0; i < k - j; ++i) {
+                xp *= x;
+                xpb *= ax;
+            }
+            double coef = binom * falling;
+            s += coef * xp * h[n - j];
+            sb += coef * xpb * hb[n - j];
+            binom = binom * (double)(n - j) / (double)(j + 1);
+            falling *= (double)(k - j);
+        }
+        P_out[n] = s;
+        B_out[n] = sb;
+    }
+}
+
+/* Tile-level minimum exponent alpha * |r - R_A|^2 across all primitives in wfn */
+static void qtaim_jet4d_min_ar2(const qtaim_wfn *wfn, int32_t nt,
+                                const double x[QTAIM_JET4D_TILE],
+                                const double y[QTAIM_JET4D_TILE],
+                                const double z[QTAIM_JET4D_TILE],
+                                double ar2_min[QTAIM_JET4D_TILE])
+{
+    if (!wfn) return;
+    int32_t n_terms = wfn->ao_term_off[wfn->nao];
+    for (int32_t it = 0; it < n_terms; ++it) {
+        const qtaim_prim_term *t = &wfn->terms[it];
+        double cx = t->center[0], cy = t->center[1], cz = t->center[2], al = t->alpha;
+        for (int32_t q = 0; q < nt; ++q) {
+            double dx = x[q] - cx, dy = y[q] - cy, dz = z[q] - cz;
+            double e = al * (dx * dx + dy * dy + dz * dz);
+            if (e < ar2_min[q]) ar2_min[q] = e;
+        }
+    }
+}
+
+/* Evaluate active spatial AOs (alpha |r - R_A|^2 - k_shift*ln2 <= 42.0) on a 16-wide SoA tile.
+ * Returns n_active; populates active_ao[0..n_active-1], ao_soa[idx * 35 + s][q], and ao_bnd_soa[idx * 35 + s][q]. */
+static int32_t qtaim_jet4d_eval_ao_tile(
+    const qtaim_wfn *wfn,
+    int32_t nt,
+    const double x[QTAIM_JET4D_TILE],
+    const double y[QTAIM_JET4D_TILE],
+    const double z[QTAIM_JET4D_TILE],
+    const int k_shift[QTAIM_JET4D_TILE],
+    int32_t spatial_order,
+    int32_t ao_bit_offset,
+    int32_t n_mask_words,
+    uint64_t *tile_masks,
+    int track_bound,
+    int32_t *active_ao,
+    double *ao_soa,     /* [nao * 35 * 16] */
+    double *ao_bnd_soa) /* nullable [nao * 35 * 16] */
+{
+    if (!wfn || wfn->nao <= 0) return 0;
+    const int32_t nao = wfn->nao;
+    const int n_sp = QTAIM_AO_JET_NCOMP(spatial_order);
+    const double u_eps = 0.5 * DBL_EPSILON;
+    int32_t n_act = 0;
+
+    for (int32_t mu = 0; mu < nao; ++mu) {
+        uint16_t ao_lanes = 0u;
+        for (int32_t it = wfn->ao_term_off[mu]; it < wfn->ao_term_off[mu + 1]; ++it) {
+            const qtaim_prim_term *t = &wfn->terms[it];
+            double cx = t->center[0], cy = t->center[1], cz = t->center[2], al = t->alpha;
+            for (int32_t q = 0; q < nt; ++q) {
+                double dx = x[q] - cx, dy = y[q] - cy, dz = z[q] - cz;
+                double eff = al * (dx * dx + dy * dy + dz * dz) - (double)k_shift[q] * QTAIM_LN2;
+                if (eff <= QTAIM_JET4D_AR2_CUT) ao_lanes |= (uint16_t)(1u << q);
+            }
+        }
+        if (ao_lanes == 0u) continue;
+
+        int32_t idx = n_act++;
+        active_ao[idx] = mu;
+
+        if (tile_masks && n_mask_words > 0) {
+            int32_t bit = ao_bit_offset + mu;
+            int32_t w = bit >> 6;
+            uint64_t b = (uint64_t)1u << (bit & 63);
+            for (int32_t q = 0; q < nt; ++q) {
+                if ((ao_lanes >> q) & 1u) {
+                    tile_masks[(size_t)q * (size_t)n_mask_words + (size_t)w] |= b;
+                }
+            }
+        }
+
+        double *dst = ao_soa + (size_t)idx * 35u * QTAIM_JET4D_TILE;
+        double *dbnd = track_bound ? (ao_bnd_soa + (size_t)idx * 35u * QTAIM_JET4D_TILE) : NULL;
+        for (int s = 0; s < n_sp; ++s) {
+            for (int32_t q = 0; q < nt; ++q) {
+                dst[(size_t)s * QTAIM_JET4D_TILE + (size_t)q] = 0.0;
+                if (dbnd) dbnd[(size_t)s * QTAIM_JET4D_TILE + (size_t)q] = 0.0;
+            }
+        }
+
+        for (int32_t it = wfn->ao_term_off[mu]; it < wfn->ao_term_off[mu + 1]; ++it) {
+            const qtaim_prim_term *t = &wfn->terms[it];
+            double cx = t->center[0], cy = t->center[1], cz = t->center[2], al = t->alpha, wt = t->weight;
+            int ltot = t->exp_xyz[0] + t->exp_xyz[1] + t->exp_xyz[2];
+            for (int32_t q = 0; q < nt; ++q) {
+                double dx = x[q] - cx, dy = y[q] - cy, dz = z[q] - cz;
+                double ar2 = al * (dx * dx + dy * dy + dz * dz);
+                double eff = ar2 - (double)k_shift[q] * QTAIM_LN2;
+                if (eff > QTAIM_JET4D_AR2_CUT) continue;
+                double e_exp = exp(-eff);
+
+                double Px[5], Py[5], Pz[5], Bx[5], By[5], Bz[5];
+                qtaim_jet4d_poly1d(t->exp_xyz[0], al, dx, spatial_order, Px, Bx);
+                qtaim_jet4d_poly1d(t->exp_xyz[1], al, dy, spatial_order, Py, By);
+                qtaim_jet4d_poly1d(t->exp_xyz[2], al, dz, spatial_order, Pz, Bz);
+
+                /* frexp / ldexp overflow guard for extreme polynomial/weight magnitudes */
+                int ew = 0, ee = 0;
+                double mw = frexp(wt * e_exp, &ew);
+                double pxm = 0.0, pym = 0.0, pzm = 0.0;
+                for (int s = 0; s <= spatial_order; ++s) {
+                    if (Bx[s] > pxm) pxm = Bx[s];
+                    if (By[s] > pym) pym = By[s];
+                    if (Bz[s] > pzm) pzm = Bz[s];
+                }
+                int ex = 0, ey = 0, ez = 0;
+                (void)frexp(pxm > 0.0 ? pxm : 1.0, &ex);
+                (void)frexp(pym > 0.0 ? pym : 1.0, &ey);
+                (void)frexp(pzm > 0.0 ? pzm : 1.0, &ez);
+                int need_scale = (abs(ew) + abs(ex) + abs(ey) + abs(ez) > 400);
+                double sx = need_scale ? ldexp(1.0, -ex) : 1.0;
+                double sy = need_scale ? ldexp(1.0, -ey) : 1.0;
+                double sz = need_scale ? ldexp(1.0, -ez) : 1.0;
+                double sw = need_scale ? mw : (wt * e_exp);
+                ee = need_scale ? (ew + ex + ey + ez) : 0;
+
+                for (int s = 0; s < n_sp; ++s) {
+                    int lx = qtaim_jet3d_lx[s], ly = qtaim_jet3d_ly[s], lz = qtaim_jet3d_lz[s];
+                    double val = sw * (Px[lx] * sx) * (Py[ly] * sy) * (Pz[lz] * sz);
+                    if (need_scale) val = ldexp(val, ee);
+                    double *cell = &dst[(size_t)s * QTAIM_JET4D_TILE + (size_t)q];
+                    *cell += val;
+                    if (dbnd) {
+                        int n = qtaim_jet3d_ord[s];
+                        double bval = fabs(sw) * (Bx[lx] * sx) * (By[ly] * sy) * (Bz[lz] * sz);
+                        if (need_scale) bval = ldexp(bval, ee);
+                        dbnd[(size_t)s * QTAIM_JET4D_TILE + (size_t)q] +=
+                            u_eps * ((4.0 * ar2 + 5.0 * (double)n + 2.0 * (double)ltot + 40.0) * bval + fabs(*cell));
+                    }
+                }
+            }
+        }
+    }
+    return n_act;
+}
+
+/* Rescale psi & err SoA buffers per lane q by ldexp(..., e_scale[q]) using frexp to prevent intermediate underflow/overflow */
+static void qtaim_jet4d_autoscale_spinor(
+    int32_t nt,
+    int n_comp,
+    int track_bound,
+    double *psi_soa_flat,
+    double *err_soa_flat,
+    int e_psi[QTAIM_JET4D_TILE])
+{
+    const size_t stride = (size_t)n_comp * QTAIM_JET4D_TILE;
+    for (int32_t q = 0; q < nt; ++q) {
+        double pmax = 0.0;
+        for (int c = 0; c < 8; ++c) {
+            const double *base = psi_soa_flat + (size_t)c * stride;
+            for (int s = 0; s < n_comp; ++s) {
+                double v = fabs(base[(size_t)s * QTAIM_JET4D_TILE + (size_t)q]);
+                if (v > pmax) pmax = v;
+            }
+        }
+        int ep = 0;
+        if (pmax > 0.0 && (pmax > 1e100 || pmax < 1e-100)) {
+            (void)frexp(pmax, &ep);
+            for (int c = 0; c < 8; ++c) {
+                double *pbase = psi_soa_flat + (size_t)c * stride;
+                double *ebase = track_bound ? (err_soa_flat + (size_t)c * stride) : NULL;
+                for (int s = 0; s < n_comp; ++s) {
+                    size_t off = (size_t)s * QTAIM_JET4D_TILE + (size_t)q;
+                    pbase[off] = ldexp(pbase[off], -ep);
+                    if (ebase) ebase[off] = ldexp(ebase[off], -ep);
+                }
+            }
+        }
+        e_psi[q] = ep;
+    }
+}
+
+/* Compute spinor observables (J0, grad_J0, J4, Gordon (conv, M, curl M, P, dt P), and QGT (K_re, K_im, Pi_re, Pi_im)) */
+static void qtaim_jet4d_accum_obs_lane(
+    double occ,
+    double c_light,
+    int max_l0,
+    int deriv_order,
+    int n_comp,
+    int32_t q,
+    int shift2,
+    const double *psi_soa_flat,
+    qtaim_jet4d_obs *obs)
+{
+    double p[8], px[8], py[8], pz[8], pt[8];
+    const size_t stride = (size_t)n_comp * QTAIM_JET4D_TILE;
+    for (int c = 0; c < 8; ++c) {
+        const double *base = psi_soa_flat + (size_t)c * stride;
+        p[c]  = base[0u * QTAIM_JET4D_TILE + (size_t)q];
+        px[c] = (deriv_order >= 1) ? base[1u * QTAIM_JET4D_TILE + (size_t)q] : 0.0;
+        py[c] = (deriv_order >= 1) ? base[2u * QTAIM_JET4D_TILE + (size_t)q] : 0.0;
+        pz[c] = (deriv_order >= 1) ? base[3u * QTAIM_JET4D_TILE + (size_t)q] : 0.0;
+        pt[c] = (deriv_order >= 1 && max_l0 > 0) ? base[4u * QTAIM_JET4D_TILE + (size_t)q] : 0.0;
+    }
+
+    double j0 = p[0]*p[0] + p[1]*p[1] + p[2]*p[2] + p[3]*p[3]
+              + p[4]*p[4] + p[5]*p[5] + p[6]*p[6] + p[7]*p[7];
+    double jx = 2.0 * c_light * ((p[0]*p[6] + p[1]*p[7]) + (p[2]*p[4] + p[3]*p[5]));
+    double jy = 2.0 * c_light * ((p[0]*p[7] - p[1]*p[6]) - (p[2]*p[5] - p[3]*p[4]));
+    double jz = 2.0 * c_light * ((p[0]*p[4] + p[1]*p[5]) - (p[2]*p[6] + p[3]*p[7]));
+    double Mx = (p[0]*p[2] + p[1]*p[3]) - (p[4]*p[6] + p[5]*p[7]);
+    double My = (p[0]*p[3] - p[1]*p[2]) - (p[4]*p[7] - p[5]*p[6]);
+    double Mz = 0.5 * ((p[0]*p[0] + p[1]*p[1] - p[2]*p[2] - p[3]*p[3]) -
+                       (p[4]*p[4] + p[5]*p[5] - p[6]*p[6] - p[7]*p[7]));
+    double inv_c = 1.0 / c_light;
+    double Px = inv_c * ((p[0]*p[7] - p[1]*p[6]) + (p[2]*p[5] - p[3]*p[4]));
+    double Py = inv_c * (-(p[0]*p[6] + p[1]*p[7]) + (p[2]*p[4] + p[3]*p[5]));
+    double Pz = inv_c * ((p[0]*p[5] - p[1]*p[4]) - (p[2]*p[7] - p[3]*p[6]));
+
+    obs->J0        += ldexp(occ * j0, shift2);
+    obs->J4[0]     += ldexp(occ * c_light * j0, shift2);
+    obs->J4[1]     += ldexp(occ * jx, shift2);
+    obs->J4[2]     += ldexp(occ * jy, shift2);
+    obs->J4[3]     += ldexp(occ * jz, shift2);
+    obs->gordon_M[0] += ldexp(occ * Mx, shift2);
+    obs->gordon_M[1] += ldexp(occ * My, shift2);
+    obs->gordon_M[2] += ldexp(occ * Mz, shift2);
+    obs->gordon_P[0] += ldexp(occ * Px, shift2);
+    obs->gordon_P[1] += ldexp(occ * Py, shift2);
+    obs->gordon_P[2] += ldexp(occ * Pz, shift2);
+
+    if (deriv_order >= 1) {
+        const double *dp[3] = {px, py, pz};
+        double dM[3][3];
+        for (int i = 0; i < 3; ++i) {
+            const double *di = dp[i];
+            double re_p_di = 0.0;
+            for (int c = 0; c < 8; ++c) re_p_di += p[c] * di[c];
+            double im_L = (p[0]*di[1] - p[1]*di[0]) + (p[2]*di[3] - p[3]*di[2]);
+            double im_S = (p[4]*di[5] - p[5]*di[4]) + (p[6]*di[7] - p[7]*di[6]);
+            obs->grad_J0[i]     += ldexp(2.0 * occ * re_p_di, shift2);
+            obs->Pi_re[i]       += ldexp(occ * re_p_di, shift2);
+            obs->Pi_im[i]       += ldexp(occ * (im_L + im_S), shift2);
+            obs->gordon_conv[i] += ldexp(occ * (im_L - im_S), shift2);
+
+            dM[i][0] = (di[0]*p[2] + p[0]*di[2] + di[1]*p[3] + p[1]*di[3]) -
+                       (di[4]*p[6] + p[4]*di[6] + di[5]*p[7] + p[5]*di[7]);
+            dM[i][1] = (di[0]*p[3] + p[0]*di[3] - di[1]*p[2] - p[1]*di[2]) -
+                       (di[4]*p[7] + p[4]*di[7] - di[5]*p[6] - p[5]*di[6]);
+            dM[i][2] = (p[0]*di[0] + p[1]*di[1] - p[2]*di[2] - p[3]*di[3]) -
+                       (p[4]*di[4] + p[5]*di[5] - p[6]*di[6] - p[7]*di[7]);
+        }
+        obs->gordon_curl_M[0] += ldexp(occ * (dM[1][2] - dM[2][1]), shift2);
+        obs->gordon_curl_M[1] += ldexp(occ * (dM[2][0] - dM[0][2]), shift2);
+        obs->gordon_curl_M[2] += ldexp(occ * (dM[0][1] - dM[1][0]), shift2);
+
+        for (int i = 0; i < 3; ++i) {
+            const double *di = dp[i];
+            for (int j = 0; j < 3; ++j) {
+                const double *dj = dp[j];
+                double re_ij = 0.0;
+                for (int c = 0; c < 8; ++c) re_ij += di[c] * dj[c];
+                double im_ij = (di[0]*dj[1] - di[1]*dj[0]) + (di[2]*dj[3] - di[3]*dj[2])
+                             + (di[4]*dj[5] - di[5]*dj[4]) + (di[6]*dj[7] - di[7]*dj[6]);
+                obs->K_re[3 * i + j] += ldexp(occ * re_ij, shift2);
+                obs->K_im[3 * i + j] += ldexp(occ * im_ij, shift2);
+            }
+        }
+
+        if (max_l0 > 0) {
+            double dtPx = (pt[0]*p[7] - pt[1]*p[6] + pt[2]*p[5] - pt[3]*p[4])
+                        + (p[0]*pt[7] - p[1]*pt[6] + p[2]*pt[5] - p[3]*pt[4]);
+            double dtPy = -(pt[0]*p[6] + pt[1]*p[7] - pt[2]*p[4] - pt[3]*p[5])
+                        - (p[0]*pt[6] + p[1]*pt[7] - p[2]*pt[4] - p[3]*pt[5]);
+            double dtPz = (pt[0]*p[5] - pt[1]*p[4] - pt[2]*p[7] + pt[3]*p[6])
+                        + (p[0]*pt[5] - p[1]*pt[4] - p[2]*pt[7] + p[3]*pt[6]);
+            obs->gordon_dt_P[0] += ldexp(occ * dtPx, shift2);
+            obs->gordon_dt_P[1] += ldexp(occ * dtPy, shift2);
+            obs->gordon_dt_P[2] += ldexp(occ * dtPz, shift2);
+        }
+    }
+}
+
+typedef struct qtaim_jet4d_job {
+    const qtaim_spinor4c_spec *spec;
+    qtaim_int                  n_pts;
+    const double              *xyz_pts;
+    double                    *J0_jet_out;
+    qtaim_jet4d_obs           *obs_out;
+    double                    *bound_out;
+    uint64_t                  *mask_out;
+    int32_t                    n_mask_words;
+    int32_t                    is_harmonic;
+    int32_t                    n_modes;
+    const double              *omega_x0;
+    const double              *xyzt_pts;
+    qtaim_batch_scratch        bs;
+} qtaim_jet4d_job;
+
+static void qtaim_jet4d_tile_worker(qtaim_int tile_begin, qtaim_int tile_end, int32_t tid, void *arg)
+{
+    qtaim_jet4d_job *jb = (qtaim_jet4d_job *)arg;
+    const qtaim_spinor4c_spec *sp = jb->spec;
+    const qtaim_wfn *wL = sp->wfn_L;
+    const qtaim_wfn *wS = sp->wfn_S;
+    const int32_t nao_L = wL->nao;
+    const int32_t nao_S = wS ? wS->nao : 0;
+    const int32_t max_l0 = sp->max_l0;
+    const int32_t deriv_order = sp->deriv_order;
+    const int32_t spatial_order = deriv_order;
+    const int n_comp = (max_l0 > 0) ? QTAIM_JET4D_NCOMP_4D : QTAIM_JET4D_NCOMP_3D;
+    const double c_au = (sp->c_light > 0.0) ? sp->c_light : QTAIM_C_AU;
+    const double u_eps = 0.5 * DBL_EPSILON;
+    const int track_bound = (jb->bound_out != NULL);
+
+    double *owned = NULL;
+    double *scr = qtaim_batch_scratch_acquire(&jb->bs, tid, &owned);
+    if (!scr) return;
+
+    const size_t ao_buf_sz = (size_t)(nao_L > nao_S ? nao_L : nao_S) * 35u * QTAIM_JET4D_TILE;
+    const size_t comp_stride = (size_t)n_comp * QTAIM_JET4D_TILE;
+    const size_t spinor_buf_sz = 8u * comp_stride;
+    const size_t phi_buf_sz = 4u * 35u * QTAIM_JET4D_TILE;
+
+    double *cur = scr;
+    double *ao_L_soa = cur; cur += ao_buf_sz;
+    double *ao_S_soa = wS ? cur : NULL; if (wS) cur += ao_buf_sz;
+    double *ao_L_bnd = track_bound ? cur : NULL; if (track_bound) cur += ao_buf_sz;
+    double *ao_S_bnd = (track_bound && wS) ? cur : NULL; if (track_bound && wS) cur += ao_buf_sz;
+    double *psi_buf  = cur; cur += spinor_buf_sz;
+    double *err_buf  = track_bound ? cur : NULL; if (track_bound) cur += spinor_buf_sz;
+    double *j0_acc   = cur; cur += comp_stride;
+    double *bnd_acc  = track_bound ? cur : NULL; if (track_bound) cur += comp_stride;
+    double *phi_L    = jb->is_harmonic ? cur : NULL; if (jb->is_harmonic) cur += phi_buf_sz;
+    double *phi_S    = (jb->is_harmonic && wS) ? cur : NULL; if (jb->is_harmonic && wS) cur += phi_buf_sz;
+    double *ephi_L   = (jb->is_harmonic && track_bound) ? cur : NULL; if (jb->is_harmonic && track_bound) cur += phi_buf_sz;
+    double *ephi_S   = (jb->is_harmonic && track_bound && wS) ? cur : NULL; if (jb->is_harmonic && track_bound && wS) cur += phi_buf_sz;
+    int32_t *active_ao = (int32_t *)cur;
+
+    for (qtaim_int itile = tile_begin; itile < tile_end; ++itile) {
+        qtaim_int p0 = itile * QTAIM_JET4D_TILE;
+        int32_t nt = (int32_t)((jb->n_pts - p0 > QTAIM_JET4D_TILE) ? QTAIM_JET4D_TILE : (jb->n_pts - p0));
+
+        _Alignas(64) double x0_t[QTAIM_JET4D_TILE];
+        _Alignas(64) double x_t[QTAIM_JET4D_TILE];
+        _Alignas(64) double y_t[QTAIM_JET4D_TILE];
+        _Alignas(64) double z_t[QTAIM_JET4D_TILE];
+        _Alignas(64) double ar2_min[QTAIM_JET4D_TILE];
+        int k_shift[QTAIM_JET4D_TILE];
+
+        for (int32_t q = 0; q < nt; ++q) {
+            if (jb->is_harmonic) {
+                x0_t[q] = jb->xyzt_pts[4 * (p0 + q) + 0];
+                x_t[q]  = jb->xyzt_pts[4 * (p0 + q) + 1];
+                y_t[q]  = jb->xyzt_pts[4 * (p0 + q) + 2];
+                z_t[q]  = jb->xyzt_pts[4 * (p0 + q) + 3];
+            } else {
+                x0_t[q] = 0.0;
+                x_t[q]  = jb->xyz_pts[3 * (p0 + q) + 0];
+                y_t[q]  = jb->xyz_pts[3 * (p0 + q) + 1];
+                z_t[q]  = jb->xyz_pts[3 * (p0 + q) + 2];
+            }
+            ar2_min[q] = 1e300;
+        }
+        qtaim_jet4d_min_ar2(wL, nt, x_t, y_t, z_t, ar2_min);
+        if (wS) qtaim_jet4d_min_ar2(wS, nt, x_t, y_t, z_t, ar2_min);
+        for (int32_t q = 0; q < nt; ++q) {
+            if (ar2_min[q] > QTAIM_JET4D_AR2_CUT && isfinite(ar2_min[q])) {
+                double ks = floor(ar2_min[q] / QTAIM_LN2);
+                double max_ks = (double)(INT_MAX / 2);
+                k_shift[q] = (ks > max_ks) ? (INT_MAX / 2) : (int)ks;
+            } else {
+                k_shift[q] = 0;
+            }
+        }
+
+        uint64_t *tile_masks = jb->mask_out ? (jb->mask_out + p0 * (qtaim_int)jb->n_mask_words) : NULL;
+        if (tile_masks) {
+            memset(tile_masks, 0, (size_t)nt * (size_t)jb->n_mask_words * sizeof(uint64_t));
+        }
+
+        int32_t *active_L_copy = active_ao;
+        int32_t *active_S_copy = active_ao + nao_L;
+        int32_t n_act_L = qtaim_jet4d_eval_ao_tile(
+            wL, nt, x_t, y_t, z_t, k_shift, spatial_order, 0, jb->n_mask_words, tile_masks,
+            track_bound, active_L_copy, ao_L_soa, ao_L_bnd);
+        int32_t n_act_S = 0;
+        if (wS && sp->C_S) {
+            n_act_S = qtaim_jet4d_eval_ao_tile(
+                wS, nt, x_t, y_t, z_t, k_shift, spatial_order, nao_L, jb->n_mask_words, tile_masks,
+                track_bound, active_S_copy, ao_S_soa, ao_S_bnd);
+        }
+
+        if (jb->J0_jet_out) {
+            for (int s = 0; s < n_comp; ++s) {
+                for (int32_t q = 0; q < nt; ++q) {
+                    jb->J0_jet_out[(p0 + q) * (qtaim_int)n_comp + s] = 0.0;
+                }
+            }
+        }
+        if (jb->bound_out) {
+            for (int s = 0; s < n_comp; ++s) {
+                for (int32_t q = 0; q < nt; ++q) {
+                    jb->bound_out[(p0 + q) * (qtaim_int)n_comp + s] = 0.0;
+                }
+            }
+        }
+
+        qtaim_jet4d_obs tile_obs[QTAIM_JET4D_TILE];
+        if (jb->obs_out) memset(tile_obs, 0, (size_t)nt * sizeof(qtaim_jet4d_obs));
+
+        const int n_sp3 = QTAIM_AO_JET_NCOMP(spatial_order);
+
+        for (int32_t p = 0; p < sp->n_spinors; ++p) {
+            double occ = sp->occ[p];
+            if (fabs(occ) < 1e-16) continue;
+
+            memset(psi_buf, 0, spinor_buf_sz * sizeof(double));
+            if (track_bound) memset(err_buf, 0, spinor_buf_sz * sizeof(double));
+
+            if (!jb->is_harmonic) {
+                for (int32_t l0 = 0; l0 <= max_l0; ++l0) {
+                    int max_s_ord = deriv_order - l0;
+                    int n_sp_l0 = QTAIM_AO_JET_NCOMP(max_s_ord);
+                    const double *CL_p = sp->C_L + (((size_t)l0 * (size_t)sp->n_spinors + (size_t)p) * 4u) * (size_t)nao_L;
+                    for (int32_t ia = 0; ia < n_act_L; ++ia) {
+                        int32_t mu = active_L_copy[ia];
+                        const double *a_base = ao_L_soa + (size_t)ia * 35u * QTAIM_JET4D_TILE;
+                        const double *b_base = track_bound ? (ao_L_bnd + (size_t)ia * 35u * QTAIM_JET4D_TILE) : NULL;
+                        for (int c = 0; c < 4; ++c) {
+                            double cm = CL_p[(size_t)c * (size_t)nao_L + (size_t)mu];
+                            if (cm == 0.0) continue;
+                            double acm = fabs(cm);
+                            double *c_psi = psi_buf + (size_t)c * comp_stride;
+                            double *c_err = track_bound ? (err_buf + (size_t)c * comp_stride) : NULL;
+                            for (int s = 0; s < n_sp_l0; ++s) {
+                                int dst_slot = (max_l0 == 0) ? s
+                                    : QTAIM_JET4D_INDEX_4D(l0, qtaim_jet3d_lx[s], qtaim_jet3d_ly[s], qtaim_jet3d_lz[s]);
+                                const double *av = a_base + (size_t)s * QTAIM_JET4D_TILE;
+                                const double *bv = b_base ? (b_base + (size_t)s * QTAIM_JET4D_TILE) : NULL;
+                                double *pdst = c_psi + (size_t)dst_slot * QTAIM_JET4D_TILE;
+                                double *edst = c_err ? (c_err + (size_t)dst_slot * QTAIM_JET4D_TILE) : NULL;
+                                for (int32_t q = 0; q < nt; ++q) {
+                                    double t = cm * av[q];
+                                    pdst[q] += t;
+                                    if (edst) {
+                                        edst[q] += acm * bv[q] + u_eps * (fabs(t) + fabs(pdst[q]));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if (wS && sp->C_S) {
+                        const double *CS_p = sp->C_S + (((size_t)l0 * (size_t)sp->n_spinors + (size_t)p) * 4u) * (size_t)nao_S;
+                        for (int32_t ia = 0; ia < n_act_S; ++ia) {
+                            int32_t mu = active_S_copy[ia];
+                            const double *a_base = ao_S_soa + (size_t)ia * 35u * QTAIM_JET4D_TILE;
+                            const double *b_base = track_bound ? (ao_S_bnd + (size_t)ia * 35u * QTAIM_JET4D_TILE) : NULL;
+                            for (int c = 0; c < 4; ++c) {
+                                double cm = CS_p[(size_t)c * (size_t)nao_S + (size_t)mu];
+                                if (cm == 0.0) continue;
+                                double acm = fabs(cm);
+                                double *c_psi = psi_buf + (size_t)(4 + c) * comp_stride;
+                                double *c_err = track_bound ? (err_buf + (size_t)(4 + c) * comp_stride) : NULL;
+                                for (int s = 0; s < n_sp_l0; ++s) {
+                                    int dst_slot = (max_l0 == 0) ? s
+                                        : QTAIM_JET4D_INDEX_4D(l0, qtaim_jet3d_lx[s], qtaim_jet3d_ly[s], qtaim_jet3d_lz[s]);
+                                    const double *av = a_base + (size_t)s * QTAIM_JET4D_TILE;
+                                    const double *bv = b_base ? (b_base + (size_t)s * QTAIM_JET4D_TILE) : NULL;
+                                    double *pdst = c_psi + (size_t)dst_slot * QTAIM_JET4D_TILE;
+                                    double *edst = c_err ? (c_err + (size_t)dst_slot * QTAIM_JET4D_TILE) : NULL;
+                                    for (int32_t q = 0; q < nt; ++q) {
+                                        double t = cm * av[q];
+                                        pdst[q] += t;
+                                        if (edst) {
+                                            edst[q] += acm * bv[q] + u_eps * (fabs(t) + fabs(pdst[q]));
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                for (int32_t m = 0; m < jb->n_modes; ++m) {
+                    memset(phi_L, 0, phi_buf_sz * sizeof(double));
+                    if (ephi_L) memset(ephi_L, 0, phi_buf_sz * sizeof(double));
+                    const size_t mode_idx = (size_t)p * (size_t)jb->n_modes + (size_t)m;
+                    const double *CL_m = sp->C_L + mode_idx * 4u * (size_t)nao_L;
+                    for (int32_t ia = 0; ia < n_act_L; ++ia) {
+                        int32_t mu = active_L_copy[ia];
+                        const double *a_base = ao_L_soa + (size_t)ia * 35u * QTAIM_JET4D_TILE;
+                        const double *b_base = track_bound ? (ao_L_bnd + (size_t)ia * 35u * QTAIM_JET4D_TILE) : NULL;
+                        for (int c = 0; c < 4; ++c) {
+                            double cm = CL_m[(size_t)c * (size_t)nao_L + (size_t)mu];
+                            if (cm == 0.0) continue;
+                            double acm = fabs(cm);
+                            double *pdst_c = phi_L + (size_t)c * 35u * QTAIM_JET4D_TILE;
+                            double *edst_c = ephi_L ? (ephi_L + (size_t)c * 35u * QTAIM_JET4D_TILE) : NULL;
+                            for (int s = 0; s < n_sp3; ++s) {
+                                const double *av = a_base + (size_t)s * QTAIM_JET4D_TILE;
+                                const double *bv = b_base ? (b_base + (size_t)s * QTAIM_JET4D_TILE) : NULL;
+                                double *pdst = pdst_c + (size_t)s * QTAIM_JET4D_TILE;
+                                double *edst = edst_c ? (edst_c + (size_t)s * QTAIM_JET4D_TILE) : NULL;
+                                for (int32_t q = 0; q < nt; ++q) {
+                                    double t = cm * av[q];
+                                    pdst[q] += t;
+                                    if (edst) edst[q] += acm * bv[q] + u_eps * (fabs(t) + fabs(pdst[q]));
+                                }
+                            }
+                        }
+                    }
+                    if (wS && sp->C_S) {
+                        memset(phi_S, 0, phi_buf_sz * sizeof(double));
+                        if (ephi_S) memset(ephi_S, 0, phi_buf_sz * sizeof(double));
+                        const double *CS_m = sp->C_S + mode_idx * 4u * (size_t)nao_S;
+                        for (int32_t ia = 0; ia < n_act_S; ++ia) {
+                            int32_t mu = active_S_copy[ia];
+                            const double *a_base = ao_S_soa + (size_t)ia * 35u * QTAIM_JET4D_TILE;
+                            const double *b_base = track_bound ? (ao_S_bnd + (size_t)ia * 35u * QTAIM_JET4D_TILE) : NULL;
+                            for (int c = 0; c < 4; ++c) {
+                                double cm = CS_m[(size_t)c * (size_t)nao_S + (size_t)mu];
+                                if (cm == 0.0) continue;
+                                double acm = fabs(cm);
+                                double *pdst_c = phi_S + (size_t)c * 35u * QTAIM_JET4D_TILE;
+                                double *edst_c = ephi_S ? (ephi_S + (size_t)c * 35u * QTAIM_JET4D_TILE) : NULL;
+                                for (int s = 0; s < n_sp3; ++s) {
+                                    const double *av = a_base + (size_t)s * QTAIM_JET4D_TILE;
+                                    const double *bv = b_base ? (b_base + (size_t)s * QTAIM_JET4D_TILE) : NULL;
+                                    double *pdst = pdst_c + (size_t)s * QTAIM_JET4D_TILE;
+                                    double *edst = edst_c ? (edst_c + (size_t)s * QTAIM_JET4D_TILE) : NULL;
+                                    for (int32_t q = 0; q < nt; ++q) {
+                                        double t = cm * av[q];
+                                        pdst[q] += t;
+                                        if (edst) edst[q] += acm * bv[q] + u_eps * (fabs(t) + fabs(pdst[q]));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    double om = jb->omega_x0[mode_idx];
+                    for (int32_t q = 0; q < nt; ++q) {
+                        double ang = om * x0_t[q];
+                        double wr = cos(ang), wi = -sin(ang);
+                        for (int32_t l0 = 0; l0 <= max_l0; ++l0) {
+                            int max_s_ord = deriv_order - l0;
+                            int n_sp_l0 = QTAIM_AO_JET_NCOMP(max_s_ord);
+                            double wmod = hypot(wr, wi);
+                            for (int s = 0; s < n_sp_l0; ++s) {
+                                int dst_slot = (max_l0 == 0) ? s
+                                    : QTAIM_JET4D_INDEX_4D(l0, qtaim_jet3d_lx[s], qtaim_jet3d_ly[s], qtaim_jet3d_lz[s]);
+                                size_t src_off = (size_t)s * QTAIM_JET4D_TILE + (size_t)q;
+                                size_t dst_off = (size_t)dst_slot * QTAIM_JET4D_TILE + (size_t)q;
+                                for (int sp_idx = 0; sp_idx < 2; ++sp_idx) {
+                                    int cr = 2 * sp_idx, ci = 2 * sp_idx + 1;
+                                    double ar = phi_L[(size_t)cr * 35u * QTAIM_JET4D_TILE + src_off];
+                                    double ai = phi_L[(size_t)ci * 35u * QTAIM_JET4D_TILE + src_off];
+                                    double *pr = psi_buf + (size_t)cr * comp_stride + dst_off;
+                                    double *pi = psi_buf + (size_t)ci * comp_stride + dst_off;
+                                    *pr += wr * ar - wi * ai;
+                                    *pi += wr * ai + wi * ar;
+                                    if (track_bound) {
+                                        double ear = ephi_L[(size_t)cr * 35u * QTAIM_JET4D_TILE + src_off];
+                                        double eai = ephi_L[(size_t)ci * 35u * QTAIM_JET4D_TILE + src_off];
+                                        err_buf[(size_t)cr * comp_stride + dst_off] += wmod * (ear + eai) + u_eps * fabs(*pr);
+                                        err_buf[(size_t)ci * comp_stride + dst_off] += wmod * (ear + eai) + u_eps * fabs(*pi);
+                                    }
+                                    if (wS && sp->C_S) {
+                                        double sr = phi_S[(size_t)cr * 35u * QTAIM_JET4D_TILE + src_off];
+                                        double si = phi_S[(size_t)ci * 35u * QTAIM_JET4D_TILE + src_off];
+                                        double *psr = psi_buf + (size_t)(4 + cr) * comp_stride + dst_off;
+                                        double *psi_im = psi_buf + (size_t)(4 + ci) * comp_stride + dst_off;
+                                        *psr += wr * sr - wi * si;
+                                        *psi_im += wr * si + wi * sr;
+                                        if (track_bound) {
+                                            double esr = ephi_S[(size_t)cr * 35u * QTAIM_JET4D_TILE + src_off];
+                                            double esi = ephi_S[(size_t)ci * 35u * QTAIM_JET4D_TILE + src_off];
+                                            err_buf[(size_t)(4 + cr) * comp_stride + dst_off] += wmod * (esr + esi) + u_eps * fabs(*psr);
+                                            err_buf[(size_t)(4 + ci) * comp_stride + dst_off] += wmod * (esr + esi) + u_eps * fabs(*psi_im);
+                                        }
+                                    }
+                                }
+                            }
+                            double nwr = om * wi, nwi = -om * wr;
+                            wr = nwr; wi = nwi;
+                        }
+                    }
+                }
+            }
+
+            int e_psi[QTAIM_JET4D_TILE];
+            qtaim_jet4d_autoscale_spinor(nt, n_comp, track_bound, psi_buf, err_buf, e_psi);
+
+            if (jb->J0_jet_out || track_bound) {
+                memset(j0_acc, 0, comp_stride * sizeof(double));
+                if (track_bound) memset(bnd_acc, 0, comp_stride * sizeof(double));
+                if (max_l0 == 0) {
+                    qtaim_jet4d_contract_j0_3d(nt, deriv_order, max_l0, occ, psi_buf, err_buf, j0_acc, bnd_acc, track_bound);
+                } else {
+                    qtaim_jet4d_contract_j0_4d(nt, deriv_order, max_l0, occ, psi_buf, err_buf, j0_acc, bnd_acc, track_bound);
+                }
+                for (int32_t q = 0; q < nt; ++q) {
+                    int sh2 = 2 * (e_psi[q] - k_shift[q]);
+                    if (jb->J0_jet_out) {
+                        double *out = jb->J0_jet_out + (p0 + q) * (qtaim_int)n_comp;
+                        for (int s = 0; s < n_comp; ++s) {
+                            out[s] += ldexp(j0_acc[(size_t)s * QTAIM_JET4D_TILE + (size_t)q], sh2);
+                        }
+                    }
+                    if (track_bound) {
+                        double *bout = jb->bound_out + (p0 + q) * (qtaim_int)n_comp;
+                        for (int s = 0; s < n_comp; ++s) {
+                            bout[s] += ldexp(bnd_acc[(size_t)s * QTAIM_JET4D_TILE + (size_t)q], sh2)
+                                     + u_eps * fabs(jb->J0_jet_out ? jb->J0_jet_out[(p0 + q) * (qtaim_int)n_comp + s] : 0.0);
+                        }
+                    }
+                }
+            }
+
+            if (jb->obs_out) {
+                for (int32_t q = 0; q < nt; ++q) {
+                    int sh2 = 2 * (e_psi[q] - k_shift[q]);
+                    qtaim_jet4d_accum_obs_lane(occ, c_au, max_l0, deriv_order, n_comp, q, sh2, psi_buf, &tile_obs[q]);
+                }
+            }
+        }
+
+        if (jb->obs_out) {
+            for (int32_t q = 0; q < nt; ++q) {
+                jb->obs_out[p0 + q] = tile_obs[q];
+            }
+        }
+    }
+    free(owned);
+}
+
+static int32_t qtaim_jet4d_dispatch(
+    qtaim_ctx *ctx,
+    const qtaim_spinor4c_spec *spec,
+    qtaim_int n_pts,
+    const double *xyz_pts,
+    int32_t is_harmonic,
+    int32_t n_modes,
+    const double *omega_x0,
+    const double *xyzt_pts,
+    double *J0_jet_out,
+    qtaim_jet4d_obs *obs_out,
+    double *bound_out,
+    uint64_t *mask_out)
+{
+    if (!spec || !spec->wfn_L || !spec->occ || !spec->C_L || spec->n_spinors < 1 ||
+        spec->max_l0 < 0 || spec->max_l0 > QTAIM_JET4D_MAX_ORDER ||
+        spec->deriv_order < 0 || spec->deriv_order > QTAIM_JET4D_MAX_ORDER ||
+        n_pts < 0 || (n_pts > 0 && ((!is_harmonic && !xyz_pts) || (is_harmonic && !xyzt_pts)))) {
+        return QTAIM_ERR_ARG;
+    }
+    if (spec->wfn_S && !spec->C_S) return QTAIM_ERR_ARG;
+    if (is_harmonic && (n_modes < 1 || !omega_x0)) return QTAIM_ERR_ARG;
+    if (n_pts == 0) return QTAIM_OK;
+
+    int32_t nao_L = spec->wfn_L->nao;
+    int32_t nao_S = spec->wfn_S ? spec->wfn_S->nao : 0;
+    int32_t nao_max = (nao_L > nao_S) ? nao_L : nao_S;
+    int32_t n_mask_words = (nao_L + nao_S + 63) / 64;
+    qtaim_int n_tiles = (n_pts + QTAIM_JET4D_TILE - 1) / QTAIM_JET4D_TILE;
+    int n_comp = (spec->max_l0 > 0) ? QTAIM_JET4D_NCOMP_4D : QTAIM_JET4D_NCOMP_3D;
+
+    size_t ao_buf_sz = (size_t)nao_max * 35u * QTAIM_JET4D_TILE;
+    size_t n_ao_bufs = (spec->wfn_S ? 2u : 1u) * (bound_out ? 2u : 1u);
+    size_t comp_stride = (size_t)n_comp * QTAIM_JET4D_TILE;
+    size_t spinor_sz = (bound_out ? 2u : 1u) * 8u * comp_stride + (bound_out ? 2u : 1u) * comp_stride;
+    size_t phi_sz = is_harmonic ? ((spec->wfn_S ? 2u : 1u) * (bound_out ? 2u : 1u) * 4u * 35u * QTAIM_JET4D_TILE) : 0u;
+    size_t int_words_as_dbl = ((size_t)(nao_L + nao_S) * sizeof(int32_t) + sizeof(double) - 1u) / sizeof(double) + 1u;
+    qtaim_int nscr = (qtaim_int)(n_ao_bufs * ao_buf_sz + spinor_sz + phi_sz + int_words_as_dbl);
+
+    qtaim_jet4d_job jb;
+    memset(&jb, 0, sizeof(jb));
+    jb.spec = spec;
+    jb.n_pts = n_pts;
+    jb.xyz_pts = xyz_pts;
+    jb.J0_jet_out = J0_jet_out;
+    jb.obs_out = obs_out;
+    jb.bound_out = bound_out;
+    jb.mask_out = mask_out;
+    jb.n_mask_words = n_mask_words;
+    jb.is_harmonic = is_harmonic;
+    jb.n_modes = n_modes;
+    jb.omega_x0 = omega_x0;
+    jb.xyzt_pts = xyzt_pts;
+
+    if (!qtaim_batch_scratch_init(&jb.bs, ctx, n_tiles, nscr)) return QTAIM_ERR_NOMEM;
+    qtaim_parallel_for(ctx, n_tiles, qtaim_jet4d_tile_worker, &jb);
+    int32_t rc = jb.bs.oom ? QTAIM_ERR_NOMEM : QTAIM_OK;
+    qtaim_batch_scratch_free(&jb.bs);
+    return rc;
+}
+
+int32_t qtaim_eval_spinor4c_jet_batch(
+    qtaim_ctx *ctx,
+    const qtaim_spinor4c_spec *spec,
+    qtaim_int n_pts,
+    const double *xyz_pts,
+    double *J0_jet_out,
+    qtaim_jet4d_obs *obs_out,
+    double *bound_out,
+    uint64_t *mask_out)
+{
+    return qtaim_jet4d_dispatch(ctx, spec, n_pts, xyz_pts, 0, 0, NULL, NULL, J0_jet_out, obs_out, bound_out, mask_out);
+}
+
+int32_t qtaim_eval_spinor4c_harmonic_jet_batch(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn_L,
+    const qtaim_wfn *wfn_S,
+    int32_t n_spinors,
+    int32_t n_modes,
+    int32_t max_l0,
+    int32_t deriv_order,
+    double c_light,
+    const double *occ,
+    const double *omega_x0,
+    const double *C_L_modes,
+    const double *C_S_modes,
+    qtaim_int n_pts,
+    const double *xyzt_pts,
+    double *J0_jet_out,
+    qtaim_jet4d_obs *obs_out,
+    double *bound_out,
+    uint64_t *mask_out)
+{
+    qtaim_spinor4c_spec spec;
+    memset(&spec, 0, sizeof(spec));
+    spec.wfn_L = wfn_L;
+    spec.wfn_S = wfn_S;
+    spec.n_spinors = n_spinors;
+    spec.max_l0 = max_l0;
+    spec.deriv_order = deriv_order;
+    spec.c_light = c_light;
+    spec.occ = occ;
+    spec.C_L = C_L_modes;
+    spec.C_S = C_S_modes;
+    return qtaim_jet4d_dispatch(ctx, &spec, n_pts, NULL, 1, n_modes, omega_x0, xyzt_pts, J0_jet_out, obs_out, bound_out, mask_out);
+}
+
+/* ==================== END src/qtaim_jet_4d.c ==================== */
+
 /* ==================== BEGIN src/qtaim_bond_path.c ==================== */
 /*
  * qtaim_bond_path.c — 3x3 Jacobi Eigensolver, Matrix Inverse, & Bond-Path Integration
@@ -4172,10 +5985,12 @@ int32_t qtaim_trace_bond_path(
  * 6. Analytical Boys-Hermite Punctured-Maxwell Fields & Basin Integrator
  * ------------------------------------------------------------------------- */
 
-QTAIM_INTERNAL void qtaim_eval_maxwell_point(
+QTAIM_INTERNAL void qtaim_eval_maxwell_point_ext(
     const qtaim_wfn *wfn,
     const double *pt,
+    double rho_pt,
     int32_t punctured_atom_A,
+    const double *ao_vals,
     const int idx_xp1[560],
     const int idx_yp1[560],
     const int idx_zp1[560],
@@ -4184,7 +5999,9 @@ QTAIM_INTERNAL void qtaim_eval_maxwell_point(
     double *E_tot_p,
     double *phi_e_p,
     double *E_e_p,
-    double *u_iqa_p)
+    double *u_iqa_p,
+    double *v_pot_p,
+    double *flux_A_p3)
 {
     int32_t n_tot = 1 + wfn->n_xc_modes;
     memset(mode_scratch, 0, (size_t)(4 * n_tot) * sizeof(double));
@@ -4238,9 +6055,9 @@ QTAIM_INTERNAL void qtaim_eval_maxwell_point(
     double phi_e = -p_loc[0];
     double Ee_x = -ex_loc[0], Ee_y = -ey_loc[0], Ee_z = -ez_loc[0];
     double phi_nuc = 0.0, En_x = 0.0, En_y = 0.0, En_z = 0.0;
-    double EA_x = 0.0, EA_y = 0.0, EA_z = 0.0;
-    double Eother_x = 0.0, Eother_y = 0.0, Eother_z = 0.0;
-    double sum_other_sq = 0.0;
+    double phi_A = 0.0, EA_x = 0.0, EA_y = 0.0, EA_z = 0.0;
+    double phi_other = 0.0, Eother_x = 0.0, Eother_y = 0.0, Eother_z = 0.0;
+    double sum_other_sq = 0.0, sum_other_phiE[3] = {0.0, 0.0, 0.0};
 
     for (int32_t c = 0; c < wfn->n_atoms; ++c) {
         double dx = pt[0] - wfn->atom_xyz[3 * c + 0];
@@ -4248,15 +6065,21 @@ QTAIM_INTERNAL void qtaim_eval_maxwell_point(
         double dz = pt[2] - wfn->atom_xyz[3 * c + 2];
         double r2 = dx * dx + dy * dy + dz * dz;
         double r = sqrt(r2);
+        double phi_c = (r > 1e-15) ? (wfn->atomic_Z[c] / r) : 0.0;
         double inv_r3 = (r > 1e-15) ? (wfn->atomic_Z[c] / (r2 * r)) : 0.0;
         double ecx = dx * inv_r3, ecy = dy * inv_r3, ecz = dz * inv_r3;
-        if (r > 1e-15) phi_nuc += wfn->atomic_Z[c] / r;
+        phi_nuc += phi_c;
         En_x += ecx; En_y += ecy; En_z += ecz;
         if (c == punctured_atom_A) {
+            phi_A = phi_c;
             EA_x = ecx; EA_y = ecy; EA_z = ecz;
         } else {
+            phi_other += phi_c;
             Eother_x += ecx; Eother_y += ecy; Eother_z += ecz;
             sum_other_sq += ecx * ecx + ecy * ecy + ecz * ecz;
+            sum_other_phiE[0] += phi_c * ecx;
+            sum_other_phiE[1] += phi_c * ecy;
+            sum_other_phiE[2] += phi_c * ecz;
         }
     }
 
@@ -4265,20 +6088,80 @@ QTAIM_INTERNAL void qtaim_eval_maxwell_point(
     if (phi_tot_p) *phi_tot_p = phi_nuc + phi_e;
     if (E_tot_p)   { E_tot_p[0] = En_x + Ee_x; E_tot_p[1] = En_y + Ee_y; E_tot_p[2] = En_z + Ee_z; }
 
-    if (u_iqa_p && punctured_atom_A >= 0 && punctured_atom_A < wfn->n_atoms) {
+    int want_basin = (punctured_atom_A >= 0 && punctured_atom_A < wfn->n_atoms) || (punctured_atom_A == -2);
+    if ((u_iqa_p || v_pot_p || flux_A_p3) && want_basin) {
         double Ereg_x = Eother_x + Ee_x, Ereg_y = Eother_y + Ee_y, Ereg_z = Eother_z + Ee_z;
-        double u_cl = 2.0 * (EA_x * Ereg_x + EA_y * Ereg_y + EA_z * Ereg_z)
-                    + (Ereg_x * Ereg_x + Ereg_y * Ereg_y + Ereg_z * Ereg_z)
-                    - sum_other_sq;
-        double u_xc = 0.0;
-        for (int32_t im = 0; im < wfn->n_xc_modes; ++im) {
-            double exm = ex_loc[1 + im], eym = ey_loc[1 + im], ezm = ez_loc[1 + im];
-            u_xc += wfn->xc_lambdas[im] * (exm * exm + eym * eym + ezm * ezm);
+        double phi_reg = phi_other + phi_e;
+        if (u_iqa_p) {
+            double u_cl = 2.0 * (EA_x * Ereg_x + EA_y * Ereg_y + EA_z * Ereg_z)
+                        + (Ereg_x * Ereg_x + Ereg_y * Ereg_y + Ereg_z * Ereg_z)
+                        - sum_other_sq;
+            double u_xc = 0.0;
+            for (int32_t im = 0; im < wfn->n_xc_modes; ++im) {
+                double exm = ex_loc[1 + im], eym = ey_loc[1 + im], ezm = ez_loc[1 + im];
+                u_xc += wfn->xc_lambdas[im] * (exm * exm + eym * eym + ezm * ezm);
+            }
+            *u_iqa_p = (u_cl + u_xc) / QTAIM_MAXWELL_ENERGY_DIV;
         }
-        *u_iqa_p = (u_cl + u_xc) / QTAIM_MAXWELL_ENERGY_DIV;
-    } else if (u_iqa_p) {
-        *u_iqa_p = 0.0;
+        if (v_pot_p) {
+            double vp = rho_pt * (-phi_A - 0.5 * phi_reg);
+            if (ao_vals && wfn->n_xc_modes > 0) {
+                size_t nao = (size_t)wfn->nao;
+                for (int32_t im = 0; im < wfn->n_xc_modes; ++im) {
+                    const double *M = wfn->xc_ao_mats + (size_t)im * nao * nao;
+                    double gm = 0.0;
+                    for (size_t mu = 0; mu < nao; ++mu) {
+                        double amu = ao_vals[mu];
+                        if (amu == 0.0) continue;
+                        const double *row = M + mu * nao;
+                        double s = 0.0;
+                        for (size_t nu = 0; nu < nao; ++nu) s += row[nu] * ao_vals[nu];
+                        gm += amu * s;
+                    }
+                    vp += 0.5 * wfn->xc_lambdas[im] * gm * p_loc[1 + im];
+                }
+            }
+            *v_pot_p = vp;
+        }
+        if (flux_A_p3) {
+            double w2p = 2.0 * phi_A + phi_reg;
+            double fx = w2p * Ereg_x - sum_other_phiE[0];
+            double fy = w2p * Ereg_y - sum_other_phiE[1];
+            double fz = w2p * Ereg_z - sum_other_phiE[2];
+            for (int32_t im = 0; im < wfn->n_xc_modes; ++im) {
+                double lp = wfn->xc_lambdas[im] * p_loc[1 + im];
+                fx += lp * ex_loc[1 + im];
+                fy += lp * ey_loc[1 + im];
+                fz += lp * ez_loc[1 + im];
+            }
+            flux_A_p3[0] = fx / QTAIM_MAXWELL_ENERGY_DIV;
+            flux_A_p3[1] = fy / QTAIM_MAXWELL_ENERGY_DIV;
+            flux_A_p3[2] = fz / QTAIM_MAXWELL_ENERGY_DIV;
+        }
+    } else {
+        if (u_iqa_p) *u_iqa_p = 0.0;
+        if (v_pot_p) *v_pot_p = 0.0;
+        if (flux_A_p3) { flux_A_p3[0] = 0.0; flux_A_p3[1] = 0.0; flux_A_p3[2] = 0.0; }
     }
+}
+
+QTAIM_INTERNAL void qtaim_eval_maxwell_point(
+    const qtaim_wfn *wfn,
+    const double *pt,
+    int32_t punctured_atom_A,
+    const int idx_xp1[560],
+    const int idx_yp1[560],
+    const int idx_zp1[560],
+    double *mode_scratch,
+    double *phi_tot_p,
+    double *E_tot_p,
+    double *phi_e_p,
+    double *E_e_p,
+    double *u_iqa_p)
+{
+    qtaim_eval_maxwell_point_ext(
+        wfn, pt, 0.0, punctured_atom_A, NULL, idx_xp1, idx_yp1, idx_zp1,
+        mode_scratch, phi_tot_p, E_tot_p, phi_e_p, E_e_p, u_iqa_p, NULL, NULL);
 }
 
 typedef struct qtaim_maxwell_job {
@@ -5130,6 +7013,8 @@ typedef struct qtaim_wfn_field {
     const qtaim_wfn *wfn;
     int32_t          a_idx; /* nucleus of the basin, for the IQA field */
     int32_t          compute_iqa;
+    const qtaim_basin_ovlp_spec *ovlp_spec;
+    qtaim_int        mo_scratch_off;
     int32_t         *group; /* [n_terms]: the distinct (centre, exponent) of each term */
     int32_t         *lead;  /* [n_group]: one term of each */
     int32_t          n_group;
@@ -5152,7 +7037,7 @@ static double qtaim_wfn_density(const void *user, const double x[3], double *scr
     return rho;
 }
 
-static void qtaim_wfn_sample(const void *user, const double x[3], double *scratch, double out4[4])
+static void qtaim_wfn_sample_ovlp(const void *user, const double x[3], double *scratch, double out4[4], double *ovlp_out)
 {
     const qtaim_wfn_field *u = (const qtaim_wfn_field *)user;
     out4[0] = out4[1] = out4[2] = out4[3] = 0.0;
@@ -5161,6 +7046,14 @@ static void qtaim_wfn_sample(const void *user, const double x[3], double *scratc
         qtaim_eval_maxwell_point(u->wfn, x, u->a_idx, u->idx_xp1, u->idx_yp1, u->idx_zp1, scratch + 10 * u->wfn->nao,
                                  NULL, NULL, NULL, NULL, &out4[3]);
     }
+    if (ovlp_out && u->ovlp_spec && u->ovlp_spec->ovlp_dim > 0) {
+        qtaim_ovlp_eval_ao(u->wfn, u->ovlp_spec, scratch, scratch + u->mo_scratch_off, ovlp_out);
+    }
+}
+
+static void qtaim_wfn_sample(const void *user, const double x[3], double *scratch, double out4[4])
+{
+    qtaim_wfn_sample_ovlp(user, x, scratch, out4, NULL);
 }
 
 static void qtaim_wfn_field_free(qtaim_wfn_field *u)
@@ -5170,7 +7063,8 @@ static void qtaim_wfn_field_free(qtaim_wfn_field *u)
 }
 
 /* the field of nucleus a_idx with one attractor per nucleus; att[4 nat] holds their positions and capture radii */
-static int32_t qtaim_wfn_basin_field(const qtaim_wfn *wfn, int32_t a_idx, int32_t compute_iqa, double *att,
+static int32_t qtaim_wfn_basin_field(const qtaim_wfn *wfn, int32_t a_idx, int32_t compute_iqa,
+                                     const qtaim_basin_ovlp_spec *ovlp_spec, double *att,
                                      qtaim_wfn_field *u, qtaim_basin_field *fd)
 {
     int32_t n_terms = wfn->ao_term_off[wfn->nao];
@@ -5194,6 +7088,7 @@ static int32_t qtaim_wfn_basin_field(const qtaim_wfn *wfn, int32_t a_idx, int32_
     u->wfn = wfn;
     u->a_idx = a_idx;
     u->compute_iqa = compute_iqa;
+    u->ovlp_spec = ovlp_spec;
     for (int s = 0; s <= 12; ++s) {
         for (int t = s; t >= 0; --t) {
             for (int w = s - t; w >= 0; --w) {
@@ -5210,11 +7105,15 @@ static int32_t qtaim_wfn_basin_field(const qtaim_wfn *wfn, int32_t a_idx, int32_
     memset(fd, 0, sizeof(*fd));
     fd->user = u;
     qtaim_int jet = (qtaim_int)10 * wfn->nao + 4 * (1 + wfn->n_xc_modes);
+    u->mo_scratch_off = jet;
+    qtaim_int jet_tot = jet + (ovlp_spec && ovlp_spec->n_occ > 0 ? (qtaim_int)ovlp_spec->n_occ : 0);
     qtaim_int lnr = (qtaim_int)4 * wfn->nao + u->n_group;
-    fd->n_scratch = jet > lnr ? jet : lnr;
+    fd->n_scratch = jet_tot > lnr ? jet_tot : lnr;
     fd->log_density = qtaim_wfn_log_density;
     fd->density = qtaim_wfn_density;
     fd->sample = qtaim_wfn_sample;
+    fd->sample_ovlp = qtaim_wfn_sample_ovlp;
+    fd->ovlp_dim = ovlp_spec ? ovlp_spec->ovlp_dim : 0;
     fd->n_attr = wfn->n_atoms;
     fd->target = a_idx;
     fd->attr_xyz = att;
@@ -5232,7 +7131,9 @@ static int32_t qtaim_wfn_basin_field(const qtaim_wfn *wfn, int32_t a_idx, int32_
 }
 
 static void qtaim_atom_from_accum(const qtaim_wfn *wfn, int32_t index, const double center[3], double Z,
-                                  const qtaim_ray_accum *tot, int32_t compute_iqa, qtaim_atom_result *ar_out)
+                                  const qtaim_ray_accum *tot, int32_t compute_iqa,
+                                  const qtaim_basin_ovlp_spec *ovlp_spec, const double *ovlp_buf,
+                                  qtaim_atom_result *ar_out)
 {
     memset(ar_out, 0, sizeof(*ar_out));
     ar_out->atom_index = index;
@@ -5249,9 +7150,84 @@ static void qtaim_atom_from_accum(const qtaim_wfn *wfn, int32_t index, const dou
     ar_out->V_IQA = tot->V_IQA;
     ar_out->E_IQA = compute_iqa ? tot->G + tot->V_IQA : tot->G;
     ar_out->dV_surf = 0.0;
-    ar_out->lambda_loc = (fabs(wfn->nelec - 1.0) < 1e-12) ? 0.0 : tot->N;
+    if (ovlp_spec) {
+        qtaim_ovlp_compute_loc_deloc(wfn, ovlp_spec, 1, ovlp_buf, &ar_out->N, &ar_out->lambda_loc, NULL);
+    } else {
+        ar_out->lambda_loc = 0.0;
+    }
 }
 
+
+static int32_t qtaim_integrate_atom_tol_ovlp(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    int32_t a_idx,
+    int32_t n_theta,
+    int32_t n_phi,
+    double tol_N,
+    double tol_L,
+    double tol_E,
+    int64_t max_rays,
+    int32_t compute_iqa,
+    const qtaim_basin_ovlp_spec *spec_opt,
+    double *ovlp_out,
+    qtaim_atom_result *ar_out,
+    qtaim_basin_report *rep_out)
+{
+    if (compute_iqa && wfn->pair_unavailable) return QTAIM_ERR_UNSUPPORTED;
+    qtaim_basin_ovlp_spec local_spec;
+    const qtaim_basin_ovlp_spec *spec = spec_opt;
+    double *local_ovlp = NULL;
+    if (!spec) {
+        int32_t s_rc = qtaim_ovlp_spec_build(wfn, &local_spec);
+        if (s_rc != QTAIM_OK) return s_rc;
+        spec = &local_spec;
+    }
+    double *ovlp_buf = ovlp_out;
+    if (!ovlp_buf && spec->ovlp_dim > 0) {
+        local_ovlp = (double *)calloc((size_t)spec->ovlp_dim, sizeof(double));
+        if (!local_ovlp) {
+            if (!spec_opt) qtaim_ovlp_spec_free(&local_spec);
+            return QTAIM_ERR_NOMEM;
+        }
+        ovlp_buf = local_ovlp;
+    }
+    double *att = (double *)malloc(4u * (size_t)(wfn->n_atoms > 0 ? wfn->n_atoms : 1) * sizeof(double));
+    qtaim_wfn_field *u = (qtaim_wfn_field *)calloc(1, sizeof(qtaim_wfn_field));
+    if (!att || !u) {
+        free(att); free(u); free(local_ovlp);
+        if (!spec_opt) qtaim_ovlp_spec_free(&local_spec);
+        return QTAIM_ERR_NOMEM;
+    }
+    qtaim_basin_field fd;
+    int32_t status = qtaim_wfn_basin_field(wfn, a_idx, compute_iqa, spec, att, u, &fd);
+    qtaim_ray_tol tol = {tol_N, tol_L, tol_E};
+    qtaim_ray_accum tot;
+    int32_t bad_balls = 0;
+    if (status == QTAIM_OK) {
+        bad_balls = qtaim_basin_fit_capture(&fd, att + 3 * wfn->n_atoms);
+        if (bad_balls < 0) status = bad_balls;
+    }
+    uint8_t *noise = (uint8_t *)calloc((size_t)(wfn->n_atoms > 0 ? wfn->n_atoms : 1), 1);
+    if (status == QTAIM_OK && !noise) status = QTAIM_ERR_NOMEM;
+    if (status == QTAIM_OK) status = qtaim_basin_noise(wfn, wfn->n_atoms, att, NULL, noise);
+    fd.attr_noise = noise;
+    if (status == QTAIM_OK) {
+        status = qtaim_basin_cubature_ovlp(ctx, &fd, &tol, (n_theta + 3) / 4, (n_phi + 31) / 32, max_rays,
+                                           &tot, ovlp_buf, rep_out);
+    }
+    if (status == QTAIM_OK && rep_out && bad_balls > 0) rep_out->converged = 0;
+    if (status == QTAIM_OK) {
+        qtaim_atom_from_accum(wfn, a_idx, &wfn->atom_xyz[3 * a_idx], wfn->atomic_Z[a_idx], &tot, compute_iqa,
+                              spec, ovlp_buf, ar_out);
+    }
+    free(noise);
+    free(att);
+    free(local_ovlp);
+    if (!spec_opt) qtaim_ovlp_spec_free(&local_spec);
+    qtaim_wfn_field_free(u);
+    return status;
+}
 
 static int32_t qtaim_integrate_atom_tol(
     qtaim_ctx *ctx,
@@ -5267,34 +7243,8 @@ static int32_t qtaim_integrate_atom_tol(
     qtaim_atom_result *ar_out,
     qtaim_basin_report *rep_out)
 {
-    if (compute_iqa && wfn->pair_unavailable) return QTAIM_ERR_UNSUPPORTED;
-    double *att = (double *)malloc(4u * (size_t)(wfn->n_atoms > 0 ? wfn->n_atoms : 1) * sizeof(double));
-    qtaim_wfn_field *u = (qtaim_wfn_field *)calloc(1, sizeof(qtaim_wfn_field));
-    if (!att || !u) { free(att); free(u); return QTAIM_ERR_NOMEM; }
-    qtaim_basin_field fd;
-    int32_t status = qtaim_wfn_basin_field(wfn, a_idx, compute_iqa, att, u, &fd);
-    qtaim_ray_tol tol = {tol_N, tol_L, tol_E};
-    qtaim_ray_accum tot;
-    int32_t bad_balls = 0;
-    if (status == QTAIM_OK) {
-        bad_balls = qtaim_basin_fit_capture(&fd, att + 3 * wfn->n_atoms);
-        if (bad_balls < 0) status = bad_balls;
-    }
-    uint8_t *noise = (uint8_t *)calloc((size_t)(wfn->n_atoms > 0 ? wfn->n_atoms : 1), 1);
-    if (status == QTAIM_OK && !noise) status = QTAIM_ERR_NOMEM;
-    if (status == QTAIM_OK) status = qtaim_basin_noise(wfn, wfn->n_atoms, att, NULL, noise);
-    fd.attr_noise = noise;
-    if (status == QTAIM_OK) {
-        status = qtaim_basin_cubature(ctx, &fd, &tol, (n_theta + 3) / 4, (n_phi + 31) / 32, max_rays, &tot, rep_out);
-    }
-    if (status == QTAIM_OK && rep_out && bad_balls > 0) rep_out->converged = 0;
-    if (status == QTAIM_OK) {
-        qtaim_atom_from_accum(wfn, a_idx, &wfn->atom_xyz[3 * a_idx], wfn->atomic_Z[a_idx], &tot, compute_iqa, ar_out);
-    }
-    free(noise);
-    free(att);
-    qtaim_wfn_field_free(u);
-    return status;
+    return qtaim_integrate_atom_tol_ovlp(ctx, wfn, a_idx, n_theta, n_phi, tol_N, tol_L, tol_E, max_rays,
+                                         compute_iqa, NULL, NULL, ar_out, rep_out);
 }
 
 static void qtaim_atom_flat(const qtaim_atom_result *ar, double *row)
@@ -5315,7 +7265,7 @@ static void qtaim_atom_flat(const qtaim_atom_result *ar, double *row)
     row[13] = ar->lambda_loc;
 }
 
-QTAIM_INTERNAL int32_t qtaim_integrate_single_atom(
+QTAIM_INTERNAL int32_t qtaim_integrate_single_atom_ovlp(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,
     int32_t a_idx,
@@ -5323,12 +7273,15 @@ QTAIM_INTERNAL int32_t qtaim_integrate_single_atom(
     int32_t n_phi,
     int32_t n_rad,
     int32_t compute_iqa,
+    const qtaim_basin_ovlp_spec *spec,
+    double *ovlp_out,
     qtaim_atom_result *ar_out)
 {
     (void)n_rad; /* the radial rule is adaptive */
     qtaim_basin_report rep;
-    int32_t rc = qtaim_integrate_atom_tol(ctx, wfn, a_idx, n_theta, n_phi, QTAIM_BASIN_TOL_N, QTAIM_BASIN_TOL_L,
-                                          QTAIM_BASIN_TOL_E, QTAIM_BASIN_MAX_RAYS, compute_iqa, ar_out, &rep);
+    int32_t rc = qtaim_integrate_atom_tol_ovlp(ctx, wfn, a_idx, n_theta, n_phi, QTAIM_BASIN_TOL_N, QTAIM_BASIN_TOL_L,
+                                               QTAIM_BASIN_TOL_E, QTAIM_BASIN_MAX_RAYS, compute_iqa,
+                                               spec, ovlp_out, ar_out, &rep);
     if (rc == QTAIM_OK && !rep.converged) rc = QTAIM_ERR_CONVERGE;
     return rc;
 }
@@ -5410,7 +7363,23 @@ static int32_t qtaim_attractor_basin(
     if (!buf || !u) { free(buf); free(u); return QTAIM_ERR_NOMEM; }
     double *cap = buf, *weight = buf + n;
     qtaim_basin_field fd;
-    if (qtaim_wfn_basin_field(wfn, 0, 0, buf + 2u * n, u, &fd) != QTAIM_OK) {
+    qtaim_basin_ovlp_spec spec;
+    int32_t orc = qtaim_ovlp_spec_build(wfn, &spec);
+    if (orc != QTAIM_OK) {
+        free(buf);
+        qtaim_wfn_field_free(u);
+        return orc;
+    }
+    double *ovlp_buf = spec.ovlp_dim > 0 ? (double *)calloc((size_t)spec.ovlp_dim, sizeof(double)) : NULL;
+    if (spec.ovlp_dim > 0 && !ovlp_buf) {
+        qtaim_ovlp_spec_free(&spec);
+        free(buf);
+        qtaim_wfn_field_free(u);
+        return QTAIM_ERR_NOMEM;
+    }
+    if (qtaim_wfn_basin_field(wfn, 0, 0, &spec, buf + 2u * n, u, &fd) != QTAIM_OK) {
+        free(ovlp_buf);
+        qtaim_ovlp_spec_free(&spec);
         free(buf);
         qtaim_wfn_field_free(u);
         return QTAIM_ERR_NOMEM;
@@ -5458,10 +7427,13 @@ static int32_t qtaim_attractor_basin(
     free(atom);
     fd.attr_noise = noise;
     if (status == QTAIM_OK) {
-        status = qtaim_basin_cubature(ctx, &fd, &tol, (n_theta + 3) / 4, (n_phi + 31) / 32, max_rays, &tot, report_out);
+        status = qtaim_basin_cubature_ovlp(ctx, &fd, &tol, (n_theta + 3) / 4, (n_phi + 31) / 32, max_rays,
+                                           &tot, ovlp_buf, report_out);
     }
     if (status == QTAIM_OK && report_out && bad_balls > 0) report_out->converged = 0;
-    if (status == QTAIM_OK) qtaim_atom_from_accum(wfn, target, fd.origin, fd.origin_Z, &tot, 0, atom_out);
+    if (status == QTAIM_OK) qtaim_atom_from_accum(wfn, target, fd.origin, fd.origin_Z, &tot, 0, &spec, ovlp_buf, atom_out);
+    free(ovlp_buf);
+    qtaim_ovlp_spec_free(&spec);
     free(noise);
     free(buf);
     qtaim_wfn_field_free(u);
@@ -5701,7 +7673,7 @@ int32_t qtaim_ray_basin_integrals(
     qtaim_wfn_field *u = (qtaim_wfn_field *)calloc(1, sizeof(qtaim_wfn_field));
     if (!att || !u) { free(att); free(u); return QTAIM_ERR_NOMEM; }
     qtaim_basin_field fd;
-    int32_t rc = qtaim_wfn_basin_field(wfn, atom, compute_iqa, att, u, &fd);
+    int32_t rc = qtaim_wfn_basin_field(wfn, atom, compute_iqa, NULL, att, u, &fd);
     qtaim_ray_tol tol = {tol_N, tol_N < QTAIM_BASIN_TOL_L ? tol_N : QTAIM_BASIN_TOL_L, tol_E};
     qtaim_ray_accum a;
     memset(&a, 0, sizeof(a));
@@ -6376,8 +8348,9 @@ typedef struct qtaim_rpanel {
     int32_t depth;
 } qtaim_rpanel;
 
-static void qtaim_ray_panel(const qtaim_basin_field *fd, const double *dir, const qtaim_rpanel *pn, double *scratch,
-                            qtaim_ray_accum *k_out, double *dN, double *dL, double *dV)
+static void qtaim_ray_panel_ovlp(const qtaim_basin_field *fd, const double *dir, const qtaim_rpanel *pn, double *scratch,
+                                 double *ovlp_pt, qtaim_ray_accum *k_out, double *ovlp_k_out,
+                                 double *dN, double *dL, double *dV)
 {
     static const double xk[8] = {0.991455371120812639206854697526329, 0.949107912342758524526189684047851,
                                  0.864864423359769072789712788640926, 0.741531185599394439863864773280788,
@@ -6391,6 +8364,8 @@ static void qtaim_ray_panel(const qtaim_basin_field *fd, const double *dir, cons
                                  0.381830050505118944950369775488975, 0.417959183673469387755102040816327};
     qtaim_ray_accum acc;
     memset(&acc, 0, sizeof(acc));
+    int do_ovlp = (ovlp_k_out && ovlp_pt && fd->sample_ovlp && fd->ovlp_dim > 0);
+    if (do_ovlp) memset(ovlp_k_out, 0, (size_t)fd->ovlp_dim * sizeof(double));
     double gN = 0.0, gL = 0.0, gE = 0.0, mid = 0.5 * (pn->a + pn->b), half = 0.5 * (pn->b - pn->a);
     for (int i = 0; i < 15; ++i) {
         int m = i < 8 ? i : 14 - i;
@@ -6413,7 +8388,12 @@ static void qtaim_ray_panel(const qtaim_basin_field *fd, const double *dir, cons
         double jac = half * drdv * rv * rv;
         double w = wk[m] * jac;
         double val[4]; /* rho, G, K, V_IQA */
-        fd->sample(fd->user, pt, scratch, val);
+        if (do_ovlp) {
+            fd->sample_ovlp(fd->user, pt, scratch, val, ovlp_pt);
+            for (int32_t oi = 0; oi < fd->ovlp_dim; ++oi) ovlp_k_out[oi] += w * ovlp_pt[oi];
+        } else {
+            fd->sample(fd->user, pt, scratch, val);
+        }
         double rho_v = val[0], g_v = val[1], k_v = val[2], u_iqa = val[3];
         acc.N += w * rho_v;
         acc.dip[0] -= w * (rv * dir[0]) * rho_v;
@@ -6440,7 +8420,7 @@ static void qtaim_ray_panel(const qtaim_basin_field *fd, const double *dir, cons
 
 /* adds the integrals over [r0, r1] of one ray to tot (r1 < 0: to infinity) */
 static void qtaim_ray_radial(const qtaim_basin_field *fd, const qtaim_ray_tol *tol, const double *dir, double r0, double r1,
-                             double *scratch, qtaim_ray_accum *tot)
+                             double *scratch, double *ovlp_ray, double *ovlp_pt, qtaim_ray_accum *tot, double *ovlp_tot)
 {
     double Z = fd->origin_Z;
     if (!(Z > 1.0)) Z = 1.0;
@@ -6470,6 +8450,7 @@ static void qtaim_ray_radial(const qtaim_basin_field *fd, const qtaim_ray_tol *t
     /* each initial panel gets an equal share of the per-steradian tolerance */
     double per = 1.0 / (4.0 * QTAIM_PI) / 8.0;
     double share_N = tol->N * per, share_L = tol->L * per, share_E = tol->E * per;
+    int do_ovlp = (ovlp_tot && ovlp_ray && ovlp_pt && fd->sample_ovlp && fd->ovlp_dim > 0);
     for (int ip = 0; ip < n0; ++ip) {
         qtaim_rpanel work[QTAIM_RAY_DEPTH + 2];
         int sp = 0;
@@ -6478,7 +8459,8 @@ static void qtaim_ray_radial(const qtaim_basin_field *fd, const qtaim_ray_tol *t
             qtaim_rpanel p = work[--sp];
             qtaim_ray_accum k;
             double dN, dL, dV;
-            qtaim_ray_panel(fd, dir, &p, scratch, &k, &dN, &dL, &dV);
+            qtaim_ray_panel_ovlp(fd, dir, &p, scratch, do_ovlp ? ovlp_pt : NULL, &k,
+                                 do_ovlp ? ovlp_ray : NULL, &dN, &dL, &dV);
             double scale = ldexp(1.0, -p.depth);
             int good = dN <= share_N * scale && dL <= share_L * scale && dV <= share_E * scale;
             if (!good && p.depth < QTAIM_RAY_DEPTH) {
@@ -6496,13 +8478,16 @@ static void qtaim_ray_radial(const qtaim_basin_field *fd, const qtaim_ray_tol *t
             k.err_V = dV;
             k.n_unconverged = good ? 0 : 1;
             qtaim_ray_accum_add(tot, &k, 1.0);
+            if (do_ovlp) {
+                for (int32_t oi = 0; oi < fd->ovlp_dim; ++oi) ovlp_tot[oi] += ovlp_ray[oi];
+            }
         }
     }
 }
 
 /* integrate 0: only the signature, for rays that serve to place a change of surfaces */
-QTAIM_INTERNAL void qtaim_ray_eval_ws(const qtaim_basin_field *fd, const qtaim_ray_tol *tol, const double dir[3], int integrate,
-                              qtaim_ray_ws *ws, qtaim_ray_out *out)
+QTAIM_INTERNAL void qtaim_ray_eval_ws_ovlp(const qtaim_basin_field *fd, const qtaim_ray_tol *tol, const double dir[3],
+                                           int integrate, qtaim_ray_ws *ws, qtaim_ray_out *out, double *ovlp_out)
 {
     double seg[2 * QTAIM_RAY_NSEG + 2];
     qtaim_crossing cross[2 * QTAIM_RAY_NSEG];
@@ -6511,6 +8496,7 @@ QTAIM_INTERNAL void qtaim_ray_eval_ws(const qtaim_basin_field *fd, const qtaim_r
                                          cross, &n_cross, &overflow, &unresolved)
                 : -1;
     memset(out, 0, sizeof(*out));
+    if (ovlp_out && fd->ovlp_dim > 0) memset(ovlp_out, 0, (size_t)fd->ovlp_dim * sizeof(double));
     if (ns < 0) { /* no ray at all: the caller returns QTAIM_ERR_NOMEM */
         out->nomem = 1;
         out->unresolved = 1;
@@ -6519,7 +8505,8 @@ QTAIM_INTERNAL void qtaim_ray_eval_ws(const qtaim_basin_field *fd, const qtaim_r
     out->unresolved = unresolved || overflow;
     for (int k = 0; fd->attr_noise && k < n_cross; ++k) out->at_noise |= fd->attr_noise[cross[k].neighbor] != 0;
     for (int k = 0; integrate && k < ns; ++k) {
-        qtaim_ray_radial(fd, tol, dir, seg[2 * k], seg[2 * k + 1], ws->scratch, &out->a);
+        qtaim_ray_radial(fd, tol, dir, seg[2 * k], seg[2 * k + 1], ws->scratch,
+                         ws->ovlp_ray, ws->ovlp_pt, &out->a, ovlp_out);
     }
     out->a.n_unconverged += overflow;
     /* crossings of negligible density do not shape the integrand */
@@ -6536,7 +8523,7 @@ QTAIM_INTERNAL void qtaim_ray_eval_ws(const qtaim_basin_field *fd, const qtaim_r
 QTAIM_INTERNAL int32_t qtaim_basin_ray(const qtaim_basin_field *fd, const qtaim_ray_tol *t, const double dir[3], qtaim_ray_accum *out)
 {
     qtaim_int nscr = fd->n_scratch > 0 ? fd->n_scratch : 1;
-    qtaim_ray_ws *ws = (qtaim_ray_ws *)qtaim_alloc_array(1, sizeof(qtaim_ray_ws), 0);
+    qtaim_ray_ws *ws = (qtaim_ray_ws *)qtaim_alloc_array(1, sizeof(qtaim_ray_ws), 1);
     double *scratch = (double *)qtaim_alloc_array(nscr, sizeof(double), 0);
     if (!ws || !scratch) {
         free(ws);
@@ -6546,7 +8533,7 @@ QTAIM_INTERNAL int32_t qtaim_basin_ray(const qtaim_basin_field *fd, const qtaim_
     ws->scratch = scratch;
     qtaim_ray_tol tol = {t->N, t->L, t->E};
     qtaim_ray_out o;
-    qtaim_ray_eval_ws(fd, &tol, dir, 1, ws, &o);
+    qtaim_ray_eval_ws_ovlp(fd, &tol, dir, 1, ws, &o, NULL);
     *out = o.a;
     free(scratch);
     free(ws);
@@ -6638,22 +8625,26 @@ typedef struct qtaim_ray_tally {
     int32_t nomem;
 } qtaim_ray_tally;
 
-static qtaim_ray_ws *qtaim_acquire_ray_ws(qtaim_ray_ws *pool, int32_t nt_ws, qtaim_int n_scratch, int32_t tid,
-                                          qtaim_ray_ws **fallback_out)
+static qtaim_ray_ws *qtaim_acquire_ray_ws(qtaim_ray_ws *pool, int32_t nt_ws, qtaim_int n_scratch,
+                                          int32_t ovlp_dim, int32_t tid, qtaim_ray_ws **fallback_out)
 {
     *fallback_out = NULL;
     if (tid >= 0 && tid < nt_ws) {
         return &pool[tid];
     }
     qtaim_int nscr = n_scratch > 0 ? n_scratch : 1;
-    qtaim_ray_ws *w = (qtaim_ray_ws *)qtaim_alloc_array(1, sizeof(qtaim_ray_ws), 0);
-    double *scr = (double *)qtaim_alloc_array(nscr, sizeof(double), 0);
+    qtaim_ray_ws *w = (qtaim_ray_ws *)qtaim_alloc_array(1, sizeof(qtaim_ray_ws), 1);
+    double *scr = (double *)qtaim_alloc_array(nscr + (ovlp_dim > 0 ? (qtaim_int)(2 * ovlp_dim) : 0), sizeof(double), 0);
     if (!w || !scr) {
         free(w);
         free(scr);
         return NULL;
     }
     w->scratch = scr;
+    if (ovlp_dim > 0) {
+        w->ovlp_ray = scr + nscr;
+        w->ovlp_pt  = scr + nscr + ovlp_dim;
+    }
     *fallback_out = w;
     return w;
 }
@@ -6667,11 +8658,11 @@ static void qtaim_release_ray_ws(qtaim_ray_ws *fallback)
 }
 
 static void qtaim_phi_theta_ray(const qtaim_cub *c, double phi, double theta, int integrate, qtaim_ray_ws *ws,
-                                qtaim_ray_out *out, qtaim_ray_tally *tl)
+                                qtaim_ray_out *out, double *ovlp_out, qtaim_ray_tally *tl)
 {
     double st = sin(theta), ct = cos(theta), cp = cos(phi), sp = sin(phi), d[3];
     for (int q = 0; q < 3; ++q) d[q] = st * (cp * c->frame[0][q] + sp * c->frame[1][q]) + ct * c->frame[2][q];
-    qtaim_ray_eval_ws(c->fd, &c->ray_tol, d, integrate, ws, out);
+    qtaim_ray_eval_ws_ovlp(c->fd, &c->ray_tol, d, integrate, ws, out, ovlp_out);
     if (tl) {
         tl->n_rays += 1;
         tl->n_unresolved += out->unresolved;
@@ -6701,7 +8692,7 @@ static void qtaim_phi_breaks(const qtaim_cub *c, double phi, double a, uint64_t 
         }
         double m = 0.5 * (a + b);
         qtaim_ray_out o;
-        qtaim_phi_theta_ray(c, phi, m, 0, ws, &o, tl);
+        qtaim_phi_theta_ray(c, phi, m, 0, ws, &o, NULL, tl);
         qtaim_phi_breaks(c, phi, a, sa, m, o.sig, ws, brk, n, tl);
         a = m;
         sa = o.sig;
@@ -6733,12 +8724,15 @@ static void qtaim_panel_node(const qtaim_tpanel *p, int i, double *theta_out, do
     *jac_out = jac;
 }
 
-static void qtaim_finish_panel(const qtaim_cub *c, qtaim_line *ln, qtaim_tpanel *p, const qtaim_ray_out *outs)
+static void qtaim_finish_panel(const qtaim_cub *c, qtaim_line *ln, qtaim_tpanel *p, const qtaim_ray_out *outs,
+                               const double *ray_ovlp15, double *pan_ovlp_out)
 {
     qtaim_ray_accum k;
     double gN = 0.0, gE = 0.0, prev_t = 0.0;
     uint64_t prev_sig = 0;
     memset(&k, 0, sizeof(k));
+    int32_t odim = (pan_ovlp_out && ray_ovlp15 && c->fd->ovlp_dim > 0) ? c->fd->ovlp_dim : 0;
+    if (odim > 0) memset(pan_ovlp_out, 0, (size_t)odim * sizeof(double));
     p->n_change = 0;
     for (int i = 0; i < 15; ++i) {
         double theta, wk, wg, jac;
@@ -6750,7 +8744,12 @@ static void qtaim_finish_panel(const qtaim_cub *c, qtaim_line *ln, qtaim_tpanel 
         ln->nomem |= o.nomem;
         ln->val.n_points += o.a.n_points;
         o.a.n_points = 0;
-        qtaim_ray_accum_add(&k, &o.a, wk * jac);
+        double wj = wk * jac;
+        qtaim_ray_accum_add(&k, &o.a, wj);
+        if (odim > 0) {
+            const double *ro = ray_ovlp15 + (size_t)i * (size_t)odim;
+            for (int32_t oi = 0; oi < odim; ++oi) pan_ovlp_out[oi] += wj * ro[oi];
+        }
         gN += wg * jac * o.a.N;
         gE += wg * jac * (o.a.G + o.a.V_IQA);
         if (i > 0 && o.sig != prev_sig && p->n_change++ == 0) {
@@ -6779,14 +8778,14 @@ static void qtaim_scan_worker(qtaim_int begin, qtaim_int end, int32_t tid, void 
 {
     qtaim_scan_job *jb = (qtaim_scan_job *)arg;
     qtaim_ray_ws *fb = NULL;
-    qtaim_ray_ws *ws = qtaim_acquire_ray_ws(jb->ws_pool, jb->nt_ws, jb->c->fd->n_scratch, tid, &fb);
+    qtaim_ray_ws *ws = qtaim_acquire_ray_ws(jb->ws_pool, jb->nt_ws, jb->c->fd->n_scratch, 0, tid, &fb);
     qtaim_int stride = (qtaim_int)jb->ns + 1;
     for (qtaim_int idx = begin; idx < end; ++idx) {
         qtaim_int l = idx / stride;
         int s = (int)(idx % stride);
         double t = (s == 0) ? QTAIM_THETA_END
                             : (s == jb->ns ? QTAIM_PI - QTAIM_THETA_END : QTAIM_PI * s / jb->ns);
-        qtaim_phi_theta_ray(jb->c, jb->lines[l].phi, t, 0, ws, &jb->scan_out[idx], NULL);
+        qtaim_phi_theta_ray(jb->c, jb->lines[l].phi, t, 0, ws, &jb->scan_out[idx], NULL, NULL);
     }
     qtaim_release_ray_ws(fb);
 }
@@ -6812,7 +8811,7 @@ static void qtaim_brk_worker(qtaim_int begin, qtaim_int end, int32_t tid, void *
 {
     qtaim_brk_job *jb = (qtaim_brk_job *)arg;
     qtaim_ray_ws *fb = NULL;
-    qtaim_ray_ws *ws = qtaim_acquire_ray_ws(jb->ws_pool, jb->nt_ws, jb->c->fd->n_scratch, tid, &fb);
+    qtaim_ray_ws *ws = qtaim_acquire_ray_ws(jb->ws_pool, jb->nt_ws, jb->c->fd->n_scratch, 0, tid, &fb);
     for (qtaim_int i = begin; i < end; ++i) {
         qtaim_brk_task *tk = &jb->tasks[i];
         tk->nb = 0;
@@ -6828,20 +8827,23 @@ typedef struct qtaim_pan_ref {
 } qtaim_pan_ref;
 
 typedef struct qtaim_pan_ray_job {
-    const qtaim_cub    *c;
-    const qtaim_line   *lines;
-    const qtaim_tpanel *pan;
+    const qtaim_cub     *c;
+    const qtaim_line    *lines;
+    const qtaim_tpanel  *pan;
     const qtaim_pan_ref *refs;
-    qtaim_ray_ws       *ws_pool;
-    int32_t             nt_ws;
-    qtaim_ray_out      *outs;
+    qtaim_ray_ws        *ws_pool;
+    int32_t              nt_ws;
+    int32_t              ovlp_dim;
+    qtaim_ray_out       *outs;
+    double              *ray_ovlps;
 } qtaim_pan_ray_job;
 
 static void qtaim_pan_ray_worker(qtaim_int begin, qtaim_int end, int32_t tid, void *arg)
 {
     qtaim_pan_ray_job *jb = (qtaim_pan_ray_job *)arg;
     qtaim_ray_ws *fb = NULL;
-    qtaim_ray_ws *ws = qtaim_acquire_ray_ws(jb->ws_pool, jb->nt_ws, jb->c->fd->n_scratch, tid, &fb);
+    int32_t odim = (jb->ray_ovlps && jb->ovlp_dim > 0) ? jb->ovlp_dim : 0;
+    qtaim_ray_ws *ws = qtaim_acquire_ray_ws(jb->ws_pool, jb->nt_ws, jb->c->fd->n_scratch, odim, tid, &fb);
     for (qtaim_int idx = begin; idx < end; ++idx) {
         qtaim_int ip = idx / 15;
         int kn = (int)(idx % 15);
@@ -6849,7 +8851,8 @@ static void qtaim_pan_ray_worker(qtaim_int begin, qtaim_int end, int32_t tid, vo
         const qtaim_tpanel *p = &jb->pan[rf->line * QTAIM_LINE_NPANEL + rf->pan_idx];
         double theta, wk, wg, jac;
         qtaim_panel_node(p, kn, &theta, &wk, &wg, &jac);
-        qtaim_phi_theta_ray(jb->c, jb->lines[rf->line].phi, theta, 1, ws, &jb->outs[idx], NULL);
+        double *oo = (odim > 0) ? (jb->ray_ovlps + idx * (qtaim_int)odim) : NULL;
+        qtaim_phi_theta_ray(jb->c, jb->lines[rf->line].phi, theta, 1, ws, &jb->outs[idx], oo, NULL);
     }
     qtaim_release_ray_ws(fb);
 }
@@ -6877,7 +8880,7 @@ static void qtaim_chg_worker(qtaim_int begin, qtaim_int end, int32_t tid, void *
 {
     qtaim_chg_job *jb = (qtaim_chg_job *)arg;
     qtaim_ray_ws *fb = NULL;
-    qtaim_ray_ws *ws = qtaim_acquire_ray_ws(jb->ws_pool, jb->nt_ws, jb->c->fd->n_scratch, tid, &fb);
+    qtaim_ray_ws *ws = qtaim_acquire_ray_ws(jb->ws_pool, jb->nt_ws, jb->c->fd->n_scratch, 0, tid, &fb);
     for (qtaim_int i = begin; i < end; ++i) {
         qtaim_chg_task *tk = &jb->tasks[i];
         double inner[QTAIM_LINE_NBREAK];
@@ -6886,7 +8889,7 @@ static void qtaim_chg_worker(qtaim_int begin, qtaim_int end, int32_t tid, void *
         memset(&tk->tl, 0, sizeof(tk->tl));
         tk->m = 0.5 * (tk->pa + tk->pb);
         tk->at_change = 0;
-        qtaim_phi_theta_ray(jb->c, jb->lines[tk->line].phi, tk->ch1, 0, ws, &hi, &tk->tl);
+        qtaim_phi_theta_ray(jb->c, jb->lines[tk->line].phi, tk->ch1, 0, ws, &hi, NULL, &tk->tl);
         qtaim_phi_breaks(jb->c, jb->lines[tk->line].phi, tk->ch0, tk->ch_sig, tk->ch1, hi.sig, ws, inner, &ni, &tk->tl);
         if (ni && inner[0] - tk->pa > 4.0 * QTAIM_BREAK_TOL && tk->pb - inner[0] > 4.0 * QTAIM_BREAK_TOL) {
             tk->m = inner[0];
@@ -6915,12 +8918,13 @@ typedef struct qtaim_pcell {
     double          in_N, in_E;   /* of the meridians */
 } qtaim_pcell;
 
-static int32_t qtaim_pcells_evaluate(qtaim_ctx *ctx, const qtaim_cub *c, qtaim_pcell *cells, const int32_t *idx,
-                                     int32_t n, int64_t *n_rays, int64_t *n_points, int64_t *n_unresolved,
-                                     int64_t *n_at_noise)
+static int32_t qtaim_pcells_evaluate(qtaim_ctx *ctx, const qtaim_cub *c, qtaim_pcell *cells, double *cell_ovlp,
+                                     const int32_t *idx, int32_t n, int64_t *n_rays, int64_t *n_points,
+                                     int64_t *n_unresolved, int64_t *n_at_noise)
 {
     if (n <= 0) return QTAIM_OK;
     int32_t ns = c->n_scan;
+    int32_t odim = (cell_ovlp && c->fd->ovlp_dim > 0) ? c->fd->ovlp_dim : 0;
     qtaim_int stride = (qtaim_int)ns + 1;
     qtaim_int nl = 0, n_scan_rays = 0, n_pan_tot = 0, max_stage_items = 0, n_ws_scr = 0;
     qtaim_int per_line_max = stride > 15 * (QTAIM_LINE_NBREAK + 3) ? stride : 15 * (QTAIM_LINE_NBREAK + 3);
@@ -6947,7 +8951,8 @@ static int32_t qtaim_pcells_evaluate(qtaim_ctx *ctx, const qtaim_cub *c, qtaim_p
     }
 
     qtaim_int nscr_i64 = c->fd->n_scratch > 0 ? c->fd->n_scratch : 1;
-    if (!qtaim_mul_i64((qtaim_int)nt_alloc, nscr_i64, &n_ws_scr)) {
+    qtaim_int ws_step = nscr_i64 + (odim > 0 ? (qtaim_int)(2 * odim) : 0);
+    if (!qtaim_mul_i64((qtaim_int)nt_alloc, ws_step, &n_ws_scr)) {
         return QTAIM_ERR_NOMEM;
     }
 
@@ -6961,22 +8966,29 @@ static int32_t qtaim_pcells_evaluate(qtaim_ctx *ctx, const qtaim_cub *c, qtaim_p
     int *split_at_chg = (int *)qtaim_alloc_array(nl, sizeof(int), 0);
     qtaim_chg_task *chg_tasks = (qtaim_chg_task *)qtaim_alloc_array(nl, sizeof(qtaim_chg_task), 0);
     qtaim_ray_out *scan_out = (qtaim_ray_out *)qtaim_alloc_array(n_scan_rays, sizeof(qtaim_ray_out), 0);
-    qtaim_ray_ws *ws_pool = (qtaim_ray_ws *)qtaim_alloc_array((qtaim_int)nt_alloc, sizeof(qtaim_ray_ws), 0);
+    qtaim_ray_ws *ws_pool = (qtaim_ray_ws *)qtaim_alloc_array((qtaim_int)nt_alloc, sizeof(qtaim_ray_ws), 1);
     double *scr_pool = (double *)qtaim_alloc_array(n_ws_scr, sizeof(double), 0);
+    double *pan_ovlp = odim > 0 ? (double *)qtaim_alloc_array(n_pan_tot * (qtaim_int)odim, sizeof(double), 0) : NULL;
+    double *line_ovlp = odim > 0 ? (double *)qtaim_alloc_array(nl * (qtaim_int)odim, sizeof(double), 0) : NULL;
 
     qtaim_brk_task *brk_tasks = NULL;
     qtaim_pan_ref *pan_tasks = NULL;
     qtaim_ray_out *ray_outs = NULL;
+    double *ray_ovlps = NULL;
 
     if (!lines || !pan || !np || !worst_w || !done || !act || !split_m || !split_at_chg || !chg_tasks || !scan_out ||
-        !ws_pool || !scr_pool) {
+        !ws_pool || !scr_pool || (odim > 0 && (!pan_ovlp || !line_ovlp))) {
         free(lines); free(pan); free(np); free(worst_w); free(done); free(act);
         free(split_m); free(split_at_chg); free(chg_tasks); free(scan_out); free(ws_pool); free(scr_pool);
+        free(pan_ovlp); free(line_ovlp);
         return QTAIM_ERR_NOMEM;
     }
-    size_t nscr = (size_t)nscr_i64;
     for (int32_t t = 0; t < nt_alloc; ++t) {
-        ws_pool[t].scratch = scr_pool + (size_t)t * nscr;
+        ws_pool[t].scratch = scr_pool + (size_t)t * (size_t)ws_step;
+        if (odim > 0) {
+            ws_pool[t].ovlp_ray = ws_pool[t].scratch + nscr_i64;
+            ws_pool[t].ovlp_pt  = ws_pool[t].scratch + nscr_i64 + odim;
+        }
     }
 
     for (int32_t k = 0; k < n; ++k) {
@@ -7118,7 +9130,8 @@ static int32_t qtaim_pcells_evaluate(qtaim_ctx *ctx, const qtaim_cub *c, qtaim_p
             } else {
                 pan_tasks = (qtaim_pan_ref *)qtaim_alloc_array(max_pan_batch, sizeof(qtaim_pan_ref), 0);
                 ray_outs = (qtaim_ray_out *)qtaim_alloc_array(n_ray_batch, sizeof(qtaim_ray_out), 0);
-                if (!pan_tasks || !ray_outs) status = QTAIM_ERR_NOMEM;
+                if (odim > 0) ray_ovlps = (double *)qtaim_alloc_array(n_ray_batch * (qtaim_int)odim, sizeof(double), 0);
+                if (!pan_tasks || !ray_outs || (odim > 0 && !ray_ovlps)) status = QTAIM_ERR_NOMEM;
             }
         }
     }
@@ -7131,12 +9144,14 @@ static int32_t qtaim_pcells_evaluate(qtaim_ctx *ctx, const qtaim_cub *c, qtaim_p
                 ++ip;
             }
         }
-        qtaim_pan_ray_job pjob = {c, lines, pan, pan_tasks, ws_pool, nt_ws, ray_outs};
+        qtaim_pan_ray_job pjob = {c, lines, pan, pan_tasks, ws_pool, nt_ws, odim, ray_outs, ray_ovlps};
         qtaim_parallel_for_grain(ctx, n_stage3_rays, 1, qtaim_pan_ray_worker, &pjob);
         for (qtaim_int j = 0; j < n_pan_stage3; ++j) {
             qtaim_int l = pan_tasks[j].line;
             int32_t k = pan_tasks[j].pan_idx;
-            qtaim_finish_panel(c, &lines[l], &pan[l * QTAIM_LINE_NPANEL + k], &ray_outs[15 * j]);
+            double *po = (odim > 0) ? (pan_ovlp + (l * QTAIM_LINE_NPANEL + k) * (qtaim_int)odim) : NULL;
+            const double *ro = (odim > 0) ? (ray_ovlps + 15 * j * (qtaim_int)odim) : NULL;
+            qtaim_finish_panel(c, &lines[l], &pan[l * QTAIM_LINE_NPANEL + k], &ray_outs[15 * j], ro, po);
         }
 
         /* Stage 4: adaptive theta-panel splitting rounds across all unconverged meridians */
@@ -7211,10 +9226,14 @@ static int32_t qtaim_pcells_evaluate(qtaim_ctx *ctx, const qtaim_cub *c, qtaim_p
             qtaim_parallel_for_grain(ctx, 30 * n_act, 1, qtaim_pan_ray_worker, &pjob);
             for (qtaim_int ia = 0; ia < n_act; ++ia) {
                 qtaim_int l = act[ia];
-                qtaim_finish_panel(c, &lines[l], &pan[l * QTAIM_LINE_NPANEL + pan_tasks[2 * ia].pan_idx],
-                                   &ray_outs[30 * ia]);
-                qtaim_finish_panel(c, &lines[l], &pan[l * QTAIM_LINE_NPANEL + pan_tasks[2 * ia + 1].pan_idx],
-                                   &ray_outs[30 * ia + 15]);
+                int32_t p0 = pan_tasks[2 * ia].pan_idx;
+                int32_t p1 = pan_tasks[2 * ia + 1].pan_idx;
+                qtaim_finish_panel(c, &lines[l], &pan[l * QTAIM_LINE_NPANEL + p0], &ray_outs[30 * ia],
+                                   odim > 0 ? (ray_ovlps + 30 * ia * (qtaim_int)odim) : NULL,
+                                   odim > 0 ? (pan_ovlp + (l * QTAIM_LINE_NPANEL + p0) * (qtaim_int)odim) : NULL);
+                qtaim_finish_panel(c, &lines[l], &pan[l * QTAIM_LINE_NPANEL + p1], &ray_outs[30 * ia + 15],
+                                   odim > 0 ? (ray_ovlps + (30 * ia + 15) * (qtaim_int)odim) : NULL,
+                                   odim > 0 ? (pan_ovlp + (l * QTAIM_LINE_NPANEL + p1) * (qtaim_int)odim) : NULL);
             }
         }
 
@@ -7224,8 +9243,14 @@ static int32_t qtaim_pcells_evaluate(qtaim_ctx *ctx, const qtaim_cub *c, qtaim_p
             int64_t points = ln->val.n_points;
             memset(&ln->val, 0, sizeof(ln->val));
             ln->err_N = ln->err_E = 0.0;
+            double *lo = (odim > 0) ? (line_ovlp + l * (qtaim_int)odim) : NULL;
+            if (lo) memset(lo, 0, (size_t)odim * sizeof(double));
             for (int32_t k = 0; k < np[l]; ++k) {
                 qtaim_ray_accum_add(&ln->val, &lp[k].val, 1.0);
+                if (lo) {
+                    const double *po = pan_ovlp + (l * QTAIM_LINE_NPANEL + k) * (qtaim_int)odim;
+                    for (int32_t oi = 0; oi < odim; ++oi) lo[oi] += po[oi];
+                }
                 ln->err_N += lp[k].err_N;
                 ln->err_E += lp[k].err_E;
             }
@@ -7242,6 +9267,8 @@ static int32_t qtaim_pcells_evaluate(qtaim_ctx *ctx, const qtaim_cub *c, qtaim_p
         double gN = 0.0, gE = 0.0, half = 0.5 * (q->b - q->a);
         memset(&q->val, 0, sizeof(q->val));
         q->in_N = q->in_E = 0.0;
+        double *co = (odim > 0) ? (cell_ovlp + (qtaim_int)idx[k] * (qtaim_int)odim) : NULL;
+        if (co) memset(co, 0, (size_t)odim * sizeof(double));
         for (int i = 0; i < 15; ++i) {
             const qtaim_line *ln = &lines[15 * k + i];
             double x, wk, wg;
@@ -7249,11 +9276,16 @@ static int32_t qtaim_pcells_evaluate(qtaim_ctx *ctx, const qtaim_cub *c, qtaim_p
             qtaim_ray_accum v = ln->val;
             *n_points += v.n_points;
             v.n_points = 0;
-            qtaim_ray_accum_add(&q->val, &v, wk * half);
+            double wh = wk * half;
+            qtaim_ray_accum_add(&q->val, &v, wh);
+            if (co) {
+                const double *lo = line_ovlp + (15 * k + i) * (qtaim_int)odim;
+                for (int32_t oi = 0; oi < odim; ++oi) co[oi] += wh * lo[oi];
+            }
             gN += wg * half * ln->val.N;
             gE += wg * half * (ln->val.G + ln->val.V_IQA);
-            q->in_N += wk * half * ln->err_N;
-            q->in_E += wk * half * ln->err_E;
+            q->in_N += wh * ln->err_N;
+            q->in_E += wh * ln->err_E;
             *n_rays += ln->n_rays;
             *n_unresolved += ln->n_unresolved;
             *n_at_noise += ln->n_at_noise;
@@ -7262,6 +9294,9 @@ static int32_t qtaim_pcells_evaluate(qtaim_ctx *ctx, const qtaim_cub *c, qtaim_p
         q->out_E = c->fd->compute_iqa ? fabs((q->val.G + q->val.V_IQA) - gE) : 0.0;
     }
 
+    free(ray_ovlps);
+    free(line_ovlp);
+    free(pan_ovlp);
     free(ray_outs);
     free(pan_tasks);
     free(brk_tasks);
@@ -7332,8 +9367,9 @@ static void qtaim_basin_frame(const qtaim_basin_field *fd, double e[3][3])
     e[1][2] = e[2][0] * e[0][1] - e[2][1] * e[0][0];
 }
 
-QTAIM_INTERNAL int32_t qtaim_basin_cubature(qtaim_ctx *ctx, const qtaim_basin_field *fd, const qtaim_ray_tol *t, int32_t n_scan,
-                             int32_t n_sectors, int64_t max_rays, qtaim_ray_accum *total, qtaim_basin_report *rep)
+QTAIM_INTERNAL int32_t qtaim_basin_cubature_ovlp(qtaim_ctx *ctx, const qtaim_basin_field *fd, const qtaim_ray_tol *t,
+                                                  int32_t n_scan, int32_t n_sectors, int64_t max_rays,
+                                                  qtaim_ray_accum *total, double *ovlp_out, qtaim_basin_report *rep)
 {
     qtaim_cub c;
     memset(&c, 0, sizeof(c));
@@ -7346,11 +9382,13 @@ QTAIM_INTERNAL int32_t qtaim_basin_cubature(qtaim_ctx *ctx, const qtaim_basin_fi
     c.n_scan = n_scan < 8 ? 8 : (n_scan > QTAIM_LINE_NSCAN ? QTAIM_LINE_NSCAN : n_scan);
     qtaim_basin_frame(fd, c.frame);
 
+    int32_t odim = (ovlp_out && fd->ovlp_dim > 0 && fd->sample_ovlp) ? fd->ovlp_dim : 0;
     int32_t n0 = n_sectors < 2 ? 2 : (n_sectors > 64 ? 64 : n_sectors), n = n0, cap = 4 * n0 + 64;
     qtaim_pcell *cells = (qtaim_pcell *)calloc((size_t)cap, sizeof(qtaim_pcell));
     int32_t *idx = (int32_t *)malloc(2u * (size_t)cap * sizeof(int32_t));
     qtaim_rank *rank = (qtaim_rank *)malloc((size_t)cap * sizeof(qtaim_rank));
-    int32_t status = (cells && idx && rank) ? QTAIM_OK : QTAIM_ERR_NOMEM;
+    double *cell_ovlp = odim > 0 ? (double *)calloc((size_t)cap * (size_t)odim, sizeof(double)) : NULL;
+    int32_t status = (cells && idx && rank && (odim == 0 || cell_ovlp)) ? QTAIM_OK : QTAIM_ERR_NOMEM;
     int64_t n_rays = 0, n_points = 0, n_unresolved = 0, n_at_noise = 0;
     if (status == QTAIM_OK) {
         for (int32_t k = 0; k < n; ++k) {
@@ -7358,7 +9396,7 @@ QTAIM_INTERNAL int32_t qtaim_basin_cubature(qtaim_ctx *ctx, const qtaim_basin_fi
             cells[k].b = QTAIM_TWO_PI * (k + 1) / n;
             idx[k] = k;
         }
-        status = qtaim_pcells_evaluate(ctx, &c, cells, idx, n, &n_rays, &n_points, &n_unresolved, &n_at_noise);
+        status = qtaim_pcells_evaluate(ctx, &c, cells, cell_ovlp, idx, n, &n_rays, &n_points, &n_unresolved, &n_at_noise);
     }
     int converged = 0;
     while (status == QTAIM_OK) {
@@ -7400,7 +9438,9 @@ QTAIM_INTERNAL int32_t qtaim_basin_cubature(qtaim_ctx *ctx, const qtaim_basin_fi
             if (i2) idx = i2;
             qtaim_rank *r2 = (qtaim_rank *)realloc(rank, (size_t)cap * sizeof(qtaim_rank));
             if (r2) rank = r2;
-            if (!c2 || !i2 || !r2) { status = QTAIM_ERR_NOMEM; break; }
+            double *o2 = odim > 0 ? (double *)realloc(cell_ovlp, (size_t)cap * (size_t)odim * sizeof(double)) : NULL;
+            if (o2) cell_ovlp = o2;
+            if (!c2 || !i2 || !r2 || (odim > 0 && !o2)) { status = QTAIM_ERR_NOMEM; break; }
         }
         for (int32_t k = 0; k < take; ++k) {
             int32_t at = rank[k].idx;
@@ -7411,14 +9451,19 @@ QTAIM_INTERNAL int32_t qtaim_basin_cubature(qtaim_ctx *ctx, const qtaim_basin_fi
             idx[2 * k + 1] = n + k;
         }
         n += take;
-        status = qtaim_pcells_evaluate(ctx, &c, cells, idx, 2 * take, &n_rays, &n_points, &n_unresolved,
+        status = qtaim_pcells_evaluate(ctx, &c, cells, cell_ovlp, idx, 2 * take, &n_rays, &n_points, &n_unresolved,
                                        &n_at_noise);
     }
     if (status == QTAIM_OK) {
         memset(total, 0, sizeof(*total));
+        if (odim > 0) memset(ovlp_out, 0, (size_t)odim * sizeof(double));
         double ang_N = 0.0, ang_E = 0.0;
         for (int32_t k = 0; k < n; ++k) {
             qtaim_ray_accum_add(total, &cells[k].val, 1.0);
+            if (odim > 0) {
+                const double *co = cell_ovlp + (size_t)k * (size_t)odim;
+                for (int32_t oi = 0; oi < odim; ++oi) ovlp_out[oi] += co[oi];
+            }
             ang_N += cells[k].out_N + cells[k].in_N;
             ang_E += cells[k].out_E + cells[k].in_E;
         }
@@ -7437,6 +9482,7 @@ QTAIM_INTERNAL int32_t qtaim_basin_cubature(qtaim_ctx *ctx, const qtaim_basin_fi
                              !(fd->attr_noise && fd->attr_noise[fd->target]);
         }
     }
+    free(cell_ovlp);
     free(cells);
     free(idx);
     free(rank);
@@ -7444,6 +9490,3553 @@ QTAIM_INTERNAL int32_t qtaim_basin_cubature(qtaim_ctx *ctx, const qtaim_basin_fi
 }
 
 /* ==================== END src/qtaim_basin_angular.c ==================== */
+
+/* ==================== BEGIN src/qtaim_octree_beta.c ==================== */
+/*
+ * qtaim_octree_beta.c — 5-Float CGA Nuclear Beta-Spheres & Lebedev x Gauss-Kronrod 7/15 Core Quadrature
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+
+
+/* Build unique octahedral permutation/sign orbit of (+-a, +-b, +-c) */
+static void qtaim_octree_push_orbit(
+    double a, double b, double c, double w_norm,
+    double *pts, double *wts, int32_t *cnt, int32_t cap)
+{
+    static const int perm[6][3] = {
+        {0, 1, 2}, {0, 2, 1}, {1, 0, 2}, {1, 2, 0}, {2, 0, 1}, {2, 1, 0}
+    };
+    double v[3] = {a, b, c};
+    double w4pi = QTAIM_FOUR_PI * w_norm;
+    for (int p = 0; p < 6; ++p) {
+        double p0 = v[perm[p][0]], p1 = v[perm[p][1]], p2 = v[perm[p][2]];
+        for (int sx = -1; sx <= 1; sx += 2) {
+            if (p0 == 0.0 && sx > 0) continue;
+            double qx = (p0 == 0.0) ? 0.0 : sx * p0;
+            for (int sy = -1; sy <= 1; sy += 2) {
+                if (p1 == 0.0 && sy > 0) continue;
+                double qy = (p1 == 0.0) ? 0.0 : sy * p1;
+                for (int sz = -1; sz <= 1; sz += 2) {
+                    if (p2 == 0.0 && sz > 0) continue;
+                    double qz = (p2 == 0.0) ? 0.0 : sz * p2;
+                    int dup = 0;
+                    for (int32_t j = 0; j < *cnt; ++j) {
+                        double dx = pts[3 * j + 0] - qx;
+                        double dy = pts[3 * j + 1] - qy;
+                        double dz = pts[3 * j + 2] - qz;
+                        if (dx * dx + dy * dy + dz * dz < 1e-24) { dup = 1; break; }
+                    }
+                    if (!dup && *cnt < cap) {
+                        pts[3 * (*cnt) + 0] = qx;
+                        pts[3 * (*cnt) + 1] = qy;
+                        pts[3 * (*cnt) + 2] = qz;
+                        wts[*cnt] = w4pi;
+                        ++(*cnt);
+                    }
+                }
+            }
+        }
+    }
+}
+
+/* Exact Lebedev-Laikov 110-point rule (order L = 17 spherical harmonics exactness) */
+QTAIM_INTERNAL int32_t qtaim_octree_lebedev_build(int32_t requested, int32_t *n_leb_out, double **pts_out, double **wts_out)
+{
+    (void)requested;
+    const int32_t cap = QTAIM_OCTREE_LEB_110;
+    double *pts = (double *)calloc((size_t)(3 * cap), sizeof(double));
+    double *wts = (double *)calloc((size_t)cap, sizeof(double));
+    if (!pts || !wts) {
+        free(pts); free(wts);
+        return QTAIM_ERR_NOMEM;
+    }
+
+    int32_t cnt = 0;
+    static const double wA1 = 0.0038282704949371616038282704949371616038;
+    static const double wA3 = 0.0097937375124875124875124875124875124875;
+    static const double lB[3] = {
+        0.1851156353447361691515865433552061828521,
+        0.6904210483822921781530323961038954158520,
+        0.3956894730559419087797271355916945155359
+    };
+    static const double wB[3] = {
+        0.0082117372831911109759899340522730802091,
+        0.0099428148911781032814006582852645028995,
+        0.0095954713360709628494531811729025939982
+    };
+    static const double pC1 = 0.4783690288121501966681935430524281329077;
+    static const double wC1 = 0.0096949963616630283296949963616630282966;
+
+    qtaim_octree_push_orbit(1.0, 0.0, 0.0, wA1, pts, wts, &cnt, cap);
+    double inv_s3 = 1.0 / sqrt(3.0);
+    qtaim_octree_push_orbit(inv_s3, inv_s3, inv_s3, wA3, pts, wts, &cnt, cap);
+    for (int k = 0; k < 3; ++k) {
+        double l = lB[k];
+        double m = sqrt(1.0 - 2.0 * l * l);
+        qtaim_octree_push_orbit(l, l, m, wB[k], pts, wts, &cnt, cap);
+    }
+    double qC1 = sqrt(1.0 - pC1 * pC1);
+    qtaim_octree_push_orbit(pC1, qC1, 0.0, wC1, pts, wts, &cnt, cap);
+
+    if (cnt != cap) {
+        free(pts); free(wts);
+        return QTAIM_ERR_ARG;
+    }
+    *n_leb_out = cnt;
+    *pts_out = pts;
+    *wts_out = wts;
+    return QTAIM_OK;
+}
+
+QTAIM_INTERNAL int qtaim_octree_cga_inside_beta(const qtaim_cga_beta_sphere *s, const double pt[3])
+{
+    if (!s || !s->active) return 0;
+    /* 5-float CGA dual-sphere membership: -(1/2)(|x - c|^2 - r^2) >= 0 */
+    float dx = (float)pt[0] - s->cx;
+    float dy = (float)pt[1] - s->cy;
+    float dz = (float)pt[2] - s->cz;
+    float d2_f = dx * dx + dy * dy + dz * dz;
+    float margin = 32.0f * (s->r2 + 1.0e-7f) * 1.1920929e-7f;
+    if (d2_f < s->r2 - margin) return 1;
+    if (d2_f > s->r2 + margin) return 0;
+    double ex = pt[0] - s->center[0], ey = pt[1] - s->center[1], ez = pt[2] - s->center[2];
+    return (ex * ex + ey * ey + ez * ez) <= (s->radius * s->radius);
+}
+
+QTAIM_INTERNAL int32_t qtaim_octree_beta_spheres_init(const qtaim_octree_setup *st_ro, qtaim_cga_beta_sphere *betas)
+{
+    if (!st_ro || !betas || st_ro->n_basins <= 0) return QTAIM_ERR_ARG;
+    int32_t n_b = st_ro->n_basins;
+    double r_pref = (st_ro->opts.r_beta > 0.0) ? st_ro->opts.r_beta : 0.35;
+
+    size_t nscr = (size_t)(4 * st_ro->wfn->nao + st_ro->n_group + 16);
+    double *scr = (double *)calloc(nscr, sizeof(double));
+    if (!scr) return QTAIM_ERR_NOMEM;
+
+    for (int32_t b = 0; b < n_b; ++b) {
+        qtaim_cga_beta_sphere *s = &betas[b];
+        memset(s, 0, sizeof(*s));
+        s->basin_idx = b;
+        s->atom_idx = st_ro->attr_atom[b];
+        s->Z = st_ro->attr_Z[b];
+        const double *a_xyz = st_ro->attr_xyz + 3 * b;
+        if (s->atom_idx >= 0) {
+            for (int q = 0; q < 3; ++q) s->center[q] = st_ro->wfn->atom_xyz[3 * s->atom_idx + q];
+        } else {
+            for (int q = 0; q < 3; ++q) s->center[q] = a_xyz[q];
+        }
+        double d_off = sqrt((s->center[0] - a_xyz[0]) * (s->center[0] - a_xyz[0]) +
+                            (s->center[1] - a_xyz[1]) * (s->center[1] - a_xyz[1]) +
+                            (s->center[2] - a_xyz[2]) * (s->center[2] - a_xyz[2]));
+        if (d_off > 0.35 * r_pref) {
+            for (int q = 0; q < 3; ++q) s->center[q] = a_xyz[q];
+            d_off = 0.0;
+        }
+
+        double d_min_attr = 1e30;
+        for (int32_t o = 0; o < n_b; ++o) {
+            if (o == b) continue;
+            double dx = s->center[0] - st_ro->attr_xyz[3 * o + 0];
+            double dy = s->center[1] - st_ro->attr_xyz[3 * o + 1];
+            double dz = s->center[2] - st_ro->attr_xyz[3 * o + 2];
+            double d = sqrt(dx * dx + dy * dy + dz * dz);
+            if (d < d_min_attr) d_min_attr = d;
+        }
+        double d_min_sad = 1e30;
+        for (int32_t is = 0; is < st_ro->n_saddles; ++is) {
+            double dx = s->center[0] - st_ro->saddles[is].xyz[0];
+            double dy = s->center[1] - st_ro->saddles[is].xyz[1];
+            double dz = s->center[2] - st_ro->saddles[is].xyz[2];
+            double d = sqrt(dx * dx + dy * dy + dz * dz);
+            if (d < d_min_sad) d_min_sad = d;
+        }
+
+        double rad = r_pref;
+        if (0.35 * d_min_attr < rad) rad = 0.35 * d_min_attr;
+        if (0.48 * d_min_sad < rad) rad = 0.48 * d_min_sad;
+        if (d_off > 0.35 * rad) {
+            for (int q = 0; q < 3; ++q) s->center[q] = a_xyz[q];
+            d_off = 0.0;
+        }
+
+        /* Verify inward gradient on 26 shell directions; shrink if any outward component exists */
+        for (int shrink = 0; shrink < 8 && rad >= 1e-6; ++shrink) {
+            int ok = 1;
+            for (int ix = -1; ix <= 1 && ok; ++ix) {
+                for (int iy = -1; iy <= 1 && ok; ++iy) {
+                    for (int iz = -1; iz <= 1 && ok; ++iz) {
+                        if (ix == 0 && iy == 0 && iz == 0) continue;
+                        double nrm = sqrt((double)(ix * ix + iy * iy + iz * iz));
+                        double ux = (double)ix / nrm, uy = (double)iy / nrm, uz = (double)iz / nrm;
+                        double px = s->center[0] + rad * ux;
+                        double py = s->center[1] + rad * uy;
+                        double pz = s->center[2] + rad * uz;
+                        double lnrho = 0.0, gx = 0.0, gy = 0.0, gz = 0.0;
+                        qtaim_octree_logdensity_tile16(st_ro, 1, &px, &py, &pz, scr, &lnrho, &gx, &gy, &gz);
+                        double rdot = gx * ux + gy * uy + gz * uz;
+                        if (!(rdot < 0.0) || !isfinite(rdot)) { ok = 0; break; }
+                    }
+                }
+            }
+            if (ok) break;
+            rad *= 0.5;
+        }
+
+        if (rad >= 1e-6 && (s->atom_idx >= 0 || rad >= 1e-4)) {
+            s->active = 1;
+            s->radius = rad;
+            s->cx = (float)s->center[0];
+            s->cy = (float)s->center[1];
+            s->cz = (float)s->center[2];
+            s->r  = (float)rad;
+            s->r2 = (float)(rad * rad);
+        } else {
+            s->active = 0;
+            s->radius = 0.0;
+        }
+    }
+    free(scr);
+    return QTAIM_OK;
+}
+
+typedef struct qtaim_beta_rpanel {
+    double  a, b;
+    int32_t kind;  /* 0: log-mapped, 1: linear */
+    int32_t depth;
+} qtaim_beta_rpanel;
+
+static void qtaim_beta_panel_gk15(
+    const qtaim_octree_setup *st,
+    int32_t b,
+    const double center[3],
+    const double dir[3],
+    double w_ang,
+    const qtaim_beta_rpanel *pn,
+    double *ao_scratch,
+    double *mode_scratch,
+    double *mo_scratch,
+    qtaim_octree_node_accum *k_out,
+    double *ovlp_k_out,
+    double *dN,
+    double *dE)
+{
+    memset(k_out, 0, sizeof(*k_out));
+    int32_t odim = (ovlp_k_out && st->ovlp_spec.ovlp_dim > 0) ? st->ovlp_spec.ovlp_dim : 0;
+    if (odim > 0) memset(ovlp_k_out, 0, (size_t)odim * sizeof(double));
+    int32_t patom = (st->attr_atom[b] >= 0) ? st->attr_atom[b] : -2;
+
+    double gN = 0.0, gE = 0.0;
+    double mid = 0.5 * (pn->a + pn->b), half = 0.5 * (pn->b - pn->a);
+    for (int i = 0; i < 15; ++i) {
+        double x, wk, wg;
+        qtaim_k15(i, &x, &wk, &wg);
+        double v = mid + half * x;
+        double rv = (pn->kind == 0) ? exp(v) : v;
+        double drdv = (pn->kind == 0) ? rv : 1.0;
+        double dx = rv * dir[0], dy = rv * dir[1], dz = rv * dir[2];
+        double pt[3] = {center[0] + dx, center[1] + dy, center[2] + dz};
+        double jac = w_ang * half * drdv * rv * rv;
+        double w = wk * jac;
+
+        double rho = 0.0, G = 0.0, K = 0.0, u_iqa = 0.0, v_pot = 0.0;
+        qtaim_eval_density_point_buf(st->wfn, pt, 2, ao_scratch, &rho, NULL, NULL, NULL, &G, &K);
+        if (st->opts.compute_energy) {
+            qtaim_eval_maxwell_point_ext(
+                st->wfn, pt, rho, patom, ao_scratch, st->idx_xp1, st->idx_yp1, st->idx_zp1,
+                mode_scratch, NULL, NULL, NULL, NULL, &u_iqa, &v_pot, NULL);
+        }
+        if (odim > 0) {
+            qtaim_ovlp_eval_ao(st->wfn, &st->ovlp_spec, ao_scratch, mo_scratch, mode_scratch);
+            for (int32_t oi = 0; oi < odim; ++oi) ovlp_k_out[oi] += w * mode_scratch[oi];
+        }
+        k_out->N += w * rho;
+        const double *dip_ctr = st->attr_xyz + 3 * b;
+        k_out->dip[0] -= w * (pt[0] - dip_ctr[0]) * rho;
+        k_out->dip[1] -= w * (pt[1] - dip_ctr[1]) * rho;
+        k_out->dip[2] -= w * (pt[2] - dip_ctr[2]) * rho;
+        if (rho >= 0.001) k_out->vol += w;
+        k_out->G += w * G;
+        k_out->K += w * K;
+        k_out->V_atom += w * u_iqa;
+        k_out->V_pot  += w * v_pot;
+        k_out->err_round_abs += fabs(w * rho) + fabs(w * (G + u_iqa));
+        if (wg > 0.0) {
+            double q = wg * jac;
+            gN += q * rho;
+            if (st->opts.compute_energy) gE += q * (G + u_iqa);
+        }
+    }
+    k_out->n_beta_points = 15;
+    *dN = fabs(k_out->N - gN);
+    *dE = st->opts.compute_energy ? fabs((k_out->G + k_out->V_atom) - gE) : 0.0;
+}
+
+QTAIM_INTERNAL int32_t qtaim_octree_beta_eval_ang(
+    const qtaim_octree_setup *st, int32_t b, int32_t ia,
+    double *ao_scratch, double *mode_scratch, double *mo_scratch,
+    qtaim_octree_node_accum *acc_out, double *ovlp_out)
+{
+    memset(acc_out, 0, sizeof(*acc_out));
+    int32_t odim = (ovlp_out && st->ovlp_spec.ovlp_dim > 0) ? st->ovlp_spec.ovlp_dim : 0;
+    if (odim > 0) memset(ovlp_out, 0, (size_t)odim * sizeof(double));
+    const qtaim_cga_beta_sphere *spb = &st->betas[b];
+    if (!spb->active || spb->radius <= 0.0) return QTAIM_OK;
+
+    const double *dir = st->leb_pts + 3 * ia;
+    double w_ang = st->leb_wts[ia];
+    double Z = spb->Z > 1.0 ? spb->Z : 1.0;
+    double R = spb->radius;
+    double tol_N = (st->opts.tol_N > 0.0) ? st->opts.tol_N : 1e-5;
+    double tol_E = (st->opts.tol_E > 0.0) ? st->opts.tol_E : 1e-4;
+    double share_N = (tol_N * w_ang) / (QTAIM_FOUR_PI * (double)(st->n_basins > 0 ? st->n_basins : 1) * 8.0);
+    double share_E = (tol_E * w_ang) / (QTAIM_FOUR_PI * (double)(st->n_basins > 0 ? st->n_basins : 1) * 8.0);
+
+    double brk[6] = {1e-8, 1e-5, 1e-3 / Z, 0.02 / Z, 0.1 / Z, R};
+    qtaim_beta_rpanel stack[16];
+    int n0 = 0;
+    double lo = 1e-10;
+    for (int k = 0; k < 6 && lo < R; ++k) {
+        double hi = (brk[k] < R) ? brk[k] : R;
+        if (hi > lo * (1.0 + 1e-12)) {
+            qtaim_beta_rpanel p;
+            if (k < 4) {
+                p.a = log(lo); p.b = log(hi); p.kind = 0;
+            } else {
+                p.a = lo; p.b = hi; p.kind = 1;
+            }
+            p.depth = 0;
+            stack[n0++] = p;
+            lo = hi;
+        }
+    }
+
+    double *ov_panel = odim > 0 ? (double *)calloc((size_t)odim, sizeof(double)) : NULL;
+    if (odim > 0 && !ov_panel) return QTAIM_ERR_NOMEM;
+
+    for (int ip = 0; ip < n0; ++ip) {
+        qtaim_beta_rpanel work[16];
+        int sp = 0;
+        work[sp++] = stack[ip];
+        while (sp > 0) {
+            qtaim_beta_rpanel p = work[--sp];
+            qtaim_octree_node_accum kn;
+            double dN = 0.0, dE = 0.0;
+            qtaim_beta_panel_gk15(st, b, spb->center, dir, w_ang, &p, ao_scratch, mode_scratch, mo_scratch,
+                                  &kn, ov_panel, &dN, &dE);
+            double sc = ldexp(1.0, -p.depth);
+            int good = (dN <= share_N * sc) && (!st->opts.compute_energy || dE <= share_E * sc);
+            if (!good && p.depth < 10) {
+                acc_out->n_beta_points += kn.n_beta_points;
+                double c = 0.5 * (p.a + p.b);
+                qtaim_beta_rpanel right = p, left = p;
+                right.a = c; left.b = c;
+                right.depth = left.depth = p.depth + 1;
+                work[sp++] = right;
+                work[sp++] = left;
+                continue;
+            }
+            acc_out->N += kn.N;
+            for (int q = 0; q < 3; ++q) acc_out->dip[q] += kn.dip[q];
+            acc_out->vol += kn.vol;
+            acc_out->G += kn.G;
+            acc_out->K += kn.K;
+            acc_out->V_atom += kn.V_atom;
+            acc_out->V_pot  += kn.V_pot;
+            acc_out->err_quad += dN + dE;
+            acc_out->err_round_abs += kn.err_round_abs;
+            acc_out->n_beta_points += kn.n_beta_points;
+            if (odim > 0) {
+                for (int32_t oi = 0; oi < odim; ++oi) ovlp_out[oi] += ov_panel[oi];
+            }
+        }
+    }
+    free(ov_panel);
+    return QTAIM_OK;
+}
+
+/* ==================== END src/qtaim_octree_beta.c ==================== */
+
+/* ==================== BEGIN src/qtaim_octree_flow.c ==================== */
+/*
+ * qtaim_octree_flow.c — 16-Wide SoA RK5(4) Pullback Flow & Analytical exp(tau H) Saddle Escape
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+
+
+QTAIM_INTERNAL void qtaim_octree_logdensity_tile16(
+    const qtaim_octree_setup *st,
+    int32_t nt,
+    const double *x_t,
+    const double *y_t,
+    const double *z_t,
+    double *ao_scratch,
+    double *ln_rho_out,
+    double *gx_out,
+    double *gy_out,
+    double *gz_out)
+{
+    const qtaim_wfn *wfn = st->wfn;
+    int32_t nao = wfn->nao;
+    int32_t ng = st->n_group;
+    double *gauss = ao_scratch + 4 * (size_t)nao;
+
+    for (int32_t q = 0; q < nt; ++q) {
+        double xq = x_t[q], yq = y_t[q], zq = z_t[q];
+        double shift = 1e300;
+        for (int32_t k = 0; k < ng; ++k) {
+            const qtaim_prim_term *t = &wfn->terms[st->lead[k]];
+            double dx = xq - t->center[0], dy = yq - t->center[1], dz = zq - t->center[2];
+            double e = t->alpha * (dx * dx + dy * dy + dz * dz);
+            if (e < shift) shift = e;
+            gauss[k] = e;
+        }
+        for (int32_t k = 0; k < ng; ++k) {
+            double ex = gauss[k] - shift;
+            gauss[k] = (ex > 46.0) ? 0.0 : exp(-ex);
+        }
+
+        double *a0 = ao_scratch;
+        double *ax = ao_scratch + nao;
+        double *ay = ao_scratch + 2 * (size_t)nao;
+        double *az = ao_scratch + 3 * (size_t)nao;
+        memset(a0, 0, (size_t)(4 * nao) * sizeof(double));
+
+        for (int32_t mu = 0; mu < nao; ++mu) {
+            for (int32_t it = wfn->ao_term_off[mu]; it < wfn->ao_term_off[mu + 1]; ++it) {
+                double decay = gauss[st->group[it]];
+                if (decay == 0.0) continue;
+                const qtaim_prim_term *t = &wfn->terms[it];
+                double d[3] = {xq - t->center[0], yq - t->center[1], zq - t->center[2]};
+                double v[3], dv[3], e = t->weight * decay;
+                for (int c = 0; c < 3; ++c) {
+                    int n = t->exp_xyz[c];
+                    double pm = 1.0;
+                    for (int i = 1; i < n; ++i) pm *= d[c];
+                    v[c] = n ? pm * d[c] : 1.0;
+                    dv[c] = (n ? (double)n * pm : 0.0) - 2.0 * t->alpha * d[c] * v[c];
+                }
+                a0[mu] += e * v[0] * v[1] * v[2];
+                ax[mu] += e * dv[0] * v[1] * v[2];
+                ay[mu] += e * v[0] * dv[1] * v[2];
+                az[mu] += e * v[0] * v[1] * dv[2];
+            }
+        }
+
+        double rho = 0.0, gx = 0.0, gy = 0.0, gz = 0.0;
+        for (int32_t i = 0; i < wfn->n_no; ++i) {
+            double occ = wfn->no_occ[i];
+            if (fabs(occ) < 1e-16) continue;
+            const double *ci = wfn->no_C + (size_t)i * (size_t)nao;
+            double p0 = 0.0, px = 0.0, py = 0.0, pz = 0.0;
+            for (int32_t mu = 0; mu < nao; ++mu) {
+                p0 += ci[mu] * a0[mu];
+                px += ci[mu] * ax[mu];
+                py += ci[mu] * ay[mu];
+                pz += ci[mu] * az[mu];
+            }
+            rho += occ * p0 * p0;
+            gx += 2.0 * occ * p0 * px;
+            gy += 2.0 * occ * p0 * py;
+            gz += 2.0 * occ * p0 * pz;
+        }
+        for (int32_t k = 0; k < wfn->n_edf; ++k) {
+            const qtaim_edf_term *et = &wfn->edf_terms[k];
+            double d[3] = {xq - et->center[0], yq - et->center[1], zq - et->center[2]};
+            double ex = et->alpha * (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]) - 2.0 * shift;
+            if (ex > 700.0) continue;
+            double v[3], dv[3], e = et->coeff * exp(-ex);
+            for (int c = 0; c < 3; ++c) {
+                int n = et->exp_xyz[c];
+                double pm = 1.0;
+                for (int i = 1; i < n; ++i) pm *= d[c];
+                v[c] = n ? pm * d[c] : 1.0;
+                dv[c] = (n ? (double)n * pm : 0.0) - 2.0 * et->alpha * d[c] * v[c];
+            }
+            rho += e * v[0] * v[1] * v[2];
+            gx += e * dv[0] * v[1] * v[2];
+            gy += e * v[0] * dv[1] * v[2];
+            gz += e * v[0] * v[1] * dv[2];
+        }
+
+        if (!(rho > 0.0) || !isfinite(rho)) {
+            ln_rho_out[q] = -1e300;
+            gx_out[q] = 0.0; gy_out[q] = 0.0; gz_out[q] = 0.0;
+        } else {
+            ln_rho_out[q] = log(rho) - 2.0 * shift;
+            gx_out[q] = gx / rho;
+            gy_out[q] = gy / rho;
+            gz_out[q] = gz / rho;
+        }
+    }
+}
+
+QTAIM_INTERNAL int32_t qtaim_octree_saddles_init(qtaim_octree_setup *st)
+{
+    if (!st) return QTAIM_ERR_ARG;
+    if (st->n_saddles <= 0 || !st->saddles) return QTAIM_OK;
+
+    size_t nscr = (size_t)(10 * st->wfn->nao + 32);
+    double *scr = (double *)calloc(nscr, sizeof(double));
+    if (!scr) return QTAIM_ERR_NOMEM;
+
+    double r_pref = (st->opts.r_saddle > 0.0) ? st->opts.r_saddle : 0.05;
+    for (int32_t s = 0; s < st->n_saddles; ++s) {
+        qtaim_octree_saddle *sd = &st->saddles[s];
+        double rho = 0.0, g[3] = {0.0, 0.0, 0.0}, hess[9] = {0.0};
+        qtaim_eval_density_point_buf(st->wfn, sd->xyz, 2, scr, &rho, g, hess, NULL, NULL, NULL);
+        if (!(rho > 1e-30) || !isfinite(rho)) {
+            sd->active = 0;
+            continue;
+        }
+        double inv_r = 1.0 / rho, inv_r2 = inv_r * inv_r;
+        for (int i = 0; i < 3; ++i) {
+            for (int j = 0; j < 3; ++j) {
+                sd->H[3 * i + j] = hess[3 * i + j] * inv_r - g[i] * g[j] * inv_r2;
+            }
+        }
+        for (int i = 0; i < 3; ++i) {
+            for (int j = i + 1; j < 3; ++j) {
+                double avg = 0.5 * (sd->H[3 * i + j] + sd->H[3 * j + i]);
+                sd->H[3 * i + j] = avg;
+                sd->H[3 * j + i] = avg;
+            }
+        }
+        if (qtaim_dsyev(3, sd->H, sd->evals, sd->evecs) != QTAIM_OK || !(sd->evals[2] > 0.0)) {
+            sd->active = 0;
+            continue;
+        }
+
+        double d_min_attr = 1e30;
+        for (int32_t b = 0; b < st->n_basins; ++b) {
+            double dx = sd->xyz[0] - st->attr_xyz[3 * b + 0];
+            double dy = sd->xyz[1] - st->attr_xyz[3 * b + 1];
+            double dz = sd->xyz[2] - st->attr_xyz[3 * b + 2];
+            double d = sqrt(dx * dx + dy * dy + dz * dz);
+            if (d < d_min_attr) d_min_attr = d;
+        }
+        double d_min_sad = 1e30;
+        for (int32_t o = 0; o < st->n_saddles; ++o) {
+            if (o == s) continue;
+            double dx = sd->xyz[0] - st->saddles[o].xyz[0];
+            double dy = sd->xyz[1] - st->saddles[o].xyz[1];
+            double dz = sd->xyz[2] - st->saddles[o].xyz[2];
+            double d = sqrt(dx * dx + dy * dy + dz * dz);
+            if (d < d_min_sad) d_min_sad = d;
+        }
+
+        double rs = r_pref;
+        if (0.30 * d_min_attr < rs) rs = 0.30 * d_min_attr;
+        if (0.45 * d_min_sad < rs)  rs = 0.45 * d_min_sad;
+        sd->r_saddle = (rs > 1e-8) ? rs : 1e-8;
+        sd->eps_seed = fmin(1e-4, 0.1 * sd->r_saddle);
+
+        /* Step bond-path seeds explicitly to x_s +- eps * u_+ */
+        for (int c = 0; c < 3; ++c) {
+            double up = sd->evecs[c * 3 + 2];
+            sd->seed_plus[c]  = sd->xyz[c] + sd->eps_seed * up;
+            sd->seed_minus[c] = sd->xyz[c] - sd->eps_seed * up;
+        }
+        sd->owner_plus = QTAIM_OCTREE_OWNER_NONE;
+        sd->owner_minus = QTAIM_OCTREE_OWNER_NONE;
+        sd->active = 1;
+    }
+    free(scr);
+    return QTAIM_OK;
+}
+
+/* Analytical exp(tau H) saddle escape inside |x - x_s| < r_saddle.
+ * Returns 1 if escaped to 1.25 * r_saddle (x_out written), -2 if on separatrix, 0 if fallback to RK. */
+static int qtaim_octree_escape_saddle(
+    const qtaim_octree_setup *st,
+    const qtaim_octree_saddle *sd,
+    double x, double y, double z,
+    double ln_rho_cur,
+    double *scratch,
+    double x_out[3])
+{
+    double dx[3] = {x - sd->xyz[0], y - sd->xyz[1], z - sd->xyz[2]};
+    double c[3];
+    for (int a = 0; a < 3; ++a) {
+        c[a] = dx[0] * sd->evecs[0 * 3 + a]
+             + dx[1] * sd->evecs[1 * 3 + a]
+             + dx[2] * sd->evecs[2 * 3 + a];
+    }
+
+    /* Within 1e-14 * r_saddle of the stable separatrix sheet: delegate to Saye cut-cell root-finder */
+    if (fabs(c[2]) <= 1e-14 * sd->r_saddle) {
+        return QTAIM_OCTREE_OWNER_SEPARATRIX;
+    }
+
+    double target_r = 1.25 * sd->r_saddle;
+    double target_r2 = target_r * target_r;
+    double l0 = sd->evals[0], l1 = sd->evals[1], l2 = sd->evals[2];
+    if (!(l2 > 0.0)) return 0;
+
+    /* Solve f(tau) = sum_a exp(2 lambda_a tau) c_a^2 - (1.25 r_saddle)^2 = 0 for tau > 0 */
+    double tau_lo = 0.0;
+    double tau_hi = log(target_r / fabs(c[2])) / l2 + 0.5 / l2;
+    if (!(tau_hi > 0.0) || !isfinite(tau_hi)) return 0;
+
+    for (int iter = 0; iter < 16; ++iter) {
+        double f_hi = exp(2.0 * l0 * tau_hi) * c[0] * c[0]
+                    + exp(2.0 * l1 * tau_hi) * c[1] * c[1]
+                    + exp(2.0 * l2 * tau_hi) * c[2] * c[2] - target_r2;
+        if (f_hi >= 0.0) break;
+        tau_hi *= 1.5;
+    }
+
+    double tau = 0.5 * (tau_lo + tau_hi);
+    for (int iter = 0; iter < 48; ++iter) {
+        double e0 = exp(2.0 * l0 * tau), e1 = exp(2.0 * l1 * tau), e2 = exp(2.0 * l2 * tau);
+        double f = e0 * c[0] * c[0] + e1 * c[1] * c[1] + e2 * c[2] * c[2] - target_r2;
+        if (fabs(f) <= 1e-13 * target_r2) break;
+        if (f < 0.0) tau_lo = tau;
+        else tau_hi = tau;
+        double fp = 2.0 * (l0 * e0 * c[0] * c[0] + l1 * e1 * c[1] * c[1] + l2 * e2 * c[2] * c[2]);
+        double next = (fp > 0.0) ? (tau - f / fp) : 0.5 * (tau_lo + tau_hi);
+        if (next <= tau_lo || next >= tau_hi || !isfinite(next)) next = 0.5 * (tau_lo + tau_hi);
+        tau = next;
+    }
+
+    double xt[3] = {sd->xyz[0], sd->xyz[1], sd->xyz[2]};
+    for (int a = 0; a < 3; ++a) {
+        double scale = exp(sd->evals[a] * tau) * c[a];
+        xt[0] += scale * sd->evecs[0 * 3 + a];
+        xt[1] += scale * sd->evecs[1 * 3 + a];
+        xt[2] += scale * sd->evecs[2 * 3 + a];
+    }
+
+    /* Verify true ascent on ln rho */
+    double ln_new = 0.0, gx = 0.0, gy = 0.0, gz = 0.0;
+    qtaim_octree_logdensity_tile16(st, 1, &xt[0], &xt[1], &xt[2], scratch, &ln_new, &gx, &gy, &gz);
+    if (isfinite(ln_new) && ln_new > ln_rho_cur) {
+        x_out[0] = xt[0]; x_out[1] = xt[1]; x_out[2] = xt[2];
+        return 1;
+    }
+    return 0;
+}
+
+static inline void qtaim_octree_rk54_dir(
+    const qtaim_octree_setup *st,
+    int32_t nt,
+    const int active[QTAIM_OCTREE_TILE],
+    const double x[QTAIM_OCTREE_TILE],
+    const double y[QTAIM_OCTREE_TILE],
+    const double z[QTAIM_OCTREE_TILE],
+    double *scratch,
+    double ln_r[QTAIM_OCTREE_TILE],
+    double kx[QTAIM_OCTREE_TILE],
+    double ky[QTAIM_OCTREE_TILE],
+    double kz[QTAIM_OCTREE_TILE],
+    double gnorm[QTAIM_OCTREE_TILE])
+{
+    _Alignas(64) double x_sub[QTAIM_OCTREE_TILE], y_sub[QTAIM_OCTREE_TILE], z_sub[QTAIM_OCTREE_TILE];
+    _Alignas(64) double lr[QTAIM_OCTREE_TILE], gx[QTAIM_OCTREE_TILE], gy[QTAIM_OCTREE_TILE], gz[QTAIM_OCTREE_TILE];
+    int32_t map[QTAIM_OCTREE_TILE];
+    int32_t m = 0;
+    for (int32_t q = 0; q < nt; ++q) {
+        if (!active[q]) continue;
+        map[m] = q;
+        x_sub[m] = x[q]; y_sub[m] = y[q]; z_sub[m] = z[q];
+        ++m;
+    }
+    if (m == 0) return;
+    qtaim_octree_logdensity_tile16(st, m, x_sub, y_sub, z_sub, scratch, lr, gx, gy, gz);
+    for (int32_t k = 0; k < m; ++k) {
+        int32_t q = map[k];
+        ln_r[q] = lr[k];
+        double gn = sqrt(gx[k] * gx[k] + gy[k] * gy[k] + gz[k] * gz[k]);
+        gnorm[q] = gn;
+        if (gn > 0.0 && isfinite(gn)) {
+            double inv = 1.0 / gn;
+            kx[q] = gx[k] * inv; ky[q] = gy[k] * inv; kz[q] = gz[k] * inv;
+        } else {
+            kx[q] = 0.0; ky[q] = 0.0; kz[q] = 0.0;
+        }
+    }
+}
+
+/* Project an RK trial point across a stiff ridge (dot_k < -0.2) onto g_perp = 0.
+ * Returns 1 if an ascending point on the ridge was found, 0 otherwise. */
+static int qtaim_octree_ridge_project(
+    const qtaim_octree_setup *st,
+    double ln_c,
+    double hq,
+    const double k1[3],
+    const double k7[3],
+    const double tpt[3],
+    double *scratch,
+    double r_out[3],
+    double *ln_out,
+    double k_out[3],
+    double *gn_out)
+{
+    double sx = k1[0] + k7[0], sy = k1[1] + k7[1], sz = k1[2] + k7[2];
+    double sn = sqrt(sx * sx + sy * sy + sz * sz);
+    if (!(sn > 1e-4)) return 0;
+
+    double thx = sx / sn, thy = sy / sn, thz = sz / sn;
+    double kt = k7[0] * thx + k7[1] * thy + k7[2] * thz;
+    double ux = k7[0] - kt * thx, uy = k7[1] - kt * thy, uz = k7[2] - kt * thz;
+    double un = sqrt(ux * ux + uy * uy + uz * uz);
+    if (!(un > 1e-12)) return 0;
+    ux /= un; uy /= un; uz /= un;
+
+    double a = 0.0, b = 0.0;
+    double fa = k7[0] * ux + k7[1] * uy + k7[2] * uz;
+    double fb = fa;
+    double s_try = 0.5 * hq;
+    int found = 0;
+    for (int itry = 0; itry < 4; ++itry) {
+        double px = tpt[0] + s_try * ux;
+        double py = tpt[1] + s_try * uy;
+        double pz = tpt[2] + s_try * uz;
+        double lln = 0.0, gx = 0.0, gy = 0.0, gz = 0.0;
+        qtaim_octree_logdensity_tile16(st, 1, &px, &py, &pz, scratch, &lln, &gx, &gy, &gz);
+        double gn = sqrt(gx * gx + gy * gy + gz * gz);
+        double proj = (gn > 0.0 && isfinite(gn)) ? ((gx * ux + gy * uy + gz * uz) / gn) : 0.0;
+        if (proj <= 0.0) {
+            b = s_try;
+            fb = proj;
+            found = 1;
+            break;
+        }
+        a = s_try;
+        fa = proj;
+        s_try *= 2.0;
+    }
+    if (!found) return 0;
+
+    for (int it = 0; it < 14; ++it) {
+        double m = 0.5 * (a + b);
+        if (fa > 0.0 && fb < 0.0 && it < 8) {
+            double ms = a - fa * (b - a) / (fb - fa);
+            if (ms > a + 0.05 * (b - a) && ms < b - 0.05 * (b - a)) m = ms;
+        }
+        double px = tpt[0] + m * ux;
+        double py = tpt[1] + m * uy;
+        double pz = tpt[2] + m * uz;
+        double lln = 0.0, gx = 0.0, gy = 0.0, gz = 0.0;
+        qtaim_octree_logdensity_tile16(st, 1, &px, &py, &pz, scratch, &lln, &gx, &gy, &gz);
+        double gn = sqrt(gx * gx + gy * gy + gz * gz);
+        double fm = (gn > 0.0 && isfinite(gn)) ? ((gx * ux + gy * uy + gz * uz) / gn) : 0.0;
+        if (fabs(fm) < 1e-12) { a = b = m; break; }
+        if (fm > 0.0) { a = m; fa = fm; } else { b = m; fb = fm; }
+    }
+
+    double sm = 0.5 * (a + b);
+    double rx = tpt[0] + sm * ux, ry = tpt[1] + sm * uy, rz = tpt[2] + sm * uz;
+    double rln = 0.0, gx = 0.0, gy = 0.0, gz = 0.0;
+    qtaim_octree_logdensity_tile16(st, 1, &rx, &ry, &rz, scratch, &rln, &gx, &gy, &gz);
+    if (!isfinite(rln) || !(rln > ln_c - 1e-15)) return 0;
+    double rgn = sqrt(gx * gx + gy * gy + gz * gz);
+    r_out[0] = rx; r_out[1] = ry; r_out[2] = rz;
+    *ln_out = rln;
+    *gn_out = rgn;
+    if (rgn > 0.0 && isfinite(rgn)) {
+        k_out[0] = gx / rgn; k_out[1] = gy / rgn; k_out[2] = gz / rgn;
+    } else {
+        k_out[0] = k_out[1] = k_out[2] = 0.0;
+    }
+    return 1;
+}
+
+QTAIM_INTERNAL void qtaim_octree_flow_owner_tile16(
+    const qtaim_octree_setup *st,
+    int32_t nt,
+    const double *x0,
+    const double *y0,
+    const double *z0,
+    double *scratch,
+    int32_t *owner_out,
+    int32_t *flags_out,
+    int64_t *n_escapes_out)
+{
+    /* Dormand-Prince RK5(4) tableau coefficients */
+    static const double a21 = 1.0 / 5.0;
+    static const double a31 = 3.0 / 40.0, a32 = 9.0 / 40.0;
+    static const double a41 = 44.0 / 45.0, a42 = -56.0 / 15.0, a43 = 32.0 / 9.0;
+    static const double a51 = 19372.0 / 6561.0, a52 = -25360.0 / 2187.0, a53 = 64448.0 / 6561.0, a54 = -212.0 / 729.0;
+    static const double a61 = 9017.0 / 3168.0, a62 = -355.0 / 33.0, a63 = 46732.0 / 5247.0, a64 = 49.0 / 176.0, a65 = -5103.0 / 18656.0;
+    static const double b1 = 35.0 / 384.0, b3 = 500.0 / 1113.0, b4 = 125.0 / 192.0, b5 = -2187.0 / 6784.0, b6 = 11.0 / 84.0;
+    static const double e1 = 71.0 / 57600.0, e3 = -71.0 / 16695.0, e4 = 71.0 / 1920.0, e5 = -17253.0 / 339200.0, e6 = 22.0 / 525.0, e7 = -1.0 / 40.0;
+
+    _Alignas(64) double x[QTAIM_OCTREE_TILE], y[QTAIM_OCTREE_TILE], z[QTAIM_OCTREE_TILE], h[QTAIM_OCTREE_TILE];
+    _Alignas(64) double ax0[QTAIM_OCTREE_TILE], ay0[QTAIM_OCTREE_TILE], az0[QTAIM_OCTREE_TILE];
+    _Alignas(64) double ln_c[QTAIM_OCTREE_TILE], gn[QTAIM_OCTREE_TILE];
+    _Alignas(64) double ln_new[QTAIM_OCTREE_TILE], gn_new[QTAIM_OCTREE_TILE];
+    _Alignas(64) double k1x[QTAIM_OCTREE_TILE], k1y[QTAIM_OCTREE_TILE], k1z[QTAIM_OCTREE_TILE];
+    _Alignas(64) double k2x[QTAIM_OCTREE_TILE], k2y[QTAIM_OCTREE_TILE], k2z[QTAIM_OCTREE_TILE];
+    _Alignas(64) double k3x[QTAIM_OCTREE_TILE], k3y[QTAIM_OCTREE_TILE], k3z[QTAIM_OCTREE_TILE];
+    _Alignas(64) double k4x[QTAIM_OCTREE_TILE], k4y[QTAIM_OCTREE_TILE], k4z[QTAIM_OCTREE_TILE];
+    _Alignas(64) double k5x[QTAIM_OCTREE_TILE], k5y[QTAIM_OCTREE_TILE], k5z[QTAIM_OCTREE_TILE];
+    _Alignas(64) double k6x[QTAIM_OCTREE_TILE], k6y[QTAIM_OCTREE_TILE], k6z[QTAIM_OCTREE_TILE];
+    _Alignas(64) double k7x[QTAIM_OCTREE_TILE], k7y[QTAIM_OCTREE_TILE], k7z[QTAIM_OCTREE_TILE];
+    _Alignas(64) double tx[QTAIM_OCTREE_TILE], ty[QTAIM_OCTREE_TILE], tz[QTAIM_OCTREE_TILE];
+    int active[QTAIM_OCTREE_TILE], need_k1[QTAIM_OCTREE_TILE], stagnate[QTAIM_OCTREE_TILE];
+
+    int n_act = 0;
+    for (int32_t q = 0; q < nt; ++q) {
+        x[q] = x0[q]; y[q] = y0[q]; z[q] = z0[q];
+        ax0[q] = x0[q]; ay0[q] = y0[q]; az0[q] = z0[q];
+        owner_out[q] = QTAIM_OCTREE_OWNER_NONE;
+        active[q] = 1;
+        need_k1[q] = 1;
+        stagnate[q] = 0;
+        h[q] = 0.15;
+        double pt[3] = {x[q], y[q], z[q]};
+        for (int32_t b = 0; b < st->n_basins; ++b) {
+            if (qtaim_octree_cga_inside_beta(&st->betas[b], pt)) {
+                owner_out[q] = b;
+                active[q] = 0;
+                break;
+            }
+        }
+        if (active[q]) ++n_act;
+    }
+
+    int local_flags = 0;
+    int64_t local_esc = 0;
+
+    for (int step = 0; step < 2400 && n_act > 0; ++step) {
+        qtaim_octree_rk54_dir(st, nt, need_k1, x, y, z, scratch, ln_c, k1x, k1y, k1z, gn);
+
+        /* Pre-step checks: near-attractor capture or exp(tau H) saddle escape */
+        for (int32_t q = 0; q < nt; ++q) {
+            if (!active[q]) continue;
+            need_k1[q] = 0;
+            if (!(gn[q] > 1e-12)) {
+                /* On critical point or vacuum node: check saddles first, then attractors */
+                int hit_sad = 0;
+                for (int32_t s = 0; s < st->n_saddles; ++s) {
+                    const qtaim_octree_saddle *sd = &st->saddles[s];
+                    if (!sd->active) continue;
+                    double dx = x[q] - sd->xyz[0], dy = y[q] - sd->xyz[1], dz = z[q] - sd->xyz[2];
+                    if (dx * dx + dy * dy + dz * dz < sd->r_saddle * sd->r_saddle) {
+                        double x_esc[3];
+                        int esc = qtaim_octree_escape_saddle(st, sd, x[q], y[q], z[q], ln_c[q], scratch, x_esc);
+                        if (esc == QTAIM_OCTREE_OWNER_SEPARATRIX) {
+                            owner_out[q] = QTAIM_OCTREE_OWNER_SEPARATRIX;
+                            local_flags |= QTAIM_OCTREE_ON_SEPARATRIX;
+                            active[q] = 0; --n_act;
+                        } else if (esc == 1) {
+                            x[q] = x_esc[0]; y[q] = x_esc[1]; z[q] = x_esc[2];
+                            h[q] = fmin(h[q], 0.25 * sd->r_saddle);
+                            need_k1[q] = 1;
+                            local_flags |= QTAIM_OCTREE_SADDLE_ESCAPE;
+                            ++local_esc;
+                        }
+                        hit_sad = 1;
+                        break;
+                    }
+                }
+                if (hit_sad) continue;
+
+                int32_t best = 0;
+                double bd2 = 1e300;
+                for (int32_t b = 0; b < st->n_basins; ++b) {
+                    double dx = x[q] - st->attr_xyz[3 * b + 0];
+                    double dy = y[q] - st->attr_xyz[3 * b + 1];
+                    double dz = z[q] - st->attr_xyz[3 * b + 2];
+                    double d2 = dx * dx + dy * dy + dz * dz;
+                    if (d2 < bd2) { bd2 = d2; best = b; }
+                }
+                owner_out[q] = best;
+                active[q] = 0; --n_act;
+                continue;
+            }
+
+            /* Saddle sphere check */
+            for (int32_t s = 0; s < st->n_saddles; ++s) {
+                const qtaim_octree_saddle *sd = &st->saddles[s];
+                if (!sd->active) continue;
+                double dx = x[q] - sd->xyz[0], dy = y[q] - sd->xyz[1], dz = z[q] - sd->xyz[2];
+                double d2 = dx * dx + dy * dy + dz * dz;
+                if (d2 < sd->r_saddle * sd->r_saddle) {
+                    double x_esc[3];
+                    int esc = qtaim_octree_escape_saddle(st, sd, x[q], y[q], z[q], ln_c[q], scratch, x_esc);
+                    if (esc == QTAIM_OCTREE_OWNER_SEPARATRIX) {
+                        owner_out[q] = QTAIM_OCTREE_OWNER_SEPARATRIX;
+                        local_flags |= QTAIM_OCTREE_ON_SEPARATRIX;
+                        active[q] = 0; --n_act;
+                    } else if (esc == 1) {
+                        x[q] = x_esc[0]; y[q] = x_esc[1]; z[q] = x_esc[2];
+                        h[q] = fmin(h[q], 0.25 * sd->r_saddle);
+                        need_k1[q] = 1;
+                        local_flags |= QTAIM_OCTREE_SADDLE_ESCAPE;
+                        ++local_esc;
+                    }
+                    break;
+                }
+            }
+        }
+        if (n_act <= 0) break;
+
+        /* Refresh k1 for any lane whose position just escaped a saddle before applying dmin caps */
+        qtaim_octree_rk54_dir(st, nt, need_k1, x, y, z, scratch, ln_c, k1x, k1y, k1z, gn);
+        for (int32_t q = 0; q < nt; ++q) need_k1[q] = 0;
+
+        /* Cap step size when approaching attractors & saddles; allow smooth radial steps far outside */
+        for (int32_t q = 0; q < nt; ++q) {
+            if (!active[q]) continue;
+            double dmin = 1e30, d_attr_min = 1e30;
+            for (int32_t b = 0; b < st->n_basins; ++b) {
+                double dx = x[q] - st->attr_xyz[3 * b + 0];
+                double dy = y[q] - st->attr_xyz[3 * b + 1];
+                double dz = z[q] - st->attr_xyz[3 * b + 2];
+                double d = sqrt(dx * dx + dy * dy + dz * dz);
+                if (d < d_attr_min) d_attr_min = d;
+                if (!st->betas[b].active && d < 5e-5) {
+                    owner_out[q] = b; active[q] = 0; --n_act; break;
+                }
+                double dot_away = dx * k1x[q] + dy * k1y[q] + dz * k1z[q];
+                if (dot_away < 0.0 || d < 2.0 * st->betas[b].radius) {
+                    double cap_b = st->betas[b].active ? (d - st->betas[b].radius) : d;
+                    if (cap_b > 0.0 && 0.65 * cap_b < dmin) dmin = 0.65 * cap_b;
+                }
+            }
+            if (!active[q]) continue;
+            for (int32_t s = 0; s < st->n_saddles; ++s) {
+                if (!st->saddles[s].active) continue;
+                double dx = x[q] - st->saddles[s].xyz[0];
+                double dy = y[q] - st->saddles[s].xyz[1];
+                double dz = z[q] - st->saddles[s].xyz[2];
+                double d = sqrt(dx * dx + dy * dy + dz * dz);
+                double dot_away = dx * k1x[q] + dy * k1y[q] + dz * k1z[q];
+                if ((dot_away < 0.0 || d < 2.0 * st->saddles[s].r_saddle) && 0.4 * d < dmin) dmin = 0.4 * d;
+            }
+            double h_cap = (d_attr_min > 3.0) ? fmin(25.0, 0.35 * d_attr_min) : 0.45;
+            double hmax = fmax(1e-7, fmin(h_cap, dmin));
+            if (h[q] > hmax) h[q] = hmax;
+        }
+        if (n_act <= 0) break;
+
+        /* Stage 2..6 only overwrite scratch ln_new/gn_new so rejected steps preserve ln_c/gn */
+        for (int32_t q = 0; q < nt; ++q) {
+            if (!active[q]) continue;
+            double hq = h[q];
+            tx[q] = x[q] + hq * a21 * k1x[q];
+            ty[q] = y[q] + hq * a21 * k1y[q];
+            tz[q] = z[q] + hq * a21 * k1z[q];
+        }
+        qtaim_octree_rk54_dir(st, nt, active, tx, ty, tz, scratch, ln_new, k2x, k2y, k2z, gn_new);
+
+        for (int32_t q = 0; q < nt; ++q) {
+            if (!active[q]) continue;
+            double hq = h[q];
+            tx[q] = x[q] + hq * (a31 * k1x[q] + a32 * k2x[q]);
+            ty[q] = y[q] + hq * (a31 * k1y[q] + a32 * k2y[q]);
+            tz[q] = z[q] + hq * (a31 * k1z[q] + a32 * k2z[q]);
+        }
+        qtaim_octree_rk54_dir(st, nt, active, tx, ty, tz, scratch, ln_new, k3x, k3y, k3z, gn_new);
+
+        for (int32_t q = 0; q < nt; ++q) {
+            if (!active[q]) continue;
+            double hq = h[q];
+            tx[q] = x[q] + hq * (a41 * k1x[q] + a42 * k2x[q] + a43 * k3x[q]);
+            ty[q] = y[q] + hq * (a41 * k1y[q] + a42 * k2y[q] + a43 * k3y[q]);
+            tz[q] = z[q] + hq * (a41 * k1z[q] + a42 * k2z[q] + a43 * k3z[q]);
+        }
+        qtaim_octree_rk54_dir(st, nt, active, tx, ty, tz, scratch, ln_new, k4x, k4y, k4z, gn_new);
+
+        for (int32_t q = 0; q < nt; ++q) {
+            if (!active[q]) continue;
+            double hq = h[q];
+            tx[q] = x[q] + hq * (a51 * k1x[q] + a52 * k2x[q] + a53 * k3x[q] + a54 * k4x[q]);
+            ty[q] = y[q] + hq * (a51 * k1y[q] + a52 * k2y[q] + a53 * k3y[q] + a54 * k4y[q]);
+            tz[q] = z[q] + hq * (a51 * k1z[q] + a52 * k2z[q] + a53 * k3z[q] + a54 * k4z[q]);
+        }
+        qtaim_octree_rk54_dir(st, nt, active, tx, ty, tz, scratch, ln_new, k5x, k5y, k5z, gn_new);
+
+        for (int32_t q = 0; q < nt; ++q) {
+            if (!active[q]) continue;
+            double hq = h[q];
+            tx[q] = x[q] + hq * (a61 * k1x[q] + a62 * k2x[q] + a63 * k3x[q] + a64 * k4x[q] + a65 * k5x[q]);
+            ty[q] = y[q] + hq * (a61 * k1y[q] + a62 * k2y[q] + a63 * k3y[q] + a64 * k4y[q] + a65 * k5y[q]);
+            tz[q] = z[q] + hq * (a61 * k1z[q] + a62 * k2z[q] + a63 * k3z[q] + a64 * k4z[q] + a65 * k5z[q]);
+        }
+        qtaim_octree_rk54_dir(st, nt, active, tx, ty, tz, scratch, ln_new, k6x, k6y, k6z, gn_new);
+
+        for (int32_t q = 0; q < nt; ++q) {
+            if (!active[q]) continue;
+            double hq = h[q];
+            tx[q] = x[q] + hq * (b1 * k1x[q] + b3 * k3x[q] + b4 * k4x[q] + b5 * k5x[q] + b6 * k6x[q]);
+            ty[q] = y[q] + hq * (b1 * k1y[q] + b3 * k3y[q] + b4 * k4y[q] + b5 * k5y[q] + b6 * k6y[q]);
+            tz[q] = z[q] + hq * (b1 * k1z[q] + b3 * k3z[q] + b4 * k4z[q] + b5 * k5z[q] + b6 * k6z[q]);
+        }
+        qtaim_octree_rk54_dir(st, nt, active, tx, ty, tz, scratch, ln_new, k7x, k7y, k7z, gn_new);
+
+        for (int32_t q = 0; q < nt; ++q) {
+            if (!active[q]) continue;
+            double hq = h[q];
+            double ex = hq * (e1 * k1x[q] + e3 * k3x[q] + e4 * k4x[q] + e5 * k5x[q] + e6 * k6x[q] + e7 * k7x[q]);
+            double ey = hq * (e1 * k1y[q] + e3 * k3y[q] + e4 * k4y[q] + e5 * k5y[q] + e6 * k6y[q] + e7 * k7y[q]);
+            double ez = hq * (e1 * k1z[q] + e3 * k3z[q] + e4 * k4z[q] + e5 * k5z[q] + e6 * k6z[q] + e7 * k7z[q]);
+            double err = sqrt(ex * ex + ey * ey + ez * ez);
+            double tol = 4e-4 * hq + 1e-6;
+            double dot_k = k1x[q] * k7x[q] + k1y[q] * k7y[q] + k1z[q] * k7z[q];
+
+            if (dot_k < -0.2) {
+                double sx = k1x[q] + k7x[q], sy = k1y[q] + k7y[q], sz = k1z[q] + k7z[q];
+                double sn = sqrt(sx * sx + sy * sy + sz * sz);
+                if (sn > 1e-4) {
+                    double kv1[3] = {k1x[q], k1y[q], k1z[q]};
+                    double kv7[3] = {k7x[q], k7y[q], k7z[q]};
+                    double tpt[3] = {tx[q], ty[q], tz[q]};
+                    double rpt[3], rk[3], rln = 0.0, rgn = 0.0;
+                    if (qtaim_octree_ridge_project(st, ln_c[q], hq, kv1, kv7, tpt, scratch, rpt, &rln, rk, &rgn)) {
+                        double mv2 = (rpt[0] - x[q]) * (rpt[0] - x[q])
+                                   + (rpt[1] - y[q]) * (rpt[1] - y[q])
+                                   + (rpt[2] - z[q]) * (rpt[2] - z[q]);
+                        if (hq <= 1e-4 && mv2 < 1e-12) ++stagnate[q];
+                        else if (hq > 1e-3 && mv2 > 1e-8) stagnate[q] = 0;
+                        if (stagnate[q] <= 32 && (mv2 > 1e-16 || hq > 1e-4)) {
+                            x[q] = rpt[0]; y[q] = rpt[1]; z[q] = rpt[2];
+                            ln_c[q] = rln; gn[q] = rgn;
+                            k1x[q] = rk[0]; k1y[q] = rk[1]; k1z[q] = rk[2];
+                            for (int32_t b = 0; b < st->n_basins; ++b) {
+                                if (qtaim_octree_cga_inside_beta(&st->betas[b], rpt)) {
+                                    owner_out[q] = b; active[q] = 0; --n_act; break;
+                                }
+                            }
+                            if (active[q]) h[q] = fmin(0.45, fmax(1e-5, 2.0 * hq));
+                            continue;
+                        }
+                    }
+                }
+            }
+
+            if (step >= 255 && (step & 63) == 63 && active[q]) {
+                double ad2 = (x[q] - ax0[q]) * (x[q] - ax0[q])
+                           + (y[q] - ay0[q]) * (y[q] - ay0[q])
+                           + (z[q] - az0[q]) * (z[q] - az0[q]);
+                if (ad2 < 1e-12 && hq <= 1e-4) stagnate[q] = 65;
+                ax0[q] = x[q]; ay0[q] = y[q]; az0[q] = z[q];
+            } else if ((step & 63) == 63 && active[q]) {
+                ax0[q] = x[q]; ay0[q] = y[q]; az0[q] = z[q];
+            }
+
+            if ((ln_new[q] < ln_c[q] - 1e-12 || dot_k < -0.5) && hq > 1e-7 && stagnate[q] <= 32) {
+                /* Overshot an uncaptured maximum or sharp ridge: shrink step */
+                h[q] = 0.25 * hq;
+            } else if ((ln_new[q] < ln_c[q] - 1e-12 || dot_k < -0.5) && (hq <= 1e-7 || stagnate[q] > 32)) {
+                /* Converged onto an uncaptured maximum (e.g., tail NNA when nuclear_only=1) */
+                int32_t best = 0;
+                double bd2 = 1e300;
+                for (int32_t b = 0; b < st->n_basins; ++b) {
+                    double dx = x[q] - st->attr_xyz[3 * b + 0];
+                    double dy = y[q] - st->attr_xyz[3 * b + 1];
+                    double dz = z[q] - st->attr_xyz[3 * b + 2];
+                    double d2 = dx * dx + dy * dy + dz * dz;
+                    if (d2 < bd2) { bd2 = d2; best = b; }
+                }
+                owner_out[q] = best; active[q] = 0; --n_act;
+            } else if (err <= tol || hq <= 1e-7) {
+                x[q] = tx[q]; y[q] = ty[q]; z[q] = tz[q];
+                ln_c[q] = ln_new[q]; gn[q] = gn_new[q];
+                k1x[q] = k7x[q]; k1y[q] = k7y[q]; k1z[q] = k7z[q];
+                double pt[3] = {x[q], y[q], z[q]};
+                for (int32_t b = 0; b < st->n_basins; ++b) {
+                    if (qtaim_octree_cga_inside_beta(&st->betas[b], pt)) {
+                        owner_out[q] = b; active[q] = 0; --n_act; break;
+                    }
+                }
+                if (active[q]) {
+                    double fac = (err > 0.0) ? fmin(2.0, 0.9 * pow(tol / err, 0.2)) : 2.0;
+                    h[q] = fmin(25.0, hq * fmax(0.5, fac));
+                }
+            } else {
+                h[q] = fmax(1e-7, hq * fmax(0.2, 0.85 * pow(tol / err, 0.2)));
+            }
+        }
+    }
+
+    for (int32_t q = 0; q < nt; ++q) {
+        if (owner_out[q] != QTAIM_OCTREE_OWNER_NONE) continue;
+        int32_t best = 0;
+        double bd2 = 1e300;
+        for (int32_t b = 0; b < st->n_basins; ++b) {
+            double dx = x[q] - st->attr_xyz[3 * b + 0];
+            double dy = y[q] - st->attr_xyz[3 * b + 1];
+            double dz = z[q] - st->attr_xyz[3 * b + 2];
+            double d2 = dx * dx + dy * dy + dz * dz;
+            if (d2 < bd2) { bd2 = d2; best = b; }
+        }
+        owner_out[q] = best;
+    }
+
+    if (flags_out) *flags_out |= local_flags;
+    if (n_escapes_out) *n_escapes_out += local_esc;
+}
+
+QTAIM_INTERNAL int32_t qtaim_octree_flow_owner(
+    const qtaim_octree_setup *st,
+    const double pt[3],
+    double *scratch,
+    int32_t *flags_out,
+    int64_t *n_escapes_out)
+{
+    int32_t owner = QTAIM_OCTREE_OWNER_NONE;
+    qtaim_octree_flow_owner_tile16(st, 1, &pt[0], &pt[1], &pt[2], scratch, &owner, flags_out, n_escapes_out);
+    return owner;
+}
+
+/* ==================== END src/qtaim_octree_flow.c ==================== */
+
+/* ==================== BEGIN src/qtaim_octree_saye.c ==================== */
+/*
+ * qtaim_octree_saye.c — 64-Bit Morton Z-Order Octree, Saye O(h^8) 4x4 Height-Function Cut Cells,
+ *                       Saye Surface (dV_surf) Quadrature, & Exterior R^3 \ D_box Tail
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+
+
+static inline uint64_t qtaim_morton_split3(uint32_t a)
+{
+    uint64_t x = (uint64_t)(a & 0x1fffffu);
+    x = (x | (x << 32)) & 0x1f00000000ffffULL;
+    x = (x | (x << 16)) & 0x1f0000ff0000ffULL;
+    x = (x | (x << 8))  & 0x100f00f00f00f00fULL;
+    x = (x | (x << 4))  & 0x10c30c30c30c30c3ULL;
+    x = (x | (x << 2))  & 0x1249249249249249ULL;
+    return x;
+}
+
+static inline uint32_t qtaim_morton_compact3(uint64_t x)
+{
+    x &= 0x1249249249249249ULL;
+    x = (x ^ (x >> 2))  & 0x10c30c30c30c30c3ULL;
+    x = (x ^ (x >> 4))  & 0x100f00f00f00f00fULL;
+    x = (x ^ (x >> 8))  & 0x1f0000ff0000ffULL;
+    x = (x ^ (x >> 16)) & 0x1f00000000ffffULL;
+    x = (x ^ (x >> 32)) & 0x1fffffu;
+    return (uint32_t)x;
+}
+
+uint64_t qtaim_octree_encode_morton3d(uint32_t ix, uint32_t iy, uint32_t iz)
+{
+    return qtaim_morton_split3(ix) | (qtaim_morton_split3(iy) << 1) | (qtaim_morton_split3(iz) << 2);
+}
+
+void qtaim_octree_decode_morton3d(uint64_t code, uint32_t *ix_out, uint32_t *iy_out, uint32_t *iz_out)
+{
+    if (ix_out) *ix_out = qtaim_morton_compact3(code);
+    if (iy_out) *iy_out = qtaim_morton_compact3(code >> 1);
+    if (iz_out) *iz_out = qtaim_morton_compact3(code >> 2);
+}
+
+/* Gauss-Legendre rules mapped to [0, 1] */
+static void qtaim_gl_unit(int n, double *x01, double *w01)
+{
+    double x[16], w[16];
+    qtaim_gauss_legendre(n, x, w);
+    for (int i = 0; i < n; ++i) {
+        x01[i] = 0.5 * (x[i] + 1.0);
+        w01[i] = 0.5 * w[i];
+    }
+}
+
+/* 4-point Gauss-Legendre nodes on [0, 1] and 4x4 Lagrange differentiation matrix D^{(4)} */
+static void qtaim_gl4_diff(double x01[4], double w01[4], double D[4][4])
+{
+    qtaim_gl_unit(4, x01, w01);
+    for (int i = 0; i < 4; ++i) {
+        for (int j = 0; j < 4; ++j) {
+            if (i == j) {
+                double s = 0.0;
+                for (int k = 0; k < 4; ++k) {
+                    if (k != i) s += 1.0 / (x01[i] - x01[k]);
+                }
+                D[i][j] = s;
+            } else {
+                double prod = 1.0;
+                for (int k = 0; k < 4; ++k) {
+                    if (k != i && k != j) prod *= (x01[i] - x01[k]) / (x01[j] - x01[k]);
+                }
+                D[i][j] = prod / (x01[j] - x01[i]);
+            }
+        }
+    }
+}
+
+typedef struct qtaim_octree_scratch_view {
+    double *ao_scratch;
+    double *mode_scratch;
+    double *mo_scratch;
+    double *ovlp_tmp;
+} qtaim_octree_scratch_view;
+
+static void qtaim_octree_split_scratch(const qtaim_octree_setup *st, double *scratch, qtaim_octree_scratch_view *v)
+{
+    int32_t nao = st->wfn->nao;
+    int32_t odim = st->ovlp_spec.ovlp_dim;
+    int32_t nocc = st->ovlp_spec.n_occ;
+    qtaim_int off = 0;
+    qtaim_int a_sz = (qtaim_int)10 * nao + st->n_group + 16;
+    qtaim_int m_sz = (qtaim_int)4 * (1 + (st->wfn->n_xc_modes > 0 ? st->wfn->n_xc_modes : 0)) +
+                     (odim > 0 ? odim : 0) + 16;
+    v->ao_scratch = scratch + off; off += a_sz;
+    v->mode_scratch = scratch + off; off += m_sz;
+    v->mo_scratch = scratch + off; off += (nocc > 0 ? nocc : 1);
+    v->ovlp_tmp = scratch + off;
+}
+
+static void qtaim_octree_eval_point_accum(
+    const qtaim_octree_setup *st,
+    int32_t basin_id,
+    const double pt[3],
+    double w,
+    int want_kin_and_energy,
+    qtaim_octree_scratch_view *sv,
+    qtaim_octree_node_accum *acc,
+    double *ovlp_b,
+    double *rho_out,
+    double *E_out)
+{
+    double rho = 0.0, G = 0.0, K = 0.0, u_iqa = 0.0, v_pot = 0.0;
+    int req_ord = want_kin_and_energy ? 2 : 0;
+    qtaim_eval_density_point_buf(st->wfn, pt, req_ord, sv->ao_scratch, &rho, NULL, NULL, NULL,
+                                 want_kin_and_energy ? &G : NULL, want_kin_and_energy ? &K : NULL);
+    if (want_kin_and_energy && st->opts.compute_energy) {
+        int32_t patom = (st->attr_atom[basin_id] >= 0) ? st->attr_atom[basin_id] : -2;
+        qtaim_eval_maxwell_point_ext(
+            st->wfn, pt, rho, patom, sv->ao_scratch, st->idx_xp1, st->idx_yp1, st->idx_zp1,
+            sv->mode_scratch, NULL, NULL, NULL, NULL, &u_iqa, &v_pot, NULL);
+    }
+    int32_t odim = st->ovlp_spec.ovlp_dim;
+    if (odim > 0 && ovlp_b) {
+        qtaim_ovlp_eval_ao(st->wfn, &st->ovlp_spec, sv->ao_scratch, sv->mo_scratch, sv->ovlp_tmp);
+        for (int32_t oi = 0; oi < odim; ++oi) ovlp_b[oi] += w * sv->ovlp_tmp[oi];
+    }
+
+    const double *ctr = st->attr_xyz + 3 * basin_id;
+    acc->N += w * rho;
+    acc->dip[0] -= w * (pt[0] - ctr[0]) * rho;
+    acc->dip[1] -= w * (pt[1] - ctr[1]) * rho;
+    acc->dip[2] -= w * (pt[2] - ctr[2]) * rho;
+    if (rho >= 0.001) acc->vol += w;
+    acc->G += w * G;
+    acc->K += w * K;
+    acc->V_atom += w * u_iqa;
+    acc->V_pot  += w * v_pot;
+    acc->err_round_abs += fabs(w * rho) + fabs(w * (G + u_iqa));
+
+    if (rho_out) *rho_out = rho;
+    if (E_out) *E_out = G + u_iqa;
+}
+
+static void qtaim_octree_eval_surface_flux(
+    const qtaim_octree_setup *st,
+    int32_t own_lo,
+    int32_t own_hi,
+    const double pt[3],
+    const double dS_vec[3],
+    qtaim_octree_scratch_view *sv,
+    qtaim_octree_node_accum *acc_lo,
+    qtaim_octree_node_accum *acc_hi)
+{
+    if (!st->opts.compute_energy) return;
+    double flux[3] = {0.0, 0.0, 0.0};
+    if (own_lo >= 0 && own_lo < st->n_basins && acc_lo) {
+        int32_t pa = (st->attr_atom[own_lo] >= 0) ? st->attr_atom[own_lo] : -2;
+        qtaim_eval_maxwell_point_ext(
+            st->wfn, pt, 0.0, pa, NULL, st->idx_xp1, st->idx_yp1, st->idx_zp1,
+            sv->mode_scratch, NULL, NULL, NULL, NULL, NULL, NULL, flux);
+        double df = dS_vec[0] * flux[0] + dS_vec[1] * flux[1] + dS_vec[2] * flux[2];
+        acc_lo->dV_surf += df;
+    }
+    if (own_hi >= 0 && own_hi < st->n_basins && acc_hi) {
+        int32_t pb = (st->attr_atom[own_hi] >= 0) ? st->attr_atom[own_hi] : -2;
+        qtaim_eval_maxwell_point_ext(
+            st->wfn, pt, 0.0, pb, NULL, st->idx_xp1, st->idx_yp1, st->idx_zp1,
+            sv->mode_scratch, NULL, NULL, NULL, NULL, NULL, NULL, flux);
+        double df = -(dS_vec[0] * flux[0] + dS_vec[1] * flux[1] + dS_vec[2] * flux[2]);
+        acc_hi->dV_surf += df;
+    }
+}
+
+/* Classify box against beta-sphere b: 1 = strictly inside, 0 = outside, -1 = intersects boundary */
+static int qtaim_box_vs_beta(const qtaim_cga_beta_sphere *spb, const double lo[3], const double hi[3])
+{
+    if (!spb->active) return 0;
+    double dmin2 = 0.0, dmax2 = 0.0;
+    for (int c = 0; c < 3; ++c) {
+        double p = spb->center[c];
+        double dc = (p < lo[c]) ? (lo[c] - p) : ((p > hi[c]) ? (p - hi[c]) : 0.0);
+        dmin2 += dc * dc;
+        double a = fabs(p - lo[c]), b = fabs(hi[c] - p);
+        double dm = (a > b) ? a : b;
+        dmax2 += dm * dm;
+    }
+    double r2 = spb->radius * spb->radius;
+    if (dmax2 <= r2 * (1.0 - 1e-12)) return 1;
+    if (dmin2 >= r2 * (1.0 + 1e-12)) return 0;
+    return -1;
+}
+
+/* Vectorized 16-lane bisection along axis d on [t_lo, t_hi] for m <= 16 columns */
+static void qtaim_bisect_axis_tile(
+    const qtaim_octree_setup *st,
+    int d,
+    int32_t m,
+    const double u[16],
+    const double v[16],
+    double t_lo,
+    double t_hi,
+    const int32_t own_lo[16],
+    double ts_out[16],
+    double *scratch,
+    int32_t *flags_out,
+    int64_t *n_escapes_out)
+{
+    int d1 = (d + 1) % 3, d2 = (d + 2) % 3;
+    double a[16], b[16];
+    int done[16];
+    double tol = 1e-7 * fabs(t_hi - t_lo);
+    if (tol < 1e-11) tol = 1e-11;
+    int any = 0;
+    for (int32_t k = 0; k < m; ++k) {
+        a[k] = t_lo; b[k] = t_hi; done[k] = 0; any = 1;
+    }
+    for (int it = 0; it < 26 && any; ++it) {
+        _Alignas(64) double px[16], py[16], pz[16];
+        int32_t map[16], om[16];
+        int32_t active_m = 0;
+        for (int32_t k = 0; k < m; ++k) {
+            if (done[k]) continue;
+            if ((b[k] - a[k]) <= tol) { done[k] = 1; continue; }
+            double mid = 0.5 * (a[k] + b[k]);
+            double pt[3];
+            pt[d] = mid; pt[d1] = u[k]; pt[d2] = v[k];
+            px[active_m] = pt[0]; py[active_m] = pt[1]; pz[active_m] = pt[2];
+            map[active_m++] = k;
+        }
+        if (active_m == 0) break;
+        qtaim_octree_flow_owner_tile16(st, active_m, px, py, pz, scratch, om, flags_out, n_escapes_out);
+        any = 0;
+        for (int32_t j = 0; j < active_m; ++j) {
+            int32_t k = map[j];
+            double mid = 0.5 * (a[k] + b[k]);
+            if (om[j] == QTAIM_OCTREE_OWNER_SEPARATRIX) {
+                a[k] = b[k] = mid;
+                done[k] = 1;
+            } else {
+                if (om[j] == own_lo[k]) a[k] = mid;
+                else b[k] = mid;
+                if ((b[k] - a[k]) > tol) any = 1;
+                else done[k] = 1;
+            }
+        }
+    }
+    for (int32_t k = 0; k < m; ++k) ts_out[k] = 0.5 * (a[k] + b[k]);
+}
+
+static int qtaim_octree_pt_in_any_beta(const qtaim_octree_setup *st, const double pt[3])
+{
+    for (int32_t b = 0; b < st->n_basins; ++b) {
+        if (qtaim_octree_cga_inside_beta(&st->betas[b], pt)) return 1;
+    }
+    return 0;
+}
+
+/* Bisect cap-face boundary intersection along v on [v_lo, v_hi] at fixed x_d = t_cap and x_d1 = u */
+static double qtaim_bisect_cap_v(
+    const qtaim_octree_setup *st,
+    int d,
+    double t_cap,
+    double u,
+    double v_lo,
+    double v_hi,
+    int32_t own_lo,
+    double *scratch,
+    int32_t *flags_out,
+    int64_t *n_escapes_out)
+{
+    int d1 = (d + 1) % 3, d2 = (d + 2) % 3;
+    double a = v_lo, b = v_hi;
+    double tol = 1e-7 * fabs(v_hi - v_lo);
+    if (tol < 1e-11) tol = 1e-11;
+    for (int it = 0; it < 26 && (b - a) > tol; ++it) {
+        double m = 0.5 * (a + b);
+        double pt[3];
+        pt[d] = t_cap; pt[d1] = u; pt[d2] = m;
+        int32_t om = qtaim_octree_flow_owner(st, pt, scratch, flags_out, n_escapes_out);
+        if (om == QTAIM_OCTREE_OWNER_SEPARATRIX) return m;
+        if (om == own_lo) a = m;
+        else b = m;
+    }
+    return 0.5 * (a + b);
+}
+
+/* Integrate interior 4x4x4 Gauss-Legendre leaf owned entirely by one basin, with 3x3x3 error check */
+static void qtaim_octree_leaf_interior(
+    const qtaim_octree_setup *st,
+    int32_t owner,
+    const double lo[3],
+    const double hi[3],
+    qtaim_octree_scratch_view *sv,
+    qtaim_octree_node_accum *acc,
+    double *ovlp_b,
+    double *errN_out,
+    double *errE_out)
+{
+    double x4[4], w4[4], x3[3], w3[3];
+    qtaim_gl_unit(4, x4, w4);
+    qtaim_gl_unit(3, x3, w3);
+    double hx = hi[0] - lo[0], hy = hi[1] - lo[1], hz = hi[2] - lo[2];
+    double cvol = hx * hy * hz;
+
+    double n4 = 0.0, e4 = 0.0, n3 = 0.0, e3 = 0.0;
+    for (int ix = 0; ix < 4; ++ix) {
+        double px = lo[0] + hx * x4[ix];
+        for (int iy = 0; iy < 4; ++iy) {
+            double py = lo[1] + hy * x4[iy];
+            for (int iz = 0; iz < 4; ++iz) {
+                double pt[3] = {px, py, lo[2] + hz * x4[iz]};
+                double w = cvol * w4[ix] * w4[iy] * w4[iz];
+                double rpt = 0.0, ept = 0.0;
+                qtaim_octree_eval_point_accum(st, owner, pt, w, 1, sv, acc, ovlp_b, &rpt, &ept);
+                n4 += w * rpt;
+                e4 += w * ept;
+            }
+        }
+    }
+    for (int ix = 0; ix < 3; ++ix) {
+        double px = lo[0] + hx * x3[ix];
+        for (int iy = 0; iy < 3; ++iy) {
+            double py = lo[1] + hy * x3[iy];
+            for (int iz = 0; iz < 3; ++iz) {
+                double pt[3] = {px, py, lo[2] + hz * x3[iz]};
+                double w = cvol * w3[ix] * w3[iy] * w3[iz];
+                double rho = 0.0, G = 0.0, u_iqa = 0.0;
+                qtaim_eval_density_point_buf(st->wfn, pt, st->opts.compute_energy ? 2 : 0, sv->ao_scratch,
+                                             &rho, NULL, NULL, NULL,
+                                             st->opts.compute_energy ? &G : NULL, NULL);
+                if (st->opts.compute_energy) {
+                    int32_t pa = (st->attr_atom[owner] >= 0) ? st->attr_atom[owner] : -2;
+                    qtaim_eval_maxwell_point_ext(
+                        st->wfn, pt, rho, pa, sv->ao_scratch, st->idx_xp1, st->idx_yp1, st->idx_zp1,
+                        sv->mode_scratch, NULL, NULL, NULL, NULL, &u_iqa, NULL, NULL);
+                }
+                n3 += w * rho;
+                e3 += w * (G + u_iqa);
+            }
+        }
+    }
+    double dn = fabs(n4 - n3), de = st->opts.compute_energy ? fabs(e4 - e3) : 0.0;
+    acc->err_quad += dn + de;
+    acc->n_leaves += 1;
+    if (errN_out) *errN_out = dn;
+    if (errE_out) *errE_out = de;
+}
+
+/* Integrate rectangular slab [v0, v1] x [lo[d], hi[d]] outside S_beta */
+static void qtaim_octree_beta_cut_rect(
+    const qtaim_octree_setup *st,
+    int32_t owner,
+    int d, int d1, int d2,
+    double u, double wu,
+    double v0, double v1,
+    double t0, double t1,
+    const double x6[6], const double w6[6],
+    qtaim_octree_scratch_view *sv,
+    qtaim_octree_node_accum *acc,
+    double *ovlp_b)
+{
+    double lv = v1 - v0, lt = t1 - t0;
+    if (!(lv > 0.0 && lt > 0.0)) return;
+    for (int iv = 0; iv < 6; ++iv) {
+        double v = v0 + lv * x6[iv];
+        double wuv = wu * lv * w6[iv];
+        for (int it = 0; it < 6; ++it) {
+            double pt[3];
+            pt[d] = t0 + lt * x6[it]; pt[d1] = u; pt[d2] = v;
+            qtaim_octree_eval_point_accum(st, owner, pt, wuv * lt * w6[it], 1, sv, acc, ovlp_b, NULL, NULL);
+        }
+    }
+}
+
+/* Integrate slab [u0, u1] x [lo[d2], hi[d2]] x [lo[d], hi[d]] completely outside S_beta */
+static void qtaim_octree_beta_cut_slab_u(
+    const qtaim_octree_setup *st,
+    int32_t owner,
+    int d, int d1, int d2,
+    double u0, double u1,
+    double v0, double v1,
+    double t0, double t1,
+    const double x6[6], const double w6[6],
+    qtaim_octree_scratch_view *sv_scr,
+    qtaim_octree_node_accum *acc,
+    double *ovlp_b)
+{
+    double lu = u1 - u0;
+    if (!(lu > 0.0)) return;
+    for (int iu = 0; iu < 6; ++iu) {
+        double u = u0 + lu * x6[iu];
+        double wu = lu * w6[iu];
+        qtaim_octree_beta_cut_rect(st, owner, d, d1, d2, u, wu, v0, v1, t0, t1, x6, w6, sv_scr, acc, ovlp_b);
+    }
+}
+
+/* Analytical Saye 6x6x6 quadrature for C \ S_beta with trig (u, v) desingularization */
+static void qtaim_octree_leaf_beta_cut(
+    const qtaim_octree_setup *st,
+    int32_t owner,
+    const qtaim_cga_beta_sphere *spb,
+    const double lo[3],
+    const double hi[3],
+    qtaim_octree_scratch_view *sv_scr,
+    qtaim_octree_node_accum *acc,
+    double *ovlp_b)
+{
+    double cdist[3];
+    for (int c = 0; c < 3; ++c) cdist[c] = fabs(0.5 * (lo[c] + hi[c]) - spb->center[c]);
+    int d = (cdist[0] >= cdist[1] && cdist[0] >= cdist[2]) ? 0 : ((cdist[1] >= cdist[2]) ? 1 : 2);
+    int d1 = (d + 1) % 3, d2 = (d + 2) % 3;
+
+    double x6[6], w6[6];
+    qtaim_gl_unit(6, x6, w6);
+    double r = spb->radius;
+    double c0 = spb->center[d], c1 = spb->center[d1], c2 = spb->center[d2];
+
+    double ua_out = fmin(hi[d1], c1 - r);
+    if (ua_out > lo[d1]) {
+        qtaim_octree_beta_cut_slab_u(st, owner, d, d1, d2, lo[d1], ua_out, lo[d2], hi[d2], lo[d], hi[d], x6, w6, sv_scr, acc, ovlp_b);
+    }
+    double ub_out = fmax(lo[d1], c1 + r);
+    if (hi[d1] > ub_out) {
+        qtaim_octree_beta_cut_slab_u(st, owner, d, d1, d2, ub_out, hi[d1], lo[d2], hi[d2], lo[d], hi[d], x6, w6, sv_scr, acc, ovlp_b);
+    }
+    double ua = fmax(lo[d1], c1 - r), ub = fmin(hi[d1], c1 + r);
+    if (!(ub > ua)) {
+        acc->n_leaves += 1;
+        acc->n_cut_cells += 1;
+        return;
+    }
+
+    double psa = (ua - c1) / r, psb = (ub - c1) / r;
+    if (psa < -1.0) psa = -1.0; else if (psa > 1.0) psa = 1.0;
+    if (psb < -1.0) psb = -1.0; else if (psb > 1.0) psb = 1.0;
+    double ph_a = asin(psa), ph_b = asin(psb);
+    double lph = ph_b - ph_a;
+
+    for (int iu = 0; iu < 6 && lph > 1e-13; ++iu) {
+        double ph = ph_a + lph * x6[iu];
+        double u = c1 + r * sin(ph);
+        double sv = r * cos(ph);
+        double wu = lph * w6[iu] * sv;
+        if (!(sv > 1e-15)) continue;
+
+        double va_out = fmin(hi[d2], c2 - sv);
+        if (va_out > lo[d2]) {
+            qtaim_octree_beta_cut_rect(st, owner, d, d1, d2, u, wu, lo[d2], va_out, lo[d], hi[d], x6, w6, sv_scr, acc, ovlp_b);
+        }
+        double vb_out = fmax(lo[d2], c2 + sv);
+        if (hi[d2] > vb_out) {
+            qtaim_octree_beta_cut_rect(st, owner, d, d1, d2, u, wu, vb_out, hi[d2], lo[d], hi[d], x6, w6, sv_scr, acc, ovlp_b);
+        }
+        double va = fmax(lo[d2], c2 - sv), vb = fmin(hi[d2], c2 + sv);
+        if (!(vb > va)) continue;
+
+        double sa = (va - c2) / sv, sb = (vb - c2) / sv;
+        if (sa < -1.0) sa = -1.0; else if (sa > 1.0) sa = 1.0;
+        if (sb < -1.0) sb = -1.0; else if (sb > 1.0) sb = 1.0;
+        double th_a = asin(sa), th_b = asin(sb);
+        double bps[8];
+        int n_bp = 0;
+        bps[n_bp++] = th_a;
+        double caps[2] = { fabs(c0 - lo[d]) / sv, fabs(hi[d] - c0) / sv };
+        for (int ic = 0; ic < 2; ++ic) {
+            if (caps[ic] > 0.0 && caps[ic] < 1.0) {
+                double tc = acos(caps[ic]);
+                if (tc > th_a + 1e-13 && tc < th_b - 1e-13) bps[n_bp++] = tc;
+                if (-tc > th_a + 1e-13 && -tc < th_b - 1e-13) bps[n_bp++] = -tc;
+            }
+        }
+        bps[n_bp++] = th_b;
+        for (int i = 0; i < n_bp - 1; ++i) {
+            for (int j = i + 1; j < n_bp; ++j) {
+                if (bps[j] < bps[i]) { double tmp = bps[i]; bps[i] = bps[j]; bps[j] = tmp; }
+            }
+        }
+
+        for (int ib = 0; ib < n_bp - 1; ++ib) {
+            double ta = bps[ib], tb = bps[ib + 1];
+            double lt = tb - ta;
+            if (!(lt > 1e-13)) continue;
+            for (int iv = 0; iv < 6; ++iv) {
+                double th = ta + lt * x6[iv];
+                double v = c2 + sv * sin(th);
+                double root = sv * cos(th);
+                double wuv = wu * lt * w6[iv] * root;
+                double t_in_lo = c0 - root, t_in_hi = c0 + root;
+                if (lo[d] < t_in_lo) {
+                    double seg_hi = (t_in_lo < hi[d]) ? t_in_lo : hi[d];
+                    double seg_l = seg_hi - lo[d];
+                    if (seg_l > 0.0) {
+                        for (int it = 0; it < 6; ++it) {
+                            double pt[3];
+                            pt[d] = lo[d] + seg_l * x6[it]; pt[d1] = u; pt[d2] = v;
+                            qtaim_octree_eval_point_accum(st, owner, pt, wuv * seg_l * w6[it], 1, sv_scr, acc, ovlp_b, NULL, NULL);
+                        }
+                    }
+                }
+                if (hi[d] > t_in_hi) {
+                    double seg_lo = (t_in_hi > lo[d]) ? t_in_hi : lo[d];
+                    double seg_l = hi[d] - seg_lo;
+                    if (seg_l > 0.0) {
+                        for (int it = 0; it < 6; ++it) {
+                            double pt[3];
+                            pt[d] = seg_lo + seg_l * x6[it]; pt[d1] = u; pt[d2] = v;
+                            qtaim_octree_eval_point_accum(st, owner, pt, wuv * seg_l * w6[it], 1, sv_scr, acc, ovlp_b, NULL, NULL);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    acc->n_leaves += 1;
+    acc->n_cut_cells += 1;
+}
+
+/* 1D finite-difference slope d(ts)/dx_ax for columns that cross (ol_c[iv], oh_c[iv]) without leaving the branch */
+static void qtaim_octree_saye_fd_slope(
+    const qtaim_octree_setup *st,
+    int d, int ax, int fix_ax,
+    double w, double w_lo, double w_hi,
+    const double fix_coord[4],
+    double t_lo, double t_hi,
+    const int32_t ol_c[4], const int32_t oh_c[4],
+    const int cross_mask[4],
+    const double ts_v[4],
+    double slope_out[4],
+    double *scratch,
+    int32_t *flags_out,
+    int64_t *esc_cnt)
+{
+    for (int iv = 0; iv < 4; ++iv) slope_out[iv] = 0.0;
+    double span = w_hi - w_lo;
+    if (!(span > 0.0)) return;
+    double dw = 1e-4 * span;
+    double w_a = (w + dw <= w_hi) ? (w + dw) : (w - dw);
+    double dw_a = w_a - w;
+    if (fabs(dw_a) == 0.0) return;
+
+    int done[4] = {0, 0, 0, 0};
+    for (int pass = 0; pass < 2; ++pass) {
+        double w_try = (pass == 0) ? w_a : (w - dw_a);
+        if (pass == 1 && (w_try < w_lo || w_try > w_hi)) break;
+        double dw_signed = w_try - w;
+        if (fabs(dw_signed) == 0.0) continue;
+
+        _Alignas(64) double fx[8], fy[8], fz[8];
+        int32_t fown[8], idx_map[4];
+        int32_t m = 0;
+        for (int iv = 0; iv < 4; ++iv) {
+            if (!cross_mask[iv] || done[iv]) continue;
+            double p0[3], p1[3];
+            p0[d] = t_lo; p0[ax] = w_try; p0[fix_ax] = fix_coord[iv];
+            p1[d] = t_hi; p1[ax] = w_try; p1[fix_ax] = fix_coord[iv];
+            fx[m] = p0[0]; fy[m] = p0[1]; fz[m] = p0[2];
+            fx[4 + m] = p1[0]; fy[4 + m] = p1[1]; fz[4 + m] = p1[2];
+            idx_map[m++] = iv;
+        }
+        if (m == 0) break;
+        /* Shift upper endpoints tightly after lower endpoints in one tile16 call */
+        for (int32_t j = 0; j < m; ++j) {
+            fx[m + j] = fx[4 + j]; fy[m + j] = fy[4 + j]; fz[m + j] = fz[4 + j];
+        }
+        qtaim_octree_flow_owner_tile16(st, 2 * m, fx, fy, fz, scratch, fown, flags_out, esc_cnt);
+
+        double bu[16], bv[16], bts[16];
+        int32_t bol[16], b_map[4], bm = 0;
+        int d1 = (d + 1) % 3;
+        for (int32_t j = 0; j < m; ++j) {
+            int iv = idx_map[j];
+            if (fown[j] == ol_c[iv] && fown[m + j] == oh_c[iv]) {
+                bu[bm] = (ax == d1) ? w_try : fix_coord[iv];
+                bv[bm] = (ax == d1) ? fix_coord[iv] : w_try;
+                bol[bm] = ol_c[iv];
+                b_map[bm++] = iv;
+            }
+        }
+        if (bm > 0) {
+            qtaim_bisect_axis_tile(st, d, bm, bu, bv, t_lo, t_hi, bol, bts, scratch, flags_out, esc_cnt);
+            for (int32_t j = 0; j < bm; ++j) {
+                int iv = b_map[j];
+                double cand = (bts[j] - ts_v[iv]) / dw_signed;
+                if (fabs(cand) < 50.0) slope_out[iv] = cand;
+                done[iv] = 1;
+            }
+        }
+    }
+}
+
+/* Evaluate surface flux along one v-interval on a side-face clipped cell */
+static void qtaim_octree_saye_side_flux_line(
+    const qtaim_octree_setup *st,
+    int d, int d1, int d2,
+    double u, double u_lo, double u_hi,
+    double v_lo, double v_hi,
+    double t_lo, double t_hi,
+    double w_u,
+    double lv,
+    const double vs_sub[4],
+    const double ts_v[4],
+    const double *D4_flat,
+    const double w4[4],
+    const int32_t ol_c[4], const int32_t oh_c[4],
+    const int sep_lo_c[4], const int sep_hi_c[4],
+    const int cross_c[4],
+    int use_d4_v,
+    double *scratch,
+    qtaim_octree_scratch_view *sv,
+    qtaim_octree_node_accum *acc_basins,
+    int32_t *flags_out,
+    int64_t *esc_cnt)
+{
+    if (!st->opts.compute_energy) return;
+    int active_mask[4] = {0, 0, 0, 0}, any = 0;
+    for (int iv = 0; iv < 4; ++iv) {
+        if (cross_c[iv] && !sep_lo_c[iv] && !sep_hi_c[iv]) {
+            active_mask[iv] = 1;
+            any = 1;
+        }
+    }
+    if (!any) {
+        /* Still emit pure-separatrix face flux if sep_hi_c is set without sep_lo_c */
+        for (int iv = 0; iv < 4; ++iv) {
+            if (cross_c[iv] && !sep_lo_c[iv] && sep_hi_c[iv]) {
+                double wuv = w_u * lv * w4[iv];
+                double ptS[3], dS_vec[3];
+                ptS[d] = ts_v[iv]; ptS[d1] = u; ptS[d2] = vs_sub[iv];
+                dS_vec[d] = wuv; dS_vec[d1] = 0.0; dS_vec[d2] = 0.0;
+                qtaim_octree_eval_surface_flux(st, ol_c[iv], oh_c[iv], ptS, dS_vec, sv,
+                                               &acc_basins[ol_c[iv]], &acc_basins[oh_c[iv]]);
+            }
+        }
+        return;
+    }
+
+    double hu_v[4] = {0, 0, 0, 0}, hv_v[4] = {0, 0, 0, 0};
+    qtaim_octree_saye_fd_slope(st, d, d1, d2, u, u_lo, u_hi, vs_sub, t_lo, t_hi,
+                               ol_c, oh_c, active_mask, ts_v, hu_v, scratch, flags_out, esc_cnt);
+    if (use_d4_v) {
+        for (int iv = 0; iv < 4; ++iv) {
+            double hv = 0.0;
+            for (int q = 0; q < 4; ++q) hv += (D4_flat[iv * 4 + q] / lv) * ts_v[q];
+            hv_v[iv] = hv;
+        }
+    } else {
+        double u_arr[4] = {u, u, u, u};
+        for (int iv = 0; iv < 4; ++iv) {
+            if (!active_mask[iv]) continue;
+            int one_mask[4] = {0, 0, 0, 0};
+            one_mask[iv] = 1;
+            double tmp_hv[4];
+            qtaim_octree_saye_fd_slope(st, d, d2, d1, vs_sub[iv], v_lo, v_hi, u_arr, t_lo, t_hi,
+                                       ol_c, oh_c, one_mask, ts_v, tmp_hv, scratch, flags_out, esc_cnt);
+            hv_v[iv] = tmp_hv[iv];
+        }
+    }
+
+    for (int iv = 0; iv < 4; ++iv) {
+        if (!cross_c[iv] || sep_lo_c[iv]) continue;
+        double wuv = w_u * lv * w4[iv];
+        double ptS[3], dS_vec[3];
+        ptS[d] = ts_v[iv]; ptS[d1] = u; ptS[d2] = vs_sub[iv];
+        dS_vec[d]  = wuv;
+        dS_vec[d1] = -wuv * hu_v[iv];
+        dS_vec[d2] = -wuv * hv_v[iv];
+        qtaim_octree_eval_surface_flux(st, ol_c[iv], oh_c[iv], ptS, dS_vec, sv,
+                                       &acc_basins[ol_c[iv]], &acc_basins[oh_c[iv]]);
+    }
+}
+
+/* Saye O(h^8) 4x4 height-function cut-cell volume & surface (∂Omega_A) quadrature */
+static void qtaim_octree_leaf_saye_cut(
+    const qtaim_octree_setup *st,
+    int d,
+    int32_t dom0,
+    int32_t dom1,
+    int check_beta,
+    const double lo[3],
+    const double hi[3],
+    double *scratch,
+    qtaim_octree_scratch_view *sv,
+    qtaim_octree_node_accum *acc_basins,
+    double *ovlp_basins,
+    int32_t *flags_out)
+{
+    int d1 = (d + 1) % 3, d2 = (d + 2) % 3;
+    double x4[4], w4[4], D4[4][4];
+    qtaim_gl4_diff(x4, w4, D4);
+    double hd = hi[d] - lo[d], h1 = hi[d1] - lo[d1], h2 = hi[d2] - lo[d2];
+    int32_t odim = st->ovlp_spec.ovlp_dim;
+    int64_t esc_cnt = 0;
+
+    /* Check if all 16 columns cross cleanly from lo[d] to hi[d] without side clipping */
+    double col_u[16], col_v[16];
+    int32_t o_lo[16], o_hi[16];
+    double x_lo[16], y_lo[16], z_lo[16], x_hi[16], y_hi[16], z_hi[16];
+    for (int iu = 0; iu < 4; ++iu) {
+        double u = lo[d1] + h1 * x4[iu];
+        for (int iv = 0; iv < 4; ++iv) {
+            int k = 4 * iu + iv;
+            double v = lo[d2] + h2 * x4[iv];
+            col_u[k] = u; col_v[k] = v;
+            double p0[3], p1[3];
+            p0[d] = lo[d]; p0[d1] = u; p0[d2] = v;
+            p1[d] = hi[d]; p1[d1] = u; p1[d2] = v;
+            x_lo[k] = p0[0]; y_lo[k] = p0[1]; z_lo[k] = p0[2];
+            x_hi[k] = p1[0]; y_hi[k] = p1[1]; z_hi[k] = p1[2];
+        }
+    }
+    qtaim_octree_flow_owner_tile16(st, 16, x_lo, y_lo, z_lo, scratch, o_lo, flags_out, &esc_cnt);
+    qtaim_octree_flow_owner_tile16(st, 16, x_hi, y_hi, z_hi, scratch, o_hi, flags_out, &esc_cnt);
+
+    int uniform_cut = 1;
+    int32_t ref_lo = o_lo[0], ref_hi = o_hi[0];
+    if (ref_lo < 0 || ref_hi < 0 || ref_lo == ref_hi) uniform_cut = 0;
+    for (int k = 0; k < 16 && uniform_cut; ++k) {
+        if (o_lo[k] != ref_lo || o_hi[k] != ref_hi) uniform_cut = 0;
+    }
+
+    if (uniform_cut) {
+        double hgrid[4][4], ts_vec[16];
+        qtaim_bisect_axis_tile(st, d, 16, col_u, col_v, lo[d], hi[d], o_lo, ts_vec,
+                               scratch, flags_out, &esc_cnt);
+        for (int iu = 0; iu < 4; ++iu) {
+            for (int iv = 0; iv < 4; ++iv) {
+                int k = 4 * iu + iv;
+                double ts = ts_vec[k];
+                hgrid[iu][iv] = ts;
+
+                double wuv = h1 * h2 * w4[iu] * w4[iv];
+                double l_lo = ts - lo[d], l_hi = hi[d] - ts;
+                double *ov_lo = (odim > 0) ? (ovlp_basins + (size_t)ref_lo * (size_t)odim) : NULL;
+                double *ov_hi = (odim > 0) ? (ovlp_basins + (size_t)ref_hi * (size_t)odim) : NULL;
+                for (int it = 0; it < 4; ++it) {
+                    double pt0[3], pt1[3];
+                    pt0[d] = lo[d] + l_lo * x4[it]; pt0[d1] = col_u[k]; pt0[d2] = col_v[k];
+                    pt1[d] = ts    + l_hi * x4[it]; pt1[d1] = col_u[k]; pt1[d2] = col_v[k];
+                    if (!check_beta || !qtaim_octree_pt_in_any_beta(st, pt0)) {
+                        qtaim_octree_eval_point_accum(st, ref_lo, pt0, wuv * l_lo * w4[it], 1, sv, &acc_basins[ref_lo], ov_lo, NULL, NULL);
+                    }
+                    if (!check_beta || !qtaim_octree_pt_in_any_beta(st, pt1)) {
+                        qtaim_octree_eval_point_accum(st, ref_hi, pt1, wuv * l_hi * w4[it], 1, sv, &acc_basins[ref_hi], ov_hi, NULL, NULL);
+                    }
+                }
+            }
+        }
+        /* Spectral 4x4 Lagrange differentiation for surface normal * dS on partial Omega */
+        for (int iu = 0; iu < 4; ++iu) {
+            for (int iv = 0; iv < 4; ++iv) {
+                double hu = 0.0, hv = 0.0;
+                for (int q = 0; q < 4; ++q) {
+                    hu += (D4[iu][q] / h1) * hgrid[q][iv];
+                    hv += (D4[iv][q] / h2) * hgrid[iu][q];
+                }
+                double wuv = h1 * h2 * w4[iu] * w4[iv];
+                double ptS[3], dS_vec[3];
+                ptS[d] = hgrid[iu][iv]; ptS[d1] = col_u[4 * iu + iv]; ptS[d2] = col_v[4 * iu + iv];
+                dS_vec[d]  = wuv;
+                dS_vec[d1] = -wuv * hu;
+                dS_vec[d2] = -wuv * hv;
+                qtaim_octree_eval_surface_flux(st, ref_lo, ref_hi, ptS, dS_vec, sv,
+                                               &acc_basins[ref_lo], &acc_basins[ref_hi]);
+            }
+        }
+        acc_basins[ref_lo].n_leaves += 1;
+        acc_basins[ref_lo].n_cut_cells += 1;
+        acc_basins[ref_lo].n_saddle_escapes += esc_cnt;
+        acc_basins[ref_lo].err_surf += 1e-8 * hd * h1 * h2;
+        return;
+    }
+
+    /* Side-face clipped path: for each u_i line, detect cap-face exits along v and split into smooth sub-intervals */
+    int32_t prim_b = (dom0 >= 0) ? dom0 : 0;
+    double sg_ts[4][4] = {{0}}, sg_u[4] = {0}, sg_v[4][4] = {{0}}, sg_lv[4] = {0}, sg_va[4] = {0}, sg_vb[4] = {0};
+    int32_t sg_ol[4] = {0}, sg_oh[4] = {0}, sg_sep_lo[4] = {0}, sg_has[4] = {0};
+    int all_single_interval = 1;
+    for (int iu = 0; iu < 4; ++iu) {
+        double u = lo[d1] + h1 * x4[iu];
+        sg_u[iu] = u;
+        double bps[20];
+        int n_bp = 0;
+        bps[n_bp++] = lo[d2];
+        double vs[9], px9[9], py9[9], pz9[9], qx9[9], qy9[9], qz9[9];
+        int32_t plo9[9], phi9[9];
+        for (int s = 0; s < 9; ++s) {
+            vs[s] = lo[d2] + (0.125 * (double)s) * h2;
+            double p0[3], p1[3];
+            p0[d] = lo[d]; p0[d1] = u; p0[d2] = vs[s];
+            p1[d] = hi[d]; p1[d1] = u; p1[d2] = vs[s];
+            px9[s] = p0[0]; py9[s] = p0[1]; pz9[s] = p0[2];
+            qx9[s] = p1[0]; qy9[s] = p1[1]; qz9[s] = p1[2];
+        }
+        qtaim_octree_flow_owner_tile16(st, 9, px9, py9, pz9, scratch, plo9, flags_out, &esc_cnt);
+        qtaim_octree_flow_owner_tile16(st, 9, qx9, qy9, qz9, scratch, phi9, flags_out, &esc_cnt);
+        for (int s = 0; s < 8; ++s) {
+            if (plo9[s] != plo9[s + 1] && n_bp < 18 && plo9[s] >= 0 && plo9[s + 1] >= 0) {
+                bps[n_bp++] = qtaim_bisect_cap_v(st, d, lo[d], u, vs[s], vs[s + 1], plo9[s],
+                                                   scratch, flags_out, &esc_cnt);
+            }
+            if (phi9[s] != phi9[s + 1] && n_bp < 18 && phi9[s] >= 0 && phi9[s + 1] >= 0) {
+                bps[n_bp++] = qtaim_bisect_cap_v(st, d, hi[d], u, vs[s], vs[s + 1], phi9[s],
+                                                   scratch, flags_out, &esc_cnt);
+            }
+        }
+        bps[n_bp++] = hi[d2];
+        for (int i = 0; i < n_bp - 1; ++i) {
+            for (int j = i + 1; j < n_bp; ++j) {
+                if (bps[j] < bps[i]) { double t = bps[i]; bps[i] = bps[j]; bps[j] = t; }
+            }
+        }
+        if (n_bp != 2) all_single_interval = 0;
+
+        for (int ib = 0; ib < n_bp - 1; ++ib) {
+            double va = bps[ib], vb = bps[ib + 1];
+            double lv = vb - va;
+            if (lv <= 1e-13 * h2) { all_single_interval = 0; continue; }
+
+            double vs_sub[4];
+            _Alignas(64) double cx[8], cy[8], cz[8];
+            int32_t cown[8];
+            for (int iv = 0; iv < 4; ++iv) {
+                vs_sub[iv] = va + lv * x4[iv];
+                double p0[3], p1[3];
+                p0[d] = lo[d]; p0[d1] = u; p0[d2] = vs_sub[iv];
+                p1[d] = hi[d]; p1[d1] = u; p1[d2] = vs_sub[iv];
+                cx[iv] = p0[0]; cy[iv] = p0[1]; cz[iv] = p0[2];
+                cx[4 + iv] = p1[0]; cy[4 + iv] = p1[1]; cz[4 + iv] = p1[2];
+            }
+            qtaim_octree_flow_owner_tile16(st, 8, cx, cy, cz, scratch, cown, flags_out, &esc_cnt);
+
+            int32_t ol_c[4], oh_c[4];
+            int sep_lo_c[4], sep_hi_c[4], cross_c[4];
+            int n_cross = 0, any_sep_hi = 0, same_pair = 1;
+            double bu[16], bv[16], bts[16], ts_v[4];
+            int32_t bol[16], bmap[4], bm = 0;
+
+            for (int iv = 0; iv < 4; ++iv) {
+                int32_t ol_raw = cown[iv], oh_raw = cown[4 + iv];
+                sep_lo_c[iv] = (ol_raw == QTAIM_OCTREE_OWNER_SEPARATRIX);
+                sep_hi_c[iv] = (oh_raw == QTAIM_OCTREE_OWNER_SEPARATRIX);
+                if (sep_hi_c[iv]) any_sep_hi = 1;
+                ol_c[iv] = (ol_raw < 0) ? prim_b : ol_raw;
+                oh_c[iv] = (oh_raw < 0) ? ((dom1 >= 0) ? dom1 : prim_b) : oh_raw;
+                cross_c[iv] = (ol_c[iv] != oh_c[iv]);
+                if (cross_c[iv]) {
+                    ++n_cross;
+                    if (ol_c[iv] != ol_c[0] || oh_c[iv] != oh_c[0] || sep_lo_c[iv] != sep_lo_c[0]) same_pair = 0;
+                    if (sep_lo_c[iv] || sep_hi_c[iv]) {
+                        ts_v[iv] = sep_lo_c[iv] ? lo[d] : hi[d];
+                    } else {
+                        bu[bm] = u; bv[bm] = vs_sub[iv]; bol[bm] = ol_c[iv];
+                        bmap[bm++] = iv;
+                    }
+                } else {
+                    same_pair = 0;
+                    ts_v[iv] = lo[d];
+                }
+            }
+
+            if (n_cross == 0) {
+                all_single_interval = 0;
+                for (int iv = 0; iv < 4; ++iv) {
+                    int32_t om = ol_c[iv];
+                    double *ov_m = (odim > 0) ? (ovlp_basins + (size_t)om * (size_t)odim) : NULL;
+                    double wuv = h1 * w4[iu] * lv * w4[iv];
+                    for (int it = 0; it < 4; ++it) {
+                        double pt[3];
+                        pt[d] = lo[d] + hd * x4[it]; pt[d1] = u; pt[d2] = vs_sub[iv];
+                        if (!check_beta || !qtaim_octree_pt_in_any_beta(st, pt)) {
+                            qtaim_octree_eval_point_accum(st, om, pt, wuv * hd * w4[it], 1, sv, &acc_basins[om], ov_m, NULL, NULL);
+                        }
+                    }
+                }
+            } else {
+                if (bm > 0) {
+                    qtaim_bisect_axis_tile(st, d, bm, bu, bv, lo[d], hi[d], bol, bts, scratch, flags_out, &esc_cnt);
+                    for (int j = 0; j < bm; ++j) ts_v[bmap[j]] = bts[j];
+                }
+
+                for (int iv = 0; iv < 4; ++iv) {
+                    double wuv = h1 * w4[iu] * lv * w4[iv];
+                    if (!cross_c[iv]) {
+                        int32_t om = ol_c[iv];
+                        double *ov_m = (odim > 0) ? (ovlp_basins + (size_t)om * (size_t)odim) : NULL;
+                        for (int it = 0; it < 4; ++it) {
+                            double pt[3];
+                            pt[d] = lo[d] + hd * x4[it]; pt[d1] = u; pt[d2] = vs_sub[iv];
+                            if (!check_beta || !qtaim_octree_pt_in_any_beta(st, pt)) {
+                                qtaim_octree_eval_point_accum(st, om, pt, wuv * hd * w4[it], 1, sv, &acc_basins[om], ov_m, NULL, NULL);
+                            }
+                        }
+                        continue;
+                    }
+                    double l0 = ts_v[iv] - lo[d], l1 = hi[d] - ts_v[iv];
+                    double *ov0 = (odim > 0) ? (ovlp_basins + (size_t)ol_c[iv] * (size_t)odim) : NULL;
+                    double *ov1 = (odim > 0) ? (ovlp_basins + (size_t)oh_c[iv] * (size_t)odim) : NULL;
+                    for (int it = 0; it < 4; ++it) {
+                        if (l0 > 0.0) {
+                            double pt0[3];
+                            pt0[d] = lo[d] + l0 * x4[it]; pt0[d1] = u; pt0[d2] = vs_sub[iv];
+                            if (!check_beta || !qtaim_octree_pt_in_any_beta(st, pt0)) {
+                                qtaim_octree_eval_point_accum(st, ol_c[iv], pt0, wuv * l0 * w4[it], 1, sv, &acc_basins[ol_c[iv]], ov0, NULL, NULL);
+                            }
+                        }
+                        if (l1 > 0.0) {
+                            double pt1[3];
+                            pt1[d] = ts_v[iv] + l1 * x4[it]; pt1[d1] = u; pt1[d2] = vs_sub[iv];
+                            if (!check_beta || !qtaim_octree_pt_in_any_beta(st, pt1)) {
+                                qtaim_octree_eval_point_accum(st, oh_c[iv], pt1, wuv * l1 * w4[it], 1, sv, &acc_basins[oh_c[iv]], ov1, NULL, NULL);
+                            }
+                        }
+                    }
+                }
+                if (all_single_interval && n_bp == 2 && ib == 0 && n_cross == 4 && same_pair && !any_sep_hi &&
+                    (iu == 0 || (ol_c[0] == sg_ol[0] && oh_c[0] == sg_oh[0] && sep_lo_c[0] == sg_sep_lo[0]))) {
+                    sg_has[iu] = 1;
+                    sg_ol[iu] = ol_c[0]; sg_oh[iu] = oh_c[0];
+                    sg_sep_lo[iu] = sep_lo_c[0]; sg_lv[iu] = lv;
+                    sg_va[iu] = va; sg_vb[iu] = vb;
+                    for (int iv = 0; iv < 4; ++iv) { sg_ts[iu][iv] = ts_v[iv]; sg_v[iu][iv] = vs_sub[iv]; }
+                } else {
+                    all_single_interval = 0;
+                    qtaim_octree_saye_side_flux_line(
+                        st, d, d1, d2, u, lo[d1], hi[d1], va, vb, lo[d], hi[d],
+                        h1 * w4[iu], lv, vs_sub, ts_v, &D4[0][0], w4,
+                        ol_c, oh_c, sep_lo_c, sep_hi_c, cross_c, (n_cross == 4 && same_pair),
+                        scratch, sv, acc_basins, flags_out, &esc_cnt);
+                }
+            }
+        }
+    }
+    if (all_single_interval && sg_has[0] && sg_has[1] && sg_has[2] && sg_has[3]) {
+        if (st->opts.compute_energy) {
+            for (int iu = 0; iu < 4; ++iu) {
+                if (sg_sep_lo[iu]) continue;
+                for (int iv = 0; iv < 4; ++iv) {
+                    double hv = 0.0, hu = 0.0;
+                    for (int q = 0; q < 4; ++q) {
+                        hv += (D4[iv][q] / h2) * sg_ts[iu][q];
+                        hu += (D4[iu][q] / h1) * sg_ts[q][iv];
+                    }
+                    double wuv = h1 * h2 * w4[iu] * w4[iv];
+                    double ptS[3], dS_vec[3];
+                    ptS[d] = sg_ts[iu][iv]; ptS[d1] = sg_u[iu]; ptS[d2] = sg_v[iu][iv];
+                    dS_vec[d]  = wuv;
+                    dS_vec[d1] = -wuv * hu;
+                    dS_vec[d2] = -wuv * hv;
+                    qtaim_octree_eval_surface_flux(st, sg_ol[iu], sg_oh[iu], ptS, dS_vec, sv,
+                                                   &acc_basins[sg_ol[iu]], &acc_basins[sg_oh[iu]]);
+                }
+            }
+        }
+    } else {
+        for (int iu = 0; iu < 4; ++iu) {
+            if (!sg_has[iu]) continue;
+            int32_t ol_a[4] = {sg_ol[iu], sg_ol[iu], sg_ol[iu], sg_ol[iu]};
+            int32_t oh_a[4] = {sg_oh[iu], sg_oh[iu], sg_oh[iu], sg_oh[iu]};
+            int sl_a[4] = {sg_sep_lo[iu], sg_sep_lo[iu], sg_sep_lo[iu], sg_sep_lo[iu]};
+            int sh_a[4] = {0, 0, 0, 0}, cr_a[4] = {1, 1, 1, 1};
+            qtaim_octree_saye_side_flux_line(
+                st, d, d1, d2, sg_u[iu], lo[d1], hi[d1], sg_va[iu], sg_vb[iu], lo[d], hi[d],
+                h1 * w4[iu], sg_lv[iu], sg_v[iu], sg_ts[iu], &D4[0][0], w4,
+                ol_a, oh_a, sl_a, sh_a, cr_a, 1, scratch, sv, acc_basins, flags_out, &esc_cnt);
+        }
+    }
+    acc_basins[prim_b].n_leaves += 1;
+    acc_basins[prim_b].n_cut_cells += 1;
+    acc_basins[prim_b].n_saddle_escapes += esc_cnt;
+    acc_basins[prim_b].err_surf += 1e-6 * hd * h1 * h2;
+}
+
+typedef struct qtaim_octree_cell_frame {
+    double  lo[3];
+    double  hi[3];
+    int32_t depth;
+} qtaim_octree_cell_frame;
+
+typedef struct qtaim_octree_cell_cls {
+    double  ctr[3];
+    int32_t own[16];
+    int32_t uniq[9];
+    int32_t n_uniq;
+    int32_t sep_hit;
+    int32_t n_beta_cross;
+    int32_t beta_b;
+    int64_t esc_cnt;
+    int32_t need_split;
+    int32_t skip_inside_beta;
+} qtaim_octree_cell_cls;
+
+static void qtaim_octree_classify_cell(
+    const qtaim_octree_setup *st,
+    const qtaim_octree_cell_frame *cur,
+    int32_t depth_cap,
+    double tol_N,
+    int32_t beta_max_depth,
+    int can_push,
+    double *scratch,
+    qtaim_octree_scratch_view *sv,
+    int32_t *flags_out,
+    qtaim_octree_cell_cls *out)
+{
+    memset(out, 0, sizeof(*out));
+    out->beta_b = -1;
+    double hx = cur->hi[0] - cur->lo[0], hy = cur->hi[1] - cur->lo[1], hz = cur->hi[2] - cur->lo[2];
+    double hmax = fmax(hx, fmax(hy, hz));
+    double hdiag = 0.5 * sqrt(hx * hx + hy * hy + hz * hz);
+    for (int c = 0; c < 3; ++c) out->ctr[c] = 0.5 * (cur->lo[c] + cur->hi[c]);
+
+    /* 1. Check CGA beta-spheres: skip strictly interior cells (already integrated in beta.c) */
+    for (int32_t b = 0; b < st->n_basins; ++b) {
+        int bv = qtaim_box_vs_beta(&st->betas[b], cur->lo, cur->hi);
+        if (bv == 1) { out->skip_inside_beta = 1; return; }
+        if (bv == -1) { ++out->n_beta_cross; out->beta_b = b; }
+    }
+
+    /* 2. Classify 8 corners + center in a single 16-wide SoA tile */
+    _Alignas(64) double px[16], py[16], pz[16];
+    for (int ic = 0; ic < 8; ++ic) {
+        px[ic] = (ic & 1) ? cur->hi[0] : cur->lo[0];
+        py[ic] = (ic & 2) ? cur->hi[1] : cur->lo[1];
+        pz[ic] = (ic & 4) ? cur->hi[2] : cur->lo[2];
+    }
+    px[8] = out->ctr[0]; py[8] = out->ctr[1]; pz[8] = out->ctr[2];
+    int32_t cell_flags = 0;
+    qtaim_octree_flow_owner_tile16(st, 9, px, py, pz, scratch, out->own, &cell_flags, &out->esc_cnt);
+    *flags_out |= cell_flags;
+
+    for (int ic = 0; ic < 9; ++ic) {
+        if (out->own[ic] == QTAIM_OCTREE_OWNER_SEPARATRIX) { out->sep_hit = 1; continue; }
+        if (out->own[ic] < 0) continue;
+        int seen = 0;
+        for (int k = 0; k < out->n_uniq; ++k) if (out->uniq[k] == out->own[ic]) { seen = 1; break; }
+        if (!seen) out->uniq[out->n_uniq++] = out->own[ic];
+    }
+
+    /* 3. Check proximity to saddles & non-beta attractors */
+    int near_saddle = 0, near_nonbeta = 0;
+    double min_rsad = 1e30;
+    for (int32_t s = 0; s < st->n_saddles; ++s) {
+        const qtaim_octree_saddle *sd = &st->saddles[s];
+        if (!sd->active) continue;
+        double dx = out->ctr[0] - sd->xyz[0], dy = out->ctr[1] - sd->xyz[1], dz = out->ctr[2] - sd->xyz[2];
+        double dist = sqrt(dx * dx + dy * dy + dz * dz);
+        if (dist <= 1.25 * hdiag + 2.0 * sd->r_saddle) {
+            near_saddle = 1;
+            if (sd->r_saddle < min_rsad) min_rsad = sd->r_saddle;
+        }
+    }
+    for (int32_t b = 0; b < st->n_basins; ++b) {
+        if (st->betas[b].active) continue;
+        double dx = out->ctr[0] - st->attr_xyz[3 * b + 0];
+        double dy = out->ctr[1] - st->attr_xyz[3 * b + 1];
+        double dz = out->ctr[2] - st->attr_xyz[3 * b + 2];
+        if (sqrt(dx * dx + dy * dy + dz * dz) <= 1.25 * hdiag) { near_nonbeta = 1; break; }
+    }
+
+    /* Estimate density only when deciding mixed-cell refinement */
+    double max_rho_est = 0.0;
+    if (cur->depth < depth_cap && (out->n_uniq > 1 || out->sep_hit)) {
+        qtaim_eval_density_point_buf(st->wfn, out->ctr, 0, sv->ao_scratch, &max_rho_est, NULL, NULL, NULL, NULL, NULL);
+        for (int ic = 0; ic < 8; ++ic) {
+            double ptc[3] = {px[ic], py[ic], pz[ic]}, rc = 0.0;
+            qtaim_eval_density_point_buf(st->wfn, ptc, 0, sv->ao_scratch, &rc, NULL, NULL, NULL, NULL, NULL);
+            if (rc > max_rho_est) max_rho_est = rc;
+        }
+    }
+
+    if (can_push && cur->depth < depth_cap) {
+        if (out->n_beta_cross > 0 && out->beta_b >= 0 && cur->depth < beta_max_depth &&
+            (out->n_beta_cross > 1 || hmax > 0.25 * st->betas[out->beta_b].radius)) {
+            out->need_split = 1;
+        } else if (cur->depth < st->max_depth) {
+            if (out->n_uniq > 2) out->need_split = 1;
+            else if (out->n_beta_cross > 0 && (out->n_uniq > 1 || out->sep_hit)) out->need_split = 1;
+            else if ((near_saddle || near_nonbeta) && hmax > 0.35 * fmin(0.05, min_rsad)) out->need_split = 1;
+            else if ((out->n_uniq > 1 || out->sep_hit) && max_rho_est * hx * hy * hz > 50.0 * tol_N) out->need_split = 1;
+        }
+    }
+}
+
+/* Evaluate one octree cell recursively in strict Morton child order (0..7) */
+static int32_t qtaim_octree_eval_cell_stack(
+    const qtaim_octree_setup *st,
+    const double root_lo[3],
+    const double root_hi[3],
+    int32_t start_depth,
+    double *scratch,
+    qtaim_octree_scratch_view *sv,
+    qtaim_octree_node_accum *acc_basins,
+    double *ovlp_basins,
+    int32_t *flags_out)
+{
+    const int32_t stk_cap = 256;
+    qtaim_octree_cell_frame *stk = (qtaim_octree_cell_frame *)malloc((size_t)stk_cap * sizeof(*stk));
+    if (!stk) return QTAIM_ERR_NOMEM;
+
+    int sp = 0;
+    for (int c = 0; c < 3; ++c) { stk[0].lo[c] = root_lo[c]; stk[0].hi[c] = root_hi[c]; }
+    stk[0].depth = start_depth;
+    ++sp;
+
+    double tol_N = (st->opts.tol_N > 0.0) ? st->opts.tol_N : 1e-5;
+    double tol_E = (st->opts.tol_E > 0.0) ? st->opts.tol_E : 1e-4;
+    double leaf_tol_N = tol_N / 64.0;
+    double leaf_tol_E = tol_E / 128.0;
+    int32_t beta_max_depth = (st->max_depth + 3 <= QTAIM_OCTREE_MAX_DEPTH) ? (st->max_depth + 3) : QTAIM_OCTREE_MAX_DEPTH;
+    if (beta_max_depth > 10) beta_max_depth = 10;
+
+    while (sp > 0) {
+        qtaim_octree_cell_frame cur = stk[--sp];
+        qtaim_octree_cell_cls cls;
+        qtaim_octree_classify_cell(st, &cur, beta_max_depth > st->max_depth ? beta_max_depth : st->max_depth,
+                                   tol_N, beta_max_depth, (sp + 8 <= stk_cap), scratch, sv, flags_out, &cls);
+        if (cls.skip_inside_beta) continue;
+        if (cls.sep_hit) {
+            acc_basins[cls.n_uniq > 0 ? cls.uniq[0] : 0].n_sep_delegated += 1;
+        }
+
+        int need_split = cls.need_split;
+        if (!need_split && cls.n_uniq == 1 && !cls.sep_hit && cls.n_beta_cross == 0) {
+            int32_t b0 = cls.uniq[0];
+            double errN = 0.0, errE = 0.0;
+            double *ov0 = (st->ovlp_spec.ovlp_dim > 0) ? (ovlp_basins + (size_t)b0 * (size_t)st->ovlp_spec.ovlp_dim) : NULL;
+            /* Peek 3x3x3 vs 4x4x4 quadrature error inside leaf_interior */
+            qtaim_octree_node_accum tmp;
+            memset(&tmp, 0, sizeof(tmp));
+            double *ov_tmp = (st->ovlp_spec.ovlp_dim > 0)
+                           ? (double *)calloc((size_t)st->ovlp_spec.ovlp_dim, sizeof(double)) : NULL;
+            qtaim_octree_leaf_interior(st, b0, cur.lo, cur.hi, sv, &tmp, ov_tmp, &errN, &errE);
+            if ((errN > leaf_tol_N || (st->opts.compute_energy && errE > leaf_tol_E)) &&
+                cur.depth < st->max_depth && sp + 8 <= stk_cap) {
+                free(ov_tmp);
+                need_split = 1;
+            } else {
+                acc_basins[b0].N += tmp.N;
+                for (int c = 0; c < 3; ++c) acc_basins[b0].dip[c] += tmp.dip[c];
+                acc_basins[b0].vol += tmp.vol;
+                acc_basins[b0].G += tmp.G;
+                acc_basins[b0].K += tmp.K;
+                acc_basins[b0].V_atom += tmp.V_atom;
+                acc_basins[b0].V_pot  += tmp.V_pot;
+                acc_basins[b0].err_quad += tmp.err_quad;
+                acc_basins[b0].err_round_abs += tmp.err_round_abs;
+                acc_basins[b0].n_leaves += tmp.n_leaves;
+                acc_basins[b0].n_saddle_escapes += cls.esc_cnt;
+                if (ov_tmp && ov0) {
+                    for (int32_t oi = 0; oi < st->ovlp_spec.ovlp_dim; ++oi) ov0[oi] += ov_tmp[oi];
+                }
+                free(ov_tmp);
+                continue;
+            }
+        }
+
+        if (need_split) {
+            /* Push in reverse Morton order (7..0) so pop visits 0..7 in ascending Z-order */
+            for (int oct = 7; oct >= 0; --oct) {
+                qtaim_octree_cell_frame ch;
+                ch.depth = cur.depth + 1;
+                for (int c = 0; c < 3; ++c) {
+                    int bit = (oct >> c) & 1;
+                    ch.lo[c] = bit ? cls.ctr[c] : cur.lo[c];
+                    ch.hi[c] = bit ? cur.hi[c] : cls.ctr[c];
+                }
+                stk[sp++] = ch;
+            }
+            continue;
+        }
+
+        if (cls.n_beta_cross == 1 && cls.n_uniq <= 1 && !cls.sep_hit) {
+            int32_t b0 = (cls.n_uniq == 1) ? cls.uniq[0] : cls.beta_b;
+            double *ov0 = (st->ovlp_spec.ovlp_dim > 0) ? (ovlp_basins + (size_t)b0 * (size_t)st->ovlp_spec.ovlp_dim) : NULL;
+            qtaim_octree_leaf_beta_cut(st, b0, &st->betas[cls.beta_b], cur.lo, cur.hi, sv, &acc_basins[b0], ov0);
+            acc_basins[b0].n_saddle_escapes += cls.esc_cnt;
+            continue;
+        }
+
+        /* Leaf Saye cut-cell (n_uniq >= 2 or sep_hit): pick height axis from corner polarity */
+        int32_t dom0 = (cls.n_uniq >= 1) ? cls.uniq[0] : 0;
+        int32_t dom1 = (cls.n_uniq >= 2) ? cls.uniq[1] : ((dom0 + 1) % st->n_basins);
+        double dir_s[3] = {0.0, 0.0, 0.0};
+        for (int ic = 0; ic < 8; ++ic) {
+            double sg = (cls.own[ic] == dom0) ? 1.0 : ((cls.own[ic] == dom1) ? -1.0 : 0.0);
+            for (int c = 0; c < 3; ++c) dir_s[c] += sg * (((ic >> c) & 1) ? 0.5 : -0.5);
+        }
+        int d = 0;
+        if (fabs(dir_s[1]) > fabs(dir_s[0])) d = 1;
+        if (fabs(dir_s[2]) > fabs(dir_s[d])) d = 2;
+        if (dir_s[0] == 0.0 && dir_s[1] == 0.0 && dir_s[2] == 0.0 && st->n_saddles > 0) {
+            /* Fall back to unstable eigenvector axis of nearest saddle */
+            double bd = 1e300; int best_s = 0;
+            for (int32_t s = 0; s < st->n_saddles; ++s) {
+                double dx = cls.ctr[0] - st->saddles[s].xyz[0];
+                double dy = cls.ctr[1] - st->saddles[s].xyz[1];
+                double dz = cls.ctr[2] - st->saddles[s].xyz[2];
+                double dd = dx * dx + dy * dy + dz * dz;
+                if (dd < bd) { bd = dd; best_s = s; }
+            }
+            const double *ev = st->saddles[best_s].evecs;
+            double ax = fabs(ev[0 * 3 + 2]), ay = fabs(ev[1 * 3 + 2]), az = fabs(ev[2 * 3 + 2]);
+            d = (ay > ax) ? ((az > ay) ? 2 : 1) : ((az > ax) ? 2 : 0);
+        }
+        qtaim_octree_leaf_saye_cut(st, d, dom0, dom1, cls.n_beta_cross > 0, cur.lo, cur.hi, scratch, sv,
+                                   acc_basins, ovlp_basins, flags_out);
+        acc_basins[dom0].n_saddle_escapes += cls.esc_cnt;
+    }
+
+    free(stk);
+    return QTAIM_OK;
+}
+
+/* Integrate outer box face flux dV_box AND exterior R^3 \ D_box integral via s = 1/t in (0, 1] */
+static void qtaim_octree_eval_root_exterior_faces(
+    const qtaim_octree_setup *st,
+    uint32_t ix, uint32_t iy, uint32_t iz,
+    uint32_t n_side,
+    const double rlo[3], const double rhi[3],
+    double *scratch,
+    qtaim_octree_scratch_view *sv,
+    qtaim_octree_node_accum *acc_basins,
+    double *ovlp_basins,
+    int32_t *flags_out)
+{
+    if (!st->opts.compute_energy && st->wfn->nelec <= 0.0) return;
+    double x6[6], w6[6], x4[4], w4[4];
+    qtaim_gl_unit(6, x6, w6);
+    qtaim_gl_unit(4, x4, w4);
+    int64_t esc_cnt = 0;
+
+    double alpha_min = 1e300;
+    for (int32_t k = 0; k < st->n_group; ++k) {
+        double a = st->wfn->terms[st->lead[k]].alpha;
+        if (a > 0.0 && a < alpha_min) alpha_min = a;
+    }
+    for (int32_t k = 0; k < st->wfn->n_edf; ++k) {
+        double a = st->wfn->edf_terms[k].alpha;
+        if (a > 0.0 && a < alpha_min) alpha_min = a;
+    }
+    double panel_a[4], panel_b[4];
+    int n_panels = 1;
+    panel_a[0] = 0.0; panel_b[0] = 1.0;
+    if (alpha_min < 1e200 && 2.0 * alpha_min * st->box_halfwidth * st->box_halfwidth < 12.0) {
+        double r_tail = sqrt(16.0 / (2.0 * alpha_min));
+        double s_min = fmax(1e-15, fmin(0.25, st->box_halfwidth / r_tail));
+        double s1 = s_min, s2 = pow(s_min, 2.0 / 3.0), s3 = pow(s_min, 1.0 / 3.0);
+        n_panels = 4;
+        panel_a[0] = 0.0; panel_b[0] = s1;
+        panel_a[1] = s1;  panel_b[1] = s2;
+        panel_a[2] = s2;  panel_b[2] = s3;
+        panel_a[3] = s3;  panel_b[3] = 1.0;
+    }
+
+    uint32_t idx3[3] = {ix, iy, iz};
+    for (int ax = 0; ax < 3; ++ax) {
+        int a1 = (ax + 1) % 3, a2 = (ax + 2) % 3;
+        double h1 = rhi[a1] - rlo[a1], h2 = rhi[a2] - rlo[a2];
+        double area = h1 * h2;
+        for (int side = 0; side < 2; ++side) {
+            if ((side == 0 && idx3[ax] != 0) || (side == 1 && idx3[ax] + 1 != n_side)) continue;
+            double face_coord = (side == 0) ? rlo[ax] : rhi[ax];
+            double n_sgn = (side == 0) ? -1.0 : 1.0;
+
+            double fpts[36][3], fwts[36];
+            int32_t fown[36];
+            for (int blk = 0; blk < 3; ++blk) {
+                _Alignas(64) double fx[16], fy[16], fz[16];
+                int32_t bo[16];
+                int32_t m = 0;
+                for (int k = 12 * blk; k < 12 * (blk + 1); ++k) {
+                    int i = k / 6, j = k % 6;
+                    fpts[k][ax] = face_coord;
+                    fpts[k][a1] = rlo[a1] + h1 * x6[i];
+                    fpts[k][a2] = rlo[a2] + h2 * x6[j];
+                    fwts[k] = area * w6[i] * w6[j];
+                    fx[m] = fpts[k][0]; fy[m] = fpts[k][1]; fz[m] = fpts[k][2];
+                    ++m;
+                }
+                qtaim_octree_flow_owner_tile16(st, m, fx, fy, fz, scratch, bo, flags_out, &esc_cnt);
+                for (int j = 0; j < m; ++j) fown[12 * blk + j] = bo[j];
+            }
+
+            if (st->opts.compute_energy) {
+                for (int k = 0; k < 36; ++k) {
+                    int32_t ob = (fown[k] >= 0 && fown[k] < st->n_basins) ? fown[k] : 0;
+                    double flux[3] = {0.0, 0.0, 0.0};
+                    int32_t pa = (st->attr_atom[ob] >= 0) ? st->attr_atom[ob] : -2;
+                    qtaim_eval_maxwell_point_ext(
+                        st->wfn, fpts[k], 0.0, pa, NULL, st->idx_xp1, st->idx_yp1, st->idx_zp1,
+                        sv->mode_scratch, NULL, NULL, NULL, NULL, NULL, NULL, flux);
+                    acc_basins[ob].dV_box += fwts[k] * n_sgn * flux[ax];
+                }
+            }
+
+            /* Evaluate 4 face rays x 4 radial GL points = 16 points per tile16 batch over each radial panel */
+            for (int ip = 0; ip < n_panels; ++ip) {
+                double sa = panel_a[ip], ls = panel_b[ip] - sa;
+                for (int grp = 0; grp < 9; ++grp) {
+                    _Alignas(64) double ex[16], ey[16], ez[16];
+                    int32_t eown[16];
+                    for (int fk = 0; fk < 4; ++fk) {
+                        int k = 4 * grp + fk;
+                        double d_vec[3] = {fpts[k][0] - st->box_ctr[0], fpts[k][1] - st->box_ctr[1], fpts[k][2] - st->box_ctr[2]};
+                        for (int is = 0; is < 4; ++is) {
+                            int m = 4 * fk + is;
+                            double s = sa + ls * x4[is];
+                            double inv_s = 1.0 / s;
+                            ex[m] = st->box_ctr[0] + d_vec[0] * inv_s;
+                            ey[m] = st->box_ctr[1] + d_vec[1] * inv_s;
+                            ez[m] = st->box_ctr[2] + d_vec[2] * inv_s;
+                        }
+                    }
+                    qtaim_octree_flow_owner_tile16(st, 16, ex, ey, ez, scratch, eown, flags_out, &esc_cnt);
+                    for (int fk = 0; fk < 4; ++fk) {
+                        int k = 4 * grp + fk;
+                        int32_t ob = (fown[k] >= 0 && fown[k] < st->n_basins) ? fown[k] : 0;
+                        double d_vec[3] = {fpts[k][0] - st->box_ctr[0], fpts[k][1] - st->box_ctr[1], fpts[k][2] - st->box_ctr[2]};
+                        double r_dot_n = d_vec[ax] * n_sgn;
+                        for (int is = 0; is < 4; ++is) {
+                            int m = 4 * fk + is;
+                            int32_t eb = (eown[m] >= 0 && eown[m] < st->n_basins) ? eown[m] : ob;
+                            double s = sa + ls * x4[is], s2 = s * s, s4 = s2 * s2;
+                            double w_ext = (fwts[k] * r_dot_n * ls * w4[is]) / s4;
+                            double pt_e[3] = {ex[m], ey[m], ez[m]};
+                            double *ov_e = (st->ovlp_spec.ovlp_dim > 0)
+                                         ? (ovlp_basins + (size_t)eb * (size_t)st->ovlp_spec.ovlp_dim) : NULL;
+                            double n_prev = acc_basins[eb].N;
+                            double u_prev = acc_basins[eb].V_atom;
+                            qtaim_octree_eval_point_accum(st, eb, pt_e, w_ext, 1,
+                                                          sv, &acc_basins[eb], ov_e, NULL, NULL);
+                            double dn_ext = acc_basins[eb].N - n_prev;
+                            double du_ext = acc_basins[eb].V_atom - u_prev;
+                            double t_leg = 2.0 * x4[is] - 1.0;
+                            double p3 = 0.5 * (5.0 * t_leg * t_leg * t_leg - 3.0 * t_leg);
+                            acc_basins[eb].V_atom_ext += du_ext;
+                            acc_basins[eb].err_tail += fabs((dn_ext + du_ext) * 3.5 * p3);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+QTAIM_INTERNAL int32_t qtaim_octree_expand_root(
+    const qtaim_octree_setup *st,
+    int64_t root_idx,
+    int32_t exp_depth,
+    double *scratch,
+    int32_t max_tasks,
+    qtaim_octree_subtask *tasks_out,
+    int32_t *n_tasks_out,
+    int64_t *sep_basins_out,
+    int32_t *flags_out)
+{
+    uint32_t ix = 0, iy = 0, iz = 0;
+    qtaim_octree_decode_morton3d((uint64_t)root_idx, &ix, &iy, &iz);
+    uint32_t n_side = 1u << (uint32_t)st->base_depth;
+    double step = (st->box_hi[0] - st->box_lo[0]) / (double)n_side;
+    double rlo[3] = {
+        st->box_lo[0] + (double)ix * step,
+        st->box_lo[1] + (double)iy * step,
+        st->box_lo[2] + (double)iz * step
+    };
+    double rhi[3] = { rlo[0] + step, rlo[1] + step, rlo[2] + step };
+
+    const int32_t stk_cap = 256;
+    qtaim_octree_cell_frame *stk = (qtaim_octree_cell_frame *)malloc((size_t)stk_cap * sizeof(*stk));
+    if (!stk) return QTAIM_ERR_NOMEM;
+
+    qtaim_octree_scratch_view sv;
+    qtaim_octree_split_scratch(st, scratch, &sv);
+
+    int sp = 0;
+    for (int c = 0; c < 3; ++c) { stk[0].lo[c] = rlo[c]; stk[0].hi[c] = rhi[c]; }
+    stk[0].depth = st->base_depth;
+    ++sp;
+
+    double tol_N = (st->opts.tol_N > 0.0) ? st->opts.tol_N : 1e-5;
+    int32_t beta_max_depth = (st->max_depth + 3 <= QTAIM_OCTREE_MAX_DEPTH) ? (st->max_depth + 3) : QTAIM_OCTREE_MAX_DEPTH;
+    if (beta_max_depth > 10) beta_max_depth = 10;
+
+    int32_t nt = 0;
+    while (sp > 0) {
+        qtaim_octree_cell_frame cur = stk[--sp];
+        if (cur.depth >= exp_depth || nt + sp + 8 > max_tasks) {
+            if (nt < max_tasks) {
+                tasks_out[nt].root_idx = root_idx;
+                for (int c = 0; c < 3; ++c) { tasks_out[nt].lo[c] = cur.lo[c]; tasks_out[nt].hi[c] = cur.hi[c]; }
+                tasks_out[nt].depth = cur.depth;
+                ++nt;
+            }
+            continue;
+        }
+        qtaim_octree_cell_cls cls;
+        qtaim_octree_classify_cell(st, &cur, exp_depth, tol_N, beta_max_depth, (sp + 8 <= stk_cap),
+                                   scratch, &sv, flags_out, &cls);
+        if (cls.skip_inside_beta) continue;
+        if (cls.need_split) {
+            if (cls.sep_hit && sep_basins_out) {
+                sep_basins_out[cls.n_uniq > 0 ? cls.uniq[0] : 0] += 1;
+            }
+            for (int oct = 7; oct >= 0; --oct) {
+                qtaim_octree_cell_frame ch;
+                ch.depth = cur.depth + 1;
+                for (int c = 0; c < 3; ++c) {
+                    int bit = (oct >> c) & 1;
+                    ch.lo[c] = bit ? cls.ctr[c] : cur.lo[c];
+                    ch.hi[c] = bit ? cur.hi[c] : cls.ctr[c];
+                }
+                stk[sp++] = ch;
+            }
+        } else if (nt < max_tasks) {
+            tasks_out[nt].root_idx = root_idx;
+            for (int c = 0; c < 3; ++c) { tasks_out[nt].lo[c] = cur.lo[c]; tasks_out[nt].hi[c] = cur.hi[c]; }
+            tasks_out[nt].depth = cur.depth;
+            ++nt;
+        }
+    }
+    *n_tasks_out = nt;
+    free(stk);
+    return QTAIM_OK;
+}
+
+QTAIM_INTERNAL int32_t qtaim_octree_eval_subcell(
+    const qtaim_octree_setup *st,
+    const qtaim_octree_subtask *task,
+    double *scratch,
+    qtaim_octree_node_accum *acc_basins,
+    double *ovlp_basins,
+    int32_t *flags_out)
+{
+    memset(acc_basins, 0, (size_t)st->n_basins * sizeof(*acc_basins));
+    if (st->ovlp_spec.ovlp_dim > 0 && ovlp_basins) {
+        memset(ovlp_basins, 0, (size_t)st->n_basins * (size_t)st->ovlp_spec.ovlp_dim * sizeof(double));
+    }
+    qtaim_octree_scratch_view sv;
+    qtaim_octree_split_scratch(st, scratch, &sv);
+    return qtaim_octree_eval_cell_stack(st, task->lo, task->hi, task->depth, scratch, &sv,
+                                        acc_basins, ovlp_basins, flags_out);
+}
+
+QTAIM_INTERNAL void qtaim_octree_eval_root_ext(
+    const qtaim_octree_setup *st,
+    int64_t root_idx,
+    double *scratch,
+    qtaim_octree_node_accum *acc_basins,
+    double *ovlp_basins,
+    int32_t *flags_out)
+{
+    memset(acc_basins, 0, (size_t)st->n_basins * sizeof(*acc_basins));
+    if (st->ovlp_spec.ovlp_dim > 0 && ovlp_basins) {
+        memset(ovlp_basins, 0, (size_t)st->n_basins * (size_t)st->ovlp_spec.ovlp_dim * sizeof(double));
+    }
+    uint32_t ix = 0, iy = 0, iz = 0;
+    qtaim_octree_decode_morton3d((uint64_t)root_idx, &ix, &iy, &iz);
+    uint32_t n_side = 1u << (uint32_t)st->base_depth;
+    if (!(ix == 0 || ix + 1 == n_side || iy == 0 || iy + 1 == n_side || iz == 0 || iz + 1 == n_side)) return;
+
+    double step = (st->box_hi[0] - st->box_lo[0]) / (double)n_side;
+    double rlo[3] = {
+        st->box_lo[0] + (double)ix * step,
+        st->box_lo[1] + (double)iy * step,
+        st->box_lo[2] + (double)iz * step
+    };
+    double rhi[3] = { rlo[0] + step, rlo[1] + step, rlo[2] + step };
+    qtaim_octree_scratch_view sv;
+    qtaim_octree_split_scratch(st, scratch, &sv);
+    qtaim_octree_eval_root_exterior_faces(st, ix, iy, iz, n_side, rlo, rhi, scratch, &sv,
+                                          acc_basins, ovlp_basins, flags_out);
+}
+
+/* ==================== END src/qtaim_octree_saye.c ==================== */
+
+/* ==================== BEGIN src/qtaim_octree_reduce.c ==================== */
+/*
+ * qtaim_octree_reduce.c — Unforced Error Struct, MPI-Free (shard_id, n_shards) Morton Reduction,
+ *                         & Public qtaim_integrate_basins_octree Entry Points
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+
+
+void qtaim_octree_options_init(qtaim_octree_options *opts)
+{
+    if (!opts) return;
+    memset(opts, 0, sizeof(*opts));
+    opts->box_halfwidth = 16.0;
+    opts->r_beta = 0.60;
+    opts->r_saddle = 0.05;
+    opts->tol_N = 1e-5;
+    opts->tol_E = 1e-4;
+    opts->base_depth = 3;
+    opts->max_depth = 7;
+    opts->lebedev_order = QTAIM_OCTREE_LEB_110;
+    opts->compute_energy = 1;
+    opts->shard_id = 0;
+    opts->n_shards = 1;
+    opts->nuclear_only = 0;
+}
+
+static void qtaim_octree_shard_clear(qtaim_octree_shard *sh)
+{
+    if (!sh) return;
+    free(sh->attr_xyz);
+    free(sh->attr_atom);
+    free(sh->attr_Z);
+    free(sh->root_has);
+    free(sh->root_acc);
+    free(sh->root_ovlp);
+    free(sh->beta_has);
+    free(sh->beta_acc);
+    free(sh->beta_ovlp);
+    qtaim_ovlp_spec_free(&sh->ovlp_spec);
+    memset(sh, 0, sizeof(*sh));
+}
+
+qtaim_octree_shard *qtaim_octree_shard_create(void)
+{
+    return (qtaim_octree_shard *)calloc(1, sizeof(qtaim_octree_shard));
+}
+
+void qtaim_octree_shard_destroy(qtaim_octree_shard *shard)
+{
+    if (!shard) return;
+    qtaim_octree_shard_clear(shard);
+    free(shard);
+}
+
+static void qtaim_octree_setup_free(qtaim_octree_setup *st)
+{
+    if (!st) return;
+    free(st->attr_xyz);
+    free(st->attr_atom);
+    free(st->attr_Z);
+    free(st->betas);
+    free(st->saddles);
+    free(st->group);
+    free(st->lead);
+    free(st->leb_pts);
+    free(st->leb_wts);
+    qtaim_ovlp_spec_free(&st->ovlp_spec);
+    memset(st, 0, sizeof(*st));
+}
+
+static int32_t qtaim_octree_nearest_atom(const qtaim_wfn *wfn, const double xyz[3])
+{
+    int32_t best = -1;
+    double bd2 = QTAIM_NUCLEAR_MAXIMUM_RADIUS * QTAIM_NUCLEAR_MAXIMUM_RADIUS;
+    for (int32_t a = 0; a < wfn->n_atoms; ++a) {
+        double dx = xyz[0] - wfn->atom_xyz[3 * a + 0];
+        double dy = xyz[1] - wfn->atom_xyz[3 * a + 1];
+        double dz = xyz[2] - wfn->atom_xyz[3 * a + 2];
+        double d2 = dx * dx + dy * dy + dz * dz;
+        if (d2 < bd2) { bd2 = d2; best = a; }
+    }
+    return best;
+}
+
+static int32_t qtaim_octree_setup_build(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    const qtaim_octree_options *opts_in,
+    qtaim_octree_setup *st)
+{
+    if (!wfn || wfn->n_atoms < 1) return QTAIM_ERR_ARG;
+    memset(st, 0, sizeof(*st));
+    st->wfn = wfn;
+    if (opts_in) {
+        st->opts = *opts_in;
+    } else {
+        qtaim_octree_options_init(&st->opts);
+    }
+    if (st->opts.n_shards <= 0) st->opts.n_shards = 1;
+    if (st->opts.shard_id < 0 || st->opts.shard_id >= st->opts.n_shards) return QTAIM_ERR_ARG;
+    st->base_depth = (st->opts.base_depth > 0) ? st->opts.base_depth : 3;
+    if (st->base_depth > 6) st->base_depth = 6;
+    st->max_depth = (st->opts.max_depth > 0) ? st->opts.max_depth : 7;
+    if (st->max_depth < st->base_depth) st->max_depth = st->base_depth;
+    if (st->max_depth > QTAIM_OCTREE_MAX_DEPTH) st->max_depth = QTAIM_OCTREE_MAX_DEPTH;
+    st->n_roots = (int64_t)1 << (3 * st->base_depth);
+
+    for (int s = 0; s <= 12; ++s) {
+        for (int t = s; t >= 0; --t) {
+            for (int u = s - t; u >= 0; --u) {
+                int v = s - t - u;
+                int id0 = qtaim_tuv_idx(t, u, v);
+                st->idx_xp1[id0] = qtaim_tuv_idx(t + 1, u, v);
+                st->idx_yp1[id0] = qtaim_tuv_idx(t, u + 1, v);
+                st->idx_zp1[id0] = qtaim_tuv_idx(t, u, v + 1);
+            }
+        }
+    }
+
+    int32_t rc = qtaim_ovlp_spec_build(wfn, &st->ovlp_spec);
+    if (rc != QTAIM_OK) { qtaim_octree_setup_free(st); return rc; }
+
+    rc = qtaim_octree_lebedev_build(st->opts.lebedev_order, &st->n_leb, &st->leb_pts, &st->leb_wts);
+    if (rc != QTAIM_OK) { qtaim_octree_setup_free(st); return rc; }
+
+    int32_t n_terms = wfn->ao_term_off[wfn->nao];
+    st->group = (int32_t *)malloc((size_t)(n_terms > 0 ? n_terms : 1) * sizeof(int32_t));
+    st->lead  = (int32_t *)malloc((size_t)(n_terms > 0 ? n_terms : 1) * sizeof(int32_t));
+    if (!st->group || !st->lead) { qtaim_octree_setup_free(st); return QTAIM_ERR_NOMEM; }
+    st->n_group = 0;
+    for (int32_t i = 0; i < n_terms; ++i) {
+        const qtaim_prim_term *t = &wfn->terms[i];
+        int32_t k = 0;
+        for (; k < st->n_group; ++k) {
+            const qtaim_prim_term *s = &wfn->terms[st->lead[k]];
+            if (s->alpha == t->alpha && s->center[0] == t->center[0] &&
+                s->center[1] == t->center[1] && s->center[2] == t->center[2]) break;
+        }
+        if (k == st->n_group) st->lead[st->n_group++] = i;
+        st->group[i] = k;
+    }
+
+    /* Resolve attractors & saddles */
+    int need_cp_search = (st->opts.n_attractors <= 0 && !st->opts.nuclear_only) ||
+                         (st->opts.n_saddles <= 0 && (st->opts.n_attractors > 1 || wfn->n_atoms > 1));
+    qtaim_cp *cps = NULL;
+    qtaim_cp_search_report sr;
+    memset(&sr, 0, sizeof(sr));
+    if (need_cp_search) {
+        int32_t max_cps = 1024 + 32 * wfn->n_atoms;
+        cps = (qtaim_cp *)calloc((size_t)max_cps, sizeof(qtaim_cp));
+        if (!cps) { qtaim_octree_setup_free(st); return QTAIM_ERR_NOMEM; }
+        qtaim_cp_search_options cpo = {1e-10, 8.0, 4, 0};
+        rc = qtaim_search_critical_points(ctx, wfn, &cpo, max_cps, cps, &sr);
+        if (rc != QTAIM_OK && rc != QTAIM_ERR_CONVERGE) {
+            free(cps); qtaim_octree_setup_free(st); return rc;
+        }
+    }
+
+    if (st->opts.n_attractors > 0 && st->opts.attractor_xyz) {
+        st->n_basins = st->opts.n_attractors;
+        st->attr_xyz  = (double *)malloc((size_t)(3 * st->n_basins) * sizeof(double));
+        st->attr_atom = (int32_t *)malloc((size_t)st->n_basins * sizeof(int32_t));
+        st->attr_Z    = (double *)calloc((size_t)st->n_basins, sizeof(double));
+        if (!st->attr_xyz || !st->attr_atom || !st->attr_Z) {
+            free(cps); qtaim_octree_setup_free(st); return QTAIM_ERR_NOMEM;
+        }
+        memcpy(st->attr_xyz, st->opts.attractor_xyz, (size_t)(3 * st->n_basins) * sizeof(double));
+        for (int32_t b = 0; b < st->n_basins; ++b) {
+            int32_t a = qtaim_octree_nearest_atom(wfn, st->attr_xyz + 3 * b);
+            st->attr_atom[b] = a;
+            if (a >= 0) { st->attr_Z[b] = wfn->atomic_Z[a]; ++st->n_nuclear; }
+            else { ++st->n_non_nuclear; }
+        }
+    } else if (st->opts.nuclear_only || !cps) {
+        st->n_basins = wfn->n_atoms;
+        st->attr_xyz  = (double *)malloc((size_t)(3 * st->n_basins) * sizeof(double));
+        st->attr_atom = (int32_t *)malloc((size_t)st->n_basins * sizeof(int32_t));
+        st->attr_Z    = (double *)calloc((size_t)st->n_basins, sizeof(double));
+        double *cap_tmp = (double *)malloc((size_t)st->n_basins * sizeof(double));
+        if (!st->attr_xyz || !st->attr_atom || !st->attr_Z || !cap_tmp) {
+            free(cap_tmp); free(cps); qtaim_octree_setup_free(st); return QTAIM_ERR_NOMEM;
+        }
+        qtaim_find_basin_attractors(wfn, st->attr_xyz, cap_tmp);
+        free(cap_tmp);
+        for (int32_t a = 0; a < st->n_basins; ++a) {
+            st->attr_atom[a] = a;
+            st->attr_Z[a] = wfn->atomic_Z[a];
+            ++st->n_nuclear;
+        }
+    } else {
+        /* Order searched (3,-3) attractors: nuclei in atom order first, then NNAs */
+        int32_t cap_b = sr.n_written > wfn->n_atoms ? sr.n_written : wfn->n_atoms;
+        st->attr_xyz  = (double *)malloc((size_t)(3 * cap_b) * sizeof(double));
+        st->attr_atom = (int32_t *)malloc((size_t)cap_b * sizeof(int32_t));
+        st->attr_Z    = (double *)calloc((size_t)cap_b, sizeof(double));
+        if (!st->attr_xyz || !st->attr_atom || !st->attr_Z) {
+            free(cps); qtaim_octree_setup_free(st); return QTAIM_ERR_NOMEM;
+        }
+        int32_t nb = 0;
+        for (int32_t a = 0; a < wfn->n_atoms; ++a) {
+            for (int32_t j = 0; j < sr.n_written; ++j) {
+                if (cps[j].type != QTAIM_CP_ATTRACTOR) continue;
+                if (qtaim_octree_nearest_atom(wfn, cps[j].xyz) == a) {
+                    memcpy(st->attr_xyz + 3 * nb, cps[j].xyz, 3 * sizeof(double));
+                    st->attr_atom[nb] = a;
+                    st->attr_Z[nb] = wfn->atomic_Z[a];
+                    ++nb;
+                    ++st->n_nuclear;
+                    break;
+                }
+            }
+        }
+        for (int32_t j = 0; j < sr.n_written; ++j) {
+            if (cps[j].type != QTAIM_CP_ATTRACTOR) continue;
+            if (qtaim_octree_nearest_atom(wfn, cps[j].xyz) < 0) {
+                memcpy(st->attr_xyz + 3 * nb, cps[j].xyz, 3 * sizeof(double));
+                st->attr_atom[nb] = -1;
+                st->attr_Z[nb] = 0.0;
+                ++nb;
+                ++st->n_non_nuclear;
+            }
+        }
+        if (nb == 0) {
+            memcpy(st->attr_xyz, wfn->atom_xyz, (size_t)(3 * wfn->n_atoms) * sizeof(double));
+            for (int32_t a = 0; a < wfn->n_atoms; ++a) {
+                st->attr_atom[a] = a;
+                st->attr_Z[a] = wfn->atomic_Z[a];
+            }
+            nb = wfn->n_atoms;
+            st->n_nuclear = wfn->n_atoms;
+        }
+        st->n_basins = nb;
+    }
+
+    if (st->opts.n_saddles > 0 && st->opts.saddle_xyz) {
+        st->n_saddles = st->opts.n_saddles;
+        st->saddles = (qtaim_octree_saddle *)calloc((size_t)st->n_saddles, sizeof(qtaim_octree_saddle));
+        if (!st->saddles) { free(cps); qtaim_octree_setup_free(st); return QTAIM_ERR_NOMEM; }
+        for (int32_t s = 0; s < st->n_saddles; ++s) {
+            memcpy(st->saddles[s].xyz, st->opts.saddle_xyz + 3 * s, 3 * sizeof(double));
+        }
+    } else if (cps) {
+        int32_t nsad = 0;
+        for (int32_t j = 0; j < sr.n_written; ++j) {
+            if (cps[j].type == QTAIM_CP_BOND) ++nsad;
+        }
+        if (nsad > 0) {
+            st->saddles = (qtaim_octree_saddle *)calloc((size_t)nsad, sizeof(qtaim_octree_saddle));
+            if (!st->saddles) { free(cps); qtaim_octree_setup_free(st); return QTAIM_ERR_NOMEM; }
+            for (int32_t j = 0; j < sr.n_written; ++j) {
+                if (cps[j].type == QTAIM_CP_BOND) {
+                    memcpy(st->saddles[st->n_saddles++].xyz, cps[j].xyz, 3 * sizeof(double));
+                }
+            }
+        }
+    }
+    free(cps);
+
+    /* Bounding box centered at nuclear centroid, containing all attractors + margin */
+    double minc[3] = {1e30, 1e30, 1e30}, maxc[3] = {-1e30, -1e30, -1e30};
+    for (int32_t b = 0; b < st->n_basins; ++b) {
+        for (int c = 0; c < 3; ++c) {
+            double v = st->attr_xyz[3 * b + c];
+            if (v < minc[c]) minc[c] = v;
+            if (v > maxc[c]) maxc[c] = v;
+        }
+    }
+    double span = 0.0;
+    for (int c = 0; c < 3; ++c) {
+        st->box_ctr[c] = 0.5 * (minc[c] + maxc[c]);
+        if (0.5 * (maxc[c] - minc[c]) > span) span = 0.5 * (maxc[c] - minc[c]);
+    }
+    double hw = (st->opts.box_halfwidth > 0.0) ? st->opts.box_halfwidth : fmax(14.0, span + 12.0);
+    if (hw < span + 6.0) hw = span + 6.0;
+    st->box_halfwidth = hw;
+    for (int c = 0; c < 3; ++c) {
+        st->box_lo[c] = st->box_ctr[c] - hw;
+        st->box_hi[c] = st->box_ctr[c] + hw;
+    }
+
+    st->betas = (qtaim_cga_beta_sphere *)calloc((size_t)st->n_basins, sizeof(qtaim_cga_beta_sphere));
+    if (!st->betas) { qtaim_octree_setup_free(st); return QTAIM_ERR_NOMEM; }
+
+    rc = qtaim_octree_saddles_init(st);
+    if (rc != QTAIM_OK) { qtaim_octree_setup_free(st); return rc; }
+
+    rc = qtaim_octree_beta_spheres_init(st, st->betas);
+    if (rc != QTAIM_OK) { qtaim_octree_setup_free(st); return rc; }
+
+    return QTAIM_OK;
+}
+
+typedef struct qtaim_octree_shard_job {
+    const qtaim_octree_setup   *st;
+    qtaim_octree_shard         *sh;
+    int32_t                     n_beta_tasks;
+    qtaim_batch_scratch         bs;
+    int32_t                     err;
+    int32_t                    *root_flags;
+    int32_t                     exp_depth;
+    int32_t                     max_per_root;
+    qtaim_octree_subtask       *exp_buf;
+    int32_t                    *exp_cnt;
+    int64_t                    *exp_sep;
+    const qtaim_octree_subtask *subtasks;
+    qtaim_octree_node_accum    *sub_acc;
+    double                     *sub_ovlp;
+    int32_t                    *sub_flags;
+} qtaim_octree_shard_job;
+
+static inline void qtaim_octree_record_err(qtaim_octree_shard_job *jb, int32_t rc)
+{
+    if (rc == QTAIM_OK) return;
+#if defined(_WIN32)
+    EnterCriticalSection(&jb->bs.err_mtx);
+    if (jb->err == QTAIM_OK) jb->err = rc;
+    LeaveCriticalSection(&jb->bs.err_mtx);
+#else
+    pthread_mutex_lock(&jb->bs.err_mtx);
+    if (jb->err == QTAIM_OK) jb->err = rc;
+    pthread_mutex_unlock(&jb->bs.err_mtx);
+#endif
+}
+
+static void qtaim_octree_beta_worker(qtaim_int begin, qtaim_int end, int32_t tid, void *arg)
+{
+    qtaim_octree_shard_job *jb = (qtaim_octree_shard_job *)arg;
+    const qtaim_octree_setup *st = jb->st;
+    qtaim_octree_shard *sh = jb->sh;
+    double *owned = NULL;
+    double *scr = qtaim_batch_scratch_acquire(&jb->bs, tid, &owned);
+    if (!scr) {
+        qtaim_octree_record_err(jb, QTAIM_ERR_NOMEM);
+        return;
+    }
+
+    int32_t nao = st->wfn->nao;
+    int32_t odim = sh->ovlp_dim;
+    double *ao_scr = scr;
+    double *mode_scr = ao_scr + (qtaim_int)10 * nao + st->n_group + 16;
+    double *mo_scr = mode_scr + (qtaim_int)4 * (1 + (st->wfn->n_xc_modes > 0 ? st->wfn->n_xc_modes : 0)) +
+                     (odim > 0 ? odim : 0) + 16;
+
+    for (qtaim_int k = begin; k < end; ++k) {
+        if ((int32_t)(k % sh->n_shards) != sh->shard_id) continue;
+        int32_t b = (int32_t)(k / st->n_leb);
+        int32_t ia = (int32_t)(k % st->n_leb);
+        double *ov = (odim > 0) ? (sh->beta_ovlp + (size_t)k * (size_t)odim) : NULL;
+        int32_t rc = qtaim_octree_beta_eval_ang(st, b, ia, ao_scr, mode_scr, mo_scr, &sh->beta_acc[k], ov);
+        if (rc != QTAIM_OK) qtaim_octree_record_err(jb, rc);
+        sh->beta_has[k] = 1;
+    }
+    free(owned);
+}
+
+static void qtaim_octree_expand_worker(qtaim_int begin, qtaim_int end, int32_t tid, void *arg)
+{
+    qtaim_octree_shard_job *jb = (qtaim_octree_shard_job *)arg;
+    const qtaim_octree_setup *st = jb->st;
+    qtaim_octree_shard *sh = jb->sh;
+    double *owned = NULL;
+    double *scr = qtaim_batch_scratch_acquire(&jb->bs, tid, &owned);
+    if (!scr) {
+        qtaim_octree_record_err(jb, QTAIM_ERR_NOMEM);
+        return;
+    }
+
+    int32_t nb = sh->n_basins;
+    for (qtaim_int r = begin; r < end; ++r) {
+        if ((int32_t)(r % sh->n_shards) != sh->shard_id) continue;
+        int32_t lflags = 0, n_out = 0;
+        int32_t rc = qtaim_octree_expand_root(
+            st, (int64_t)r, jb->exp_depth, scr, jb->max_per_root,
+            jb->exp_buf + (size_t)r * (size_t)jb->max_per_root, &n_out,
+            jb->exp_sep + (size_t)r * (size_t)nb, &lflags);
+        if (rc != QTAIM_OK) qtaim_octree_record_err(jb, rc);
+        jb->exp_cnt[r] = n_out;
+        jb->root_flags[r] |= lflags;
+    }
+    free(owned);
+}
+
+static void qtaim_octree_subcell_worker(qtaim_int begin, qtaim_int end, int32_t tid, void *arg)
+{
+    qtaim_octree_shard_job *jb = (qtaim_octree_shard_job *)arg;
+    const qtaim_octree_setup *st = jb->st;
+    qtaim_octree_shard *sh = jb->sh;
+    double *owned = NULL;
+    double *scr = qtaim_batch_scratch_acquire(&jb->bs, tid, &owned);
+    if (!scr) {
+        qtaim_octree_record_err(jb, QTAIM_ERR_NOMEM);
+        return;
+    }
+
+    int32_t nb = sh->n_basins, odim = sh->ovlp_dim;
+    for (qtaim_int k = begin; k < end; ++k) {
+        int32_t lflags = 0;
+        qtaim_octree_node_accum *acc_k = jb->sub_acc + (size_t)k * (size_t)nb;
+        double *ov_k = (odim > 0) ? (jb->sub_ovlp + (size_t)k * (size_t)nb * (size_t)odim) : NULL;
+        int32_t rc = qtaim_octree_eval_subcell(st, &jb->subtasks[k], scr, acc_k, ov_k, &lflags);
+        if (rc != QTAIM_OK) qtaim_octree_record_err(jb, rc);
+        jb->sub_flags[k] = lflags;
+    }
+    free(owned);
+}
+
+static void qtaim_octree_ext_worker(qtaim_int begin, qtaim_int end, int32_t tid, void *arg)
+{
+    qtaim_octree_shard_job *jb = (qtaim_octree_shard_job *)arg;
+    const qtaim_octree_setup *st = jb->st;
+    qtaim_octree_shard *sh = jb->sh;
+    double *owned = NULL;
+    double *scr = qtaim_batch_scratch_acquire(&jb->bs, tid, &owned);
+    if (!scr) {
+        qtaim_octree_record_err(jb, QTAIM_ERR_NOMEM);
+        return;
+    }
+
+    int32_t nb = sh->n_basins, odim = sh->ovlp_dim;
+    qtaim_octree_node_accum *tmp_acc = (qtaim_octree_node_accum *)calloc((size_t)nb, sizeof(qtaim_octree_node_accum));
+    double *tmp_ov = (odim > 0) ? (double *)calloc((size_t)nb * (size_t)odim, sizeof(double)) : NULL;
+    if (!tmp_acc || (odim > 0 && !tmp_ov)) {
+        free(tmp_acc); free(tmp_ov); free(owned);
+        qtaim_octree_record_err(jb, QTAIM_ERR_NOMEM);
+        return;
+    }
+
+    for (qtaim_int r = begin; r < end; ++r) {
+        if ((int32_t)(r % sh->n_shards) != sh->shard_id) continue;
+        int32_t lflags = 0;
+        qtaim_octree_eval_root_ext(st, (int64_t)r, scr, tmp_acc, tmp_ov, &lflags);
+        qtaim_octree_node_accum *acc_r = sh->root_acc + (size_t)r * (size_t)nb;
+        double *ov_r = (odim > 0) ? (sh->root_ovlp + (size_t)r * (size_t)nb * (size_t)odim) : NULL;
+        for (int32_t b = 0; b < nb; ++b) {
+            acc_r[b].N += tmp_acc[b].N;
+            for (int c = 0; c < 3; ++c) acc_r[b].dip[c] += tmp_acc[b].dip[c];
+            acc_r[b].vol += tmp_acc[b].vol;
+            acc_r[b].G += tmp_acc[b].G;
+            acc_r[b].K += tmp_acc[b].K;
+            acc_r[b].V_atom += tmp_acc[b].V_atom;
+            acc_r[b].V_atom_ext += tmp_acc[b].V_atom_ext;
+            acc_r[b].V_pot += tmp_acc[b].V_pot;
+            acc_r[b].dV_surf += tmp_acc[b].dV_surf;
+            acc_r[b].dV_box += tmp_acc[b].dV_box;
+            acc_r[b].err_quad += tmp_acc[b].err_quad;
+            acc_r[b].err_surf += tmp_acc[b].err_surf;
+            acc_r[b].err_tail += tmp_acc[b].err_tail;
+            acc_r[b].err_round_abs += tmp_acc[b].err_round_abs;
+            acc_r[b].n_leaves += tmp_acc[b].n_leaves;
+            acc_r[b].n_cut_cells += tmp_acc[b].n_cut_cells;
+            acc_r[b].n_sep_delegated += tmp_acc[b].n_sep_delegated;
+            acc_r[b].n_saddle_escapes += tmp_acc[b].n_saddle_escapes;
+            acc_r[b].n_beta_points += tmp_acc[b].n_beta_points;
+            if (odim > 0) {
+                for (int32_t oi = 0; oi < odim; ++oi) {
+                    ov_r[(size_t)b * (size_t)odim + (size_t)oi] += tmp_ov[(size_t)b * (size_t)odim + (size_t)oi];
+                }
+            }
+        }
+        jb->root_flags[r] |= lflags;
+        sh->root_has[r] = 1;
+    }
+    free(tmp_acc);
+    free(tmp_ov);
+    free(owned);
+}
+
+int32_t qtaim_integrate_basins_octree_shard(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    const qtaim_octree_options *opts,
+    qtaim_octree_shard *sh)
+{
+    if (!wfn || !sh) return QTAIM_ERR_ARG;
+    int32_t comp_e = opts ? opts->compute_energy : 1;
+    if (comp_e && wfn->pair_unavailable) return QTAIM_ERR_UNSUPPORTED;
+
+    qtaim_octree_setup st;
+    int32_t rc = qtaim_octree_setup_build(ctx, wfn, opts, &st);
+    if (rc != QTAIM_OK) return rc;
+
+    qtaim_octree_shard_clear(sh);
+    sh->wfn = wfn;
+    sh->shard_id = st.opts.shard_id;
+    sh->n_shards = st.opts.n_shards;
+    sh->n_basins = st.n_basins;
+    sh->n_nuclear = st.n_nuclear;
+    sh->n_non_nuclear = st.n_non_nuclear;
+    sh->ovlp_dim = st.ovlp_spec.ovlp_dim;
+    sh->compute_energy = st.opts.compute_energy;
+    sh->n_leb = st.n_leb;
+    sh->base_depth = st.base_depth;
+    sh->n_roots = st.n_roots;
+    sh->nelec = wfn->nelec;
+    memcpy(sh->box_lo, st.box_lo, sizeof(sh->box_lo));
+    memcpy(sh->box_hi, st.box_hi, sizeof(sh->box_hi));
+
+    rc = qtaim_ovlp_spec_build(wfn, &sh->ovlp_spec);
+    sh->attr_xyz  = (double *)malloc((size_t)(3 * st.n_basins) * sizeof(double));
+    sh->attr_atom = (int32_t *)malloc((size_t)st.n_basins * sizeof(int32_t));
+    sh->attr_Z    = (double *)malloc((size_t)st.n_basins * sizeof(double));
+    sh->root_has  = (uint8_t *)calloc((size_t)st.n_roots, 1);
+    sh->root_acc  = (qtaim_octree_node_accum *)calloc((size_t)st.n_roots * (size_t)st.n_basins,
+                                                      sizeof(qtaim_octree_node_accum));
+    if (sh->ovlp_dim > 0) {
+        sh->root_ovlp = (double *)calloc((size_t)st.n_roots * (size_t)st.n_basins * (size_t)sh->ovlp_dim, sizeof(double));
+    }
+    int32_t n_beta_tasks = st.n_basins * st.n_leb;
+    sh->beta_has = (uint8_t *)calloc((size_t)n_beta_tasks, 1);
+    sh->beta_acc = (qtaim_octree_node_accum *)calloc((size_t)n_beta_tasks, sizeof(qtaim_octree_node_accum));
+    if (sh->ovlp_dim > 0) {
+        sh->beta_ovlp = (double *)calloc((size_t)n_beta_tasks * (size_t)sh->ovlp_dim, sizeof(double));
+    }
+
+    int32_t *root_flags = (int32_t *)calloc((size_t)st.n_roots, sizeof(int32_t));
+    if (rc != QTAIM_OK || !sh->attr_xyz || !sh->attr_atom || !sh->attr_Z || !sh->root_has || !sh->root_acc ||
+        !sh->beta_has || !sh->beta_acc || !root_flags ||
+        (sh->ovlp_dim > 0 && (!sh->root_ovlp || !sh->beta_ovlp))) {
+        free(root_flags);
+        qtaim_octree_shard_clear(sh);
+        qtaim_octree_setup_free(&st);
+        return (rc != QTAIM_OK) ? rc : QTAIM_ERR_NOMEM;
+    }
+
+    memcpy(sh->attr_xyz, st.attr_xyz, (size_t)(3 * st.n_basins) * sizeof(double));
+    memcpy(sh->attr_atom, st.attr_atom, (size_t)st.n_basins * sizeof(int32_t));
+    memcpy(sh->attr_Z, st.attr_Z, (size_t)st.n_basins * sizeof(double));
+
+    qtaim_int scr_sz = (qtaim_int)10 * wfn->nao + st.n_group +
+                       4 * (1 + (wfn->n_xc_modes > 0 ? wfn->n_xc_modes : 0)) +
+                       2 * (sh->ovlp_dim > 0 ? sh->ovlp_dim : 0) +
+                       (st.ovlp_spec.n_occ > 0 ? st.ovlp_spec.n_occ : 1) + 64;
+    qtaim_int max_items = (st.n_roots > n_beta_tasks) ? st.n_roots : n_beta_tasks;
+
+    qtaim_octree_shard_job jb;
+    memset(&jb, 0, sizeof(jb));
+    jb.st = &st;
+    jb.sh = sh;
+    jb.n_beta_tasks = n_beta_tasks;
+    jb.err = QTAIM_OK;
+    jb.root_flags = root_flags;
+
+    if (!qtaim_batch_scratch_init(&jb.bs, ctx, max_items, scr_sz)) {
+        free(root_flags);
+        qtaim_octree_shard_clear(sh);
+        qtaim_octree_setup_free(&st);
+        return QTAIM_ERR_NOMEM;
+    }
+
+    qtaim_parallel_for_grain(ctx, (qtaim_int)n_beta_tasks, 1, qtaim_octree_beta_worker, &jb);
+    int32_t exp_depth = st.base_depth;
+    if (st.max_depth > st.base_depth) {
+        int32_t delta_d = (st.n_basins <= 8 && st.base_depth <= 3) ? 3 : 2;
+        exp_depth = (st.base_depth + delta_d <= st.max_depth) ? (st.base_depth + delta_d) : st.max_depth;
+    }
+    int32_t max_per_root = 1 << (3 * (exp_depth - st.base_depth));
+    qtaim_octree_subtask *exp_buf = (qtaim_octree_subtask *)calloc(
+        (size_t)st.n_roots * (size_t)max_per_root, sizeof(qtaim_octree_subtask));
+    int32_t *exp_cnt = (int32_t *)calloc((size_t)st.n_roots, sizeof(int32_t));
+    int64_t *exp_sep = (int64_t *)calloc((size_t)st.n_roots * (size_t)st.n_basins, sizeof(int64_t));
+    if (!exp_buf || !exp_cnt || !exp_sep) {
+        free(exp_buf); free(exp_cnt); free(exp_sep);
+        qtaim_batch_scratch_free(&jb.bs);
+        free(root_flags);
+        qtaim_octree_shard_clear(sh);
+        qtaim_octree_setup_free(&st);
+        return QTAIM_ERR_NOMEM;
+    }
+    jb.exp_depth = exp_depth;
+    jb.max_per_root = max_per_root;
+    jb.exp_buf = exp_buf;
+    jb.exp_cnt = exp_cnt;
+    jb.exp_sep = exp_sep;
+
+    qtaim_parallel_for_grain(ctx, (qtaim_int)st.n_roots, 1, qtaim_octree_expand_worker, &jb);
+
+    int64_t total_sub = 0;
+    for (int64_t r = 0; r < st.n_roots; ++r) total_sub += (int64_t)exp_cnt[r];
+
+    if (jb.err == QTAIM_OK && !jb.bs.oom && total_sub > 0) {
+        qtaim_octree_subtask *subtasks = (qtaim_octree_subtask *)malloc((size_t)total_sub * sizeof(qtaim_octree_subtask));
+        qtaim_octree_node_accum *sub_acc = (qtaim_octree_node_accum *)calloc(
+            (size_t)total_sub * (size_t)st.n_basins, sizeof(qtaim_octree_node_accum));
+        double *sub_ovlp = (sh->ovlp_dim > 0) ? (double *)calloc(
+            (size_t)total_sub * (size_t)st.n_basins * (size_t)sh->ovlp_dim, sizeof(double)) : NULL;
+        int32_t *sub_flags = (int32_t *)calloc((size_t)total_sub, sizeof(int32_t));
+        if (!subtasks || !sub_acc || !sub_flags || (sh->ovlp_dim > 0 && !sub_ovlp)) {
+            jb.err = QTAIM_ERR_NOMEM;
+        } else {
+            int64_t pos = 0;
+            for (int64_t r = 0; r < st.n_roots; ++r) {
+                if (exp_cnt[r] > 0) {
+                    memcpy(subtasks + pos, exp_buf + (size_t)r * (size_t)max_per_root,
+                           (size_t)exp_cnt[r] * sizeof(qtaim_octree_subtask));
+                    pos += exp_cnt[r];
+                }
+            }
+            jb.subtasks = subtasks;
+            jb.sub_acc = sub_acc;
+            jb.sub_ovlp = sub_ovlp;
+            jb.sub_flags = sub_flags;
+            qtaim_parallel_for_grain(ctx, (qtaim_int)total_sub, 1, qtaim_octree_subcell_worker, &jb);
+
+            int32_t nb = st.n_basins, odim = sh->ovlp_dim;
+            for (int64_t k = 0; k < total_sub; ++k) {
+                int64_t r = subtasks[k].root_idx;
+                jb.root_flags[r] |= sub_flags[k];
+                qtaim_octree_node_accum *acc_r = sh->root_acc + (size_t)r * (size_t)nb;
+                const qtaim_octree_node_accum *acc_k = sub_acc + (size_t)k * (size_t)nb;
+                double *ov_r = (odim > 0) ? (sh->root_ovlp + (size_t)r * (size_t)nb * (size_t)odim) : NULL;
+                const double *ov_k = (odim > 0) ? (sub_ovlp + (size_t)k * (size_t)nb * (size_t)odim) : NULL;
+                for (int32_t b = 0; b < nb; ++b) {
+                    acc_r[b].N += acc_k[b].N;
+                    for (int c = 0; c < 3; ++c) acc_r[b].dip[c] += acc_k[b].dip[c];
+                    acc_r[b].vol += acc_k[b].vol;
+                    acc_r[b].G += acc_k[b].G;
+                    acc_r[b].K += acc_k[b].K;
+                    acc_r[b].V_atom += acc_k[b].V_atom;
+                    acc_r[b].V_atom_ext += acc_k[b].V_atom_ext;
+                    acc_r[b].V_pot += acc_k[b].V_pot;
+                    acc_r[b].dV_surf += acc_k[b].dV_surf;
+                    acc_r[b].dV_box += acc_k[b].dV_box;
+                    acc_r[b].err_quad += acc_k[b].err_quad;
+                    acc_r[b].err_surf += acc_k[b].err_surf;
+                    acc_r[b].err_tail += acc_k[b].err_tail;
+                    acc_r[b].err_round_abs += acc_k[b].err_round_abs;
+                    acc_r[b].n_leaves += acc_k[b].n_leaves;
+                    acc_r[b].n_cut_cells += acc_k[b].n_cut_cells;
+                    acc_r[b].n_sep_delegated += acc_k[b].n_sep_delegated;
+                    acc_r[b].n_saddle_escapes += acc_k[b].n_saddle_escapes;
+                    acc_r[b].n_beta_points += acc_k[b].n_beta_points;
+                    if (odim > 0) {
+                        for (int32_t oi = 0; oi < odim; ++oi) {
+                            ov_r[(size_t)b * (size_t)odim + (size_t)oi] += ov_k[(size_t)b * (size_t)odim + (size_t)oi];
+                        }
+                    }
+                }
+            }
+        }
+        free(subtasks);
+        free(sub_acc);
+        free(sub_ovlp);
+        free(sub_flags);
+    }
+
+    for (int64_t r = 0; r < st.n_roots; ++r) {
+        for (int32_t b = 0; b < st.n_basins; ++b) {
+            sh->root_acc[(size_t)r * (size_t)st.n_basins + (size_t)b].n_sep_delegated +=
+                exp_sep[(size_t)r * (size_t)st.n_basins + (size_t)b];
+        }
+    }
+    free(exp_buf);
+    free(exp_cnt);
+    free(exp_sep);
+
+    if (jb.err == QTAIM_OK && !jb.bs.oom) {
+        qtaim_parallel_for_grain(ctx, (qtaim_int)st.n_roots, 1, qtaim_octree_ext_worker, &jb);
+    }
+
+    if (jb.bs.oom) rc = QTAIM_ERR_NOMEM;
+    else if (jb.err != QTAIM_OK) rc = jb.err;
+
+    for (int64_t r = 0; r < st.n_roots; ++r) sh->status_flags |= root_flags[r];
+    sh->status = rc;
+    sh->valid = (rc == QTAIM_OK);
+
+    qtaim_batch_scratch_free(&jb.bs);
+    free(root_flags);
+    qtaim_octree_setup_free(&st);
+    return rc;
+}
+
+typedef struct qtaim_neumaier_s {
+    double sum;
+    double comp;
+} qtaim_neumaier_s;
+
+static inline void qtaim_nm_add(qtaim_neumaier_s *ns, double x)
+{
+    double t = ns->sum + x;
+    if (fabs(ns->sum) >= fabs(x)) ns->comp += (ns->sum - t) + x;
+    else                          ns->comp += (x - t) + ns->sum;
+    ns->sum = t;
+}
+
+static inline double qtaim_nm_val(const qtaim_neumaier_s *ns)
+{
+    return ns->sum + ns->comp;
+}
+
+typedef struct qtaim_nm_basin {
+    qtaim_neumaier_s N, dip[3], vol, G, K, V_atom, V_atom_ext, V_pot, dV_surf, dV_box;
+    qtaim_neumaier_s err_quad, err_surf, err_tail, err_round_abs;
+    int64_t n_leaves, n_cut_cells, n_sep, n_esc, n_beta;
+} qtaim_nm_basin;
+
+static void qtaim_nm_accum_node(qtaim_nm_basin *b, const qtaim_octree_node_accum *a)
+{
+    qtaim_nm_add(&b->N, a->N);
+    for (int c = 0; c < 3; ++c) qtaim_nm_add(&b->dip[c], a->dip[c]);
+    qtaim_nm_add(&b->vol, a->vol);
+    qtaim_nm_add(&b->G, a->G);
+    qtaim_nm_add(&b->K, a->K);
+    qtaim_nm_add(&b->V_atom, a->V_atom);
+    qtaim_nm_add(&b->V_atom_ext, a->V_atom_ext);
+    qtaim_nm_add(&b->V_pot, a->V_pot);
+    qtaim_nm_add(&b->dV_surf, a->dV_surf);
+    qtaim_nm_add(&b->dV_box, a->dV_box);
+    qtaim_nm_add(&b->err_quad, a->err_quad);
+    qtaim_nm_add(&b->err_surf, a->err_surf);
+    qtaim_nm_add(&b->err_tail, a->err_tail);
+    qtaim_nm_add(&b->err_round_abs, a->err_round_abs);
+    b->n_leaves += a->n_leaves;
+    b->n_cut_cells += a->n_cut_cells;
+    b->n_sep += a->n_sep_delegated;
+    b->n_esc += a->n_saddle_escapes;
+    b->n_beta += a->n_beta_points;
+}
+
+int32_t qtaim_octree_reduce_shards_diag(
+    int32_t n_shards,
+    const qtaim_octree_shard * const *shards,
+    int32_t max_basins,
+    qtaim_atom_result *basins_out,
+    double *delta_pair_out,
+    qtaim_octree_error *errors_out,
+    qtaim_octree_summary *summary_out,
+    double *v_pot_out,
+    double *v_atom_box_out,
+    double *dv_box_out)
+{
+    if (n_shards < 1 || !shards || !shards[0] || !shards[0]->valid || max_basins < 1 || !basins_out) {
+        return QTAIM_ERR_ARG;
+    }
+    const qtaim_octree_shard *ref = shards[0];
+    int32_t nb = ref->n_basins, odim = ref->ovlp_dim, n_leb = ref->n_leb;
+    int32_t exp_n_shards = ref->n_shards;
+    int64_t n_roots = ref->n_roots;
+    if (exp_n_shards < 1 || n_shards != exp_n_shards) return QTAIM_ERR_ARG;
+
+    uint8_t *seen_shard = (uint8_t *)calloc((size_t)exp_n_shards, 1);
+    if (!seen_shard) return QTAIM_ERR_NOMEM;
+    for (int32_t s = 0; s < n_shards; ++s) {
+        const qtaim_octree_shard *sh = shards[s];
+        if (!sh || !sh->valid || sh->n_basins != nb || sh->n_roots != n_roots ||
+            sh->ovlp_dim != odim || sh->n_leb != n_leb || sh->n_shards != exp_n_shards ||
+            sh->shard_id < 0 || sh->shard_id >= exp_n_shards || seen_shard[sh->shard_id] ||
+            sh->compute_energy != ref->compute_energy ||
+            memcmp(sh->box_lo, ref->box_lo, sizeof(ref->box_lo)) != 0 ||
+            memcmp(sh->box_hi, ref->box_hi, sizeof(ref->box_hi)) != 0) {
+            free(seen_shard);
+            return QTAIM_ERR_ARG;
+        }
+        seen_shard[sh->shard_id] = 1;
+    }
+    free(seen_shard);
+    if (delta_pair_out && ref->ovlp_spec.mode == QTAIM_OVLP_NONE && ref->nelec > 0.0) {
+        return QTAIM_ERR_UNSUPPORTED;
+    }
+
+    int32_t out_n = (nb <= max_basins) ? nb : max_basins;
+    qtaim_nm_basin *acc = (qtaim_nm_basin *)calloc((size_t)nb, sizeof(qtaim_nm_basin));
+    double *ovlp_tot = (odim > 0) ? (double *)calloc((size_t)nb * (size_t)odim, sizeof(double)) : NULL;
+    qtaim_neumaier_s *ovlp_nm = (odim > 0) ? (qtaim_neumaier_s *)calloc((size_t)nb * (size_t)odim, sizeof(qtaim_neumaier_s)) : NULL;
+    double *all_N = (double *)calloc((size_t)nb, sizeof(double));
+    double *all_lam = (double *)calloc((size_t)nb, sizeof(double));
+    double *dp_full = delta_pair_out ? (double *)calloc((size_t)nb * (size_t)nb, sizeof(double)) : NULL;
+    if (!acc || !all_N || !all_lam || (odim > 0 && (!ovlp_tot || !ovlp_nm)) || (delta_pair_out && !dp_full)) {
+        free(acc); free(ovlp_tot); free(ovlp_nm); free(all_N); free(all_lam); free(dp_full);
+        return QTAIM_ERR_NOMEM;
+    }
+
+    /* 1. Canonical (b, ia) Lebedev beta-sphere order */
+    for (int32_t b = 0; b < nb; ++b) {
+        for (int32_t ia = 0; ia < n_leb; ++ia) {
+            int32_t k = b * n_leb + ia;
+            const qtaim_octree_shard *owner_sh = NULL;
+            for (int32_t s = 0; s < n_shards; ++s) {
+                if (shards[s]->beta_has[k]) { owner_sh = shards[s]; break; }
+            }
+            if (!owner_sh) {
+                free(acc); free(ovlp_tot); free(ovlp_nm); free(all_N); free(all_lam); free(dp_full);
+                return QTAIM_ERR_ARG;
+            }
+            qtaim_nm_accum_node(&acc[b], &owner_sh->beta_acc[k]);
+            if (odim > 0) {
+                const double *bo = owner_sh->beta_ovlp + (size_t)k * (size_t)odim;
+                for (int32_t oi = 0; oi < odim; ++oi) qtaim_nm_add(&ovlp_nm[(size_t)b * (size_t)odim + (size_t)oi], bo[oi]);
+            }
+        }
+    }
+
+    /* 2. Canonical ascending 64-bit Morton root order */
+    for (int64_t r = 0; r < n_roots; ++r) {
+        const qtaim_octree_shard *owner_sh = NULL;
+        for (int32_t s = 0; s < n_shards; ++s) {
+            if (shards[s]->root_has[r]) { owner_sh = shards[s]; break; }
+        }
+        if (!owner_sh) {
+            free(acc); free(ovlp_tot); free(ovlp_nm); free(all_N); free(all_lam); free(dp_full);
+            return QTAIM_ERR_ARG;
+        }
+        for (int32_t b = 0; b < nb; ++b) {
+            qtaim_nm_accum_node(&acc[b], &owner_sh->root_acc[(size_t)r * (size_t)nb + (size_t)b]);
+            if (odim > 0) {
+                const double *ro = owner_sh->root_ovlp + ((size_t)r * (size_t)nb + (size_t)b) * (size_t)odim;
+                for (int32_t oi = 0; oi < odim; ++oi) qtaim_nm_add(&ovlp_nm[(size_t)b * (size_t)odim + (size_t)oi], ro[oi]);
+            }
+        }
+    }
+
+    for (int32_t b = 0; b < nb; ++b) {
+        all_N[b] = qtaim_nm_val(&acc[b].N);
+        for (int32_t oi = 0; oi < odim; ++oi) {
+            ovlp_tot[(size_t)b * (size_t)odim + (size_t)oi] = qtaim_nm_val(&ovlp_nm[(size_t)b * (size_t)odim + (size_t)oi]);
+        }
+    }
+    qtaim_ovlp_compute_loc_deloc(ref->wfn, &ref->ovlp_spec, nb, ovlp_tot, all_N, all_lam, dp_full);
+
+    int32_t flags = 0;
+    for (int32_t s = 0; s < n_shards; ++s) flags |= shards[s]->status_flags;
+    if (nb > max_basins) flags |= QTAIM_OCTREE_TRUNCATED;
+
+    double sum_N = 0.0, sum_L = 0.0, sum_E = 0.0, max_L = 0.0;
+    int64_t tot_leaves = 0, tot_cut = 0, tot_beta = 0, tot_sep = 0, tot_esc = 0;
+
+    for (int32_t b = 0; b < nb; ++b) {
+        double Nv = all_N[b];
+        double Gv = qtaim_nm_val(&acc[b].G);
+        double Kv = qtaim_nm_val(&acc[b].K);
+        double Lv = Kv - Gv;
+        double Vv = qtaim_nm_val(&acc[b].V_atom);
+        double Ev = ref->compute_energy ? (Gv + Vv) : Gv;
+
+        sum_N += Nv; sum_L += Lv; sum_E += Ev;
+        if (fabs(Lv) > max_L) max_L = fabs(Lv);
+        tot_leaves += acc[b].n_leaves;
+        tot_cut += acc[b].n_cut_cells;
+        tot_beta += acc[b].n_beta;
+        tot_sep += acc[b].n_sep;
+        tot_esc += acc[b].n_esc;
+    }
+    for (int32_t b = 0; b < nb; ++b) {
+        double Nv = all_N[b];
+        double Gv = qtaim_nm_val(&acc[b].G);
+        double Kv = qtaim_nm_val(&acc[b].K);
+        double Lv = Kv - Gv;
+        double Vv = qtaim_nm_val(&acc[b].V_atom);
+        double Vext = qtaim_nm_val(&acc[b].V_atom_ext);
+        double Ev = ref->compute_energy ? (Gv + Vv) : Gv;
+
+        if (b < out_n) {
+            qtaim_atom_result *ar = &basins_out[b];
+            memset(ar, 0, sizeof(*ar));
+            ar->atom_index = (ref->attr_atom[b] >= 0) ? ref->attr_atom[b] : b;
+            ar->nuclear_charge = ref->attr_Z[b];
+            for (int c = 0; c < 3; ++c) {
+                ar->center[c] = ref->attr_xyz[3 * b + c];
+                ar->dipole[c] = qtaim_nm_val(&acc[b].dip[c]);
+            }
+            ar->N = Nv;
+            ar->q = ar->nuclear_charge - Nv;
+            ar->volume = qtaim_nm_val(&acc[b].vol);
+            ar->G = Gv;
+            ar->K = Kv;
+            ar->L = Lv;
+            ar->E_virial = -Gv;
+            ar->V_atom = Vv;
+            ar->E_atom = Ev;
+            ar->dV_surf = qtaim_nm_val(&acc[b].dV_surf);
+            ar->lambda_loc = all_lam[b];
+
+            if (errors_out) {
+                double eq = qtaim_nm_val(&acc[b].err_quad);
+                double es = qtaim_nm_val(&acc[b].err_surf);
+                double er = DBL_EPSILON * qtaim_nm_val(&acc[b].err_round_abs) + fabs(acc[b].N.comp) + fabs(acc[b].V_atom.comp);
+                double et = qtaim_nm_val(&acc[b].err_tail);
+                errors_out[b].quadrature = eq;
+                errors_out[b].surface    = es;
+                errors_out[b].rounding   = er;
+                errors_out[b].tail       = et;
+                errors_out[b].total      = eq + es + er + et;
+            }
+            if (v_pot_out)      v_pot_out[b]      = qtaim_nm_val(&acc[b].V_pot);
+            if (v_atom_box_out) v_atom_box_out[b] = Vv - Vext;
+            if (dv_box_out)     dv_box_out[b]     = qtaim_nm_val(&acc[b].dV_box);
+        }
+    }
+
+    if (delta_pair_out) {
+        for (int32_t a = 0; a < out_n; ++a) {
+            for (int32_t b = 0; b < out_n; ++b) {
+                delta_pair_out[(size_t)a * (size_t)out_n + (size_t)b] = dp_full[(size_t)a * (size_t)nb + (size_t)b];
+            }
+        }
+    }
+
+    if (summary_out) {
+        memset(summary_out, 0, sizeof(*summary_out));
+        summary_out->n_basins = nb;
+        summary_out->n_nuclear = ref->n_nuclear;
+        summary_out->n_non_nuclear = ref->n_non_nuclear;
+        summary_out->status_flags = flags;
+        summary_out->n_leaves = tot_leaves;
+        summary_out->n_cut_cells = tot_cut;
+        summary_out->n_beta_points = tot_beta;
+        summary_out->n_separatrix_delegated = tot_sep;
+        summary_out->n_saddle_escapes = tot_esc;
+        summary_out->sum_N = sum_N;
+        summary_out->closure_residual = sum_N - ref->nelec;
+        summary_out->sum_L = sum_L;
+        summary_out->sum_E = sum_E;
+        summary_out->max_abs_L = max_L;
+        memcpy(summary_out->box_lo, ref->box_lo, sizeof(summary_out->box_lo));
+        memcpy(summary_out->box_hi, ref->box_hi, sizeof(summary_out->box_hi));
+    }
+
+    free(acc);
+    free(ovlp_tot);
+    free(ovlp_nm);
+    free(all_N);
+    free(all_lam);
+    free(dp_full);
+    return (nb > max_basins) ? QTAIM_ERR_RANGE : QTAIM_OK;
+}
+
+int32_t qtaim_octree_reduce_shards(
+    int32_t n_shards,
+    const qtaim_octree_shard * const *shards,
+    int32_t max_basins,
+    qtaim_atom_result *basins_out,
+    double *delta_pair_out,
+    qtaim_octree_error *errors_out,
+    qtaim_octree_summary *summary_out)
+{
+    return qtaim_octree_reduce_shards_diag(
+        n_shards, shards, max_basins, basins_out, delta_pair_out, errors_out, summary_out,
+        NULL, NULL, NULL);
+}
+
+int32_t qtaim_integrate_basins_octree(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    const qtaim_octree_options *opts,
+    int32_t max_basins,
+    qtaim_atom_result *basins_out,
+    double *delta_pair_out,
+    qtaim_octree_error *errors_out,
+    qtaim_octree_summary *summary_out)
+{
+    if (!wfn || max_basins < 1 || !basins_out) return QTAIM_ERR_ARG;
+    qtaim_octree_options local_opts;
+    if (opts) {
+        local_opts = *opts;
+    } else {
+        qtaim_octree_options_init(&local_opts);
+    }
+    local_opts.shard_id = 0;
+    local_opts.n_shards = 1;
+
+    qtaim_octree_shard *sh = qtaim_octree_shard_create();
+    if (!sh) return QTAIM_ERR_NOMEM;
+    int32_t rc = qtaim_integrate_basins_octree_shard(ctx, wfn, &local_opts, sh);
+    if (rc == QTAIM_OK) {
+        const qtaim_octree_shard *arr[1] = {sh};
+        rc = qtaim_octree_reduce_shards(1, arr, max_basins, basins_out, delta_pair_out, errors_out, summary_out);
+    }
+    qtaim_octree_shard_destroy(sh);
+    return rc;
+}
+
+/* ==================== END src/qtaim_octree_reduce.c ==================== */
 
 /* ==================== BEGIN src/qtaim_ints_1e.c ==================== */
 /*
@@ -9755,6 +15348,43 @@ static double qtaim_check_mo_orthonormality(const qtaim_wfn *wfn)
     return max_err;
 }
 
+QTAIM_INTERNAL double qtaim_check_occ_mo_orthonormality(const qtaim_wfn *wfn)
+{
+    if (!wfn || wfn->nao <= 0 || wfn->n_no <= 0) return 0.0;
+    int32_t nao = wfn->nao;
+    int32_t nmo = wfn->n_no;
+    double *S = (double *)calloc((size_t)(nao * nao), sizeof(double));
+    if (!S) return 1e30;
+    if (qtaim_md_int1e(wfn, S, NULL, NULL) != QTAIM_OK) {
+        free(S);
+        return 1e30;
+    }
+    double max_err = 0.0;
+    for (int32_t p = 0; p < nmo; ++p) {
+        if (fabs(wfn->no_occ[p]) <= QTAIM_OCC_TOL) continue;
+        const double *cp = wfn->no_C + (size_t)p * (size_t)nao;
+        for (int32_t q = 0; q <= p; ++q) {
+            if (fabs(wfn->no_occ[q]) <= QTAIM_OCC_TOL) continue;
+            if (wfn->no_spin && wfn->no_spin[p] != QTAIM_SPIN_ANY && wfn->no_spin[q] != QTAIM_SPIN_ANY &&
+                wfn->no_spin[p] != wfn->no_spin[q]) {
+                continue;
+            }
+            const double *cq = wfn->no_C + (size_t)q * (size_t)nao;
+            double ov = 0.0;
+            for (int32_t mu = 0; mu < nao; ++mu) {
+                double row_s = 0.0;
+                const double *s_row = S + (size_t)mu * (size_t)nao;
+                for (int32_t nu = 0; nu < nao; ++nu) row_s += s_row[nu] * cq[nu];
+                ov += cp[mu] * row_s;
+            }
+            double err = fabs(ov - ((p == q) ? 1.0 : 0.0));
+            if (err > max_err) max_err = err;
+        }
+    }
+    free(S);
+    return max_err;
+}
+
 /* Attempt lexicographic f-shell (10-component) or d-shell (6-component) permutation repair if ortho_err > 1e-6 */
 static int32_t qtaim_try_third_party_shell_repair(qtaim_wfn *wfn, double *ortho_err_inout)
 {
@@ -11164,16 +16794,47 @@ int32_t qtaim_integrate_basins_sym(
     (void)unfold_full_orbit;
     int32_t nat = wfn->n_atoms;
     int32_t n_computed = 0, status = QTAIM_OK;
+    qtaim_basin_ovlp_spec spec;
+    int32_t orc = qtaim_ovlp_spec_build(wfn, &spec);
+    if (orc != QTAIM_OK) return orc;
+    if (delta_pair_out && spec.mode == QTAIM_OVLP_NONE && wfn->nelec > 0.0) {
+        qtaim_ovlp_spec_free(&spec);
+        return QTAIM_ERR_UNSUPPORTED;
+    }
+    size_t odim = (size_t)(spec.ovlp_dim > 0 ? spec.ovlp_dim : 0);
+    double *all_ovlps = odim > 0 ? (double *)calloc((size_t)nat * odim, sizeof(double)) : NULL;
+    double *all_N = (double *)calloc((size_t)nat, sizeof(double));
+    double *all_lam = (double *)calloc((size_t)nat, sizeof(double));
+    if (!all_N || !all_lam || (odim > 0 && !all_ovlps)) {
+        free(all_ovlps); free(all_N); free(all_lam);
+        qtaim_ovlp_spec_free(&spec);
+        return QTAIM_ERR_NOMEM;
+    }
+
     memset(atoms_out, 0, (size_t)nat * sizeof(qtaim_atom_result));
     for (int32_t a = 0; a < nat; ++a) {
-        int32_t rc = qtaim_integrate_single_atom(ctx, wfn, a, n_theta, n_phi, n_rad, compute_iqa, &atoms_out[a]);
+        double *ov_a = odim > 0 ? (all_ovlps + (size_t)a * odim) : NULL;
+        int32_t rc = qtaim_integrate_single_atom_ovlp(
+            ctx, wfn, a, n_theta, n_phi, n_rad, compute_iqa, &spec, ov_a, &atoms_out[a]);
         if (rc == QTAIM_ERR_CONVERGE) {
             status = rc; /* the result is written; the other atoms are still integrated */
         } else if (rc != QTAIM_OK) {
+            free(all_ovlps); free(all_N); free(all_lam);
+            qtaim_ovlp_spec_free(&spec);
             return rc;
         }
+        all_N[a] = atoms_out[a].N;
         ++n_computed;
     }
+
+    qtaim_ovlp_compute_loc_deloc(wfn, &spec, nat, all_ovlps, all_N, all_lam, delta_pair_out);
+    for (int32_t a = 0; a < nat; ++a) {
+        atoms_out[a].lambda_loc = all_lam[a];
+    }
+    free(all_ovlps);
+    free(all_N);
+    free(all_lam);
+    qtaim_ovlp_spec_free(&spec);
 
     double sum_N = 0.0, sum_L = 0.0, sum_EIQA = 0.0, max_abs_L = 0.0;
     for (int32_t a = 0; a < nat; ++a) {
@@ -11184,7 +16845,6 @@ int32_t qtaim_integrate_basins_sym(
     }
 
     if (n_unique_computed_out) *n_unique_computed_out = n_computed;
-    if (delta_pair_out) memset(delta_pair_out, 0, (size_t)(nat * nat) * sizeof(double));
     if (summary_out) {
         summary_out[0] = sum_N - wfn->nelec;
         summary_out[1] = sum_L;
