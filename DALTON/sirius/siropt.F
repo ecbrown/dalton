@@ -108,7 +108,7 @@ C *** local:
       CHARACTER*8 WF_TYPE
       LOGICAL ABSORP, UPDATE, SOLVNT, GEOWLK, RHF_CALC, FIRSTO, TRCNO1
       LOGICAL CHKSTP, DONR, NRALW,   LOCAL, UPDOK, AFTUPD, LSAV12
-      LOGICAL ACTACT
+      LOGICAL ACTACT, NODIAG
       CHARACTER*6 CNOLB1
 C *** data:
       DATA STAR8/'********'/
@@ -592,29 +592,25 @@ C
      &   ' Fock matrix screening setting for this macro iteration: 10^('
      &   ,-IFTHRS,')'
       END IF
-      IF (.NOT.UPDATE .OR. FIRSTO) THEN
-C        ... FIRSTO: GRAD writes diagonal Hessian to LUIT2 for SIRUPD
-C        Dec 2026 hjaaj: after converged update iterations only level 0
-C        MO integrals are available, not enough for the exact orbital
-C        Hessian diagonal (.EXACTDIAGONAL, FLAG(12)); use the Fock type
-C        diagonal for SIRIFC (NXTH2M error before).
-         LSAV12 = FLAG(12)
-         IF (AFTUPD) FLAG(12) = .FALSE.
-         CALL GRAD (WRK(KCREF),WRK(KCMO),WRK(KCINDX),WRK(KDV),
-     &              WRK(KPV),WRK(KFC),WRK(KFV),WRK(KFQ),WRK(KFCAC),
-     &              WRK(KH2AC),WRK(KGTOT),EMY,EACTIV,.FALSE.,
-     &              WRK(KWRKG),LWRKG)
-         FLAG(12) = LSAV12
-         AFTUPD   = .FALSE.
-C        CALL GRAD (CREF,CMO,INDXCI,DV,PV,FC,FV,FQ,
-C    *              FCAC,H2AC,G,EMY,EACTIV,NODIAG,WRK,LFREE)
-      ELSE
-         CALL UPDGRD(0,WRK(KCREF),WRK(KCMO),WRK(KDV),WRK(KPV),
-     &               WRK(KGTOT),EMY,EACTIV,WRK(KFC),WRK(KFV),WRK(KFQ),
-     &               DUMMY,WRK(KCINDX),WRK(KWRKG),LWRKG)
-C        CALL UPDGRD(IGRTYP,REF1,CMO1,DV,PV,GRD,EMY,
-C    *               EACTIV,FC,FV,DIAOR,INDXCI,WRK,LFREE)
-      END IF
+C     ... FIRSTO: GRAD writes diagonal Hessian to LUIT2 for SIRUPD
+C     Dec 2026 hjaaj: after converged update iterations only level 0
+C     MO integrals are available, not enough for the exact orbital
+C     Hessian diagonal (.EXACTDIAGONAL, FLAG(12)); use the Fock type
+C     diagonal for SIRIFC (NXTH2M error before).
+C     Dec 2026 hjaaj: GRAD also in update iterations (was UPDGRD),
+C     but without the Hessian diagonals (NODIAG), which are not
+C     needed by SIRUPD and must not overwrite those on LUIT2.
+      NODIAG = UPDATE .AND. .NOT. FIRSTO
+      LSAV12 = FLAG(12)
+      IF (AFTUPD) FLAG(12) = .FALSE.
+      CALL GRAD (WRK(KCREF),WRK(KCMO),WRK(KCINDX),WRK(KDV),
+     &           WRK(KPV),WRK(KFC),WRK(KFV),WRK(KFQ),WRK(KFCAC),
+     &           WRK(KH2AC),WRK(KGTOT),EMY,EACTIV,NODIAG,
+     &           WRK(KWRKG),LWRKG)
+      FLAG(12) = LSAV12
+      AFTUPD   = .FALSE.
+C     CALL GRAD (CREF,CMO,INDXCI,DV,PV,FC,FV,FQ,
+C    *           FCAC,H2AC,G,EMY,EACTIV,NODIAG,WRK,LFREE)
 C
 C     Embedding contributions to energy and gradient
 C     (ESOLT is saved in /INFOPT/)
@@ -783,26 +779,33 @@ C        NB! Only disable DONR if not flag(39) ".NR ALWAYS"
 C         if ( update ) then this is local update,
 C           otherwise CHKSTP would be false
             RATCHK = ABS(DINFO(6) - D1)
-            IF (RATCHK .GT. 0.02) THEN
+C           Dec 2026 hjaaj: 0.03 (was 0.02); 0.05 was slower for
+C           naphthalene cc-pVTZ because each update iteration costs a
+C           level 0 transformation, which with FCKTRA costs as much as
+C           the COUL part of a second order transformation.
+C           TODO: reconsider when FCKTRA_AB_TO_MO has been improved
+C           (it always does an (oo|gg) transformation, also for level 0).
+            RATCHK_local = 0.03d0
+            IF (RATCHK .GE. RATCHK_local) THEN
                IF (UPDATE) THEN
-                   WRITE (LUPRI,'(/A,F10.5/A)')
-     &     ' Local UPDATE disabled because 0.02 .lt. abs(ratio-1) =',
-     &            RATCHK, ' We must therefore recalculate gradient.'
+                  WRITE (LUPRI,'(/A,F8.5,A,F10.5/A)')
+     &     ' Local UPDATE disabled because',RATCHK_local,
+     &     ' .le. abs(ratio-1) =',RATCHK,
+     &     ' Second-order integrals and Hessian diagonals',
+     &     ' are therefore calculated for a NEO step.'
                   UPDATE = .FALSE.
-                  DONR = NRALW
-Chj-sep99: next 3 lines work, the rest from go to 100 to 'ELSE' does not, why???
-                  CHKSTP = .FALSE.
-                  itrlvl = itrlsv
-                  go to 100
-Chj-sep99: previous 3 lines work, the rest from go to 100 to 'ELSE' does not, why???
-#ifdef HJ_CHECK_LATER
-                  IF (ITRLSV .GT. ITRLVL) THEN
+                  DONR   = NRALW
+                  IF (ITRLSV .GT. LTRLVL) THEN
 C                    need higher int. transf. level for NEO/NR
                      ITRLVL = ITRLSV
                      JTRLVL = ITRLVL
-                     CALL TRACTL(JTRLVL,WRK(KCMO),WRK(KWRK10),LWRK10)
+                     CALL TRACTL(JTRLVL,WRK(KCMO),WRK(KWRKG),LWRKG)
                      LTRLVL = JTRLVL
                   END IF
+                  ITRLVL = ITRLSV
+C                 Same CI vector and orbitals: recalculate with GRAD
+C                 for the Hessian diagonals on LUIT2 (and H2AC, FQ
+C                 etc. with the new integrals). No SIRTRC here.
                   CALL GRAD (WRK(KCREF),WRK(KCMO),WRK(KCINDX),WRK(KDV),
      *                  WRK(KPV),WRK(KFC),WRK(KFV),WRK(KFQ),WRK(KFCAC),
      *                  WRK(KH2AC),WRK(KGTOT),EMY,EACTIV,.FALSE.,
@@ -810,13 +813,12 @@ C                    need higher int. transf. level for NEO/NR
                   IF (EMBEDDING) CALL GRAD_EMBEDDING(WRK(KCREF),
      &               WRK(KCMO),WRK(KCINDX),WRK(KDV),WRK(KGTOT),
      &               ESOLT,WRK(KERLM),WRK(KWRKG),LWRKG)
-#endif
                ELSE IF (ISTATE .EQ. 1) THEN
                ! we cannot go back to NEO if excited state - info about
                ! the lower lying roots has been lost
-                  WRITE (LUPRI,'(/A,F10.5)')
-     &            ' Local NR disabled because 0.02 .lt. abs(ratio-1) =',
-     &            RATCHK
+                  WRITE (LUPRI,'(/A,F8.5,A,F10.5)')
+     &            ' Local NR disabled because',RATCHK_local,
+     &            ' .le. abs(ratio-1) =',RATCHK
                   DONR = .FALSE.
                END IF
             END IF
