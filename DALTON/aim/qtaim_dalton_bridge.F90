@@ -3,24 +3,24 @@
 !  Copyright (C) The Dalton Authors (see AUTHORS file for details).
 !
 !  ISO_C_BINDING Fortran interface to the amalgamated ISO C17 QTAIM library
-!  (DALTON/aim/QTAIM.h + DALTON/aim/QTAIM.c, QTAIM-WFX-3.0 standard).
+!  (DALTON/aim/qtaim.h + DALTON/aim/qtaim.c, QTAIM-WFX-3.0 standard).
 !
 module qtaim_dalton_bridge
   use, intrinsic :: iso_c_binding
   implicit none
   private
 
-  ! Execution backends (QTAIM.h enum qtaim_exec_backend)
+  ! Execution backends (qtaim.h enum qtaim_exec_backend)
   integer(c_int32_t), parameter, public :: QTAIM_EXEC_SERIAL   = 0_c_int32_t
   integer(c_int32_t), parameter, public :: QTAIM_EXEC_OPENMP   = 1_c_int32_t
   integer(c_int32_t), parameter, public :: QTAIM_EXEC_OSTHREAD = 2_c_int32_t
   integer(c_int32_t), parameter, public :: QTAIM_EXEC_CUSTOM   = 3_c_int32_t
 
-  ! Symmetry projection modes (QTAIM.h enum qtaim_sym_mode)
+  ! Symmetry projection modes (qtaim.h enum qtaim_sym_mode)
   integer(c_int32_t), parameter, public :: QTAIM_SYM_C1        = 0_c_int32_t
   integer(c_int32_t), parameter, public :: QTAIM_SYM_MAXIMAL   = 1_c_int32_t
 
-  ! Wavefunction file formats (QTAIM.h enum qtaim_wfn_format)
+  ! Wavefunction file formats (qtaim.h enum qtaim_wfn_format)
   integer(c_int32_t), parameter, public :: QTAIM_FMT_UNKNOWN     = 0_c_int32_t
   integer(c_int32_t), parameter, public :: QTAIM_FMT_WFN_CLASSIC = 1_c_int32_t
   integer(c_int32_t), parameter, public :: QTAIM_FMT_WIDE_WFN    = 2_c_int32_t
@@ -28,7 +28,7 @@ module qtaim_dalton_bridge
   integer(c_int32_t), parameter, public :: QTAIM_FMT_PGA_WFX_2_0 = 4_c_int32_t
   integer(c_int32_t), parameter, public :: QTAIM_FMT_QTAIM_WFX_3 = 5_c_int32_t
 
-  ! Status codes (QTAIM.h enum qtaim_status)
+  ! Status codes (qtaim.h enum qtaim_status)
   integer(c_int32_t), parameter, public :: QTAIM_OK           =  0_c_int32_t
   integer(c_int32_t), parameter, public :: QTAIM_ERR_UNSUPPORTED = -8_c_int32_t
   integer(c_int32_t), parameter, public :: QTAIM_ERR_ARG      = -1_c_int32_t
@@ -38,14 +38,14 @@ module qtaim_dalton_bridge
   integer(c_int32_t), parameter, public :: QTAIM_ERR_PARSE    = -5_c_int32_t
   integer(c_int32_t), parameter, public :: QTAIM_ERR_CONVERGE = -6_c_int32_t
 
-  ! Critical-point types (QTAIM.h enum qtaim_cp_type)
+  ! Critical-point types (qtaim.h enum qtaim_cp_type)
   integer(c_int32_t), parameter, public :: QTAIM_CP_DEGENERATE = 0_c_int32_t
   integer(c_int32_t), parameter, public :: QTAIM_CP_ATTRACTOR  = 1_c_int32_t
   integer(c_int32_t), parameter, public :: QTAIM_CP_BOND       = 2_c_int32_t
   integer(c_int32_t), parameter, public :: QTAIM_CP_RING       = 3_c_int32_t
   integer(c_int32_t), parameter, public :: QTAIM_CP_CAGE       = 4_c_int32_t
 
-  ! Certified critical-point record (mirrors struct qtaim_cp in QTAIM.h)
+  ! Certified critical-point record (mirrors struct qtaim_cp in qtaim.h)
   type, bind(C), public :: qtaim_cp_t
     real(c_double)     :: xyz(3)
     real(c_double)     :: rho
@@ -59,7 +59,7 @@ module qtaim_dalton_bridge
     integer(c_int32_t) :: certified
   end type qtaim_cp_t
 
-  ! Per-atom basin & 3D punctured-Maxwell IQA result (mirrors struct qtaim_atom_result in QTAIM.h)
+  ! Per-atom basin & 3D punctured-Maxwell IQA result (mirrors struct qtaim_atom_result in qtaim.h)
   type, bind(C), public :: qtaim_atom_result_t
     integer(c_int32_t) :: atom_index
     real(c_double)     :: nuclear_charge

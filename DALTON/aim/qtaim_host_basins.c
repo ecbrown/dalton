@@ -25,7 +25,7 @@
 #include <stdint.h>
 #include <string.h>
 
-#include "QTAIM.h"
+#include "qtaim.h"
 
 #define HOST_TOL_N    5e-5 /* electrons per atom, as qtaim_integrate_basins* */
 #define HOST_TOL_E    3e-4 /* hartree per atom */
