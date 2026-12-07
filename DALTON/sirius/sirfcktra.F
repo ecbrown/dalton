@@ -140,6 +140,13 @@ C      MOTWOINT + DRC2INT_FCKTRA if 'EXCH'
       REWIND(LUINTM)
       READ  (LUINTM)
       READ  (LUINTM) J,NTRLVL ! originally LBINTM, JTRLVL
+      IF (NTRLVL .LT. 0) THEN ! only Dirac (EXCH) integrals on file
+         IF (TYPE_TEXT .EQ. 'COUL') THEN
+            NTRLVL = -1 ! Mulliken integrals missing
+         ELSE
+            NTRLVL = -NTRLVL
+         END IF
+      END IF
       IF (NTRLVL .EQ. 3 .AND. JTRSIR .EQ. 2) NTRLVL = -1 ! (aa|ii) and (ai|ai) missing
       IF (NTRLVL .EQ. 2 .AND. JTRSIR .EQ. 3) NTRLVL =  3 ! reset for NTRLVL.ge.JTRSIR test below
       IF (NTRLVL .EQ. 5 .AND. JTRSIR .EQ. 6) NTRLVL =  6 ! reset for NTRLVL.ge.JTRSIR test below
@@ -207,7 +214,13 @@ C           and subtract from input CMO matrix
      &               'UNFORMATTED',IDUMMY,.FALSE.)
          REWIND(LUINTM)
          WRITE (LUINTM) (0, I=1,8) ! info not used for FCKTRA
-         WRITE (LUINTM) LBINTM,JTRSIR,NSYM,NORB,NBAS
+         ! level on file: negative if only Dirac (EXCH) integrals,
+         ! i.e. when the file is created for 'EXCH'
+         IF (TYPE_TEXT .EQ. 'EXCH') THEN
+            WRITE (LUINTM) LBINTM,-JTRSIR,NSYM,NORB,NBAS
+         ELSE
+            WRITE (LUINTM) LBINTM,JTRSIR,NSYM,NORB,NBAS
+         END IF
          WRITE (LUINTM) CMO(1:NCMOT)
          WRITE (LUINTM) NISH(1:8), NASH(1:8)
       END IF

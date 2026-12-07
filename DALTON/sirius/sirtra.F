@@ -1829,7 +1829,16 @@ C
 #if SIRTRA_DEBUG > 0
          write(lupri,*) 'calling FCKTRA EXCH, ktrlvl', KTRLVL
 #endif
-            CALL SIR_FCKTRA_DRIVER('EXCH',KTRLVL,THRP,CMO,
+            ! TODO (hjaaj Dec 2026): redo the ITRLVL definitions; 15 is
+            ! an ad hoc code for "only second order <gg|oo> (EXCH)".
+            ! Backward compatibility of ITRLVL input not important.
+            IF (ITRLVL .EQ. 15) THEN ! <gg|oo> only, second order; written
+               ! as -4 on MOTWOINT ("-": only EXCH) in SIR_FCKTRA_DRIVER
+               KTRLV2 = SIGN(4,KTRLVL)
+            ELSE
+               KTRLV2 = KTRLVL
+            END IF
+            CALL SIR_FCKTRA_DRIVER('EXCH',KTRLV2,THRP,CMO,
      &         WORK,KWORK,IPRTRA)
             IF (ITRLVL .LE. 10) THEN ! get timing for EXCH step
                CALL GETTIM(TCPU2,TWALL2)

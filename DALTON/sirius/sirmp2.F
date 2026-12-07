@@ -400,10 +400,12 @@ cmjp If response calculation then make space for the correlation coefficients.
          CALL MEMGET2('REAL','KAPPA',KKAPPA,0,WRK,KFREE,LFREE)
       END IF
 
-      IF (FCKTRA_TYPE .GT. 0 .and.  ! can we use Dirac only <ij|rs> integrals ?
-     &   .NOT. MP2_TDA .AND. MP2_NO_OCCVIR) then 
-       !JTRLVL = 15 ! special code for only Dirac integrals, no Mulliken integrals
-        JTRLVL = 5 ! WIP to implement only DIrac integrals
+      IF (FCKTRA_TYPE .GT. 0 .AND. MP2_NO_OCCVIR .AND.
+     &    .NOT. (MP2_TDA .OR. MP2_SOS .OR. SRMP2_SRINTS) .AND.
+     &    NASHT .EQ. 0) THEN
+C        Only Dirac <ij|rs> = (ir|js) integrals with FCKTRA.
+C        All (ph|ph) integrals needed with MP2_NO_OCCVIR are in these.
+         JTRLVL = 15
       ELSE IF(.NOT.NEWTRA .AND. (MP2_NO_OCCVIR .OR. SRMP2_SRINTS) )THEN
 C        2. order integral transformation (ir/js)
 C        (but not for NEWTRA which uses Dirac format and that is
@@ -501,6 +503,15 @@ C
 C        Retrieve DIRAC particle-hole integral distributions
 C        for this load, if NOT SOS-MP2
 C
+         IF (JTRLVL .EQ. 15) THEN
+            CALL MP2PHD_DRC(WRK(KH2PHD),WRK(KH2M),IPLOW,IPHIGH,
+     &                      WRK,KFREE,LFREE)
+            CALL MP2MUL_DRC(IPLOW,IPHIGH, WRK(KDONE),WRK(KKAPPA),
+     &               WRK(KDONEF),WRK(KORBEN),WRK(KH2PHD),WRK(KH2M),
+     &               WRK(KH2D),WRK(KIFRRHF),EMP2,EMP2FL,WRK(KIADR1),
+     &               WRK,KFREE,LFREE)
+            GO TO 110
+         END IF
          IF (.NOT. MP2_SOS)
      &   CALL MP2PHD(WRK(KH2PHD),WRK(KH2M),IPLOW,IPHIGH,WRK,KFREE,LFREE)
 C        CALL MP2PHD(H2PHD,H2CD,IPLOW,IPHIGH,WRK,KFREE,LFREE)
@@ -514,7 +525,7 @@ C
      *               KFREE,LFREE)
 C        CALL MP2MUL(IPLOW,IPHIGH,D_ONE,COEMP2,D_ONEFL,ORBEN,H2PHD,
 C    *               H2M,H2D,IFRRHF,EMP2,EMP2FL,IADR1,WRK,KFRSAV,LFRSAV)
-         IPLOW   =  IPHIGH + 1
+  110    IPLOW   =  IPHIGH + 1
       IF (IPLOW.LE.NP) GO TO 100
 C     ... END REPEAT
 C
@@ -2184,6 +2195,132 @@ C
             END DO
          END IF
       END DO
+      RETURN
+      END
+C  /* Deck mp2phd_drc */
+      SUBROUTINE MP2PHD_DRC(H2PHD,H2CD,IPLOW,IPHIGH,WRK,KFRSAV,LFRSAV)
+C
+C Dec 2026 hjaaj: as MP2PHD, but from Dirac hole-hole distributions
+C (JTRLVL = 15 in MP2CTL, only <**|ij> integrals from .FCKTRA 'EXCH').
+C
+C   H2PHD(b,c;d,a) = (b a|c d) ; a,c holes, b,d particles,
+C                                d in batch IPLOW:IPHIGH.
+C   Dirac distribution IC .ge. ID (both holes):
+C   H2CD(x,y) = <x y|IC ID> = (x IC|y ID), thus
+C   H2PHD(b,ID;d,IC) = H2CD(b,d) and H2PHD(b,IC;d,ID) = H2CD(d,b).
+C
+#include "implicit.h"
+      DIMENSION H2PHD(NP,NH,*), H2CD(NORBT,NORBT)
+      DIMENSION WRK(*)
+#include "maxorb.h"
+#include "inforb.h"
+#include "infind.h"
+#include "infmp2.h"
+      DIMENSION NEEDTP(-4:6)
+
+      CALL QENTER('MP2PHD_DRC')
+      NEEDTP(-4:6) = 0 ! negative: frozen orbital in distribution
+      NEEDTP( 1:3) = 1 ! inactive and active hole-hole distributions
+      LENGTH = NP * NH * NH * (IPHIGH - IPLOW + 1)
+      CALL DZERO(H2PHD,LENGTH)
+
+      KFREE = KFRSAV
+      LFREE = LFRSAV
+      IDIST = 0
+  100 CALL NXTH2D(IC,ID,H2CD,NEEDTP,LUDUM,WRK,KFREE,LFREE,IDIST)
+      IF (IDIST .LT. 0) GO TO 800
+         JCH = INDXPH(IC)
+         JDH = INDXPH(ID)
+      IF (JCH .LE. 0 .OR. JDH .LE. 0) GO TO 100
+         ICDSYM = MULD2H(ISMO(IC),ISMO(ID))
+         DO IDPA = IPLOW, IPHIGH
+            JD     = IPHORD(NH+IDPA)
+            IDPOFF = (IDPA - IPLOW) * NH
+            IBSYM  = MULD2H(ISMO(JD),ICDSYM)
+            IBST   = IORB(IBSYM) + NRHF(IBSYM) + NASH(IBSYM) + 1
+            IBEND  = IORB(IBSYM) + NORB(IBSYM)
+            DO JB = IBST, IBEND
+               IBP = - INDXPH(JB)
+               H2PHD(IBP,JDH,IDPOFF+JCH) = H2CD(JB,JD)
+               H2PHD(IBP,JCH,IDPOFF+JDH) = H2CD(JD,JB)
+            END DO
+         END DO
+      GO TO 100
+
+  800 CONTINUE
+      CALL MEMREL('MP2PHD_DRC',WRK,KFRSAV,KFRSAV,KFREE,LFREE)
+      CALL QEXIT('MP2PHD_DRC')
+      RETURN
+      END
+C  /* Deck mp2mul_drc */
+      SUBROUTINE MP2MUL_DRC(IPLOW,IPHIGH,D_ONE,COEMP2,D_ONEFL,ORBEN,
+     &                      H2PHD,H2M,H2D,IFRRHF,EMP2,EMP2FL,IADR1,
+     &                      WRK,KFRSAV,LFRSAV)
+C
+C Dec 2026 hjaaj: as MP2MUL, but for MP2_NO_OCCVIR where MP2DEN only
+C needs the particle-hole part of the Mulliken distribution (**|CD),
+C C hole and D particle. This part is taken from H2PHD:
+C   H2M(n,b) = (n b|C D) = H2PHD(n,C;D,b), n particle, b hole.
+C The hole-hole and particle-particle blocks of H2M are set to zero;
+C they only contribute to the occ-virt block of D_ONE,
+C which is zeroed in MP2FAC when MP2_NO_OCCVIR.
+C
+#include "implicit.h"
+      DIMENSION D_ONEFL(NORBT,NORBT),D_ONE(NORBT,NORBT),ORBEN(NORBT)
+      DIMENSION H2PHD(NP,NH,*),H2M(NORBT,NORBT),H2D(NORBT,NORBT)
+      DIMENSION COEMP2(*), IFRRHF(*), WRK(*)
+#include "priunit.h"
+#include "maxorb.h"
+#include "inforb.h"
+#include "infind.h"
+#include "scbrhf.h"
+#include "infmp2.h"
+      DIMENSION IADR1(NP,NH)
+
+      CALL QENTER('MP2MUL_DRC')
+      KFREE = KFRSAV
+      LFREE = LFRSAV
+      IF (MP2FRO) THEN
+         CALL MEMGET2('REAL','H2M1',KH2M1,N2ORBX,WRK,KFREE,LFREE)
+      ELSE
+         KH2M1 = KFREE
+      END IF
+      CALL DZERO(H2D,N2ORBX)
+      DO IDPA = IPLOW, IPHIGH
+         ID     = IPHORD(NH+IDPA)
+         IDPOFF = (IDPA - IPLOW) * NH
+         DO ICHO = 1, NH
+            IC     = IPHORD(ICHO)
+            ISYMCD = MULD2H(ISMO(IC),ISMO(ID))
+            CALL DZERO(H2M,N2ORBX)
+            DO IBH = 1, NH
+               JB = IPHORD(IBH)
+               DO INP = 1, NP
+                  JN = IPHORD(NH+INP)
+                  IF (MULD2H(ISMO(JN),ISMO(JB)) .EQ. ISYMCD) THEN
+                     H2M(JN,JB) = H2PHD(INP,ICHO,IDPOFF+IBH)
+                     H2M(JB,JN) = H2M(JN,JB)
+                  END IF
+               END DO
+            END DO
+            ICHDP = IDPOFF + ICHO
+            IF (MP2FRO) THEN
+               IF ( IFRRHF(IC) .EQ. 0 .AND. IFRRHF(ID) .EQ. 0 ) THEN
+C                 MP2DEN modifies H2M, therefore this call first
+                  CALL DCOPY(N2ORBX,H2M,1,WRK(KH2M1),1)
+                  CALL MP2DEN(NFRRHF,IFRRHF,ICHO,IDPA,ICHDP,ISYMCD,
+     &                 H2PHD,D_ONEFL,COEMP2,IADR1,ORBEN,WRK(KH2M1),H2D,
+     &                 EMP2FL,-1)
+               END IF
+            END IF
+            IF ( IFRMP2(IC).EQ.0 .AND. IFRMP2(ID).EQ.0 ) THEN
+               CALL MP2DEN(NFRMP2,IFRMP2,ICHO,IDPA,ICHDP,ISYMCD,H2PHD,
+     &                     D_ONE,COEMP2,IADR1,ORBEN,H2M,H2D,EMP2,0)
+            END IF
+         END DO
+      END DO
+      CALL MEMREL('MP2MUL_DRC',WRK,KFRSAV,KFRSAV,KFREE,LFREE)
+      CALL QEXIT('MP2MUL_DRC')
       RETURN
       END
 C  /* Deck mp2phd */
