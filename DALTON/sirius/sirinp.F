@@ -724,7 +724,7 @@ C     LUW*     Output units for print output (now defined in SIRSET)
       IPRSIG = IPRUSR
       IPRDNS = IPRUSR
       IPRRHF = IPRUSR - 1
-      IPRMP2 = IPRUSR + 4
+      IPRMP2 = IPRUSR + 1
       IPRSOL = IPRUSR + 4
       IPRCNO = IPRUSR
       IPRFCK = IPRUSR

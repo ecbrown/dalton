@@ -17,14 +17,11 @@
 !
 C
 C  FILE: sirius/sirmp2.F
-C  ORIGINAL AUTHORS: Hans Joergen Aa. Jensen and Poul Joergensen (1987).
-C  Reference: H. J. Aa. Jensen, P. Jorgensen, H. Agren, and J. Olsen,
+C  ORIGINAL AUTHORS: Hans Jørgen Aa. Jensen and Poul Jørgensen (1987).
+C  Reference: H. J. Aa. Jensen, P. Jørgensen, H. Ågren, and J. Olsen,
 C             J. Chem. Phys. 88, 3834 (1988); 89, 5354 (1988)
 C
 !===========================================================================
-!NOTE (961114/hjaaj): if solvent is implemented in MP2 then
-!   IF (DOMP2) FLAG(16) = .FALSE.
-!in sirctl.F should be removed.
 !/* Comdeck mp2log */
 !951130-hjaaj
 !removed IADR2 from comdeck INFMP2; moved calculation of IADR2 to new
@@ -330,8 +327,13 @@ C
       CALL PHADR1(WRK(KIADR1),1)
 C
       MP2FRZ = MP2FRO
-C     Disable "MP2FRO" if result not to be printed
-      IF (IPRMP2 .LE. 0) MP2FRO = .FALSE.
+C     Disable "MP2FRO" causing print of full mp2 occ.num.
+C     in addition to the mp2 occ.num. with mp2 frozen orbitals
+C     unless IPRMP2 is at least 2
+C     (but not for SRMP2_SRINTS: then the MP2FRO block below also
+C      prints the sr, lr, and mixed contributions to the full MP2
+C      energy; the loop over the integral classes works in both cases)
+      IF (IPRMP2 .LE. 1 .AND. .NOT. SRMP2_SRINTS) MP2FRO = .FALSE.
       IF (IPRMP2 .GE. 5 .AND. MP2FRZ) THEN
          WRITE(LUPRI,'(/A)') ' Frozen orbitals in MP2 (1: frozen) :'
          DO ISYM = 1,NSYM
@@ -852,6 +854,9 @@ C                      SRDFT(ND_SIM,EXCMAT,DMAT,ESRDFT(1:3),DOERG,
             EMP2   = WDFTMP*EMP2
          END IF
 
+         IF (NASHT .GT. 0) WRITE (LUPRI,'(A)') '@ Note:'//
+     &      ' the energy of the open shell electrons is not included'
+
          IF (EMBEDDING) WRITE (LUPRI,'(/A//A/A/A/A)')
      &   '@ MP2 for embedded QM system, embedding is included in SCF'//
      &   ' energy, SCF orbitals, and SCF orbital energies.'
@@ -961,7 +966,7 @@ C
 C
       IF (MP2FRO) THEN
 C     If (mp2fro) then also calculate full MP2 energy and NO occupations
-C     If iprmp2 .le. 0 then mp2fro will be false
+C     If iprmp2 .le. 1 then mp2fro will be false (unless SRMP2_SRINTS)
          CALL MP2FAC(WRK(KDONEF),WRK(KORBEN))
          IF ( IPRMP2 .GE. 10 ) THEN
             IF ( FCKFRO ) THEN
@@ -1578,7 +1583,7 @@ C
       ELSE
          I = 0
       END IF
-      IF (IPRMP2 .GE. 2 .OR. I .EQ. 1) THEN
+      IF (IPRMP2 .GE. 0 .OR. I .EQ. 1) THEN
          WRITE(LUPRI,'(/A,F11.6,A)')
      &      ' MP2 move',ELERCV,' electrons to unoccupied HF orbitals'
          IF (IPRMP2 .GE. 6 .OR. I .EQ. 1)
@@ -1657,7 +1662,7 @@ C
 !        CALL QUIT('ERROR: MP2 is not implemented for open-shell RHF')
       END IF
 C
-      IF (IPRMP2 .GE. 3) THEN
+      IF (IPRMP2 .GE. 1) THEN
          WRITE (LUPRI,'(/A//A,I5/A,8I5)')
      &   ' Checking that the closed shell orbitals are'//
      &     ' canonical Hartree-Fock orbitals',
@@ -1747,10 +1752,10 @@ C
 C        CALL FCKMAT(ONLYFC,DV,CMO,EMY,FC,FV,WRK,LFREE)
       END IF
 
-      IF (IPRMP2 .GE. 3) WRITE (LUPRI,1730) EMY
+      EMY_el = EMY
       EMY = EMY + POTNUC + ESRDFTY
-      IF (IPRMP2 .GE. 3) THEN
-         WRITE (LUPRI,1732) EMY
+      IF (IPRMP2 .GE. 1) THEN
+         WRITE (LUPRI,1730) EMY_el,EMY
          IF (NASHT .GT. 0) WRITE (LUPRI,'(A)') ' Note:'//
      &      ' the energy of the open shell electrons is not included'
       END IF
@@ -1923,8 +1928,8 @@ C
       CALL QEXIT('MP2FCK')
       RETURN
 C
- 1730 FORMAT(/' Hartree-Fock electronic energy:',F25.12)
- 1732 FORMAT( ' Hartree-Fock total      energy:',F25.12)
+ 1730 FORMAT(/' Hartree-Fock electronic energy:',F25.12,
+     &       /' Hartree-Fock total      energy:',F25.12)
  1740 FORMAT(/' Hartree-Fock orbital energies, symmetry',I2,
      &        ' ( ',A,'),',I5,' occupied SCF orbitals'/)
  1750 FORMAT(4X,5F15.8)
