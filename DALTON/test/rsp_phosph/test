@@ -1,0 +1,66 @@
+#!/usr/bin/env python
+#    rsp_phosph
+#    ----------
+#    Molecule:         LiH
+#    Wave Function:    MCSCF (CAS) / Sadlej-pVTZ
+#    Test Purpose:     Phosphorescence (quadratic response single residue
+#                      with the full spin-orbit operator)
+
+import os
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+from runtest_dalton import Filter, TestRun
+
+test = TestRun(__file__, sys.argv)
+
+f = Filter()
+
+# basis set
+f.add(from_string = 'label    atoms   charge   prim   cont     basis',
+      to_string = 'Spherical harmonic basis used.',
+      abs_tolerance = 1.0e-10)
+
+# geometry
+f.add(from_string = 'Total number of coordinates:',
+      num_lines = 3,
+      abs_tolerance = 1.0e-10)
+
+# symmetry
+f.add(string = 'Number of coordinates in each symmetry:')
+f.add(string = 'Number of orbitals in each symmetry:')
+
+# energies
+f.add(string = 'Nuclear repulsion energy :',
+      rel_tolerance = 1.0e-10)
+f.add(re = 'Hartree-Fock .*total energy',
+      rel_tolerance = 1.0e-9)
+f.add(string = 'MP2 second order energy',
+      rel_tolerance = 1.0e-9)
+f.add(string = 'Final MCSCF energy:',
+      rel_tolerance = 1.0e-9)
+
+# response setup
+f.add(from_string = 'Phosphorescence calculation requested with full spin-orbit operator.',
+      num_lines = 7,
+      abs_tolerance = 1.0e-10)
+f.add(re = 'OPERATORS OF SYMMETRY NO:')
+
+# transition moments (response threshold 1.0D-03)
+f.add(string = 'omega B, excitation energy, moment :',
+      ignore_sign = True,
+      abs_tolerance = 1.0e-5)
+
+# phosphorescence rates and lifetimes
+f.add(string = 'Partial rates (H_SO):',
+      ignore_sign = True,
+      ignore_below = 1.0e-10,
+      rel_tolerance = 2.0e-3)
+f.add(string = 'Total transition rate          (H_SO)',
+      rel_tolerance = 2.0e-3)
+f.add(string = 'Total phosphorescence lifetime (H_SO)',
+      rel_tolerance = 2.0e-3)
+
+test.run(['rsp_phosph.dal'], ['rsp_phosph.mol'], f={'out': f})
+
+sys.exit(test.return_code)

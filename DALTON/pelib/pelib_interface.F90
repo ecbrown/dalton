@@ -1341,7 +1341,6 @@ subroutine pelib_ifc_grad(cref, cmo, cindx, dv, grd, energy, wrk, nwrk)
     real*8, dimension(*) :: cref, cmo, cindx, dv, grd
     real*8, dimension(nwrk) :: wrk
     character*8 :: star8 = '********'
-    character*8 :: solvdi = 'SOLVDIAG'
     character*8 :: eodata = 'EODATA  '
 
     logical :: fndlab
@@ -1390,12 +1389,6 @@ subroutine pelib_ifc_grad(cref, cmo, cindx, dv, grd, energy, wrk, nwrk)
         call solgo(2.0d0, dv, fckmo, pegrd(1+nconf:nvarh))
     end if
 
-    allocate(diape(nvar))
-    diape = 0.0d0
-    call soldia(tac, fckac, cindx, fckmo, dv, diape, wrk, nwrk)
-    diape = - diape
-    deallocate(fckmo, fckac)
-
     !--------------- Orthogonality test ----------------
     test = ddot(nconf, cref, 1, pegrd, 1)
     if (abs(test) > 1.0d-8) then
@@ -1407,15 +1400,27 @@ subroutine pelib_ifc_grad(cref, cmo, cindx, dv, grd, energy, wrk, nwrk)
     ! Add PE gradient contribution to MCSCF gradient
     call daxpy(nvarh, 1.0d0, pegrd, 1, grd, 1)
     deallocate(pegrd)
+
+    ! Write PE contribution to Hessian diagonal to LUIT2
     if (luit2 > 0) then
+        allocate(diape(nvar))
+        diape = 0.0d0
+        call soldia(tac, fckac, cindx, fckmo, dv, diape, wrk, nwrk)
+        diape = - diape
+
         nc4 = max(nconf, 4)
         nw4 = max(nwopt, 4)
         rewind luit2
         if (fndlab(eodata,luit2)) backspace luit2
-        write(luit2) star8, star8, star8, solvdi
+        write(luit2) star8, star8, 'PELIB   SOLVDIAG'
         if (nconf > 1) call writt(luit2, nc4, diape)
+        if (nwopt > 0) call writt(luit2, nw4, diape(1+nconf))
         write(luit2) star8, star8, star8, eodata
+        rewind luit2
+
+        deallocate(diape)
     end if
+    deallocate(fckmo, fckac)
 
     srdft_spindns = srdft_spindns_save
     call qexit('pelib_ifc_grad')

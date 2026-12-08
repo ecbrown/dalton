@@ -317,7 +317,7 @@ Specification of which wave function calculation is to be performed.
   Requires \quotekw{.HFsrDFT}
   or previously calculated canonical HF-srDFT orbitals.
 
-\item[\Key{MP2special}]
+\item[\Key{MP2-MC}]
 Special option for computationally cheaper creation of MP2 initial guess orbitals for MCSCF or MC--srDFT than the standard MP2 and MP2srDFT options.
 Selects 1) the cheaper SOS-MP2; 2) neglect of two-electron MO integrals having absolute valute less than 1.e-7;
 and 3) neglect of the second-order wave function needed for the occupied-virtual block of the MP2 density matrix,
@@ -1767,6 +1767,37 @@ and to specify CORE HOLE calculations.\\
 Some of the options also affect a QC-HF optimization.
 
 \begin{description}
+\item[\Key{1STORDER}]
+  First order MCSCF\index{MCSCF!first order optimization} optimization.
+  Instead of the default second order (NEO) algorithm, the MCSCF
+  optimization is carried out with a quasi-Newton method:
+  a symmetric rank-one (SR1) update\index{SR1 update} of the inverse
+  Hessian, starting from the inverse of the diagonal of the orbital and
+  CI Hessian (with the reference CI vector projected out).
+  The update is restarted from the current point with a new Hessian
+  diagonal if the new step is uphill or nearly orthogonal to the gradient.
+  Each iteration requires only the energy and the gradient,
+  and thus only a simple integral transformation
+  (one Fock matrix construction and one CI sigma vector),
+  but more iterations are needed than with the second order algorithm.
+  The step is controlled by a trust radius, updated as in the second
+  order algorithm (see section~\ref{ref-stpinp}), but the maximum step length is
+  0.4 instead of 0.7, as the first order model is reliable in a smaller
+  region. The maximum step length can be changed with
+  \Key{MAX STEP} under \Sec{UPDATE}:\\
+  \kw{READ (LUINP,*) STPMXU}\\
+  If not converged in 48 iterations, the optimization continues
+  with the second order algorithm.
+  For ground states (one CI root). For \quotekw{\Key{STATE}} 2 a
+  warning is printed: the method may converge if the state is dominated
+  by a HOMO-LUMO excitation, otherwise it usually collapses towards the
+  ground state. For higher states the calculation is aborted.
+  The orbitals are not transformed to natural orbitals during the
+  update iterations, only after convergence (unless \Key{NOTRACI}).
+  Not used (NEO is used instead) if there are active-active orbital
+  rotations (RAS or \quotekw{\Key{ACTROT}}): they are nearly redundant
+  with the CI parameters, and the update method converges poorly.
+
 \item[\Key{ABSORPTION}] \ \\
   \kw{READ (LUINP,'(A8)') RWORD} \\
   RWORD = ` LEVEL 1', ` LEVEL 2', or ` LEVEL 3'\\
@@ -1878,6 +1909,13 @@ Some of the options also affect a QC-HF optimization.
   maximum number of micro iterations per macro iteration in MCSCF optimization
   (default = 100).
 
+\item[\Key{MAX UPDATE ITERATIONS}] \ \\
+  \kw{READ (LUINP,*) MAXUIT} \\
+  Maximum number of update iterations in first order optimization
+  (\Key{1STORDER}); default = 48.
+  If not converged, the optimization continues with the second order
+  algorithm (ground states only).
+
 \item[\Key{MAXABS}] \ \\
   \kw{READ (LUINP,*) MAXABS} \\
   maximum number of macro iterations with 
@@ -1909,6 +1947,10 @@ Some of the options also affect a QC-HF optimization.
 
 \item[\Key{NO ACTIVE-ACTIVE ROTATIONS}]
   No active-active rotations in RAS optimization.
+
+\item[\Key{NO UPDATE}]
+  No switch to first order (update) optimization in the local region
+  (cancels \quotekw{\Key{UPDATE}}).
 
 \item[\Key{NOTRACI}]
   Disable TRACI option (default : program decides).
@@ -2014,6 +2056,26 @@ Default: ICHECK = 2 when either \quotekw{\Key{STATE}} or \quotekw{\Key{SIMULT}} 
   p.~\pageref{ref-priinp})   to control output from this
   transformation.
 
+
+\item[\Key{UPDATE}]
+  Switch to first order (quasi-Newton update) optimization when the
+  local region of the second order (NEO) optimization has been reached,
+  i.e.\ when the NEO step is short compared to the trust radius and
+  the ratio between actual and predicted energy change is close to one.
+  The update iterations need only the energy and the gradient
+  (see \Key{1STORDER}), and thus replace the most expensive NEO
+  iterations with many micro iterations close to convergence.
+  The update optimization is controlled by \Sec{UPDATE},
+  see section~\ref{ref-updinp}.
+  If the update iterations have not converged after
+  \quotekw{\Key{MAX UPDATE ITERATIONS}}, the optimization continues
+  with NEO. The optimization also continues with NEO if the update
+  stagnates, i.e.\ if the gradient norm at a restart of the update is
+  more than 0.75 times the gradient norm two restarts before; the
+  update may be activated again when NEO reaches the local region
+  again, but not after a second stagnation. No switch to update if
+  there are active-active orbital rotations (see \Key{1STORDER}).
+  Default: no switch to update.
 \end{description}
 
 
@@ -3029,6 +3091,49 @@ specified by the two transformation level keywords.
   \item[10:] Full transformation.
 \end{itemize}
 
+
+\pagebreak[3]
+\subsection{\label{ref-updinp}\Sec{UPDATE}}
+
+{\bf Purpose:}
+
+Settings for the first order (quasi-Newton update) optimization,
+which is activated with \quotekw{\Key{UPDATE}} (switch from NEO in the
+local region) or \quotekw{\Key{1STORDER}} (from the start) in
+\Sec{OPTIMIZATION}, see section~\ref{ref-optinp}.
+The \Sec{UPDATE} section does not itself activate the update
+optimization.
+The inverse Hessian is updated with SR1 updates, and the update
+is restarted with a fresh Hessian diagonal if a step is uphill or
+nearly orthogonal to the gradient (ground states only).
+
+\begin{description}
+\item[\Key{BFGS}]
+  Use BFGS updates of the inverse Hessian instead of SR1 updates.
+  The BFGS inverse Hessian stays positive definite, thus fewer
+  restarts; in tests the number of iterations was about the same as
+  with SR1, with fewer iterations in some cases and more in others.
+
+\item[\Key{FIXED}]
+  Use a fixed approximate (diagonal) Hessian, no update.
+  Only linear convergence; for tests.
+
+\item[\Key{INVERSE}]
+  Start the update from the inverse of the diagonal Hessian
+  (with the reference CI vector projected out). This is the default.
+
+\item[\Key{MAX STEP}] Default: 0.4\\
+  \kw{READ (LUINP,*) STPMXU} \\
+  Maximum step length (trust radius) in the update iterations.
+
+\item[\Key{NEOHES}]
+  Only for \quotekw{\Key{UPDATE}}: start the update from the inverse of
+  the reduced Hessian of the last NEO iteration, completed with the
+  inverse diagonal Hessian outside the NEO reduced space.
+  Before December 2026 this was the default; in tests it gave slower
+  convergence than \quotekw{\Key{INVERSE}}.
+  After a restart of the update, the inverse diagonal Hessian is used.
+\end{description}
 
 \pagebreak[3]
 \subsection{\label{ref-cube}\Sec{CUBE}}

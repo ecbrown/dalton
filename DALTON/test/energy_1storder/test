@@ -1,0 +1,168 @@
+#!/usr/bin/env python
+#    energy_1storder
+#    ---------------
+#    Molecule:         H2O, H2CO, and CH3
+#    Wave Functions:   RHF, SOS-MP2, and MCSCF (CAS) / cc-pVDZ (H2O)
+#                      RHF and MCSCF (CAS) / 6-31G (H2CO)
+#                      ROHF / STO-3G (CH3)
+#    Test Purpose:     Check first order MCSCF optimization (.1STORDER,
+#                      SR1 update of the inverse Hessian in SIRUPD)
+#                      from the start, and check that the first order
+#                      optimization itself converges (no fallback to
+#                      second order).
+#                      H2O from MP2 natural orbitals (good start
+#                      orbitals), in vacuum (with .NODIIS, so also the
+#                      SCF is optimized with the first order method)
+#                      and with dielectric solvent
+#                      (energy_1storder_solv.dal, based on energy_solv;
+#                      also checks the embedding contributions in SIRUPD).
+#                      H2CO from HF orbitals (poor start orbitals):
+#                      - CAS 6420 (energy_1storder_HFstart_cas6420.dal):
+#                        the active orbitals selected from the HF
+#                        virtual orbitals are not the right ones, and
+#                        it takes iterations to exchange them with the
+#                        right ones; tests restarts of the update (also
+#                        after back steps) and the extrapolation of the
+#                        trust radius after steps reduced by the trust
+#                        radius.
+#                      - CAS 3220 (energy_1storder_HFstart_cas3220.dal):
+#                        the hardest of the test cases used when
+#                        developing the SR1 algorithm; many restarts
+#                        because the SR1 inverse Hessian becomes
+#                        indefinite in a soft direction.
+#                      CH3 radical ROHF (energy_1storder_rohf.dal, from
+#                      test rsp_g_rohf_dir, where DIIS needs 22
+#                      iterations): first order optimization of ROHF
+#                      with .NODIIS, also tests .MAX UPDATE ITERATIONS.
+#                      The numbers of update iterations are checked with
+#                      a tolerance of +-1 iteration (check_update_iterations),
+#                      so that a real improvement or degradation of the
+#                      algorithm shows up as a failed test.
+
+import os
+import re
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+from runtest_dalton import Filter, TestRun
+
+test = TestRun(__file__, sys.argv)
+
+
+def check_update_iterations(output, tolerance=1):
+    """
+    Compare the numbers of first order (update) iterations in output
+    with the reference output in result/; runtest compares integers
+    exactly, so this is done here with a tolerance of +-tolerance.
+    """
+    pattern = re.compile(r'(?:has converged|did not converge) in (\d+) update iterations')
+    def iterations(file_name):
+        with open(file_name) as f:
+            return [int(n) for n in pattern.findall(f.read())]
+    n_out = iterations(os.path.join(test.work_dir, output))
+    n_ref = iterations(os.path.join(test.input_dir, 'result', output))
+    if len(n_out) != len(n_ref) or \
+       any(abs(n - n_r) > tolerance for n, n_r in zip(n_out, n_ref)):
+        sys.stderr.write('ERROR in %s: number of update iterations %s,'
+                         ' expected %s (+-%i)\n' % (output, n_out, n_ref, tolerance))
+        test.return_code += 1
+    else:
+        sys.stdout.write('update iterations %s OK (reference %s)\n' % (n_out, n_ref))
+
+
+def add_mcscf_filters(f):
+    f.add(string = 'Nuclear repulsion energy :',
+          rel_tolerance = 1.0e-10)
+
+    f.add(from_string = 'Wave function specification',
+          num_lines = 20)
+
+    f.add(string = 'Number of coordinates in each symmetry')
+    f.add(string = 'Number of orbitals in each symmetry')
+
+    # check that the first order (update) optimization has been used,
+    # and that it has converged (without checking the iteration count)
+    f.add(string = 'MC optimization control switched to first-order quasi-Newton method')
+    f.add(string = 'First order MCSCF optimization converged.')
+
+    f.add(string = 'Final MCSCF energy:',
+          rel_tolerance = 1.0e-9)
+
+    f.add(from_string = 'Occupancies of natural orbitals',
+          to_string = 'Head-Gordon',
+          ignore_sign = True,
+          abs_tolerance = 1.0e-5)
+
+    f.add(from_string = 'MO gross populations of atomic GTO shells',
+          to_string = 'End of orbital population output',
+          abs_tolerance = 1.0e-4)
+
+    f.add(from_string = 'Dipole moment analysis',
+          to_string = 'Total dipole moment (Debye)',
+          abs_tolerance = 1.0e-4)
+
+
+def add_h2o_filters(f):
+    f.add(re = r'Basis set used is \"cc-pVDZ\" from the basis set library\.')
+
+    f.add(string = 'Neglecting MO integrals abs value', # testing .THR2EL option
+          rel_tolerance = 1.0e-2)
+
+    f.add(re = 'Hartree-Fock .*total energy',
+          rel_tolerance = 1.0e-9)
+    f.add(string = 'MP2 second order energy',
+          rel_tolerance = 1.0e-9)
+
+    add_mcscf_filters(f)
+
+
+f = Filter()
+add_h2o_filters(f)
+# .NODIIS: check that the first order (update) SCF optimization converges
+f.add(string = 'First order SCF optimization converged.')
+test.run(['energy_1storder.dal'], ['H2O_cc-pVDZ.mol'], f={'out': f})
+check_update_iterations('energy_1storder_H2O_cc-pVDZ.out')
+
+# with dielectric solvent: also checks the embedding contributions in SIRUPD
+fsolv = Filter()
+add_h2o_filters(fsolv)
+# solvation energy is linear in the wave function error
+# (MCSCF gradient threshold 1.0e-5)
+fsolv.add(string = 'Solvation  energy:',
+          rel_tolerance = 1.0e-5)
+test.run(['energy_1storder_solv.dal'], ['H2O_cc-pVDZ.mol'], f={'out': fsolv})
+check_update_iterations('energy_1storder_solv_H2O_cc-pVDZ.out')
+
+# H2CO from HF orbitals (poor start orbitals), MCSCF gradient threshold 1.0e-6
+fh2co = Filter()
+fh2co.add(re = r'Basis set used is \"6-31G\" from the basis set library\.')
+# HF energy (mask: not the SCF gradient on the same line)
+fh2co.add(string = 'Converged SCF energy, gradient:',
+          mask = [1],
+          rel_tolerance = 1.0e-9)
+add_mcscf_filters(fh2co)
+test.run(['energy_1storder_HFstart_cas6420.dal',
+          'energy_1storder_HFstart_cas3220.dal'],
+         ['H2CO_6-31G.mol'], f={'out': fh2co})
+check_update_iterations('energy_1storder_HFstart_cas6420_H2CO_6-31G.out')
+check_update_iterations('energy_1storder_HFstart_cas3220_H2CO_6-31G.out')
+
+# CH3 radical ROHF, first order SCF optimization (.NODIIS),
+# SCF gradient threshold 1.0e-8
+frohf = Filter()
+frohf.add(string = 'Nuclear repulsion energy :',
+          rel_tolerance = 1.0e-10)
+frohf.add(string = 'Number of orbitals in each symmetry')
+frohf.add(string = 'Restricted, one open shell Hartree-Fock calculation.')
+frohf.add(string = 'Spin multiplicity and 2 M_S')
+# .MAX UPDATE ITERATIONS
+frohf.add(string = 'changed from default 48 to')
+frohf.add(string = 'Maximum number of update iterations (.1STORDER)')
+frohf.add(string = 'MC optimization control switched to first-order quasi-Newton method')
+frohf.add(string = 'First order SCF optimization converged.')
+frohf.add(string = 'Final HF energy:',
+          rel_tolerance = 1.0e-10)
+test.run(['energy_1storder_rohf.dal'], ['CH3_STO-3G.mol'], f={'out': frohf})
+check_update_iterations('energy_1storder_rohf_CH3_STO-3G.out')
+
+sys.exit(test.return_code)

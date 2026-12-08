@@ -326,7 +326,7 @@ C     CALL RSPEVE(IBTYP,EIVAL,EIVEC,BVECS,WRK,NBX,IBOFF)
       END IF
       CALL DCOPY(KZYVAR,WRK(KBVECS),1,WRK(1),1)
       IF ( IPRRSP.GE.10 ) THEN
-         CALL HEADER(LABEL, LUPRI)
+         CALL HEADER(LABEL, -1)
          CALL OUTPUT(WRK, 1, KZVAR, 1, 2, KZVAR, 2, 1, LUPRI)
       END IF
       CALL WRTRSP(                                                      &
@@ -890,13 +890,9 @@ C
 #include "inftap.h"
 #include "infpri.h"
 C
-      LOGICAL     FIRST
       PARAMETER  (MXLMAX = 50)
-      DIMENSION   ISYRLM(2*MXLMAX+1)
-      CHARACTER*8 STAR8, SOLVDI, EODATA
-      SAVE        FIRST
-      DATA        FIRST/.TRUE./, STAR8/'********'/
-      DATA        SOLVDI/'SOLVDIAG'/, EODATA/'EODATA  '/
+      INTEGER     ISYRLM(2*MXLMAX+1)
+      LOGICAL, SAVE :: FIRST = .TRUE.
 C
 C     Statement functions;
 C     define automatic arrays (dynamic core allocation)
@@ -1421,9 +1417,7 @@ C
 C
       LOGICAL     FNDLAB, EXP1VL, TOFILE, TRIMAT
       PARAMETER  (MXLMAX = 50)
-      CHARACTER*8 STAR8, SOLVDI, EODATA, LABINT(9*MXCENT)
-      DATA        STAR8/'********'/
-      DATA        SOLVDI/'SOLVDIAG'/, EODATA/'EODATA  '/
+      CHARACTER*8  LABINT(9*MXCENT)
 C
 C     Statement functions;
 C     define automatic arrays (dynamic core allocation)

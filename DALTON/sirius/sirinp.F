@@ -215,6 +215,8 @@ C
 #include "scbrhf.h"
 #include "infmp2.h"
 #include "pcmlog.h"
+C     qm3.h : MMPCM
+#include "qm3.h"
 #include "huckel.h"
 #include "cbihrs.h"
 #include "spinfo.h"
@@ -654,6 +656,7 @@ C
       STPINC = 1.2D0
       STPRED = 0.67D0
       RTRUST = STPMAX
+      STPMXU = 0.40D0
       THQMIN = 0.1D0
       THQLIN = 0.2D0
       THQKVA = -1.0D0
@@ -689,8 +692,12 @@ C
 C
 C********** Default values section UPDINP *****
 C
-C Default : do not switch to update
+C Default : do not switch to update (.UPDATE in *OPTIMIZATION)
       FLAG(37) = .TRUE.
+C Dec 2026 hjaaj: default is to start the update from the inverse
+C     diagonal Hessian (faster convergence in tests); *UPDATE .NEOHES
+C     for the old default (NEO reduced Hessian)
+      FLAG(57) = .TRUE.
       MAXUIT = 48
 C
 C********** Default values section SOLINP *****
@@ -720,7 +727,7 @@ C     LUW*     Output units for print output (now defined in SIRSET)
       IPRSIG = IPRUSR
       IPRDNS = IPRUSR
       IPRRHF = IPRUSR - 1
-      IPRMP2 = IPRUSR + 4
+      IPRMP2 = IPRUSR + 1
       IPRSOL = IPRUSR + 4
       IPRCNO = IPRUSR
       IPRFCK = IPRUSR
@@ -1672,6 +1679,25 @@ C
       END IF
       EMBEDDING = FLAG(16) .or. PCM .or. QM3 .or. QMMM .OR. QMNPMM
      &            .OR. USE_PELIB()
+C     Dec 2026 hjaaj: only one embedding model in a calculation
+C     (e.g. GRAD_EMBEDDING returns the energy of one model in ESOLT);
+C     the combined QM3 and PCM model .MMPCM counts as one model.
+      IF (EMBEDDING) THEN
+         NEMBED = 0
+         IF (FLAG(16))    NEMBED = NEMBED + 1
+         IF (PCM)         NEMBED = NEMBED + 1
+         IF (QM3 .AND. .NOT. (MMPCM .AND. PCM)) NEMBED = NEMBED + 1
+         IF (QMMM)        NEMBED = NEMBED + 1
+         IF (QMNPMM)      NEMBED = NEMBED + 1
+         IF (USE_PELIB()) NEMBED = NEMBED + 1
+         IF (NEMBED .GT. 1) THEN
+            WRITE (LUPRI,'(/A/A,6L2)')
+     &      ' ERROR: only one embedding model allowed in a calculation',
+     &      ' SOLVENT, PCM, QM3, QMMM, QMNPMM, PElib :',
+     &      FLAG(16), PCM, QM3, QMMM, QMNPMM, USE_PELIB()
+            CALL QUIT('Only one embedding model allowed')
+         END IF
+      END IF
 C
 C ***  PRINT INPUT DATA *****
 C
@@ -1949,15 +1975,15 @@ C 9          (was CALL MP2CTL, now controlled by DOMP2 variable)
 C 10
 C 11 SIRSET  Calculate non-symmetric orbital rotations
 C            and write them to LUINDX (labeled)
-C 12 GRAD    Exact orbital Hessian diagonal                WAV : FOCKDI
-C            (otherwise only Fock matrix contributions)
+C 12 GRAD    Exact orbital Hessian diagonal                OPT : EXACTD
+C            (otherwise only Fock matrix contributions)    OPT : FOCKDI
 C 13 various CALL READMO for initial orbitals              ORB : vario
 C 14 various Integral transformation not needed.           TRA : OLD TR
 C 15 SIRSAV  transformation to NO's each macro iteration.  OPT : TRACI
 C 16 SIROPT  Spherical cavity solvent calculation          SOL : genera
 C 17 various SUPSYM : find and use 'super symmetry'        OPT : SUPSYM
 C 18 SIROUT  Punch MO:s (canonical if flag 3) to LUPNCH    ORB : PUNCHO
-C 19 SIROPT  Use UPDATE from the beginning /990821-hjaaj test option/
+C 19 SIROPT  Use update from the beginning (first order)   OPT : 1STORD
 C 20 SIROPT  No MC optimization, just calculate energy and GEN : STOP
 C            gradient.
 C 21 various Restricted Hartree-Fock optimization (QC-SCF)
@@ -1977,7 +2003,8 @@ C 33 SIRINP  Delete orbitals based on AO overlap matrix    ORB : AODEL
 C 34 intern. MO integrals not needed in MCSCF optimization
 C 35 SIRSTP  tight step control for ground state also      STP : TIGHT
 C 36 SIRNEO  Dont use additional termination tests.        STP : NO EXT
-C 37 SIROPT  Dont switch to Broydn update in local region. UPD : genera
+C 37 SIROPT  Dont switch to update in local region        OPT : NO UPD
+C            (default true; false: switch to update)       OPT : UPDATE
 C 38 SIROPT  Dont switch from NEO to NR in local region.   OPT : NEO AL
 C 39 SIROPT  Only NR local optimization, no NEO steps.     OPT : NR ALW
 C 40
@@ -1999,10 +2026,11 @@ C 54 SIROPT  Do not switch absorption off in local region. OPT : ALWAYS
 C 55 NEO,NR  include g(orb) H(diag)  ??
 C 56 var.UPD Fixed Hessian                                 UPD : FIXED
 C 57 UPDINI  Inverse Hess, diag. is initial approx. to     UPD : INVER
-C            inverse Hess
+C            inverse Hess (default true; false: start      UPD : NEOHES
+C            from inverse of NEO reduced Hessian)
 C 58 CIST    Take plus combination of degenerate roots     CIV : PLUS C
 C 59
-C 60
+C 60 UPDQN   BFGS instead of SR1 update of inverse Hess.   UPD : BFGS
 C 61 SIRNEO  Construct E[2] explicitly and quit
 C 62
 C 63
@@ -2231,7 +2259,7 @@ C  INFORB : NSYM
 C  INFPRI : P6FLAG,
 C  INFTAP : LUSUPM
 C  GNRINF : DOCCSD,
-C  infinp.h : options for .MP2special
+C  infinp.h : options for .MP2-MC
 C  CBIHER : SUPMAT,
 C
 #include "maxorb.h"
@@ -2256,7 +2284,7 @@ C
      *            '.CISRDF','.HFSRDF','.MCSRDF','.SRLDA ','.SRFUN ',  ! 26:30
      *            '.SRHYBR','.COPFAC','.STEX  ','.APSG  ','.VIRTRU',  ! 31:35
      *            '.MULOFA','.DSFAC ','.PVALUE','.HFXFAC','.ERF   ',  ! 36:40
-     *            '.MP2SRD','.MINCHA','.MP2SPE'/                      ! 41:43
+     *            '.MP2SRD','.MINCHA','.MP2-MC'/                      ! 41:43
 C
       functional_line_read = .false.
       kspt2_weight_read = .false.
@@ -2681,7 +2709,7 @@ C *** Option 41 .MP2SRD  :  srDFT Moeller-Plesset PT2 calculation
      &   'User input .MINCHA: molecular charge down to ',MIN_MOL_CHARGE,
      &   ' allowed.'
       GO TO 100
-  143 CONTINUE ! .MP2special - cheaper SOSMP2+no_occvir for MCSCF initial orbitals
+  143 CONTINUE ! .MP2-MC - cheaper SOSMP2+no_occvir for MCSCF initial orbitals
         NUMRUN  = NUMRUN + 1
         DOMP2   = .TRUE.
         FLAG(3) = .FALSE. ! do NOT call sircan for HF canonical orbitals
@@ -3396,7 +3424,7 @@ C
 C 1-Oct 1987 Hans Agren
 C
 #include "implicit.h"
-      PARAMETER (NTABLE = 37)
+      PARAMETER (NTABLE = 41)
       CHARACTER WORD*7, WORD1*7, PROMPT*1, TABLE(NTABLE)*7,
      *          REWORD*12
       LOGICAL ALLOPT
@@ -3427,7 +3455,8 @@ C
      *            '.ORB_TR','.MCAVER','.SIMULT','.THRESH','.OLSEN ',
      *            '.TRACI ','.FOCKDI','.NOTRAC','.CI PHP','.NO ACT',
      *            '.DETERM','.NATONL','.FOCKON','.CI PRO','.SUPSYM',
-     &            '.THRSSY','.MAXRL '/
+     &            '.THRSSY','.MAXRL ','.1STORD','.MAX UP','.UPDATE',
+     &            '.NO UPD'/
 C
 C Internal flags
       IFNSIM = 0
@@ -3447,7 +3476,8 @@ C
                   GO TO (101,102,103,104,105,106,107,108,109,110,
      *                   111,112,113,114,115,116,117,118,119,120,
      *                   121,122,123,124,125,126,127,128,129,130,
-     *                   131,132,133,134,135,136,137), II
+     *                   131,132,133,134,135,136,137,138,139,140,
+     *                   141), II
                END IF
             END DO
             IF (WORD .EQ. '.OPTION') THEN
@@ -3751,6 +3781,26 @@ C *** Option 36 >THRSSY< threshold for degeneracy when SUPSYM
 C
 C *** Option 37 >MAXRL < Maximum dimension of reduced L matrix
   137 READ(LUCMD,*) MAXRL
+      GO TO 100
+C
+C *** Option 38 >1STORD< Use first order MCSCF optimizations
+  138 FLAG(19) = .TRUE.
+      GO TO 100
+C
+C *** Option 39 >MAX UP< max # of first order (update) iterations
+  139 READ(LUCMD,*) MAXUIT
+      IF (MAXUIT .NE. 48) WRITE(LUPRI,'(/A,I0)')
+     &   ' Maximum number of first order (update) iterations'//
+     &   ' changed from default 48 to ',MAXUIT
+      GO TO 100
+C
+C *** Option 40 >UPDATE< switch to first order (update) optimization
+C                        in the local region (settings in *UPDATE)
+  140 FLAG(37) = .FALSE.
+      GO TO 100
+C
+C *** Option 41 >NO UPD< no switch to update in the local region
+  141 FLAG(37) = .TRUE.
       GO TO 100
 C
  9000 CONTINUE
@@ -4751,21 +4801,25 @@ C
 C
 C -- local variables and constants
 C
-      PARAMETER (NTABLE = 2)
+      PARAMETER (NTABLE = 5)
       CHARACTER WORD*7, WORD1*7, PROMPT*1, TABLE(NTABLE)*7
       LOGICAL ALLOPT
 C
 C Used from common:
 C
 C INFINP : FLAG(*)
+C INFOPT : STPMXU
 C
 #include "maxorb.h"
 #include "priunit.h"
 #include "infinp.h"
+#include "infopt.h"
 C
-      DATA TABLE /'.FIXED ','.INVERS'/
+      DATA TABLE /'.FIXED ','.INVERS','.MAX ST','.NEOHES','.BFGS  '/
 C
-      FLAG(37) = .FALSE.
+C     Dec 2026 hjaaj: *UPDATE only modifies the settings for the
+C     update method, which is activated with .UPDATE (local region)
+C     or .1STORDER (from start) in *OPTIMIZATION.
 C
 C     ***** PROCESS INPUT FOR UPDINP *****
 C
@@ -4776,11 +4830,11 @@ C
          CALL UPCASE(WORD)
          PROMPT = WORD(1:1)
          IF (PROMPT .EQ. '.') THEN
-            DO 1102 II = 1, NTABLE
+            DO II = 1, NTABLE
                IF (TABLE(II) .EQ. WORD) THEN
-                  GO TO (101,102), II
+                  GO TO (101,102,103,104,105), II
                END IF
- 1102       CONTINUE
+            END DO
             IF (WORD .EQ. '.OPTION') THEN
                IF (.NOT.ALLOPT)
      &            CALL PRTAB(NTABLE,TABLE,WORD1//' input keywords',
@@ -4805,8 +4859,29 @@ C *** Option 1 >FIXED <  Use fixed hessian
   101 FLAG(56) = .TRUE.
       GO TO 100
 C
-C *** Option 2 >INVERS<  Use inverse start inverse hessian diagonal
+C *** Option 2 >INVERS<  Use inverse hessian diagonal as start for update
+C                        (default since Dec 2026)
   102 FLAG(57) = .TRUE.
+      GO TO 100
+C
+C *** Option 4 >NEOHES<  Use the inverse of the NEO reduced hessian
+C                        (+ inverse hessian diagonal in the orthogonal
+C                        complement) as start for update
+  104 FLAG(57) = .FALSE.
+      GO TO 100
+C
+C *** Option 5 >BFGS  <  BFGS instead of SR1 update of the inverse
+C                        Hessian (Dec 2026)
+  105 FLAG(60) = .TRUE.
+      GO TO 100
+C
+C *** Option 3 >MAX ST<  Maximum step length (trust radius) in update
+  103 READ (LUCMD,*) STPMXU
+      IF (STPMXU .LT.0.01D0) THEN
+         WRITE(LUPRI,*) 'Fatal error, *UPDATE .MAX ST of',STPMXU,
+     &      ' does not make sense, calculation aborted'
+         INPERR = INPERR + 1
+      END IF
       GO TO 100
 C
       END
@@ -5918,6 +5993,9 @@ C
      &         ' for the specified symmetry and spin species.'
          END IF
          WRITE(IWUNIT,2500) MAXJT
+         IF (FLAG(19)) WRITE(IWUNIT,2510) MAXUIT
+         IF (.NOT. FLAG(19) .AND. .NOT. FLAG(37))
+     &      WRITE(IWUNIT,2520) MAXUIT
          IF (JOLSEN) WRITE(IWUNIT,2550)
          IF (MAXPHP.GT.1) THEN
             WRITE(IWUNIT,2560) MAXPHP
@@ -5941,6 +6019,7 @@ C
          END IF
       ELSE IF (DOSCF) THEN
          WRITE(IWUNIT,1900) MAXFCK,MXDIIS,MXHFMA, THRRHF
+         IF (FLAG(19)) WRITE(IWUNIT,2510) MAXUIT
       END IF
       IF (DOCCSD) CALL CC_PRTINP(IWUNIT)
  1600 FORMAT(/5X,'Maximum number of macro iterations',I8,
@@ -5957,6 +6036,10 @@ C
      &       /5X,'Maximum number of QC-SCF iterations',I7,
      &       /5X,'Threshold for SCF convergence ',1P,D12.2)
  2500 FORMAT(/5X,'Maximum number of NEO/NR iterations',I4)
+ 2510 FORMAT(/5X,'Maximum number of update iterations (.1STORDER)',I6)
+ 2520 FORMAT(/5X,'Switch to first order (update) optimization in',
+     &       ' the local region (.UPDATE);',
+     &       /5X,'maximum number of update iterations',I6)
  2550 FORMAT(/5X,'CI trial vectors are generated with the Olsen',
      &       ' algorithm.')
  2560 FORMAT(/5X,'Dimension of CI PHP subspace' :,I6)

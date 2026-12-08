@@ -322,7 +322,7 @@ C /* Deck gset */
 #include "orgcom.h"
       LOGICAL FNDLAB,FNDLB2,PRINTF
       EXTERNAL FNDLAB,FNDLB2
-      CHARACTER*7 RTNLBL(2)
+      CHARACTER*8 RTNLBL(2)
       DOUBLE PRECISION GAGSAV(3)
       IF (.NOT.GCALC) RETURN
       CALL QENTER('GSET')
@@ -457,7 +457,7 @@ C
 #include "symmet.h"
 #include "infrsp.h"
       LOGICAL FNDLB2
-      CHARACTER*7 RTNLBL(2)
+      CHARACTER*8 RTNLBL(2)
       DIMENSION AVER(3)
       CALL QENTER('ECCSET')
 C
@@ -675,7 +675,7 @@ C
       LOGICAL OLDDX
       LOGICAL FNDLB2
       EXTERNAL FNDLB2
-      CHARACTER*7 RTNLBL(2)
+      CHARACTER*8 RTNLBL(2)
       CALL QENTER('GETRMC')
 C
 C  Check that kinetic energy integrals exist
@@ -754,7 +754,7 @@ C
 #include "dummy.h"
       LOGICAL FNDLB2
       LOGICAL OLDDX
-      CHARACTER*7 RTNLBL(2)
+      CHARACTER*8 RTNLBL(2)
 
 C
       CALL QENTER('GETGC1')
@@ -879,7 +879,7 @@ C Deck Scaled effective gauge correction
 #include "infinp.h"
       LOGICAL FNDLB2
       LOGICAL OLDDX
-      CHARACTER*7 RTNLBL(2)
+      CHARACTER*8 RTNLBL(2)
 
 C
       CALL QENTER('GETGC2SCA')

@@ -696,7 +696,6 @@ C
 C Scratch:
 C  WRK(LFREE)
 C
-      use pelib_interface, only: use_pelib
 #include "implicit.h"
       DIMENSION CREF(*), CMO(*), DV(*), PV(*), FC(*), FV(*)
       DIMENSION G(*), EVAL(*), EVEC(NREDL,*), IBNDX(*), WRK(*)
@@ -727,26 +726,24 @@ C
 #include "maxorb.h"
 #include "priunit.h"
 #include "infinp.h"
-#include "pcmlog.h"
 #include "infvar.h"
 #include "infopt.h"
 #include "infdim.h"
 #include "inftap.h"
 #include "infpri.h"
+C     gnrinf.h : EMBEDDING
 #include "gnrinf.h"
 C
 C     local variables:
 C
       LOGICAL KAPOPT, KAPNEO, CITYPE, TSTCNV, LINCNV
-      LOGICAL FORCEO, SOLVNT, CTRUNC, SYMTRZ, OLSEN1, DOPHP
-      CHARACTER*8 LABIT2(4)
+      LOGICAL FORCEO, CTRUNC, SYMTRZ, OLSEN1, DOPHP
 C
       SAVE QCNOLD
 C
 C     data statements:
 C
       DATA QCNOLD/0.0D0/
-      DATA LABIT2/'CIDIAG2 ','BETADIAG','ORBDIAG ','SOLVDIAG'/
 C
 C     **********
 C     ********** End of declarations, start execution
@@ -754,7 +751,6 @@ C     ********** First, define some entities we will need.
 C     **********
 C
       CALL QENTER('NEONEX')
-      SOLVNT = FLAG(16)
       CTRUNC = FLAG(77)
 C     ... "truncate trial vectors", i.e. zero small elements.
       SYMTRZ = FLAG(78)
@@ -763,9 +759,7 @@ C     ... symmetrize CI vector
       DOPHP  = .FALSE.
 #else
       DOPHP  = (MAXPHP .GT. 0)
-C CBN+JK 03.01.06
-      IF (SOLVNT .OR. PCM .OR. QM3 .OR. QMMM) DOPHP = .FALSE.
-      IF (USE_PELIB()) DOPHP = .FALSE.
+      IF (EMBEDDING)    DOPHP = .FALSE.
       IF (BETA .NE. D1) DOPHP = .FALSE.
 C     ... only use PHP for beta = 1
 C     PHPMAERKE: implement for beta .ne. 1
@@ -1322,17 +1316,11 @@ C
             KWO    = KODIAG + NWOPT
             REWIND LUIT2
 C           Find label ORBDIAG, for diagonal of orbital Hessian.
-            CALL MOLLAB(LABIT2(3),LUIT2,lupri)
+            CALL MOLLAB('ORBDIAG ',LUIT2,lupri)
             CALL READT(LUIT2,NWOPT,WRK(KODIAG))
 C
-C-----------------------
-C CBN+JK 03.01.06
-C----------------------
-            IF (SOLVNT .OR. PCM .OR. QM3) THEN
-C-----------------------
-C CBN+JK 03.01.06
-C----------------------
-               CALL MOLLAB(LABIT2(4),LUIT2,lupri)
+            IF (EMBEDDING) THEN
+               CALL MOLLAB('SOLVDIAG',LUIT2,lupri)
                IF (NCONF .GT. 1) READ (LUIT2)
                CALL READT (LUIT2,NWOPT,WRK(KWO))
                CALL DAXPY (NWOPT,D1,WRK(KWO),1,WRK(KODIAG),1)

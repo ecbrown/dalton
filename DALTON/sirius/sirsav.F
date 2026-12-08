@@ -92,7 +92,6 @@ C
 #include "infpri.h"
 C
       LOGICAL DOCNO, DOXKAP, FNDLAB
-      CHARACTER*6 CNOLBL
       CHARACTER*8 TABLE(9), STAKEY, RSTKEY, BLANK8, LAB123(3)
       DATA TABLE /'EODATA  ', 'OLDORB  ','STARTVEC', 'LREDUCED',
      *            'ROTKAPPA', 'NEWORB  ','RESTART ', 'GEOWALK ',
@@ -157,6 +156,11 @@ C
          CALL QUIT('*** ERROR (SIRSAV) KEYWRD illegal.')
       END IF
 C
+C     Dec 2026 hjaaj: for the MCSCF optimization the transformation
+C     to natural orbitals (.TRACI) is done by SIRTRC in the next
+C     NEO/NR macro iteration (or after the update iterations).
+      IF (ICTL .EQ. 1 .OR. ICTL .EQ. 3 .OR. ICTL .EQ. 6) DOCNO = .FALSE.
+C
       RSTKEY = BLANK8
       LENKEY = MIN(8,LEN(KEYWRD))
       RSTKEY(1:LENKEY) = KEYWRD(1:LENKEY)
@@ -214,11 +218,9 @@ Chj:              redl(1+i,j) = redh(i,j)
             END DO
             CALL WRITT(LUIT1,NNRED4,WRK(KREDL))
          END IF
-C
-         IF (NWOPT.GT.0) THEN
-            WRITE (LUIT1) LAB123,TABLE(5)
-            CALL WRITT(LUIT1,NW4,XKAP)
-         END IF
+C        ... Nov 2026 hjaaj: ROTKAPPA is now written in Section 3000,
+C            XKAP is calculated below in Section 3 for NEOSAVE and NRSAVE
+C            (here XKAP was the gradient from SIRNEO, used in UPDST).
       ELSE IF (ICTL.EQ.2) THEN
          WRITE (LUIT1) LAB123,TABLE(8)
          WRITE (LUIT1) EMCOLD,DEPRED,REJWMI,REJWMA
@@ -388,8 +390,10 @@ C            then this transformation would further change the
 C            x(j) - xkap vector in an unknown way. Thus we skip the
 C            orbital part of the eigenvectors if flag(15).
 C
+C           Dec 2026 hjaaj: index fixed, was KYJ + NCONF + I, which
+C           also destroyed the first CI coefficient of vector j+1
             DO 1405 I = 1,NWOPT
-               WRK(KYJ + NCONF + I) = WRK(KYJ + NCONF + I) - XKAP(I)
+               WRK(KYJ+NCONF-1+I) = WRK(KYJ+NCONF-1+I) - XKAP(I)
  1405       CONTINUE
 !           write(lupri,*) ' bla bla 3 ==> nv4',nv4
 !           call wrtmatmn(wrk(kyj),1,nv4,1,nv4,lupri)
@@ -646,6 +650,11 @@ C Section 3:     Rotate orbitals and write the new rotated orbitals
 C                on LUIT1 with label NEWORB.
 C
  3000 CONTINUE
+      IF ((ICTL .EQ. 1 .OR. ICTL .EQ. 6) .AND. NWOPT.GT.0) THEN
+C        "NEOSAVE" or "NRSAVE": save orbital step for UPDST
+         WRITE (LUIT1) LAB123,TABLE(5)
+         CALL WRITT(LUIT1,NW4,XKAP)
+      END IF
       CALL MO_ROTATE(XKAP,CMO,WRK,LFREE)
       IF (NCONF .GT. 1) THEN
          LAB123(3) = '(MCOPT) '
@@ -660,92 +669,15 @@ C
 C
 C Section 4:     Transform to canonical/natural orbitals, if requested
 C
- 4000 IF (DOCNO) THEN
-         KCVECS = 1
-         KAOCC  = KCVECS + NRS*NCONF
-         KW31   = KAOCC  + NASHT
-         LW31   = LFREE  - KW31
-         IF (LW31 .LE. 0) THEN
-            NWARN = NWARN + 1
-            WRITE (LUPRI,'(//A/A/A,I8,A,I8/)')
-     *      ' WARNING SIRSAV, insufficient space for transformation',
-     *      ' ==============  to natural orbitals, nothing done.',
-     *      '                 available:',LFREE,' need more than:',LW31
-            GO TO 9000
-         END IF
-         IF (NCONF .GT. 1) THEN
-            REWIND (LUIT1)
-C           search for "STARTVEC"
-            CALL MOLLAB(TABLE(3),LUIT1,lupri)
-            DO 9010 I = 1,NRS
-               JCVECS = KCVECS + (I-1)*NCONF
-               CALL READT(LUIT1,NCONF,WRK(JCVECS))
- 9010       CONTINUE
-         ELSE
-C        ... case: one configuration
-            WRK(KCVECS) = D1
-         END IF
-!        set logical flag for new reference CI vector in WRK(KCREF) - 
-!        in the interface to lucita we use this info to save/broadcast the new
-!        reference vector on lucita internal sequential/parallel MPI-I/O files
-         vector_exchange_type1                      = 1
-         vector_update_mc2lu_lu2mc((2-1)*vector_exchange_types+
-     &                             vector_exchange_type1) = .true.
-
-         IF (FLAG(48)) THEN
-            CNOLBL = 'ONLYFD'
-         ELSE IF (FLAG(46)) THEN
-            CNOLBL = 'ONLYNO'
-         ELSE
-            CNOLBL = 'FD+NO '
-         END IF
-         IF (JSTA .LE. 0) THEN
-            ICREF = 1
-         ELSE
-            ICREF = ISTATE
-         END IF
-         CALL SIRCNO(CNOLBL,NRS,ICREF,WRK(KCVECS),CMO,
-     *               WRK(KAOCC),INDXCI,WRK(KW31),1,LW31)
-C        CALL SIRCNO(KEYCNO,NCVECS,ICREF,CVECS,CMO,AOCC,
-C    *               INDXCI,WRK,KFREE,LFREE)
+C     Dec 2026 hjaaj: only for CISAVE and GEOSAVE; for the MCSCF
+C     optimization (NEOSAVE, NRSAVE, UPDSAVE) the transformation
+C     (.TRACI) is done by SIRTRC in the beginning of the next NEO/NR
+C     macro iteration, such that a switch to the update method is
+C     possible (UPDST needs NEWORB = exp(-ROTKAPPA) OLDORB),
+C     and SIRIUS.RST is consistent for a restart.
 C
-         REWIND (LUIT1)
-         CALL MOLLAB(TABLE(3),LUIT1,lupri)
-C        search for "STARTVEC"
-         RSTKEY = 'CNOSAVE '
-         BACKSPACE LUIT1
-C        write startvec with new vectors
-         WRITE (LUIT1) LAB123(1), STAKEY, RSTKEY, TABLE(3)
-         DO 9022 I = 1,NRS
-            JCVECS = KCVECS + (I-1)*NCONF
-            CALL WRITT(LUIT1,NC4,WRK(JCVECS))
- 9022    CONTINUE
-C        write nat. orb. occupation numbers, when available
-         IF (NASHT.LE.1 .OR.
-     &      (CNOLBL.NE.'ONLYFD' .AND. NASHT.GT.0)) THEN
-            IF (NASHT.EQ.1) WRK(KAOCC) = NACTEL
-            WRITE (LUIT1) LAB123,TABLE(9) ! label "NATOCC  "
-            KOCCUP = KW31
-            CALL DZERO(WRK(KOCCUP),NORBT)
-            DO I = 1, NISHT
-               IX  = ISX(I)
-               WRK(KOCCUP-1+IX) = 2.0D0
-            END DO
-            DO I = 1, NASHT
-               IX = ISX(NISHT+I)
-               WRK(KOCCUP-1+IX) = WRK(KAOCC-1+I)
-            END DO
-            NORBT4 = MAX(NORBT,4)
-            CALL WRITT(LUIT1,NORBT4,WRK(KOCCUP))
-         END IF
-C        write the natural orbitals to LUIT1 label NEWORB
-         CALL GETDAT(LAB123(2),LAB123(3))
-         LAB123(3) = '(CNOORB)'
-         WRITE (LUIT1) LAB123,TABLE(6)
-         CALL WRITT(LUIT1,NCMOT4,CMO)
-         NEWCMO = .TRUE.
-         IF (.NOT.FLAG(34)) FLAG(14) = .FALSE.
-C        if (int.transf. needed in optimization) then new transf. needed
+ 4000 IF (DOCNO .AND. (ICTL .EQ. 2 .OR. ICTL .EQ. 5)) THEN
+         CALL SIRTRC('      ',CMO,INDXCI,WRK,LFREE)
       END IF
 C
 C *** End of subroutine SIRSAV
@@ -764,6 +696,162 @@ C
       CALL QEXIT('SIRSAV')
       RETURN
 C     end of SIRSAV
+      END
+C  /* Deck sirtrc */
+      SUBROUTINE SIRTRC(KEYCNO,CMO,INDXCI,WRK,LFREE)
+C
+C  Dec 2026 hjaaj: transformation to natural orbitals and/or Fock
+C  type orbitals (.TRACI, FLAG(15)), moved out of SIRSAV and OPTST.
+C
+C  Reads the CI vectors (label STARTVEC) and the orbitals (label
+C  NEWORB) from SIRIUS.RST (LUIT1), calls SIRCNO, and rewrites the
+C  STARTVEC record with label CNOSAVE, NATOCC, and NEWORB with
+C  label (CNOORB).  These records are the last records on
+C  SIRIUS.RST (before EODATA), anything after STARTVEC is overwritten
+C  (e.g. ROTKAPPA, which is not valid after the transformation).
+C  Nothing is done if NEWORB already has label (CNOORB).
+C  Orbital parts of the STARTVEC vectors (NEOSAVE) are dropped,
+C  they are not valid after the transformation.
+C
+C  Input:
+C    KEYCNO : 'ONLYFD', 'ONLYNO', 'FD+NO ', or blank;
+C             blank: determined from input flags (.TRACI options)
+C  Output:
+C    CMO    : the transformed orbitals (also on LUIT1)
+C
+      use lucita_mcscf_ci_cfg
+#include "implicit.h"
+      CHARACTER*(*) KEYCNO
+      DIMENSION CMO(*),INDXCI(*),WRK(LFREE)
+      PARAMETER (D1 = 1.0D0)
+C
+#include "maxorb.h"
+#include "priunit.h"
+#include "exeinf.h"
+#include "infinp.h"
+#include "infvar.h"
+#include "infind.h"
+#include "inforb.h"
+#include "inftap.h"
+C
+      LOGICAL FNDLB2
+      CHARACTER*6 CNOLBL
+      CHARACTER*8 LAB123(3), LBLINF(2), STAKEY
+C
+      CALL QENTER('SIRTRC')
+C
+      REWIND LUIT1
+      IF (FNDLB2('NEWORB  ',LBLINF,LUIT1)) THEN
+         IF (LBLINF(2) .EQ. '(CNOORB)') GO TO 9999
+      END IF
+C
+      IF (KEYCNO .NE. '      ') THEN
+         CNOLBL = KEYCNO
+      ELSE IF (NCONF .LE. 1 .OR. FLAG(48)) THEN
+         CNOLBL = 'ONLYFD'
+      ELSE IF (FLAG(46)) THEN
+         CNOLBL = 'ONLYNO'
+      ELSE
+         CNOLBL = 'FD+NO '
+      END IF
+C
+      CALL READMO(CMO,9)
+C
+C     Find number of CI vectors and state from the STARTVEC label
+C
+      REWIND LUIT1
+      CALL MOLLB2('STARTVEC',LBLINF,LUIT1,LUPRI)
+      STAKEY = LBLINF(1)
+      READ (STAKEY,'(2I4)',ERR=10) NRS,JSTA
+      GO TO 20
+   10 NRS  = 1
+      JSTA = -ISTATE
+      WRITE (STAKEY,'(2I4)') NRS,JSTA
+   20 CONTINUE
+      IF (NCONF .LE. 1 .OR. JSTA .LE. 0 .OR. NRS .LT. ISTATE) THEN
+         NCVECS = 1
+         ICREF  = 1
+         IF (JSTA .GT. 0 .AND. NRS .LT. ISTATE) THEN
+            JSTA = -ISTATE
+            WRITE (STAKEY,'(2I4)') NCVECS,JSTA
+         END IF
+      ELSE
+         NCVECS = NRS
+         ICREF  = ISTATE
+      END IF
+      IF (NCVECS .LT. NRS) WRITE (STAKEY,'(2I4)') NCVECS,JSTA
+C
+      KCVECS = 1
+      KAOCC  = KCVECS + NCVECS*MAX(1,NCONF)
+      KW31   = KAOCC  + NASHT
+      LW31   = LFREE  - KW31
+      IF (LW31 .LE. NORBT) CALL ERRWRK('SIRTRC',KW31+NORBT,LFREE)
+      IF (NCONF .GT. 1) THEN
+         DO I = 1,NCVECS
+            CALL READT(LUIT1,NCONF,WRK(KCVECS+(I-1)*NCONF))
+         END DO
+      ELSE
+         WRK(KCVECS) = D1
+      END IF
+C
+!     set logical flag for new reference CI vector - in the interface
+!     to lucita we use this info to save/broadcast the new reference
+!     vector on lucita internal sequential/parallel MPI-I/O files
+      vector_exchange_type1                      = 1
+      vector_update_mc2lu_lu2mc((2-1)*vector_exchange_types+
+     &                          vector_exchange_type1) = .true.
+C
+      CALL SIRCNO(CNOLBL,NCVECS,ICREF,WRK(KCVECS),CMO,
+     *            WRK(KAOCC),INDXCI,WRK(KW31),1,LW31)
+C     CALL SIRCNO(KEYCNO,NCVECS,ICREF,CVECS,CMO,AOCC,
+C    *            INDXCI,WRK,KFREE,LFREE)
+C
+C     Rewrite STARTVEC, NATOCC, NEWORB and EODATA
+C
+      CALL GETDAT(LAB123(2),LAB123(3))
+      LAB123(1) = '********'
+      REWIND LUIT1
+      CALL MOLLAB('STARTVEC',LUIT1,LUPRI)
+      BACKSPACE LUIT1
+      WRITE (LUIT1) LAB123(1), STAKEY, 'CNOSAVE ', 'STARTVEC'
+      NC4 = MAX(4,NCONF)
+      DO I = 1,NCVECS
+         CALL WRITT(LUIT1,NC4,WRK(KCVECS+(I-1)*MAX(1,NCONF)))
+      END DO
+C     write nat. orb. occupation numbers, when available
+      IF (NASHT.LE.1 .OR.
+     &   (CNOLBL.NE.'ONLYFD' .AND. NASHT.GT.0)) THEN
+         IF (NASHT.EQ.1) WRK(KAOCC) = NACTEL
+         LAB123(3) = '(MCOPT) '
+         WRITE (LUIT1) LAB123,'NATOCC  '
+         KOCCUP = KW31
+         CALL DZERO(WRK(KOCCUP),NORBT)
+         DO I = 1, NISHT
+            IX  = ISX(I)
+            WRK(KOCCUP-1+IX) = 2.0D0
+         END DO
+         DO I = 1, NASHT
+            IX = ISX(NISHT+I)
+            WRK(KOCCUP-1+IX) = WRK(KAOCC-1+I)
+         END DO
+         NORBT4 = MAX(NORBT,4)
+         CALL WRITT(LUIT1,NORBT4,WRK(KOCCUP))
+      END IF
+C     write the natural orbitals to LUIT1 label NEWORB
+      LAB123(3) = '(CNOORB)'
+      WRITE (LUIT1) LAB123,'NEWORB  '
+      NCMOT4 = MAX(4,NCMOT)
+      CALL WRITT(LUIT1,NCMOT4,CMO)
+      CALL GETDAT(LAB123(2),LAB123(3))
+      WRITE (LUIT1) LAB123,'EODATA  '
+      REWIND LUIT1
+      NEWCMO = .TRUE.
+      IF (.NOT.FLAG(34)) FLAG(14) = .FALSE.
+C     ... if (int.transf. needed in optimization) then new transf. needed
+C
+ 9999 CALL QEXIT('SIRTRC')
+      RETURN
+C     end of SIRTRC
       END
 C  /* Deck MO_rotate */
       SUBROUTINE MO_ROTATE(XKAP,CMO,WRK,LFRSAV)
@@ -870,6 +958,22 @@ C
          CALL MCOPY(NORBI,NORBI,WRK(KUXKAP+IORBI*NORBT+IORBI),NORBT,
      *              WRK(KCPNEW),NORBI)
 C        CALL MCOPY(NROWA,NCOLA,A,NRDIMA,B,NRDIMB)
+C
+C        Dec 2026 hjaaj: The N-R iterations converge to the symmetric
+C        orthonormalization only if all singular values of (1+X) are
+C        less than sqrt(3); between sqrt(3) and sqrt(5) they silently
+C        converge to a wrong result (sign change of singular vectors),
+C        and above sqrt(5) they diverge. X is antisymmetric with
+C        eigenvalues +/- i lambda, the singular values of (1+X) are
+C        sqrt(1 + lambda**2) .le. SMAX = sqrt(1 + |X|**2/2),
+C        where |X| is the Frobenius norm of X.
+C        The symmetric orthonormalization of c(1+X) is the same
+C        for any c .gt. 0, thus we start with (1+X)/SMAX if SMAX
+C        is not small, which converges correctly for any X.
+C
+         XNRM2 = DNRM2(N2ORBI,WRK(KCPNEW),1)**2 - NORBI
+         SMAX  = SQRT(D1 + DP5*MAX(D0,XNRM2))
+         IF (SMAX .GE. D1P5) CALL DSCAL(N2ORBI,D1/SMAX,WRK(KCPNEW),1)
 C
          DMX = D0
          ITS = 0

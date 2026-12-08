@@ -1,0 +1,58 @@
+#!/usr/bin/env python
+#    rsp_excipolar2
+#    --------------
+#    Molecule:         LiH
+#    Wave Function:    MCSCF (CAS) / 4-31G
+#    Test Purpose:     Polarizability of an excited state
+
+import os
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+from runtest_dalton import Filter, TestRun
+
+test = TestRun(__file__, sys.argv)
+
+f = Filter()
+
+# Basis set
+f.add(re = r'^ *(H|Li) +1 +[13]\.0000 +[0-9]+ +[0-9]+ +\[',
+      rel_tolerance = 1.0e-10)
+f.add(re = r'^ *total: +2 +4\.0000',
+      rel_tolerance = 1.0e-10)
+
+# Geometry and symmetry
+f.add(from_string = 'Total number of coordinates:',
+      num_lines = 3,
+      abs_tolerance = 1.0e-9)
+f.add(string = 'Number of coordinates in each symmetry:')
+f.add(string = 'Number of orbitals in each symmetry:')
+
+# Energies
+f.add(string = 'Hartree-Fock total energy   :',
+      rel_tolerance = 1.0e-9)
+f.add(string = 'MP2 second order energy',
+      rel_tolerance = 1.0e-9)
+f.add(string = 'Final MCSCF energy:',
+      rel_tolerance = 1.0e-9)
+
+# Response setup
+f.add(string = 'Cubic response two-photon absorption TPAMP=T')
+f.add(string = 'Excited state polarizability requested TPALP=T')
+f.add(string = 'B-frequencies',
+      rel_tolerance = 1.0e-8)
+f.add(re = r'OPERATORS OF SYMMETRY NO:')
+
+# Excited state polarizabilities: results of nearly cancelling terms,
+# sensitive to the MCSCF convergence (gradient threshold 1.0e-5), hence
+# an absolute tolerance (differences up to ~0.02 seen with .UPDATE).
+f.add(string = '@ State no., symmetry, excitation energy:',
+      abs_tolerance = 5.0e-6)
+f.add(re = r'^ *(Na|Nx) [TXA]\[[234]\]',
+      abs_tolerance = 5.0e-2)
+f.add(string = '@ < e | AB | f >',
+      abs_tolerance = 5.0e-2)
+
+test.run(['rsp_excipolar2.dal'], ['rsp_excipolar2.mol'], f={'out': f})
+
+sys.exit(test.return_code)

@@ -1,0 +1,71 @@
+#!/usr/bin/env python
+#    rsp_sreslrso
+#    ------------
+#    Molecule:         LiH
+#    Wave Function:    MCSCF (CAS) / 4-31G
+#    Test Purpose:     Single residue of the linear response function and
+#                      spin-orbit operator
+
+import os
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+from runtest_dalton import Filter, TestRun
+
+test = TestRun(__file__, sys.argv)
+
+f = Filter()
+
+# basis set, geometry, symmetry
+f.add(re = r'H  .* \[4s\|2s\]',
+      abs_tolerance = 1.0e-10)
+f.add(re = r'Li .* \[8s3p\|3s2p\]',
+      abs_tolerance = 1.0e-10)
+f.add(re = r'total: .* 4\.0000',
+      abs_tolerance = 1.0e-10)
+f.add(string = 'Total number of coordinates:',
+      abs_tolerance = 1.0e-10)
+f.add(from_string = 'Total number of coordinates:',
+      num_lines = 9,
+      abs_tolerance = 1.0e-10)
+f.add(string = 'Number of coordinates in each symmetry:',
+      abs_tolerance = 1.0e-10)
+f.add(string = 'Number of orbitals in each symmetry:',
+      abs_tolerance = 1.0e-10)
+f.add(string = 'Nuclear repulsion energy :',
+      rel_tolerance = 1.0e-10)
+
+# energies
+f.add(re = 'Hartree-Fock .*total energy',
+      rel_tolerance = 1.0e-9)
+f.add(string = 'MP2 second order energy',
+      rel_tolerance = 1.0e-9)
+f.add(string = 'Final MCSCF energy:',
+      rel_tolerance = 1.0e-9)
+
+# response setup (response equations converged to 1.0e-3 only)
+f.add(string = 'Linear Response single residue calculation',
+      abs_tolerance = 1.0e-10)
+f.add(string = 'Excitation energies are calculated for symmetry no.',
+      abs_tolerance = 1.0e-10)
+f.add(string = 'property residues are calculated with labels:',
+      abs_tolerance = 1.0e-10)
+f.add(string = 'Operator label:',
+      ignore_sign = True,
+      rel_tolerance = 2.0e-4)
+
+# excitation energies and spin-orbit transition moment
+f.add(string = '@ Excitation energy :',
+      rel_tolerance = 5.0e-5)
+f.add(string = '@ Total energy :',
+      rel_tolerance = 1.0e-6)
+f.add(string = '@ STATE NO:',
+      ignore_sign = True,
+      rel_tolerance = 2.0e-4)
+f.add(string = 'Spin-orbit coupling constant (Y SPNORB)',
+      ignore_sign = True,
+      rel_tolerance = 2.0e-4)
+
+test.run(['rsp_sreslrso.dal'], ['rsp_sreslrso.mol'], f={'out': f})
+
+sys.exit(test.return_code)

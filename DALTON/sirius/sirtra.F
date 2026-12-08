@@ -330,8 +330,7 @@ C
 C
 C....    PARAMETERS USED HERE
 C
-C....    THRP: THRESHOLD TO DISCARD INTEGRALS DURING SORT
-C              -- FROM /INFTRA/ , DEFINED IN INPUT --
+C....    (THRP is not used here, see below)
 C
 C....    LDAMAX: MAXIMUM DA BUFFER LENGTH (-- now set in TRACTL --)
 C
@@ -500,9 +499,13 @@ C....    P.LT.Q ETC  IS TESTED FOR.
 C
             VALUE = RINT(M)
 C
-C....    CHECK INTEGRAL AGAINST THRESHOLD
+C....    Dec 2026 hjaaj: no THRP test here. THRP is a threshold for
+C        the MO integrals; with large MO coefficients (e.g. diffuse
+C        basis functions) neglecting AO integrals .lt. THRP gave too
+C        large errors. Moreover the sorted AO integrals are reused in
+C        later transformations, which may use a smaller THRP.
+C        (The AO integrals have already been screened with THRS.)
 C
-         IF (ABS(VALUE).LT.THRP) GOTO 3
 
             JS = IINDX4(4,M)
             JR = IINDX4(3,M)
@@ -621,7 +624,6 @@ C
          PNZ = (LPQRS*2-NMBASX) * 100
          PNZ = ISUM / PNZ
          WRITE (LUPRI,202) NDAREC,(IDISK-1),PNZ
-         WRITE (LUPRI,203) THRP
       END IF
       deallocate(IINDX4)
       CALL QEXIT('SORTA ')
@@ -638,7 +640,6 @@ C
   202 FORMAT(/'  NUMBER OF DA RECORDS FOR ALL INTEGRALS',I6
      1       /'  NUMBER OF DA RECORDS ACTUALLY USED    ',I6
      2       /'  PERCENT NON-ZERO AO INTEGRALS',F15.2)
-  203 FORMAT(/'  THRESHOLD FOR DISCARDING INTEGRALS',1P,D10.2)
       END
 C  /* Deck sortb */
       SUBROUTINE SORTB(ITRLVL,LUHALF,LUDA2,RINT,IINT,SCR,ISCR,MEMSX,
@@ -922,7 +923,12 @@ C
 C  /* Deck tracd */
 #include "vdir.h"
       SUBROUTINE TRACD(ITRLVL,LUHALF,LUDA,CMOT,BUF,IBUF,OUTB,IOUTB,PQCD,
-     &                 PQRD,TRI,ITSMO,ITSAO,ITSX,IT)
+     &                 PQRD,TRI,ITSMO,ITSAO,ITSX,IT,THRP2,THRP4)
+C
+C Dec 2026 hjaaj: THRP2 = THRP/CMAX**2 and THRP4 = THRP/CMAX**4
+C   (CMAX = max(1,max abs MO coefficient), from TRACTL_1) are used
+C   for intermediate quantities with 2 and 4 AO indices, because
+C   THRP is a threshold for the final MO integrals.
 C
 C Revisions
 C   26-Jul-1984 Hans Joergen Aa. Jensen
@@ -1137,7 +1143,7 @@ C              ***** COMPUTE POSITION OF APPROPRIATE INTEGRAL *****
                END IF
                PQRS = TRI(IPQRS)
 C              ***** LOOP OVER MOs OF SYMMETRY ISS *****
-               IF (ABS(PQRS).GE.THRP)
+               IF (ABS(PQRS).GE.THRP4)
      *         CALL DAXPY(NNDR,PQRS,CMOT(IMOS),1,PQRD(NDRMIN),1)
                IMOS = IMOS + MORBS
   130       CONTINUE
@@ -1151,7 +1157,7 @@ C           ***** LOOP OVER ORBITALS C *****
             DO 140 NCR = NCRMIN,NCRMAX
                CMOR = CMOT(IMOR)
                IMOR = IMOR + 1
-            IF (ABS(CMOR) .LE. THRP) GO TO 140
+            IF (ABS(CMOR) .LE. THRP4) GO TO 140
                NC   = NCR + JORBC
 C              ***** SET LOOP LIMITS FOR ORBITALS D *****
                IF (ISS.EQ.ISR) THEN
@@ -1223,7 +1229,7 @@ C                ( only (ii/ inac-inac distributions needed )
                ELSE
                   P   = PQCD(NC,ND) + PQCD(ND,NC)
                END IF
-            IF (ABS(P).LT.THRP) GO TO 160
+            IF (ABS(P).LT.THRP2) GO TO 160
                LPQCD = LPQCD + 1
                IOUT  = IOUT  + 1
                IF (IOUT.GT.LOUT) THEN
@@ -1279,7 +1285,10 @@ C
 C  /* Deck traab */
 #include "vdir.h"
       SUBROUTINE TRAAB(ITRLVL,LUDA2,CMOT,BUF,IBUF,OUTB,IOUTB,ABCD,PBCD,
-     &                 TRI,ITSMO,ITSAO,ITSW,ITSX,IT)
+     &                 TRI,ITSMO,ITSAO,ITSW,ITSX,IT,THRP2,THRP4)
+C
+C Dec 2026 hjaaj: THRP2 = THRP/CMAX**2 for the half-transformed
+C   integrals (pq|cd) and THRP4 for MO coefficients, see TRACD.
 C
 C Revised for SIRIUS fall 1983, see below.
 C Revisions:
@@ -1596,7 +1605,7 @@ C        ***** FIND POSITION OF INTEGRAL (PQ/CD) *****
          PQCD=TRI(IPQCD)
 C        ***** LOOP OVER MOs OF SYMMETRY ISQB  *****
 C        ***** AND TRANSFORM SECOND INDEX      *****
-         IF (ABS(PQCD) .GE. THRP)
+         IF (ABS(PQCD) .GE. THRP2)
      *      CALL DAXPY(NNBR,PQCD,CMOT(IMOQ),1,PBCD(NBRMIN),1)
          IMOQ = IMOQ + MORBQ
   130 CONTINUE
@@ -1607,7 +1616,7 @@ C     ***** TO INTEGRALS (AB/CD) FOR THIS TRIPLE      *****
       DO 140 NAR=NARMIN,NARMAX
          IMOP = IMOP + 1
          CMOP = CMOT(IMOP)
-      IF (ABS(CMOP) .LE. THRP) GO TO 140
+      IF (ABS(CMOP) .LE. THRP4) GO TO 140
 C        ***** SET ABSOLUTE INDEX *****
          NA   = NAR  + JORBA
 C        ***** SET LOOP LIMITS FOR ORBITAL B *****
@@ -1830,7 +1839,16 @@ C
 #if SIRTRA_DEBUG > 0
          write(lupri,*) 'calling FCKTRA EXCH, ktrlvl', KTRLVL
 #endif
-            CALL SIR_FCKTRA_DRIVER('EXCH',KTRLVL,THRP,CMO,
+            ! TODO (hjaaj Dec 2026): redo the ITRLVL definitions; 15 is
+            ! an ad hoc code for "only second order <gg|oo> (EXCH)".
+            ! Backward compatibility of ITRLVL input not important.
+            IF (ITRLVL .EQ. 15) THEN ! <gg|oo> only, second order; written
+               ! as -4 on MOTWOINT ("-": only EXCH) in SIR_FCKTRA_DRIVER
+               KTRLV2 = SIGN(4,KTRLVL)
+            ELSE
+               KTRLV2 = KTRLVL
+            END IF
+            CALL SIR_FCKTRA_DRIVER('EXCH',KTRLV2,THRP,CMO,
      &         WORK,KWORK,IPRTRA)
             IF (ITRLVL .LE. 10) THEN ! get timing for EXCH step
                CALL GETTIM(TCPU2,TWALL2)
@@ -2489,9 +2507,12 @@ C
 C
 C     ***** CALLING SEQUENCE FOR FIRST TRANSFORMATION STEP *****
 C
+      CMAX = MAX(1.0D0, ABS(CMO(IDAMAX(NCMOT,CMO,1))))
+      THRP2 = THRP / CMAX**2
+      THRP4 = THRP / CMAX**4
       CALL TRACD(ITRLVL,LUHALF,LUDA,WORK(LW1),WORK(LW2),WORK(LW2),
      &           WORK(LW3),WORK(LW3),WORK(LW4),WORK(LW5),WORK(LW6),
-     &           ITSMO,ITSAO,ITSX,IT)
+     &           ITSMO,ITSAO,ITSX,IT,THRP2,THRP4)
       DFIN = SECOND()
       DTIM = DFIN - DST
       DST  = DFIN
@@ -2551,9 +2572,12 @@ C 860731-hjaaj: done
       WRITE (LUINTM) CMO(1:NCMOT)
       WRITE (LUINTM) MISH(1:8), MASH(1:8)
 C
+      CMAX = MAX(1.0D0, ABS(CMO(IDAMAX(NCMOT,CMO,1))))
+      THRP2 = THRP / CMAX**2
+      THRP4 = THRP / CMAX**4
       CALL TRAAB(ITRLVL,LUDA2,WORK(LW1),WORK(LW2),WORK(LW2),
      &           WORK(LW3),WORK(LW3),WORK(LW4),WORK(LW5),WORK(LW6),
-     &           ITSMO,ITSAO,ITSW,ITSX,IT)
+     &           ITSMO,ITSAO,ITSW,ITSX,IT,THRP2,THRP4)
       IF (LPQCD.GT.0) CALL GPCLOSE(LUDA2,'DELETE')
 C
       DFIN = SECOND()
