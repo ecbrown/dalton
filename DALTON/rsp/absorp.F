@@ -100,6 +100,11 @@ C
             WRITE (LUPRI,'(A,L4)')
      &     ' Magnetic circular dichroism requested    : ABS_MCD      =',
      &           ABS_MCD
+            IF (ABSLRS_MCD_CHK) THEN
+               WRITE (LUPRI,'(A,L4)')
+     &     ' Full MCD QRF set requested (.MCDCHK)     : ABSLRS_MCD_CK=',
+     &              ABSLRS_MCD_CHK
+            END IF
             WRITE(LUPRI,'(A,5(4F12.8))')
      &           ' at frequencies:',(FREQ_BETA_B(I),I=1,NFREQ_BETA_B)
          END IF
@@ -2179,15 +2184,17 @@ C
       DOHYP = .TRUE.
 C
 C     Operator and Cartesian index requirements for MCD:
-C     keep only the 6 Levi-Civita permutations.
+C     keep only the 6 Levi-Civita permutations unless .MCDCHK
+C     requests all symmetry-allowed components.
 C
       IF (ABS_MCD .OR. ABSLRS_MCD) THEN
          IF (ALAB(2:8).NE.'DIPLEN' .OR. BLAB(2:8).NE.'DIPLEN' .OR.
      &       CLAB(2:8).NE.'ANGMOM') THEN
             DOHYP = .FALSE.
-         ELSE IF (ALAB(1:1).EQ.BLAB(1:1) .OR.
-     &            ALAB(1:1).EQ.CLAB(1:1) .OR.
-     &            BLAB(1:1).EQ.CLAB(1:1)) THEN
+         ELSE IF (.NOT.ABSLRS_MCD_CHK .AND.
+     &            (ALAB(1:1).EQ.BLAB(1:1) .OR.
+     &             ALAB(1:1).EQ.CLAB(1:1) .OR.
+     &             BLAB(1:1).EQ.CLAB(1:1))) THEN
             DOHYP = .FALSE.
          END IF
       END IF
