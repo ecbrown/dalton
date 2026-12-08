@@ -12,7 +12,7 @@
   - Block Lanczos RPA eigenvalue solver for computing mean excitation energy and the dipole oscillator strength sums in Lanczos basis at RPA level. The solver is a part of AO-SOPPA and its driver is called from ABACUS driver (Luna Zamok)
   - Added PE-AO-SOPPA/RPA (Peter Reinholdt)
   - First terms of the TOPPA A-matrix implemented: terms involving the second order doubles correlation coefficients (Javier Sanz Rodrigo & Stephan P. A. Sauer)
-- Atomic Integrals (Juanjo Aucar)
+- New atomic 1-electron property integrals (Juanjo Aucar)
   - Divergence of the zz Electric Field Gradient component
   - Laplacian of xx,yy and zz Electric Field Gradient components
 - LRESC (Juanjo Aucar)
@@ -48,8 +48,11 @@
   Previously all MPI workers read the grid from their own DALTON.QUAD.nnnnn file - this change removes an I/O bottleneck if you run with many workers. (H. J. Aa. Jensen)
 - Performance improvement for .FCKTRA integral transformation: the second order integral transformation (gg|aa) plus (ga|ga)=\<gg|aa\> has been implemented.
   Used in MCSCF, MC-srDFT wave function optimization and linear response. Previously a third order transformation (gg|ga) was necessary. (H. J. Aa. Jensen)
+- Performance improvement for closed shell MP2 natural orbitals without the occupied-virtual block (e.g. .MP2-MC) with .FCKTRA:
+  the MP2 density matrix is now computed from second order \<gg|oo\> integrals (exchange type Fock matrices only)
+  instead of a third order Mulliken (gg|go) transformation. (H. J. Aa. Jensen)
 - Possibility to speed-up MP2-NO by neglecting two-electron MO integrals abs value less than new threshold \.THR2EL. (H. J. Aa. Jensen)
-- New option \.MP2special for cheaper, approximate MP2 initial guess orbitals for MCSCF/MCsrDFT, without compromising MCSCF convergence. (H. J. Aa. Jensen)
+- New option \.MP2-MC for cheaper, approximate MP2 initial guess orbitals for MCSCF/MCsrDFT, without compromising MCSCF convergence. (H. J. Aa. Jensen)
 - Faster two-electron integrals (HERMIT), in particular for generally contracted basis sets (e.g. ANO-RCC, and cc-pVXZ from the Dalton basis library):
   screening of negligible primitive pairs for generally contracted shells reactivated (it had been disabled since 2005 because it gave wrong integrals;
   the scratch arrays were too short when screening leaves fewer primitives than contracted functions in a shell),
@@ -125,6 +128,8 @@
 - Fixed .RESTART after converged update iterations, and the CI-only energy in update iterations. (H. J. Aa. Jensen)
 - Fixed meta-GGA libxc closed shell calculations failing with -march=native/-xHost ("LIBXC: response ground block failed"). (H. J. Aa. Jensen)
 - Fixed FNDLB2 label length (test failures on some machines).
+- Fixed threshold THRP in the old (non-FCKTRA) two-electron integral transformation: it was also used unscaled for the AO integrals and the
+  half-transformed integrals, giving errors much larger than THRP with large MO coefficients (diffuse basis functions) for the final MO integrals, a H2CO t-aug-cc-pVTZ gave errors of the order of 1000\*THRP. (H. J. Aa. Jensen)
 
 ### Changed
 - Select FCKTRA for MO transformation by default if > 255 basis functions and parallel. (H. J. Aa. Jensen)
@@ -132,6 +137,8 @@
 - Default is now to always write SIRIFC interface file in \*\*WAVE FUNCTION module, except for .MP2 (for MP2 only write to SIRIFC if requested or if SOPPA or HIRPA is requested in \*\*RESPONSE module) (H. J. Aa. Jensen)
 - Abort if embedding is requested for LUCITA, NEVPT2, STEX, or for CI not followed by MCSCF (only PElib implemented for CI),
   and only one embedding model per calculation. (H. J. Aa. Jensen)
+- MP2 output: the full MP2 energy is no longer printed together with the frozen orbital MP2 energy by default, only for MP2 print level 2 or higher
+  (.PRINT in \*MP2 INPUT, default is the general print level + 1). (H. J. Aa. Jensen)
 
 
 ## [2020.1] (2022-01-20)
