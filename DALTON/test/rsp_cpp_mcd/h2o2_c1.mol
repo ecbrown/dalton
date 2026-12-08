@@ -1,0 +1,11 @@
+BASIS
+STO-3G
+H2O2 in C1 (Nosymmetry) for testing default .MCD (6 QRFs) vs .MCDCHK (27 QRFs)
+Chiral geometry
+Atomtypes=2 Angstrom Nosymmetry
+Charge=8.0 Atoms=2
+O     0.0000000000     0.7300000000    -0.0500000000
+O     0.0000000000    -0.7300000000    -0.0500000000
+Charge=1.0 Atoms=2
+H     0.8000000000     0.8800000000     0.4200000000
+H    -0.8000000000    -0.8800000000     0.4200000000

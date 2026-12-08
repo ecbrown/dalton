@@ -60,7 +60,7 @@ C NCONF
 #include "infrsp.h"
 C
       LOGICAL NEWDEF, ALLCOMP, NXTLAB
-      PARAMETER ( NTABLE = 41 )
+      PARAMETER ( NTABLE = 42 )
       PARAMETER ( THRFRQ=1.0D-14, THD=1.0D-6 )
       CHARACTER PROMPT*1, WORD*7, WORD1*7, TABLE(NTABLE)*7
       CHARACTER*8 DIPLEN(3),ANGMOM(3),THETA(6),RTNLBL(2),LABFND
@@ -82,7 +82,7 @@ c
      &            '.MAX MI','.MAXITO','.EXCITA','.MAX MA','.THCPP ',
      &            '.REDUCE','.BATCH ','.IDRI  ','.GAMMA ','.DFREQ ',
      &            '.DFREQI','.ELEMNT','.OTOFGA','.ALLELE','.VELOCI',
-     &            '.MCHDCH'/
+     &            '.MCHDCH','.MCDCHK'/
 C
       NEWDEF = (WORD .EQ. '*ABSORP')
       ICHANG = 0
@@ -92,6 +92,7 @@ C     Set default values
       ICOMP             = 0       !ICHOMP=1,2,3 --> XX,YY,ZZCOMP
       ABSLRS            = .TRUE.  !New linear response solver
       ABSLRS_MCD        = .FALSE. !Magnetic circular dichroism
+      ABSLRS_MCD_CHK    = .FALSE. !All symmetry-allowed MCD QRFs
       ABSLRS_MCHD       = .FALSE. !Magneto-chiral dichroism
       ABSLRS_MCHD_CHK   = .FALSE. !Include A_abba trace check in MChD
       ABSLRS_NSCD       = .FALSE. !Nuclear-spin circular dichroism
@@ -118,7 +119,7 @@ C
                   IF (TABLE(I) .EQ. WORD) 
      &                GOTO (1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,
      &                     16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,
-     &                     31,32,33,34,35,36,37,38,39,40,41),I
+     &                     31,32,33,34,35,36,37,38,39,40,41,42),I
                END DO
                IF (WORD .EQ. '.OPTION') THEN
                  CALL PRTAB(NTABLE,TABLE,WORD1//' input keywords',LUPRI)
@@ -529,6 +530,13 @@ C              .MCHDCH (.MCHDCHK)
                ABSLRS_MCHD_CHK = .TRUE.
                GOTO 100
 C
+C              .MCDCHK
+ 42            CONTINUE
+               ABSLRS_ALPHA   = .FALSE.
+               ABSLRS_MCD     = .TRUE.
+               ABSLRS_MCD_CHK = .TRUE.
+               GOTO 100
+C
             ELSE IF (PROMPT .EQ. '*') THEN
                GOTO 300
             ELSE
@@ -734,6 +742,11 @@ cC
             WRITE (LUPRI,'(A,L4)')
      &     ' Magnetic circular dichroism requested : ABSLRS_MCD     = ',
      &           ABSLRS_MCD
+            IF (ABSLRS_MCD_CHK) THEN
+               WRITE (LUPRI,'(A,L4)')
+     &     ' Full MCD QRF set requested (.MCDCHK)  : ABSLRS_MCD_CHK = ',
+     &              ABSLRS_MCD_CHK
+            END IF
             WRITE(LUPRI,'(A,5(4F12.8))')
      &           ' at frequencies:',(ABS_FREQ_BETA_B(I),
      &            I=1,ABS_NFREQ_BETA_B)
@@ -1953,9 +1966,14 @@ C
              END IF
            END IF
          END DO
-         WRITE(LUPRI,'(5X,A21,7X,3F10.6,2F16.6)')
-     &                 'Orientational average',(QRFFRQ(NQRF,I), I=1,3),
-     &                 BTERM,RMORD
+         IF (NQRF .GT. 0) THEN
+            WRITE(LUPRI,'(5X,A21,7X,3F10.6,2F16.6)')
+     &            'Orientational average',(QRFFRQ(NQRF,I), I=1,3),
+     &            BTERM,RMORD
+         ELSE
+            WRITE(LUPRI,'(5X,A)')
+     &            'No quadratic response functions to evaluate.'
+         END IF
          WRITE(LUPRI,'(A)')' '
          CALL PRSYMB(LUPRI,'-',94,1)
          WRITE (LUPRI,'(A,F10.6,A,F7.4,A,F7.1,A)')
@@ -2866,11 +2884,20 @@ C
 C
       DOHYP = .TRUE.
 C
-C     Operator requirement for magnetic circular dichroism
+C     Operator and Cartesian index requirements for MCD:
+C     keep only the 6 Levi-Civita permutations unless .MCDCHK
+C     requests all symmetry-allowed components.
 C
       IF (ABS_MCD .OR. ABSLRS_MCD) THEN
          IF (ALAB(2:8).NE.'DIPLEN' .OR. BLAB(2:8).NE.'DIPLEN' .OR.
-     &       CLAB(2:8).NE.'ANGMOM') DOHYP = .FALSE.
+     &       CLAB(2:8).NE.'ANGMOM') THEN
+            DOHYP = .FALSE.
+         ELSE IF (.NOT.ABSLRS_MCD_CHK .AND.
+     &            (ALAB(1:1).EQ.BLAB(1:1) .OR.
+     &             ALAB(1:1).EQ.CLAB(1:1) .OR.
+     &             BLAB(1:1).EQ.CLAB(1:1))) THEN
+            DOHYP = .FALSE.
+         END IF
       END IF
 C
 C     Operator and Cartesian index requirements for MChD/MChB:
