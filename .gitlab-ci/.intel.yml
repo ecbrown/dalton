@@ -98,16 +98,16 @@ intel-oneapi-mpi-32:
     - make -j $N_PROC
     - ldd dalton.x
     - export I_MPI_FABRICS=ofi
-    #hj: disable completely energy_lucita_gasci test on intel now, it still fails in gitlab-ci
-    # - echo "Running energy_lucita_gasci test"
-    # - ctest -R energy_lucita_gasci
     # Juan Aucar, May 2026: ctest -j4 with mpirun -np 4 uses too much heap size for gitlab CI runners
     # therefore set to 3. See gitlab merge request dalton/dalton!446
     - export I_MPI_SHM_HEAP_VSIZE=3
     - echo "Running ctest with $M jobs"
     - ctest -j$M --output-on-failure -L dalton -LE "serial|long|verylong" -E "energy_lucita_gasci"
-    # Juan Aucar, May 2026, commit ba3c259ba1268: energy_lucita_gasci uses more HEAP_VSIZE than 3
-    # to give it more heap size, we run it alone (i.e. no "-j$M " )
+    # energy_lucita_gasci fails with I_MPI_SHM_HEAP_VSIZE=3 (MPI "Internal error"),
+    # therefore it is run alone at the end, with the default heap size
+    - unset I_MPI_SHM_HEAP_VSIZE
+    - echo "Running energy_lucita_gasci test"
+    - ctest --output-on-failure -R energy_lucita_gasci
   artifacts:
     when: always
     paths:
@@ -145,12 +145,16 @@ intel-oneapi-mpi-64:
     - make -j $N_PROC
     - ldd dalton.x
     - export I_MPI_FABRICS=ofi
-    #hj: disable completely energy_lucita_gasci test on intel now, it still fails in gitlab-ci
-    # - echo "Running energy_lucita_gasci test"
-    # - ctest -R energy_lucita_gasci
+    # Juan Aucar, May 2026: ctest -j4 with mpirun -np 4 uses too much heap size for gitlab CI runners
+    # therefore set to 3. See gitlab merge request dalton/dalton!446
     - export I_MPI_SHM_HEAP_VSIZE=3
     - echo "Running ctest with $M jobs"
     - ctest -j$M --output-on-failure -L dalton -LE "serial|long|verylong" -E "energy_lucita_gasci"
+    # energy_lucita_gasci fails with I_MPI_SHM_HEAP_VSIZE=3 (MPI "Internal error"),
+    # therefore it is run alone at the end, with the default heap size
+    - unset I_MPI_SHM_HEAP_VSIZE
+    - echo "Running energy_lucita_gasci test"
+    - ctest --output-on-failure -R energy_lucita_gasci
   artifacts:
     when: always
     paths:
