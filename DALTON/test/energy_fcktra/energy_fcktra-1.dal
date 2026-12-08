@@ -5,7 +5,7 @@
 ! 1        ! (default)
 **WAVE FUNCTIONS
 .HF
-.MP2special
+.MP2-MC
 .MCSCF
 *CONFIGURATION INPUT
 .SYMMETRY

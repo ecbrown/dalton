@@ -2255,7 +2255,7 @@ C  INFORB : NSYM
 C  INFPRI : P6FLAG,
 C  INFTAP : LUSUPM
 C  GNRINF : DOCCSD,
-C  infinp.h : options for .MP2special
+C  infinp.h : options for .MP2-MC
 C  CBIHER : SUPMAT,
 C
 #include "maxorb.h"
@@ -2280,7 +2280,7 @@ C
      *            '.CISRDF','.HFSRDF','.MCSRDF','.SRLDA ','.SRFUN ',  ! 26:30
      *            '.SRHYBR','.COPFAC','.STEX  ','.APSG  ','.VIRTRU',  ! 31:35
      *            '.MULOFA','.DSFAC ','.PVALUE','.HFXFAC','.ERF   ',  ! 36:40
-     *            '.MP2SRD','.MINCHA','.MP2SPE'/                      ! 41:43
+     *            '.MP2SRD','.MINCHA','.MP2-MC'/                      ! 41:43
 C
       functional_line_read = .false.
       kspt2_weight_read = .false.
@@ -2702,7 +2702,7 @@ C *** Option 41 .MP2SRD  :  srDFT Moeller-Plesset PT2 calculation
      &   'User input .MINCHA: molecular charge down to ',MIN_MOL_CHARGE,
      &   ' allowed.'
       GO TO 100
-  143 CONTINUE ! .MP2special - cheaper SOSMP2+no_occvir for MCSCF initial orbitals
+  143 CONTINUE ! .MP2-MC - cheaper SOSMP2+no_occvir for MCSCF initial orbitals
         NUMRUN  = NUMRUN + 1
         DOMP2   = .TRUE.
         FLAG(3) = .FALSE. ! do NOT call sircan for HF canonical orbitals
