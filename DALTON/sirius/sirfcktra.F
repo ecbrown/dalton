@@ -476,6 +476,11 @@ C --- start of executable code
       logical FEXIST, OLDDX, FCKTRA_TIMING
       real*8  TCPU0,TCPU1,TCPU2,TWAL0,TWAL1,TWAL2
       real*8  TCPU_FCK,TCPU_WR,TWAL_FCK,TWAL_WR
+      real*8  TCPU_AB,TWAL_AB
+!     Dec 2026 hjaaj: timings saved for FCKTRA_DISTRIBUTED_NODE,
+!     which sends them to the master (MPI)
+      real*8  FCKTRA_TIMES(8)
+      common /FCKTRA_TIM/ FCKTRA_TIMES
 
       logical NOSSUP_SAVE, ONLY_J_SAVE, ADDSRI_save
       logical ABCD_EQ_BACD
@@ -489,12 +494,15 @@ C --- start of executable code
       allocate ( ISYMDM(MX_NDMAT) )
 
       FCKTRA_TIMING = IPRTRA .gt. 0  .or. FCKTRA_DEBUG .ge. 0
+     &           .or. MYNUM .ne. 0 ! nodes send timings to master
       IF (FCKTRA_TIMING) THEN
          call GETTIM(TCPU0,TWAL0)
          TCPU_FCK = 0.0D0
          TCPU_WR  = 0.0D0
          TWAL_FCK = 0.0D0
          TWAL_WR  = 0.0D0
+         TCPU_AB  = 0.0D0
+         TWAL_AB  = 0.0D0
       END IF
 #if FCKTRA_DEBUG > 0
       write(LUPRI,*) 'FCKTRA_FCK_DISTRIBUTED called'
@@ -641,6 +649,13 @@ C --- start of executable code
      &               TCPU2a-TCPU2,TWAL2a-TWAL2
                flush(lupri)
 #endif
+               if (FCKTRA_TIMING) then
+                  call GETTIM(TCPU1,TWAL1)
+                  TCPU_AB  = TCPU_AB  + TCPU1 - TCPU2
+                  TWAL_AB  = TWAL_AB  + TWAL1 - TWAL2
+                  TCPU2 = TCPU1
+                  TWAL2 = TWAL1
+               end if
                if (MYNUM .ne. 0) then
                   call MPIXSEND(MYNUM,1,'INTEGER',MASTER,MTAG7)
                   call MPIXSEND(NDMAT,1,'INTEGER',MASTER,MTAG7)
@@ -673,15 +688,21 @@ C --- start of executable code
 
       if (FCKTRA_TIMING) then
          call GETTIM(TCPU1,TWAL1)
+         TCPU2 = TCPU1 - TCPU0 - TCPU_FCK - TCPU_AB - TCPU_WR
+         TWAL2 = TWAL1 - TWAL0 - TWAL_FCK - TWAL_AB - TWAL_WR
+         FCKTRA_TIMES(1:8) = (/ TCPU_FCK, TWAL_FCK, TCPU_AB, TWAL_AB,
+     &      TCPU_WR, TWAL_WR, TCPU2, TWAL2 /)
+         if (MYNUM .eq. 0) then
          write(lupri,'(A,2F20.3)') 'CPU and WALL time (s) AO Fock',
      &      TCPU_FCK,TWAL_FCK
          write(lupri,'(A,2F20.3)') 'CPU and WALL time (s) AO->MO ',
+     &      TCPU_AB,TWAL_AB
+         write(lupri,'(A,2F20.3)') 'CPU and WALL time (s) write  ',
      &      TCPU_WR,TWAL_WR
-         TCPU2 = TCPU1 - TCPU0 - TCPU_FCK - TCPU_WR
-         TWAL2 = TWAL1 - TWAL0 - TWAL_FCK - TWAL_WR
          write(lupri,'(A,2F20.3)') 'CPU and WALL time (s) rest   ',
      &      TCPU2,TWAL2
          flush(lupri)
+         end if
       end if
 
       HFXFAC = HFXFAC_SAVE
@@ -938,6 +959,7 @@ C --- start of executable code
       integer IPRTYP, IPRINT_slaves, ICD, NCDTRA, IWHO, NWHO
       integer KFREE, LFREE
       integer NDMAT, IDIST, N2GAB, L_H2CD
+      real*8  TNODE(8), TSUM(8), TMAX(8)
 
       call qenter('FCKTRA_DISTRIBUTED_MASTER')
 
@@ -1025,6 +1047,28 @@ C --- start of executable code
       end if
 
       deallocate( ICD_NODE )
+
+!     Dec 2026 hjaaj: receive timings from all nodes, print if IPRTRA > 0
+      TSUM(:) = 0.0D0
+      TMAX(:) = 0.0D0
+      IF (IPRTRA .GT. 0) WRITE (LUPRI,'(/A/A/A)')
+     &   ' FCKTRA timings per node (seconds)',
+     &   '  node  AO Fock: CPU       wall AO->MO: CPU       wall'//
+     &   '   send: CPU       wall   rest: CPU       wall',
+     &   ' ------------------------------------------------------'//
+     &   '----------------------------------------------------'
+      DO IWHO = 1, NODTOT
+         call MPIXRECV(TNODE,8,'DOUBLE',IWHO,MTAG8)
+         TSUM(:) = TSUM(:) + TNODE(:)
+         TMAX(:) = MAX(TMAX(:), TNODE(:))
+         IF (IPRTRA .GT. 0) WRITE (LUPRI,'(I6,4(F11.1,F11.1))')
+     &      IWHO, TNODE(1:8)
+      END DO
+      IF (IPRTRA .GT. 0) THEN
+         WRITE (LUPRI,'(A,4(F11.1,F11.1))') '   sum', TSUM(1:8)
+         WRITE (LUPRI,'(A,4(F11.1,F11.1))') '   max', TMAX(1:8)
+         flush(LUPRI)
+      END IF
       call qexit('FCKTRA_DISTRIBUTED_MASTER')
       return
       end subroutine FCKTRA_DISTRIBUTED_MASTER
@@ -1041,6 +1085,8 @@ C --- start of executable code
       integer, allocatable :: ICDTRA(:), ICD_NODE(:)
       integer ICD, NCDTRA, MX_NDMAT
       integer KFREE, LFREE, KDMAT, KFMAT, KUCMO, KCMO
+      real*8  FCKTRA_TIMES(8)
+      common /FCKTRA_TIM/ FCKTRA_TIMES
       logical PARHER_save, SLAVE_save, DIRFCK_save
       character*4 TYPE_TEXT
 #include "priunit.h"
@@ -1059,6 +1105,7 @@ C --- start of executable code
 #include "infind.h"
 #include "inforb.h"
 #include "infpar.h"
+#include "mtags.h"
 #include "inftap.h"
 #include "cbihr2.h"
 
@@ -1164,6 +1211,9 @@ C --- start of executable code
 
 
  1000 CONTINUE
+!     Dec 2026 hjaaj: send timings to master (zero if no distributions)
+      IF (NCDTRA .EQ. 0) FCKTRA_TIMES(1:8) = 0.0D0
+      call MPIXSEND(FCKTRA_TIMES,8,'DOUBLE',MASTER,MTAG8)
 
       deallocate( ICDTRA )
       deallocate( ICD_NODE )
