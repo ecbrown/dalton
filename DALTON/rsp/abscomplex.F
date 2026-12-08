@@ -1970,6 +1970,9 @@ C
             WRITE(LUPRI,'(5X,A21,7X,3F10.6,2F16.6)')
      &            'Orientational average',(QRFFRQ(NQRF,I), I=1,3),
      &            BTERM,RMORD
+         ELSE
+            WRITE(LUPRI,'(5X,A)')
+     &            'No quadratic response functions to evaluate.'
          END IF
          WRITE(LUPRI,'(A)')' '
          CALL PRSYMB(LUPRI,'-',94,1)
