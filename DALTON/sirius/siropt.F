@@ -1454,7 +1454,7 @@ C     end of GRAD_EMBEDDING
 C  /* Deck rhfenr */
       SUBROUTINE RHFENR(IPRINT,LUPRI,FD,SCRA,LSCRA)
 C
-C 27-Oct-1990 Hans Joergen Aa. Jensen (revised 17-Dec-2002 hjaaj)
+C 27-Oct-1990 Hans Jørgen Aa. Jensen (revised 17-Dec-2002 hjaaj)
 C
 C Purpose:
 C  Check if orbitals are canonical Hartree-Fock orbitals
@@ -1678,7 +1678,7 @@ C
 C  /* Deck optst */
       SUBROUTINE OPTST (INDXCI,WRK,LFREE,TRCNO,CNOLBL)
 C
-C  Written december 83 by Hans Joergen Aa. Jensen and Hans Agren
+C  Written december 83 by Hans Jørgen Aa. Jensen and Hans Ågren
 C  Revisions:
 C    29-Jul-1984 hjaaj // 19-May-1984 hjaaj/ha
 C     7-Jan-1985 hjaaj (ICI0=5 option)
@@ -2235,7 +2235,7 @@ C
 C  /* Deck sirstp */
       SUBROUTINE SIRSTP(ISTEP,CMO,IBNDX,INDXCI,WRK,LFREE)
 C
-C Written 8-Apr-1984 by Hans Jorgen Aa. Jensen and Hans Agren
+C Written 8-Apr-1984 by Hans Jorgen Aa. Jensen and Hans Ågren
 C Last revision 14-May-1984 hjaaj
 C               21-May-1986 hjaaj (geowlk step control)
 C
@@ -2527,7 +2527,7 @@ C
 C  /* Deck timopt */
       SUBROUTINE TIMOPT(KEY,LUPRI,WRK,LFREE)
 C
-C Written 18-Dec-1984 Hans Joergen Aa. Jensen.
+C Written 18-Dec-1984 Hans Jørgen Aa. Jensen.
 C Revised 891201-hjaaj: LUPRI in parameter list.
 C
 C Purpose:
@@ -2636,7 +2636,7 @@ C
 C MOTECC: this routine writes the interface file SIRIFC for post-programs.
 C         The structure of the SIRIFC file is described here.
 C
-C Written 14-Feb-1985 Hans Joergen Aa. Jensen
+C Written 14-Feb-1985 Hans Jørgen Aa. Jensen
 C Revisions:
 C  21-Nov-1985 hjaaj (for RHF)
 C   8-Feb-1987 hjaaj (full generalized Fock matrix, aka Langrangian)
@@ -3436,7 +3436,7 @@ C
 !
 ! Project:  Calculation of ionization energy using Extended Koopmans' Theorem (EKT)
 
-! 20dec2020: Hans Joergen Aagaard: integrated in Sirius,added ekt_type descriptor,
+! 20dec2020: Hans Jørgen Aagaard: integrated in Sirius,added ekt_type descriptor,
 !            Dyson vectors, pole strengths, sorting of principals IPx,
 !            multiline output when > 5 IPs, added '@' in most important output.
 !.......................................................................

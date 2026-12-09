@@ -793,7 +793,7 @@ C
 C  /* Deck her_sendreceive_molinfo */
       SUBROUTINE HER_sendreceive_molinfo(IPRINT,WORK,KFREE,LFREE)
 !
-!     Hans Joergen Aa. Jensen, Nov. 2016
+!     Hans Jørgen Aa. Jensen, Nov. 2016
 !
 !     New routine (2016) called by both master and slaves to transfer
 !     molecule information from master to slaves.

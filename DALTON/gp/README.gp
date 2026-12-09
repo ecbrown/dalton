@@ -17,5 +17,5 @@ Programming advice:
   pdpack/ instead of in this directory. The routines in this
   directory are covered by the licence agreement.
 
-  -- Hans Joergen Aa. Jensen (last revision 16. Sep. 2006)
+  -- Hans Jørgen Aa. Jensen (last revision 16. Sep. 2006)
 

@@ -1712,7 +1712,7 @@ C
 C  /* Deck rgord2 */
       SUBROUTINE RGORD2(NM,N,WR,WI,ZR,ZL,LSORT)
 C
-C  15-Aug-1989 Hans Joergen Aa. Jensen
+C  15-Aug-1989 Hans Jørgen Aa. Jensen
 C  modified by Ove Christiansen 20-dec 1994
 C  to normalize correct!
 C  modified by Sonia Coriani 28-oct 2010 to

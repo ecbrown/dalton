@@ -845,7 +845,7 @@ C
 C  /* Deck ciints */
       SUBROUTINE CIINTS(DISKH2,CMO,EMY,ESOLT,FCAC,H2AC,WRK,LFREE)
 C
-C Written by Hans Joergen Jensen 13-Dec-1984
+C Written by Hans Jørgen Jensen 13-Dec-1984
 C Revision for LUCITA Dec 2010 /HJAaJ (moved CALL CIDIAG outside)
 C
 C Purpose:
@@ -993,7 +993,7 @@ C
 C  /* Deck ciin2a */
       SUBROUTINE CIIN2A(H2AC,WRK,LWRK)
 C
-C Written by Hans Agren 27-Jun-1987
+C Written by Hans Ågren 27-Jun-1987
 C Rewritten 891017 hjaaj using NXTH2M
 C
 C Revisions:
@@ -1103,7 +1103,7 @@ C
 C  /* Deck ciin2b */
       SUBROUTINE CIIN2B(H2ACCD,WRK,LWRK)
 C
-C 27-6 1987 Hans Agren
+C 27-6 1987 Hans Ågren
 C
 C Purpose:
 C
@@ -1957,7 +1957,7 @@ C
 C  /* Deck circhk */
       SUBROUTINE CIRCHK(WRK,LFREE)
 C
-C 1-Aug-1987 Hans Joergen Aa. Jensen, based on REDCHK from SIRNEO.
+C 1-Aug-1987 Hans Jørgen Aa. Jensen, based on REDCHK from SIRNEO.
 C
 C Purpose:
 C   Calculate full reduced CI-matrix for symmetry check in
@@ -2190,7 +2190,7 @@ C  /* Deck cisave */
       SUBROUTINE CISAVE(NCROOT,NCIRED,ECI,RESID,EVEC,CMO,INDXCI,
      *                  WRK,LFREE)
 C
-C 27-Sep-1986 Hans Joergen Aa. Jensen
+C 27-Sep-1986 Hans Jørgen Aa. Jensen
 C
 C revised 870627-hjaaj, write ci energies to LUIT1 for OCE program
 C         890925-hjaaj, write ci residuals to LUIT1 also
@@ -2247,7 +2247,7 @@ C
 C  /* Deck cist */
       SUBROUTINE CIST (ICI1,NCSIM,CMO,HDIAG,EMY,WRK,LFREE)
 C
-C Written 20-Jun-1985 by Hans Joergen Aa. Jensen
+C Written 20-Jun-1985 by Hans Jørgen Aa. Jensen
 C
 C Purpose:
 C   Obtain initial CI trial vectors for a CI calculation.

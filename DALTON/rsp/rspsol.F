@@ -17,7 +17,7 @@
 !
 C
 !===========================================================================
-!RSPSOL.u module written by Poul Joergensen and Kurt Mikkelsen, summer 1993
+!RSPSOL.u module written by Poul Jørgensen and Kurt Mikkelsen, summer 1993
 !===========================================================================
 C  /* Deck slvinp */
       SUBROUTINE SLVINP(WORD)
@@ -1114,7 +1114,7 @@ C  /* Deck slvsc */
       SUBROUTINE SLVSC(NCSIM,NOSIM,NXASHX,BCVECS,CREF,SVECS,
      *                 RXAC,RYAC,TRXAC,TRYAC,XNDXCI,WRK,LWRK)
 C
-C   5-May-1987 Hans Joergen Aa. Jensen
+C   5-May-1987 Hans Jørgen Aa. Jensen
 C   Rewritten for determinant CI 19-Jul-1990 hjaaj
 C
 C   Purpose:
@@ -1558,7 +1558,7 @@ C
 C  /* Deck getacq */
       SUBROUTINE GETACQ(HH,HHAC)
 C
-C  6-May-1990 Hans Joergen Aa. Jensen
+C  6-May-1990 Hans Jørgen Aa. Jensen
 C
 C Module : SIRGP
 C

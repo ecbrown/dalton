@@ -1433,7 +1433,7 @@ C
 
       SUBROUTINE FIND_BASFIL(BASNAM,LUBAS,IPRINT)
 C
-C     Joern Thyssen and Hans Joergen Aa. Jensen.
+C     Joern Thyssen and Hans Jørgen Aa. Jensen.
 C     Last revision Feb. 2005
 C
 #include "implicit.h"
@@ -1555,7 +1555,7 @@ C
 C/* Deck ECP_LCORE */
       SUBROUTINE ECP_LCORE(IQCORE,IQM,ILOFF)
 C
-C     Nov. 2003, Johan, Patrick and Hans Joergen.
+C     Nov. 2003, Johan, Patrick and Hans Jørgen.
 C
 C     Purpose: calculate ILOFF = number of core orbitals described by ECP
 C     for l_quantum_number = IQM - 1

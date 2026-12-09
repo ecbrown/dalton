@@ -22,7 +22,7 @@ C
 C  /* Deck cigrad */
       SUBROUTINE CIGRAD(CREF,FCAC,H2AC,INDXCI,GCI,EMCACT,WRK,LFREE)
 C
-C Written Nov-1983/May-1984 by Hans Agren/Hans Jorgen Aa. Jensen
+C Written Nov-1983/May-1984 by Hans Ågren/Hans Jorgen Aa. Jensen
 C Rewritten 15-Jan-1988 hjaaj
 C
 C Purpose:
@@ -86,7 +86,7 @@ C
 C  /* Deck fckden */
       SUBROUTINE FCKDEN(GETDC,GETDV,DCAO,DVAO,CMO,DV,WRK,LFRSAV)
 C
-C Jan. 1990 Hans Joergen Aa. Jensen
+C Jan. 1990 Hans Jørgen Aa. Jensen
 C l.r. 1997 hjaaj (d.m. now square matrices)
 C
 C Backtransform one-electron density matrices for calculation
@@ -354,7 +354,7 @@ C
 C  /* Deck fckmat */
       SUBROUTINE FCKMAT(ONLYFC,DV,CMO,EMCMY,FC,FV,WRK,LFRSAV)
 C
-C 20-Jan-1988 Hans Joergen Aa. Jensen
+C 20-Jan-1988 Hans Jørgen Aa. Jensen
 C l.r. 930518 hjaaj: inserted F?AO to F? transformation
 C
 C     Driver for Fock matrix constructions.
@@ -739,7 +739,7 @@ C        Convert the classical average-spin Fock to the alpha Fock too.
 C  /* Deck fck2ao */
       SUBROUTINE FCK2AO(ONLYFC,FCAO,DCAO,WRK,KFREE,LFREE)
 C
-C 2-Apr-1997 Hans Joergen Aa. Jensen
+C 2-Apr-1997 Hans Jørgen Aa. Jensen
 C     : 2-electron part extracted from FCKMAO
 C DFT modifications T. Helgaker
 C
@@ -895,7 +895,7 @@ C
 C  /* Deck geth2 */
       SUBROUTINE GETH2(DV,PV,H2AC,FQ,ORDIAG,FULODG,WRK,LFRSAV)
 C
-C Fall 1983, Hans Joergen Aa. Jensen
+C Fall 1983, Hans Jørgen Aa. Jensen
 C Rewritten Oct 89 hjaaj
 C Modified  11-Nov-89 for abacus.dertra, hjaaj
 C
@@ -1109,7 +1109,7 @@ C
 C  /* Deck addodg */
       SUBROUTINE ADDODG(IC0,ID0,KLWOP,H2CD,DV,PV,ORDIAG)
 C
-C  Written by Hans Agren and Hans Joergen Aa. Jensen / March 1984
+C  Written by Hans Ågren and Hans Jørgen Aa. Jensen / March 1984
 C  Last revision 26-Jul-1984 hjaaj (optimized ITYPCD=4 code)
 C                 7-May-1984 ha/hjaaj
 C                11-Oct-1984 ha/hjaaj (act-act orbdiag)
@@ -1151,7 +1151,7 @@ C     500      (av/     /ax)             Ordiag(u,a)
 C
 C   Symmetry of Ordiag is JWOPSY.
 C
-C   Reference: Appendix A in H.J.Aa.Jensen and H.Agren,
+C   Reference: Appendix A in H.J.Aa.Jensen and H.Ågren,
 C              Chem.Phys. 104 (1986) 229-250
 C
 C
@@ -2014,7 +2014,7 @@ C
 C  /* Deck orbgrd */
       SUBROUTINE ORBGRD(NWOPX,UDV,FC,FV,FQ,GORB)
 C
-C Written 29-Nov-1983 by Hans Agren and Hans Jorgen Aa. Jensen
+C Written 29-Nov-1983 by Hans Ågren and Hans Jorgen Aa. Jensen
 C Revisions
 C   10-Oct-1984/13-Jan-1985 hjaaj (act-act rotations)
 C    6-Jan-1990 hjaaj
@@ -2180,8 +2180,8 @@ C
 C  /* Deck ordiac */
       FUNCTION ORDIAC(NU,NV,PV,H2AC)
 C
-C  Written 11-Oct-1984 by Hans Joergen Aa. Jensen
-C  Rewritten 18-Jan-1988 Hans Agren; H2AC is not modified any more.
+C  Written 11-Oct-1984 by Hans Jørgen Aa. Jensen
+C  Rewritten 18-Jan-1988 Hans Ågren; H2AC is not modified any more.
 C  Rerewritten 12-Sep-1989 hjaaj: PV not packed any more.
 C    Restrictions NU < NV and sym(NU) = sym(NV) removed.
 C
@@ -2329,7 +2329,7 @@ C
 C  /* Deck ordiag */
       SUBROUTINE ORDIAG(DV,PV,FC,FV,FQ,H2AC,DIAG,AVEODG,IPRINT)
 C
-C Written by Hans Agren 84-03-27
+C Written by Hans Ågren 84-03-27
 C Last revision, including active-active part, 11-Oct-1984 Ha
 C 13-Feb-1987 hjaaj (revised for RESPONSE, where JWOP(1,i) and
 C                    JWOP(2,i) may have different symmetries)
@@ -2528,7 +2528,7 @@ C
 C  /* Deck or1dia */
       SUBROUTINE OR1DIA(DV,FP,DIAG,IPRINT)
 C
-C 6-May-1990 Hans Joergen Aa. Jensen
+C 6-May-1990 Hans Jørgen Aa. Jensen
 C (based on ORDIAG)
 C
 C Purpose:
@@ -3281,7 +3281,7 @@ C
 C  /* Deck fckden2 */
       SUBROUTINE FCKDEN2(GETDC,GETDV,DCAO,DVAO,CMO,DV,WRK,LFRSAV)
 C
-C Jan. 1990 Hans Joergen Aa. Jensen
+C Jan. 1990 Hans Jørgen Aa. Jensen
 C l.r. 1997 hjaaj (d.m. now square matrices)
 C
 C Backtransform one-electron density matrices for

@@ -220,7 +220,7 @@ C
 C  /* Deck vsymtr */
       SUBROUTINE VSYMTR(LEN,VEC,THREQL)
 C
-C  5-Jan-1989  Hans Joergen Aa. Jensen
+C  5-Jan-1989  Hans Jørgen Aa. Jensen
 C  Last revision 26-Nov-1992 hjaaj: do not compare zero elements
 C
 C  Purpose: symmetrize vector so that numerical
@@ -879,7 +879,7 @@ C
 C  /* Deck newit1 */
       SUBROUTINE NEWIT1
 C
-C 2-Dec-1992 Hans Joergen Aa. Jensen
+C 2-Dec-1992 Hans Jørgen Aa. Jensen
 C
 C Write basis set information at beginning of LUIT1
 C 950825-hjaaj: also save NRHF(*) and IOPRHF for use with AUTOCC
@@ -917,7 +917,7 @@ C
 C  /* Deck getac */
       SUBROUTINE GETAC(FC,FCAC)
 C
-C  7-Feb-1987 Hans Joergen Aa. Jensen
+C  7-Feb-1987 Hans Jørgen Aa. Jensen
 C
 C Module : SIRGP
 C
@@ -971,7 +971,7 @@ C
 C  /* Deck getac1 */
       SUBROUTINE GETAC1(HH,HHAC)
 C
-C  2-Nov-1989 Hans Joergen Aa. Jensen
+C  2-Nov-1989 Hans Jørgen Aa. Jensen
 C
 C Module : SIRGP
 C
@@ -1012,7 +1012,7 @@ C
 C  /* Deck getac2 */
       SUBROUTINE GETAC2(HH,HHAC)
 C
-C  6-May-1990 Hans Joergen Aa. Jensen
+C  6-May-1990 Hans Jørgen Aa. Jensen
 C
 C Module : SIRGP
 C
@@ -1055,7 +1055,7 @@ C
 C  /* Deck getvir */
       SUBROUTINE GETVIR(FC,FCVIR)
 C
-C  7-Nov-2017 Hans Joergen Aa. Jensen (based on GETAC)
+C  7-Nov-2017 Hans Jørgen Aa. Jensen (based on GETAC)
 C
 C Module : SIRGP
 C
@@ -1102,7 +1102,7 @@ C
 C  /* Deck pksym1 */
       SUBROUTINE PKSYM1(ASP,APK,NDIM,NBLK,IWAY)
 C
-C Jan 90/May 96 Hans Joergen Aa. Jensen
+C Jan 90/May 96 Hans Jørgen Aa. Jensen
 C
 C If IWAY .ge. 0 then
 C    (in this case ASP and APK may overlap as long as 
@@ -1576,7 +1576,7 @@ C     thus NSYM from ccorb.h and not from inforb.h /hjaaj checked aug 04
 C  /* Deck rdsupm */
       SUBROUTINE RDSUPM(NSIM,FMAT,DMAT,ISYMDM,WORK,LFREE)
 C
-C     Jan 90, Hans Joergen Aa. Jensen
+C     Jan 90, Hans Jørgen Aa. Jensen
 C     2-Apr-1997 hjaaj (FMAT and DMAT now (NBAST,NBAST))
 C       Oct-2014 hjaaj (ISYMDM in parameter list)
 C
@@ -1716,7 +1716,7 @@ C
 C  /* Deck rdsupp */
       SUBROUTINE RDSUPP(NSIM,FMAT,DMAT,ISYMDM,WORK,IWORK,LFREE)
 C
-C Jan 90 + Oct 16, Hans Joergen Aa. Jensen
+C Jan 90 + Oct 16, Hans Jørgen Aa. Jensen
 C
 C NOTE: WORK and IWORK must be equivalenced.
 C
@@ -1941,7 +1941,7 @@ C
 C  /* Deck sirh1 */
       SUBROUTINE SIRH1(H1AO,WRK,LWRK)
 C
-C Copyright 29_nov-1990 Hans Joergen Aa. Jensen
+C Copyright 29_nov-1990 Hans Jørgen Aa. Jensen
 C
 #include "implicit.h"
       DIMENSION H1AO(*), WRK(LWRK)
@@ -2271,7 +2271,7 @@ C
 C  /* Deck rdcref */
       SUBROUTINE RDCREF(CREF,set_cref_xc_flag_lucita)
 C
-C 26-Sep-1990 Hans Joergen Aa. Jensen
+C 26-Sep-1990 Hans Jørgen Aa. Jensen
 C Read reference CI vector from SIRIUS.RST (unit LUIT1)
 C
       use lucita_mcscf_ci_cfg
@@ -2426,7 +2426,7 @@ C     CALL SRWPHP(PHPVEC,LPHPMX,PHPWRT)
 C  /* Deck srwphp */
       SUBROUTINE SRWPHP(PHPVEC,LPHPMX,PHPWRT)
 C
-C 27-Oct-1990 Hans Joergen Aa. Jensen
+C 27-Oct-1990 Hans Jørgen Aa. Jensen
 C
 C Sirius routine for Reading or Writing PHP information.
 C
@@ -2481,7 +2481,7 @@ C
 C  /* Deck upkcmo */
       SUBROUTINE UPKCMO(CMO,UCMO)
 C
-C  Copyright 6-May-1990 Hans Joergen Aa. Jensen
+C  Copyright 6-May-1990 Hans Jørgen Aa. Jensen
 C
 C  Unpack CMO from symmetry packed form to  UCMO
 C

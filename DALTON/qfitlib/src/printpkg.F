@@ -118,7 +118,7 @@ C
 C === Deck is_nan ===============
       LOGICAL FUNCTION IS_NAN(XA,XB)
 C
-C     May 2010, Hans Joergen Aa. Jensen
+C     May 2010, Hans Jørgen Aa. Jensen
 C     Purpose: IS_NAN(X,X) is true iff X is NAN
 C
       REAL*8 XA, XB

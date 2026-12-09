@@ -17,7 +17,7 @@
 !
 C
 C  FILE: abacus/abaltra.F
-C  PRINCIPAL AUTHOR: Hans Joergen Aa. Jensen 1992, 1995
+C  PRINCIPAL AUTHOR: Hans Jørgen Aa. Jensen 1992, 1995
 C  PURPOSE: MO transformation of London two-electron integrals
 C           for H2LAC(u,v,x,y) and FQL(p,u)
 C  Note that H2LAC(u,v,x,y) =  H2LAC(x,y,u,v) ! particle symmetry
@@ -26,7 +26,7 @@ C
 C  /* Deck lontra */
       SUBROUTINE LONTRA(IBXYZ,IBOPSY,H2LAC,FQL,CMO,PVSQ,WRK,LWRK,IPRINT)
 C
-C Copyright (c) 1992, 1995 Hans Joergen Aa. Jensen
+C Copyright (c) 1992, 1995 Hans Jørgen Aa. Jensen
 C
 C Purpose: MO transformation of London two-electron integrals
 C
@@ -434,7 +434,7 @@ C
 C  /* Deck trlset */
       SUBROUTINE TRLSET(INDAO,INDAC,INDRS,IPRINT)
 C
-C Copyright 25-Sep-1992 Hans Joergen Aa. Jensen
+C Copyright 25-Sep-1992 Hans Jørgen Aa. Jensen
 C
 C Set index information INDAO and INDAC and
 C set index information for matrices in /INFTRL/.
@@ -527,7 +527,7 @@ C
 C  /* Deck trlpq */
       SUBROUTINE TRLPQ(IBOPSY,H2LBUF,CMO,INDDIS,H2LWRK,IPRINT)
 C
-C 6-Oct-1992 Hans Joergen Aa. Jensen
+C 6-Oct-1992 Hans Jørgen Aa. Jensen
 C
 C Transform (pq/rs) to (uv/rs) for the available
 C /rs) distributions according to INDDIS(r,s).
@@ -585,7 +585,7 @@ C
 C  /* Deck trltds */
       SUBROUTINE TRLTDS(IABSYM,H2CDAO,H2CDAC,CMO,WRK)
 C
-C Copyright (c) 24-Sep-1992/2-Jan-1995 Hans Joergen Aa. Jensen
+C Copyright (c) 24-Sep-1992/2-Jan-1995 Hans Jørgen Aa. Jensen
 C
 C Transform H2CDAO(nbast,nbast) of symmetry IABSYM
 C        to H2CDAC(nasht,nasht) using CMO.
@@ -741,7 +741,7 @@ C  /* Deck trlah2 */
      *                  CMOR,CMOS,NBASR,NASHR,NBASS,NASHS,
      *                  INDDIS,H2UVRS,H2LAC,H2UVRY,H2VUYR,IPRINT)
 C
-C 5-Oct-1992 Hans Joergen Aagaard Jensen
+C 5-Oct-1992 Hans Jørgen Aagaard Jensen
 C 'AH2' for Add to H2LAC
 C Add (uv / rs) contribution to (uv / xy) (x .ge. y)
 C
@@ -891,7 +891,7 @@ C  /* Deck trlpv */
       SUBROUTINE TRLPV(KX,KS,KSSYM,CMOS,NBASS,NASHS,
      *                 KUVSYM,PVF,PVXS)
 C
-C 6-Oct-1992 Hans Joergen Aa. Jensen
+C 6-Oct-1992 Hans Jørgen Aa. Jensen
 C
 C PVXS(uv,1) =  sum(y) PVF(uv,x,y) * CMO(s,y) =  [uv|xs]
 C PVXS(uv,2) = -sum(y) PVF(uv,y,x) * CMO(s,y) = -[uv|sx] = -[vu|xs]
@@ -959,7 +959,7 @@ C
 C  /* Deck trlpak */
       SUBROUTINE TRLPAK(H1SQ,H1PK,NBLK,IBLK,NBLKT,IH1SYM,IWAY)
 C
-C Copyright 6-Oct-1992 Hans Joergen Aa. Jensen
+C Copyright 6-Oct-1992 Hans Jørgen Aa. Jensen
 C (based on OITPAK)
 C
 C NBLK,IBLK,NBLKT may e.g. be NORB(),IORB(),NORBT or NASH(),IASH(),NASHT

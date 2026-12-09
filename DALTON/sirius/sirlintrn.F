@@ -21,7 +21,7 @@ C  /* Deck orblin */
       SUBROUTINE ORBLIN(NOSIM,BOVECS,CMO,GORB,DV,PV,FC,FV,
      &                  WRK,KFRSAV,LFRSAV)
 C
-C December 1989 Hans Joergen Aa. Jensen
+C December 1989 Hans Jørgen Aa. Jensen
 C
 C
 #include "implicit.h"
@@ -682,7 +682,7 @@ C  /* Deck orbsig_2 */
      *                  DTV,FC,FTV,FTQ,DV,FXC,FXV,FXQ,
      *                  UBO,UGORB,UDV)
 C
-C Written 29-Nov-1983 by Hans Agren and Hans Jorgen Aa. Jensen
+C Written 29-Nov-1983 by Hans Ågren and Hans Jorgen Aa. Jensen
 C Revisions:
 C  10-Oct-1984 / 2-May-1984 hjaaj
 C  29-Dec-1984 hjaaj  (skip CI-orbital coupling contribution

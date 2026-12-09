@@ -43,7 +43,7 @@ C
 C  Written by Trygve Helgaker and Henrik Koch  93-93 ??
 C
 C  All IFCTYPs added and partly optimized Nov. 1994 by
-C  Hans Joergen Aa. Jensen
+C  Hans Jørgen Aa. Jensen
 C
 C*****************************************************************************
 !     module dependencies
@@ -116,7 +116,7 @@ C
 C  Written by Trygve Helgaker and Henrik Koch  93-93 ??
 C
 C  All IFCTYP's added and partly optimized Nov. 1994 by
-C  Hans Joergen Aa. Jensen
+C  Hans Jørgen Aa. Jensen
 C
 C*****************************************************************************
 
@@ -751,7 +751,7 @@ C
 C Trygve Helgaker and Henrik Koch 93-94 ??
 C 970304 - tsaue New scaling
 C
-C Implemented all IFCTYP's Oct-Nov 94 Hans Joergen Aa. Jensen
+C Implemented all IFCTYP's Oct-Nov 94 Hans Jørgen Aa. Jensen
 C
 #include "implicit.h"
 #include "priunit.h"

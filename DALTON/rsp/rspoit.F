@@ -25,7 +25,7 @@ C  /* Deck rspoit */
       SUBROUTINE RSPOIT(IDAXO,IDAXN,JTRLVL,LSYOIT,OITMAT,
      *                  WRK,KFREE,LFREE,IPROIT)
 C
-C Copyright 25-Sep-1990 Hans Joergen Aa. Jensen
+C Copyright 25-Sep-1990 Hans Jørgen Aa. Jensen
 C
 C Input:
 C  IDAXO  : file index for integrals to be one-index transformed
@@ -118,7 +118,7 @@ C  /* Deck oitopn */
       SUBROUTINE OITOPN(IDAXO,IDAXN,LUDAXO,LUDAXN,JTRLVO,JTRLVN,
      *                  LSYMXO,LSYOIT,LRDAX)
 C
-C 11-Nov-1990 Hans Joergen Aa. Jensen
+C 11-Nov-1990 Hans Jørgen Aa. Jensen
 C
 C If IDAXO .gt. 0 then open old unit.
 C    IDAXO .eq. 0 refers to untransformed integrals.
@@ -207,7 +207,7 @@ C
 C  /* Deck oitclo */
       SUBROUTINE OITCLO(IDAXN,DISPOS)
 C
-C 16-Nov-1990 Hans Joergen Aa. Jensen
+C 16-Nov-1990 Hans Jørgen Aa. Jensen
 C
 C Close unit with index IDAXN, if DISPOS(1:3) = 'DEL' then
 C delete the file.
@@ -245,7 +245,7 @@ C           CALL OITOPO(IDAXO,LUDAXO,JTRLVO,LSYMXO,LRDAX)
 C  /* Deck oith1 */
       SUBROUTINE OITH1(LSYOIT,OITMAT,H1,H1X,IH1SYM)
 C
-C Copyright 16-Nov-1990 Hans Joergen Aa. Jensen
+C Copyright 16-Nov-1990 Hans Jørgen Aa. Jensen
 C
 C One-index transform H1(norbt,norbt) of symmetry IH1SYM
 C to H1X(norbt,norbt) using OITMAT(norbt,norbt) of symmetry
@@ -300,7 +300,7 @@ C
 C  /* Deck oitd1 */
       SUBROUTINE OITD1(LSYOIT,OITMAT,D1,D1X,ID1SYM)
 C
-C Copyright  8-Oct-2013 Hans Joergen Aa. Jensen
+C Copyright  8-Oct-2013 Hans Jørgen Aa. Jensen
 C Purpose: One-index backtransformation of the one-electron density
 C matrix D1 using OITMAT.
 C Based on OITH1
@@ -1238,7 +1238,7 @@ C
 C  /* Deck oitpak */
       SUBROUTINE OITPAK(H2XCD,H2X,IXYSYM,IWAY)
 C
-C Copyright 16-Nov-1990 Hans Joergen Aa. Jensen
+C Copyright 16-Nov-1990 Hans Jørgen Aa. Jensen
 C
 C IWAY .ge. 0 : Pack H2XCD in H2X
 C      else   : Unpack H2X in H2XCD
@@ -1276,7 +1276,7 @@ C
 C  /* Deck oitind */
       SUBROUTINE OITIND(INDAB,N2DIS)
 C
-C Copyright 16-Nov-1990 Hans Joergen Aa. Jensen
+C Copyright 16-Nov-1990 Hans Jørgen Aa. Jensen
 C
 C Find index for integral (AB) in symmetry packed integral list
 C
@@ -1323,7 +1323,7 @@ C
 C  /* Deck oiticd */
       SUBROUTINE OITICD(JTRLVL,ICDTRA,ITRTYP,IPROIT)
 C
-C Copyright 19-Nov-1990 Hans Joergen Aa. Jensen
+C Copyright 19-Nov-1990 Hans Jørgen Aa. Jensen
 C
 C Find file index for (C D) distribution of final integrals.
 C
@@ -1449,7 +1449,7 @@ C  /* Deck oitcor */
       SUBROUTINE OITCOR(ISYMAB,ISYMCD,IDST,IDEND,ICDXOF,CDEQDC,
      *                  INDCD,IN2CD,INDAB,LUDAXT,H2XCD,H2X,LH2X,NH2XCD)
 C
-C  Copyright Hans Joergen Aa. Jensen December 1990
+C  Copyright Hans Jørgen Aa. Jensen December 1990
 C
 C  Purpose: read as many half-transformed integrals of symmetry ISYMAB
 C           into core as possible.
@@ -1564,7 +1564,7 @@ C
 C  /* Deck nxth2x */
       SUBROUTINE NXTH2X(IC,ID,H2CD,IDAX,NEEDTP,WRK,KFREE,LFREE,IDIST)
 C
-C  Copyright Hans Joergen Aa. Jensen November 1990
+C  Copyright Hans Jørgen Aa. Jensen November 1990
 C
 C NOTE: The space allocated in WRK must not be touched outside
 C       until all desired distributions have been read.
@@ -1693,7 +1693,7 @@ C  /* Deck nx2h2x */
       SUBROUTINE NX2H2X(IC,ID,H2CD,NEEDTP,IDIST,
      *                  LUDAX,LSYMX,N2DIS,ICDTRA,H2CDPK)
 C
-C  Copyright November 1990 by Hans Joergen Aa. Jensen
+C  Copyright November 1990 by Hans Jørgen Aa. Jensen
 C
 C Purpose:
 C

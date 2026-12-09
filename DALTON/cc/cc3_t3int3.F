@@ -23,7 +23,7 @@ C
      *                      LUCKJD,FNCKJD,LUCKJD2,FNCKJD2,
      *                      LUCKJD3,FNCKJD3)
 !
-!     Symmetry by Henrik Koch and Poul Joergensen. 13-Jan-1995
+!     Symmetry by Henrik Koch and Poul Jørgensen. 13-Jan-1995
 !     Purpose: Calculate integrals used in CC3 model T3 amplitudes.
 !
 !     Kasper Hald, January 2001.

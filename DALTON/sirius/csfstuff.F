@@ -6281,7 +6281,7 @@ c
 C  /* Deck phpvec */
       SUBROUTINE PHPVEC(NVEC,I1VEC,CVECS,NCONF,DIAG)
 C
-C 30-October-1990 Hans Joergen Aa. Jensen
+C 30-October-1990 Hans Jørgen Aa. Jensen
 C
 C Retrieve NVEC PHP solution vectors in CVECS, starting
 C with number I1VEC.

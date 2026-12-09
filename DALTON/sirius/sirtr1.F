@@ -23,7 +23,7 @@ C  /* Deck sirtr1 */
      &                  UBO,DV,PV,FC,FV,FXC,FXV,FXQ,EMYX,H2XAC,
      &                  WRK,KFRSAV,LFRSAV, ORBLIN)
 C
-C 29-Nov-1989 Hans Joergen Aa. Jensen
+C 29-Nov-1989 Hans Jørgen Aa. Jensen
 C
 C Master routine for LINTRN one-index transformations and
 C transition Fock matrices.
@@ -737,7 +737,7 @@ C  30 Jan 1985 hjaaj  (ver 2; separated conf. and orb. trial vectors)
 C  31-Jan-1985 hjaaj (NCONF=0 option changed to NCSIM.lt.0)
 C 891106 - hjaaj : only FXCAO if NISHT.gt.0
 C 921201 - hjaaj : Fock matrices from AO integrals
-C                  (partly following Hans Agren 911202)
+C                  (partly following Hans Ågren 911202)
 C DFT modification tuh, fixed by pawsa
 C
 C Purpose:
@@ -1280,7 +1280,7 @@ C
 C  /* Deck tr1h1 */
       SUBROUTINE TR1H1(NOSIM,H1,H1X,UKAP,WRK)
 C
-C Written 31-Jan-1985 by Hans Joergen Aa. Jensen
+C Written 31-Jan-1985 by Hans Jørgen Aa. Jensen
 C Revised 891006-hjaaj
 C
 C Purpose:
@@ -1491,7 +1491,7 @@ C  /* Deck autpv */
       SUBROUTINE AUTPV(ISYM,JSYM,U,V,PRPAO,NBAS,NBAST,PRPMO,NORB,NORBT,
      &                 WRK,LWRK)
 C
-C Jan. 90, Hans Joergen Aa. Jensen
+C Jan. 90, Hans Jørgen Aa. Jensen
 C
 C TRANSFORM (ISYM,JSYM) SYMMETRY BLOCK OF
 C THE MATRIX PRPAO FROM AO BASIS TO MO BASIS
@@ -2601,7 +2601,7 @@ C  /* Deck tr1h2d */
       SUBROUTINE TR1H2D(NCSIM,NOSIM,DTV,DV,PV,UBO,
      &                  FTV,FXC,FXV,FXQ,DOFCFV,WRK,LFRSAV)
 C
-C Jan 90 Hans Joergen Aa. Jensen
+C Jan 90 Hans Jørgen Aa. Jensen
 C
 C Purpose:
 C   Calculate FXQ(:,1:NOSIM)

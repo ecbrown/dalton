@@ -24,7 +24,7 @@ c /* deck cc_tmcal */
 *
 *    Purpose: Third moment calculations
 *    
-*    Written by: P.Joergensen and C.Haettig 1997
+*    Written by: P.Jørgensen and C.Haettig 1997
 *    Clean up and new output style: S. Coriani 2001
 *=====================================================================*
 #if defined (IMPLICIT_NONE)
@@ -361,7 +361,7 @@ C         END IF
 *             chosen use all states specified in the excitation
 *             energy calculation is used
 *
-*    P. Joergensen, C. Haettig 1997
+*    P. Jørgensen, C. Haettig 1997
 *    Clean up, new output. Sonia 2001
 *=====================================================================*
 

@@ -448,6 +448,8 @@ C
       MP2_SCALEFAC(2) = -D1 ! scale factor on (ia|jb)*(ib|ja)
       LAMSR           = D0
       THRP_MP2        = -1.0d0 ! accuracy of 2-el MO integrals
+      MP2_FRZ_EORB    = 0.0D0  ! no automatic frozen core in MP2
+      MP2_FRZTRA      = .FALSE.
       MP2_SCALED   = .FALSE.
       MP2_SCS      = .FALSE.
       MP2_SOS      = .FALSE.
@@ -2237,7 +2239,7 @@ C
 C  /* Deck sir_geninp */
       SUBROUTINE SIR_GENINP(WORD,INPERR,IREST,NUMRUN,ALLOPT)
 C
-C 1-Oct 1987 Hans Agren
+C 1-Oct 1987 Hans Ågren
 C
 #include "implicit.h"
       PARAMETER (NTABLE = 43)
@@ -2718,6 +2720,9 @@ C *** Option 41 .MP2SRD  :  srDFT Moeller-Plesset PT2 calculation
         MP2_SCALED = .TRUE.
         MP2_NO_OCCVIR = .TRUE.  !Do not add occ-virt mp2 part to density matrix
         THRP_MP2   = 1.0D-7
+        ! freeze core orbitals in MP2, default orbital energy < -10 au
+        ! (unless .EFROZEN in *MP2 INPUT)
+        IF (MP2_FRZ_EORB .EQ. 0.0D0) MP2_FRZ_EORB = -10.0D0
       GO TO 100
 C
  8000 CONTINUE
@@ -2802,7 +2807,7 @@ C
 C  /* Deck haminp */
       SUBROUTINE HAMINP(WORD,INPERR,ALLOPT)
 C
-C Copyright Nov 1990 Hans Joergen Aa. Jensen
+C Copyright Nov 1990 Hans Jørgen Aa. Jensen
 C
 #include "implicit.h"
       PARAMETER (NTABLE = 2)
@@ -2887,7 +2892,7 @@ C  /* Deck wavinp */
 C
 C Purpose: process *CONFIGURATION input
 C
-C 1-Oct 1987 Hans Agren
+C 1-Oct 1987 Hans Ågren
 C
 #include "implicit.h"
       PARAMETER (NTABLE = 12)
@@ -3095,7 +3100,7 @@ C ----------------------------------------------
 C  /* Deck scfinp */
       SUBROUTINE SCFINP(WORD,INPERR,ALLOPT)
 C
-C 8-May-1989 Hans Joergen Aa. Jensen
+C 8-May-1989 Hans Jørgen Aa. Jensen
 C 13-May-1995 K.Ruud, added keyword .ELECTRONS.
 C 1999 Helgaker, DFT input added
 C
@@ -3421,7 +3426,7 @@ C         ICHANG = ICHANG + 1
 C  /* Deck optinp */
       SUBROUTINE OPTINP(WORD,INPERR,ALLOPT)
 C
-C 1-Oct 1987 Hans Agren
+C 1-Oct 1987 Hans Ågren
 C
 #include "implicit.h"
       PARAMETER (NTABLE = 41)
@@ -3866,7 +3871,7 @@ C  /* Deck cicinp */
 C
 C Reading *CI INPUT
 C
-C 1-Oct 1987 Hans Agren
+C 1-Oct 1987 Hans Ågren
 C
 #include "implicit.h"
       PARAMETER (NTABLE = 13)
@@ -4015,7 +4020,7 @@ C         ICHANG = ICHANG + 1
 C  /* Deck orbinp */
       SUBROUTINE ORBINP(WORD,INPERR,IRDMO,ALLOPT)
 C
-C 1-Oct 1987 Hans Agren
+C 1-Oct 1987 Hans Ågren
 C
 #include "implicit.h"
 #include "priunit.h"
@@ -4352,7 +4357,7 @@ C
 C  /* Deck civinp */
       SUBROUTINE CIVINP(WORD,INPERR,ALLOPT)
 C
-C 1-Oct 1987 Hans Agren
+C 1-Oct 1987 Hans Ågren
 C
 #include "implicit.h"
       PARAMETER (NTABLE = 5)
@@ -4434,7 +4439,7 @@ C
 C  /* Deck stpinp */
       SUBROUTINE STPINP(WORD,INPERR,ALLOPT)
 C
-C 1-Oct 1987 Hans Agren
+C 1-Oct 1987 Hans Ågren
 C
 #include "implicit.h"
 C
@@ -4562,7 +4567,7 @@ C
 C  /* Deck popinp */
       SUBROUTINE POPINP(WORD,INPERR,ALLOPT)
 C
-C 1-Oct 1987 Hans Agren
+C 1-Oct 1987 Hans Ågren
 C 10 Aug 89 hjaaj: default to nothing (flag(71:74) = .true.)
 C                  any population analysis option sets flag(73) false
 C                  new option: .PRINT
@@ -4677,7 +4682,7 @@ C
 C  /* Deck trainp */
       SUBROUTINE TRAINP(WORD,INPERR,ALLOPT)
 C
-C 1-Oct 1987 Hans Agren
+C 1-Oct 1987 Hans Ågren
 C
 #include "implicit.h"
 C
@@ -4795,7 +4800,7 @@ C         ICHANG = ICHANG + 1
 C  /* Deck updinp */
       SUBROUTINE UPDINP(WORD,INPERR,ALLOPT)
 C
-C 1-Oct 1987 Hans Agren
+C 1-Oct 1987 Hans Ågren
 C
 #include "implicit.h"
 C
@@ -4888,7 +4893,7 @@ C
 C  /* Deck solinp */
       SUBROUTINE SOLINP(WORD,INPERR,ALLOPT)
 C
-C 1-Oct 1987 Hans Agren
+C 1-Oct 1987 Hans Ågren
 C Revised Nov 1989 hjaaj
 C
 #include "implicit.h"
@@ -5020,7 +5025,7 @@ C     ... set flag for solvent calc.
 C  /* Deck priinp */
       SUBROUTINE PRIINP(WORD,INPERR,ALLOPT)
 C
-C 1-Oct 1987 Hans Agren
+C 1-Oct 1987 Hans Ågren
 C
 #include "implicit.h"
 C
@@ -5402,9 +5407,9 @@ C
 #ifdef VAR_AUTHORS
          WRITE(IWUNIT,400)
   400    FORMAT(/' Main authors of the SIRIUS module:'
-     *   /T5,'Hans Joergen Aa. Jensen, Univ. Southern Denmark, Denmark',
+     *   /T5,'Hans Jørgen Aa. Jensen, Univ. Southern Denmark, Denmark',
      *       ' (principal author)',
-     *   /T5,'Hans Agren,              Royal Inst. Technology, Sweden')
+     *   /T5,'Hans Ågren,              Royal Inst. Technology, Sweden')
          WRITE(IWUNIT,402)
   402    FORMAT(/' Direct CI and density matrix routines:'
      *   /T5,'Jeppe Olsen,             University of Aarhus,   Denmark')
@@ -5413,7 +5418,7 @@ c        WRITE(IWUNIT,410)
 c410     FORMAT(/,' Questions and correspondence should be directed',
 c    *        ' to H.J.Aa. Jensen',/,T5,'E-mail: hjj@sdu.dk',
 c    *        //,T2,'Standard reference:',
-c    *        /,T5,'H.J.Aa. Jensen, H. Agren, and J. Olsen,',
+c    *        /,T5,'H.J.Aa. Jensen, H. Ågren, and J. Olsen,',
 c    *        ' Chapter 8 in MOTECC-90')
          IF (FLAG(16)) CALL SOLREF(IWUNIT)
 #endif

@@ -18,14 +18,14 @@
 !
 
 !  FILE: DALTON/sirius/sirfcktra.F
-!  (c) Copyright Hans Joergen Aa. Jensen, hjj@sdu.dk (2016)
+!  (c) Copyright Hans Jørgen Aa. Jensen, hjj@sdu.dk (2016)
 
 ! ===================================================================
 !     sirfcktra.F section 0: Sirius interface
 ! ===================================================================
       subroutine SIR_INTOPEN_FCKTRA()
 !
-!  Written by Hans Joergen Aa. Jensen October 2014
+!  Written by Hans Jørgen Aa. Jensen October 2014
 !
       implicit none
 #include "priunit.h"
@@ -39,7 +39,7 @@
       subroutine SIR_FCKTRA_DRIVER(TYPE_TEXT, ITRSIR, THR_MOTWOINT, CMO,
      &   WORK, LWORK)
 !
-!  Written by Hans Joergen Aa. Jensen Apr 2017
+!  Written by Hans Jørgen Aa. Jensen Apr 2017
 !
       implicit none
       character*4 TYPE_TEXT
@@ -65,7 +65,7 @@
 
       integer JTRSIR, NTRLVL, IOSVAL, MX_NDMAT
       integer KFREE, LFREE, KFRSAV, KUCMO, KDMAT, KFMAT, I, J, K
-      integer MISH_TEST(8), MASH_TEST(8), IDAMAX, L_H2CD
+      integer MISH_TEST(8), MASH_TEST(8), MFRO_TEST(8), IDAMAX, L_H2CD
       integer, allocatable :: ICDTRA(:), ITRTYP(:)
       character*8 TABLE(3), LAB123(3), INT_LABEL
       data        TABLE /'MUL_2INT','DRC_2INT','END_2INT'/
@@ -164,12 +164,19 @@ C           and subtract from input CMO matrix
          ELSE
             WORK(1:NCMOT) = WORK(1:NCMOT) - CMO(1:NCMOT)
             I = IDAMAX(NCMOT,WORK,1)
-            READ (LUINTM) MISH_TEST(1:8), MASH_TEST(1:8)
+            ! Dec 2026: NFRO also on file (frozen orbitals are not
+            ! transformed, e.g. MP2 frozen core with .MP2-MC);
+            ! not on files from the old transformation (sirtra.F)
+            READ (LUINTM, IOSTAT=IOSVAL) MISH_TEST(1:8), MASH_TEST(1:8),
+     &                                   MFRO_TEST(1:8)
+            IF (IOSVAL .NE. 0) MFRO_TEST(1:8) = -1 ! not usable
             MISH_TEST(1:8) = MISH_TEST(1:8) - NISH(1:8)
             MASH_TEST(1:8) = MASH_TEST(1:8) - NASH(1:8)
+            MFRO_TEST(1:8) = MFRO_TEST(1:8) - NFRO(1:8)
             J = 0
             DO K = 1,8
                J = J + ABS(MISH_TEST(K)) + ABS(MASH_TEST(K))
+     &               + ABS(MFRO_TEST(K))
             END DO
             IF (ABS(WORK(I)) .GT. THRZER .OR. J .NE. 0)
      &         FEXIST = .FALSE. ! MOs or inactive or active orbitals have changed
@@ -222,7 +229,7 @@ C           and subtract from input CMO matrix
             WRITE (LUINTM) LBINTM,JTRSIR,NSYM,NORB,NBAS
          END IF
          WRITE (LUINTM) CMO(1:NCMOT)
-         WRITE (LUINTM) NISH(1:8), NASH(1:8)
+         WRITE (LUINTM) NISH(1:8), NASH(1:8), NFRO(1:8)
       END IF
 
       IF (THR_MOTWOINT .LT. THRS) THEN
@@ -294,7 +301,7 @@ C           and subtract from input CMO matrix
       subroutine FCKTRA_CTL( TYPE_TEXT, ICDTRA, THR_MOTWOINT, CMO,
      &   WORK, LWORK, IPRTRA_in)
 !
-!  Written by Hans Joergen Aa. Jensen 2016
+!  Written by Hans Jørgen Aa. Jensen 2016
 !
       implicit none
       character*4 TYPE_TEXT
@@ -438,7 +445,7 @@ C --- start of executable code
       subroutine FCKTRA_FCK_DISTRIBUTED( TYPE_TEXT, ICDTRA,
      &   ICD_NODE, UCMO, MX_NDMAT, DMAT, FMAT, WORK, LWORK)
 !
-!  Written by Hans Joergen Aa. Jensen 2016
+!  Written by Hans Jørgen Aa. Jensen 2016
 !
       implicit none
       character*4 TYPE_TEXT
@@ -719,7 +726,7 @@ C --- start of executable code
 ! ===================================================================
       subroutine FCKTRA_CD_DMAT(CMO_C,CMO_D,DMAT_CD,SYM_CD)
 !
-!  Written by Hans Joergen Aa. Jensen 2016
+!  Written by Hans Jørgen Aa. Jensen 2016
 !
       implicit none
       real*8  CMO_C(NBAST), CMO_D(NBAST), DMAT_CD(NBAST,NBAST)
@@ -745,7 +752,7 @@ C --- start of executable code
 ! ===================================================================
       subroutine FCKTRA_AB_TO_MO(NDMAT,UCMO,H2CD_AO,H2CD_MO)
 !
-!  Written by Hans Joergen Aa. Jensen 2016-2017
+!  Written by Hans Jørgen Aa. Jensen 2016-2017
 !
 !  Transform (ab|CD) to (AB|CD); ABCD MO indices, ab AO indices
 !
@@ -799,7 +806,7 @@ C --- start of executable code
 ! ===================================================================
       subroutine FCKTRA_AB_PACK_MUL(NDMAT,H2CD_MO,H2CD_MO_PK,ICDSYM)
 !
-!  Written by Hans Joergen Aa. Jensen 2016-2017
+!  Written by Hans Jørgen Aa. Jensen 2016-2017
 !
 !  Purpose: Pack Mulliken MO integrals before writing them to disk,
 !           using (AB|CD) = (BA|CD) and (AB|CD)=0 if sym(AB) .ne. sym(CD).
@@ -848,7 +855,7 @@ C --- start of executable code
 ! ===================================================================
       subroutine FCKTRA_AB_PACK_DRC(NDMAT,H2CD_MO,H2CD_MO_PK,ICDSYM)
 !
-!  Written by Hans Joergen Aa. Jensen 2022
+!  Written by Hans Jørgen Aa. Jensen 2022
 !
 !  Purpose: Symmetry pack Dirac MO integrals before writing them to disk,
 !           (<AB|CD>=0 if sym(AB) .ne. sym(CD),
@@ -891,7 +898,7 @@ C --- start of executable code
 ! ===================================================================
       subroutine FCKTRA_WR_LUMINT(LUMINT,NDMAT,H2CD,L_H2CD,ICD_REC)
 !
-!  Written by Hans Joergen Aa. Jensen 2016
+!  Written by Hans Jørgen Aa. Jensen 2016
 !
       implicit none
       integer LUMINT, NDMAT, L_H2CD, ICD_REC(NDMAT), IOS
@@ -922,7 +929,7 @@ C --- start of executable code
       subroutine FCKTRA_DISTRIBUTED_MASTER( TYPE_TEXT, ICDTRA, IFTHRS,
      &   CMO, WORK, LWORK)
 !
-!  Written by Hans Joergen Aa. Jensen 2016
+!  Written by Hans Jørgen Aa. Jensen 2016
 !
       use dalton_mpi_interface
       implicit none
@@ -1075,7 +1082,7 @@ C --- start of executable code
 ! ===================================================================
       subroutine FCKTRA_DISTRIBUTED_NODE(WORK,LWORK,IPRINT)
 !
-!  Written by Hans Joergen Aa. Jensen 2016
+!  Written by Hans Jørgen Aa. Jensen 2016
 !
       use dalton_mpi_interface
       implicit none
@@ -1231,7 +1238,7 @@ C --- start of executable code
 ! ===================================================================
       subroutine FCKTRA_NXTH2M(IC,ID,H2CD,NEEDTP,WORK,IDIST)
 !
-!  Written by Hans Joergen Aa. Jensen 2016
+!  Written by Hans Jørgen Aa. Jensen 2016
 !  This version is interface routine for .FCKTRA integral transformation.
 !
 ! Purpose:
@@ -1403,7 +1410,7 @@ C --- start of executable code
 
       subroutine FCKTRA_NXTH2D(IC,ID,H2CD,NEEDTP,WORK,IDIST)
 !
-!  Written by Hans Joergen Aa. Jensen 2021
+!  Written by Hans Jørgen Aa. Jensen 2021
 !  This version is interface routine for .FCKTRA integral transformation.
 !
 ! Purpose:

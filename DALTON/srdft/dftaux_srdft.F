@@ -72,7 +72,7 @@ C*****************************************************************************
 C*****************************************************************************
 C
 C     Erik Hedegaard (feb. 2016) based on DFTKSM by T. Helgaker
-C     Revised Apr. 2018 by Hans Joergen Aa. Jensen
+C     Revised Apr. 2018 by Hans Jørgen Aa. Jensen
 C
 C     RHG(1:3,1:4): grad(rhoc), grad(rhos), grad(rhoa), grad(rhob)
 C     VXC  = d1E(1) = d(e_xc) / d(rhoc)

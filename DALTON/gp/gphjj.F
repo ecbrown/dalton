@@ -49,7 +49,7 @@ C
 C  /* Deck getdat */
       SUBROUTINE GETDAT(CDATE,CTIME)
 C
-C     24-Jan-1988 Hans Joergen Aa. Jensen
+C     24-Jan-1988 Hans Jørgen Aa. Jensen
 C
 C     Return date and time as character*8, for labels.
 C
@@ -211,7 +211,7 @@ C
 C  /* Deck tstamp */
       SUBROUTINE TSTAMP(TEXT,LUPRIN)
 C
-C Copyright Hans Joergen Aa. Jensen 9-Jul-1990
+C Copyright Hans Jørgen Aa. Jensen 9-Jul-1990
 C
 C Purpose: To stamp as many as possible of
 C          text, date, time, computer, and hostname to LUPRIN
@@ -1661,7 +1661,7 @@ C
 C  /* Deck newlab */
       SUBROUTINE NEWLAB(LABEL,LU,LUERR)
 C
-C  29-Sep-1988 Hans Joergen Aa. Jensen
+C  29-Sep-1988 Hans Jørgen Aa. Jensen
 C
 C  Write new MOLECULE-type label to LU
 C
@@ -1685,7 +1685,7 @@ C
 C  /* Deck newlb2 */
       SUBROUTINE NEWLB2(LABEL,RTNLBL,LU,LUERR)
 C
-C  29-Sep-1988 Hans Joergen Aa. Jensen
+C  29-Sep-1988 Hans Jørgen Aa. Jensen
 C
 C  Write new MOLECULE-type label to LU
 C
@@ -1979,7 +1979,7 @@ C
       END
       SUBROUTINE COMPOFF(WRK, WORK, KBASE)
 C
-C     Nov. 2004 Hans Joergen Aa. Jensen; revised Dec. 2010
+C     Nov. 2004 Hans Jørgen Aa. Jensen; revised Dec. 2010
 C
 C     COMPOFF - Compute off-set from WORK to WRK
 C               i.e. WRK(I) = WORK(KBASE+I)

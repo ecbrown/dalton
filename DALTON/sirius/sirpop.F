@@ -20,8 +20,8 @@ C
 C  /* Deck sirpop */
       SUBROUTINE SIRPOP(INP_POPKEY,DV_in,WRK,LFREE_INPUT)
 C
-C Major revision March 2011 Hans Joergen Aa. Jensen
-C Old version: Nov-10-85 Hans Agren, revised 910708-hjaaj/0710-hjaaj
+C Major revision March 2011 Hans Jørgen Aa. Jensen
+C Old version: Nov-10-85 Hans Ågren, revised 910708-hjaaj/0710-hjaaj
 C
 C Purpose :
 C    To control calculations of certain properties from SIRIUS wave function

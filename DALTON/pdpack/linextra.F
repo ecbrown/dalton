@@ -99,7 +99,7 @@ C           NOTE: packed part is always LOWER triangle (important for AP)
 C  /* Deck daptge */
       SUBROUTINE DAPTGE(N,AAP,AGE)
 C
-C  8-Feb-1987 Hans Joergen Aa. Jensen
+C  8-Feb-1987 Hans Jørgen Aa. Jensen
 C
 C Purpose: Transform from AP format to GE format, that is:
 C          unpack antisymmetric,   packed (lower triangle) matrix AAP
@@ -123,7 +123,7 @@ C
 C  /* Deck dappge */
       SUBROUTINE DAPPGE(N,AAP,AGE)
 C
-C  Oct-2001 Hans Joergen Aa. Jensen; based on DAPTGE
+C  Oct-2001 Hans Jørgen Aa. Jensen; based on DAPTGE
 C
 C Purpose: unpack antisymmetric,   packed (lower triangle) matrix AAP
 C              to antisymmetric, unpacked matrix and add to AGE.
@@ -146,7 +146,7 @@ C
 C  /* Deck dsptsi */
       SUBROUTINE DSPTSI(N,ASP,ASI)
 C
-C  8-Feb-1987 Hans Joergen Aa. Jensen
+C  8-Feb-1987 Hans Jørgen Aa. Jensen
 C
 C Purpose: Transform from SP format to SI format, that is:
 C          unpack symmetric,   packed matrix ASP
@@ -172,7 +172,7 @@ C
 C  /* Deck dsppsi */
       SUBROUTINE DSPPSI(N,ASP,ASI)
 C
-C  Oct-2001 Hans Joergen Aa. Jensen; based on DSPTSI
+C  Oct-2001 Hans Jørgen Aa. Jensen; based on DSPTSI
 C
 C Purpose: unpack symmetric,   packed matrix ASP
 C              to symmetric, unpacked matrix and add to ASI.
@@ -197,7 +197,7 @@ C
 C  /* Deck dgetap */
       SUBROUTINE DGETAP(N,AGE,AAP)
 C
-C  8-Feb-1987 Hans Joergen Aa. Jensen
+C  8-Feb-1987 Hans Jørgen Aa. Jensen
 C
 C Purpose: Transform from GE format to AP format, that is:
 C          extract antisymmetric part of general matrix AGE
@@ -220,7 +220,7 @@ C
 C  /* Deck dgetsp */
       SUBROUTINE DGETSP(N,AGE,ASP)
 C
-C  8-Feb-1987 Hans Joergen Aa. Jensen
+C  8-Feb-1987 Hans Jørgen Aa. Jensen
 C
 C Purpose: Transform from GE format to SP format, that is:
 C          extract symmetric part of general matrix AGE
@@ -242,7 +242,7 @@ C
 C  /* Deck dgefsp */
       SUBROUTINE DGEFSP(N,AGE,ASP)
 C
-C  3-Nov-1989 Hans Joergen Aa. Jensen
+C  3-Nov-1989 Hans Jørgen Aa. Jensen
 C
 C Purpose: Fold from GE format to SP format, that is:
 C          ASP(ij) = AGE(I,J) + (1 - DELTAij) AGE(J,I)
@@ -285,7 +285,7 @@ C
 C  /* Deck dunfld */
       SUBROUTINE DUNFLD(N,ASP,AGE)
 C
-C  2-Dec-1991 Hans Agren
+C  2-Dec-1991 Hans Ågren
 C
 C Purpose: Unfold from SP format to GE format, that is:
 C          AGE(I,J) = AGE(J,I) = ASP(ij)/(2.D0 - Delta(I,J))
@@ -309,7 +309,7 @@ C
 C  /* Deck dsitsp */
       SUBROUTINE DSITSP(N,ASI,ASP)
 C
-C  8-Feb-1987 Hans Joergen Aa. Jensen
+C  8-Feb-1987 Hans Jørgen Aa. Jensen
 C
 C Purpose: Transform from SI format to SP format, that is:
 C          copy UPPER triangle of symmetric matrix ASI
@@ -331,7 +331,7 @@ C
 C  /* Deck dsltsp */
       SUBROUTINE DSLTSP(N,ASI,ASP)
 C
-C  8-Feb-1987 Hans Joergen Aa. Jensen
+C  8-Feb-1987 Hans Jørgen Aa. Jensen
 C
 C Purpose: Transform from SI format to SP format, that is:
 C          copy LOWER triangle of symmetric matrix ASI
@@ -353,7 +353,7 @@ C
 C  /* Deck dsifsp */
       SUBROUTINE DSIFSP(N,ASI,ASP)
 C
-C  3-Nov-1989 Hans Joergen Aa. Jensen
+C  3-Nov-1989 Hans Jørgen Aa. Jensen
 C
 C Purpose: Fold from SI format to SP format, that is:
 C          ASP(ij) = ASI(I,J) + (1 - DELTAij) ASI(J,I)
@@ -376,7 +376,7 @@ C
 C  /* Deck dgetsi */
       SUBROUTINE DGETSI(N,AGE,ASI)
 C
-C  3-Nov-1997 Hans Joergen Aa. Jensen
+C  3-Nov-1997 Hans Jørgen Aa. Jensen
 C
 C Purpose: extract symmetric part of general matrix AGE
 C          to symmetric matrix ASI.
@@ -490,7 +490,7 @@ C  /* Deck idamin */
       INTEGER FUNCTION IDAMIN(N,DX,INCX)
 C
 C     FINDS THE INDEX OF ELEMENT HAVING MIN. ABSOLUTE VALUE.
-C     890927-Hans Joergen Aa. Jensen
+C     890927-Hans Jørgen Aa. Jensen
 C     Based on IDAMAX by
 C     JACK DONGARRA, LINPACK, 3/11/78.
 C
@@ -780,7 +780,7 @@ C
 
       SUBROUTINE DGEZERO(N,AGE,NRSTA,NREND,NCSTA,NCEND)
 C
-C     Oct. 09, Hans Joergen Aa. Jensen
+C     Oct. 09, Hans Jørgen Aa. Jensen
 C
 C     Zero block AGE(NRSTA:NREND,NCSTA:NCEND)
 C
@@ -799,7 +799,7 @@ C
 
       SUBROUTINE DSPZERO(N,ASP,NRSTA,NREND,NCSTA,NCEND)
 C
-C     Oct. 09, Hans Joergen Aa. Jensen
+C     Oct. 09, Hans Jørgen Aa. Jensen
 C
 C     Zero block ASP(NRSTA:NREND,NCSTA:NCEND),
 C     however, ASP is Symmetric Packed (triangular packed)
@@ -1000,7 +1000,7 @@ C
 C  /* Deck dgesol */
       SUBROUTINE DGESOL (NSIM,N,LDA,LDB,A,B,KPVT,INFO)
 C
-C Written 22-Mar-1985 Hans Joergen Aa. Jensen
+C Written 22-Mar-1985 Hans Jørgen Aa. Jensen
 C No revisions.
 C
 C Purpose:
@@ -1028,7 +1028,7 @@ C
 C  /* Deck dspsol */
       SUBROUTINE DSPSOL (N,NSIM,AP,B,KPVT,INFO)
 C
-C Written 8-Feb-1985 Hans Joergen Aa. Jensen
+C Written 8-Feb-1985 Hans Jørgen Aa. Jensen
 C No revisions.
 C
 C Purpose:
@@ -1054,7 +1054,7 @@ C
 C  /* Deck dspsli */
       SUBROUTINE DSPSLI (N,NSIM,AP,B,KPVT,INFO,DET,INERT)
 C
-C Written 24-Feb-1989 Hans Joergen Aa. Jensen, based on DSPSOL.
+C Written 24-Feb-1989 Hans Jørgen Aa. Jensen, based on DSPSOL.
 C No revisions.
 C
 C Purpose:

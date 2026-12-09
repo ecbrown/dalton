@@ -36,7 +36,7 @@ C  /* Deck rspoli */
      *                  XINDX,CMO,WRK,LWRK)
 
 C
-C Copyright 13 FEB 1986 Poul Joergensen and Hans Joergen Aa. Jensen
+C Copyright 13 FEB 1986 Poul Jørgensen and Hans Jørgen Aa. Jensen
 C
 C 21-1-1992: Changed for Direct RPA (KEYWORD: DIRFCK), HA.
 C 21-7-1992: Supersymmetry averaging added. Hinne Hettema

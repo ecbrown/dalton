@@ -30,7 +30,7 @@ C  /* Deck orpctl */
      *                  REDA1,OBVEC,OEVEC,OSVEC,SOLEQ,ORBDIA,
      *                  XINDX,WRK,LWRK)
 C
-C Written 6-JUL-1986 by Poul Joergensen
+C Written 6-JUL-1986 by Poul Jørgensen
 C Revisions:
 C
 C THIS SUBROUTINE DIRECT THE SOLUTION THE LINEAR

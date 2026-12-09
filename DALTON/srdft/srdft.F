@@ -2307,7 +2307,7 @@ C*****************************************************************************
       SUBROUTINE SRDFTSO(DCVAL,UDV,V2C_SR,EOVEC)
 C*****************************************************************************
 C
-C  Copyright Dec-2003 Hans Joergen Aa. Jensen
+C  Copyright Dec-2003 Hans Jørgen Aa. Jensen
 C  for MCSRDFT (based on SOLGO code).
 C
 C  Purpose: Add V2C_SR orbital sigma vector contribution to EOVEC.
@@ -2373,7 +2373,7 @@ C*****************************************************************************
       SUBROUTINE RSP_SRDFTSO(UDV,V2C_SR,EVEC)
 C*****************************************************************************
 C
-C  Copyright June 2010 Hans Joergen Aa. Jensen
+C  Copyright June 2010 Hans Jørgen Aa. Jensen
 C
 C  for MCSRDFT response
 C  (based on SRDFTSO and SLVSOR(rspsol.F) oneind=.true.  code).

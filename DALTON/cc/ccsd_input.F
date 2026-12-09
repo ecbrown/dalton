@@ -8099,7 +8099,7 @@ C           _______________________________________________
 *
 *    Use A,B for second order moment, C for first order moment
 *
-*    Sonia Coriani and Poul Joergensen (fall 1997)
+*    Sonia Coriani and Poul Jørgensen (fall 1997)
 *    Relaxed/PDBS operators, Sonia Coriani (february 2000)
 *=====================================================================*
 #if defined (IMPLICIT_NONE)

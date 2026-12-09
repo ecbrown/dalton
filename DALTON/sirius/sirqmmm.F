@@ -5313,7 +5313,7 @@ C  /* Deck pelin */
      &                  DV,DTV,SCVECS,SOVECS,ORBLIN,WRK,LWRK)
 C
 C Written by Erik Donovan Hedegård december 2011
-C after original code by  Hans Joergen Aa. Jensen
+C after original code by  Hans Jørgen Aa. Jensen
 C Common driver for PELNC and PELNO
 C
 #include "implicit.h"

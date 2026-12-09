@@ -22,7 +22,7 @@ C  /* Deck sirneo */
       SUBROUTINE SIRNEO(CREF,G,CMO,INDXCI,DV,PV,
      *                  FC,FV,FCAC,H2AC,EACTVN,IBNDX,WRK,LFREE)
 C
-C Written 12-Dec-1983 by Hans Jorgen Aa. Jensen and Hans Agren.
+C Written 12-Dec-1983 by Hans Jorgen Aa. Jensen and Hans Ågren.
 C Revisions:
 C  20-May-1984 hjaaj
 C  29-Oct-1984 hjaaj (new termination criteria included)
@@ -1577,7 +1577,7 @@ C
 C  /* Deck cnvthr */
       FUNCTION CNVTHR(LINCNV)
 C
-C  3-Nov-1986 Hans Joergen Aa. Jensen
+C  3-Nov-1986 Hans Jørgen Aa. Jensen
 C
 C  Function for evaluating a reasonable convergence threshold
 C  for NEO and Newton-Raphson (NR) equations.  The residual is
@@ -1830,7 +1830,7 @@ C
 C  /* Deck neost */
       SUBROUTINE NEOST (NCSIM,NOSIM,CREF,G,BVECS,LBVECS,IBNDX,DIAGL)
 C
-C Written 11-Feb-1985 Hans Joergen Aa. Jensen (was in SIRNEO)
+C Written 11-Feb-1985 Hans Jørgen Aa. Jensen (was in SIRNEO)
 C Revision 9-Jan-1986 hjaaj+pj (+DIAGL, will now also be called
 C                               from SIRNR)
 C
@@ -2379,7 +2379,7 @@ C
 C  /* Deck updbet */
       SUBROUTINE UPDBET (REDL,EVEC,EVAL,WRK,LFREE)
 C
-C Written 31-Mar-1984 by Hans Joergen Aa. Jensen
+C Written 31-Mar-1984 by Hans Jørgen Aa. Jensen
 C
 C Revisions 26-Oct-1984 / 19-May-1984 hjaaj
 C  20-Dec-1994 hjaaj (check if EVEC(1,ISTATE) .eq. 0)
@@ -2683,7 +2683,7 @@ C
 C  /* Deck neored_chk */
       SUBROUTINE NEORED_CHK(IBNDX,WRK,LFREE)
 C
-C 8-Nov-1986 Hans Joergen Aa. Jensen
+C 8-Nov-1986 Hans Jørgen Aa. Jensen
 C
 C Purpose:
 C   Calculate full reduced Hessian for symmetry check;

@@ -18,13 +18,13 @@
 C File: sir_srdft.F
 C
 C Special rouitnes for srDFT in sirius/
-C Responsible author: Hans Joergen Aa. Jensen.
+C Responsible author: Hans Jørgen Aa. Jensen.
 
 
 C*****************************************************************************
       SUBROUTINE SRDFT_DENS(DAO,UDV,PV,CMO,WRK,KFREE,LFREE)
 C*****************************************************************************
-C      Hans Joergen Aa. Jensen, 2-Jun-2009
+C      Hans Jørgen Aa. Jensen, 2-Jun-2009
 C
 C      Purpose: calculate DCAO and DVAO matrices for srDFT
 C               (done in a new routine for future flexibility
@@ -58,7 +58,7 @@ C
 C
       SUBROUTINE FCK_MAKE_FCEFF_LOCALSPIN_MODEL1(FC,FS,DV,WRK,LWRK)
 C
-C     Feb/Oct 2010 Hans Joergen Aa. Jensen
+C     Feb/Oct 2010 Hans Jørgen Aa. Jensen
 C
 !>    DS   = f(DV) DV
 !>    DS'  = f'(DV) DV + f(DV) DV'

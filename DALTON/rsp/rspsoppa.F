@@ -2094,7 +2094,7 @@ C
 C  /* Deck sopdw4 */
       SUBROUTINE SOPDW4(GP,DINVGP,DIAG,EFREQ)
 C
-C     10-Mar-1995 Hans Joergen Aa. Jensen
+C     10-Mar-1995 Hans Jørgen Aa. Jensen
 C
 C     This routine calculates [D(0) +/- EFREQ]**(-1) * GP
 C     where D(0) is the D-matrix in SOPPA and

@@ -254,7 +254,7 @@ C
 C  /* Deck respon */
       SUBROUTINE RESPON(WORK,LWORK,PASS)
 C
-C     Written 23-jan-1985 Hans Joergen Aa. Jensen
+C     Written 23-jan-1985 Hans Jørgen Aa. Jensen
 C     Modified 14-jun-1985 TUH
 C
 C     Purpose: Solve response equations

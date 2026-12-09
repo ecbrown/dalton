@@ -801,7 +801,7 @@ C  /* Deck pcmlin */
       SUBROUTINE PCMLIN(NCSIM,NOSIM,BCVECS,BOVECS,CREF,CMO,INDXCI,
      &                  DV,DTV,SCVECS,SOVECS,ORBLIN,VTEX,WRK,LWRK)
 C
-C Copyright 25-Apr-1990 Hans Joergen Aa. Jensen
+C Copyright 25-Apr-1990 Hans Jørgen Aa. Jensen
 C Common driver for PCMLNC and PCMLNO
 C
 #include "implicit.h"

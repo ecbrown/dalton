@@ -36,7 +36,7 @@ C
       END
       SUBROUTINE CICHC2 (TMAT,VEC,LVEC,CCHECK)
 C
-C  7-AUG. 1986 Hans Agren
+C  7-AUG. 1986 Hans Ågren
 C  Revisions:
 C
 C Purpose:

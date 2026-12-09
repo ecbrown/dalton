@@ -1,5 +1,5 @@
 #!/bin/csh -f
-# long -- 900428/950104/950316/961121 -- Hans Joergen Aa. Jensen
+# long -- 900428/950104/950316/961121 -- Hans Jørgen Aa. Jensen
 # print lines longer than 72 char. (default)
 #   -c : also print comment lines beginning with 'c|C|*|#|!'
 #   -l n : print lines longer than n char.

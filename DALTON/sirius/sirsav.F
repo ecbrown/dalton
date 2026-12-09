@@ -28,7 +28,7 @@ C  /* Deck sirsav */
       SUBROUTINE SIRSAV (KEYWRD,CMO,IBNDX,REDL,EVEC,XKAP,INDXCI,
      *                   WRK,LFREE)
 C
-C  Written by Hans Agren 4-Apr-84
+C  Written by Hans Ågren 4-Apr-84
 C  Revisions
 C   14-May-1984 hjaaj
 C   19-Nov-1984 hjaaj (treat CI (NWOPT=0) as special case)
@@ -856,7 +856,7 @@ C     end of SIRTRC
 C  /* Deck MO_rotate */
       SUBROUTINE MO_ROTATE(XKAP,CMO,WRK,LFRSAV)
 C
-C Written by Hans Agren 6-Apr-1984
+C Written by Hans Ågren 6-Apr-1984
 C Revisions:
 C   18-May-1984 hjaaj
 C    9-Nov-1984 hjaaj (if kaver.gt.0, average XKAP)

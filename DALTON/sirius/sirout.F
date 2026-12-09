@@ -45,7 +45,7 @@ C     +MAXUIT: (Nov 2026) update iterations in SIRUPD
 C/* Deck sirout_1 */
       SUBROUTINE SIROUT_1(ICONV,MAXITM,IINFO,DINFO,WRK,LWRK)
 C
-C Hans Agren 8-apr-1984
+C Hans Ågren 8-apr-1984
 C Revised 4-Jun-1991 hjaaj (check DOCINO)
 C
 C Purpose: to control output of summary of SIRIUS calculation

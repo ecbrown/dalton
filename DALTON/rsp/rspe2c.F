@@ -2457,7 +2457,7 @@ C  /* Deck rspctl */
      *                  LINEQ,LAB1,LAB2,GP,REDGP,REDE,REDS,
      *                  IBTYP,EIVAL,RESID,EIVEC,XINDX,WRK,LWRK)
 C
-C Written 6-Nov-1984 by Poul Joergensen
+C Written 6-Nov-1984 by Poul Jørgensen
 C Revisions:
 C  7-Nov-1984 hjaaj
 C
@@ -3026,7 +3026,7 @@ C     Temporary try out for CRLRV3
      *                  LINEQ,LAB1,LAB2,GP,REDGP,REDE,REDS,
      *                  IBTYP,EIVAL,RESID,EIVEC,XINDX,WRK,LWRK)
 C
-C Written 6-Nov-1984 by Poul Joergensen
+C Written 6-Nov-1984 by Poul Jørgensen
 C Revisions:
 C  7-Nov-1984 hjaaj
 C

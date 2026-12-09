@@ -21,7 +21,7 @@
 C#######################################################################
        SUBROUTINE STXINP(WORD,INPERR,ALLOPT)
 C
-C Copyright Nov 1990 Hans Joergen Aa. Jensen
+C Copyright Nov 1990 Hans Jørgen Aa. Jensen
 C
 #include "implicit.h"
       PARAMETER (NTABLE = 10)
@@ -1279,7 +1279,7 @@ C#######################################################################
 C  /* Deck fckdsj */
       SUBROUTINE FCKDSJ(FMAT,DMAT,BUF,IBUF,LENGTH)
 C
-C Hans Joergen Aa. Jensen October 1994: general routine for
+C Hans Jørgen Aa. Jensen October 1994: general routine for
 C symmetric singlet Fock matrix from symmetric singlet density matrix
 C (based on FCKDS3)
 C

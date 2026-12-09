@@ -1834,7 +1834,7 @@ C
 C  /* Deck wrintd */
       SUBROUTINE WRINTD(ICRD,FDC,FDV,QD,DV,FD,H2DAC,LUGDH)
 C
-C     1-Apr-1986 Hans Joergen Aa. Jensen
+C     1-Apr-1986 Hans Jørgen Aa. Jensen
 C
 C     Write the derivative Hamiltonian and Fock matrices
 C     needed for GD vector no. ICRD to LUGDH.

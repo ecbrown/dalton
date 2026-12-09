@@ -17,7 +17,7 @@
 !
 C
 !===========================================================================
-!  1-Mar-1989 (c) Copyright Hans Joergen Aa. Jensen
+!  1-Mar-1989 (c) Copyright Hans Jørgen Aa. Jensen
 ! Package for trace back, and maybe later call trees and timing statistics.
 ! 24-Aug-1998 hjaaj: string operations take too much time, have modified QENTER
 !  (see "Chj1"), have disabled LQTREE counting because not used in this version
@@ -81,7 +81,7 @@ C
 !  /* Deck qpackage */
       SUBROUTINE QENTER(IDENT)
 C
-C  1-Mar-1989 Hans Joergen Aa. Jensen
+C  1-Mar-1989 Hans Jørgen Aa. Jensen
 C  l.r. 980824-hjaaj: removed slow blank fill of QNAMES
 C    because of many system routine calls (marked "chj1"),
 C    disabled LQTREE (marked "Chj2"), not used in this version
@@ -174,7 +174,7 @@ C
 C  /* Deck qtrace */
       SUBROUTINE QTRACE(LUPRI)
 C
-C  1-Mar-1989 Hans Joergen Aa. Jensen
+C  1-Mar-1989 Hans Jørgen Aa. Jensen
 C
 C  Print traceback from Q stack
 C
