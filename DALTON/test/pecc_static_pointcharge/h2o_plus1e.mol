@@ -1,0 +1,11 @@
+ATOMBASIS
+H2O/cc-pVDZ + 1e point charge (QM)
+cc-pVDZ
+AtomTypes=3 Charge=0 NoSymmetry Angstrom
+Charge=8 Atoms=1 Basis=cc-pVDZ
+O  0.000000  0.000000  0.117300
+Charge=1 Atoms=2 Basis=cc-pVDZ
+H  0.000000  0.757200 -0.469200
+H  0.000000 -0.757200 -0.469200
+Charge=1 Atoms=1 Basis=pointcharge
+Q  0.000000  0.000000  1.500000

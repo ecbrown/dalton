@@ -126,8 +126,8 @@ fi
 #
 #                    XDIPLEN : zero by symmetry
 #                    ZDIPLEN : zero by symmetry
-#                    XXSECMOM:  12.93949468
-#                    YYSECMOM:  12.93949468
+#                    XXSECMOM:  12.93807224
+#                    YYSECMOM:  12.93807224
 #
 
 CRIT1=`$GREP "Total MP2-R12/A energy: *-40\.391807844" $log | wc -l`
@@ -139,11 +139,11 @@ TEST[2]=`expr   $CRIT2`
 CTRL[2]=2
 ERROR[2]="CC2-R12/A ENERGY NOT CORRECT"
 #
-CRIT3=`$GREP "XXSECMOM:  12\.93949468" $log | wc -l`
+CRIT3=`$GREP "XXSECMOM:  12\.93807224" $log | wc -l`
 TEST[3]=`expr   $CRIT3`
 CTRL[3]=1
 ERROR[3]="CC2-R12/A XX-SECOND MOMENT OF CHARGE NOT CORRECT"
-CRIT4=`$GREP "YYSECMOM:  12\.93949468" $log | wc -l`
+CRIT4=`$GREP "YYSECMOM:  12\.93807224" $log | wc -l`
 TEST[4]=`expr   $CRIT4`
 CTRL[4]=1
 ERROR[4]="CC2-R12/A YY-SECOND MOMENT OF CHARGE NOT CORRECT"

@@ -180,8 +180,8 @@ TEST[2]=`expr $CRIT2 + $CRIT3 + $CRIT4 + $CRIT5`
 CTRL[2]=10
 ERROR[2]="CC2-R12/A SECOND HYPERPOLARIZABILITY  NOT CORRECT"
 
-CRIT6=`$GREP "\.57942058" $log | wc -l`
-CRIT7=`$GREP "\-1\.15884115" $log | wc -l`
+CRIT6=`$GREP "\.58001631" $log | wc -l`
+CRIT7=`$GREP "\-1\.16003263" $log | wc -l`
 TEST[3]=`expr $CRIT6 + $CRIT7`
 CTRL[3]=3
 ERROR[3]="CC2-R12/A Quadrupolmoment  NOT CORRECT"

@@ -1,0 +1,10 @@
+BASIS
+STO-3G
+H2O/STO-3G CC2 unrelaxed dipole vs finite-field test
+C1 geometry
+AtomTypes=2 NoSymmetry Angstrom
+Charge=8.0 Atoms=1
+O  0.000000  0.000000  0.117300
+Charge=1.0 Atoms=2
+H  0.000000  0.757200 -0.469200
+H  0.000000 -0.757200 -0.469200

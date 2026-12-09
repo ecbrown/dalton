@@ -1285,9 +1285,15 @@ C
 C
 C----------------------------------
 C
-          ! unrelaxed fields are transformed using the Lambda matrices
-          CALL CC_FCKMO(WORK(KFIELD),WORK(KLAMDP),WORK(KLAMDH),
+           IF (RSPIM) THEN
+C           unrelaxed fields are transformed using the Lambda matrices
+            CALL CC_FCKMO(WORK(KFIELD),WORK(KLAMDP),WORK(KLAMDH),
      *                  WORK(KEND2),LWRK2,1,1,1)
+          ELSE
+C           unrelaxed fields are transformed using the MO matrices
+            CALL CC_FCKMO(WORK(KFIELD),WORK(KCMO),WORK(KCMO),
+     *                  WORK(KEND2),LWRK2,1,1,1)
+          END IF
 
           CALL DAXPY(N2BAST,ONE,WORK(KFIELD),1,WORK(KFCKHF),1)
           TIMFCKMO = TIMFCKMO + SECOND() - DTIME
