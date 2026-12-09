@@ -158,7 +158,7 @@
   Hans Agren,                  KTH Stockholm,             Sweden      (SIRIUS module, RESPONS, MC-SCRF solvation)
  --------------------------------------------------------------------------------
 
-     Date and time (Linux)  : Tue Dec  8 12:51:07 2026
+     Date and time (Linux)  : Wed Dec  9 11:26:23 2026
      Host name              : adm-110765.pc.sdu.dk                    
 
  * Work memory size             :    64000000 =  488.28 megabytes.
@@ -194,9 +194,9 @@ Compilation information
                           | pack95_lp64.a;/opt/intel/oneapi/mkl/2026.2/lib/int
                           | el64/libmkl_intel_lp64.so
  Static linking           | OFF
- Last Git revision        | 01bbe6faea527a73a129e62c13d302e17b76f954
+ Last Git revision        | 41d89149aeb219853574369a501eedf137eb6742
  Git branch               | hj-update-master
- Configuration time       | 2026-12-08 12:50:59.377840
+ Configuration time       | 2026-12-09 11:26:02.691594
 
  * Sequential calculation.
 
@@ -608,7 +608,7 @@ Calculation of 2-electron integrals are postponed until they are needed.
  **********************************************************************
 
  
-     Date and time (Linux)  : Tue Dec  8 12:51:07 2026
+     Date and time (Linux)  : Wed Dec  9 11:26:23 2026
      Host name              : adm-110765.pc.sdu.dk                    
 
  Title lines from ".mol" input file:
@@ -821,14 +821,21 @@ Calculating AOSUPINT
     gap     :     0.67516556
 
 
+@ MP2: occupied orbitals with orbital energy below -10.0 au are frozen.
+@ Frozen MP2 orbitals per symmetry :    1    0    0    0
+
  - Neglecting MO integrals abs value less than  1.00D-07
  FCKTRA type EXCH - Integral transformation order 2 for inactive+active orbitals.
 
- 2-el. integral transformation level 15: Total CPU and WALL times (sec)       0.002       0.001
+ 2-el. integral transformation level 15: Total CPU and WALL times (sec)       0.001       0.001
 
- MP2 move   0.099313 electrons to unoccupied HF orbitals
+ MP2 move   0.099176 electrons to unoccupied HF orbitals
 
 @   * Occ-virt block of MP2 density matrix ignored.
+
+@   * MP2 frozen orbitals per symmetry :    1    0    0    0
+
+ * Total energy and NO's calculated with frozen orbitals.
 
 @   * MP2 calculation was scaled using the factors
 @       p_S :    1.30000000
@@ -836,33 +843,33 @@ Calculating AOSUPINT
 
 
 @   Hartree-Fock total energy        :           -76.0256814839
-@   + Scaled MP2 contribution        :            -0.1992969368
-@   = Scaled MP2 second order energy :           -76.2249784207
+@   + Scaled MP2 contribution        :            -0.1973340271
+@   = Scaled MP2 second order energy :           -76.2230155110
 
  Natural orbital occupation numbers, symmetry 1 (irrep A1 )
- Sum =     5.99953726; RHF =     6.00000000; Difference =    -0.00046274
+ Sum =     5.99958600; RHF =     6.00000000; Difference =    -0.00041400
 
-    1:  1.99992459  1.98632400  1.97054875  0.02172025  0.01021805 /  0.00471970  0.00382001  0.00106107  0.00065253  0.00048369
-   11:  0.00006461
+    1:  2.00000000  1.98634472  1.97056252  0.02169671  0.01020158 /  0.00471410  0.00381460  0.00105847  0.00064729  0.00048185
+   11:  0.00006418
 
  Natural orbital occupation numbers, symmetry 2 (irrep B1 )
- Sum =     1.99620138; RHF =     2.00000000; Difference =    -0.00379862
+ Sum =     1.99619014; RHF =     2.00000000; Difference =    -0.00380986
 
-    1:  1.97585040  0.01615799  0.00366021  0.00053278
+    1:  1.97586601  0.01613756  0.00365449  0.00053208
 
  Natural orbital occupation numbers, symmetry 3 (irrep B2 )
- Sum =     1.99939436; RHF =     2.00000000; Difference =    -0.00060564
+ Sum =     1.99936350; RHF =     2.00000000; Difference =    -0.00063650
 
-    1:  1.96803952  0.02393132  0.00508786  0.00104745  0.00070214 /  0.00052799  0.00005808
+    1:  1.96805121  0.02390552  0.00508272  0.00104237  0.00069714 /  0.00052688  0.00005766
 
  Natural orbital occupation numbers, symmetry 4 (irrep A2 )
- Sum =     0.00486700; RHF =     0.00000000; Difference =     0.00486700
+ Sum =     0.00486036; RHF =     0.00000000; Difference =     0.00486036
 
-    1:  0.00417704  0.00068995
+    1:  0.00417161  0.00068875
 
- Time used for MP2 natural orbitals :       0.003 CPU seconds,       0.003 wall seconds.
+ Time used for MP2 natural orbitals :       0.002 CPU seconds,       0.002 wall seconds.
 
- CPU and wall time for MP2 :       0.003       0.003
+ CPU and wall time for MP2 :       0.002       0.002
 
 
         SIRIUS MCSCF optimization (SIROPT)
@@ -880,14 +887,14 @@ Calculating AOSUPINT
 
  Element no. Config.no.    Active energy      Total energy
 
-         1 :         20    -23.8026422081    -76.0256814839
-         2 :        131    -22.8509342125    -75.0739734883
-         3 :         80    -22.8240285656    -75.0470678415
-         4 :        120    -22.6055273174    -74.8285665932
-         5 :        132    -22.3636102500    -74.5866495258
-         6 :         56    -22.3209942533    -74.5440335292
-         7 :        134    -22.3006140978    -74.5236533737
-         8 :         16    -22.1675629451    -74.3906022209
+         1 :         20    -23.7979196141    -76.0256814839
+         2 :        131    -22.8470305521    -75.0747924219
+         3 :         80    -22.8198925965    -75.0476544663
+         4 :        120    -22.6008038861    -74.8285657559
+         5 :        132    -22.3591749391    -74.5869368089
+         6 :         56    -22.3172538434    -74.5450157132
+         7 :        134    -22.3053221254    -74.5330839952
+         8 :         16    -22.1637891051    -74.3915509749
 
 Lowest 1 elements are used as separate start CI vectors.
 
@@ -901,7 +908,7 @@ Lowest 1 elements are used as separate start CI vectors.
  Reduced CI matrix (as bT*s) :
 
                Column   1
-       1     -23.80264221
+       1     -23.79791961
     ==== End of matrix output ====
 
 
@@ -925,8 +932,8 @@ Lowest 1 elements are used as separate start CI vectors.
  Reduced CI matrix (as bT*s) :
 
                Column   1     Column   2
-       1     -23.80264221     0.60777980
-       2       0.60777980   -20.54362642
+       1     -23.79791961     0.60798109
+       2       0.60798109   -20.53776089
     ==== End of matrix output ====
 
 
@@ -947,9 +954,9 @@ Lowest 1 elements are used as separate start CI vectors.
  Reduced CI matrix (as bT*s) :
 
                Column   1     Column   2     Column   3
-       1     -23.80264221     0.60777980     0.03093232
-       2       0.60777980   -20.54362642    -0.89397662
-       3       0.03093232    -0.89397662   -19.75059906
+       1     -23.79791961     0.60798109     0.03049835
+       2       0.60798109   -20.53776089    -0.89697631
+       3       0.03049835    -0.89697631   -19.74282092
     ==== End of matrix output ====
 
 
@@ -971,10 +978,10 @@ Lowest 1 elements are used as separate start CI vectors.
  Reduced CI matrix (as bT*s) :
 
                Column   1     Column   2     Column   3     Column   4
-       1     -23.80264221     0.60777980     0.03093232    -0.00440863
-       2       0.60777980   -20.54362642    -0.89397662     0.13407818
-       3       0.03093232    -0.89397662   -19.75059906    -1.57103123
-       4      -0.00440863     0.13407818    -1.57103123   -19.12874717
+       1     -23.79791961     0.60798109     0.03049835    -0.00436423
+       2       0.60798109   -20.53776089    -0.89697631     0.13516234
+       3       0.03049835    -0.89697631   -19.74282092    -1.57606825
+       4      -0.00436423     0.13516234    -1.57606825   -19.11831478
     ==== End of matrix output ====
 
 
@@ -982,9 +989,9 @@ Lowest 1 elements are used as separate start CI vectors.
 
                Column   1     Column   2     Column   3     Column   4
        1       1.00000000     0.00000000     0.00000000     0.00000000
-       2       0.00000000     1.00000000    -0.00000000    -0.00000000
+       2       0.00000000     1.00000000    -0.00000000     0.00000000
        3       0.00000000    -0.00000000     1.00000000    -0.00000000
-       4       0.00000000    -0.00000000    -0.00000000     1.00000000
+       4       0.00000000     0.00000000    -0.00000000     1.00000000
     ==== End of matrix output ====
 
  The requested root number is now converged.
@@ -995,7 +1002,7 @@ Lowest 1 elements are used as separate start CI vectors.
 
 
 @ Final CI energies and residuals in symmetry 1 (irrep A1 )
-@    1      -76.144886343211454       9.51D-03
+@    1      -76.144928261875378       9.54D-03
 
 
  --- MACRO ITERATION  1 ---
@@ -1003,24 +1010,24 @@ Lowest 1 elements are used as separate start CI vectors.
 
 Active orbitals have been transformed to natural orbitals
 Occupation numbers of the active natural orbitals:
-       1.989529  1.975838  0.024525  0.011167  1.981157       0.017648  1.974178  0.025958
+       1.989515  1.975828  0.024521  0.011227  1.981156       0.017637  1.974162  0.025953
  FCKTRA type COUL - Integral transformation order 2 for active orbitals.
-                    CPU and WALL times (sec)       0.002       0.001
+                    CPU and WALL times (sec)       0.002       0.002
  FCKTRA type EXCH - Integral transformation order 2 for active orbitals.
-                    CPU and WALL times (sec)       0.003       0.004
+                    CPU and WALL times (sec)       0.003       0.003
 
  2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.005       0.005
 
- Total MCSCF energy       :           -76.144886343211368  (MACRO    1)
+ Total MCSCF energy       :           -76.144928261875364  (MACRO    1)
 
  - Nuclear repulsion      :             9.055004525637894
- - Inactive energy        :           -61.278043801506534
- - Active energy          :           -23.921847067342732
+ - Inactive energy        :           -61.282766395434777
+ - Active energy          :           -23.917166392078489
 
- Norm of total gradient   :             0.109589726989
- -    of CI gradient      :             0.019028046723
- -    of orbital gradient :             0.107925167127
-      Virial theorem: -V/T =      2.001453
+ Norm of total gradient   :             0.109426322041
+ -    of CI gradient      :             0.019085259500
+ -    of orbital gradient :             0.107749119835
+      Virial theorem: -V/T =      2.001513
 @    MULPOP   O      -0.33; H_a _1  0.16; H_a _2  0.16; 
 
 
@@ -1036,7 +1043,7 @@ Occupation numbers of the active natural orbitals:
  Reduced Hessian (as bT*s) :
 
                Column   1
-       1       0.17519096
+       1       0.17114771
     ==== End of matrix output ====
 
 
@@ -1060,8 +1067,8 @@ Occupation numbers of the active natural orbitals:
  Reduced Hessian (as bT*s) :
 
                Column   1     Column   2
-       1       0.17519096    -0.35575646
-       2      -0.35575646     6.11762115
+       1       0.17114771    -0.34357013
+       2      -0.34357013     6.00330699
     ==== End of matrix output ====
 
 
@@ -1086,9 +1093,9 @@ Occupation numbers of the active natural orbitals:
  Reduced Hessian (as bT*s) :
 
                Column   1     Column   2     Column   3
-       1       0.17519096    -0.35575646    -0.14749125
-       2      -0.35575646     6.11762115     0.01991112
-       3      -0.14749125     0.01991112     0.36796818
+       1       0.17114771    -0.34357013    -0.14473918
+       2      -0.34357013     6.00330699     0.01134656
+       3      -0.14473918     0.01134656     0.37716854
     ==== End of matrix output ====
 
 
@@ -1114,10 +1121,10 @@ Occupation numbers of the active natural orbitals:
  Reduced Hessian (as bT*s) :
 
                Column   1     Column   2     Column   3     Column   4
-       1       0.17519096    -0.35575646    -0.14749125    -0.06910911
-       2      -0.35575646     6.11762115     0.01991112    -2.86958369
-       3      -0.14749125     0.01991112     0.36796818    -0.05085558
-       4      -0.06910911    -2.86958369    -0.05085558    13.00786341
+       1       0.17114771    -0.34357013    -0.14473918    -0.07200704
+       2      -0.34357013     6.00330699     0.01134656    -2.92504273
+       3      -0.14473918     0.01134656     0.37716854    -0.04752234
+       4      -0.07200704    -2.92504273    -0.04752234    13.40730235
     ==== End of matrix output ====
 
 
@@ -1131,87 +1138,9 @@ Occupation numbers of the active natural orbitals:
        5       0.00000000     0.00000000    -0.00000000     0.00000000     1.00000000
     ==== End of matrix output ====
 
-
- %%% Non-symmetric elements in redH
-     and wrong elements in redS
-     ( threshold is  1.00D-07 ) :
- None, redH is symmetric.
-
- IBNDX vector:
-   -1    1   -1    1   -1   -1
-
-
- Reduced Hessian (as bT*s) :
-
-               Column   1     Column   2     Column   3     Column   4     Column   5
-       1       0.17519096    -0.35575646    -0.14749125    -0.06910911     0.03044716
-       2      -0.35575646     6.11762115     0.01991112    -2.86958369     0.26692417
-       3      -0.14749125     0.01991112     0.36796818    -0.05085558    -0.05009060
-       4      -0.06910911    -2.86958369    -0.05085558    13.00786341    -5.67954655
-       5       0.03044716     0.26692417    -0.05009060    -5.67954655    12.85753444
-    ==== End of matrix output ====
-
-
- Reduced overlap (as bT*b) :
-
-               Column   1     Column   2     Column   3     Column   4     Column   5
-       1       1.00000000     0.00000000     0.00000000     0.00000000     0.00000000
-       2       0.00000000     1.00000000     0.00000000    -0.00000000     0.00000000
-       3       0.00000000     0.00000000     1.00000000     0.00000000    -0.00000000
-       4       0.00000000    -0.00000000     0.00000000     1.00000000     0.00000000
-       5       0.00000000     0.00000000    -0.00000000     0.00000000     1.00000000
-
-               Column   6
-       6       1.00000000
-    ==== End of matrix output ====
-
-
- %%% Non-symmetric elements in redH
-     and wrong elements in redS
-     ( threshold is  1.00D-07 ) :
- None, redH is symmetric.
-
- IBNDX vector:
-   -1    1   -1    1   -1   -1    1
-
-
- Reduced Hessian (as bT*s) :
-
-               Column   1     Column   2     Column   3     Column   4     Column   5
-       1       0.17519096    -0.35575646    -0.14749125    -0.06910911     0.03044716
-       2      -0.35575646     6.11762115     0.01991112    -2.86958369     0.26692417
-       3      -0.14749125     0.01991112     0.36796818    -0.05085558    -0.05009060
-       4      -0.06910911    -2.86958369    -0.05085558    13.00786341    -5.67954655
-       5       0.03044716     0.26692417    -0.05009060    -5.67954655    12.85753444
-       6       0.02379015    -0.00483226    -0.15080174     0.03136162     0.03768827
-
-               Column   6
-       1       0.02379015
-       2      -0.00483226
-       3      -0.15080174
-       4       0.03136162
-       5       0.03768827
-       6       0.26863372
-    ==== End of matrix output ====
-
-
- Reduced overlap (as bT*b) :
-
-               Column   1     Column   2     Column   3     Column   4     Column   5
-       1       1.00000000     0.00000000     0.00000000     0.00000000     0.00000000
-       2       0.00000000     1.00000000     0.00000000    -0.00000000     0.00000000
-       3       0.00000000     0.00000000     1.00000000     0.00000000    -0.00000000
-       4       0.00000000    -0.00000000     0.00000000     1.00000000     0.00000000
-       5       0.00000000     0.00000000    -0.00000000     0.00000000     1.00000000
-
-               Column   6     Column   7
-       6       1.00000000     0.00000000
-       7       0.00000000     1.00000000
-    ==== End of matrix output ====
-
- Residual norm when dim(red L) =   7
+ Residual norm when dim(red L) =   5
  NEO root     CSF        orbital          total
-    1     0.00871276     0.00387409     0.00953524 converged
+    1     0.01796281     0.00877423     0.01999123 converged
 
  (NEONEX) NEO vector is converged.
 
@@ -1221,315 +1150,24 @@ Occupation numbers of the active natural orbitals:
 
 Active orbitals have been transformed to natural orbitals
 Occupation numbers of the active natural orbitals:
-       1.988457  1.975662  0.025108  0.011747  1.981187       0.018013  1.973502  0.026324
+       1.988463  1.975569  0.025163  0.011765  1.981116       0.018034  1.973504  0.026385
  FCKTRA type COUL - Integral transformation order 2 for active orbitals.
-                    CPU and WALL times (sec)       0.002       0.002
+                    CPU and WALL times (sec)       0.002       0.001
  FCKTRA type EXCH - Integral transformation order 2 for active orbitals.
                     CPU and WALL times (sec)       0.003       0.004
 
- 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.005       0.006
-
- Total MCSCF energy       :           -76.147524106445800  (MACRO    2)
-
- - Nuclear repulsion      :             9.055004525637894
- - Inactive energy        :           -61.281818174028139
- - Active energy          :           -23.920710458055552
-
- Norm of total gradient   :             0.030454206322
- -    of CI gradient      :             0.029816692461
- -    of orbital gradient :             0.006198671906
-      Virial theorem: -V/T =      2.000964
-@    MULPOP   O      -0.30; H_a _1  0.15; H_a _2  0.15; 
-
-
- %%% Non-symmetric elements in redH
-     and wrong elements in redS
-     ( threshold is  1.00D-07 ) :
- None, redH is symmetric.
-
- IBNDX vector:
-   -1   -1    1
-
-
- Reduced Hessian (as bT*s) :
-
-               Column   1     Column   2
-       1       6.43668459     0.04194506
-       2       0.04194506     0.12067083
-    ==== End of matrix output ====
-
-
- Reduced overlap (as bT*b) :
-
-               Column   1     Column   2     Column   3
-       1       1.00000000     0.00000000     0.00000000
-       2       0.00000000     1.00000000     0.00000000
-       3       0.00000000     0.00000000     1.00000000
-    ==== End of matrix output ====
-
-
- %%% Non-symmetric elements in redH
-     and wrong elements in redS
-     ( threshold is  1.00D-07 ) :
- None, redH is symmetric.
-
- IBNDX vector:
-   -1   -1    1   -1
-
-
- Reduced Hessian (as bT*s) :
-
-               Column   1     Column   2     Column   3
-       1       6.43668459     0.04194506    -0.55866834
-       2       0.04194506     0.12067083    -0.10642294
-       3      -0.55866834    -0.10642294     8.95786563
-    ==== End of matrix output ====
-
-
- Reduced overlap (as bT*b) :
-
-               Column   1     Column   2     Column   3     Column   4
-       1       1.00000000     0.00000000     0.00000000     0.00000000
-       2       0.00000000     1.00000000     0.00000000     0.00000000
-       3       0.00000000     0.00000000     1.00000000     0.00000000
-       4       0.00000000     0.00000000     0.00000000     1.00000000
-    ==== End of matrix output ====
-
-
- %%% Non-symmetric elements in redH
-     and wrong elements in redS
-     ( threshold is  1.00D-07 ) :
- None, redH is symmetric.
-
- IBNDX vector:
-   -1   -1    1   -1   -1
-
-
- Reduced Hessian (as bT*s) :
-
-               Column   1     Column   2     Column   3     Column   4
-       1       6.43668459     0.04194506    -0.55866834     0.22577874
-       2       0.04194506     0.12067083    -0.10642294    -0.10911674
-       3      -0.55866834    -0.10642294     8.95786563    -3.95213142
-       4       0.22577874    -0.10911674    -3.95213142    11.62627397
-    ==== End of matrix output ====
-
-
- Reduced overlap (as bT*b) :
-
-               Column   1     Column   2     Column   3     Column   4     Column   5
-       1       1.00000000     0.00000000     0.00000000     0.00000000    -0.00000000
-       2       0.00000000     1.00000000     0.00000000     0.00000000     0.00000000
-       3       0.00000000     0.00000000     1.00000000     0.00000000     0.00000000
-       4       0.00000000     0.00000000     0.00000000     1.00000000     0.00000000
-       5      -0.00000000     0.00000000     0.00000000     0.00000000     1.00000000
-    ==== End of matrix output ====
-
-
- %%% Non-symmetric elements in redH
-     and wrong elements in redS
-     ( threshold is  1.00D-07 ) :
- None, redH is symmetric.
-
- IBNDX vector:
-   -1   -1    1   -1   -1    1
-
-
- Reduced Hessian (as bT*s) :
-
-               Column   1     Column   2     Column   3     Column   4     Column   5
-       1       6.43668459     0.04194506    -0.55866834     0.22577874    -0.20816721
-       2       0.04194506     0.12067083    -0.10642294    -0.10911674    -0.03122930
-       3      -0.55866834    -0.10642294     8.95786563    -3.95213142     0.00813406
-       4       0.22577874    -0.10911674    -3.95213142    11.62627397     0.03065487
-       5      -0.20816721    -0.03122930     0.00813406     0.03065487     0.13445021
-    ==== End of matrix output ====
-
-
- Reduced overlap (as bT*b) :
-
-               Column   1     Column   2     Column   3     Column   4     Column   5
-       1       1.00000000     0.00000000     0.00000000     0.00000000    -0.00000000
-       2       0.00000000     1.00000000     0.00000000     0.00000000     0.00000000
-       3       0.00000000     0.00000000     1.00000000     0.00000000     0.00000000
-       4       0.00000000     0.00000000     0.00000000     1.00000000     0.00000000
-       5      -0.00000000     0.00000000     0.00000000     0.00000000     1.00000000
-
-               Column   6
-       6       1.00000000
-    ==== End of matrix output ====
-
-
- %%% Non-symmetric elements in redH
-     and wrong elements in redS
-     ( threshold is  1.00D-07 ) :
- None, redH is symmetric.
-
- IBNDX vector:
-   -1   -1    1   -1   -1    1   -1
-
-
- Reduced Hessian (as bT*s) :
-
-               Column   1     Column   2     Column   3     Column   4     Column   5
-       1       6.43668459     0.04194506    -0.55866834     0.22577874    -0.20816721
-       2       0.04194506     0.12067083    -0.10642294    -0.10911674    -0.03122930
-       3      -0.55866834    -0.10642294     8.95786563    -3.95213142     0.00813406
-       4       0.22577874    -0.10911674    -3.95213142    11.62627397     0.03065487
-       5      -0.20816721    -0.03122930     0.00813406     0.03065487     0.13445021
-       6      -0.26833401    -0.03257744     0.08528272    -3.02727572    -0.13230215
-
-               Column   6
-       1      -0.26833401
-       2      -0.03257744
-       3       0.08528272
-       4      -3.02727572
-       5      -0.13230215
-       6      10.29036613
-    ==== End of matrix output ====
-
-
- Reduced overlap (as bT*b) :
-
-               Column   1     Column   2     Column   3     Column   4     Column   5
-       1       1.00000000     0.00000000     0.00000000     0.00000000    -0.00000000
-       2       0.00000000     1.00000000     0.00000000     0.00000000     0.00000000
-       3       0.00000000     0.00000000     1.00000000     0.00000000     0.00000000
-       4       0.00000000     0.00000000     0.00000000     1.00000000     0.00000000
-       5      -0.00000000     0.00000000     0.00000000     0.00000000     1.00000000
-
-               Column   6     Column   7
-       6       1.00000000     0.00000000
-       7       0.00000000     1.00000000
-    ==== End of matrix output ====
-
-
- %%% Non-symmetric elements in redH
-     and wrong elements in redS
-     ( threshold is  1.00D-07 ) :
- None, redH is symmetric.
-
- IBNDX vector:
-   -1   -1    1   -1   -1    1   -1   -1
-
-
- Reduced Hessian (as bT*s) :
-
-               Column   1     Column   2     Column   3     Column   4     Column   5
-       1       6.43668459     0.04194506    -0.55866834     0.22577874    -0.20816721
-       2       0.04194506     0.12067083    -0.10642294    -0.10911674    -0.03122930
-       3      -0.55866834    -0.10642294     8.95786563    -3.95213142     0.00813406
-       4       0.22577874    -0.10911674    -3.95213142    11.62627397     0.03065487
-       5      -0.20816721    -0.03122930     0.00813406     0.03065487     0.13445021
-       6      -0.26833401    -0.03257744     0.08528272    -3.02727572    -0.13230215
-       7      -0.71371653    -0.00434481     0.07585322     1.92317744    -0.07704824
-
-               Column   6     Column   7
-       1      -0.26833401    -0.71371653
-       2      -0.03257744    -0.00434481
-       3       0.08528272     0.07585322
-       4      -3.02727572     1.92317744
-       5      -0.13230215    -0.07704824
-       6      10.29036613    -5.67843105
-       7      -5.67843105    12.83979199
-    ==== End of matrix output ====
-
-
- Reduced overlap (as bT*b) :
-
-               Column   1     Column   2     Column   3     Column   4     Column   5
-       1       1.00000000     0.00000000     0.00000000     0.00000000    -0.00000000
-       2       0.00000000     1.00000000     0.00000000     0.00000000     0.00000000
-       3       0.00000000     0.00000000     1.00000000     0.00000000     0.00000000
-       4       0.00000000     0.00000000     0.00000000     1.00000000     0.00000000
-       5      -0.00000000     0.00000000     0.00000000     0.00000000     1.00000000
-
-               Column   6     Column   7     Column   8
-       6       1.00000000     0.00000000     0.00000000
-       7       0.00000000     1.00000000     0.00000000
-       8       0.00000000     0.00000000     1.00000000
-    ==== End of matrix output ====
-
-
- %%% Non-symmetric elements in redH
-     and wrong elements in redS
-     ( threshold is  1.00D-07 ) :
- None, redH is symmetric.
-
- IBNDX vector:
-   -1   -1    1   -1   -1    1   -1   -1    1
-
-
- Reduced Hessian (as bT*s) :
-
-               Column   1     Column   2     Column   3     Column   4     Column   5
-       1       6.43668459     0.04194506    -0.55866834     0.22577874    -0.20816721
-       2       0.04194506     0.12067083    -0.10642294    -0.10911674    -0.03122930
-       3      -0.55866834    -0.10642294     8.95786563    -3.95213142     0.00813406
-       4       0.22577874    -0.10911674    -3.95213142    11.62627397     0.03065487
-       5      -0.20816721    -0.03122930     0.00813406     0.03065487     0.13445021
-       6      -0.26833401    -0.03257744     0.08528272    -3.02727572    -0.13230215
-       7      -0.71371653    -0.00434481     0.07585322     1.92317744    -0.07704824
-       8      -0.03662129    -0.01078364     0.01849442     0.01729337     0.00657567
-
-               Column   6     Column   7     Column   8
-       1      -0.26833401    -0.71371653    -0.03662129
-       2      -0.03257744    -0.00434481    -0.01078364
-       3       0.08528272     0.07585322     0.01849442
-       4      -3.02727572     1.92317744     0.01729337
-       5      -0.13230215    -0.07704824     0.00657567
-       6      10.29036613    -5.67843105    -0.06877063
-       7      -5.67843105    12.83979199    -0.04738211
-       8      -0.06877063    -0.04738211     0.21405448
-    ==== End of matrix output ====
-
-
- Reduced overlap (as bT*b) :
-
-               Column   1     Column   2     Column   3     Column   4     Column   5
-       1       1.00000000     0.00000000     0.00000000     0.00000000    -0.00000000
-       2       0.00000000     1.00000000     0.00000000     0.00000000     0.00000000
-       3       0.00000000     0.00000000     1.00000000     0.00000000     0.00000000
-       4       0.00000000     0.00000000     0.00000000     1.00000000     0.00000000
-       5      -0.00000000     0.00000000     0.00000000     0.00000000     1.00000000
-
-               Column   6     Column   7     Column   8     Column   9
-       6       1.00000000     0.00000000     0.00000000     0.00000000
-       7       0.00000000     1.00000000     0.00000000     0.00000000
-       8       0.00000000     0.00000000     1.00000000     0.00000000
-       9       0.00000000     0.00000000     0.00000000     1.00000000
-    ==== End of matrix output ====
-
- Residual norm when dim(red L) =   9
- NEO root     CSF        orbital          total
-    1     0.00063482     0.00025924     0.00068571 converged
-
- (NEONEX) NEO vector is converged.
-
-
- --- MACRO ITERATION  3 ---
- --------------------------
-
-Active orbitals have been transformed to natural orbitals
-Occupation numbers of the active natural orbitals:
-       1.989077  1.976436  0.024213  0.011254  1.981380       0.017802  1.974628  0.025210
- FCKTRA type COUL - Integral transformation order 2 for active orbitals.
-                    CPU and WALL times (sec)       0.002       0.002
- FCKTRA type EXCH - Integral transformation order 2 for active orbitals.
-                    CPU and WALL times (sec)       0.003       0.003
-
  2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.005       0.005
 
- Total MCSCF energy       :           -76.147614039651572  (MACRO    3)
+ Total MCSCF energy       :           -76.147510444790129  (MACRO    2)
 
  - Nuclear repulsion      :             9.055004525637894
- - Inactive energy        :           -61.283188187619757
- - Active energy          :           -23.919430377669709
+ - Inactive energy        :           -61.282488734008432
+ - Active energy          :           -23.920026236419595
 
- Norm of total gradient   :             0.000766842886
- -    of CI gradient      :             0.000705915127
- -    of orbital gradient :             0.000299552742
-      Virial theorem: -V/T =      2.000978
+ Norm of total gradient   :             0.035871014246
+ -    of CI gradient      :             0.034467061377
+ -    of orbital gradient :             0.009937371035
+      Virial theorem: -V/T =      2.000953
 @    MULPOP   O      -0.30; H_a _1  0.15; H_a _2  0.15; 
 
 
@@ -1545,8 +1183,8 @@ Occupation numbers of the active natural orbitals:
  Reduced Hessian (as bT*s) :
 
                Column   1     Column   2
-       1       5.23684337     0.01417180
-       2       0.01417180     0.14119327
+       1       6.69987042     0.11296414
+       2       0.11296414     0.19037482
     ==== End of matrix output ====
 
 
@@ -1571,19 +1209,310 @@ Occupation numbers of the active natural orbitals:
  Reduced Hessian (as bT*s) :
 
                Column   1     Column   2     Column   3
-       1       5.23684337     0.01417180    -0.11413742
-       2       0.01417180     0.14119327    -0.24551906
-       3      -0.11413742    -0.24551906     6.51681075
+       1       6.69987042     0.11296414    -0.56954269
+       2       0.11296414     0.19037482    -0.04829533
+       3      -0.56954269    -0.04829533     9.50864931
     ==== End of matrix output ====
 
 
  Reduced overlap (as bT*b) :
 
                Column   1     Column   2     Column   3     Column   4
-       1       1.00000000    -0.00000000     0.00000000     0.00000000
-       2      -0.00000000     1.00000000     0.00000000    -0.00000000
+       1       1.00000000    -0.00000000     0.00000000    -0.00000000
+       2      -0.00000000     1.00000000     0.00000000     0.00000000
        3       0.00000000     0.00000000     1.00000000     0.00000000
-       4       0.00000000    -0.00000000     0.00000000     1.00000000
+       4      -0.00000000     0.00000000     0.00000000     1.00000000
+    ==== End of matrix output ====
+
+
+ %%% Non-symmetric elements in redH
+     and wrong elements in redS
+     ( threshold is  1.00D-07 ) :
+ None, redH is symmetric.
+
+ IBNDX vector:
+   -1   -1    1   -1   -1
+
+
+ Reduced Hessian (as bT*s) :
+
+               Column   1     Column   2     Column   3     Column   4
+       1       6.69987042     0.11296414    -0.56954269    -0.26013915
+       2       0.11296414     0.19037482    -0.04829533    -0.04045465
+       3      -0.56954269    -0.04829533     9.50864931    -4.37076791
+       4      -0.26013915    -0.04045465    -4.37076791    13.37478716
+    ==== End of matrix output ====
+
+
+ Reduced overlap (as bT*b) :
+
+               Column   1     Column   2     Column   3     Column   4     Column   5
+       1       1.00000000    -0.00000000     0.00000000    -0.00000000     0.00000000
+       2      -0.00000000     1.00000000     0.00000000     0.00000000    -0.00000000
+       3       0.00000000     0.00000000     1.00000000     0.00000000     0.00000000
+       4      -0.00000000     0.00000000     0.00000000     1.00000000     0.00000000
+       5       0.00000000    -0.00000000     0.00000000     0.00000000     1.00000000
+    ==== End of matrix output ====
+
+
+ %%% Non-symmetric elements in redH
+     and wrong elements in redS
+     ( threshold is  1.00D-07 ) :
+ None, redH is symmetric.
+
+ IBNDX vector:
+   -1   -1    1   -1   -1    1
+
+
+ Reduced Hessian (as bT*s) :
+
+               Column   1     Column   2     Column   3     Column   4     Column   5
+       1       6.69987042     0.11296414    -0.56954269    -0.26013915    -0.15171059
+       2       0.11296414     0.19037482    -0.04829533    -0.04045465    -0.00011856
+       3      -0.56954269    -0.04829533     9.50864931    -4.37076791    -0.01201808
+       4      -0.26013915    -0.04045465    -4.37076791    13.37478716    -0.00823822
+       5      -0.15171059    -0.00011856    -0.01201808    -0.00823822     0.12115548
+    ==== End of matrix output ====
+
+
+ Reduced overlap (as bT*b) :
+
+               Column   1     Column   2     Column   3     Column   4     Column   5
+       1       1.00000000    -0.00000000     0.00000000    -0.00000000     0.00000000
+       2      -0.00000000     1.00000000     0.00000000     0.00000000    -0.00000000
+       3       0.00000000     0.00000000     1.00000000     0.00000000     0.00000000
+       4      -0.00000000     0.00000000     0.00000000     1.00000000     0.00000000
+       5       0.00000000    -0.00000000     0.00000000     0.00000000     1.00000000
+
+               Column   6
+       6       1.00000000
+    ==== End of matrix output ====
+
+
+ %%% Non-symmetric elements in redH
+     and wrong elements in redS
+     ( threshold is  1.00D-07 ) :
+ None, redH is symmetric.
+
+ IBNDX vector:
+   -1   -1    1   -1   -1    1   -1
+
+
+ Reduced Hessian (as bT*s) :
+
+               Column   1     Column   2     Column   3     Column   4     Column   5
+       1       6.69987042     0.11296414    -0.56954269    -0.26013915    -0.15171059
+       2       0.11296414     0.19037482    -0.04829533    -0.04045465    -0.00011856
+       3      -0.56954269    -0.04829533     9.50864931    -4.37076791    -0.01201808
+       4      -0.26013915    -0.04045465    -4.37076791    13.37478716    -0.00823822
+       5      -0.15171059    -0.00011856    -0.01201808    -0.00823822     0.12115548
+       6      -0.19820726     0.00866269     0.27607802    -3.71227228    -0.13500709
+
+               Column   6
+       1      -0.19820726
+       2       0.00866269
+       3       0.27607802
+       4      -3.71227228
+       5      -0.13500709
+       6       9.75827364
+    ==== End of matrix output ====
+
+
+ Reduced overlap (as bT*b) :
+
+               Column   1     Column   2     Column   3     Column   4     Column   5
+       1       1.00000000    -0.00000000     0.00000000    -0.00000000     0.00000000
+       2      -0.00000000     1.00000000     0.00000000     0.00000000    -0.00000000
+       3       0.00000000     0.00000000     1.00000000     0.00000000     0.00000000
+       4      -0.00000000     0.00000000     0.00000000     1.00000000     0.00000000
+       5       0.00000000    -0.00000000     0.00000000     0.00000000     1.00000000
+
+               Column   6     Column   7
+       6       1.00000000     0.00000000
+       7       0.00000000     1.00000000
+    ==== End of matrix output ====
+
+
+ %%% Non-symmetric elements in redH
+     and wrong elements in redS
+     ( threshold is  1.00D-07 ) :
+ None, redH is symmetric.
+
+ IBNDX vector:
+   -1   -1    1   -1   -1    1   -1   -1
+
+
+ Reduced Hessian (as bT*s) :
+
+               Column   1     Column   2     Column   3     Column   4     Column   5
+       1       6.69987042     0.11296414    -0.56954269    -0.26013915    -0.15171059
+       2       0.11296414     0.19037482    -0.04829533    -0.04045465    -0.00011856
+       3      -0.56954269    -0.04829533     9.50864931    -4.37076791    -0.01201808
+       4      -0.26013915    -0.04045465    -4.37076791    13.37478716    -0.00823822
+       5      -0.15171059    -0.00011856    -0.01201808    -0.00823822     0.12115548
+       6      -0.19820726     0.00866269     0.27607802    -3.71227228    -0.13500709
+       7      -1.44826218     0.03257970    -0.13622078     2.29088217    -0.06624153
+
+               Column   6     Column   7
+       1      -0.19820726    -1.44826218
+       2       0.00866269     0.03257970
+       3       0.27607802    -0.13622078
+       4      -3.71227228     2.29088217
+       5      -0.13500709    -0.06624153
+       6       9.75827364    -4.80564709
+       7      -4.80564709    11.42582400
+    ==== End of matrix output ====
+
+
+ Reduced overlap (as bT*b) :
+
+               Column   1     Column   2     Column   3     Column   4     Column   5
+       1       1.00000000    -0.00000000     0.00000000    -0.00000000     0.00000000
+       2      -0.00000000     1.00000000     0.00000000     0.00000000    -0.00000000
+       3       0.00000000     0.00000000     1.00000000     0.00000000     0.00000000
+       4      -0.00000000     0.00000000     0.00000000     1.00000000     0.00000000
+       5       0.00000000    -0.00000000     0.00000000     0.00000000     1.00000000
+
+               Column   6     Column   7     Column   8
+       6       1.00000000     0.00000000     0.00000000
+       7       0.00000000     1.00000000    -0.00000000
+       8       0.00000000    -0.00000000     1.00000000
+    ==== End of matrix output ====
+
+
+ %%% Non-symmetric elements in redH
+     and wrong elements in redS
+     ( threshold is  1.00D-07 ) :
+ None, redH is symmetric.
+
+ IBNDX vector:
+   -1   -1    1   -1   -1    1   -1   -1    1
+
+
+ Reduced Hessian (as bT*s) :
+
+               Column   1     Column   2     Column   3     Column   4     Column   5
+       1       6.69987042     0.11296414    -0.56954269    -0.26013915    -0.15171059
+       2       0.11296414     0.19037482    -0.04829533    -0.04045465    -0.00011856
+       3      -0.56954269    -0.04829533     9.50864931    -4.37076791    -0.01201808
+       4      -0.26013915    -0.04045465    -4.37076791    13.37478716    -0.00823822
+       5      -0.15171059    -0.00011856    -0.01201808    -0.00823822     0.12115548
+       6      -0.19820726     0.00866269     0.27607802    -3.71227228    -0.13500709
+       7      -1.44826218     0.03257970    -0.13622078     2.29088217    -0.06624153
+       8      -0.07782810    -0.02173995     0.04864752     0.01966328    -0.01292028
+
+               Column   6     Column   7     Column   8
+       1      -0.19820726    -1.44826218    -0.07782810
+       2       0.00866269     0.03257970    -0.02173995
+       3       0.27607802    -0.13622078     0.04864752
+       4      -3.71227228     2.29088217     0.01966328
+       5      -0.13500709    -0.06624153    -0.01292028
+       6       9.75827364    -4.80564709    -0.16773136
+       7      -4.80564709    11.42582400    -0.12001857
+       8      -0.16773136    -0.12001857     0.39448923
+    ==== End of matrix output ====
+
+
+ Reduced overlap (as bT*b) :
+
+               Column   1     Column   2     Column   3     Column   4     Column   5
+       1       1.00000000    -0.00000000     0.00000000    -0.00000000     0.00000000
+       2      -0.00000000     1.00000000     0.00000000     0.00000000    -0.00000000
+       3       0.00000000     0.00000000     1.00000000     0.00000000     0.00000000
+       4      -0.00000000     0.00000000     0.00000000     1.00000000     0.00000000
+       5       0.00000000    -0.00000000     0.00000000     0.00000000     1.00000000
+
+               Column   6     Column   7     Column   8     Column   9
+       6       1.00000000     0.00000000     0.00000000    -0.00000000
+       7       0.00000000     1.00000000    -0.00000000     0.00000000
+       8       0.00000000    -0.00000000     1.00000000     0.00000000
+       9      -0.00000000     0.00000000     0.00000000     1.00000000
+    ==== End of matrix output ====
+
+ Residual norm when dim(red L) =   9
+ NEO root     CSF        orbital          total
+    1     0.00063099     0.00015949     0.00065083 converged
+
+ (NEONEX) NEO vector is converged.
+
+
+ --- MACRO ITERATION  3 ---
+ --------------------------
+
+Active orbitals have been transformed to natural orbitals
+Occupation numbers of the active natural orbitals:
+       1.989082  1.976429  0.024215  0.011247  1.981385       0.017798  1.974618  0.025225
+ FCKTRA type COUL - Integral transformation order 2 for active orbitals.
+                    CPU and WALL times (sec)       0.002       0.002
+ FCKTRA type EXCH - Integral transformation order 2 for active orbitals.
+                    CPU and WALL times (sec)       0.003       0.003
+
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.005       0.005
+
+ Total MCSCF energy       :           -76.147614069677388  (MACRO    3)
+
+ - Nuclear repulsion      :             9.055004525637894
+ - Inactive energy        :           -61.283249885610850
+ - Active energy          :           -23.919368709704433
+
+ Norm of total gradient   :             0.000675482636
+ -    of CI gradient      :             0.000643520799
+ -    of orbital gradient :             0.000205323582
+      Virial theorem: -V/T =      2.000976
+@    MULPOP   O      -0.30; H_a _1  0.15; H_a _2  0.15; 
+
+
+ %%% Non-symmetric elements in redH
+     and wrong elements in redS
+     ( threshold is  1.00D-07 ) :
+ None, redH is symmetric.
+
+ IBNDX vector:
+   -1   -1    1
+
+
+ Reduced Hessian (as bT*s) :
+
+               Column   1     Column   2
+       1       4.10110743     0.04607437
+       2       0.04607437     0.13621313
+    ==== End of matrix output ====
+
+
+ Reduced overlap (as bT*b) :
+
+               Column   1     Column   2     Column   3
+       1       1.00000000     0.00000000     0.00000000
+       2       0.00000000     1.00000000     0.00000000
+       3       0.00000000     0.00000000     1.00000000
+    ==== End of matrix output ====
+
+
+ %%% Non-symmetric elements in redH
+     and wrong elements in redS
+     ( threshold is  1.00D-07 ) :
+ None, redH is symmetric.
+
+ IBNDX vector:
+   -1   -1    1   -1
+
+
+ Reduced Hessian (as bT*s) :
+
+               Column   1     Column   2     Column   3
+       1       4.10110743     0.04607437    -1.48241872
+       2       0.04607437     0.13621313    -0.19472359
+       3      -1.48241872    -0.19472359     7.82460321
+    ==== End of matrix output ====
+
+
+ Reduced overlap (as bT*b) :
+
+               Column   1     Column   2     Column   3     Column   4
+       1       1.00000000     0.00000000     0.00000000    -0.00000000
+       2       0.00000000     1.00000000     0.00000000     0.00000000
+       3       0.00000000     0.00000000     1.00000000     0.00000000
+       4      -0.00000000     0.00000000     0.00000000     1.00000000
     ==== End of matrix output ====
 
 
@@ -1599,20 +1528,20 @@ Occupation numbers of the active natural orbitals:
  Reduced Hessian (as bT*s) :
 
                Column   1     Column   2     Column   3     Column   4
-       1       5.23684337     0.01417180    -0.11413742    -0.31778240
-       2       0.01417180     0.14119327    -0.24551906    -0.14640975
-       3      -0.11413742    -0.24551906     6.51681075     0.05940950
-       4      -0.31778240    -0.14640975     0.05940950     0.61292022
+       1       4.10110743     0.04607437    -1.48241872    -0.47289063
+       2       0.04607437     0.13621313    -0.19472359    -0.07565684
+       3      -1.48241872    -0.19472359     7.82460321    -0.00979718
+       4      -0.47289063    -0.07565684    -0.00979718     0.56417462
     ==== End of matrix output ====
 
 
  Reduced overlap (as bT*b) :
 
                Column   1     Column   2     Column   3     Column   4     Column   5
-       1       1.00000000    -0.00000000     0.00000000     0.00000000     0.00000000
-       2      -0.00000000     1.00000000     0.00000000    -0.00000000     0.00000000
+       1       1.00000000     0.00000000     0.00000000    -0.00000000     0.00000000
+       2       0.00000000     1.00000000     0.00000000     0.00000000     0.00000000
        3       0.00000000     0.00000000     1.00000000     0.00000000    -0.00000000
-       4       0.00000000    -0.00000000     0.00000000     1.00000000     0.00000000
+       4      -0.00000000     0.00000000     0.00000000     1.00000000     0.00000000
        5       0.00000000     0.00000000    -0.00000000     0.00000000     1.00000000
     ==== End of matrix output ====
 
@@ -1629,21 +1558,21 @@ Occupation numbers of the active natural orbitals:
  Reduced Hessian (as bT*s) :
 
                Column   1     Column   2     Column   3     Column   4     Column   5
-       1       5.23684337     0.01417180    -0.11413742    -0.31778240    -0.63612095
-       2       0.01417180     0.14119327    -0.24551906    -0.14640975    -0.09276158
-       3      -0.11413742    -0.24551906     6.51681075     0.05940950    -2.74455109
-       4      -0.31778240    -0.14640975     0.05940950     0.61292022    -0.08733113
-       5      -0.63612095    -0.09276158    -2.74455109    -0.08733113    10.47960393
+       1       4.10110743     0.04607437    -1.48241872    -0.47289063    -0.52673361
+       2       0.04607437     0.13621313    -0.19472359    -0.07565684    -0.08121258
+       3      -1.48241872    -0.19472359     7.82460321    -0.00979718    -3.35262690
+       4      -0.47289063    -0.07565684    -0.00979718     0.56417462    -0.13517499
+       5      -0.52673361    -0.08121258    -3.35262690    -0.13517499     9.45328158
     ==== End of matrix output ====
 
 
  Reduced overlap (as bT*b) :
 
                Column   1     Column   2     Column   3     Column   4     Column   5
-       1       1.00000000    -0.00000000     0.00000000     0.00000000     0.00000000
-       2      -0.00000000     1.00000000     0.00000000    -0.00000000     0.00000000
+       1       1.00000000     0.00000000     0.00000000    -0.00000000     0.00000000
+       2       0.00000000     1.00000000     0.00000000     0.00000000     0.00000000
        3       0.00000000     0.00000000     1.00000000     0.00000000    -0.00000000
-       4       0.00000000    -0.00000000     0.00000000     1.00000000     0.00000000
+       4      -0.00000000     0.00000000     0.00000000     1.00000000     0.00000000
        5       0.00000000     0.00000000    -0.00000000     0.00000000     1.00000000
 
                Column   6
@@ -1663,35 +1592,35 @@ Occupation numbers of the active natural orbitals:
  Reduced Hessian (as bT*s) :
 
                Column   1     Column   2     Column   3     Column   4     Column   5
-       1       5.23684337     0.01417180    -0.11413742    -0.31778240    -0.63612095
-       2       0.01417180     0.14119327    -0.24551906    -0.14640975    -0.09276158
-       3      -0.11413742    -0.24551906     6.51681075     0.05940950    -2.74455109
-       4      -0.31778240    -0.14640975     0.05940950     0.61292022    -0.08733113
-       5      -0.63612095    -0.09276158    -2.74455109    -0.08733113    10.47960393
-       6      -0.19507655     0.00196979     0.46543695    -0.07021577    -4.60533096
+       1       4.10110743     0.04607437    -1.48241872    -0.47289063    -0.52673361
+       2       0.04607437     0.13621313    -0.19472359    -0.07565684    -0.08121258
+       3      -1.48241872    -0.19472359     7.82460321    -0.00979718    -3.35262690
+       4      -0.47289063    -0.07565684    -0.00979718     0.56417462    -0.13517499
+       5      -0.52673361    -0.08121258    -3.35262690    -0.13517499     9.45328158
+       6      -1.21158069     0.04275846     1.35093110    -0.09926988    -4.56067957
 
                Column   6
-       1      -0.19507655
-       2       0.00196979
-       3       0.46543695
-       4      -0.07021577
-       5      -4.60533096
-       6      14.02830996
+       1      -1.21158069
+       2       0.04275846
+       3       1.35093110
+       4      -0.09926988
+       5      -4.56067957
+       6      12.23649200
     ==== End of matrix output ====
 
 
  Reduced overlap (as bT*b) :
 
                Column   1     Column   2     Column   3     Column   4     Column   5
-       1       1.00000000    -0.00000000     0.00000000     0.00000000     0.00000000
-       2      -0.00000000     1.00000000     0.00000000    -0.00000000     0.00000000
+       1       1.00000000     0.00000000     0.00000000    -0.00000000     0.00000000
+       2       0.00000000     1.00000000     0.00000000     0.00000000     0.00000000
        3       0.00000000     0.00000000     1.00000000     0.00000000    -0.00000000
-       4       0.00000000    -0.00000000     0.00000000     1.00000000     0.00000000
+       4      -0.00000000     0.00000000     0.00000000     1.00000000     0.00000000
        5       0.00000000     0.00000000    -0.00000000     0.00000000     1.00000000
 
                Column   6     Column   7
-       6       1.00000000     0.00000000
-       7       0.00000000     1.00000000
+       6       1.00000000    -0.00000000
+       7      -0.00000000     1.00000000
     ==== End of matrix output ====
 
 
@@ -1707,37 +1636,37 @@ Occupation numbers of the active natural orbitals:
  Reduced Hessian (as bT*s) :
 
                Column   1     Column   2     Column   3     Column   4     Column   5
-       1       5.23684337     0.01417180    -0.11413742    -0.31778240    -0.63612095
-       2       0.01417180     0.14119327    -0.24551906    -0.14640975    -0.09276158
-       3      -0.11413742    -0.24551906     6.51681075     0.05940950    -2.74455109
-       4      -0.31778240    -0.14640975     0.05940950     0.61292022    -0.08733113
-       5      -0.63612095    -0.09276158    -2.74455109    -0.08733113    10.47960393
-       6      -0.19507655     0.00196979     0.46543695    -0.07021577    -4.60533096
-       7       0.20312766     0.07471887     0.03818718    -0.41880975     0.03387586
+       1       4.10110743     0.04607437    -1.48241872    -0.47289063    -0.52673361
+       2       0.04607437     0.13621313    -0.19472359    -0.07565684    -0.08121258
+       3      -1.48241872    -0.19472359     7.82460321    -0.00979718    -3.35262690
+       4      -0.47289063    -0.07565684    -0.00979718     0.56417462    -0.13517499
+       5      -0.52673361    -0.08121258    -3.35262690    -0.13517499     9.45328158
+       6      -1.21158069     0.04275846     1.35093110    -0.09926988    -4.56067957
+       7       0.10747297     0.03854598    -0.07711180    -0.23951600    -0.12203533
 
                Column   6     Column   7
-       1      -0.19507655     0.20312766
-       2       0.00196979     0.07471887
-       3       0.46543695     0.03818718
-       4      -0.07021577    -0.41880975
-       5      -4.60533096     0.03387586
-       6      14.02830996     0.03238328
-       7       0.03238328     0.52529030
+       1      -1.21158069     0.10747297
+       2       0.04275846     0.03854598
+       3       1.35093110    -0.07711180
+       4      -0.09926988    -0.23951600
+       5      -4.56067957    -0.12203533
+       6      12.23649200    -0.11631020
+       7      -0.11631020     0.51916224
     ==== End of matrix output ====
 
 
  Reduced overlap (as bT*b) :
 
                Column   1     Column   2     Column   3     Column   4     Column   5
-       1       1.00000000    -0.00000000     0.00000000     0.00000000     0.00000000
-       2      -0.00000000     1.00000000     0.00000000    -0.00000000     0.00000000
+       1       1.00000000     0.00000000     0.00000000    -0.00000000     0.00000000
+       2       0.00000000     1.00000000     0.00000000     0.00000000     0.00000000
        3       0.00000000     0.00000000     1.00000000     0.00000000    -0.00000000
-       4       0.00000000    -0.00000000     0.00000000     1.00000000     0.00000000
+       4      -0.00000000     0.00000000     0.00000000     1.00000000     0.00000000
        5       0.00000000     0.00000000    -0.00000000     0.00000000     1.00000000
 
                Column   6     Column   7     Column   8
-       6       1.00000000     0.00000000     0.00000000
-       7       0.00000000     1.00000000     0.00000000
+       6       1.00000000    -0.00000000     0.00000000
+       7      -0.00000000     1.00000000     0.00000000
        8       0.00000000     0.00000000     1.00000000
     ==== End of matrix output ====
 
@@ -1754,41 +1683,41 @@ Occupation numbers of the active natural orbitals:
  Reduced Hessian (as bT*s) :
 
                Column   1     Column   2     Column   3     Column   4     Column   5
-       1       5.23684337     0.01417180    -0.11413742    -0.31778240    -0.63612095
-       2       0.01417180     0.14119327    -0.24551906    -0.14640975    -0.09276158
-       3      -0.11413742    -0.24551906     6.51681075     0.05940950    -2.74455109
-       4      -0.31778240    -0.14640975     0.05940950     0.61292022    -0.08733113
-       5      -0.63612095    -0.09276158    -2.74455109    -0.08733113    10.47960393
-       6      -0.19507655     0.00196979     0.46543695    -0.07021577    -4.60533096
-       7       0.20312766     0.07471887     0.03818718    -0.41880975     0.03387586
-       8      -0.69885833     0.02131397     0.24978366    -0.06291146     0.20581922
+       1       4.10110743     0.04607437    -1.48241872    -0.47289063    -0.52673361
+       2       0.04607437     0.13621313    -0.19472359    -0.07565684    -0.08121258
+       3      -1.48241872    -0.19472359     7.82460321    -0.00979718    -3.35262690
+       4      -0.47289063    -0.07565684    -0.00979718     0.56417462    -0.13517499
+       5      -0.52673361    -0.08121258    -3.35262690    -0.13517499     9.45328158
+       6      -1.21158069     0.04275846     1.35093110    -0.09926988    -4.56067957
+       7       0.10747297     0.03854598    -0.07711180    -0.23951600    -0.12203533
+       8      -0.16258547     0.08625316    -0.13530445    -0.01048504     0.23904213
 
                Column   6     Column   7     Column   8
-       1      -0.19507655     0.20312766    -0.69885833
-       2       0.00196979     0.07471887     0.02131397
-       3       0.46543695     0.03818718     0.24978366
-       4      -0.07021577    -0.41880975    -0.06291146
-       5      -4.60533096     0.03387586     0.20581922
-       6      14.02830996     0.03238328    -4.94507724
-       7       0.03238328     0.52529030    -0.06885689
-       8      -4.94507724    -0.06885689    10.83648252
+       1      -1.21158069     0.10747297    -0.16258547
+       2       0.04275846     0.03854598     0.08625316
+       3       1.35093110    -0.07711180    -0.13530445
+       4      -0.09926988    -0.23951600    -0.01048504
+       5      -4.56067957    -0.12203533     0.23904213
+       6      12.23649200    -0.11631020    -4.97820615
+       7      -0.11631020     0.51916224    -0.21601211
+       8      -4.97820615    -0.21601211     9.45264500
     ==== End of matrix output ====
 
 
  Reduced overlap (as bT*b) :
 
                Column   1     Column   2     Column   3     Column   4     Column   5
-       1       1.00000000    -0.00000000     0.00000000     0.00000000     0.00000000
-       2      -0.00000000     1.00000000     0.00000000    -0.00000000     0.00000000
+       1       1.00000000     0.00000000     0.00000000    -0.00000000     0.00000000
+       2       0.00000000     1.00000000     0.00000000     0.00000000     0.00000000
        3       0.00000000     0.00000000     1.00000000     0.00000000    -0.00000000
-       4       0.00000000    -0.00000000     0.00000000     1.00000000     0.00000000
+       4      -0.00000000     0.00000000     0.00000000     1.00000000     0.00000000
        5       0.00000000     0.00000000    -0.00000000     0.00000000     1.00000000
 
                Column   6     Column   7     Column   8     Column   9
-       6       1.00000000     0.00000000     0.00000000     0.00000000
-       7       0.00000000     1.00000000     0.00000000    -0.00000000
+       6       1.00000000    -0.00000000     0.00000000    -0.00000000
+       7      -0.00000000     1.00000000     0.00000000    -0.00000000
        8       0.00000000     0.00000000     1.00000000     0.00000000
-       9       0.00000000    -0.00000000     0.00000000     1.00000000
+       9      -0.00000000    -0.00000000     0.00000000     1.00000000
     ==== End of matrix output ====
 
 
@@ -1804,44 +1733,44 @@ Occupation numbers of the active natural orbitals:
  Reduced Hessian (as bT*s) :
 
                Column   1     Column   2     Column   3     Column   4     Column   5
-       1       5.23684337     0.01417180    -0.11413742    -0.31778240    -0.63612095
-       2       0.01417180     0.14119327    -0.24551906    -0.14640975    -0.09276158
-       3      -0.11413742    -0.24551906     6.51681075     0.05940950    -2.74455109
-       4      -0.31778240    -0.14640975     0.05940950     0.61292022    -0.08733113
-       5      -0.63612095    -0.09276158    -2.74455109    -0.08733113    10.47960393
-       6      -0.19507655     0.00196979     0.46543695    -0.07021577    -4.60533096
-       7       0.20312766     0.07471887     0.03818718    -0.41880975     0.03387586
-       8      -0.69885833     0.02131397     0.24978366    -0.06291146     0.20581922
-       9       0.91802515     0.00207681    -0.35201673     0.03337566    -0.02547211
+       1       4.10110743     0.04607437    -1.48241872    -0.47289063    -0.52673361
+       2       0.04607437     0.13621313    -0.19472359    -0.07565684    -0.08121258
+       3      -1.48241872    -0.19472359     7.82460321    -0.00979718    -3.35262690
+       4      -0.47289063    -0.07565684    -0.00979718     0.56417462    -0.13517499
+       5      -0.52673361    -0.08121258    -3.35262690    -0.13517499     9.45328158
+       6      -1.21158069     0.04275846     1.35093110    -0.09926988    -4.56067957
+       7       0.10747297     0.03854598    -0.07711180    -0.23951600    -0.12203533
+       8      -0.16258547     0.08625316    -0.13530445    -0.01048504     0.23904213
+       9       0.04041021     0.04731064    -0.33661027     0.03911265     0.03094595
 
                Column   6     Column   7     Column   8     Column   9
-       1      -0.19507655     0.20312766    -0.69885833     0.91802515
-       2       0.00196979     0.07471887     0.02131397     0.00207681
-       3       0.46543695     0.03818718     0.24978366    -0.35201673
-       4      -0.07021577    -0.41880975    -0.06291146     0.03337566
-       5      -4.60533096     0.03387586     0.20581922    -0.02547211
-       6      14.02830996     0.03238328    -4.94507724     0.99245773
-       7       0.03238328     0.52529030    -0.06885689    -0.09433776
-       8      -4.94507724    -0.06885689    10.83648252    -4.85930024
-       9       0.99245773    -0.09433776    -4.85930024     9.51813389
+       1      -1.21158069     0.10747297    -0.16258547     0.04041021
+       2       0.04275846     0.03854598     0.08625316     0.04731064
+       3       1.35093110    -0.07711180    -0.13530445    -0.33661027
+       4      -0.09926988    -0.23951600    -0.01048504     0.03911265
+       5      -4.56067957    -0.12203533     0.23904213     0.03094595
+       6      12.23649200    -0.11631020    -4.97820615     1.02517655
+       7      -0.11631020     0.51916224    -0.21601211    -0.13777428
+       8      -4.97820615    -0.21601211     9.45264500    -4.55415630
+       9       1.02517655    -0.13777428    -4.55415630    11.36274284
     ==== End of matrix output ====
 
 
  Reduced overlap (as bT*b) :
 
                Column   1     Column   2     Column   3     Column   4     Column   5
-       1       1.00000000    -0.00000000     0.00000000     0.00000000     0.00000000
-       2      -0.00000000     1.00000000     0.00000000    -0.00000000     0.00000000
+       1       1.00000000     0.00000000     0.00000000    -0.00000000     0.00000000
+       2       0.00000000     1.00000000     0.00000000     0.00000000     0.00000000
        3       0.00000000     0.00000000     1.00000000     0.00000000    -0.00000000
-       4       0.00000000    -0.00000000     0.00000000     1.00000000     0.00000000
+       4      -0.00000000     0.00000000     0.00000000     1.00000000     0.00000000
        5       0.00000000     0.00000000    -0.00000000     0.00000000     1.00000000
 
                Column   6     Column   7     Column   8     Column   9     Column  10
-       6       1.00000000     0.00000000     0.00000000     0.00000000    -0.00000000
-       7       0.00000000     1.00000000     0.00000000    -0.00000000     0.00000000
+       6       1.00000000    -0.00000000     0.00000000    -0.00000000    -0.00000000
+       7      -0.00000000     1.00000000     0.00000000    -0.00000000    -0.00000000
        8       0.00000000     0.00000000     1.00000000     0.00000000     0.00000000
-       9       0.00000000    -0.00000000     0.00000000     1.00000000     0.00000000
-      10      -0.00000000     0.00000000     0.00000000     0.00000000     1.00000000
+       9      -0.00000000    -0.00000000     0.00000000     1.00000000     0.00000000
+      10      -0.00000000    -0.00000000     0.00000000     0.00000000     1.00000000
     ==== End of matrix output ====
 
 
@@ -1857,46 +1786,46 @@ Occupation numbers of the active natural orbitals:
  Reduced Hessian (as bT*s) :
 
                Column   1     Column   2     Column   3     Column   4     Column   5
-       1       5.23684337     0.01417180    -0.11413742    -0.31778240    -0.63612095
-       2       0.01417180     0.14119327    -0.24551906    -0.14640975    -0.09276158
-       3      -0.11413742    -0.24551906     6.51681075     0.05940950    -2.74455109
-       4      -0.31778240    -0.14640975     0.05940950     0.61292022    -0.08733113
-       5      -0.63612095    -0.09276158    -2.74455109    -0.08733113    10.47960393
-       6      -0.19507655     0.00196979     0.46543695    -0.07021577    -4.60533096
-       7       0.20312766     0.07471887     0.03818718    -0.41880975     0.03387586
-       8      -0.69885833     0.02131397     0.24978366    -0.06291146     0.20581922
-       9       0.91802515     0.00207681    -0.35201673     0.03337566    -0.02547211
-      10       0.07181035     0.07305126    -0.04304536    -0.18577197     0.00045109
+       1       4.10110743     0.04607437    -1.48241872    -0.47289063    -0.52673361
+       2       0.04607437     0.13621313    -0.19472359    -0.07565684    -0.08121258
+       3      -1.48241872    -0.19472359     7.82460321    -0.00979718    -3.35262690
+       4      -0.47289063    -0.07565684    -0.00979718     0.56417462    -0.13517499
+       5      -0.52673361    -0.08121258    -3.35262690    -0.13517499     9.45328158
+       6      -1.21158069     0.04275846     1.35093110    -0.09926988    -4.56067957
+       7       0.10747297     0.03854598    -0.07711180    -0.23951600    -0.12203533
+       8      -0.16258547     0.08625316    -0.13530445    -0.01048504     0.23904213
+       9       0.04041021     0.04731064    -0.33661027     0.03911265     0.03094595
+      10      -0.27800918    -0.04198371    -0.04844114     0.31742166    -0.07235728
 
                Column   6     Column   7     Column   8     Column   9     Column  10
-       1      -0.19507655     0.20312766    -0.69885833     0.91802515     0.07181035
-       2       0.00196979     0.07471887     0.02131397     0.00207681     0.07305126
-       3       0.46543695     0.03818718     0.24978366    -0.35201673    -0.04304536
-       4      -0.07021577    -0.41880975    -0.06291146     0.03337566    -0.18577197
-       5      -4.60533096     0.03387586     0.20581922    -0.02547211     0.00045109
-       6      14.02830996     0.03238328    -4.94507724     0.99245773    -0.00271318
-       7       0.03238328     0.52529030    -0.06885689    -0.09433776     0.11295207
-       8      -4.94507724    -0.06885689    10.83648252    -4.85930024    -0.03981662
-       9       0.99245773    -0.09433776    -4.85930024     9.51813389    -0.07108860
-      10      -0.00271318     0.11295207    -0.03981662    -0.07108860     0.21233913
+       1      -1.21158069     0.10747297    -0.16258547     0.04041021    -0.27800918
+       2       0.04275846     0.03854598     0.08625316     0.04731064    -0.04198371
+       3       1.35093110    -0.07711180    -0.13530445    -0.33661027    -0.04844114
+       4      -0.09926988    -0.23951600    -0.01048504     0.03911265     0.31742166
+       5      -4.56067957    -0.12203533     0.23904213     0.03094595    -0.07235728
+       6      12.23649200    -0.11631020    -4.97820615     1.02517655    -0.08339965
+       7      -0.11631020     0.51916224    -0.21601211    -0.13777428    -0.19809161
+       8      -4.97820615    -0.21601211     9.45264500    -4.55415630    -0.06598447
+       9       1.02517655    -0.13777428    -4.55415630    11.36274284    -0.01860246
+      10      -0.08339965    -0.19809161    -0.06598447    -0.01860246     0.33152713
     ==== End of matrix output ====
 
 
  Reduced overlap (as bT*b) :
 
                Column   1     Column   2     Column   3     Column   4     Column   5
-       1       1.00000000    -0.00000000     0.00000000     0.00000000     0.00000000
-       2      -0.00000000     1.00000000     0.00000000    -0.00000000     0.00000000
+       1       1.00000000     0.00000000     0.00000000    -0.00000000     0.00000000
+       2       0.00000000     1.00000000     0.00000000     0.00000000     0.00000000
        3       0.00000000     0.00000000     1.00000000     0.00000000    -0.00000000
-       4       0.00000000    -0.00000000     0.00000000     1.00000000     0.00000000
+       4      -0.00000000     0.00000000     0.00000000     1.00000000     0.00000000
        5       0.00000000     0.00000000    -0.00000000     0.00000000     1.00000000
 
                Column   6     Column   7     Column   8     Column   9     Column  10
-       6       1.00000000     0.00000000     0.00000000     0.00000000    -0.00000000
-       7       0.00000000     1.00000000     0.00000000    -0.00000000     0.00000000
+       6       1.00000000    -0.00000000     0.00000000    -0.00000000    -0.00000000
+       7      -0.00000000     1.00000000     0.00000000    -0.00000000    -0.00000000
        8       0.00000000     0.00000000     1.00000000     0.00000000     0.00000000
-       9       0.00000000    -0.00000000     0.00000000     1.00000000     0.00000000
-      10      -0.00000000     0.00000000     0.00000000     0.00000000     1.00000000
+       9      -0.00000000    -0.00000000     0.00000000     1.00000000     0.00000000
+      10      -0.00000000    -0.00000000     0.00000000     0.00000000     1.00000000
 
                Column  11
       11       1.00000000
@@ -1915,61 +1844,61 @@ Occupation numbers of the active natural orbitals:
  Reduced Hessian (as bT*s) :
 
                Column   1     Column   2     Column   3     Column   4     Column   5
-       1       5.23684337     0.01417180    -0.11413742    -0.31778240    -0.63612095
-       2       0.01417180     0.14119327    -0.24551906    -0.14640975    -0.09276158
-       3      -0.11413742    -0.24551906     6.51681075     0.05940950    -2.74455109
-       4      -0.31778240    -0.14640975     0.05940950     0.61292022    -0.08733113
-       5      -0.63612095    -0.09276158    -2.74455109    -0.08733113    10.47960393
-       6      -0.19507655     0.00196979     0.46543695    -0.07021577    -4.60533096
-       7       0.20312766     0.07471887     0.03818718    -0.41880975     0.03387586
-       8      -0.69885833     0.02131397     0.24978366    -0.06291146     0.20581922
-       9       0.91802515     0.00207681    -0.35201673     0.03337566    -0.02547211
-      10       0.07181035     0.07305126    -0.04304536    -0.18577197     0.00045109
-      11      -1.00603556     0.01347379     0.20609313    -0.01076564    -0.01531610
+       1       4.10110743     0.04607437    -1.48241872    -0.47289063    -0.52673361
+       2       0.04607437     0.13621313    -0.19472359    -0.07565684    -0.08121258
+       3      -1.48241872    -0.19472359     7.82460321    -0.00979718    -3.35262690
+       4      -0.47289063    -0.07565684    -0.00979718     0.56417462    -0.13517499
+       5      -0.52673361    -0.08121258    -3.35262690    -0.13517499     9.45328158
+       6      -1.21158069     0.04275846     1.35093110    -0.09926988    -4.56067957
+       7       0.10747297     0.03854598    -0.07711180    -0.23951600    -0.12203533
+       8      -0.16258547     0.08625316    -0.13530445    -0.01048504     0.23904213
+       9       0.04041021     0.04731064    -0.33661027     0.03911265     0.03094595
+      10      -0.27800918    -0.04198371    -0.04844114     0.31742166    -0.07235728
+      11      -0.40754580     0.03644485     0.10136440     0.02398062     0.00640305
 
                Column   6     Column   7     Column   8     Column   9     Column  10
-       1      -0.19507655     0.20312766    -0.69885833     0.91802515     0.07181035
-       2       0.00196979     0.07471887     0.02131397     0.00207681     0.07305126
-       3       0.46543695     0.03818718     0.24978366    -0.35201673    -0.04304536
-       4      -0.07021577    -0.41880975    -0.06291146     0.03337566    -0.18577197
-       5      -4.60533096     0.03387586     0.20581922    -0.02547211     0.00045109
-       6      14.02830996     0.03238328    -4.94507724     0.99245773    -0.00271318
-       7       0.03238328     0.52529030    -0.06885689    -0.09433776     0.11295207
-       8      -4.94507724    -0.06885689    10.83648252    -4.85930024    -0.03981662
-       9       0.99245773    -0.09433776    -4.85930024     9.51813389    -0.07108860
-      10      -0.00271318     0.11295207    -0.03981662    -0.07108860     0.21233913
-      11       0.46216885    -0.02354428     0.23276180    -4.47723700    -0.07573814
+       1      -1.21158069     0.10747297    -0.16258547     0.04041021    -0.27800918
+       2       0.04275846     0.03854598     0.08625316     0.04731064    -0.04198371
+       3       1.35093110    -0.07711180    -0.13530445    -0.33661027    -0.04844114
+       4      -0.09926988    -0.23951600    -0.01048504     0.03911265     0.31742166
+       5      -4.56067957    -0.12203533     0.23904213     0.03094595    -0.07235728
+       6      12.23649200    -0.11631020    -4.97820615     1.02517655    -0.08339965
+       7      -0.11631020     0.51916224    -0.21601211    -0.13777428    -0.19809161
+       8      -4.97820615    -0.21601211     9.45264500    -4.55415630    -0.06598447
+       9       1.02517655    -0.13777428    -4.55415630    11.36274284    -0.01860246
+      10      -0.08339965    -0.19809161    -0.06598447    -0.01860246     0.33152713
+      11       0.25102161    -0.01596945     0.22563342    -4.28630562    -0.06362790
 
                Column  11
-       1      -1.00603556
-       2       0.01347379
-       3       0.20609313
-       4      -0.01076564
-       5      -0.01531610
-       6       0.46216885
-       7      -0.02354428
-       8       0.23276180
-       9      -4.47723700
-      10      -0.07573814
-      11      11.17570124
+       1      -0.40754580
+       2       0.03644485
+       3       0.10136440
+       4       0.02398062
+       5       0.00640305
+       6       0.25102161
+       7      -0.01596945
+       8       0.22563342
+       9      -4.28630562
+      10      -0.06362790
+      11      12.82846027
     ==== End of matrix output ====
 
 
  Reduced overlap (as bT*b) :
 
                Column   1     Column   2     Column   3     Column   4     Column   5
-       1       1.00000000    -0.00000000     0.00000000     0.00000000     0.00000000
-       2      -0.00000000     1.00000000     0.00000000    -0.00000000     0.00000000
+       1       1.00000000     0.00000000     0.00000000    -0.00000000     0.00000000
+       2       0.00000000     1.00000000     0.00000000     0.00000000     0.00000000
        3       0.00000000     0.00000000     1.00000000     0.00000000    -0.00000000
-       4       0.00000000    -0.00000000     0.00000000     1.00000000     0.00000000
+       4      -0.00000000     0.00000000     0.00000000     1.00000000     0.00000000
        5       0.00000000     0.00000000    -0.00000000     0.00000000     1.00000000
 
                Column   6     Column   7     Column   8     Column   9     Column  10
-       6       1.00000000     0.00000000     0.00000000     0.00000000    -0.00000000
-       7       0.00000000     1.00000000     0.00000000    -0.00000000     0.00000000
+       6       1.00000000    -0.00000000     0.00000000    -0.00000000    -0.00000000
+       7      -0.00000000     1.00000000     0.00000000    -0.00000000    -0.00000000
        8       0.00000000     0.00000000     1.00000000     0.00000000     0.00000000
-       9       0.00000000    -0.00000000     0.00000000     1.00000000     0.00000000
-      10      -0.00000000     0.00000000     0.00000000     0.00000000     1.00000000
+       9      -0.00000000    -0.00000000     0.00000000     1.00000000     0.00000000
+      10      -0.00000000    -0.00000000     0.00000000     0.00000000     1.00000000
 
                Column  11     Column  12
       11       1.00000000     0.00000000
@@ -1983,80 +1912,162 @@ Occupation numbers of the active natural orbitals:
  None, redH is symmetric.
 
  IBNDX vector:
-   -1   -1    1   -1    1   -1   -1    1   -1   -1    1   -1   -1
+   -1   -1    1   -1    1   -1   -1    1   -1   -1    1   -1    1
 
 
  Reduced Hessian (as bT*s) :
 
                Column   1     Column   2     Column   3     Column   4     Column   5
-       1       5.23684337     0.01417180    -0.11413742    -0.31778240    -0.63612095
-       2       0.01417180     0.14119327    -0.24551906    -0.14640975    -0.09276158
-       3      -0.11413742    -0.24551906     6.51681075     0.05940950    -2.74455109
-       4      -0.31778240    -0.14640975     0.05940950     0.61292022    -0.08733113
-       5      -0.63612095    -0.09276158    -2.74455109    -0.08733113    10.47960393
-       6      -0.19507655     0.00196979     0.46543695    -0.07021577    -4.60533096
-       7       0.20312766     0.07471887     0.03818718    -0.41880975     0.03387586
-       8      -0.69885833     0.02131397     0.24978366    -0.06291146     0.20581922
-       9       0.91802515     0.00207681    -0.35201673     0.03337566    -0.02547211
-      10       0.07181035     0.07305126    -0.04304536    -0.18577197     0.00045109
-      11      -1.00603556     0.01347379     0.20609313    -0.01076564    -0.01531610
-      12      -0.63090237     0.02287354     0.09984464    -0.04488973     0.17313716
+       1       4.10110743     0.04607437    -1.48241872    -0.47289063    -0.52673361
+       2       0.04607437     0.13621313    -0.19472359    -0.07565684    -0.08121258
+       3      -1.48241872    -0.19472359     7.82460321    -0.00979718    -3.35262690
+       4      -0.47289063    -0.07565684    -0.00979718     0.56417462    -0.13517499
+       5      -0.52673361    -0.08121258    -3.35262690    -0.13517499     9.45328158
+       6      -1.21158069     0.04275846     1.35093110    -0.09926988    -4.56067957
+       7       0.10747297     0.03854598    -0.07711180    -0.23951600    -0.12203533
+       8      -0.16258547     0.08625316    -0.13530445    -0.01048504     0.23904213
+       9       0.04041021     0.04731064    -0.33661027     0.03911265     0.03094595
+      10      -0.27800918    -0.04198371    -0.04844114     0.31742166    -0.07235728
+      11      -0.40754580     0.03644485     0.10136440     0.02398062     0.00640305
+      12      -0.41447854    -0.03219618    -0.08019389     0.46616724    -0.09718774
 
                Column   6     Column   7     Column   8     Column   9     Column  10
-       1      -0.19507655     0.20312766    -0.69885833     0.91802515     0.07181035
-       2       0.00196979     0.07471887     0.02131397     0.00207681     0.07305126
-       3       0.46543695     0.03818718     0.24978366    -0.35201673    -0.04304536
-       4      -0.07021577    -0.41880975    -0.06291146     0.03337566    -0.18577197
-       5      -4.60533096     0.03387586     0.20581922    -0.02547211     0.00045109
-       6      14.02830996     0.03238328    -4.94507724     0.99245773    -0.00271318
-       7       0.03238328     0.52529030    -0.06885689    -0.09433776     0.11295207
-       8      -4.94507724    -0.06885689    10.83648252    -4.85930024    -0.03981662
-       9       0.99245773    -0.09433776    -4.85930024     9.51813389    -0.07108860
-      10      -0.00271318     0.11295207    -0.03981662    -0.07108860     0.21233913
-      11       0.46216885    -0.02354428     0.23276180    -4.47723700    -0.07573814
-      12      -0.39743293     0.04861574     0.28035771     0.43380428    -0.01089164
+       1      -1.21158069     0.10747297    -0.16258547     0.04041021    -0.27800918
+       2       0.04275846     0.03854598     0.08625316     0.04731064    -0.04198371
+       3       1.35093110    -0.07711180    -0.13530445    -0.33661027    -0.04844114
+       4      -0.09926988    -0.23951600    -0.01048504     0.03911265     0.31742166
+       5      -4.56067957    -0.12203533     0.23904213     0.03094595    -0.07235728
+       6      12.23649200    -0.11631020    -4.97820615     1.02517655    -0.08339965
+       7      -0.11631020     0.51916224    -0.21601211    -0.13777428    -0.19809161
+       8      -4.97820615    -0.21601211     9.45264500    -4.55415630    -0.06598447
+       9       1.02517655    -0.13777428    -4.55415630    11.36274284    -0.01860246
+      10      -0.08339965    -0.19809161    -0.06598447    -0.01860246     0.33152713
+      11       0.25102161    -0.01596945     0.22563342    -4.28630562    -0.06362790
+      12      -0.06091143    -0.26013292     0.01729743     0.02470138     0.26907963
 
                Column  11     Column  12
-       1      -1.00603556    -0.63090237
-       2       0.01347379     0.02287354
-       3       0.20609313     0.09984464
-       4      -0.01076564    -0.04488973
-       5      -0.01531610     0.17313716
-       6       0.46216885    -0.39743293
-       7      -0.02354428     0.04861574
-       8       0.23276180     0.28035771
-       9      -4.47723700     0.43380428
-      10      -0.07573814    -0.01089164
-      11      11.17570124    -5.60186536
-      12      -5.60186536    11.79671895
+       1      -0.40754580    -0.41447854
+       2       0.03644485    -0.03219618
+       3       0.10136440    -0.08019389
+       4       0.02398062     0.46616724
+       5       0.00640305    -0.09718774
+       6       0.25102161    -0.06091143
+       7      -0.01596945    -0.26013292
+       8       0.22563342     0.01729743
+       9      -4.28630562     0.02470138
+      10      -0.06362790     0.26907963
+      11      12.82846027    -0.04059365
+      12      -0.04059365     1.01057077
     ==== End of matrix output ====
 
 
  Reduced overlap (as bT*b) :
 
                Column   1     Column   2     Column   3     Column   4     Column   5
-       1       1.00000000    -0.00000000     0.00000000     0.00000000     0.00000000
-       2      -0.00000000     1.00000000     0.00000000    -0.00000000     0.00000000
+       1       1.00000000     0.00000000     0.00000000    -0.00000000     0.00000000
+       2       0.00000000     1.00000000     0.00000000     0.00000000     0.00000000
        3       0.00000000     0.00000000     1.00000000     0.00000000    -0.00000000
-       4       0.00000000    -0.00000000     0.00000000     1.00000000     0.00000000
+       4      -0.00000000     0.00000000     0.00000000     1.00000000     0.00000000
        5       0.00000000     0.00000000    -0.00000000     0.00000000     1.00000000
 
                Column   6     Column   7     Column   8     Column   9     Column  10
-       6       1.00000000     0.00000000     0.00000000     0.00000000    -0.00000000
-       7       0.00000000     1.00000000     0.00000000    -0.00000000     0.00000000
+       6       1.00000000    -0.00000000     0.00000000    -0.00000000    -0.00000000
+       7      -0.00000000     1.00000000     0.00000000    -0.00000000    -0.00000000
        8       0.00000000     0.00000000     1.00000000     0.00000000     0.00000000
-       9       0.00000000    -0.00000000     0.00000000     1.00000000     0.00000000
-      10      -0.00000000     0.00000000     0.00000000     0.00000000     1.00000000
+       9      -0.00000000    -0.00000000     0.00000000     1.00000000     0.00000000
+      10      -0.00000000    -0.00000000     0.00000000     0.00000000     1.00000000
 
                Column  11     Column  12     Column  13
-      11       1.00000000     0.00000000     0.00000000
-      12       0.00000000     1.00000000    -0.00000000
-      13       0.00000000    -0.00000000     1.00000000
+      11       1.00000000     0.00000000    -0.00000000
+      12       0.00000000     1.00000000     0.00000000
+      13      -0.00000000     0.00000000     1.00000000
     ==== End of matrix output ====
 
- Residual norm when dim(red L) =  13
+
+ %%% Non-symmetric elements in redH
+     and wrong elements in redS
+     ( threshold is  1.00D-07 ) :
+ None, redH is symmetric.
+
+ IBNDX vector:
+   -1   -1    1   -1    1   -1   -1    1   -1   -1    1   -1    1   -1
+
+
+ Reduced Hessian (as bT*s) :
+
+               Column   1     Column   2     Column   3     Column   4     Column   5
+       1       4.10110743     0.04607437    -1.48241872    -0.47289063    -0.52673361
+       2       0.04607437     0.13621313    -0.19472359    -0.07565684    -0.08121258
+       3      -1.48241872    -0.19472359     7.82460321    -0.00979718    -3.35262690
+       4      -0.47289063    -0.07565684    -0.00979718     0.56417462    -0.13517499
+       5      -0.52673361    -0.08121258    -3.35262690    -0.13517499     9.45328158
+       6      -1.21158069     0.04275846     1.35093110    -0.09926988    -4.56067957
+       7       0.10747297     0.03854598    -0.07711180    -0.23951600    -0.12203533
+       8      -0.16258547     0.08625316    -0.13530445    -0.01048504     0.23904213
+       9       0.04041021     0.04731064    -0.33661027     0.03911265     0.03094595
+      10      -0.27800918    -0.04198371    -0.04844114     0.31742166    -0.07235728
+      11      -0.40754580     0.03644485     0.10136440     0.02398062     0.00640305
+      12      -0.41447854    -0.03219618    -0.08019389     0.46616724    -0.09718774
+      13      -1.29600820     0.02740118     0.79617502     0.00078152     0.07294961
+
+               Column   6     Column   7     Column   8     Column   9     Column  10
+       1      -1.21158069     0.10747297    -0.16258547     0.04041021    -0.27800918
+       2       0.04275846     0.03854598     0.08625316     0.04731064    -0.04198371
+       3       1.35093110    -0.07711180    -0.13530445    -0.33661027    -0.04844114
+       4      -0.09926988    -0.23951600    -0.01048504     0.03911265     0.31742166
+       5      -4.56067957    -0.12203533     0.23904213     0.03094595    -0.07235728
+       6      12.23649200    -0.11631020    -4.97820615     1.02517655    -0.08339965
+       7      -0.11631020     0.51916224    -0.21601211    -0.13777428    -0.19809161
+       8      -4.97820615    -0.21601211     9.45264500    -4.55415630    -0.06598447
+       9       1.02517655    -0.13777428    -4.55415630    11.36274284    -0.01860246
+      10      -0.08339965    -0.19809161    -0.06598447    -0.01860246     0.33152713
+      11       0.25102161    -0.01596945     0.22563342    -4.28630562    -0.06362790
+      12      -0.06091143    -0.26013292     0.01729743     0.02470138     0.26907963
+      13       0.26443194     0.07632639     0.06035502     1.08848601    -0.07738783
+
+               Column  11     Column  12     Column  13
+       1      -0.40754580    -0.41447854    -1.29600820
+       2       0.03644485    -0.03219618     0.02740118
+       3       0.10136440    -0.08019389     0.79617502
+       4       0.02398062     0.46616724     0.00078152
+       5       0.00640305    -0.09718774     0.07294961
+       6       0.25102161    -0.06091143     0.26443194
+       7      -0.01596945    -0.26013292     0.07632639
+       8       0.22563342     0.01729743     0.06035502
+       9      -4.28630562     0.02470138     1.08848601
+      10      -0.06362790     0.26907963    -0.07738783
+      11      12.82846027    -0.04059365    -5.06935403
+      12      -0.04059365     1.01057077    -0.13217215
+      13      -5.06935403    -0.13217215    10.27919516
+    ==== End of matrix output ====
+
+
+ Reduced overlap (as bT*b) :
+
+               Column   1     Column   2     Column   3     Column   4     Column   5
+       1       1.00000000     0.00000000     0.00000000    -0.00000000     0.00000000
+       2       0.00000000     1.00000000     0.00000000     0.00000000     0.00000000
+       3       0.00000000     0.00000000     1.00000000     0.00000000    -0.00000000
+       4      -0.00000000     0.00000000     0.00000000     1.00000000     0.00000000
+       5       0.00000000     0.00000000    -0.00000000     0.00000000     1.00000000
+
+               Column   6     Column   7     Column   8     Column   9     Column  10
+       6       1.00000000    -0.00000000     0.00000000    -0.00000000    -0.00000000
+       7      -0.00000000     1.00000000     0.00000000    -0.00000000    -0.00000000
+       8       0.00000000     0.00000000     1.00000000     0.00000000     0.00000000
+       9      -0.00000000    -0.00000000     0.00000000     1.00000000     0.00000000
+      10      -0.00000000    -0.00000000     0.00000000     0.00000000     1.00000000
+
+               Column  11     Column  12     Column  13     Column  14
+      11       1.00000000     0.00000000    -0.00000000     0.00000000
+      12       0.00000000     1.00000000     0.00000000    -0.00000000
+      13      -0.00000000     0.00000000     1.00000000     0.00000000
+      14       0.00000000    -0.00000000     0.00000000     1.00000000
+    ==== End of matrix output ====
+
+ Residual norm when dim(red L) =  14
  NEO root     CSF        orbital          total
-    1     0.00000433     0.00000668     0.00000796 converged
+    1     0.00000583     0.00000197     0.00000615 converged
 
  (NEONEX) NEO vector is converged.
 
@@ -2074,23 +2085,23 @@ Occupation numbers of the active natural orbitals:
 
  2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.005       0.005
 
- Total MCSCF energy       :           -76.147614159012335  (MACRO    4)
+ Total MCSCF energy       :           -76.147614159018389  (MACRO    4)
 
  - Nuclear repulsion      :             9.055004525637894
- - Inactive energy        :           -61.283287755179586
- - Active energy          :           -23.919330929470650
+ - Inactive energy        :           -61.283287548243351
+ - Active energy          :           -23.919331136412943
 
- Norm of total gradient   :             0.000008016103
- -    of CI gradient      :             0.000004335783
- -    of orbital gradient :             0.000006742321
+ Norm of total gradient   :             0.000006271317
+ -    of CI gradient      :             0.000005888416
+ -    of orbital gradient :             0.000002157771
       Virial theorem: -V/T =      2.000973
 @    MULPOP   O      -0.30; H_a _1  0.15; H_a _2  0.15; 
 
  *** Optimization control: MCSCF converged ***
      Number of macro iterations used            4
-     Number of micro iterations used           24
-     Total number of CPU seconds used         0.08
-     Total WALL time used (seconds)           0.08
+     Number of micro iterations used           23
+     Total number of CPU seconds used         0.07
+     Total WALL time used (seconds)           0.07
 
 --------------------------------------------------------------------------------
 
@@ -2103,23 +2114,23 @@ Occupation numbers of the active natural orbitals:
      MCSCF EKT symmetry 1 ( A1 ) in point group C2v -- 3 principal poles
 
    ============  ============  ============  ============  ============
-      20.549879      1.281170      0.524616      2.737172      2.303970
-     559.190643     34.862416     14.275527     74.482229     62.694205
+      20.549878      1.281170      0.524616      2.737163      2.303973
+     559.190634     34.862397     14.275517     74.482000     62.694286
    ------------  ------------  ------------  ------------  ------------
-       1.000000      0.945325      0.951502      0.061824      0.041838
+       1.000000      0.945324      0.951502      0.061825      0.041838
    ============  ============  ============  ============  ============
-       0.999998     -0.000601      0.001941      0.000176     -0.000081
-       0.001447      0.851878     -0.458256     -0.235069      0.059886
-      -0.001399      0.468288      0.860909     -0.023289     -0.164970
-       0.000020     -0.010803     -0.014689     -0.036539     -0.102162
-      -0.000016     -0.014769      0.010874     -0.068479      0.024490
+       0.999998     -0.000600      0.001941      0.000176     -0.000081
+       0.001447      0.851876     -0.458260     -0.235070      0.059885
+      -0.001399      0.468292      0.860908     -0.023289     -0.164970
+       0.000020     -0.010803     -0.014689     -0.036540     -0.102162
+      -0.000016     -0.014769      0.010874     -0.068479      0.024491
    ============  ============  ============  ============  ============
 
      MCSCF EKT symmetry 2 ( B1 ) in point group C2v -- 1 principal poles
 
    ============  ============
        0.438245      2.285868
-      11.925256     62.201635
+      11.925244     62.201620
    ------------  ------------
        0.946932      0.052657
    ============  ============
@@ -2130,13 +2141,13 @@ Occupation numbers of the active natural orbitals:
      MCSCF EKT symmetry 3 ( B2 ) in point group C2v -- 1 principal poles
 
    ============  ============
-       0.691167      2.321085
-      18.807602     63.159923
+       0.691167      2.321092
+      18.807613     63.160134
    ------------  ------------
-       0.964886      0.035035
+       0.964887      0.035035
    ============  ============
-      -0.982139      0.150724
-      -0.017032     -0.110984
+      -0.982139      0.150723
+      -0.017032     -0.110983
    ============  ============
 
 @ Summary of MCSCF EKT ionization potentials [eV] and pole strengths:
@@ -2156,7 +2167,7 @@ Occupation numbers of the active natural orbitals:
 --------------------------------------------------------------------------------
 
 
- CPU and wall time for MCSCF :       0.076       0.075
+ CPU and wall time for MCSCF :       0.074       0.074
 
 
                      .----------------------------------------.
@@ -2165,65 +2176,65 @@ Occupation numbers of the active natural orbitals:
 
 
  
-     Date and time (Linux)  : Tue Dec  8 12:51:07 2026
+     Date and time (Linux)  : Wed Dec  9 11:26:23 2026
      Host name              : adm-110765.pc.sdu.dk                    
 
 
   ITER ITMIC     EMCSCF           GRDNRM        RATIO      STPLNG
  ---------------------------------------------------------------------
-    1    6    -76.144886343211   0.1095897270  0.000000   0.2435315395
-    2    7    -76.147524106446   0.0304542063  0.920102   0.0222551889
-    3   11    -76.147614039652   0.0007668429  1.010150   0.0013863123
-    4    0    -76.147614159012   0.0000080161  1.000426   0.0000000000
+    1    4    -76.144928261875   0.1094263220  0.000000   0.2333705756
+    2    7    -76.147510444790   0.0358710142  0.928453   0.0164098108
+    3   12    -76.147614069677   0.0006754826  1.006434   0.0009944388
+    4    0    -76.147614159018   0.0000062713  1.000063   0.0000000000
 
 
   ITER  INDGCM  GCIMAX      GCINRM     INDGOM  GOBMAX      GOBNRM      GRDNRM
  ------------------------------------------------------------------------------
-    1    306    0.004711    0.019028     42   -0.058466    0.107925    0.109590
-    2    276    0.010213    0.029817     16    0.003440    0.006199    0.030454
-    3     51    0.000184    0.000706     11   -0.000163    0.000300    0.000767
-    4    131   -0.000001    0.000004     11   -0.000004    0.000007    0.000008
+    1    306    0.004735    0.019085     42   -0.058539    0.107749    0.109426
+    2    276    0.012372    0.034467     12    0.004546    0.009937    0.035871
+    3    131   -0.000235    0.000644     17   -0.000091    0.000205    0.000675
+    4     51   -0.000002    0.000006     22    0.000001    0.000002    0.000006
 
 
   ITER ITMIC NCLIN NOLIN   TIMMAC    TIMITR    TIMMIC    TIMLIN    TIMMIC/ITMIC
  ------------------------------------------------------------------------------
 
-    1     6     3     3      0.02      0.01      0.01      0.01      0.00
+    1     4     2     2      0.01      0.01      0.01      0.01      0.00
     2     7     5     3      0.02      0.01      0.01      0.01      0.00
-    3    11     8     4      0.03      0.01      0.02      0.02      0.00
-    4     0     0     0      0.01      0.01      0.00      0.00
+    3    12     8     5      0.03      0.01      0.02      0.02      0.00
+    4     0     0     0      0.01      0.00      0.00      0.00
 
 
  ITER         EMY                 EACTIV              EMCSCF
 
-    1    -61.278043801507    -23.921847067343    -76.144886343211
-    2    -61.281818174028    -23.920710458056    -76.147524106446
-    3    -61.283188187620    -23.919430377670    -76.147614039652
-    4    -61.283287755180    -23.919330929471    -76.147614159012
+    1    -61.282766395435    -23.917166392078    -76.144928261875
+    2    -61.282488734008    -23.920026236420    -76.147510444790
+    3    -61.283249885611    -23.919368709704    -76.147614069677
+    4    -61.283287548243    -23.919331136413    -76.147614159018
 
 
  ITER         DEPRED              DEACT               RATIO
 
     1      0.000000000000      0.000000000000      0.000000000000
-    2     -0.002866816612     -0.002637763234      0.920101838278
-    3     -0.000089029588     -0.000089933206      1.010149631962
-    4     -0.000000119310     -0.000000119361      1.000425834528
+    2     -0.002781166719     -0.002582182915      0.928453119062
+    3     -0.000102962465     -0.000103624887      1.006433629649
+    4     -0.000000089335     -0.000000089341      1.000063458571
 
 
  ITER    BETA           GAMMA             STPLNG              RTRUST
 
-    1      0.20000000  1.00000000      0.243531539458      0.700000000000
-    2      0.20000000  1.00000000      0.022255188917      0.700000000000
-    3      0.20000000  1.00000000      0.001386312330      0.700000000000
+    1      0.20000000  1.00000000      0.233370575608      0.700000000000
+    2      0.20000000  1.00000000      0.016409810801      0.700000000000
+    3      0.20000000  1.00000000      0.000994438798      0.700000000000
     4      0.00000000  0.00000000      0.000000000000      0.700000000000
 
 
  Reduced L root no.  1
  ITER         EVAL              EVEC(1)           EVEC(2)           EVEC(3)
  ----------------------------------------------------------------------------
-    1   -0.000228802540    0.998815954058   -0.047302580116   -0.003355379850
-    2   -0.000007122226    0.999990094279   -0.000924077579   -0.003905635946
-    3   -0.000000009545    0.999999961563   -0.000026380771   -0.000268246991
+    1   -0.000222009695    0.998912539918   -0.045707159704   -0.003175795935
+    2   -0.000008236908    0.999994614406   -0.000960754285   -0.002646632735
+    3   -0.000000007147    0.999999980222   -0.000037974821   -0.000187156011
     4    0.000000000000    0.000000000000    0.000000000000    0.000000000000
 
 
@@ -2239,34 +2250,34 @@ Occupation numbers of the active natural orbitals:
 @    This was an MCSCF calculation.
 @    State number:                1
 
-@    Final MCSCF energy:          -76.147614159012                 
+@    Final MCSCF energy:          -76.147614159018                 
 @    Nuclear repulsion:             9.055004525638
-@    Electronic energy:           -85.202618684650
+@    Electronic energy:           -85.202618684656
 
-@    Final gradient norm:           0.000008016103
+@    Final gradient norm:           0.000006271317
 
  
-     Date and time (Linux)  : Tue Dec  8 12:51:07 2026
+     Date and time (Linux)  : Wed Dec  9 11:26:23 2026
      Host name              : adm-110765.pc.sdu.dk                    
 
  Occupancies of natural orbitals
  -------------------------------
 
- Symmetry 1  ( A1 ) -- Total occupation in this symmetry is   6.000977948
+ Symmetry 1  ( A1 ) -- Total occupation in this symmetry is   6.000978031
 
-   2.000000000   1.989080760   1.976436677   0.024209425   0.011251086
+   2.000000000   1.989080718   1.976436783   0.024209365   0.011251164
 
   Effective numbers of unpaired electrons this symmetry Eqs. 1) and 2):  0.14  0.01
 
- Symmetry 2  ( B1 ) -- Total occupation in this symmetry is   1.999179424
+ Symmetry 2  ( B1 ) -- Total occupation in this symmetry is   1.999179393
 
-   1.981380841   0.017798583
+   1.981380805   0.017798588
 
   Effective numbers of unpaired electrons this symmetry Eqs. 1) and 2):  0.07  0.00
 
- Symmetry 3  ( B2 ) -- Total occupation in this symmetry is   1.999842628
+ Symmetry 3  ( B2 ) -- Total occupation in this symmetry is   1.999842576
 
-   1.974627697   0.025214931
+   1.974627780   0.025214796
 
   Effective numbers of unpaired electrons this symmetry Eqs. 1) and 2):  0.10  0.00
 
@@ -2301,7 +2312,7 @@ H_a _2 2pz    -0.0000    0.0061    0.0001    0.0038    0.0055    0.0000    0.000
 
       End of orbital population output
 
-File label for MO orbitals:   8Dec26   (CNOORB)
+File label for MO orbitals:   9Dec26   (CNOORB)
 
  (Only coefficients > 0.0100 are printed.)
 
@@ -2309,14 +2320,14 @@ File label for MO orbitals:   8Dec26   (CNOORB)
  ------------------------------------------------
 
     Orbital         1        2        3        4        5        6        7
-   1 O   :1s     1.0004  -0.0070   0.0003   0.0953   0.5206   0.2039  -0.3553
-   2 O   :1s     0.0013   0.9097   0.1277   0.7366   2.6204   0.7913  -1.4292
-   3 O   :1s    -0.0020  -0.0270  -0.2215  -0.1476  -2.6096  -1.7142   2.3482
-   4 O   :2pz    0.0039  -0.2408   0.7686   1.2797  -0.5909   0.0965  -0.1792
-   5 O   :2pz   -0.0016  -0.0640  -0.0326  -0.8871   0.8987  -0.2739   0.4585
+   1 O   :1s     1.0004  -0.0070   0.0003   0.0954   0.5206   0.2039  -0.3553
+   2 O   :1s     0.0013   0.9097   0.1278   0.7366   2.6204   0.7913  -1.4292
+   3 O   :1s    -0.0020  -0.0270  -0.2215  -0.1477  -2.6096  -1.7142   2.3482
+   4 O   :2pz    0.0039  -0.2408   0.7686   1.2797  -0.5909   0.0965  -0.1791
+   5 O   :2pz   -0.0016  -0.0640  -0.0326  -0.8871   0.8988  -0.2739   0.4585
    6 O   :3d0    0.0000  -0.0067   0.0163  -0.0080   0.0263  -0.0081   0.0660
    7 O   :3d2+  -0.0001  -0.0005  -0.0060  -0.0194   0.0148   0.0657   0.0691
-   8 H_a :1s     0.0002   0.1400   0.4566  -0.8035  -0.2690  -0.8063  -0.8509
+   8 H_a :1s     0.0002   0.1400   0.4566  -0.8034  -0.2690  -0.8063  -0.8509
    9 H_a :1s     0.0004  -0.0775  -0.1832   0.3045   0.1620   1.4286   0.1877
   10 H_a :2py    0.0005  -0.0190  -0.0405   0.0528   0.0032  -0.1546  -0.2644
   11 H_a :2pz    0.0005  -0.0216   0.0008  -0.0147   0.0536  -0.0694   0.4383
@@ -2368,7 +2379,7 @@ File label for MO orbitals:   8Dec26   (CNOORB)
  Printout of coefficients in interval  3.1623E-01 to  1.0000E+00
  ===============================================================
 
-  Coefficient of CSF no.        20 is      0.98066469    9.80664693E-01
+  Coefficient of CSF no.        20 is      0.98066472    9.80664723E-01
   Orbital          1   2   5   7
   Spin coupling    2   2   2   2
 
@@ -2379,43 +2390,43 @@ File label for MO orbitals:   8Dec26   (CNOORB)
  Printout of coefficients in interval  5.0000E-02 to  1.0000E-01
  ===============================================================
 
-  Coefficient of CSF no.        21 is     -0.06242376   -6.24237566E-02
+  Coefficient of CSF no.        21 is     -0.06242367   -6.24236705E-02
   Orbital          1   3   5   7
   Spin coupling    2   2   2   2
 
-  Coefficient of CSF no.        26 is     -0.05175994   -5.17599360E-02
+  Coefficient of CSF no.        26 is     -0.05175991   -5.17599092E-02
   Orbital          1   2   6   7
   Spin coupling    2   2   2   2
 
-  Coefficient of CSF no.        40 is     -0.06584957   -6.58495657E-02
+  Coefficient of CSF no.        40 is     -0.06584930   -6.58493034E-02
   Orbital          1   2   5   8
   Spin coupling    2   2   2   2
 
-  Coefficient of CSF no.       236 is     -0.06269896   -6.26989606E-02
+  Coefficient of CSF no.       236 is     -0.06269901   -6.26990066E-02
   Orbital          1   2   5   6   7   8
   Spin coupling    2   2   1  -1   1  -1
 
-  Coefficient of CSF no.       268 is      0.06957281    6.95728084E-02
+  Coefficient of CSF no.       268 is      0.06957271    6.95727108E-02
   Orbital          1   5   2   3   7   8
   Spin coupling    2   2   1  -1   1  -1
 
-  Coefficient of CSF no.       330 is      0.06103407    6.10340701E-02
+  Coefficient of CSF no.       330 is      0.06103394    6.10339415E-02
   Orbital          1   7   2   3   5   6
   Spin coupling    2   2   1  -1   1  -1
 
- Norm of printed CI vector ..      0.98511191
+ Norm of printed CI vector ..      0.98511190
 
  Magnitude of CI coefficients
  ============================
  ( Ranges are relative to norm of vector :  1.00E+00 )
 
-  10- 1 to 10- 0         1    0.96170324E+00      0.9617032393
-  10- 2 to 10- 1        31    0.36871578E-01      0.9985748178
-  10- 3 to 10- 2        89    0.13778519E-02      0.9999526697
-  10- 4 to 10- 3       220    0.47010159E-04      0.9999996798
-  10- 5 to 10- 4       115    0.31902812E-06      0.9999999989
-  10- 6 to 10- 5        35    0.11300129E-08      1.0000000000
-  10- 7 to 10- 6         1    0.51342107E-12      1.0000000000
+  10- 1 to 10- 0         1    0.96170330E+00      0.9617032990
+  10- 2 to 10- 1        31    0.36871514E-01      0.9985748134
+  10- 3 to 10- 2        89    0.13778561E-02      0.9999526695
+  10- 4 to 10- 3       220    0.47010317E-04      0.9999996798
+  10- 5 to 10- 4       115    0.31906856E-06      0.9999999989
+  10- 6 to 10- 5        35    0.11313745E-08      1.0000000000
+  10- 7 to 10- 6         1    0.50332249E-12      1.0000000000
 
 
                        .------------------------------------.
@@ -2428,8 +2439,8 @@ POPANA: Occupation of active orbitals:
                        Energy analysis
         ----------------------------------------------------------
            Total energy                    -76.1476141590
-           Kinetic energy                   76.0735620714
-           Potential energy               -152.2211762304
+           Kinetic energy                   76.0735603271
+           Potential energy               -152.2211744861
            Nuclear repulsion energy          9.0550045256
            -V/T                              2.000973
         ----------------------------------------------------------
@@ -2478,18 +2489,18 @@ POPANA: Occupation of active orbitals:
       ----------------------
 
 
-         Electronic    0.000000    0.000000   -0.196074
+         Electronic    0.000000    0.000000   -0.196070
          Nuclear       0.000000    0.000000    0.990543
-         Total         0.000000    0.000000    0.794468
+         Total         0.000000    0.000000    0.794473
 
-               Total dipole moment (a.u.)  =   0.794468
-               Total dipole moment (Debye) =   2.019141
+               Total dipole moment (a.u.)  =   0.794473
+               Total dipole moment (Debye) =   2.019154
 
-  Total CPU  time used in SIRIUS :   0.10 seconds
-  Total wall time used in SIRIUS :   0.10 seconds
+  Total CPU  time used in SIRIUS :   0.09 seconds
+  Total wall time used in SIRIUS :   0.09 seconds
 
  
-     Date and time (Linux)  : Tue Dec  8 12:51:07 2026
+     Date and time (Linux)  : Wed Dec  9 11:26:23 2026
      Host name              : adm-110765.pc.sdu.dk                    
 
 
@@ -2501,5 +2512,5 @@ POPANA: Occupation of active orbitals:
   Total wall time used in DALTON:   0.11 seconds
 
  
-     Date and time (Linux)  : Tue Dec  8 12:51:07 2026
+     Date and time (Linux)  : Wed Dec  9 11:26:23 2026
      Host name              : adm-110765.pc.sdu.dk                    

@@ -40,10 +40,10 @@ C
 C 17/9 - 1990 Hans Agren, Revised Sep 2007-Nov 2009, Hans Joergen Aa. Jensen
 C
 #include "implicit.h"
-      PARAMETER (NTABLE = 14)
+      PARAMETER (NTABLE = 15)
       CHARACTER WORD*7, WORD1*7, PROMPT*1, TABLE(NTABLE)*7
       CHARACTER SR_FUNCS*80 ! needed for RSDHf calculations 
-      LOGICAL ALLOPT, SCALE_INPUT
+      LOGICAL ALLOPT, MP2FR_INPUT, SCALE_INPUT
 C
 C Used from common:
 C
@@ -57,11 +57,12 @@ C
 C
       DATA TABLE /'.MP2 FR','.PRINT ','.NO OV ','.TDASOP','.SC_SRM',
      &            '.SRINTS','.SCSMP2','.SOSMP2','.MP2 SC','.LEVELS',
-     &            '.DCPT2 ','.RSDHF ','.SAVE W','.THR2EL'/
+     &            '.DCPT2 ','.RSDHF ','.SAVE W','.THR2EL','.EFROZE'/
 CMAERKE 900918: MP2SAV not implemented, should it be?
 C
 C     ***** PROCESS INPUT FOR MP2INP *****
 C
+      MP2FR_INPUT = .FALSE.
       SCALE_INPUT = .FALSE.
       IF (ALLOPT) CALL PRTAB(NTABLE,TABLE,WORD1//' input keywords',
      &                       LUPRI)
@@ -72,7 +73,7 @@ C
             DO 1102 II = 1, NTABLE
                IF (TABLE(II) .EQ. WORD) THEN
                   GO TO (101,102,103,104,105,106,107,108,109,110,
-     &                   111,112,113,114),II
+     &                   111,112,113,114,115),II
                END IF
  1102       CONTINUE
             IF (WORD .EQ. '.OPTION') THEN
@@ -97,6 +98,7 @@ C
 C
 C *** Option 1 >MP2 FROZEN<   Frozen MP2 orbitals
   101 READ(LUCMD,*) (NFRMP2(I),I=1,NSYM)
+      MP2FR_INPUT = .TRUE.
       GO TO 100
 C
 C *** Option 2 >PRINT <  General print level in MP2
@@ -178,9 +180,29 @@ C *** Option 13 .THR2EL  : accuracy of 2-el MO integrals for MP2
   114 CONTINUE
          READ(lucmd,*) THRP_MP2
       GO TO 100
+C *** Option 15 .EFROZEN : freeze occupied orbitals with orbital
+C                          energy below the threshold (au) in MP2
+C                          (Dec 2026; .MP2-MC default -10 au;
+C                           0 or positive: no automatic frozen core)
+  115 READ(LUCMD,*) MP2_FRZ_EORB
+      IF (MP2_FRZ_EORB .GT. 0.0D0) MP2_FRZ_EORB = 0.0D0
+      GO TO 100
 C ==========================================================================
  2000 CONTINUE
       IF (SRMP2_SRINTS) IPRMP2 = MAX(IPRMP2,1) ! ensure output of energies
+C     Dec 2026: not both .MP2 FROZEN and .EFROZEN (directly or from .MP2-MC)
+      IF (MP2FR_INPUT .AND. MP2_FRZ_EORB .LT. 0.0D0) THEN
+         WRITE(LUPRI,'(/A/A/A,F8.2,A/A)')
+     &   '@ INPUT ERROR: both .MP2 FROZEN and frozen orbitals from an'//
+     &   ' orbital energy threshold were specified,',
+     &   '@ i.e. .EFROZEN in *MP2 INPUT, or .MP2-MC (default'//
+     &   ' .EFROZEN -10 au).',
+     &   '@ Threshold:',MP2_FRZ_EORB,' au.',
+     &   '@ Use only one of them'//
+     &   ' (with .MP2-MC: .EFROZEN 0 to use .MP2 FROZEN).'
+         INPERR = INPERR + 1
+         CALL QUIT('Both .MP2 FROZEN and .EFROZEN (or .MP2-MC) given')
+      END IF
 C     Dec 2026: only if scaling specified in this *MP2 INPUT; before,
 C     P_S = P_T = 0 (not initialized) overwrote the scaling from .MP2-MC
       IF (SCALE_INPUT) THEN
@@ -240,7 +262,8 @@ C
       REAL*8    WRK(LFRSAV)
 C
       REAL*8    ESRDFTCMD(3)
-      LOGICAL   FCKFRO, MP2FRZ, USEDRC_save, FLAG25_save
+      LOGICAL   FCKFRO, MP2FRZ, USEDRC_save, FLAG25_save, FRZTRA
+      INTEGER   NFRO_save(8)
       CHARACTER AO2INTFILE_LABEL_SAVE*8
       CHARACTER SR_FUNCS*80                 ! for RSDHf calculation
       INTEGER   FCKTRA_TYPE_save
@@ -314,6 +337,9 @@ C
       CALL MP2FCK(FCKFRO,EMY,WRK(KCMO),WRK(KFC),WRK(KORBEN),
      &            WRK(KFREE),LFREE)
 C     CALL MP2FCK(FCKFRO,EMY,CMO,FC,ORBEN,SCRA,LSCRA)
+C
+C     Dec 2026 hjaaj: automatic frozen core for .MP2-MC
+      IF (MP2_FRZ_EORB .LT. 0.0D0) CALL MP2_AUTOFRZ(WRK(KORBEN))
 C
 C
 C     Determine number of particles and holes and set up an
@@ -432,6 +458,30 @@ C     JTRLVL =  5 : code for 3. order transformation for MP2 density matrix.
 C     JTRLVL = 15 : code for 2. order transformation with FCKTRA for MP2 with MP2_NO_OCCVIR.
 C     JTRLVL negative: delete AO integral file after transformation.
 C
+C
+C     Dec 2026 hjaaj: with JTRLVL 15 (FCKTRA) the frozen MP2 orbitals
+C     are not transformed: they are frozen (NFRO) orbitals during the
+C     transformation and while the integrals are read (NXTH2D skips
+C     distributions with frozen orbitals). Then the full MP2 with
+C     only the frozen SCF orbitals frozen (MP2FRO) is not possible.
+      FRZTRA = .FALSE.
+      IF (JTRLVL .EQ. 15) THEN
+         DO ISYM = 1, NSYM
+            IF (MIN(NFRMP2(ISYM),NISH(ISYM)) .GT. NFRO(ISYM))
+     &         FRZTRA = .TRUE.
+         END DO
+      END IF
+      IF (FRZTRA) THEN
+         NFRO_save(1:8) = NFRO(1:8)
+         DO ISYM = 1, NSYM
+            NFRO(ISYM) = MAX(NFRO(ISYM),MIN(NFRMP2(ISYM),NISH(ISYM)))
+         END DO
+         CALL SETORB
+         IF (MP2FRO .AND. IPRMP2 .GE. 0) WRITE(LUPRI,'(/A)')
+     &   ' INFO: no MP2 without frozen orbitals, because the'//
+     &   ' frozen orbitals are not included in the transformation.'
+         MP2FRO = .FALSE.
+      END IF
       USEDRC_save = USEDRC
       USEDRC = .FALSE. ! MP2 cannot use integrals in Dirac format (yet)
       THRP_save = THRP
@@ -536,6 +586,10 @@ C    *               H2M,H2D,IFRRHF,EMP2,EMP2FL,IADR1,WRK,KFRSAV,LFRSAV)
   110    IPLOW   =  IPHIGH + 1
       IF (IPLOW.LE.NP) GO TO 100
 C     ... END REPEAT
+      IF (FRZTRA) THEN ! restore the orbital classes
+         NFRO(1:8) = NFRO_save(1:8)
+         CALL SETORB
+      END IF
 C
 C     Modify D_ONE to obtain correct one electron density matrix
 C     ( factors are defined in MP2DEN ) and add zeroth order
@@ -1604,6 +1658,56 @@ C
 C
 C     ... END OF MP2FAC
 C
+      END
+C  /* Deck mp2_autofrz */
+      SUBROUTINE MP2_AUTOFRZ(ORBEN)
+C
+C Dec 2026 hjaaj: automatic frozen core in MP2 (.EFROZEN in *MP2 INPUT;
+C .MP2-MC, MP2 start orbitals for MCSCF, default -10 au, e.g. C 1s
+C ca. -11 au): the occupied SCF orbitals with orbital energy below
+C MP2_FRZ_EORB are frozen in MP2. Most basis sets have no core
+C correlating functions and the MCSCF active space is valence;
+C sub-valence orbitals of heavier atoms (above -10 au) are kept.
+C Not if frozen MP2 orbitals beyond the frozen SCF orbitals are
+C specified in the input (.MP2 FROZEN).
+C
+#include "implicit.h"
+      DIMENSION ORBEN(*)
+#include "priunit.h"
+#include "maxorb.h"
+#include "inforb.h"
+#include "scbrhf.h"
+#include "infmp2.h"
+      INTEGER NFRAUT(8)
+
+      NFRMP2T = 0
+      NFRRHFT = 0
+      DO ISYM = 1, NSYM
+         NFRMP2T = NFRMP2T + NFRMP2(ISYM)
+         NFRRHFT = NFRRHFT + NFRRHF(ISYM)
+      END DO
+      IF (NFRMP2T .GT. NFRRHFT) THEN
+         IF (IPRMP2 .GE. 0) WRITE (LUPRI,'(/A)')
+     &   ' INFO: no automatic frozen core in MP2 (.EFROZEN),'//
+     &   ' frozen orbitals from .MP2 FROZEN are used.'
+         RETURN
+      END IF
+      NFRT = 0
+      DO ISYM = 1, NSYM
+C        canonical orbitals: orbital energies increasing in a symmetry
+         NFRAUT(ISYM) = 0
+         DO I = 1, NRHF(ISYM)
+            IF (ORBEN(IORB(ISYM)+I) .GE. MP2_FRZ_EORB) EXIT
+            NFRAUT(ISYM) = I
+         END DO
+         NFRMP2(ISYM) = MAX(NFRMP2(ISYM),NFRAUT(ISYM))
+         NFRT = NFRT + NFRMP2(ISYM)
+      END DO
+      IF (IPRMP2 .GE. 0) WRITE (LUPRI,'(/A,F6.1,A/A,8I5)')
+     &   '@ MP2: occupied orbitals with orbital energy below',
+     &   MP2_FRZ_EORB,' au are frozen.',
+     &   '@ Frozen MP2 orbitals per symmetry :',(NFRMP2(I),I=1,NSYM)
+      RETURN
       END
 C  /* Deck mp2fck */
       SUBROUTINE MP2FCK(FCKFRO,EMY,CMO,FC,ORBEN,SCRA,LSCRA)

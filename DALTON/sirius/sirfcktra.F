@@ -65,7 +65,7 @@
 
       integer JTRSIR, NTRLVL, IOSVAL, MX_NDMAT
       integer KFREE, LFREE, KFRSAV, KUCMO, KDMAT, KFMAT, I, J, K
-      integer MISH_TEST(8), MASH_TEST(8), IDAMAX, L_H2CD
+      integer MISH_TEST(8), MASH_TEST(8), MFRO_TEST(8), IDAMAX, L_H2CD
       integer, allocatable :: ICDTRA(:), ITRTYP(:)
       character*8 TABLE(3), LAB123(3), INT_LABEL
       data        TABLE /'MUL_2INT','DRC_2INT','END_2INT'/
@@ -164,12 +164,19 @@ C           and subtract from input CMO matrix
          ELSE
             WORK(1:NCMOT) = WORK(1:NCMOT) - CMO(1:NCMOT)
             I = IDAMAX(NCMOT,WORK,1)
-            READ (LUINTM) MISH_TEST(1:8), MASH_TEST(1:8)
+            ! Dec 2026: NFRO also on file (frozen orbitals are not
+            ! transformed, e.g. MP2 frozen core with .MP2-MC);
+            ! not on files from the old transformation (sirtra.F)
+            READ (LUINTM, IOSTAT=IOSVAL) MISH_TEST(1:8), MASH_TEST(1:8),
+     &                                   MFRO_TEST(1:8)
+            IF (IOSVAL .NE. 0) MFRO_TEST(1:8) = -1 ! not usable
             MISH_TEST(1:8) = MISH_TEST(1:8) - NISH(1:8)
             MASH_TEST(1:8) = MASH_TEST(1:8) - NASH(1:8)
+            MFRO_TEST(1:8) = MFRO_TEST(1:8) - NFRO(1:8)
             J = 0
             DO K = 1,8
                J = J + ABS(MISH_TEST(K)) + ABS(MASH_TEST(K))
+     &               + ABS(MFRO_TEST(K))
             END DO
             IF (ABS(WORK(I)) .GT. THRZER .OR. J .NE. 0)
      &         FEXIST = .FALSE. ! MOs or inactive or active orbitals have changed
@@ -222,7 +229,7 @@ C           and subtract from input CMO matrix
             WRITE (LUINTM) LBINTM,JTRSIR,NSYM,NORB,NBAS
          END IF
          WRITE (LUINTM) CMO(1:NCMOT)
-         WRITE (LUINTM) NISH(1:8), NASH(1:8)
+         WRITE (LUINTM) NISH(1:8), NASH(1:8), NFRO(1:8)
       END IF
 
       IF (THR_MOTWOINT .LT. THRS) THEN

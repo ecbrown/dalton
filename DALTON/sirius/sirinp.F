@@ -445,6 +445,7 @@ C
       MP2_SCALEFAC(2) = -D1 ! scale factor on (ia|jb)*(ib|ja)
       LAMSR           = D0
       THRP_MP2        = -1.0d0 ! accuracy of 2-el MO integrals
+      MP2_FRZ_EORB    = 0.0D0  ! no automatic frozen core in MP2
       MP2_SCALED   = .FALSE.
       MP2_SCS      = .FALSE.
       MP2_SOS      = .FALSE.
@@ -2711,6 +2712,9 @@ C *** Option 41 .MP2SRD  :  srDFT Moeller-Plesset PT2 calculation
         MP2_SCALED = .TRUE.
         MP2_NO_OCCVIR = .TRUE.  !Do not add occ-virt mp2 part to density matrix
         THRP_MP2   = 1.0D-7
+        ! freeze core orbitals in MP2, default orbital energy < -10 au
+        ! (unless .EFROZEN in *MP2 INPUT)
+        IF (MP2_FRZ_EORB .EQ. 0.0D0) MP2_FRZ_EORB = -10.0D0
       GO TO 100
 C
  8000 CONTINUE
