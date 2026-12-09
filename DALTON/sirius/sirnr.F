@@ -22,7 +22,7 @@ C  /* Deck sirnr */
       SUBROUTINE SIRNR(CREF,G,CMO,INDXCI,DV,PV,
      *                 FC,FV,FCAC,H2AC,EACTVN,IBNDX,WRK,LFREE)
 C
-C     13-May-1986 Hans Joergen Aa. Jensen
+C     13-May-1986 Hans Jørgen Aa. Jensen
 C
 C     Solve Newton-Raphson set of linear equations
 C     for local second-order MC step.
@@ -433,7 +433,7 @@ C  /* Deck snrst */
       SUBROUTINE SNRST (NCSIM,NOSIM,CREF,G,IBNDX,
      *                  DIAGL,BVECS,LBVECS)
 C
-C Written 11-Feb-1985 Hans Joergen Aa. Jensen (was in SIRNEO)
+C Written 11-Feb-1985 Hans Jørgen Aa. Jensen (was in SIRNEO)
 C Revision 9-Jan-1986 hjaaj+pj (+DIAGL, will now also be called
 C                               from SIRNR)
 C 14-May-1986 PJ

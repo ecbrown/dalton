@@ -766,7 +766,7 @@ C
 C  /* Deck prtab */
       SUBROUTINE PRTAB(NTABLE,TABLE,TEXT,LUPRI)
 C
-C 28-Dec-1989 Hans Joergen Aa. Jensen
+C 28-Dec-1989 Hans Jørgen Aa. Jensen
 C
 C Purpose: print tables of text (e.g. from input parsing routines)
 C
@@ -785,7 +785,7 @@ C
 C  /* Deck prvec */
       SUBROUTINE PRVEC(NDIM,VEC,INCVEC,THRESH,MAXLIN,LUOUT)
 C
-C 19-Aug-1989 Hans Joergen Aa. Jensen
+C 19-Aug-1989 Hans Jørgen Aa. Jensen
 C
 C   print VEC(1:NDIM*INCVEC:INCVEC)
 C
@@ -1021,7 +1021,7 @@ C
 C  /* Deck pnzvec */
       FUNCTION PNZVEC(NDIM,VEC,INCVEC,THRZER)
 C
-C Copyright 24-Mar-1993 Hans Joergen Aagaard Jensen
+C Copyright 24-Mar-1993 Hans Jørgen Aagaard Jensen
 C   return % non-zero elements of VEC(1:NDIM*INCVEC:INCVEC)
 C
 C   NDIM      : Number of elements in vector VEC

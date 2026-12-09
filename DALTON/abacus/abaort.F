@@ -19,7 +19,7 @@ C
 C  /* Deck ortrel */
       SUBROUTINE ORTREL(WORK,LWORK,PASS)
 C
-C      7-Nov-1988 Hans Joergen Aa. Jensen
+C      7-Nov-1988 Hans Jørgen Aa. Jensen
 C
 C     Purpose:
 C      Calculate geometry response gradients and
@@ -50,7 +50,7 @@ C
 C  /* Deck mcorl */
       SUBROUTINE MCORL(WORK,LWORK,PASS)
 C
-C     Written 23-jan-1985 Hans Joergen Aa. Jensen
+C     Written 23-jan-1985 Hans Jørgen Aa. Jensen
 C     Modified 14-jun-1985 TUH
 C     Modified for symmetry 02-nov-1988 tuh
 C

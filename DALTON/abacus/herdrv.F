@@ -3992,7 +3992,7 @@ C
 C
       SUBROUTINE MAKE_AOTWOINT(WORK,LWORK)
 C
-C 11-jan-2007 Hans Joergen Aa. Jensen
+C 11-jan-2007 Hans Jørgen Aa. Jensen
 C
 C Calculate two-electron integrals
 C

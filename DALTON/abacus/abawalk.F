@@ -20,7 +20,7 @@ C  FILE: abacus/abawalk.F
 C
 C  Geometry "walking" algorithms.
 C  Implementation started in 1985 in Aarhus
-C  by Trygve Helgaker and Hans Joergen Aa. Jensen.
+C  by Trygve Helgaker and Hans Jørgen Aa. Jensen.
 C
 C  Convention: routine names in this module are of the form 'WLK*'
 C

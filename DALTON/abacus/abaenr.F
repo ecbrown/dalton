@@ -33,7 +33,7 @@ C  /* Deck anrctl */
      &                  DIACI,DIAOR,INDXCI,IBNDX,KNR,GD,
      &                  WRK,LWRK,MAXRED)
 C
-C Written Jan-1985 by Poul Joergensen
+C Written Jan-1985 by Poul Jørgensen
 C Revisions: Jul-1988 HJJ (TUH) - new CI interface
 C
 C This subroutine directs the solutions of NGD simultaneous

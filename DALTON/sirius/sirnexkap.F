@@ -19,7 +19,7 @@ C
 C  /* Deck kapbet */
       SUBROUTINE KAPBET (NHORED,RTRUST,BETA,HORED,EVAL,EVEC,WRK,LFREE)
 C
-C Written 4-Mar-1985 by Hans Joergen Aa. Jensen
+C Written 4-Mar-1985 by Hans Jørgen Aa. Jensen
 C (based on UPDBET from SIRNEO)
 C Revised 890809 hjaaj: introduced RTTOL1, RTTOL2 as in UPDBET
 C
@@ -217,7 +217,7 @@ C  /* Deck kapctl */
      *                  NNEW,ROTRST,REDO,REDGO,EOVEC,BOVEC,SOVEC,GDM,
      *                  DIAOR,CMO,GORB,DV,PV,FC,FV,WRK,LFREE)
 C
-C Written 29-Dec-1984 by Hans Joergen Aa. Jensen.
+C Written 29-Dec-1984 by Hans Jørgen Aa. Jensen.
 C
 C Purpose:
 C  Do "micro-micro" iterations to find next kappa, that is

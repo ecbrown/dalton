@@ -8250,7 +8250,7 @@ C
 C
       SUBROUTINE FREEZE_COORDINATES(WORK,LWORK)
 C
-C     Nanna List & Hans Joergen Aa. Jensen, Aug. 2013
+C     Nanna List & Hans Jørgen Aa. Jensen, Aug. 2013
 C
 C     Zero gradient and Hessian elements for atoms frozen
 C     with .FREEZE keywords.

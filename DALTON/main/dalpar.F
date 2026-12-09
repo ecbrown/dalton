@@ -302,7 +302,7 @@ C
 C  /* Deck dalton_parctl */
       SUBROUTINE DALTON_PARCTL(ITASK,IPRINT)
 C
-C 20-Oct-2019 Hans Joergen Aa. Jensen
+C 20-Oct-2019 Hans Jørgen Aa. Jensen
 C
 C Called by master node to control parallel calculation.
 C Can be used to send slaves to sleep and to wake them up.

@@ -17,10 +17,34 @@
 !
 !
 C
-#ifdef OLD_REV_OLG
-!===========================================================================
+! File: sirtra.F
 !
-!---
+! Definition of integral transformation levels (copied from subroutine TRACTL)
+!
+!     ITRLVL=0: first order transformation (gv|xy)
+!               (one index general orbitals, other indices active orbitals)
+!
+!     ITRLVL=1: full second order transformation  (gg|oo) and (go|go)
+!               (g : general orbital, o : occupied orbital)
+!     ITRLVL=2: SIRIUS 2. order transformation, include (ii|aa) and (ia|ia)
+!               included: (uv|ab), (ua|vb), (ii|aa), and (ia|ia)
+!               (two indices active orbitals, other indices secondary orbitals)
+!     ITRLVL=3: SIRIUS 2. order transformation, neglect (ii|aa) and (ia|ia)
+!               included: (uv|ab) and (ua|vb)
+!     ITRLVL=4: full 2. order transformation (o1 o2|g1 g2) and (o1 g1|o2 g2)
+!               (two indices occupied orbitals, other indices general orbitals)
+!
+!     ITRLVL=5: third order transformation (g1 g2|g3 o)
+!               (Three indices all orbitals, last index occupied orbitals)
+!
+!     ITRLVL=6: third order transformation (g1 g2|g3 u)
+!               (Three indices all orbitals, last index active orbitals)
+!
+!     ITRLVL=10: Full integral transformation (g1 g2|g3 g4)
+!
+
+! Old revision log
+!===========================================================================
 !971201-hjaaj: TRACTL: make check for transformation already there
 !              also work when AOSRTINT.DA has been deleted !!!
 !951219-hjaaj: TRACTL: defined DM1=-1.0D0 (was undefined); never
@@ -90,7 +114,7 @@ C
 !    and only write TRANSFORMATION level each time if iprtra .gt. 0
 !    and corrected 890615 tractl output error in TRACTL
 !===========================================================================
-#endif
+
 C  /* Deck trauth */
       SUBROUTINE TRAUTH(IWUNIT)
 C
@@ -100,13 +124,13 @@ C
       WRITE(IWUNIT,100)
   100 FORMAT(/T2,'Two-electron integral transformation:'/
      *   T5,'Peter Taylor,            University of Lund,    Sweden'/,
-     *   T5,'Hans Joergen Aa. Jensen, University of Aarhus,  Denmark')
+     *   T5,'Hans Jørgen Aa. Jensen, University of Aarhus,  Denmark')
       RETURN
       END
 C  /* Deck sir_intopen */
       SUBROUTINE SIR_INTOPEN
 C
-C  3-Nov-1989 Hans Joergen Aa. Jensen
+C  3-Nov-1989 Hans Jørgen Aa. Jensen
 C
 C  Open mo integral units required by this Sirius calculation,
 C  as specified in command input.
@@ -921,7 +945,6 @@ C
      2       /'  PERCENT NON-ZERO INTEGRALS',F18.2)
       END
 C  /* Deck tracd */
-#include "vdir.h"
       SUBROUTINE TRACD(ITRLVL,LUHALF,LUDA,CMOT,BUF,IBUF,OUTB,IOUTB,PQCD,
      &                 PQRD,TRI,ITSMO,ITSAO,ITSX,IT,THRP2)
 C
@@ -932,7 +955,7 @@ C   is a threshold for the final MO integrals. (The transformation
 C   itself is done with DGEMMs without screening.)
 C
 C Revisions
-C   26-Jul-1984 Hans Joergen Aa. Jensen
+C   26-Jul-1984 Hans Jørgen Aa. Jensen
 C   25-Nov-1984 hjaaj (corrected code for ITRLVL.eq.2)
 C   30-Jul-1986 hjaaj (use CMOT instead of CMO)
 C   10-Feb-1989 hjaaj (ITRLVL=10)
@@ -1277,7 +1300,6 @@ C
       RETURN
       END
 C  /* Deck traab */
-#include "vdir.h"
       SUBROUTINE TRAAB(ITRLVL,LUDA2,CMOT,BUF,IBUF,OUTB,IOUTB,ABCD,PBCD,
      &                 TRI,ITSMO,ITSAO,ITSW,ITSX,IT)
 C
@@ -2620,7 +2642,7 @@ C
 C  /* Deck nxth2m */
       SUBROUTINE NXTH2M(IC,ID,H2CD,NEEDTP,WRK,KFREE,LFREE,IDIST)
 C
-C  Written by Hans Joergen Aa. Jensen October 1989
+C  Written by Hans Jørgen Aa. Jensen October 1989
 C  This version is interface routine for old integral transformation.
 C
 C NOTE: The space allocated in WRK must not be touched outside
@@ -2763,7 +2785,7 @@ C
 C  /* Deck nx2h2m */
       SUBROUTINE NX2H2M(IC,ID,H2CD,NEEDTP,BUF,IBUF,IDIST)
 C
-C  Written by Hans Joergen Aa. Jensen October 1989
+C  Written by Hans Jørgen Aa. Jensen October 1989
 C
 C Purpose:
 C
@@ -2900,7 +2922,7 @@ C
 C  /* Deck nxth2d */
       SUBROUTINE NXTH2D(IC,ID,H2CD,NEEDTP,LUINTD,WRK,KFREE,LFREE,IDIST)
 C
-C  Written by Hans Joergen Aa. Jensen October 1989
+C  Written by Hans Jørgen Aa. Jensen October 1989
 C  This version is interface routine for old integral transformation.
 C
 C NOTE: The space allocated in WRK must not be touched outside
@@ -3045,7 +3067,7 @@ C
 C  /* Deck nx2h2d */
       SUBROUTINE NX2H2D(LUINTD,IC,ID,H2CD,NEEDTP,BUF,IBUF,IDIST)
 C
-C  Written by Hans Joergen Aa. Jensen October 1989
+C  Written by Hans Jørgen Aa. Jensen October 1989
 C
 C Purpose:
 C

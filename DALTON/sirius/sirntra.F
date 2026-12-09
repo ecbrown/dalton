@@ -69,7 +69,7 @@ C
 C /* Deck n_tractl */
       SUBROUTINE N_TRACTL(ITRSIR,CMO,WORK,KWORK)
 C
-C Mar 1990 Hans Joergen Aa. Jensen
+C Mar 1990 Hans Jørgen Aa. Jensen
 C last revision 100915-hjaaj (no AOORDINT)
 C
 #include "implicit.h"
@@ -199,7 +199,7 @@ C  /* Deck N_tract2 */
       SUBROUTINE N_TRACT2(NTRLVL,NOTUVX,NOCOUL,NOEXCH,MCOPT,CMO,TUVX,
      &                  WRK,MEMX)
 C
-C     26-Aug-1989 Hans Joergen Aa. Jensen
+C     26-Aug-1989 Hans Jørgen Aa. Jensen
 C
 C     Control of second order integral transformation, the work is
 C     done in N_TR2CTL. Interface to Sirius.
@@ -253,7 +253,7 @@ C
 C  /* Deck N_traadr */
       SUBROUTINE N_TRAADR(IADRM,IADFRE,IADCMO,IADCDT)
 C
-C  5-Oct-1990 Hans Joergen Aa. Jensen
+C  5-Oct-1990 Hans Jørgen Aa. Jensen
 C
 C  Retrieve first free address, address of CMO and
 C  address of ICDTRA from the LUMINT address array
@@ -336,7 +336,7 @@ C
 C  /* Deck n_nxth2m */
       SUBROUTINE N_NXTH2M(IC,ID,H2CD,NEEDTP,WRK,KFREE,LFREE,IDIST)
 C
-C  Written by Hans Joergen Aa. Jensen December 1989
+C  Written by Hans Jørgen Aa. Jensen December 1989
 C  This version is interface routine for new integral transformation.
 C
 C NOTE: The space allocated in WRK must not be touched outside
@@ -437,7 +437,7 @@ C
 C  /* Deck n_nx2h2m */
       SUBROUTINE N_NX2H2M(IC,ID,H2CD,NEEDTP,IDIST,IADRM,ICDTRA,BUF)
 C
-C  Written by Hans Joergen Aa. Jensen December 1989
+C  Written by Hans Jørgen Aa. Jensen December 1989
 C
 C Purpose:
 C
@@ -724,7 +724,7 @@ C
 C  /* Deck n_nxth2d */
       SUBROUTINE N_NXTH2D(IC,ID,H2CD,NEEDTP,WRK,KFREE,LFREE,IDIST)
 C
-C  Written by Hans Joergen Aa. Jensen March 1990
+C  Written by Hans Jørgen Aa. Jensen March 1990
 C  This version is interface routine for new integral transformation.
 C
 C NOTE: The space allocated in WRK must not be touched outside
@@ -824,7 +824,7 @@ C
 C  /* Deck n_nx2h2d */
       SUBROUTINE N_NX2H2D(IC,ID,H2CD,NEEDTP,IDIST,IADRM,ICDTRA,BUF)
 C
-C  Written by Hans Joergen Aa. Jensen March 1990
+C  Written by Hans Jørgen Aa. Jensen March 1990
 C
 C Purpose:
 C
@@ -1103,7 +1103,7 @@ C
       WRITE(IWUNIT,100)
   100 FORMAT(/T2,'Two-electron integral transformation:'/
      *   T5,'Bjoern Roos,             University of Lund,    Sweden'/,
-     *   T5,'Hans Joergen Aa. Jensen, University of Odense,  Denmark')
+     *   T5,'Hans Jørgen Aa. Jensen, University of Odense,  Denmark')
       RETURN
       END
 #ifdef UNDEF
@@ -1212,7 +1212,7 @@ C            Chemical Centre
 C            P.O.B. 124
 C            S-221 00 Lund Sweden     tel: 46-10 82 51
 C
-C    Last revision 89 06 05 Hans Joergen Aa. Jensen
+C    Last revision 89 06 05 Hans Jørgen Aa. Jensen
 C    Revisions:
 C       INTSYM parameter (890106,890605/hjaaj)
 C       ********** IBM-3090 RELELASE 87 09 14 **********
@@ -2820,7 +2820,7 @@ C
 C  /* Deck N_traini */
       SUBROUTINE N_TRAINI(NTRLVL,CMO,ICDTRA,ITRTYP)
 C
-C Dec 1989 Hans Joergen Aa. Jensen
+C Dec 1989 Hans Jørgen Aa. Jensen
 C
 #include "implicit.h"
 #include "maxorb.h"
@@ -2878,7 +2878,7 @@ C     MAERKE skal flere med i GSLIST?
 C  /* Deck N_traset */
       SUBROUTINE N_TRASET(JRDAO,LWORK)
 C
-C Dec 1989 Hans Joergen Aa. Jensen
+C Dec 1989 Hans Jørgen Aa. Jensen
 C Define TRINP and TRUNIT
 C
 C Input:
@@ -2970,7 +2970,7 @@ C
 C  /* Deck N_traset_0 */
       SUBROUTINE N_TRASET_0
 C
-C 19-Jun-1990 Hans Joergen Aa. Jensen
+C 19-Jun-1990 Hans Jørgen Aa. Jensen
 C
 C Obtain KEEP and IDATA information from LUORDA
 C (Moved to here from N_TRACT2)
@@ -3053,7 +3053,7 @@ C
 C/*deck  N_traset_3*/
       SUBROUTINE N_TRASET_3( LX2X3, LWORK )
 C
-C Sep 2010 Hans Joergen Aa. Jensen (based on N_TRASET_2 from spin-orbit)
+C Sep 2010 Hans Jørgen Aa. Jensen (based on N_TRASET_2 from spin-orbit)
 C
 C Define KEEP and IDATA for AO->MO transformation from AOTWOINT
 C (instead of from AOORDINT)
@@ -3237,7 +3237,7 @@ C
 C  /* Deck N_tralim */
       SUBROUTINE N_TRALIM(NTRLVL,ICDTRA,ITRTYP)
 C
-C 24-Aug-1989 Hans Joergen Aa. Jensen
+C 24-Aug-1989 Hans Jørgen Aa. Jensen
 C
 C     Set MO loop limits for the four integral indices
 C
@@ -3378,7 +3378,7 @@ C
 C  /* Deck N_tralvl */
       SUBROUTINE N_TRALVL(ITRSIR,NTRLVL)
 C
-C 19-Jun-1990 Hans Joergen Aa. Jensen
+C 19-Jun-1990 Hans Jørgen Aa. Jensen
 C
 C Translate from Sirius transformation level ITRSIR
 C to NTRLVL used in this module.
@@ -3468,7 +3468,7 @@ C
 C  /* Deck trrdao */
       SUBROUTINE TRRDAO(LUORDA,X1,NX1,WRK ,LWRK ,IDA)
 C
-C 25-Aug-1989 Hans Joergen Aa. Jensen
+C 25-Aug-1989 Hans Jørgen Aa. Jensen
 C
 C Interface routine to read ao integrals for N_tra2
 C

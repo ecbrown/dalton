@@ -20,7 +20,7 @@ C
 C  /* Deck sca_vw */
       SUBROUTINE SCA_VW(NIJ,IJLIST,VWMAT,CMO,WORK,KFREE,LFREE)
 C
-C Copyright 5-Nov-1997 Hans Joergen Aa. Jensen.
+C Copyright 5-Nov-1997 Hans Jørgen Aa. Jensen.
 C
 C This subroutines returns (ij = 1,NIJ):
 #ifndef SCA_VW
@@ -110,7 +110,7 @@ C
 C  /* Deck sca_fset */
       SUBROUTINE SCA_FSET(I,J,DMAT,ISYMDM,IFCTYP,CMO)
 C
-C Copyright 3-Nov-1997 Hans Joergen Aa. Jensen.
+C Copyright 3-Nov-1997 Hans Jørgen Aa. Jensen.
 C
 C This subroutine generates information needed
 C for calculation of the Coulomb and exchange matrices
@@ -198,7 +198,7 @@ C     ... IFCTYP(2)=12 calculates -0.5*(I*|*J)
 C  /* Deck sca_f2vw */
       SUBROUTINE SCA_F2VW(NFMAT,FMAT)
 C
-C Copyright 3-Nov-1997 Hans Joergen Aa. Jensen.
+C Copyright 3-Nov-1997 Hans Jørgen Aa. Jensen.
 C
 C On input (calculated in SIRFCK after SCA_FSET):
 C    FMAT(a,b,1) = (IJ | ab) = (JI | ab)

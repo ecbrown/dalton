@@ -18,7 +18,7 @@
 !
 ! FILE: sirius/drcctl.F
 !
-! Main author: Hans Joergen Aa. Jensen
+! Main author: Hans Jørgen Aa. Jensen
 !
 ! Purpose: Sort selected set of 2-el integrals in Mulliken format on MOTWOINT
 !          to Dirac format on MODRCINT file.

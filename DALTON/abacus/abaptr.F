@@ -61,7 +61,7 @@ C
 C        ******      VERSION 1.0      RELEASE 820423      ******
 C        (Peter Taylor)
 C        ******      VERSION 2.0      RELEASE 140731      ******
-C        (Hans Joergen Aa. Jensen)
+C        (Hans Jørgen Aa. Jensen)
 C
 #include "implicit.h"
 #include "maxorb.h"

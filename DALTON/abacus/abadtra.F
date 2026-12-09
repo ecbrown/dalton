@@ -17,7 +17,7 @@
 !
 C
 C  FILE: abacus/abadtra.F
-C  PRINCIPAL AUTHOR: Hans Joergen Aa. Jensen 1992, 1995
+C  PRINCIPAL AUTHOR: Hans Jørgen Aa. Jensen 1992, 1995
 C  PURPOSE: MO transformation of derivative two-electron integrals
 C           for H2DAC(u,v,x,y) and FQD(p,u)
 C
@@ -43,7 +43,7 @@ C     ***************************************************************
 C     *****   Transformation of symmetry integral derivatives   *****
 C     ***************************************************************
 C
-C Written 1992 by Hans Joergen Aa. Jensen.
+C Written 1992 by Hans Jørgen Aa. Jensen.
 C
 C     JCOOR is direction and JCORSY is symmetry type of differentiation.
 C
@@ -566,7 +566,7 @@ C
 C  /* Deck trdset */
       SUBROUTINE TRDSET(JH2DSY,INDAO,INDAC,INDRS,IPRINT)
 C
-C Copyright 12-Jun-1994 Hans Joergen Aa. Jensen
+C Copyright 12-Jun-1994 Hans Jørgen Aa. Jensen
 C
 C Set index information INDAO and INDAC and
 C set index information for matrices in /INFTRL/.
@@ -693,7 +693,7 @@ C
 C  /* Deck trdpq */
       SUBROUTINE TRDPQ(JCORSY,H2DBUF,CMO,INDDIS,H2DWRK,IPRINT)
 C
-C 6-Oct-1992 Hans Joergen Aa. Jensen
+C 6-Oct-1992 Hans Jørgen Aa. Jensen
 C
 C Transform (pq/rs) to (uv/rs) for the available
 C /rs) distributions according to INDDIS(r,s).
@@ -751,7 +751,7 @@ C
 C  /* Deck trdtds */
       SUBROUTINE TRDTDS(IABSYM,H2CDAO,H2CDAC,CMO,WRK)
 C
-C Copyright (c) 4-Jul-1994/2-Jan-1995 Hans Joergen Aa. Jensen
+C Copyright (c) 4-Jul-1994/2-Jan-1995 Hans Jørgen Aa. Jensen
 C 950102 revision : improved vectorization (now not NASHA in inner loop)
 C
 C Transform H2CDAO(nbast,nbast) of symmetry IABSYM
@@ -901,7 +901,7 @@ C
 C  /* Deck trfdis */
       SUBROUTINE TRFDIS(ICASE,LRL,LSL,INDRS,INDDIS,MXDIS,NDISX)
 C
-C Copyright 28-Sep-1992 Hans Joergen Aa. Jensen
+C Copyright 28-Sep-1992 Hans Jørgen Aa. Jensen
 C
 C General routine for finding next set of distributions to read into
 C memory.
@@ -1014,7 +1014,7 @@ C  /* Deck trdah2 */
      *                  CMOR,CMOS,NBASR,NASHR,NBASS,NASHS,
      *                  INDDIS,H2UVRS,H2DAC,H2UVRY,IPRINT)
 C
-C 5-Oct-1992 Hans Joergen Aagaard Jensen
+C 5-Oct-1992 Hans Jørgen Aagaard Jensen
 C 'AH2' for Add to H2DAC
 C Add (uv / rs) contribution to (uv / xy) (x .ge. y)
 C
@@ -1167,7 +1167,7 @@ C  /* Deck trdpv */
       SUBROUTINE TRDPV(KX,KS,KSSYM,CMOS,NBASS,NASHS,
      *                 KUVSYM,PVF,PVXS)
 C
-C Copyright 6-Oct-1992 Hans Joergen Aa. Jensen
+C Copyright 6-Oct-1992 Hans Jørgen Aa. Jensen
 C
 C PVXS(uv) =  sum(y) PVF(uv,x,y) * CMO(s,y) =  [uv|xs]
 C
@@ -1236,7 +1236,7 @@ C
 C  /* Deck trdpak */
       SUBROUTINE TRDPAK(H1SP,H1PK,NBLK,IBLK,NBLKT,IH1SYM,IWAY)
 C
-C Copyright 4-Jul-1994 Hans Joergen Aa. Jensen
+C Copyright 4-Jul-1994 Hans Jørgen Aa. Jensen
 C
 C NBLK,IBLK,NBLKT may e.g. be NORB(),IORB(),NORBT or NASH(),IASH(),NASHT
 C

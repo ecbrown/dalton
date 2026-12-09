@@ -2160,7 +2160,7 @@ C
 C  /* Deck rgord */
       SUBROUTINE RGORD(NM,N,WR,WI,Z,LSORT)
 C
-C  15-Aug-1989 Hans Joergen Aa. Jensen
+C  15-Aug-1989 Hans Jørgen Aa. Jensen
 C  modified by Ove Christiansen 20-dec 1994
 C  to normalize correct!
 C
@@ -2611,7 +2611,7 @@ C
 C  /* Deck provlp */
       SUBROUTINE PROVLP(VECS,SVECS,LVEC,NVECS,OVLP,LUPRI)
 C
-C 22-Aug-1989 Hans Joergen Aa. Jensen
+C 22-Aug-1989 Hans Jørgen Aa. Jensen
 C
 C Print overlap matrix between the NVECS input vectors.
 C
@@ -2632,7 +2632,7 @@ C
 C  /* Deck lediag */
       SUBROUTINE LEDIAG(NDIAG,DIAG,DTEST)
 C
-C  5-Nov-1988 Hans Joergen Aa. Jensen
+C  5-Nov-1988 Hans Jørgen Aa. Jensen
 C
 C Calculate inverse diagonal,
 C for generalized conjugate gradient algorithm.

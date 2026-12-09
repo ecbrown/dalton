@@ -2257,7 +2257,7 @@ C  /* Deck gtinfo */
       SUBROUTINE GTINFO(TEXT)
 C
 C Written by T.Saue Sept 1 1995
-C Based on TSTAMP by Hans Joergen Aa. Jensen 9-Jul-1990
+C Based on TSTAMP by Hans Jørgen Aa. Jensen 9-Jul-1990
 C
 #include "implicit.h"
       CHARACTER TEXT*(*)

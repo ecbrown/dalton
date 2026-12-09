@@ -5275,7 +5275,7 @@ C  /* Deck mpab */
 C-----------------------------------------------------------
 C MATRIX PRODUCT A TIMES B = C.
 C  Written by George D. Purvis 1983
-C  Revised 6-Nov-1984 Hans Joergen Aa. Jensen
+C  Revised 6-Nov-1984 Hans Jørgen Aa. Jensen
 C-------------------------------------------------------------
 #include "implicit.h"
       DIMENSION A(NRDIMA,NCDIMA),B(NRDIMB,NCDIMB),C(NRDIMC,NCDIMC)

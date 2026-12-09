@@ -854,7 +854,7 @@ C  /* Deck solgdt */
      &                  LFREE,NHCREF,KREFSY)
 C
 C   Based on SOLGRD:
-C   Copyright 29-Nov-1986 Hans Joergen Aa. Jensen
+C   Copyright 29-Nov-1986 Hans Jørgen Aa. Jensen
 C
 C   Purpose:  calculate MCSCF energy and gradient contribution
 C             from a surrounding medium, cavity radius = Rsol

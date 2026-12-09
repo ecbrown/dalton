@@ -5295,7 +5295,7 @@ C
 C  /* Deck ccrhs3_ij */
       SUBROUTINE CCRHS3_IJ(OMEGA2,WORK,LWORK,ISYVEC)
 !
-!     Written by Kasper Hald and Poul Joergensen
+!     Written by Kasper Hald and Poul Jørgensen
 !     Spring 1999.
 !
 !     Purpose : Calculate Omega(aibj) - Omega(ajbi)

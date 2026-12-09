@@ -1431,7 +1431,7 @@ subroutine pelib_ifc_lin(ncsim, nosim, bcvecs, bovecs, cref, cmo, cindx, dv, dtv
                          scvecs, sovecs, orblin, wrk, nwrk)
 !
 ! Written by Erik Donovan Hedegård and Jogvan Magnus H. Olsen
-!            after original code by  Hans Joergen Aa. Jensen
+!            after original code by  Hans Jørgen Aa. Jensen
 !
 ! Common driver for pelib_lnc and pelib_lno
 !

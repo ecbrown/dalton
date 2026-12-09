@@ -21,7 +21,7 @@ C  /* Deck cc3_t3int */
      *                     WORK,LWORK,IDEL,ISYDEL,IOPT,
      *                     LUOUT1,FNOUT1,LUOUT2,FNOUT2)
 C
-C     Symmetry by Henrik Koch and Poul Joergensen. 13-Jan-1995
+C     Symmetry by Henrik Koch and Poul Jørgensen. 13-Jan-1995
 C
 C     Purpose: Calculate integrals used in CC3 model T3 amplitudes.
 C
@@ -182,7 +182,7 @@ C  /* Deck cc3_ckd1 */
      *                    XLAMD4,ISYM1,ISYM2,ISYM3,ISYM4,
      *                    WORK,LWORK,IDEL,ISYDEL)
 C
-C     Symmetry by Henrik Koch and Poul Joergensen. 13-Jan-1995
+C     Symmetry by Henrik Koch and Poul Jørgensen. 13-Jan-1995
 C
 C     Purpose: Calculate integrals used in CC3 model T3 amplitudes.
 C
@@ -286,7 +286,7 @@ C
 C  /* Deck cc3_ckdsor */
       SUBROUTINE CC3_CKDSOR(XCKD,WORK,LWORK,ISYCKD)
 C
-C     Symmetry by Henrik Koch and Poul Joergensen. 13-Jan-1995
+C     Symmetry by Henrik Koch and Poul Jørgensen. 13-Jan-1995
 C
 C     Purpose: Resort integral distribution from
 C              X(ck,d) to X(dk,c).

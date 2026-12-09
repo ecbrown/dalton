@@ -27,7 +27,7 @@
 C  /* Deck memini */
       SUBROUTINE MEMINI(LUWME1,LUEME1)
 C
-C Copyright 8-Dec-1989,4-Oct-1990 Hans Joergen Aa. Jensen
+C Copyright 8-Dec-1989,4-Oct-1990 Hans Jørgen Aa. Jensen
 C
 C     Define output units for memory allocation routines
 C     Initialize mempkg warning count NWNMEM to zero
@@ -45,7 +45,7 @@ C
 C  /* Deck memget */
       SUBROUTINE MEMGET(DATA_TYPE,KBASE,LENGTH,WORK,KFREE,LFREE)
 C
-C Copyright 9-Jan-1988/27-Jul-1993 Hans Joergen Aa. Jensen
+C Copyright 9-Jan-1988/27-Jul-1993 Hans Jørgen Aa. Jensen
 C
 C l.r. 980824-hjaaj: QENTER/QEXIT calls use too much time because MEMGET
 C is called often. Now only call QENTER/QEXIT if warning or error.
@@ -63,7 +63,7 @@ C
 C  /* Deck memget */
       SUBROUTINE MEMGET2(DATA_TYPE,IDENT,KBASE,LENGTH,WORK,KFREE,LFREE)
 C
-C Copyright 9-Jan-1988/27-Jul-1993 Hans Joergen Aa. Jensen
+C Copyright 9-Jan-1988/27-Jul-1993 Hans Jørgen Aa. Jensen
 C
 C l.r. 980824-hjaaj: QENTER/QEXIT calls use too much time because MEMGET
 C is called often. Now only call QENTER/QEXIT if warning or error.
@@ -233,7 +233,7 @@ C
 C  /* Deck memrel */
       SUBROUTINE MEMREL(TEXT,WORK,KFIRST,KREL,KFREE,LFREE)
 C
-C 14-Mar-1989 Hans Joergen Aa. Jensen
+C 14-Mar-1989 Hans Jørgen Aa. Jensen
 C
 C Check memory allocation from WORK(KFIRST)
 C then free memory from WORK(KREL)
@@ -318,7 +318,7 @@ C
 C  /* Deck memchk */
       SUBROUTINE MEMCHK(TEXT,WORK,KFIRST)
 C
-C 17-Mar-1989 Hans Joergen Aa. Jensen
+C 17-Mar-1989 Hans Jørgen Aa. Jensen
 C
 C Check if memory allocation from WORK(KFIRST) is intact
 C (check if anything has been out of bounds).
@@ -417,8 +417,8 @@ C
 C  /* Deck memdump */
       SUBROUTINE MEMDUMP(TEXT,WORK,KFIRST)
 C
-C MEMDUMP 28-Dec-2020 Hans Joergen Aa. Jensen;
-C based on memchk from 17-Mar-1989 Hans Joergen Aa. Jensen
+C MEMDUMP 28-Dec-2020 Hans Jørgen Aa. Jensen;
+C based on memchk from 17-Mar-1989 Hans Jørgen Aa. Jensen
 C
 C list memory allocations from WORK(KFIRST) and
 C check if the memory allocation IDs are intact

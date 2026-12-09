@@ -81,7 +81,7 @@ C
 C  /* Deck averss */
       SUBROUTINE AVERSS (VECS,NVDIM,NVSIM)
 C
-C 7-Jul-1992 Hans Joergen Aa. Jensen + Hinne Hettema
+C 7-Jul-1992 Hans Jørgen Aa. Jensen + Hinne Hettema
 C
 C Purpose: Average degenerate super symmetries
 C          (which are different components of a degenerate irrep).
@@ -302,7 +302,7 @@ C
 C  /* Deck AVESET_1 */
       SUBROUTINE AVESET_1(CMO,TKMO,NDEGSS,WRK,KFREE,LFREE)
 C
-C Written 29-Jun-1992 Hans Joergen Aa. Jensen and Hinne Hettema
+C Written 29-Jun-1992 Hans Jørgen Aa. Jensen and Hinne Hettema
 C
 C Purpose:
 C  Find super symmetry and degeneracy of molecular orbitals in CMO
@@ -1710,7 +1710,7 @@ C
 C  /* Deck aveprt */
       SUBROUTINE AVEPRT(LUPRI)
 C
-C     7-Jul-92 Hinne Hettema and Hans Joergen Aa. Jensen.
+C     7-Jul-92 Hinne Hettema and Hans Jørgen Aa. Jensen.
 C     Revised 15-Jul-1993 hjaaj
 C     Purpose : write supersymmetry information
 C
@@ -1806,7 +1806,7 @@ C        --- we have a degeneracy to other supersym.(s)
 C  /* Deck avechk */
       SUBROUTINE AVECHK(INPERR)
 C
-C 14-Jul-1992 Hinne Hettema and Hans Joergen Aa. Jensen.
+C 14-Jul-1992 Hinne Hettema and Hans Jørgen Aa. Jensen.
 C
 C Purpose: Check supersymmetry information which has been built up
 C          up till now.

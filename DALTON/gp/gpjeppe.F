@@ -34,7 +34,7 @@ C  /* Deck ibion */
 C
 C BIONOMIAL COEFFICIENT (M / N ) = IFAC(M)/(IFAC(M-N)*IFAC(N))
 C
-C Revised 2-Jun-1989 Hans Joergen Aa. Jensen to use
+C Revised 2-Jun-1989 Hans Jørgen Aa. Jensen to use
 C    floating point arithmetic, for larger range
 C
 #if defined (VAR_SECSEC)

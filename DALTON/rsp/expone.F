@@ -22,7 +22,7 @@ C
 C Calculate average value (expectation value) of properties
 C specified with .PROPAV under **RESPONS
 C
-C Revised Mar 2003 Hans Joergen Aa. Jensen
+C Revised Mar 2003 Hans Jørgen Aa. Jensen
 C
 #include "implicit.h"
 #include "priunit.h"
@@ -134,7 +134,7 @@ C
 C Calculate average value (expectation value) of property
 C with label LBL_1AVE on AOPROPER
 C
-C Revised March 2003, Hans Joergen Aa. Jensen.
+C Revised March 2003, Hans Jørgen Aa. Jensen.
 C
 #include "implicit.h"
 #include "priunit.h"
@@ -193,7 +193,7 @@ C Calculate average value (expectation value) of 2-electron property
 C built from two one-electron operators
 C with labels LBL_2AVE(1:2) on AOPROPER
 C
-C Augus 2011, Hans Joergen Aa. Jensen.
+C Augus 2011, Hans Jørgen Aa. Jensen.
 C
 #include "implicit.h"
 #include "priunit.h"

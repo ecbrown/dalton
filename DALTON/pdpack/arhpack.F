@@ -513,7 +513,7 @@ C
 C  /* Deck ddotm */
       FUNCTION DDOTM(NU,NV,NRDIMA,U,A,V)
 C
-C 28-Feb-1989 Hans Joergen Aa. Jensen
+C 28-Feb-1989 Hans Jørgen Aa. Jensen
 C
 C Calculate dot product with metric: DDOTM = ut A v
 C
