@@ -149,6 +149,11 @@
 - Fixed .SRLDA in \*\*WAVE FUNCTIONS: calculations stopped with ".SRFUN not specified". (H. J. Aa. Jensen)
 - Fixed numerical differentiation with frozen orbitals and reduced symmetry: the frozen orbitals from .FROIMP were not found
   (searched for the misspelled .FROINP). (H. J. Aa. Jensen)
+- Fixed CC2 with embedding (PE, QM/MM, dielectric continuum) and finite fields: the [F,T2] term in the amplitude equations
+  and in the Jacobian was transformed with the T1-transformed instead of the MO coefficients, which affected CC2 energies,
+  excitation energies, response properties, and unrelaxed first-order properties (e.g. the dipole moment).
+  Fixed the total energy of coupled cluster calculations (also CCSD) with PE and with QM/MM (NYQMMM): the SCF embedding
+  energy and the embedding contribution from the singles amplitudes were mishandled. (Magnus Bukhave Johansen)
 
 ### Changed
 - Select FCKTRA for MO transformation by default if > 255 basis functions and parallel. (H. J. Aa. Jensen)
