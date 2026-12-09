@@ -40,7 +40,7 @@ C     variables for SRCPBERI
 C     general variables
       character, intent(in) :: SRFTMP*80
       logical :: SETXFUN, SETCFUN
-      integer, parameter :: NXTABLE=21, NCTABLE=36, NXCTABLE=7, maxfld=3
+      integer, parameter :: NXTABLE=20, NCTABLE=33, NXCTABLE=7, maxfld=3
       integer :: lenfld(maxfld), I, J, IXWINT, ICWINT, Nfld
       character(len=23) :: XTABLE(NXTABLE), CTABLE(NCTABLE),
      &                     XCTABLE(NXCTABLE), SRXCFUN, fields(maxfld)
@@ -57,8 +57,7 @@ C     general variables
      &             'SRXPBERI               ','SRXPBEGWS              ', ! 13:14
      &             'LXLDAS                 ','LXLDA                  ', ! 15:16
      &             'LXPBEGWS               ','LXBCK                  ', ! 17:18
-     &             'SRXLDA_C               ','SRXTPSS                ', ! 19:20
-     &             'LRCWPBE                '/                           ! 21:22
+     &             'SRXTPSS                ','LRCWPBE                '/ ! 19:20
       DATA CTABLE /'NULL                   ','SRCLDA                 ', ! 1:2
      &             'SRCGGA                 ','SRCMULO_A              ', ! 3:4
      &             'SRLYPT                 ','SRCWIB                 ', ! 5:6
@@ -66,17 +65,16 @@ C     general variables
      &             'SRCWI4                 ','SRCPBETCS              ', ! 9:10
      &             'SRCPBETCSJ             ','SRCPBERI               ', ! 11:12
      &             'SRCPBELO               ','SRCPBEWI               ', ! 13:14
-     &             'SRCPBEGWSC             ','SRCLDA_S               ', ! 15:16
-     &             'SRCMULO_B              ','SRCMULO_C              ', ! 17:18
-     &             'SRCMULO_D              ','SRCMULO_E              ', ! 19:20
-     &             'SRCMDLDA               ','LNSCLDAS               ', ! 21:22
-     &             'LNSCLDA                ','LSCLDA                 ', ! 23:24
-     &             'LNSCPBEGWS             ','LSCPBEGWS              ', ! 25:26
-     &             'LNCLYP                 ','LSCLYP                 ', ! 27:28
-     &             'SRCLYPRI               ','SRCPBEGWS              ', ! 29:30
-     &             'SRCLDA_C               ','SRCTPSS                ', ! 31:32
-     &             'CPBE                   ','SRCVWN5                ', ! 33:34
-     &             'SRCPW92                ','CVWN5                  '/ ! 35:36
+     &             'SRCMULO_B              ','SRCMULO_C              ', ! 15:16
+     &             'SRCMULO_D              ','SRCMULO_E              ', ! 17:18
+     &             'SRCMDLDA               ','LNSCLDAS               ', ! 19:20
+     &             'LNSCLDA                ','LSCLDA                 ', ! 21:22
+     &             'LNSCPBEGWS             ','LSCPBEGWS              ', ! 23:24
+     &             'LNCLYP                 ','LSCLYP                 ', ! 25:26
+     &             'SRCLYPRI               ','SRCPBEGWS              ', ! 27:28
+     &             'SRCTPSS                ','CPBE                   ', ! 29:30
+     &             'SRCVWN5                ','SRCPW92                ', ! 31:32
+     &             'CVWN5                  '/                           ! 33
 
 C K. Sharkas and J. Toulouse beg
 C List of lambda-dependent complement density functionals for linear separation of the electron-electron interaction.
@@ -195,7 +193,7 @@ C Short-range TPSS functional
       DO I = 1, NXTABLE
         IF (XTABLE(I) .EQ. SRXFUN) THEN
           GO TO (101,102,103,104,105,106,107,108,109,110,111,112,113,
-     &           114,115,116,117,118,119,120,121),I
+     &           114,115,116,117,118,120,121),I
         END IF
       END DO
       SETXFUN = .FALSE.
@@ -270,10 +268,6 @@ C  Complement exchange PBE functional (KS 08-08-11)
 C Complement Beck exchange functional (KS 08-08-11)
 118   DOLAX_GGABCK = .TRUE.
       GO TO 15
-C Short-range spin-dependent exchange LDA functional to fit with LDA (edh 10-02-16)
-119   DOSRX_LDA = .TRUE.
-      ISJT    = .TRUE.
-      GO TO 15
 C Short-range TPSS exchange functional (erk 27 aug. 18)
 120   DOSRX_TPSS   = .TRUE.
       ISJT         = .TRUE.
@@ -289,8 +283,8 @@ C Short-range wPBE exchange functional (erk 27 feb. 19)
       DO I = 1, NCTABLE
         IF (CTABLE(I) .EQ. SRCFUN) THEN
           GO TO (201,202,203,204,205,206,207,208,209,210,211,212,213,
-     &           214,215,216,217,218,219,220,221,222,223,224,225,226,
-     &           227,228,229,230,231,232,233,234,235,236),I
+     &           214,217,218,219,220,221,222,223,224,225,226,227,228,
+     &           229,230,232,233,234,235,236),I
         END IF
       END DO
       SETCFUN = .FALSE.
@@ -358,14 +352,6 @@ C     Weighted interpolation
 214   DOSRC_PBEWI = .TRUE.
       ISJT    = .TRUE.
       GO TO 20
-C Short-range correlation PBE function of GWS (JT 11-08-09)
-215   DOSRC_PBEGWS = .TRUE.
-      ISJT         = .TRUE.
-      GO TO 20
-C Short-range spin-dependent correlation LDA function (JT 18-08-09)
-216   DOSRC_LDA = .TRUE.
-      ISJT    = .TRUE.
-      GO TO 20
 C     SRCMULO_B :
 C Short-range LDA type correlation functional with lokal mu value
 C of mu=2*sqrt(alpha/pi)/sqrt(r_s)
@@ -426,10 +412,6 @@ C Rational interpolation LYP functional
 C Modified short-range spin-dependent correlation PBE functional of GWS (edh 21-03-15)
 230   DOSRC_PBEGWS = .TRUE.
       ISJT    = .TRUE.
-      GO TO 20
-C Short-range spin-dependent correlation LDA functional w. PW92 param. (edh 29-03-15)
-231   DOSRC_LDA_PW92 = .TRUE.
-      ISJT           = .TRUE.
       GO TO 20
 C Short-range TPSS spin-unpolarized correlation functional (erk 03 sep. 18)
 232   DOSRC_TPSS   = .TRUE.
