@@ -1206,7 +1206,10 @@ C
       IF (NSSHA .GT. 0) THEN
          IOFFA = IORB(ISYMA) + NOCC(ISYMA)
          DO 105 IA = IOFFA + 1, IOFFA + NSSHA
-            INDXO = KLWOP(ICW,ICH(IA))
+C           Dec 2026 hjaaj: was KLWOP(ICW,ICH(IA)), but ICH is zero
+C           for secondary orbitals (out-of-bounds index, SIGSEGV);
+C           second index of KLWOP is ISW - NISHT (see MAKE_KLWOP).
+            INDXO = KLWOP(ICW,ISW(IA)-NISHT)
             IF (INDXO.GT.0) THEN
                ORDIAG(INDXO) = ORDIAG(INDXO) - D4*H2CD(IA,IA)
             END IF
@@ -1476,7 +1479,7 @@ C
       END
 C  /* Deck grad */
       SUBROUTINE GRAD (CREF,CMO,INDXCI,DV,PV,FC,FV,FQ,FCAC,H2AC,
-     *                 G,EMCMY,EMCACT,WRK,LFREE)
+     *                 G,EMCMY,EMCACT,NODIAG,WRK,LFREE)
 C
 C Revisions:
 C   15-May-1984 hjaaj
@@ -1495,6 +1498,10 @@ C
 C Input:
 C   CREF, the CI vector for the current expansion point (CEP).
 C   CMO, the orbitals for the CEP
+C   NODIAG, if true: do not calculate the diagonal of the CI matrix
+C           and the orbital Hessian, and do not write them to LUIT2
+C           (Dec 2026 hjaaj: e.g. first order update iterations,
+C           where the diagonal is not needed; saves time for large CI)
 C
 C Output:
 C   EMCACT, active energy of the CEP.
@@ -1521,6 +1528,7 @@ C
       REAL*8  FCAC(NNASHX,*),H2AC(*)
       REAL*8  G(*), WRK(LFREE)
       INTEGER INDXCI(*)
+      LOGICAL NODIAG
 C
 C -- local constants
 C
@@ -1593,17 +1601,11 @@ C Test if WRK is big enough:
       IF (KLAST.GT.LFREE) CALL ERRWRK('GRAD',-KLAST,LFREE)
 C
 C ******************************************************************
-C
-      FULODG = FLAG(12)
-      AVEODG = .NOT.FULODG
-C
-C ******************************************************************
 C Step 1: calculate one- and two-electron density matrices for
 C         active orbital indices.
 C
 C
       CALL GETTIM (T0,W0)
-      IF (NWOPT.EQ.0) FULODG = .FALSE.
       IF (NASHT.EQ.0) GO TO 1999
       IF (NASHT .EQ. 1 .AND. NACTEL .LT. 2) THEN
          DV(1,1) = NACTEL
@@ -1702,6 +1704,9 @@ C
             END IF
          END IF
       END IF
+C     no 2-el. contributions to orbital Hessian diagonal if NODIAG
+C     (FULODG also used in step 4 below)
+      FULODG = FLAG(12) .AND. NWOPT .GT. 0 .AND. .NOT. NODIAG
       IF (NASHT .GT. 1 .AND. .NOT. HSROHF) THEN
          CALL GETH2(DV,PV,H2AC,FQ,WRK(KORDIA),FULODG,
      &              WRK(KW3),LW3)
@@ -1750,8 +1755,9 @@ C ******************************************************************
 C Step 4: calculate Fock matrix contributions to the diagonal of the
 C         orbital Hessian.
 C
-      IF (NWOPT .GT. 0) THEN
+      IF (NWOPT .GT. 0 .AND. .NOT. NODIAG) THEN
          IF (HSROHF) CALL DAXPY(NNORBT,-D1,FV,1,FC,1)
+         AVEODG = .NOT.FULODG
          CALL ORDIAG(DV,PV,FC,FV,FQ,H2AC,WRK(KORDIA),
      &               AVEODG,IPRSIR)
 C        CALL ORDIAG(DV,PV,FC,FV,FQ,H2AC,DIAG,AVEODG,IPRINT)
@@ -1868,13 +1874,15 @@ C ******************************************************************
 C Step 5c: Write diagonal of orbital Hessian to LUIT2
 C
  5999 CONTINUE
-      REWIND LUIT2
-      IF (NWOPT .GT. 0) THEN
-         WRITE (LUIT2) TABLE(1),TABLE(1),TABLE(1),TABLE(2)
-         NWOPX = MAX(4,NWOPT)
-         CALL WRITT (LUIT2,NWOPX,WRK(KORDIA))
+      IF (.NOT. NODIAG) THEN
+         REWIND LUIT2
+         IF (NWOPT .GT. 0) THEN
+            WRITE (LUIT2) TABLE(1),TABLE(1),TABLE(1),TABLE(2)
+            NWOPX = MAX(4,NWOPT)
+            CALL WRITT (LUIT2,NWOPX,WRK(KORDIA))
+         END IF
+         WRITE (LUIT2) TABLE(1),TABLE(1),TABLE(1),TABLE(3)
       END IF
-      WRITE (LUIT2) TABLE(1),TABLE(1),TABLE(1),TABLE(3)
 C
 C ******************************************************************
 C
@@ -1884,7 +1892,8 @@ C ******************************************************************
 C Step 6: calculate the CI part of the gradient.
 C
       IF (NCONF.GT.1) THEN
-         CALL CIDIAG(LSYM,.FALSE.,FCAC,H2AC,INDXCI,G,WRK(KWRK4),LWRK4)
+         IF (.NOT. NODIAG)
+     &   CALL CIDIAG(LSYM,.FALSE.,FCAC,H2AC,INDXCI,G,WRK(KWRK4),LWRK4)
 C        CALL CIDIAG(ICSYM,NOH2,FCAC,H2AC,XNDXCI,DIAGC,WRK,LFREE)
          CALL CIGRAD(CREF,FCAC,H2AC,INDXCI,
      *               G,EMCACX,WRK(KWRK4),LWRK4)
@@ -2284,11 +2293,13 @@ C                      - PV(kx,ly) (kx|ly) - PV(lx,ky) (lx|ky)
 C                      - PV(kl,xy) (kl|xy) )
 C                  + 4 ( PV(ll,xy) (kk|xy) + PV(kk,xy) (ll|xy) ) ]
 C
+C         Dec 2026 hjaaj: the parenthesis was closed after the third
+C         term, i.e. the last two terms were not multiplied by 8.
           TERM = TERM +  D8*(PV(NLY,NLX)*H2AC(NKY,NKX)
      &                     + PV(NKY,NKX)*H2AC(NLY,NLX)
-     &                     - PV(NLY,NKX)*H2AC(NKY,NLX))
+     &                     - PV(NLY,NKX)*H2AC(NKY,NLX)
      &                     - PV(NKY,NLX)*H2AC(NLY,NKX)
-     &                     - PV(NXY,NLK)*H2AC(NXY,NLK)
+     &                     - PV(NXY,NLK)*H2AC(NXY,NLK))
      &                +  D4*(PV(NXY,NLL)*H2AC(NXY,NKK)
      &                     + PV(NXY,NKK)*H2AC(NXY,NLL))
   200     CONTINUE
@@ -2744,7 +2755,21 @@ C
       CALL GETTIM (T0,W0)
 C
       IF (ADDSRI) THEN
-         call quit('UPDGRD not implemented yet for srDFT')
+         IF (ICTL .NE. 0) THEN
+            call quit('UPDGRD not implemented yet for srDFT')
+         END IF
+C        Dec 2026 hjaaj: for srDFT use GRAD, which has the
+C        srDFT contributions to energy and gradient.
+C        (NODIAG true: Hessian diagonal not needed.)
+         KFCAC = 1
+         KH2AC = KFCAC + 2*NNASHX
+         KWG   = KH2AC + NNASHX*NNASHX
+         LWG   = LFREE - KWG
+         IF (LWG .LE. 0) CALL ERRWRK('UPDGRD srDFT',KWG,LFREE)
+         CALL GRAD(CREF,CMO,INDXCI,DV,PV,FC,FV,FQ,WRK(KFCAC),
+     &             WRK(KH2AC),G,EMCMY,EMCACT,.TRUE.,WRK(KWG),LWG)
+         CALL QEXIT('UPDGRD')
+         RETURN
       END IF
 C
       IF (ICTL.EQ.0) THEN
@@ -2978,6 +3003,10 @@ C
      *               INDXCI,G,EMCACX,WRK(KWRK4),LWRK4)
 C        CALL CIGRAD(CREF,FCAC,H2AC,INDXCI,
 C    *               GCI,EMCACT,WRK,LFREE)
+C        Dec 2026 hjaaj: no orbital rotations: DV and PV are not
+C        calculated above (zero), use the active energy from CIGRAD
+C        (EMCACT was zero, giving wrong energies in update iterations).
+         IF (NWOPT .EQ. 0) EMCACT = EMCACX
          IF (SRDFT_SPINDNS) THEN
             KGS_CI = KWRK4
             KWRK5  = KGS_CI + NCONF

@@ -65,6 +65,7 @@ C
       PARAMETER (MAXBCK = 5)
       PARAMETER (FAKABS = 0.40D0, STPABS = 0.20D0)
       PARAMETER (STPLCL = 0.15D0, SHFLCL = 1.D-3)
+      PARAMETER (MXUPST = 2) ! max. number of update stagnations
       PARAMETER (D0 = 0.D0, D1 = 1.D0, D2 = 2.0D0)
 #include "iratdef.h"
 #include "dummy.h"
@@ -96,6 +97,7 @@ C
 #include "cbihr2.h"
 #include "cbirea.h"
 #include "r12int.h"
+#include "infind.h"
 C------------------------
 #include "dfterg.h"
 #include "dftcom.h"
@@ -104,8 +106,10 @@ C
 C *** local:
       CHARACTER*8 STAR8, RTNLBL(2)
       CHARACTER*8 WF_TYPE
-      LOGICAL ABSORP, UPDATE, SOLVNT, GEOWLK, RHF_CALC, FIRSTO, TRACIS
-      LOGICAL CHKSTP, DONR, NRALW,   LOCAL
+      LOGICAL ABSORP, UPDATE, SOLVNT, GEOWLK, RHF_CALC, FIRSTO, TRCNO1
+      LOGICAL CHKSTP, DONR, NRALW,   LOCAL, UPDOK, AFTUPD, LSAV12
+      LOGICAL ACTACT, NODIAG
+      CHARACTER*6 CNOLB1
 C *** data:
       DATA STAR8/'********'/
 C
@@ -126,17 +130,29 @@ C
             len_WF_TYPE = 8
          ELSE IF (DODFT) THEN
 C           Libxc supplies the second-order LDA/GGA or meta-GGA kernel.
-            CALL DFT_REQUIRE_QC()
+C           (Dec 2026 hjaaj: not needed for first order optimization,
+C            which only needs energy and gradient)
+            IF (.NOT. FLAG(19)) CALL DFT_REQUIRE_QC()
             IF (NASHT.GT.0 .AND. .NOT.HSROHF)
      &         CALL QUIT('QC-DFT requires HSROHF orbitals')
-            WF_TYPE = 'QC-DFT'
-            len_WF_TYPE = 6
+            IF (flag(19)) THEN ! first-order
+               WF_TYPE = 'DFT'
+               len_WF_TYPE = 3
+            ELSE
+               WF_TYPE = 'QC-DFT'
+               len_WF_TYPE = 6
+            END IF
          ELSE IF (HSROHF) THEN
             WF_TYPE = 'HSROHF'
             len_WF_TYPE = 6
          ELSE
-            WF_TYPE = 'QC-HF'
-            len_WF_TYPE = 5
+            IF (flag(19)) THEN ! first-order
+               WF_TYPE = 'RHF'
+               len_WF_TYPE = 3
+            ELSE
+               WF_TYPE = 'QC-HF'
+               len_WF_TYPE = 5
+            END IF
          END IF
       ELSE IF (DOMCSRDFT) THEN
          WF_TYPE = 'MC-srDFT'
@@ -195,13 +211,55 @@ C     If FLAG(39) always NR (e.g. for core hole calculations /860515-hj)
 C     921028-hjaaj: FLAG(39) copied to local variable, because
 C     it may be reset to true in local region
       NRALW  = FLAG(39)
+C     NUPDST: number of stagnations of update (SIRUPD); after a
+C     stagnation NEO iterations until the local region is reached
+C     again, after MXUPST stagnations no more switches to UPDATE
+      NUPDST = 0
+C     AFTUPD: gradient for SIRIFC after converged update iterations
+      AFTUPD = .FALSE.
       DONR   = NRALW
-      UPDATE = FLAG(19)
+C     Dec 2026 hjaaj: ACTACT true if active-active orbital rotations
+C     (RAS, .ACTROT). They are nearly redundant with the CI parameters,
+C     giving soft coupled directions which the diagonal preconditioner
+C     of the update method does not describe (rsp_dckerr, geoopt_dckerr:
+C     stagnation of .UPDATE, no convergence with .1STORDER). Therefore
+C     no update method (.1STORDER or .UPDATE) with such rotations.
+      ACTACT = .FALSE.
+      DO IG = 1, NWOPT
+         IF (IOBTYP(JWOP(1,IG)) .EQ. JTACT .AND.
+     &       IOBTYP(JWOP(2,IG)) .EQ. JTACT) ACTACT = .TRUE.
+      END DO
+      IF (ACTACT .AND. (FLAG(19) .OR. .NOT. FLAG(37))) THEN
+         WRITE (LUPRI,'(/A/A)')
+     &   ' INFO: first order (update) optimization is not used because'
+     &   //' of active-active',' orbital rotations (RAS or .ACTROT);'
+     &   //' NEO optimization is used.'
+      END IF
+      UPDATE = FLAG(19) .AND. .NOT. ACTACT
+C     Dec 2026 hjaaj: .1STORDER for excited states. The update method
+C     minimizes, and for ISTATE .gt. 1 it usually slides towards a lower
+C     state instead of converging. It may work for a second state
+C     dominated by a HOMO-LUMO excitation (warning), but not for
+C     higher states (abort).
+      IF (UPDATE .AND. ISTATE .GT. 2) THEN
+         WRITE (LUPRI,'(/A,I3,A/A)')
+     &   ' ERROR: .1STORDER is not possible for excited state no.',
+     &   ISTATE,'.',
+     &   '   Use the default NEO optimization (remove .1STORDER).'
+         CALL QUIT('.1STORDER not possible for .STATE .gt. 2')
+      ELSE IF (UPDATE .AND. ISTATE .EQ. 2) THEN
+         NWARN = NWARN + 1
+         WRITE (LUPRI,'(/A/A/A/A)')
+     &   ' **WARNING** .1STORDER requested for excited state no. 2.',
+     &   '   The first order method may converge if the state is'//
+     &   ' dominated by a HOMO-LUMO',
+     &   '   excitation, otherwise it usually collapses towards the'//
+     &   ' ground state;',
+     &   '   the default NEO optimization is recommended.'
+      END IF
 C     FIRSTO: first order optimization from start (.1STORDER),
 C             i.e. no second order NEO iteration before SIRUPD
-      FIRSTO = FLAG(19)
-C     TRACIS: .TRACI temporarily switched off for UPDATE in local region
-      TRACIS = .FALSE.
+      FIRSTO = UPDATE
       ITRLSV = ITRLVL
       LTRLVL = -999
       NWOPS  = NWOPH
@@ -327,8 +385,8 @@ C
             flush(LUPRI)
          END IF
       END IF
-      CALL OPTST(WRK(KCINDX),WRK(KWRK10),LWRK10)
-C     CALL OPTST(INDXCI,WRK,LFREE)
+      CALL OPTST(WRK(KCINDX),WRK(KWRK10),LWRK10,TRCNO1,CNOLB1)
+C     CALL OPTST(INDXCI,WRK,LFREE,TRCNO,CNOLBL)
       ITRLVL = JTRLVL
 C
 C     set parameters
@@ -413,6 +471,24 @@ C
       IINFO(:) = 0
       IINFO(1) = ITMAC
       SHFLVL = D0
+C
+C     Dec 2026 hjaaj: transformation to natural orbitals (.TRACI) of
+C     the CI vectors and orbitals on SIRIUS.RST from previous macro
+C     iteration (or from OPTST: TRCNO1), before the integral
+C     transformation, if NEO or NR iteration, or the first iteration
+C     of .1STORDER (FIRSTO, SIRUPD starts with diagonal Hessian);
+C     not for UPDATE after NEO, which needs NEWORB = exp(-ROTKAPPA)
+C     OLDORB, nor after absorption.
+C
+      IF ((.NOT. UPDATE .OR. FIRSTO) .AND. ITABS .LE. 0) THEN
+         IF (TRCNO1) THEN
+            CALL SIRTRC(CNOLB1,WRK(KCMO),WRK(KCINDX),WRK(KWRK10),LWRK10)
+         ELSE IF (FLAG(15)) THEN
+            CALL SIRTRC('      ',WRK(KCMO),WRK(KCINDX),
+     &                  WRK(KWRK10),LWRK10)
+         END IF
+      END IF
+      TRCNO1 = .FALSE.
 C
 C     First retrieve orbitals :
 C
@@ -516,21 +592,25 @@ C
      &   ' Fock matrix screening setting for this macro iteration: 10^('
      &   ,-IFTHRS,')'
       END IF
-      IF (.NOT.UPDATE .OR. FIRSTO) THEN
-C        ... FIRSTO: GRAD writes diagonal Hessian to LUIT2 for SIRUPD
-         CALL GRAD (WRK(KCREF),WRK(KCMO),WRK(KCINDX),WRK(KDV),
-     &              WRK(KPV),WRK(KFC),WRK(KFV),WRK(KFQ),WRK(KFCAC),
-     &              WRK(KH2AC),WRK(KGTOT),EMY,EACTIV,
-     &              WRK(KWRKG),LWRKG)
-C        CALL GRAD (CREF,CMO,INDXCI,DV,PV,FC,FV,FQ,
-C    *              FCAC,H2AC,G,EMY,EACTIV,WRK,LFREE)
-      ELSE
-         CALL UPDGRD(0,WRK(KCREF),WRK(KCMO),WRK(KDV),WRK(KPV),
-     &               WRK(KGTOT),EMY,EACTIV,WRK(KFC),WRK(KFV),WRK(KFQ),
-     &               DUMMY,WRK(KCINDX),WRK(KWRKG),LWRKG)
-C        CALL UPDGRD(IGRTYP,REF1,CMO1,DV,PV,GRD,EMY,
-C    *               EACTIV,FC,FV,DIAOR,INDXCI,WRK,LFREE)
-      END IF
+C     ... FIRSTO: GRAD writes diagonal Hessian to LUIT2 for SIRUPD
+C     Dec 2026 hjaaj: after converged update iterations only level 0
+C     MO integrals are available, not enough for the exact orbital
+C     Hessian diagonal (.EXACTDIAGONAL, FLAG(12)); use the Fock type
+C     diagonal for SIRIFC (NXTH2M error before).
+C     Dec 2026 hjaaj: GRAD also in update iterations (was UPDGRD),
+C     but without the Hessian diagonals (NODIAG), which are not
+C     needed by SIRUPD and must not overwrite those on LUIT2.
+      NODIAG = UPDATE .AND. .NOT. FIRSTO
+      LSAV12 = FLAG(12)
+      IF (AFTUPD) FLAG(12) = .FALSE.
+      CALL GRAD (WRK(KCREF),WRK(KCMO),WRK(KCINDX),WRK(KDV),
+     &           WRK(KPV),WRK(KFC),WRK(KFV),WRK(KFQ),WRK(KFCAC),
+     &           WRK(KH2AC),WRK(KGTOT),EMY,EACTIV,NODIAG,
+     &           WRK(KWRKG),LWRKG)
+      FLAG(12) = LSAV12
+      AFTUPD   = .FALSE.
+C     CALL GRAD (CREF,CMO,INDXCI,DV,PV,FC,FV,FQ,
+C    *           FCAC,H2AC,G,EMY,EACTIV,NODIAG,WRK,LFREE)
 C
 C     Embedding contributions to energy and gradient
 C     (ESOLT is saved in /INFOPT/)
@@ -699,40 +779,46 @@ C        NB! Only disable DONR if not flag(39) ".NR ALWAYS"
 C         if ( update ) then this is local update,
 C           otherwise CHKSTP would be false
             RATCHK = ABS(DINFO(6) - D1)
-            IF (RATCHK .GT. 0.02) THEN
+C           Dec 2026 hjaaj: 0.03 (was 0.02); 0.05 was slower for
+C           naphthalene cc-pVTZ because each update iteration costs a
+C           level 0 transformation, which with FCKTRA costs as much as
+C           the COUL part of a second order transformation.
+C           TODO: reconsider when FCKTRA_AB_TO_MO has been improved
+C           (it always does an (oo|gg) transformation, also for level 0).
+            RATCHK_local = 0.03d0
+            IF (RATCHK .GE. RATCHK_local) THEN
                IF (UPDATE) THEN
-                   WRITE (LUPRI,'(/A,F10.5/A)')
-     &     ' Local UPDATE disabled because 0.02 .lt. abs(ratio-1) =',
-     &            RATCHK, ' We must therefore recalculate gradient.'
+                  WRITE (LUPRI,'(/A,F8.5,A,F10.5/A)')
+     &     ' Local UPDATE disabled because',RATCHK_local,
+     &     ' .le. abs(ratio-1) =',RATCHK,
+     &     ' Second-order integrals and Hessian diagonals',
+     &     ' are therefore calculated for a NEO step.'
                   UPDATE = .FALSE.
-                  DONR = NRALW
-Chj-sep99: next 3 lines work, the rest from go to 100 to 'ELSE' does not, why???
-                  CHKSTP = .FALSE.
-                  itrlvl = itrlsv
-                  go to 100
-Chj-sep99: previous 3 lines work, the rest from go to 100 to 'ELSE' does not, why???
-#ifdef HJ_CHECK_LATER
-                  IF (ITRLSV .GT. ITRLVL) THEN
+                  DONR   = NRALW
+                  IF (ITRLSV .GT. LTRLVL) THEN
 C                    need higher int. transf. level for NEO/NR
                      ITRLVL = ITRLSV
                      JTRLVL = ITRLVL
-                     CALL TRACTL(JTRLVL,WRK(KCMO),WRK(KWRK10),LWRK10)
+                     CALL TRACTL(JTRLVL,WRK(KCMO),WRK(KWRKG),LWRKG)
                      LTRLVL = JTRLVL
                   END IF
+                  ITRLVL = ITRLSV
+C                 Same CI vector and orbitals: recalculate with GRAD
+C                 for the Hessian diagonals on LUIT2 (and H2AC, FQ
+C                 etc. with the new integrals). No SIRTRC here.
                   CALL GRAD (WRK(KCREF),WRK(KCMO),WRK(KCINDX),WRK(KDV),
      *                  WRK(KPV),WRK(KFC),WRK(KFV),WRK(KFQ),WRK(KFCAC),
-     *                  WRK(KH2AC),WRK(KGTOT),EMY,EACTIV,
+     *                  WRK(KH2AC),WRK(KGTOT),EMY,EACTIV,.FALSE.,
      &                  WRK(KWRKG),LWRKG)
                   IF (EMBEDDING) CALL GRAD_EMBEDDING(WRK(KCREF),
      &               WRK(KCMO),WRK(KCINDX),WRK(KDV),WRK(KGTOT),
      &               ESOLT,WRK(KERLM),WRK(KWRKG),LWRKG)
-#endif
                ELSE IF (ISTATE .EQ. 1) THEN
                ! we cannot go back to NEO if excited state - info about
                ! the lower lying roots has been lost
-                  WRITE (LUPRI,'(/A,F10.5)')
-     &            ' Local NR disabled because 0.02 .lt. abs(ratio-1) =',
-     &            RATCHK
+                  WRITE (LUPRI,'(/A,F8.5,A,F10.5)')
+     &            ' Local NR disabled because',RATCHK_local,
+     &            ' .le. abs(ratio-1) =',RATCHK
                   DONR = .FALSE.
                END IF
             END IF
@@ -831,10 +917,6 @@ C
          ITRLVL = 0
          NWOPH  = NWOPT
          NVARH  = NVAR
-C        Nov 2026 hjaaj: restore .TRACI, SIRUPD transforms to natural
-C        orbitals after the last update iteration
-         IF (TRACIS) FLAG(15) = .TRUE.
-         TRACIS = .FALSE.
          CALL DCOPY(NCONF,WRK(KCREF),1,WRK(KREFU),1)
          CALL DCOPY(NVAR,WRK(KGTOT),1,WRK(KGRDU),1)
 C        write statistics record for this macro iteration now,
@@ -858,6 +940,11 @@ C    &               WRK,LFREE)
          UPDATE = .FALSE.
          IINFO(1) = -999 ! do not write record at 700,
 !        record for this macro iteration written before SIRUPD
+         IF (ICONV .LT. 0) THEN
+C           Dec 2026 hjaaj: stagnation of update (SIRUPD)
+            ICONV  = 0
+            NUPDST = NUPDST + 1
+         END IF
          IF (ICONV .GT. 0) THEN
             IF (FLAG(25)) THEN
                WRITE (LUPRI,'(//A/)')
@@ -865,7 +952,7 @@ C    &               WRK,LFREE)
                ICONV    = 0
                UPDATE   = .FALSE.
 C              Nov 2026 hjaaj: the level 0 integrals from the last
-C              update iteration are OK for GRAD, unless SIRSAV in SIRUPD
+C              update iteration are OK for GRAD, unless SIRTRC in SIRUPD
 C              has transformed to natural orbitals (FLAG(15)). In that case
 C              a level 0 transformation for these orbitals is done here.
 C              (MCSCF is converged, so higher levels are not needed.)
@@ -874,6 +961,7 @@ C              (MCSCF is converged, so higher levels are not needed.)
                   CALL TRACTL(JTRLVL,WRK(KCMO),WRK(KWU),LWU)
                END IF
                FLAG(14) =.TRUE. ! integral transformation not needed
+               AFTUPD   =.TRUE.
                GO TO 700
             END IF
             GO TO 800
@@ -898,6 +986,17 @@ C ************************************************************
 C     second order step
 C ************************************************************
 C
+C
+C     Dec 2026 hjaaj: UPDOK: switch to UPDATE in local region requested
+C     (.UPDATE) and possible: ground state, one root, no core hole
+C     (NEO cannot be resumed after UPDATE for more roots, and
+C     the update would not stay on an excited or core hole state),
+C     and not .NR ALWAYS (e.g. for saddle points), and not after
+C     MXUPST stagnations of the update in this optimization, and
+C     not with active-active rotations (ACTACT, see above).
+      UPDOK = .NOT. FLAG(37) .AND. ISTATE .EQ. 1 .AND. NROOTS .EQ. 1
+     &        .AND. NUPDST .LT. MXUPST .AND. .NOT. ACTACT
+     &        .AND. .NOT. CORHOL .AND. .NOT. CORRLX .AND. .NOT. NRALW
 C
       IF (DONR) THEN
          CALL SIRNR (WRK(KCREF),WRK(KGTOT),WRK(KCMO),WRK(KCINDX),
@@ -962,8 +1061,8 @@ C
 C     Test if switch to update method or switch to NR linear equations
 C     (condition: local region, defined as step .le. STPLCL*RTRUST)
 C
-      IF (.NOT. DOMCSRDFT) THEN
       ! Oct 2019 hjaaj: DONR is not working for excited state MCsrDFT ...
+      ! Dec 2026 hjaaj: ... but UPDATE is (gradient fully implemented)
       IF (.NOT.FLAG(37) .OR. .NOT.FLAG(38) .OR. .NOT.NRALW) THEN
 C     If (not noupdate or not neo_always or not nr_always) then
          LOCAL = (STPLEN .LT. STPLCL*RTRUST .AND. STPC .LT. STPO)
@@ -974,22 +1073,13 @@ C     If (not noupdate or not neo_always or not nr_always) then
          LOCAL = LOCAL .AND. (ABS(SHFLVL) .LT. SHFLCL)
          LOCAL = LOCAL .AND. ITBCK .EQ. 0
          IF ( LOCAL ) THEN
-            IF (.NOT. FLAG(37) .AND. FLAG(15)) THEN
-C              Nov 2026 hjaaj: UPDST needs NEWORB = exp(-ROTKAPPA) OLDORB,
-C              which is not true after transformation to natural orbitals
-C              in SIRSAV; switch off .TRACI and activate UPDATE after
-C              the next NEO iteration.
-               WRITE (LUPRI,'(/A/A)') ' Local region, transformation'//
-     &         ' to natural orbitals (.TRACI) switched off,',
-     &         ' UPDATE will be activated after next NEO iteration'
-               FLAG(15) = .FALSE.
-               TRACIS   = .TRUE.
-            ELSE IF (.NOT. FLAG(37)) THEN
+            IF (UPDOK) THEN
                WRITE (LUPRI,'(/A)') ' Local region, UPDATE activated'
                UPDATE = .TRUE.
                DONR   = .FALSE.
                ITRLVL = 0
-            ELSE IF (.NOT. FLAG(38) .AND. ISTATE .GT. 1) THEN
+            ELSE IF (.NOT. FLAG(38) .AND. ISTATE .GT. 1
+     &               .AND. .NOT. DOMCSRDFT) THEN
 C              ... no reason to switch to NR for ground state
                IF (.NOT.DONR)
      &            WRITE (LUPRI,'(/A)') ' Local region, DONR activated'
@@ -1001,7 +1091,6 @@ C              ... no reason to switch to NR for ground state
             END IF
          END IF
       END IF
-      END IF ! IF (.NOT. DOMCSRDFT) THEN
 C
 C save information for final summary print-out
 C
@@ -1099,9 +1188,6 @@ C
 C We have converged...
 C
   800 CONTINUE
-C     restore .TRACI if switched off for an UPDATE which was not started
-      IF (TRACIS) FLAG(15) = .TRUE.
-      TRACIS = .FALSE.
       CALL GETTIM(T_opt, W_opt)
       T_opt = T_opt - T_start
       W_opt = W_opt - W_start
@@ -1590,7 +1676,7 @@ C *** end of subroutine RHFENR
 C
       END
 C  /* Deck optst */
-      SUBROUTINE OPTST (INDXCI,WRK,LFREE)
+      SUBROUTINE OPTST (INDXCI,WRK,LFREE,TRCNO,CNOLBL)
 C
 C  Written december 83 by Hans Joergen Aa. Jensen and Hans Agren
 C  Revisions:
@@ -1712,6 +1798,9 @@ C *** Go to appropriate section to obtain start guess for CI vectors
 C     (as specified with the input parameter ICI0 (here ICSTRT))
 C     However, if RHF or NCONF.eq.1, simply write CREF(1) = D1 to LUIT1
 C
+C     Dec 2026 hjaaj: transformation to natural orbitals (.TRACI or
+C     ICI0 .ge. 100) is now done by SIRTRC in the first macro
+C     iteration in SIROPT, OPTST only returns TRCNO and CNOLBL.
       IF (HFCALC) THEN
          ICSTRT = MOD(ICSTRT,100)
          IF (ICSTRT .EQ. 1) ICSTRT = -1
@@ -2024,6 +2113,15 @@ C        2) if (absorption) check if absorption switched off
           CALL QUIT(
      &    '(OPTST) Error, restart information not found on SIRIUS.RST.')
          END IF
+         IF (LBLINF(2) .EQ. 'UPDSAVE ') THEN
+C           Dec 2026 hjaaj: restart after update iterations (SIRSAV
+C           'UPDSAVE'): the RESTART record contains only EMCOLD
+C           (previously "input statement requires too much data")
+            READ (LUIT1) EMCOLD
+            WRITE (LUPRI,'(/A,T50,F30.15)')
+     &      ' (OPTST) RESTART after update, Old MCSCF energy:',EMCOLD
+            GO TO 496
+         END IF
          READ (LUIT1) EMCOLD,DEPRED,BETA,RDUMMY,RTRUST,ITMAC
          WRITE (LUPRI,5000) EMCOLD,ITMAC,BETA,RTRUST,EMCOLD+DEPRED
       IF (LBLINF(2) .NE. STAR8) THEN
@@ -2045,8 +2143,7 @@ C           if (not always neo and not always nr) then
      *          ' *** Switched from NEO to NR in a previous iteration.'
          END IF
       END IF
-         TRCNO = .FALSE.
-C        ... no TRCNO when restart, presumably done in prev. iteration
+  496    CONTINUE
       ELSE IF (ICSTRT.EQ.6) THEN
 C        "GEOSAVE" restart
 !hjaaj may2022: NEO also works for excited states
@@ -2117,108 +2214,6 @@ C
          CALL READMO(WRK,7)
          CALL NEWORB(LBLDAT(2),WRK,.FALSE.)
       END IF
-      IF (TRCNO) THEN
-C     -- check if already done, e.g. by CISAVE 900720/hjaaj
-         REWIND (LUIT1)
-         IF (FNDLB2(TABLE(6),LBLINF,LUIT1)) THEN
-            IF (LBLINF(2) .EQ. '(CNOORB)') TRCNO = .FALSE.
-         END IF
-      END IF
-      IF (TRCNO) THEN
-C
-C     -- Transform to natural orbitals --
-C
-         KCMO   = 1
-         KCVECS = KCMO   + NCMOT
-         KAOCC  = KCVECS + LROOTS*NCONF
-         KW31   = KAOCC  + NASHT
-         LW31   = LFREE  - KW31
-         IF (LW31 .LE. 0) CALL ERRWRK('OPTST.SIRCNO',-KW31,LFREE)
-         CALL READMO(WRK(KCMO),9)
-         IF (HFCALC) THEN
-            WRK(KCVECS) = D1
-            ICREF  = 1
-            NCVECS = 1
-            JSTA   = 1
-         ELSE
-            REWIND (LUIT1)
-C           ... search for "STARTVEC"
-            CALL MOLLB2(TABLE(3),LBLINF,LUIT1,LUPRI)
-            READ (LBLINF(1),'(2I4)',ERR=405) LROIT1,JSTA
-            IF (JSTA .LT. 0) THEN
-               ICREF  = 1
-               NCVECS = 1
-               JSTA   = -ISTATE
-            ELSE IF (LROOTS .LT. ISTATE) THEN
-C              ... to handle .NR ALWAYS calculation following
-C                  NEO calculation, e.g. for double core hole.
-               ICREF  = 1
-               NCVECS = 1
-               JSTA   = -ISTATE
-               DO 9005 I = 1,ISTATE-1
-                  READ (LUIT1)
- 9005          CONTINUE
-            ELSE
-               ICREF  = ISTATE
-               NCVECS = LROOTS
-               JSTA   = ISTATE
-            END IF
-            JCVECS = KCVECS
-            DO 9010 I = 1,NCVECS
-               CALL READT(LUIT1,NCONF,WRK(JCVECS))
-               JCVECS = JCVECS + NCONF
- 9010       CONTINUE
-         END IF
-!        set logical flag for new reference CI vector in WRK(KCREF) -
-!        in the interface to lucita we use this info to save/broadcast the new
-!        reference vector on lucita internal sequential/parallel MPI-I/O files
-         vector_exchange_type1                      = 1
-         vector_update_mc2lu_lu2mc((2-1)*vector_exchange_types+
-     &                             vector_exchange_type1) = .true.
-
-         CALL SIRCNO(CNOLBL,NCVECS,ICREF,WRK(KCVECS),
-     *               WRK(KCMO),WRK(KAOCC),INDXCI,WRK(KW31),1,LW31)
-C        CALL SIRCNO(KEYCNO,NCVECS,ICREF,CREF,CMO,AOCC,
-C    *               INDXCI,WRK,KFRSAV,LFRSAV)
-C
-         REWIND (LUIT1)
-         CALL MOLLAB(TABLE(3),LUIT1,LUPRI)
-C        search for "STARTVEC"
-         WRITE (LBLINF(1),'(2I4)') NCVECS,JSTA
-         LBLINF(2) = 'CNOSAVE '
-         BACKSPACE LUIT1
-C        write startvec with new vectors
-         WRITE (LUIT1) STAR8,LBLINF,TABLE(3)
-         JCVECS = KCVECS
-         DO 9020 I = 1,NCVECS
-            CALL WRITT(LUIT1,NC4,WRK(JCVECS))
-            JCVECS = JCVECS + NCONF
- 9020    CONTINUE
-C        write the natural orbitals to LUIT1 label NEWORB
-         LBLINF(2) = '(CNOORB)'
-         WRITE (LUIT1) STAR8,LBLDAT(1),LBLINF(2),TABLE(6)
-         CALL WRITT(LUIT1,NCMOT4,WRK(KCMO))
-         NEWCMO = .TRUE.
-         IF (NASHT .EQ. 1 .OR.
-     &      (CNOLBL .NE. 'ONLYFD' .AND. NASHT .GT. 1)) THEN
-            IF (NASHT.EQ.1) WRK(KAOCC) = NACTEL
-            WRITE (LUIT1) STAR8,LBLDAT(1),LBLINF(2),TABLE(8) ! label NATOCC
-            KOCCUP = KW31
-            CALL DZERO(WRK(KOCCUP),NORBT)
-            DO I = 1, NISHT
-               IX  = ISX(I)
-               WRK(KOCCUP-1+IX) = 2.0D0
-            END DO
-            DO I = 1, NASHT
-               IX = ISX(NISHT+I)
-               WRK(KOCCUP-1+IX) = WRK(KAOCC-1+I)
-            END DO
-            NORBT4 = MAX(NORBT,4)
-            CALL WRITT(LUIT1,NORBT4,WRK(KOCCUP))
-         END IF
-         IF (.NOT.FLAG(34)) FLAG(14) = .FALSE.
-C        if (int.transf. needed in optimization)
-      END IF ! (TRCNO)
 C
 C *** Append label EODATA, if not already there
 C

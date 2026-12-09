@@ -22,6 +22,9 @@
  8
 .CAS SPACE
  4 2 2 0
+*OPTIMIZATION
+.EXACTDIAGONAL
+# exact orbital Hessian diagonal (FULODG in GRAD)
 *PRINT LEVELS
 .PRINTF
  1 0

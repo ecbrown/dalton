@@ -1,0 +1,73 @@
+#!/usr/bin/env python
+#    geoopt_prop3
+#    ------------
+#    Molecule:         O3
+#    Wave Function:    MCSCF (CAS) / aug-cc-pVDZ
+#    Test Purpose:     Geometry optimization using .OPTIMIZE module
+#                      (2nd order) with a calculation of
+#                      magnetizability, rotational g-tensor and nuclear
+#                      shieldings at the optimized geometry, along with
+#                      a vibrational analysis
+
+import os
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+from runtest_dalton import Filter, TestRun
+
+test = TestRun(__file__, sys.argv)
+
+f = Filter()
+
+# Basis, geometry, and symmetry (input geometry)
+f.add(re = r'Basis set used is \"aug-cc-pVDZ\" from the basis set library\.')
+f.add(string = 'Nuclear repulsion energy :',
+      rel_tolerance = 1.0e-10)
+f.add(string = 'Total number of coordinates')
+f.add(string = 'Number of coordinates in each symmetry')
+f.add(string = 'Number of orbitals in each symmetry')
+
+# Energies at the input geometry (HF and MP2 only calculated there)
+f.add(string = 'Hartree-Fock total energy   :',
+      rel_tolerance = 1.0e-9)
+f.add(string = 'MP2 second order energy',
+      rel_tolerance = 1.0e-9)
+
+# Final geometry and energy
+f.add(from_string = 'Final geometry (bohr)',
+      num_lines = 6,
+      abs_tolerance = 1.0e-4)
+f.add(string = 'Geometry converged in')
+f.add(string = 'Energy at final geometry is',
+      abs_tolerance = 2.0e-6)
+f.add(re = r'Total energy .* au \(Hartrees\)',
+      rel_tolerance = 1.0e-9)
+
+# Magnetizability at final geometry
+f.add(from_string = 'Magnetizabilities                    au',
+      num_lines = 8,
+      rel_tolerance = 1.0e-3)
+f.add(from_string = 'Total magnetizability tensor (au)',
+      num_lines = 8,
+      abs_tolerance = 1.0e-3)
+
+# Rotational g-tensor at final geometry
+f.add(from_re = r'Molecular rotational g-tensor *$',
+      num_lines = 9,
+      abs_tolerance = 1.0e-4)
+f.add(from_string = 'Molecular rotational g-tensor in principal axis system',
+      num_lines = 6,
+      abs_tolerance = 1.0e-4)
+
+# Nuclear shieldings at final geometry
+f.add(re = r'^@[12] (OS|OP)',
+      abs_tolerance = 0.05)
+
+# The vibrational analysis is not checked: with .VIBANA under **EACH STEP
+# the same output block is printed for every geometry iteration, and a
+# filter cannot select only the one at the final geometry (intermediate
+# geometry iterations must not be checked).
+
+test.run(['geoopt_prop3.dal'], ['geoopt_prop3.mol'], f={'out': f})
+
+sys.exit(test.return_code)

@@ -330,8 +330,7 @@ C
 C
 C....    PARAMETERS USED HERE
 C
-C....    THRP: THRESHOLD TO DISCARD INTEGRALS DURING SORT
-C              -- FROM /INFTRA/ , DEFINED IN INPUT --
+C....    (THRP is not used here, see below)
 C
 C....    LDAMAX: MAXIMUM DA BUFFER LENGTH (-- now set in TRACTL --)
 C
@@ -500,9 +499,13 @@ C....    P.LT.Q ETC  IS TESTED FOR.
 C
             VALUE = RINT(M)
 C
-C....    CHECK INTEGRAL AGAINST THRESHOLD
+C....    Dec 2026 hjaaj: no THRP test here. THRP is a threshold for
+C        the MO integrals; with large MO coefficients (e.g. diffuse
+C        basis functions) neglecting AO integrals .lt. THRP gave too
+C        large errors. Moreover the sorted AO integrals are reused in
+C        later transformations, which may use a smaller THRP.
+C        (The AO integrals have already been screened with THRS.)
 C
-         IF (ABS(VALUE).LT.THRP) GOTO 3
 
             JS = IINDX4(4,M)
             JR = IINDX4(3,M)
@@ -621,7 +624,6 @@ C
          PNZ = (LPQRS*2-NMBASX) * 100
          PNZ = ISUM / PNZ
          WRITE (LUPRI,202) NDAREC,(IDISK-1),PNZ
-         WRITE (LUPRI,203) THRP
       END IF
       deallocate(IINDX4)
       CALL QEXIT('SORTA ')
@@ -638,7 +640,6 @@ C
   202 FORMAT(/'  NUMBER OF DA RECORDS FOR ALL INTEGRALS',I6
      1       /'  NUMBER OF DA RECORDS ACTUALLY USED    ',I6
      2       /'  PERCENT NON-ZERO AO INTEGRALS',F15.2)
-  203 FORMAT(/'  THRESHOLD FOR DISCARDING INTEGRALS',1P,D10.2)
       END
 C  /* Deck sortb */
       SUBROUTINE SORTB(ITRLVL,LUHALF,LUDA2,RINT,IINT,SCR,ISCR,MEMSX,
@@ -922,7 +923,13 @@ C
 C  /* Deck tracd */
 #include "vdir.h"
       SUBROUTINE TRACD(ITRLVL,LUHALF,LUDA,CMOT,BUF,IBUF,OUTB,IOUTB,PQCD,
-     &                 PQRD,TRI,ITSMO,ITSAO,ITSX,IT)
+     &                 PQRD,TRI,ITSMO,ITSAO,ITSX,IT,THRP2)
+C
+C Dec 2026 hjaaj: THRP2 = THRP/CMAX**2 (CMAX = max(1,max abs MO
+C   coefficient), from TRACTL_1) is the threshold for the
+C   half-transformed integrals (pq|cd) written to LUDA, because THRP
+C   is a threshold for the final MO integrals. (The transformation
+C   itself is done with DGEMMs without screening.)
 C
 C Revisions
 C   26-Jul-1984 Hans Joergen Aa. Jensen
@@ -1059,7 +1066,7 @@ C        X(d,r)  = sum_s CMOT(d,s) (PQ/RS),   r in ISR, s in ISS,
 C        Y(d,c)  = sum_r X(d,r) CMOT(c,r),
 C     and Y is added to PQCD(d,c) (only d .le. c if ISS .eq. ISR).
 C     (Before: DAXPY over s and rank one updates for each r, with
-C     screening of single integrals and MO coefficients below THRP.)
+C     screening of single integrals and MO coefficients.)
 C
             DO 150 ISR = 1,MSYM
 C              ***** DETERMINE SYMMETRY FOR FOURTH INDEX *****
@@ -1215,7 +1222,7 @@ C                ( only (ii/ inac-inac distributions needed )
                ELSE
                   P   = PQCD(NC,ND) + PQCD(ND,NC)
                END IF
-            IF (ABS(P).LT.THRP) GO TO 160
+            IF (ABS(P).LT.THRP2) GO TO 160
                LPQCD = LPQCD + 1
                IOUT  = IOUT  + 1
                IF (IOUT.GT.LOUT) THEN
@@ -1273,6 +1280,9 @@ C  /* Deck traab */
 #include "vdir.h"
       SUBROUTINE TRAAB(ITRLVL,LUDA2,CMOT,BUF,IBUF,OUTB,IOUTB,ABCD,PBCD,
      &                 TRI,ITSMO,ITSAO,ITSW,ITSX,IT)
+C
+C Dec 2026 hjaaj: THRP is the threshold for the final MO integrals
+C   (half-transformed integrals screened with THRP/CMAX**2 in TRACD).
 C
 C Revised for SIRIUS fall 1983, see below.
 C Revisions:
@@ -1489,7 +1499,7 @@ C     transformation of the first index pair is done with two DGEMMs,
 C        X(b,p) = sum_q CMOT(b,q) (PQ/CD),
 C        Y(b,a) = sum_p X(b,p) CMOT(a,p)
 C     (before: DAXPY over q and rank one updates for each p, with
-C     screening of single integrals and MO coefficients below THRP).
+C     screening of single integrals and MO coefficients).
 C
             DO 150 ISPA=1,MSYM
                IF (MBAS(ISPA).EQ.0) GO TO 150
@@ -1834,7 +1844,16 @@ C
 #if SIRTRA_DEBUG > 0
          write(lupri,*) 'calling FCKTRA EXCH, ktrlvl', KTRLVL
 #endif
-            CALL SIR_FCKTRA_DRIVER('EXCH',KTRLVL,THRP,CMO,
+            ! TODO (hjaaj Dec 2026): redo the ITRLVL definitions; 15 is
+            ! an ad hoc code for "only second order <gg|oo> (EXCH)".
+            ! Backward compatibility of ITRLVL input not important.
+            IF (ITRLVL .EQ. 15) THEN ! <gg|oo> only, second order; written
+               ! as -4 on MOTWOINT ("-": only EXCH) in SIR_FCKTRA_DRIVER
+               KTRLV2 = SIGN(4,KTRLVL)
+            ELSE
+               KTRLV2 = KTRLVL
+            END IF
+            CALL SIR_FCKTRA_DRIVER('EXCH',KTRLV2,THRP,CMO,
      &         WORK,KWORK,IPRTRA)
             IF (ITRLVL .LE. 10) THEN ! get timing for EXCH step
                CALL GETTIM(TCPU2,TWALL2)
@@ -2493,9 +2512,11 @@ C
 C
 C     ***** CALLING SEQUENCE FOR FIRST TRANSFORMATION STEP *****
 C
+      CMAX = MAX(1.0D0, ABS(CMO(IDAMAX(NCMOT,CMO,1))))
+      THRP2 = THRP / CMAX**2
       CALL TRACD(ITRLVL,LUHALF,LUDA,WORK(LW1),WORK(LW2),WORK(LW2),
      &           WORK(LW3),WORK(LW3),WORK(LW4),WORK(LW5),WORK(LW6),
-     &           ITSMO,ITSAO,ITSX,IT)
+     &           ITSMO,ITSAO,ITSX,IT,THRP2)
       DFIN = SECOND()
       DTIM = DFIN - DST
       DST  = DFIN

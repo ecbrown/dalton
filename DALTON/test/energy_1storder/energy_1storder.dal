@@ -4,6 +4,8 @@
 .HF
 .MP2
 .MCSCF
+*SCF INPUT
+.NODIIS ! check 1storder QN convergence of SCF
 *MP2 INPUT
 .SOSMP2
 .THR2EL

@@ -14,9 +14,10 @@ f.add(from_string = 'Polarizable embedding energy contributions:',
       num_lines = 15,
       abs_tolerance = 1.0e-5)
 
+# linear in the wave function error (gradient threshold 1.0e-5)
 f.add(from_string = 'Dipole moment components',
       num_lines = 10,
-      abs_tolerance = 1.0e-4)
+      abs_tolerance = 3.0e-4)
 
 f.add(from_string = 'Electric transition dipole moments (au)',
       ignore_sign = True,
