@@ -117,23 +117,9 @@ C
 #include "symmet.h"
 #include "shells.h"
 c
-      LOGICAL ACTIVE(0:NBAST)
       DIMENSION VXC(NBLEN), VXB(NBLEN), VX(5)
-      DIMENSION TMP(NBLEN), KVALS(3,3)
-      DATA ((KVALS(I,J), I = 1,3), J = 1,3) /1, 2, 3, 2, 4, 5, 3, 5, 6/
 C
 
-C
-      DO I = 0, NBAST
-         ACTIVE(I) = .FALSE.
-      END DO
-      DO ISYM = 1, NSYM
-         DO IBLA = 1, NBLCNT(ISYM)
-         DO I = NBLOCKS(1,IBLA,ISYM), NBLOCKS(2,IBLA,ISYM)
-            ACTIVE(I) = .TRUE.
-         END DO
-         END DO
-      END DO
 C
 C     Exchange-correlation contribution to molecular gradient
 C
@@ -157,66 +143,9 @@ C
          END DO
       END IF
 C
-      DO IX = 1, 3
-         DO ISYM = 1, NSYM
-            IORBA = 0
-            DO ISHELA = 1, KMAX
-               ISCOOR = IPTCNT(3*(NCENT(ISHELA) - 1) + IX,0,1)
-               DO ICOMPA = 1, KHKT(ISHELA)
-                  IORBA = IORBA + 1
-                  IA = IPTSYM(IORBA,ISYM-1)
-                  KA = IPTSYM(IORBA,IEOR(ISYM-1,ISYMAX(IX,1)))
-                  IF (ACTIVE(IA) .AND. KA.GT.0) THEN
-                     IF (.NOT.DOGGA) THEN
-                        DO I = 1, NBLEN
-                           TMP(I) = D0
-                        END DO
-                        DO IBLB = 1, NBLCNT(ISYM)
-                        DO IB=NBLOCKS(1,IBLB,ISYM),NBLOCKS(2,IBLB,ISYM)
-                           DO I = 1, NBLEN
-                              TMP(I) = TMP(I) + GAO(I,IB,1)*DMAT(IB,IA)
-                           END DO
-                        END DO
-                        END DO
-                        FRC = D0
-                        DO I = 1, NBLEN
-                           FRC = FRC + VXC(I)*TMP(I)*GAO(I,KA,IX+1)
-                        END DO
-                     ELSE
-                        FRC = D0
-                        K1 = KVALS(1,IX) + 4
-                        K2 = KVALS(2,IX) + 4
-                        K3 = KVALS(3,IX) + 4
-                        DO I = 1, NBLEN
-                           GA  = GAO(I,KA,IX+1)
-                           GAX = GRADA(1,I)*GA
-                           GAY = GRADA(2,I)*GA
-                           GAZ = GRADA(3,I)*GA
-                           GA2 = GRADA(1,I)*GAO(I,KA,K1)
-     &                         + GRADA(2,I)*GAO(I,KA,K2)
-     &                         + GRADA(3,I)*GAO(I,KA,K3)
-                           GD = D0
-                           GF = D0
-                           DO IBLB = 1, NBLCNT(ISYM)
-                              ISTRB = NBLOCKS(1,IBLB,ISYM)
-                              IENDB = NBLOCKS(2,IBLB,ISYM)
-                              DO IB = ISTRB, IENDB
-                                 GD = GD + DMAT(IB,IA)*GAO(I,IB,1)
-                                 GF = GF + DMAT(IB,IA)*(GAO(I,IB,1)*GA2
-     &                                                + GAO(I,IB,2)*GAX
-     &                                                + GAO(I,IB,3)*GAY
-     &                                                + GAO(I,IB,4)*GAZ)
-                              END DO
-                           END DO
-                           FRC = FRC + VXC(I)*GD*GA + VXB(I)*GF
-                        END DO
-                     END IF
-                     GRADFT(ISCOOR) = GRADFT(ISCOOR) - FRC
-                   END IF
-               END DO
-            END DO
-         END DO
-      END DO
+C     Dec 2026: contraction with the density matrix by DGEMM in DFTGRDXC
+      CALL DFTGRDXC(NBLEN,NBLCNT,NBLOCKS,LDAIB,GAO,DMAT,1,DOGGA,
+     &              GRADA,GRADA,VXC,VXC,VXB,VXB,VXB)
       RETURN
       END
 C
@@ -243,25 +172,11 @@ C
 #include "symmet.h"
 #include "shells.h"
 c
-      LOGICAL ACTIVE(0:NBAST)
       DIMENSION BDENS(5,NBLEN), BVX(5,NBLEN)
       DIMENSION VXA(NBLEN), VXB(NBLEN), VXGA(NBLEN), VXGB(NBLEN),
      &          VXZ(NBLEN),VX(5)
-      DIMENSION TMPA(NBLEN), TMPB(NBLEN), KVALS(3,3)
-      DATA ((KVALS(I,J), I = 1,3), J = 1,3) /1, 2, 3, 2, 4, 5, 3, 5, 6/
 C
 
-C
-       DO I = 0, NBAST
-         ACTIVE(I) = .FALSE.
-       END DO
-       DO ISYM = 1, NSYM
-         DO IBLA = 1, NBLCNT(ISYM)
-         DO I = NBLOCKS(1,IBLA,ISYM), NBLOCKS(2,IBLA,ISYM)
-            ACTIVE(I) = .TRUE.
-         END DO
-         END DO
-      END DO
 C
 C     Exchange-correlation contribution to molecular gradient
 C
@@ -300,8 +215,151 @@ C
          END DO
       END IF
 C
-      DO IX = 1, 3
-         DO ISYM = 1, NSYM
+C     Dec 2026: contraction with the density matrices by DGEMM in DFTGRDXC
+      CALL DFTGRDXC(NBLEN,NBLCNT,NBLOCKS,LDAIB,GAO,DMAT,2,DOGGA,
+     &              GRADA,GRADB,VXA,VXB,VXGA,VXGB,VXZ)
+      RETURN
+      END
+C
+      SUBROUTINE DFTGRDXC(NBLEN,NBLCNT,NBLOCKS,LDAIB,GAO,DMAT,NDMAT,
+     &                    DOGGA,GRADA,GRADB,VA,VB,VGA,VGB,VZ)
+C
+C     Dec 2026: exchange-correlation contribution to the molecular
+C     gradient from one block of grid points, for DFTMOLGRD (NDMAT = 1;
+C     VA = vxc, VGA = vxb) and DFTMOLGRDAB (NDMAT = 2).
+C
+C     Previously the density-contracted AOs sum_B GAO(r,B) D(B,A) (and
+C     their gradients for GGA) were recomputed for each A and each of
+C     the three Cartesian directions with scalar loops.  Here they are
+C     computed once per symmetry with one DGEMM over the active AOs,
+C        T(r,c,A,k) = sum_B GAO(r,B,c) D(B,A,k),  c = 1 (,2:4 for GGA),
+C     and combined into W(r,A) and Q(r,1:3,A) such that the force for
+C     AO pair (A,KA) and direction IX is
+C        sum_r W(r,A) GAO(r,KA,1+IX) + sum_r,j Q(r,j,A) GAO(r,KA,4+KVALS(j,IX)).
+C
+#include "implicit.h"
+#include "mxcent.h"
+#include "maxorb.h"
+#include "maxaqn.h"
+      PARAMETER (D0 = 0.0D0, D1 = 1.0D0)
+#include "inforb.h"
+#include "energy.h"
+#include "symmet.h"
+#include "shells.h"
+      LOGICAL DOGGA
+      DIMENSION GAO(NBLEN,NBAST,*), DMAT(NBAST,NBAST,NDMAT),
+     &          NBLCNT(8),NBLOCKS(2,LDAIB,8),
+     &          GRADA(3,NBLEN),GRADB(3,NBLEN),VA(NBLEN),VB(NBLEN),
+     &          VGA(NBLEN),VGB(NBLEN),VZ(NBLEN)
+      DIMENSION KVALS(3,3)
+      DATA ((KVALS(I,J), I = 1,3), J = 1,3) /1, 2, 3, 2, 4, 5, 3, 5, 6/
+      INTEGER, ALLOCATABLE :: LB(:), IPOS(:)
+      REAL*8,  ALLOCATABLE :: G(:,:,:), DS(:,:,:), T(:,:,:,:),
+     &                        W(:,:), Q(:,:,:)
+C
+      IF (DOGGA) THEN
+         NC = 4
+      ELSE
+         NC = 1
+      END IF
+      ALLOCATE(LB(NBAST),IPOS(NBAST))
+      DO ISYM = 1, NSYM
+C        ... active AOs of this symmetry
+         NB = 0
+         DO IBL = 1, NBLCNT(ISYM)
+            DO IB = NBLOCKS(1,IBL,ISYM), NBLOCKS(2,IBL,ISYM)
+               NB = NB + 1
+               LB(NB) = IB
+            END DO
+         END DO
+         IF (NB .EQ. 0) CYCLE
+         DO IB = 1, NBAST
+            IPOS(IB) = 0
+         END DO
+         DO J = 1, NB
+            IPOS(LB(J)) = J
+         END DO
+         ALLOCATE(G(NBLEN,NC,NB),DS(NB,NB,NDMAT),T(NBLEN,NC,NB,NDMAT),
+     &            W(NBLEN,NB))
+         IF (DOGGA) ALLOCATE(Q(NBLEN,3,NB))
+         DO J = 1, NB
+            DO IC = 1, NC
+               DO I = 1, NBLEN
+                  G(I,IC,J) = GAO(I,LB(J),IC)
+               END DO
+            END DO
+         END DO
+         DO K = 1, NDMAT
+            DO J = 1, NB
+               DO IB = 1, NB
+                  DS(IB,J,K) = DMAT(LB(IB),LB(J),K)
+               END DO
+            END DO
+         END DO
+         CALL DGEMM('N','N',NBLEN*NC,NB*NDMAT,NB,D1,G,NBLEN*NC,
+     &              DS,NB,D0,T,NBLEN*NC)
+C
+         IF (NDMAT .EQ. 1) THEN
+            IF (.NOT. DOGGA) THEN
+               DO J = 1, NB
+                  DO I = 1, NBLEN
+                     W(I,J) = VA(I)*T(I,1,J,1)
+                  END DO
+               END DO
+            ELSE
+               DO J = 1, NB
+                  DO I = 1, NBLEN
+                     T0 = T(I,1,J,1)
+                     W(I,J) = VA(I)*T0 + VGA(I)*(GRADA(1,I)*T(I,2,J,1)
+     &                      + GRADA(2,I)*T(I,3,J,1)
+     &                      + GRADA(3,I)*T(I,4,J,1))
+                     VT0 = VGA(I)*T0
+                     Q(I,1,J) = VT0*GRADA(1,I)
+                     Q(I,2,J) = VT0*GRADA(2,I)
+                     Q(I,3,J) = VT0*GRADA(3,I)
+                  END DO
+               END DO
+            END IF
+         ELSE
+            IF (.NOT. DOGGA) THEN
+               DO J = 1, NB
+                  DO I = 1, NBLEN
+                     W(I,J) = VA(I)*T(I,1,J,1) + VB(I)*T(I,1,J,2)
+                  END DO
+               END DO
+            ELSE
+               DO J = 1, NB
+                  DO I = 1, NBLEN
+                     T0A = T(I,1,J,1)
+                     T0B = T(I,1,J,2)
+                     GTAA = GRADA(1,I)*T(I,2,J,1)
+     &                    + GRADA(2,I)*T(I,3,J,1)
+     &                    + GRADA(3,I)*T(I,4,J,1)
+                     GTBA = GRADB(1,I)*T(I,2,J,1)
+     &                    + GRADB(2,I)*T(I,3,J,1)
+     &                    + GRADB(3,I)*T(I,4,J,1)
+                     GTAB = GRADA(1,I)*T(I,2,J,2)
+     &                    + GRADA(2,I)*T(I,3,J,2)
+     &                    + GRADA(3,I)*T(I,4,J,2)
+                     GTBB = GRADB(1,I)*T(I,2,J,2)
+     &                    + GRADB(2,I)*T(I,3,J,2)
+     &                    + GRADB(3,I)*T(I,4,J,2)
+                     W(I,J) = VA(I)*T0A + VB(I)*T0B + VGA(I)*GTAA
+     &                      + VGB(I)*GTBB + VZ(I)*(GTBA + GTAB)
+                     CA = VGA(I)*T0A + VZ(I)*T0B
+                     CB = VGB(I)*T0B + VZ(I)*T0A
+                     Q(I,1,J) = GRADA(1,I)*CA + GRADB(1,I)*CB
+                     Q(I,2,J) = GRADA(2,I)*CA + GRADB(2,I)*CB
+                     Q(I,3,J) = GRADA(3,I)*CA + GRADB(3,I)*CB
+                  END DO
+               END DO
+            END IF
+         END IF
+C
+         DO IX = 1, 3
+            K1 = KVALS(1,IX) + 4
+            K2 = KVALS(2,IX) + 4
+            K3 = KVALS(3,IX) + 4
             IORBA = 0
             DO ISHELA = 1, KMAX
                ISCOOR = IPTCNT(3*(NCENT(ISHELA) - 1) + IX,0,1)
@@ -309,85 +367,30 @@ C
                   IORBA = IORBA + 1
                   IA = IPTSYM(IORBA,ISYM-1)
                   KA = IPTSYM(IORBA,IEOR(ISYM-1,ISYMAX(IX,1)))
-                  IF (ACTIVE(IA) .AND. KA.GT.0) THEN
-                     IF (.NOT.DOGGA) THEN
-                        DO I = 1, NBLEN
-                           TMPA(I) = D0
-                           TMPB(I) = D0
-                        END DO
-                        DO IBLB = 1, NBLCNT(ISYM)
-                        DO IB=NBLOCKS(1,IBLB,ISYM),NBLOCKS(2,IBLB,ISYM)
-                           DO I = 1, NBLEN
-                              TMPA(I)=TMPA(I)+GAO(I,IB,1)*DMAT(IB,IA,1)
-                              TMPB(I)=TMPB(I)+GAO(I,IB,1)*DMAT(IB,IA,2)
-                           END DO
-                        END DO
-                        END DO
-                        FRC = D0
-                        DO I = 1, NBLEN
-                           FRC = FRC + VXA(I)*TMPA(I)*GAO(I,KA,IX+1)
-     &                         + VXB(I)*TMPB(I)*GAO(I,KA,IX+1)
-                        END DO
-                     ELSE
-                        FRC = D0
-                        K1 = KVALS(1,IX) + 4
-                        K2 = KVALS(2,IX) + 4
-                        K3 = KVALS(3,IX) + 4
-                        DO I = 1, NBLEN
-                           GA  = GAO(I,KA,IX+1)
-                           GAX = GRADA(1,I)*GA
-                           GAY = GRADA(2,I)*GA
-                           GAZ = GRADA(3,I)*GA
-                           GA2 = GRADA(1,I)*GAO(I,KA,K1)
-     &                         + GRADA(2,I)*GAO(I,KA,K2)
-     &                         + GRADA(3,I)*GAO(I,KA,K3)
-                           GBX = GRADB(1,I)*GA
-                           GBY = GRADB(2,I)*GA
-                           GBZ = GRADB(3,I)*GA
-                           GB2 = GRADB(1,I)*GAO(I,KA,K1)
-     &                         + GRADB(2,I)*GAO(I,KA,K2)
-     &                         + GRADB(3,I)*GAO(I,KA,K3)
-                           GDA = D0
-                           GDB = D0
-                           GFA = D0
-                           GFB = D0
-                           GGA = D0
-                           GGB = D0
-                           DO IBLB = 1, NBLCNT(ISYM)
-                              ISTRB = NBLOCKS(1,IBLB,ISYM)
-                              IENDB = NBLOCKS(2,IBLB,ISYM)
-                              DO IB = ISTRB, IENDB
-                                 GDA = GDA + DMAT(IB,IA,1)*GAO(I,IB,1)
-                                 GDB = GDB + DMAT(IB,IA,2)*GAO(I,IB,1)
-                                 GFA = GFA + DMAT(IB,IA,1)*(GAO(I,IB,1)
-     &                               * GA2 + GAO(I,IB,2)*GAX
-     &                               + GAO(I,IB,3)*GAY
-     &                               + GAO(I,IB,4)*GAZ)
-                                 GFB = GFB + DMAT(IB,IA,2)*(GAO(I,IB,1)
-     &                               * GB2 + GAO(I,IB,2)*GBX
-     &                               + GAO(I,IB,3)*GBY
-     &                               + GAO(I,IB,4)*GBZ)
-                                 GGA = GGA + DMAT(IB,IA,1)*(GAO(I,IB,1)
-     &                               * GB2 + GAO(I,IB,2)*GBX
-     &                               + GAO(I,IB,3)*GBY
-     &                               + GAO(I,IB,4)*GBZ)
-                                 GGB = GGB + DMAT(IB,IA,2)*(GAO(I,IB,1)
-     &                               * GA2 + GAO(I,IB,2)*GAX
-     &                               + GAO(I,IB,3)*GAY
-     &                               + GAO(I,IB,4)*GAZ)
-                              END DO
-                           END DO
-                           FRC = FRC + GA*(VXA(I)*GDA + VXB(I)*GDB)
-     &                         + VXGA(I)*GFA + VXGB(I)*GFB
-     &                         + VXZ(I)*(GGA+GGB)
-                        END DO
-                     END IF
-                     GRADFT(ISCOOR) = GRADFT(ISCOOR) - FRC
-                   END IF
+                  IF (IA .LE. 0 .OR. KA .LE. 0) CYCLE
+                  J = IPOS(IA)
+                  IF (J .EQ. 0) CYCLE
+                  FRC = D0
+                  IF (.NOT. DOGGA) THEN
+                     DO I = 1, NBLEN
+                        FRC = FRC + W(I,J)*GAO(I,KA,IX+1)
+                     END DO
+                  ELSE
+                     DO I = 1, NBLEN
+                        FRC = FRC + W(I,J)*GAO(I,KA,IX+1)
+     &                            + Q(I,1,J)*GAO(I,KA,K1)
+     &                            + Q(I,2,J)*GAO(I,KA,K2)
+     &                            + Q(I,3,J)*GAO(I,KA,K3)
+                     END DO
+                  END IF
+                  GRADFT(ISCOOR) = GRADFT(ISCOOR) - FRC
                END DO
             END DO
          END DO
+         DEALLOCATE(G,DS,T,W)
+         IF (DOGGA) DEALLOCATE(Q)
       END DO
+      DEALLOCATE(LB,IPOS)
       RETURN
       END
 C
@@ -511,6 +514,12 @@ C     analytic partition derivative with each quadrature point's owner.
 C     Common complete basis/spatial contraction for one density matrix.
       SUBROUTINE DFTMGCONTRACT(NBLEN,NBLCNT,NBLOCKS,LDAIB,GAO,
      &                         DMAT,V)
+C
+C     Dec 2026: the density-contracted AO values, gradients and
+C     Laplacian, TMP(c,r) = sum_B D(B,A) GAO(r,B,c), are computed for
+C     all active A of a symmetry with one DGEMM (before: scalar loops,
+C     repeated for each of the three Cartesian directions).
+C
 #include "implicit.h"
 #include "mxcent.h"
 #include "maxorb.h"
@@ -520,38 +529,69 @@ C     Common complete basis/spatial contraction for one density matrix.
 #include "shells.h"
 #include "dftcom.h"
 #include "energy.h"
+      PARAMETER (D0 = 0.0D0, D1 = 1.0D0)
       DIMENSION GAO(NBLEN,NBAST,*),DMAT(NBAST,NBAST),
      &          NBLCNT(8),NBLOCKS(2,LDAIB,8),V(6,NBLEN),
-     &          K2(3,3),K3(3),TMP(5,NBLEN)
-      LOGICAL ACTIVE(0:NBAST),DFT_NEED_LAPLACIAN,DOLAPL
+     &          K2(3,3),K3(3)
+      LOGICAL DFT_NEED_LAPLACIAN,DOLAPL
+      INTEGER, ALLOCATABLE :: LB(:), IPOS(:)
+      REAL*8,  ALLOCATABLE :: G(:,:,:), DS(:,:), T(:,:,:)
       COMMON /DFTMGGRID/ EG(MXBLLEN),SG(3,MXBLLEN),WG(MXBLLEN)
       DATA K2 /5,6,7,6,8,9,7,9,10/
       DOLAPL=DFT_NEED_LAPLACIAN()
-      DO IA=0,NBAST
-         ACTIVE(IA)=.FALSE.
-      END DO
+      IF (DOLAPL) THEN
+         NC = 5
+      ELSE
+         NC = 4
+      END IF
+      ALLOCATE(LB(NBAST),IPOS(NBAST))
       DO ISYM=1,NSYM
+         NB = 0
          DO IBL=1,NBLCNT(ISYM)
-            DO IA=NBLOCKS(1,IBL,ISYM),NBLOCKS(2,IBL,ISYM)
-               ACTIVE(IA)=.TRUE.
+            DO IB=NBLOCKS(1,IBL,ISYM),NBLOCKS(2,IBL,ISYM)
+               NB = NB + 1
+               LB(NB) = IB
             END DO
          END DO
-      END DO
-      DO IX=1,3
-         IF (IX.EQ.1) THEN
-            K3(1)=11
-            K3(2)=14
-            K3(3)=16
-         ELSE IF (IX.EQ.2) THEN
-            K3(1)=12
-            K3(2)=17
-            K3(3)=19
-         ELSE
-            K3(1)=13
-            K3(2)=18
-            K3(3)=20
-         END IF
-         DO ISYM=1,NSYM
+         IF (NB.EQ.0) CYCLE
+         DO IB=1,NBAST
+            IPOS(IB) = 0
+         END DO
+         DO J=1,NB
+            IPOS(LB(J)) = J
+         END DO
+C        G(c,r,B): AO values, three gradients (and Laplacian)
+         ALLOCATE(G(NC,NBLEN,NB),DS(NB,NB),T(NC,NBLEN,NB))
+         DO J=1,NB
+            IB = LB(J)
+            DO I=1,NBLEN
+               G(1,I,J) = GAO(I,IB,1)
+               G(2,I,J) = GAO(I,IB,2)
+               G(3,I,J) = GAO(I,IB,3)
+               G(4,I,J) = GAO(I,IB,4)
+               IF (DOLAPL) G(5,I,J) = GAO(I,IB,5)+GAO(I,IB,8)
+     &                              + GAO(I,IB,10)
+            END DO
+            DO K=1,NB
+               DS(K,J) = DMAT(LB(K),IB)
+            END DO
+         END DO
+         CALL DGEMM('N','N',NC*NBLEN,NB,NB,D1,G,NC*NBLEN,DS,NB,
+     &              D0,T,NC*NBLEN)
+         DO IX=1,3
+            IF (IX.EQ.1) THEN
+               K3(1)=11
+               K3(2)=14
+               K3(3)=16
+            ELSE IF (IX.EQ.2) THEN
+               K3(1)=12
+               K3(2)=17
+               K3(3)=19
+            ELSE
+               K3(1)=13
+               K3(2)=18
+               K3(3)=20
+            END IF
             IORBA=0
             DO ISHELL=1,KMAX
                ISCOOR=IPTCNT(3*(NCENT(ISHELL)-1)+IX,0,1)
@@ -559,49 +599,36 @@ C     Common complete basis/spatial contraction for one density matrix.
                   IORBA=IORBA+1
                   IA=IPTSYM(IORBA,ISYM-1)
                   KA=IPTSYM(IORBA,IEOR(ISYM-1,ISYMAX(IX,1)))
-                  IF (.NOT.ACTIVE(IA)) CYCLE
-C                 P times AO values, three gradients and Laplacian.
-                  CALL DZERO(TMP,5*NBLEN)
-                  DO IBL=1,NBLCNT(ISYM)
-                     DO IB=NBLOCKS(1,IBL,ISYM),
-     &                     NBLOCKS(2,IBL,ISYM)
-                        DO I=1,NBLEN
-                           TMP(1,I)=TMP(1,I)
-     &                            +DMAT(IB,IA)*GAO(I,IB,1)
-                           DO J=1,3
-                              TMP(J+1,I)=TMP(J+1,I)
-     &                            +DMAT(IB,IA)*GAO(I,IB,J+1)
-                           END DO
-                           IF (DOLAPL) TMP(5,I)=TMP(5,I)
-     &                         +DMAT(IB,IA)
-     &                         *(GAO(I,IB,5)+GAO(I,IB,8)+GAO(I,IB,10))
-                        END DO
-                     END DO
-                  END DO
+                  IF (IA.LE.0) CYCLE
+                  J = IPOS(IA)
+                  IF (J.EQ.0) CYCLE
                   DO I=1,NBLEN
 C                    Spatial derivative: every AO moves with the point.
-                     CALL DFTMGFORCEAB(I,IA,IX,NBLEN,GAO,TMP,V,
+                     CALL DFTMGFORCEAB(I,IA,IX,NBLEN,GAO,T(1,1,J),NC,V,
      &                                 K2,K3,DOLAPL,FSPACE)
                      SG(IX,I)=SG(IX,I)+FSPACE
                      IF (KA.LE.0.OR.ISCOOR.LE.0) CYCLE
-                     CALL DFTMGFORCEAB(I,KA,IX,NBLEN,GAO,TMP,V,
+                     CALL DFTMGFORCEAB(I,KA,IX,NBLEN,GAO,T(1,1,J),NC,V,
      &                                 K2,K3,DOLAPL,FRC)
                      GRADFT(ISCOOR)=GRADFT(ISCOOR)-FRC
                   END DO
                END DO
             END DO
          END DO
+         DEALLOCATE(G,DS,T)
       END DO
+      DEALLOCATE(LB,IPOS)
       END
 
 C     V contains weighted rho, Cartesian gradient, tau/2 and Laplacian
 C     derivatives for one spin. The full gradient chain rule includes the
 C     cross-spin sigma term and remains defined at zero gradient/density.
-      SUBROUTINE DFTMGFORCEAB(I,KA,IX,N,GAO,TMP,V,
+      SUBROUTINE DFTMGFORCEAB(I,KA,IX,N,GAO,TMP,LDT,V,
      &                       K2,K3,DOLAPL,FRC)
+C     TMP(1:4,I) (and TMP(5,I) if DOLAPL), leading dimension LDT.
 #include "implicit.h"
 #include "inforb.h"
-      DIMENSION GAO(N,NBAST,*),TMP(5,N),V(6,N),K2(3,3),K3(3)
+      DIMENSION GAO(N,NBAST,*),TMP(LDT,N),V(6,N),K2(3,3),K3(3)
       LOGICAL DOLAPL
       GA=GAO(I,KA,IX+1)
       FRC=2D0*V(1,I)*TMP(1,I)*GA

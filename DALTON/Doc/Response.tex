@@ -1604,7 +1604,13 @@ with symmetrized trial vectors \cite{kauczor:2011} is used.
 Calculate the linear polarizability.
 
 \item{\Key{MCD}} \\
-Calculate the magnetic circular dichroism (MCD) and the Magnetic Optical Rotation Dispersion.
+Calculate the Magnetic Circular Dichroism (MCD) and Magneto-Optical Rotatory Dispersion (MORD) within the damped response formalism~\cite{solheim2008}\index{magnetic circular dichroism}\index{magneto-optical rotatory dispersion}\index{MCD}\index{MORD}.
+It requires specification of the \verb|.DIPLEN| and \verb|.ANGMOM| integrals in the \verb|**INTEGRALS| input section, and optical frequencies via \Key{BFREQ} (or \Key{BFREQI}).
+By default, only the 6 Levi-Civita quadratic response functions per frequency contributing to the isotropic orientational average are evaluated.
+See \verb|rsp_cpp_mcd| for an example of MCD calculations.
+
+\item{\Key{MCDCHK}} \\
+Calculate the Magnetic Circular Dichroism and Magneto-Optical Rotatory Dispersion as in \Key{MCD} (may be specified either instead of or alongside \Key{MCD}), evaluating all symmetry-allowed \verb|DIPLEN|/\verb|DIPLEN|/\verb|ANGMOM| quadratic response functions per frequency for diagnostic and debugging purposes.
 
 \item{\Key{MCHD}} \\
 Calculate the axial Magneto-Chiral Dichroism (MChD) and Magneto-Chiral Birefringence (MChB) dispersion within the damped response formalism~\cite{cukras2016}\index{magneto-chiral dichroism}\index{magneto-chiral birefringence}\index{MChD}\index{MChB}.

@@ -1769,6 +1769,8 @@ C
 #include "nuclei.h"
 #include "blocks.h"
 #include "inftap.h"
+C Used from dftcom.h: HFXMU
+#include "dftcom.h"
       LOGICAL FNDLAB,NOCONT
       CHARACTER GABLAB(3)*8,RTNLBL(2)*8
       DIMENSION WORK(*)
@@ -1792,6 +1794,9 @@ C
             IF (SRINTS) THEN
 C           ... short range integrals
                GABLAB(I)(4:7) = 'AOSR'
+            ELSE IF (HFXMU .NE. 0.0D0) THEN
+C           ... long range integrals erf(hfxmu*r12)/r12 (CAM exchange)
+               GABLAB(I)(4:7) = 'AOLR'
             ELSE
                GABLAB(I)(4:5) = 'AO'
             END IF
@@ -1799,6 +1804,9 @@ C           ... short range integrals
             IF (SRINTS) THEN
 C           ... short range integrals
                GABLAB(I)(4:7) = 'SOSR'
+            ELSE IF (HFXMU .NE. 0.0D0) THEN
+C           ... long range integrals erf(hfxmu*r12)/r12 (CAM exchange)
+               GABLAB(I)(4:7) = 'SOLR'
             ELSE
                GABLAB(I)(4:5) = 'SO'
             END IF
@@ -1919,6 +1927,8 @@ C***********************************************************************
       LOGICAL   EXTST,FNDLAB
       INTEGER   IJOB
 #include "inftap.h"
+C Used from dftcom.h: HFXMU
+#include "dftcom.h"
 C
       CALL QENTER('GETGAB')
 C
@@ -1949,9 +1959,19 @@ C
             IJOB = 1
          END IF
 
+C        GABGEN generates long-range (erf(HFXMU*r12)/r12) integrals
+C        if HFXMU .ne. 0; make sure we get the requested type.
+         HFXMU_SAVE = HFXMU
+         IF (GABLAB(6:7) .EQ. 'LR') THEN
+            IF (HFXMU .EQ. 0.0D0) CALL QUIT(
+     &         'GETGAB: long-range GAB requested but HFXMU is zero')
+         ELSE
+            HFXMU = 0.0D0
+         END IF
          CALL GABGEN(IJOB,0,0,0,0,.FALSE.,0,WORK,LWORK)
 !        CALL GABGEN(IJOB,ITYPE,IGTYP,MAXDIF,JATOM,NOCONT,
 !    &               IPRINT,WORK,LWORK)
+         HFXMU = HFXMU_SAVE
 
          IF (LU_GAB .LE. 0) CALL GPOPEN(LU_GAB,'AOGABINT',
      &      'OLD',' ','UNFORMATTED',IDUMMY,.FALSE.)
