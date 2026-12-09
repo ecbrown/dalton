@@ -4185,6 +4185,7 @@ C
     6          CONTINUE
                   READ (LUCMD, *) ISNTSYM
                   IF (ISNTSYM .NE. 1) ICHANG = ICHANG + 1
+               GO TO 100
     7          CONTINUE
                   DELAO = .TRUE.
                   ICHANG=ICHANG+1

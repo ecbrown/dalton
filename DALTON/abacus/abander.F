@@ -156,6 +156,7 @@ C
  20      CONTINUE    ! .THRMID
             READ (LUCMD, *) XTHR
             THRMID = ABS(XTHR)
+            GOTO 100
  21      CONTINUE    ! .MINOUT
             MINOUT = .TRUE.
             GOTO 100

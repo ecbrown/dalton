@@ -1614,6 +1614,7 @@ C
               DO I = 1, MSYM
                  write(LUpri,*) (IVIRION(J,I),J=1,NVIRION(I))
               END DO
+            GO TO 100
 C----------------------------------------------------------------
 CDISABLED   .CVSPERTurbation correction
 C----------------------------------------------------------------
@@ -4834,6 +4835,7 @@ C
                  ORVEL  = .TRUE.
                  CALL CC_LRINPREQ(LABDPV,LABANG,3,3,.TRUE.,LRELAX)
               ENDIF
+            GO TO 100
  
 C----------------------------------------------------
 C           '.OR    ': same as '.OR MVE' + '.OR LEN'.
