@@ -2064,7 +2064,7 @@ C
 C  /* Deck supnwr */
       SUBROUTINE SUPNWR(P,INDP,IBEF8,NPMAX,IS)
 C
-C     Jan 90 Hans Joergen Aa. Jensen
+C     Jan 90 Hans Jørgen Aa. Jensen
 C     Revised Oct 2019 hjaaj for nbast > 255
 C     Write to LUSUPM
 C

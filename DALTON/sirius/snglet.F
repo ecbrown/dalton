@@ -20,7 +20,7 @@ C  /* Deck dicsym */
 #if defined (VAR_DICSYM)
       SUBROUTINE DICSYM(ICSYM,CBLOCK,CTBLCK,NIASTS,NIBSTS)
 C
-C 28-Jun-1987 Hans Joergen Aa. Jensen
+C 28-Jun-1987 Hans Jørgen Aa. Jensen
 C
 C Check if   CBLOCK(NIASTS,NIBSTS) is symmetric or antisymmetric
 C       with CTBLCK(NIBSTS,NIASTS).
@@ -66,7 +66,7 @@ C  /* Deck disngl */
 #if defined (VAR_DISNGL)
       SUBROUTINE DISNGL(EQUAL,CBLOCK,CTBLCK,NIASTS,NIBSTS)
 C
-C  1-Jul-1987 Hans Joergen Aa. Jensen
+C  1-Jul-1987 Hans Jørgen Aa. Jensen
 C
 C
 C This is a singlet wave function, Eaa*Eaa contribution in HC,

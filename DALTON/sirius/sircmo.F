@@ -442,7 +442,7 @@ C           include only 'X', 'Y', or 'Z' in TEXTUC
 C  /* Deck delmo */
       SUBROUTINE DELMO(CMO,SCRA,LSCRA,THROVL,CMAXMO,DELEMO)
 C
-C Written 18-Jan-198* by Hans Jorgen Aa. Jensen and Hans Agren
+C Written 18-Jan-198* by Hans Jorgen Aa. Jensen and Hans Ågren
 C Revised 26-Aug-1992 by OV+HJAaJ
 C Revised 2004-Feb.2005, Jan.2007 by HJAaJ
 C
@@ -689,7 +689,7 @@ C
 C  /* Deck reord */
       SUBROUTINE REORD(CMO,CSCR,IORD)
 C
-C H.AGREN 19.NOV 84
+C H.ÅGREN 19.NOV 84
 C
 C Purpose: Reorder mo:s according to IORD(*) array
 C          so new_mo(i) = old_mo(iord(i)).
@@ -902,7 +902,7 @@ C
 C  /* Deck h1mo */
       SUBROUTINE H1MO(CMO,SH1,SCRA,LSCRA)
 C
-C Written 15-Apr-1984 by Hans Jorgen Aa. Jensen and Hans Agren
+C Written 15-Apr-1984 by Hans Jorgen Aa. Jensen and Hans Ågren
 C Last revision 8-Oct-1984 hjaaj
 C
 C Purpose:
@@ -1282,7 +1282,7 @@ C
 C  /* Deck fcvirt */
       SUBROUTINE FCVIRT(CMO,WRK,LFREE)
 C
-C  2-Oct-1986 Poul Joergensen
+C  2-Oct-1986 Poul Jørgensen
 C  Revised 28-Aug-1995 hjaaj
 C
 C  Purpose : To use one electron hamiltonian or modified FC
@@ -1615,7 +1615,7 @@ C
 
       SUBROUTINE SIR_VIRTRUNC(WORK,LWORK)
 !
-!     7-Nov-2017 Hans Joergen Aa. Jensen
+!     7-Nov-2017 Hans Jørgen Aa. Jensen
 !
 !     Remove virtual orbitals according to .VIRTRUNC input
 !

@@ -20,7 +20,7 @@ C  /* Deck lnrinp */
       SUBROUTINE LNRINP(WORD)
 C
 C     Nov. and Dec. 93
-C     Written by K.L.Bak and P.Joergensen using EXCITA as template.
+C     Written by K.L.Bak and P.Jørgensen using EXCITA as template.
 C     Purpose: To enable calculations of frequency dependent second
 C     order response properties in ABACUS. In particular polariza-
 C     bilities and vibrational raman optical activity (VROA).

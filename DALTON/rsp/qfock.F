@@ -124,7 +124,7 @@ C
 C
 C     Note: KSYMOP can be different for the different density
 C     matrices. This must be corrected.
-C941223-hjaaj: is this note by Poul Joergensen or Kenneth Ruud?
+C941223-hjaaj: is this note by Poul Jørgensen or Kenneth Ruud?
 C
 C     Symmetries of the three densities are b x c, b, and c
 C

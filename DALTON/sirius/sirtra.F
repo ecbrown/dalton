@@ -124,13 +124,13 @@ C
       WRITE(IWUNIT,100)
   100 FORMAT(/T2,'Two-electron integral transformation:'/
      *   T5,'Peter Taylor,            University of Lund,    Sweden'/,
-     *   T5,'Hans Joergen Aa. Jensen, University of Aarhus,  Denmark')
+     *   T5,'Hans Jørgen Aa. Jensen, University of Aarhus,  Denmark')
       RETURN
       END
 C  /* Deck sir_intopen */
       SUBROUTINE SIR_INTOPEN
 C
-C  3-Nov-1989 Hans Joergen Aa. Jensen
+C  3-Nov-1989 Hans Jørgen Aa. Jensen
 C
 C  Open mo integral units required by this Sirius calculation,
 C  as specified in command input.
@@ -955,7 +955,7 @@ C   is a threshold for the final MO integrals. (The transformation
 C   itself is done with DGEMMs without screening.)
 C
 C Revisions
-C   26-Jul-1984 Hans Joergen Aa. Jensen
+C   26-Jul-1984 Hans Jørgen Aa. Jensen
 C   25-Nov-1984 hjaaj (corrected code for ITRLVL.eq.2)
 C   30-Jul-1986 hjaaj (use CMOT instead of CMO)
 C   10-Feb-1989 hjaaj (ITRLVL=10)
@@ -2642,7 +2642,7 @@ C
 C  /* Deck nxth2m */
       SUBROUTINE NXTH2M(IC,ID,H2CD,NEEDTP,WRK,KFREE,LFREE,IDIST)
 C
-C  Written by Hans Joergen Aa. Jensen October 1989
+C  Written by Hans Jørgen Aa. Jensen October 1989
 C  This version is interface routine for old integral transformation.
 C
 C NOTE: The space allocated in WRK must not be touched outside
@@ -2785,7 +2785,7 @@ C
 C  /* Deck nx2h2m */
       SUBROUTINE NX2H2M(IC,ID,H2CD,NEEDTP,BUF,IBUF,IDIST)
 C
-C  Written by Hans Joergen Aa. Jensen October 1989
+C  Written by Hans Jørgen Aa. Jensen October 1989
 C
 C Purpose:
 C
@@ -2922,7 +2922,7 @@ C
 C  /* Deck nxth2d */
       SUBROUTINE NXTH2D(IC,ID,H2CD,NEEDTP,LUINTD,WRK,KFREE,LFREE,IDIST)
 C
-C  Written by Hans Joergen Aa. Jensen October 1989
+C  Written by Hans Jørgen Aa. Jensen October 1989
 C  This version is interface routine for old integral transformation.
 C
 C NOTE: The space allocated in WRK must not be touched outside
@@ -3067,7 +3067,7 @@ C
 C  /* Deck nx2h2d */
       SUBROUTINE NX2H2D(LUINTD,IC,ID,H2CD,NEEDTP,BUF,IBUF,IDIST)
 C
-C  Written by Hans Joergen Aa. Jensen October 1989
+C  Written by Hans Jørgen Aa. Jensen October 1989
 C
 C Purpose:
 C

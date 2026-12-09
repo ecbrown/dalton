@@ -49,7 +49,7 @@ C  /* Deck abarhs */
      &                  TD,FDC,FDV,FDQ,H2DAC,LH2DAC,GRDICT,GRDACT,
      &                  GD,XNDXCI,LONDON,DFTFD,WRK,KFRSAV,LFRSAV)
 C
-C Dec 1989 Hans Joergen Aa. Jensen
+C Dec 1989 Hans Jørgen Aa. Jensen
 C Apr 1992 HJAaJ + Rika Kobayashi (London orbitals)
 C
 C Purpose: Calculate Abacus GD vectors for right hand side (RHS)
@@ -319,9 +319,9 @@ C  /* Deck abatr1 */
      &                  H2XAC,LH2XAC,ADDTR1,LONDON,
      &                  WRK,KFRSAV,LFRSAV)
 C
-C Dec 1989 Hans Joergen Aa. Jensen (CALL SIRTR1)
+C Dec 1989 Hans Jørgen Aa. Jensen (CALL SIRTR1)
 C Revised Apr 1992 for London orbitals (CALL SIRTR1 or LONTR1)
-C 23-Apr-1992 Hans Joergen Aa. Jensen and Rika Kobayashi (LONTR1)
+C 23-Apr-1992 Hans Jørgen Aa. Jensen and Rika Kobayashi (LONTR1)
 C Apr 1993 Kenneth Ruud (always CALL new generalized LONTR1)
 C Oct 1994 hjaaj (integrated LONTR1 into ABATR1)
 C
@@ -533,7 +533,7 @@ C  /* Deck abalin */
      *                  CMO,CREF,GORB,DV,PV,
      *                  FC,FV,FCAC,H2AC,INDXCI,WRK,KFRSAV,LFRSAV)
 C
-C Dec 1989 Hans Joergen Aa. Jensen
+C Dec 1989 Hans Jørgen Aa. Jensen
 C
 C Purpose: Calculate linear transformations for solving response
 C equations in ABACUS.
@@ -1041,7 +1041,7 @@ C
 C  /* Deck tr1l2d */
       SUBROUTINE TR1L2D(I,B,C,D,J,LONDON,G,K)
 C
-C Apr 92 Hans Joergen Aa. Jensen
+C Apr 92 Hans Jørgen Aa. Jensen
 C
 C Purpose:
 C   Calculate contributions from Dirac format integrals
@@ -1155,7 +1155,7 @@ C
 C  /* Deck addac1 */
       SUBROUTINE ADDAC1(HH,HHAC,NIJSYM)
 C
-C  3-Oct-1992 Hans Joergen Aa. Jensen
+C  3-Oct-1992 Hans Jørgen Aa. Jensen
 C
 C Purpose: Extract block with active-active orbital indices of symmetry
 C          NIJSYM out of full matrix and add to HHAC.
@@ -1202,7 +1202,7 @@ C  /* Deck tr1lfk */
       SUBROUTINE TR1LFK (NTMAT,TMAT,CMO,UDV,FXC,FXV,
      &                   LONDON,WRK,LWRK,IPRLIN)
 C
-C     Hans Joergen Aa. Jensen and Rika Kobayashi 24-Apr-1992
+C     Hans Jørgen Aa. Jensen and Rika Kobayashi 24-Apr-1992
 C     (based on GETFCK by Henrik Koch and Trygve Helgaker Nov 91)
 C
 C     DFT modifications T. Helgaker
@@ -1382,9 +1382,9 @@ C  /* Deck lfkden */
       SUBROUTINE LFKDEN(NTMAT,CMO,TMAT,UDV,DXCAO,DXVAO,
      &                  LONDON,WRK,LWRK)
 C
-C Hans Joergen Aa. Jensen and Rika Kobayashi 24-Apr-1992
+C Hans Jørgen Aa. Jensen and Rika Kobayashi 24-Apr-1992
 C (based on DEQ27 JAN-20 1992, H.A.)
-C P.Joergensen and K.Ruud, Nov.-93 (non-symmetric TD-matrix)
+C P.Jørgensen and K.Ruud, Nov.-93 (non-symmetric TD-matrix)
 C Revised 14-Oct-1994 HJAaJ
 C   (finished the generalization initiated by p.j. & k.r.,
 C    in particular removed factor 0.5 and redundant calc.s)

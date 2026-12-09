@@ -26,7 +26,7 @@ C Original code written in fall 1986 in Minneapolis, USA,
 C when we all four visited Jan Almloef there.
 C
 C Original reference for the MCSCRF solvation model:
-C          K. V. Mikkelsen, H. Agren, H. J. Aa. Jensen, and T. Helgaker.
+C          K. V. Mikkelsen, H. Ågren, H. J. Aa. Jensen, and T. Helgaker.
 C          J. Chem. Phys. 89 (1988) 3086-3095
 C
 C Intial polarization added later.
@@ -84,20 +84,20 @@ C 900718: absorption for solvent calculation.
 C  /* Deck solref */
       SUBROUTINE SOLREF(IWUNIT)
 C
-C     Copyright 920522 Hans Joergen Aa. Jensen
+C     Copyright 920522 Hans Jørgen Aa. Jensen
 C     Reference for solvent routines in Sirius;
 C     called by SIRIUS.PRTINP
 C
       WRITE(IWUNIT,100)
   100 FORMAT(/T2,'Original reference for MCSCRF solvation model:'
-     *   /T5,'K.V.Mikkelsen, H.Agren, H.J.Aa.Jensen, and T. Helgaker',
+     *   /T5,'K.V.Mikkelsen, H.Ågren, H.J.Aa.Jensen, and T. Helgaker',
      *   /T5,'J. Chem. Phys. 89 (1988) 3086-3095')
       RETURN
       END
 C  /* Deck soldia */
       SUBROUTINE SOLDIA(TELM,RLMAC,INDXCI,RLM,DV,DIAG,WRK,LFREE)
 C
-C Copyright 29-Nov-1986 Hans Agren
+C Copyright 29-Nov-1986 Hans Ågren
 C 25-Apr-1990 hjaaj -- detci version
 C
 C Purpose:
@@ -192,7 +192,7 @@ C
 C  /* Deck solfl */
       SUBROUTINE SOLFL(FLVEC,EPSLON,RSOL,LSOLMX)
 C
-C   Copyright 2-May-1987 Hans Joergen Aa. Jensen
+C   Copyright 2-May-1987 Hans Jørgen Aa. Jensen
 C   Revised 10-Dec-1992 hjaaj (RSOL,LSOLMX in param.list)
 C
 C   Purpose: Calculate FLVEC, the f(l) factors in the solvent
@@ -511,7 +511,7 @@ C
 C  /* Deck solgo */
       SUBROUTINE SOLGO(DCVAL,DV,RLM,GOLM)
 C
-C  Copyright 29-Nov-1986 Hans Joergen Aa. Jensen
+C  Copyright 29-Nov-1986 Hans Jørgen Aa. Jensen
 C  Revised for detci and no symmetry 6-May-1990 hjaaj.
 C
 C  Purpose: Add Te(l,m) orbital gradient contribution
@@ -599,7 +599,7 @@ C     end of solgo.
 C  /* Deck solgrd */
       SUBROUTINE SOLGRD(CREF,CMO,INDXCI,DV,G,ESOLT,ERLM,WRK,LFREE)
 C
-C   Copyright 29-Nov-1986 Hans Joergen Aa. Jensen
+C   Copyright 29-Nov-1986 Hans Jørgen Aa. Jensen
 C
 C   Purpose:  calculate MCSCF energy and gradient contribution
 C             from a surrounding medium, cavity radius = Rsol
@@ -1018,7 +1018,7 @@ C  /* Deck solfck */
       SUBROUTINE SOLFCK(DCAO,DVAO,FSOL,CMO,TLM,MOBAS,ESOLT,
      &                  WRK,LFREE,IPRINT)
 C
-C   Copyright 10-Dec-1992 Hans Joergen Aa. Jensen
+C   Copyright 10-Dec-1992 Hans Jørgen Aa. Jensen
 C   (based on SOLGRD)
 C   Modified Dec.-98 to allow the Fock operator to be returned
 C   in AO basis, bmkvmkr.
@@ -1298,7 +1298,7 @@ C  /* Deck sollin */
       SUBROUTINE SOLLIN(NCSIM,NOSIM,BCVECS,BOVECS,CREF,CMO,INDXCI,
      &                  DV,DTV,SCVECS,SOVECS,ORBLIN,WRK,LWRK)
 C
-C Copyright 25-Apr-1990 Hans Joergen Aa. Jensen
+C Copyright 25-Apr-1990 Hans Jørgen Aa. Jensen
 C Common driver for SOLLNC and SOLLNO
 C
 #include "implicit.h"
@@ -1971,7 +1971,7 @@ C  /* Deck solsc */
       SUBROUTINE SOLSC(NCSIM,NOSIM,BCVECS,CREF,SVECS,
      *                 RXAC,RYAC,TRXAC,TRYAC,XNDXCI,WRK,LWRK)
 C
-C   Copyright 5-May-1987 Hans Joergen Aa. Jensen
+C   Copyright 5-May-1987 Hans Jørgen Aa. Jensen
 C   Rewritten for determinant CI 19-Jul-1990 hjaaj
 C
 C   Purpose:

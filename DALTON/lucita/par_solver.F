@@ -523,7 +523,7 @@ C
 *
 * From MICDV6
 *
-* parallel adaption, Stefan Knecht and Hans Joergen Aa. Jensen,
+* parallel adaption, Stefan Knecht and Hans Jørgen Aa. Jensen,
 * winter 2007 and improved (!) in March 2008.
 * main revision for parallel MPI file I/O
 *                          - SK (working in Odense) March 2008

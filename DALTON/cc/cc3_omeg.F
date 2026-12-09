@@ -3247,7 +3247,7 @@ C  /* Deck cc3_sint */
       SUBROUTINE CC3_SINT(XLAMD,WORK,LWORK,ISYINT,LUDELD,FNDELD,
      *                    LUDKBC,FNDKBC)
 C
-C     Henrik Koch and Poul Joergensen Jan 1995
+C     Henrik Koch and Poul Jørgensen Jan 1995
 C
 C     Construct s-matrix integrals from q-matrix integrals.
 C

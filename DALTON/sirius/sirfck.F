@@ -1348,7 +1348,7 @@ C
 C  /* Deck fckd13 */
       SUBROUTINE FCKD13(FMAT,DMAT,BUF,IBUF,LENGTH)
 C
-C Hans Joergen Aa. Jensen October 1994: general routine for
+C Hans Jørgen Aa. Jensen October 1994: general routine for
 C symmetric singlet Fock matrix from symmetric singlet density matrix
 C (based on FCKD03)
 C
@@ -1403,7 +1403,7 @@ C        ... DMAT(i,j) = DMAT(j,i) has been used above
 C  /* Deck fckd12 */
       SUBROUTINE FCKD12(FMAT,XMAT,BUF,IBUF,LENGTH)
 C
-C     Hans Joergen Aa. Jensen and Rika Kobayashi 24-Apr-1992
+C     Hans Jørgen Aa. Jensen and Rika Kobayashi 24-Apr-1992
 C     (based on FCKDIR by Henrik Koch and Trygve Helgaker)
 C     970304-tsaue: index permuted
 C     941011-hjaaj: renamed from LFKDIR to FCKD12
@@ -1458,7 +1458,7 @@ CFCKD03  FMAT(Q,S) = FMAT(Q,S) - EINT*DMAT(R,P)
 C  /* Deck fckd11 */
       SUBROUTINE FCKD11(FMAT,DMAT,BUF,IBUF,LENGTH)
 C
-C Hans Joergen Aa. Jensen March 2003: add to FMAT for
+C Hans Jørgen Aa. Jensen March 2003: add to FMAT for
 C IX = 1 (symmetric DMAT), IY = 1 (only Coulomb)
 C (based on FCKD13)
 C
@@ -1549,7 +1549,7 @@ C           exchange:
 C  /* Deck fckd02 */
       SUBROUTINE FCKD02(FMAT,DMAT,BUF,IBUF,LENGTH)
 C
-C     Hans Joergen Aa. Jensen 11-Oct-1994
+C     Hans Jørgen Aa. Jensen 11-Oct-1994
 C     General routine for triplet Fock matrices, based on FCKD03.
 C     970304 - tsaue: Index permutation
 C
@@ -1627,7 +1627,7 @@ C           coulomb:
 C  /* Deck fcken1 */
       SUBROUTINE FCKEN1(FMAT,NBAST)
 C
-C     Hans Joergen Aa. Jensen October 1994.
+C     Hans Jørgen Aa. Jensen October 1994.
 C
 C     This subroutine completes symmetric Fock matrices
 C     accumulated by FCKD13 or FCKD02 by symmetrization.
@@ -1651,7 +1651,7 @@ C
 C  /* Deck fcken2 */
       SUBROUTINE FCKEN2(FMAT,NBAST)
 C
-C     Hans Joergen Aa. Jensen October 1994.
+C     Hans Jørgen Aa. Jensen October 1994.
 C
 C     This subroutine completes antisymmetric Fock matrices
 C     accumulated by FCKD12 by antisymmetrization.

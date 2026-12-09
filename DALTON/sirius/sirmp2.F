@@ -37,7 +37,7 @@ C
 C  /* Deck mp2inp */
       SUBROUTINE MP2INP(WORD1,INPERR,ALLOPT)
 C
-C 17/9 - 1990 Hans Agren, Revised Sep 2007-Nov 2009, Hans Joergen Aa. Jensen
+C 17/9 - 1990 Hans Ågren, Revised Sep 2007-Nov 2009, Hans Jørgen Aa. Jensen
 C
 #include "implicit.h"
       PARAMETER (NTABLE = 15)
@@ -246,7 +246,7 @@ C
 C  /* Deck mp2ctl */
       SUBROUTINE MP2CTL(WRK,LFRSAV)
 C
-C MP2 routines written by Poul Joergensen and Hans Joergen Aa. Jensen
+C MP2 routines written by Poul Jørgensen and Hans Jørgen Aa. Jensen
 C June 1987.
 C Modified Oct 1989 to include frozen orbitals.
 C 011293 mjp Correlation coefficients saved to LUSIFC if SOPPA follows.
@@ -2831,7 +2831,7 @@ C     call isetvc(ivector,ivalue,ndim)
 C  /* Deck phadr2 */
       SUBROUTINE PHADR2(IADR2,NCOL,NROW)
 C
-C 30-Nov-1995 Hans Joergen Aa. Jensen.
+C 30-Nov-1995 Hans Jørgen Aa. Jensen.
 C
 C The address of the MP2 first order 2p2h coefficients
 C   kappa(ia,jb) er IADR1(B,J) + IADR2(A,I)

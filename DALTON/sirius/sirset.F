@@ -21,7 +21,7 @@ C ===========================================================================
 C  /* Deck sirini */
       SUBROUTINE SIRINI
 C
-C  2-Jan-1989 Hans Joergen Aa. Jensen
+C  2-Jan-1989 Hans Jørgen Aa. Jensen
 C
 C  input/output unit numbers and buffer sizes
 C  .. unit numbers are now defined with GPOPEN
@@ -96,7 +96,7 @@ C  /* Deck sirset */
       SUBROUTINE SIRSET(WORK,LFREE,OLDWOP)
 C
 C
-C  2-Jan-1989 Hans Joergen Aa. Jensen
+C  2-Jan-1989 Hans Jørgen Aa. Jensen
 C  890712-hjaaj: OLDWOP parameter
 C  900803-hjaaj: JWOPSY must be defined before call of SIRSET.
 C  910708-hjaaj: corrected some combination run problems
@@ -291,7 +291,7 @@ C
 C  /* Deck sir_open */
       SUBROUTINE SIR_OPEN
 C
-C  5-May-1989 Hans Joergen Aa. Jensen
+C  5-May-1989 Hans Jørgen Aa. Jensen
 C
 C  Open input/output units required by this Sirius calculation,
 C  as specified in command input.
@@ -335,7 +335,7 @@ C
 C  /* Deck setorb */
       SUBROUTINE SETORB
 C
-C  21-Sep-1988 Hans Joergen Aa. Jensen
+C  21-Sep-1988 Hans Jørgen Aa. Jensen
 C
 C  Purpose: set common block /INFORB/ based on
 C           NSYM, MULD2H, NISH(*), NASH(*), NORB(*), NBAS(*)
@@ -598,7 +598,7 @@ C     end of SETORB
 C  /* Deck setwop */
       SUBROUTINE SETWOP(KLWOP,LKLWOP)
 C
-C   2-Jan-1989 Hans Joergen Aa. Jensen
+C   2-Jan-1989 Hans Jørgen Aa. Jensen
 C
 C  Purpose: set orbital rotation index vectors
 C
@@ -945,7 +945,7 @@ C
 C  /* Deck raswop */
       SUBROUTINE RASWOP(ISYM,JSYM,NWOPX,JWOP)
 C
-C     27-Jul-1988 Hans Joergen Aa. Jensen
+C     27-Jul-1988 Hans Jørgen Aa. Jensen
 C     Revised 25. Oct. 2003, in special circumstances
 C     (not CAS in RAS2 but CAS in RAS1 and/or RAS3)
 C     some non-redundant rotations were not incuded.

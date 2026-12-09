@@ -63,7 +63,7 @@ C*                                                                     *
 C*  WRITTEN:  82-12-01                                                 *
 C*  FPS-VER:  84-12-06                                                 *
 C*  IBM-VER:  86-11-17                                                 *
-C*  Alliant:  88-12-02 Hans Joergen Aa. Jensen                         *
+C*  Alliant:  88-12-02 Hans Jørgen Aa. Jensen                         *
 C*                     also changed IREC = IDISK/4 + 1 to = IDISK + 1  *
 C*            93-10-05 hjaaj: 8 byte storage for Cray                  *
 C*                            (defined from IRAT)                      *

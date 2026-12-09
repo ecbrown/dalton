@@ -17,7 +17,7 @@
 !
 !
 !  FILE: DALTON/srdft/srdft_par.F
-!  (c) Copyright Hans Joergen Aa. Jensen, hjj@sdu.dk (2017)
+!  (c) Copyright Hans Jørgen Aa. Jensen, hjj@sdu.dk (2017)
 
 
 C*****************************************************************************
@@ -28,7 +28,7 @@ C*****************************************************************************
 C*****************************************************************************
 C     srdft_par.F master and slave routines
 C
-C  Written by Hans Joergen Aa. Jensen 2017
+C  Written by Hans Jørgen Aa. Jensen 2017
 C
 C  Master driver for parallel integration over srdft functional.
 C
@@ -169,7 +169,7 @@ C*****************************************************************************
       subroutine SRDFT_PAR_NODE(WORK,LWORK,IPRINT_in)
 C*****************************************************************************
 C
-C  Written by Hans Joergen Aa. Jensen 2017
+C  Written by Hans Jørgen Aa. Jensen 2017
 C
 C  Node (slave) driver for parallel integration over srdft functional.
 C

@@ -30,7 +30,7 @@ C
 !========================================================================
 !950208-hjaaj
 !RSPORT: s/ZEQLY/OVLMIN/ (OVLMIN = 1.0D-4; ZEQLY was 1.0D-6 but they
-!  tested the same thing; Hans Agren had problems for cubic response with
+!  tested the same thing; Hans Ågren had problems for cubic response with
 !  ZEQLY=1.0D-6 and OVLMIN=1.0D-4);  improved code for Z=Y or Z=-Y tests.
 !940708-hjaaj: SOPPA changes
 !931004-pj/hjaaj PPST  : fixed DCOPY problem for RHF

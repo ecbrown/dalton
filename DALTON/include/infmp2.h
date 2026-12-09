@@ -1,4 +1,4 @@
-C  -- infmp2.h -- Do not change without checking with Hans Joergen Aa. Jensen  /l.r. Nov 2009, hjaaj/
+C  -- infmp2.h -- Do not change without checking with Hans Jørgen Aa. Jensen  /l.r. Nov 2009, hjaaj/
 C
 C     Information for ".MP2" (sirius/sirmp2.F) and ".SOPPA" in RESPONS (rsp/rspsoppa.F)
 C     Also used for ".SOPPA" in abacus/abadrv.F.

@@ -24,7 +24,7 @@ c /* deck cc_smcal */
 *
 *    Purpose: Second moment calculations
 *
-*    Written by: Poul Joergensen and Christof Haettig  1997
+*    Written by: Poul Jørgensen and Christof Haettig  1997
 *    Clean up and new output: Sonia Coriani 2000,2001
 *=====================================================================*
 #if defined (IMPLICIT_NONE)
@@ -378,7 +378,7 @@ C
 *             calculation is carried. if no selected states are
 *             chosen use all states specified in excitation
 *
-*    Written by: Poul Joergensen and Christof Haettig  1997
+*    Written by: Poul Jørgensen and Christof Haettig  1997
 *    Clean up  : Sonia Coriani 2000                            
 *=====================================================================*
 

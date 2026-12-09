@@ -270,7 +270,7 @@ C
 C  /* Deck deq27mo */
       SUBROUTINE DEQ27MO(IBOSYM,UBO,UDV,DXC,DXV,WRK,LFRSAV)
 C
-C 2-Oct-2013 Hans Joergen Aa. Jensen.
+C 2-Oct-2013 Hans Jørgen Aa. Jensen.
 C Based on DEQ27.
 C The difference is that this routine returns the one-index
 C transformed density matrices DXC and DXV in MO basis,

@@ -186,7 +186,7 @@ C
 C  /* Deck setci */
       SUBROUTINE SETCI(NCONF,NCDETS,ICSYM,WORK,LFREE,NOSYM)
 C
-C 8-Jan-1988 Hans Joergen Aa. Jensen
+C 8-Jan-1988 Hans Jørgen Aa. Jensen
 C 980820-hjaaj: extracted NEWCI check in separate function
 C
 C Set variables with CI information for
@@ -434,7 +434,7 @@ C
 C  /* Deck setci2 */
       SUBROUTINE SETCI2(NCONF,ICSYM,TRIPLET,NOSYM)
 C
-C 20-Aug-1998 Hans Joergen Aa. Jensen, based on SETCI
+C 20-Aug-1998 Hans Jørgen Aa. Jensen, based on SETCI
 C
 C Set variables with CI information for
 C response equations (called from ABAVAR and RSPVAR)
@@ -551,7 +551,7 @@ C
 C  /* Deck chckci */
       LOGICAL FUNCTION CHCKCI(NOSYM,CHECK_CSF,JPRINT,LUWCIX)
 C
-C 20-Aug-1998 Hans Joergen Aa. Jensen, 
+C 20-Aug-1998 Hans Jørgen Aa. Jensen, 
 C CHCKCI test extracted from SETCI
 C
 C Check if the CI specification has changed since last call
@@ -733,7 +733,7 @@ C
 C Get determinant coefficients in DVEC
 C corresponding to a specific CSF vector in CVEC.
 C
-C May 2000 Hans Joergen Aa. Jensen
+C May 2000 Hans Jørgen Aa. Jensen
 C
 #include "implicit.h"
 #include "priunit.h"

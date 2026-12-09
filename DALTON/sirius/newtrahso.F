@@ -27,7 +27,7 @@ c===========================================================================
 C/*deck  trahso*/
       SUBROUTINE TRAHSO(ITRLSO,CMO,WRK,KWORK)
 C
-C Copyright Mar 1990 Hans Joergen Aa. Jensen
+C Copyright Mar 1990 Hans Jørgen Aa. Jensen
 C
 #include "implicit.h"
       DIMENSION CMO(*),WRK(KWORK)
@@ -122,7 +122,7 @@ C     restore LUORDA, LUMINT (may point to normal integrals)
 C/*deck  N_traset_2*/
       SUBROUTINE N_TRASET_2( LX2X3,LWORK )
 C
-C 19-Jun-1990 Hans Joergen Aa. Jensen
+C 19-Jun-1990 Hans Jørgen Aa. Jensen
 C
 C Define KEEP and IDATA for spin-orbit transformation
 C
@@ -291,7 +291,7 @@ C
 C /*deck  nxthso*/
       SUBROUTINE NXTHSO(IC,ID,H2CD,NEEDTP,WRK,KFREE,LFREE,IDIST)
 C
-C  Written by Hans Joergen Aa. Jensen December 1989
+C  Written by Hans Jørgen Aa. Jensen December 1989
 C  This version is interface routine for new integral transformation.
 C
 C NOTE: The space allocated in WRK must not be touched outside
@@ -393,7 +393,7 @@ C
 C /*deck  nx2hso*/
       SUBROUTINE NX2HSO(IC,ID,H2CD,NEEDTP,IDIST,IADRM,ICDTRA,BUF)
 C
-C  Written by Hans Joergen Aa. Jensen December 1989
+C  Written by Hans Jørgen Aa. Jensen December 1989
 C
 C Purpose:
 C

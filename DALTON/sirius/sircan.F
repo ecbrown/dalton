@@ -22,7 +22,7 @@ C
 C  /* Deck sircan */
       SUBROUTINE SIRCAN (IPRCAN,CREF,CMO,OCC,WRK,KFRSAV,LFRSAV)
 C
-C Written  25-Nov-1984 by Hans Agren, finished  2-Jun-1985 hjaaj
+C Written  25-Nov-1984 by Hans Ågren, finished  2-Jun-1985 hjaaj
 C Revision 2 finished 19-Jul-1986 hjaaj (FD=FC+FV, TRACI)
 C
 C Purpose:
@@ -778,7 +778,7 @@ C  /* Deck getno */
       SUBROUTINE GETNO(CVEC,ICSYM,OCCNO,UNO,CMO,ORDER_in,NATORB,NOAVER,
      &                 MOISNO,INDXCI,WRK,KFRSAV,LFRSAV,LUPRI,IPRINT)
 C
-C 29-Apr-1989/.../2-Aug-2013 Hans Joergen Aa. Jensen
+C 29-Apr-1989/.../2-Aug-2013 Hans Jørgen Aa. Jensen
 C
 C Purpose:
 C  Calculate natural orbital occupation numbers and, if NATORB is true,

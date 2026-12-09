@@ -19,7 +19,7 @@ C
 ***********************************************************************
 *                                                                     *
 * LUCITA, by Jeppe Olsen, DIRAC adaptation by Timo Fleig, 2001        *
-* Dalton adaptation by Jeppe Olsen, Hans Joergen Aa. Jensen and       *
+* Dalton adaptation by Jeppe Olsen, Hans Jørgen Aa. Jensen and       *
 * Stefan Knecht May 08 - Dec 10.                                      *
 *                                                                     *
 ***********************************************************************
@@ -1671,7 +1671,7 @@ C    &            NOCSF,IDIAG
      &   'Parallelization of LUCITA, Duesseldorf/Odense:    ',
      &   '  S. Knecht, Univ. Southern Denmark', ' ',
      &   'Citations:',
-     &   '  J. Olsen, P. Joergensen, J. Simons,             ',
+     &   '  J. Olsen, P. Jørgensen, J. Simons,             ',
      &   '          Chem. Phys. Lett. 169 (1990) 463        ',
      &   '  S. Knecht, H. J. Aa. Jensen and T. Fleig,       ',
      &   '          J. Chem. Phys., 128 (2008) 014108       ',' ',

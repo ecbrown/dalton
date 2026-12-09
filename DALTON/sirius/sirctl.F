@@ -21,14 +21,14 @@ C  /* Deck sirctl */
 C
 C *** This is SIRIUS, a direct second order MCSCF program ***
 C
-C  (c) Copyright Hans Joergen Aa. Jensen and Hans Agren
+C  (c) Copyright Hans Jørgen Aa. Jensen and Hans Ågren
 C
 C  Last revision 1-July-1994/Nov 1996 hjaaj
 C
 C  Original version
 C  written in Uppsala late `83 and Aarhus early `84 by
 C
-C     Hans Joergen Aa. Jensen
+C     Hans Jørgen Aa. Jensen
 C
 C   Theoretical Division
 C   Institute of Chemistry
@@ -36,7 +36,7 @@ C   University of Aarhus
 C   DK-8000 Aarhus C
 C   Denmark
 C
-C     Hans Agren
+C     Hans Ågren
 C
 C   Institute of Quantum Chemistry
 C   University of Uppsala

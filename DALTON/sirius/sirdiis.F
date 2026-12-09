@@ -75,7 +75,7 @@ C
 C  /* Deck srdiis */
       SUBROUTINE SRDIIS (ICONV,CMO,WRK,KFRSAV,LFRSAV)
 C
-C Copyright (c) 1993, 1997 Hans Joergen Aa. Jensen
+C Copyright (c) 1993, 1997 Hans Jørgen Aa. Jensen
 C
 C Driver for DIIS iterations in SIRIUS.
 C
@@ -503,7 +503,7 @@ C     - used to modify FD matrix: FDAO(shifted) = FDAO + SHFTLVL*DCAO
 C       - this corresponds to increasing occ-unocc orb.en. gap by SHFTLVL
 C         and approximately to add abs(SHFTLVL) to the approximate
 C         Hessian diagonal implicit in the Roothaan diagonalization.
-C     -- Feb. 2001, Hans Joergen Aa. Jensen.
+C     -- Feb. 2001, Hans Jørgen Aa. Jensen.
 C
 c     DEFLVL is read from SCF INPUT/.SHIFT
       IF (DEFLVL .gt. 0.9D0) THEN ! .SHIFT not set in input
