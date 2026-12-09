@@ -4,7 +4,7 @@
      *************** Dalton - An Electronic Structure Program ***************
      ************************************************************************
 
-    This is output from DALTON release Dalton2020.0.beta (2020)
+    This is output from DALTON release Dalton2026.0-dev (2026)
          ( Web site: http://daltonprogram.org )
 
    ----------------------------------------------------------------------------
@@ -25,9 +25,9 @@
     If results obtained with this code are published,
     the appropriate citations would be both of:
      
-       K. Aidas, C. Angeli, K. L. Bak, V. Bakken, R. Bast,
-       L. Boman, O. Christiansen, R. Cimiraglia, S. Coriani,
-       P. Dahle, E. K. Dalskov, U. Ekstroem,
+       K. Aidas, C. Angeli, K. L. Bak, V. Bakken,
+       R. Bast, L. Boman, O. Christiansen, R. Cimiraglia,
+       S. Coriani, P. Dahle, E. K. Dalskov, U. Ekstroem,
        T. Enevoldsen, J. J. Eriksen, P. Ettenhuber, B. Fernandez,
        L. Ferrighi, H. Fliegl, L. Frediani, K. Hald, A. Halkier,
        C. Haettig, H. Heiberg, T. Helgaker, A. C. Hennum,
@@ -48,138 +48,149 @@
        O. Vahtras, M. A. Watson, D. J. D. Wilson, M. Ziolkowski
        and H. Agren,
        "The Dalton quantum chemistry program system",
-       WIREs Comput. Mol. Sci. 2014, 4:269–284 (doi: 10.1002/wcms.1172)
+       WIREs Comput. Mol. Sci. 2014, 4:269-284 (doi: 10.1002/wcms.1172)
      
     and
      
        Dalton, a molecular electronic structure program,
-       Release Dalton2020.0.beta (2020), see http://daltonprogram.org
+       Release Dalton2026.0-dev (2026), see https://daltonprogram.org
    ----------------------------------------------------------------------------
 
-    Authors in alphabetical order (major contribution(s) in parenthesis):
+    Authors in alphabetical order (Major contribution(s) in parenthesis):
 
-  Kestutis Aidas,           Vilnius University,           Lithuania   (QM/MM)
-  Celestino Angeli,         University of Ferrara,        Italy       (NEVPT2)
-  Keld L. Bak,              UNI-C,                        Denmark     (AOSOPPA, non-adiabatic coupling, magnetic properties)
-  Vebjoern Bakken,          University of Oslo,           Norway      (DALTON; geometry optimizer, symmetry detection)
-  Radovan Bast,             UiT The Arctic U. of Norway,  Norway      (DALTON installation and execution frameworks)
-  Pablo Baudin,             University of Valencia,       Spain       (Cholesky excitation energies)
-  Linus Boman,              NTNU,                         Norway      (Cholesky decomposition and subsystems)
-  Ove Christiansen,         Aarhus University,            Denmark     (CC module)
-  Renzo Cimiraglia,         University of Ferrara,        Italy       (NEVPT2)
-  Sonia Coriani,            Technical Univ. of Denmark,   Denmark     (CC module, MCD in RESPONS)
-  Janusz Cukras,            University of Trieste,        Italy       (MChD in RESPONS)
-  Paal Dahle,               University of Oslo,           Norway      (Parallelization)
-  Erik K. Dalskov,          UNI-C,                        Denmark     (SOPPA)
-  Thomas Enevoldsen,        Univ. of Southern Denmark,    Denmark     (SOPPA)
-  Janus J. Eriksen,         Aarhus University,            Denmark     (Polarizable embedding model, TDA)
-  Rasmus Faber,             University of Copenhagen,     Denmark     (Vib.avg. NMR with SOPPA, parallel AO-SOPPA)
-  Tobias Fahleson,          KTH Stockholm,                Sweden      (Damped cubic response)
-  Berta Fernandez,          U. of Santiago de Compostela, Spain       (doublet spin, ESR in RESPONS)
-  Lara Ferrighi,            Aarhus University,            Denmark     (PCM Cubic response)
-  Heike Fliegl,             University of Oslo,           Norway      (CCSD(R12))
-  Luca Frediani,            UiT The Arctic U. of Norway,  Norway      (PCM)
-  Bin Gao,                  UiT The Arctic U. of Norway,  Norway      (Gen1Int library)
-  Christof Haettig,         Ruhr-University Bochum,       Germany     (CC module)
-  Kasper Hald,              Aarhus University,            Denmark     (CC module)
-  Asger Halkier,            Aarhus University,            Denmark     (CC module)
-  Frederik Beyer Hansen,    University of Copenhagen,     Denmark     (Parallel AO-SOPPA)
-  Erik D. Hedegaard,        Univ. of Southern Denmark,    Denmark     (Polarizable embedding model, QM/MM)
-  Hanne Heiberg,            University of Oslo,           Norway      (geometry analysis, selected one-electron integrals)
-  Trygve Helgaker,          University of Oslo,           Norway      (DALTON; ABACUS, ERI, DFT modules, London, and much more)
-  Alf Christian Hennum,     University of Oslo,           Norway      (Parity violation)
-  Hinne Hettema,            University of Auckland,       New Zealand (quadratic response in RESPONS; SIRIUS supersymmetry)
-  Eirik Hjertenaes,         NTNU,                         Norway      (Cholesky decomposition)
-  Pi A. B. Haase,           University of Copenhagen,     Denmark     (Triplet AO-SOPPA)
-  Maria Francesca Iozzi,    University of Oslo,           Norway      (RPA)
-  Christoph Jacob           TU Braunschweig               Germany     (Frozen density embedding model)
-  Brano Jansik              Technical Univ. of Ostrava    Czech Rep.  (DFT cubic response)
-  Hans Joergen Aa. Jensen,  Univ. of Southern Denmark,    Denmark     (DALTON; SIRIUS, RESPONS, ABACUS modules, London, and much more)
-  Dan Jonsson,              UiT The Arctic U. of Norway,  Norway      (cubic response in RESPONS module)
-  Poul Joergensen,          Aarhus University,            Denmark     (RESPONS, ABACUS, and CC modules)
-  Maciej Kaminski,          University of Warsaw,         Poland      (CPPh in RESPONS)
-  Joanna Kauczor,           Linkoeping University,        Sweden      (Complex polarization propagator (CPP) module)
-  Sheela Kirpekar,          Univ. of Southern Denmark,    Denmark     (Mass-velocity & Darwin integrals)
-  Wim Klopper,              KIT Karlsruhe,                Germany     (R12 code in CC, SIRIUS, and ABACUS modules)
-  Stefan Knecht,            ETH Zurich,                   Switzerland (Parallel CI and MCSCF)
-  Rika Kobayashi,           Australian National Univ.,    Australia   (DIIS in CC, London in MCSCF)
-  Henrik Koch,              NTNU,                         Norway      (CC module, Cholesky decomposition)
-  Jacob Kongsted,           Univ. of Southern Denmark,    Denmark     (Polarizable embedding model, QM/MM)
-  Andrea Ligabue,           University of Modena,         Italy       (CTOCD, AOSOPPA)
-  Nanna H. List             Univ. of Southern Denmark,    Denmark     (Polarizable embedding model)
-  Ola B. Lutnaes,           University of Oslo,           Norway      (DFT Hessian)
-  Juan I. Melo,             University of Buenos Aires,   Argentina   (LRESC, Relativistic Effects on NMR Shieldings)
-  Kurt V. Mikkelsen,        University of Copenhagen,     Denmark     (MC-SCRF and QM/MM)
-  Rolf H. Myhre,            NTNU,                         Norway      (Subsystems and CC3)
-  Christian Neiss,          Univ. Erlangen-Nuernberg,     Germany     (CCSD(R12))
-  Christian B. Nielsen,     University of Copenhagen,     Denmark     (QM/MM)
-  Patrick Norman,           KTH Stockholm,                Sweden      (Cubic response and complex frequency response in RESPONS)
-  Jeppe Olsen,              Aarhus University,            Denmark     (SIRIUS CI/density modules)
-  Jogvan Magnus H. Olsen,   Univ. of Southern Denmark,    Denmark     (Polarizable embedding model, QM/MM)
-  Anders Osted,             Copenhagen University,        Denmark     (QM/MM)
-  Martin J. Packer,         University of Sheffield,      UK          (SOPPA)
-  Filip Pawlowski,          Kazimierz Wielki University,  Poland      (CC3)
-  Morten N. Pedersen,       Univ. of Southern Denmark,    Denmark     (Polarizable embedding model)
-  Thomas B. Pedersen,       University of Oslo,           Norway      (Cholesky decomposition)
-  Patricio F. Provasi,      University of Northeastern,   Argentina   (Analysis of coupling constants in localized orbitals)
-  Zilvinas Rinkevicius,     KTH Stockholm,                Sweden      (open-shell DFT, ESR)
-  Elias Rudberg,            KTH Stockholm,                Sweden      (DFT grid and basis info)
-  Torgeir A. Ruden,         University of Oslo,           Norway      (Numerical derivatives in ABACUS)
-  Kenneth Ruud,             UiT The Arctic U. of Norway,  Norway      (DALTON; ABACUS magnetic properties and much more)
-  Pawel Salek,              KTH Stockholm,                Sweden      (DALTON; DFT code)
-  Claire C. M. Samson       University of Karlsruhe       Germany     (Boys localization, r12 integrals in ERI)
-  Alfredo Sanchez de Meras, University of Valencia,       Spain       (CC module, Cholesky decomposition)
-  Trond Saue,               Paul Sabatier University,     France      (direct Fock matrix construction)
-  Stephan P. A. Sauer,      University of Copenhagen,     Denmark     (SOPPA(CCSD), SOPPA prop., AOSOPPA, vibrational g-factors)
-  Andre S. P. Gomes,        CNRS/Universite de Lille,     France      (Frozen density embedding model)
-  Bernd Schimmelpfennig,    Forschungszentrum Karlsruhe,  Germany     (AMFI module)
-  Anna K. Schnack-Petersen, University of Copenhagen,     Denmark     (RPA(D) and HRPA(D) properties in AOSOPPA)
-  Kristian Sneskov,         Aarhus University,            Denmark     (Polarizable embedding model, QM/MM)
-  Arnfinn H. Steindal,      UiT The Arctic U. of Norway,  Norway      (parallel QM/MM, Polarizable embedding model)
-  Casper Steinmann,         Univ. of Southern Denmark,    Denmark     (QFIT, Polarizable embedding model)
-  K. O. Sylvester-Hvid,     University of Copenhagen,     Denmark     (MC-SCRF)
-  Peter R. Taylor,          VLSCI/Univ. of Melbourne,     Australia   (Symmetry handling ABACUS, integral transformation)
-  Andrew M. Teale,          University of Nottingham,     England     (DFT-AC, DFT-D)
-  David P. Tew,             University of Bristol,        England     (CCSD(R12))
-  Olav Vahtras,             KTH Stockholm,                Sweden      (triplet response, spin-orbit, ESR, TDDFT, open-shell DFT)
-  Lucas Visscher,           Vrije Universiteit Amsterdam, Netherlands (Frozen density embedding model)
-  David J. Wilson,          La Trobe University,          Australia   (DFT Hessian and DFT magnetizabilities)
-  Hans Agren,               KTH Stockholm,                Sweden      (SIRIUS module, RESPONS, MC-SCRF solvation model)
+  Kestutis Aidas,              Vilnius University,        Lithuania   (QM/MM)
+  Celestino Angeli,            University of Ferrara,     Italy       (NEVPT2)
+  Juan J. Aucar,               Northeast National UniversiArgentina   (LRESC, Relativistic Effects on NMR Shieldings and EFG)
+  Keld L. Bak,                 UNI-C,                     Denmark     (AOSOPPA, non-adiabatic coupling, magnetic properties)
+  Vebjoern Bakken,             University of Oslo,        Norway      (DALTON; geometry optimizer, symmetry detection)
+  Radovan Bast,                UiT The Arctic U. of NorwayNorway      (DALTON installation and execution frameworks)
+  Pablo Baudin,                University of Valencia,    Spain       (Cholesky excitation energies)
+  Linus Boman,                 NTNU,                      Norway      (Cholesky decomposition and subsystems)
+  Bruno N. Cabral Tenorio,     Technical Univ. of Denmark,Denmark     (Lanczos-based CC methods)
+  Ove Christiansen,            Aarhus University,         Denmark     (CC module)
+  Renzo Cimiraglia,            University of Ferrara,     Italy       (NEVPT2)
+  Sonia Coriani,               Technical Univ. of Denmark,Denmark     (CC and RESPONS modules)
+  Janusz Cukras,               University of Warsaw,      Poland      (MChD in RESPONS)
+  Paal Dahle,                  University of Oslo,        Norway      (Parallelization)
+  Erik K. Dalskov,             UNI-C,                     Denmark     (SOPPA)
+  Thomas Enevoldsen,           Univ. of Southern Denmark, Denmark     (SOPPA)
+  Janus J. Eriksen,            Aarhus University,         Denmark     (Polarizable embedding, TDA)
+  Rasmus Faber,                Technical Univ. of Denmark,Denmark     (Vib.avg. NMR w. SOPPA, parallel AO-SOPPA, CVS-CC and EOMCC)
+  Tobias Fahleson,             KTH Stockholm,             Sweden      (Damped cubic response)
+  Berta Fernandez,             U. of Santiago de CompostelSpain       (Doublet spin, ESR in RESPONS)
+  Lara Ferrighi,               Aarhus University,         Denmark     (PCM Cubic response)
+  Heike Fliegl,                University of Oslo,        Norway      (CCSD(R12))
+  Luca Frediani,               UiT The Arctic U. of NorwayNorway      (PCM)
+  Emmanuel Fromager,           Univ. Strasbourg,          France      (MC-srDFT)
+  Bin Gao,                     UiT The Arctic U. of NorwayNorway      (Gen1Int library)
+  Andre S. P. Gomes,           CNRS/Universite de Lille,  France      (Frozen density embedding)
+  Christof Haettig,            Ruhr-University Bochum,    Germany     (CC module)
+  Kasper Hald,                 Aarhus University,         Denmark     (CC module)
+  Asger Halkier,               Aarhus University,         Denmark     (CC module)
+  Frederik Beyer Hansen,       University of Copenhagen,  Denmark     (Parallel AO-SOPPA)
+  Erik D. Hedegaard,           Univ. of Southern Denmark, Denmark     (Polarizable embedding, QM/MM, and MC-srDFT)
+  Hanne Heiberg,               University of Oslo,        Norway      (Geometry analysis, selected one-electron integrals)
+  Trygve Helgaker,             University of Oslo,        Norway      (DALTON; ABACUS, ERI, DFT modules, London, and much more)
+  Alf Christian Hennum,        University of Oslo,        Norway      (Parity violation)
+  Hinne Hettema,               University of Auckland,    New Zealand (Quadratic response in RESPONS; SIRIUS supersymmetry)
+  Andreas E. Hillers-Bendtsen, University of Copenhagen,  Denmark     (MP3)
+  Eirik Hjertenaes,            NTNU,                      Norway      (Cholesky decomposition)
+  Nicolai Machholdt Hoeyer,    Aarhus University,         Denmark     (MP3)
+  Pi A. B. Haase,              University of Copenhagen,  Denmark     (Triplet AO-SOPPA)
+  Maria Francesca Iozzi,       University of Oslo,        Norway      (RPA)
+  Christoph Jacob,             TU Braunschweig            Germany     (Frozen density embedding)
+  Brano Jansik,                Technical Univ. of Ostrava Czech Rep.  (DFT cubic response)
+  Hans Joergen Aa. Jensen,     Univ. of Southern Denmark, Denmark     (DALTON; SIRIUS, RESPONS, ABACUS, MC-srDFT, and much more)
+  Dan Jonsson,                 UiT The Arctic U. of NorwayNorway      (Cubic response in RESPONS module)
+  Poul Joergensen,             Aarhus University,         Denmark     (RESPONS, ABACUS, and CC modules)
+  Maciej Kaminski,             University of Warsaw,      Poland      (CPPh in RESPONS)
+  Joanna Kauczor,              Linkoeping University,     Sweden      (Complex polarization propagator (CPP) module)
+  Sheela Kirpekar,             Univ. of Southern Denmark, Denmark     (Mass-velocity & Darwin integrals)
+  Frederik Oersted Kjeldal,    Technical Univ. of Denmark,Denmark     (MP3)
+  Erik Kjellgren,              Univ. of Southern Denmark, Denmark     (MC-srDFT)
+  Wim Klopper,                 KIT Karlsruhe,             Germany     (R12 code in CC, SIRIUS, and ABACUS modules)
+  Stefan Knecht,               ETH Zurich,                Switzerland (Parallel CI and MCSCF, MC-srDFT)
+  Rika Kobayashi,              Australian National Univ., Australia   (DIIS in CC, London in MCSCF)
+  Henrik Koch,                 NTNU,                      Norway      (CC module, Cholesky decomposition)
+  Jacob Kongsted,              Univ. of Southern Denmark, Denmark     (Polarizable embedding, polarizable density embedding, QM/MM)
+  Andrea Ligabue,              University of Modena,      Italy       (CTOCD, AOSOPPA)
+  Nanna H. List,               Univ. of Southern Denmark, Denmark     (Polarizable embedding)
+  Ola B. Lutnaes,              University of Oslo,        Norway      (DFT Hessian)
+  Juan I. Melo,                University of Buenos Aires,Argentina   (LRESC, Relativistic Effects on NMR Shieldings)
+  Jonas Mikkelsen,             Aarhus University,         Denmark     (MBIS pop.ana. and ATMMOM)
+  Kurt V. Mikkelsen,           University of Copenhagen,  Denmark     (MC-SCRF, QM/MM, and MP3)
+  Rolf H. Myhre,               NTNU,                      Norway      (Subsystems and CC3)
+  Christian Neiss,             Univ. Erlangen-Nuernberg,  Germany     (CCSD(R12))
+  Christian B. Nielsen,        University of Copenhagen,  Denmark     (QM/MM)
+  Patrick Norman,              KTH Stockholm,             Sweden      (Cubic response and complex frequency response in RESPONS)
+  Jeppe Olsen,                 Aarhus University,         Denmark     (SIRIUS CI/density modules)
+  Jogvan Magnus H. Olsen,      Aarhus University,         Denmark     (Polarizable embedding and polarizable density embedding)
+  Anders Osted,                Copenhagen University,     Denmark     (QM/MM)
+  Martin J. Packer,            University of Sheffield,   UK          (SOPPA)
+  Filip Pawlowski,             Kazimierz Wielki UniversityPoland      (CC3)
+  Morten N. Pedersen,          Univ. of Southern Denmark, Denmark     (Polarizable embedding)
+  Thomas B. Pedersen,          University of Oslo,        Norway      (Cholesky decomposition)
+  Patricio F. Provasi,         University of Northeastern,Argentina   (Analysis of coupling constants in localized orbitals)
+  Peter Reinholdt,             Univ. of Southern Denmark, Denmark     (Polarizable embedding and polarizable density embedding)
+  Zilvinas Rinkevicius,        KTH Stockholm,             Sweden      (open-shell DFT, ESR)
+  Elias Rudberg,               KTH Stockholm,             Sweden      (DFT grid and basis info)
+  Torgeir A. Ruden,            University of Oslo,        Norway      (Numerical derivatives in ABACUS)
+  Kenneth Ruud,                UiT The Arctic U. of NorwayNorway      (DALTON; ABACUS magnetic properties and much more)
+  Pawel Salek,                 KTH Stockholm,             Sweden      (DALTON; DFT code)
+  Claire C. M. Samson,         University of Karlsruhe    Germany     (Boys localization, r12 integrals in ERI)
+  Alfredo Sanchez de Meras,    University of Valencia,    Spain       (CC module, Cholesky decomposition)
+  Trond Saue,                  Paul Sabatier University,  France      (direct Fock matrix construction)
+  Stephan P. A. Sauer,         University of Copenhagen,  Denmark     (SOPPA(CCSD), SOPPA prop., AOSOPPA, vibrational g-factors)
+  Bernd Schimmelpfennig,       Forschungszentrum KarlsruheGermany     (AMFI module)
+  Anna K. Schnack-Petersen,    University of Copenhagen,  Denmark     (RPA(D) and HRPA(D) properties in AOSOPPA)
+  Kristian Sneskov,            Aarhus University,         Denmark     (Polarizable embedding, QM/MM)
+  Arnfinn H. Steindal,         UiT The Arctic U. of NorwayNorway      (parallel QM/MM, polarizable embedding)
+  Casper Steinmann,            Aalborg University,        Denmark     (QFIT, polarizable embedding)
+  K. O. Sylvester-Hvid,        University of Copenhagen,  Denmark     (MC-SCRF)
+  Peter R. Taylor,             VLSCI/Univ. of Melbourne,  Australia   (Symmetry handling ABACUS, integral transformation)
+  Andrew M. Teale,             University of Nottingham,  England     (DFT-AC, DFT-D)
+  David P. Tew,                University of Bristol,     England     (CCSD(R12))
+  Julien Toulouse,             Sorbonne Univ.,            France      (MC-srDFT)
+  Olav Vahtras,                KTH Stockholm,             Sweden      (Triplet response, spin-orbit, ESR, TDDFT, open-shell DFT)
+  Lucas Visscher,              Vrije Universiteit AmsterdaNetherlands (Frozen density embedding)
+  David J. Wilson,             La Trobe University,       Australia   (DFT Hessian and DFT magnetizabilities)
+  Luna Zamok,                  University of Copenhagen,  Denmark     (Block Lanczos RPA solver in SOPPA module)
+  Hans Agren,                  KTH Stockholm,             Sweden      (SIRIUS module, RESPONS, MC-SCRF solvation)
  --------------------------------------------------------------------------------
 
-     Date and time (Linux)  : Mon Jul 27 23:11:53 2020
-     Host name              : localhost.localdomain                   
+     Date and time (Linux)  : Wed Dec  9 12:11:16 2026
+     Host name              : sandbox                                 
 
  * Work memory size             :    64000000 =  488.28 megabytes.
 
  * Directories for basis set searches:
-   1) /home/foeroyingur/Projects/dalton_devel/dalton/build_pde/test/pecc_cvs
-   2) /home/foeroyingur/Projects/dalton_devel/dalton/build_pde/basis
+   1) /home/admin-kvm/git_reps/check_mr_dalton/build_fix/test/pecc_cvs
+   2) /home/admin-kvm/git_reps/check_mr_dalton/build_fix/basis
 
 
 Compilation information
 -----------------------
 
- Who compiled             | foeroyingur
- Host                     | localhost.localdomain
- System                   | Linux-5.7.8-200.fc32.x86_64
+ Who compiled             | admin-kvm
+ Host                     | sandbox
+ System                   | Linux-6.8.0-138-generic
  CMake generator          | Unix Makefiles
  Processor                | x86_64
  64-bit integers          | OFF
- MPI                      | ON
- Fortran compiler         | /usr/lib64/openmpi/bin/mpif90
- Fortran compiler version | GNU Fortran (GCC) 10.1.1 20200507 (Red Hat 10.1.1-
-                          | 1)
- C compiler               | /usr/lib64/openmpi/bin/mpicc
- C compiler version       | gcc (GCC) 10.1.1 20200507 (Red Hat 10.1.1-1)
- C++ compiler             | /usr/lib64/openmpi/bin/mpicxx
- C++ compiler version     | unknown
- BLAS                     | /lib64/libopenblas.so
- LAPACK                   | /lib64/liblapack.so
+ MPI                      | OFF
+ Fortran compiler         | /usr/bin/gfortran
+ Fortran compiler version | GNU Fortran (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.
+                          | 0
+ C compiler               | /usr/bin/gcc
+ C compiler version       | gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+ C++ compiler             | /usr/bin/g++
+ C++ compiler version     | g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+ BLAS                     | /usr/lib/x86_64-linux-gnu/libopenblas.so
+ LAPACK                   | /usr/lib/x86_64-linux-gnu/liblapack.so
  Static linking           | OFF
- Last Git revision        | b058b5c1034ca5290b815a629f29812c8e37c450
- Git branch               | new-pde-fixes
- Configuration time       | 2020-07-27 20:05:45.713451
+ Last Git revision        | 1e0f13cd80d68c868daf0753c762c8a8b590ccbd
+ Git branch               | develop
+ Configuration time       | 2026-12-09 11:59:26.049603
 
  * Sequential calculation.
 
@@ -266,13 +277,13 @@ H      5.189000    -2.545000    10.509000
 
 
     The two title cards from your ".mol" input:
-    ------------------------------------------------------------------------
- 1:                                                                         
- 2:                                                                         
-    ------------------------------------------------------------------------
+    --------------------------------------------------------------------------------
+ 1: 
+ 2: 
+    --------------------------------------------------------------------------------
 
   Coordinates are entered in Angstrom and converted to atomic units.
-          - Conversion factor : 1 bohr = 0.52917721 A
+          - Conversion factor : 1 bohr = 0.52917721080 A
 
   Atomic type no.    1
   --------------------
@@ -280,7 +291,7 @@ H      5.189000    -2.545000    10.509000
   Number of symmetry independent centers:    1
   Number of basis sets to read;    2
   Basis set file used for this atomic type with Z =   7 :
-     "/home/foeroyingur/Projects/dalton_devel/dalton/build_pde/basis/STO-3G"
+     "/home/admin-kvm/git_reps/check_mr_dalton/build_fix/basis/STO-3G"
 
   Atomic type no.    2
   --------------------
@@ -288,7 +299,7 @@ H      5.189000    -2.545000    10.509000
   Number of symmetry independent centers:    3
   Number of basis sets to read;    2
   Basis set file used for this atomic type with Z =   1 :
-     "/home/foeroyingur/Projects/dalton_devel/dalton/build_pde/basis/STO-3G"
+     "/home/admin-kvm/git_reps/check_mr_dalton/build_fix/basis/STO-3G"
 
   Atomic type no.    3
   --------------------
@@ -296,7 +307,7 @@ H      5.189000    -2.545000    10.509000
   Number of symmetry independent centers:    1
   Number of basis sets to read;    2
   Basis set file used for this atomic type with Z =   8 :
-     "/home/foeroyingur/Projects/dalton_devel/dalton/build_pde/basis/STO-3G"
+     "/home/admin-kvm/git_reps/check_mr_dalton/build_fix/basis/STO-3G"
 
   Atomic type no.    4
   --------------------
@@ -304,7 +315,7 @@ H      5.189000    -2.545000    10.509000
   Number of symmetry independent centers:    2
   Number of basis sets to read;    2
   Basis set file used for this atomic type with Z =   1 :
-     "/home/foeroyingur/Projects/dalton_devel/dalton/build_pde/basis/STO-3G"
+     "/home/admin-kvm/git_reps/check_mr_dalton/build_fix/basis/STO-3G"
 
 
                          SYMGRP: Point group information
@@ -352,7 +363,7 @@ H      5.189000    -2.545000    10.509000
   Threshold for neglecting AO integrals:  1.00D-12
 
 
-  Cartesian Coordinates (a.u.)
+  Cartesian Coordinates (bohr)
   ----------------------------
 
   Total number of coordinates:   21
@@ -363,6 +374,20 @@ H      5.189000    -2.545000    10.509000
   O       :    13  x   9.3976080196   14  y  -3.1652912594   15  z  18.7895468608
   H       :    16  x  10.0552327111   17  y  -3.5772515546   18  z  17.0982419789
   H       :    19  x   9.8057888626   20  y  -4.8093529881   21  z  19.8591318476
+
+
+  Cartesian Coordinates (xyz format; angstrom)
+  --------------------------------------------
+
+    7
+
+  N        5.6390000000           -3.8610000000           11.1630000000
+  H        5.5250000000           -3.8700000000           12.1530000000
+  H        5.2020000000           -4.6860000000           10.8050000000
+  H        6.5810000000           -3.8710000000           10.9410000000
+  O        4.9730000000           -1.6750000000            9.9430000000
+  H        5.3210000000           -1.8930000000            9.0480000000
+  H        5.1890000000           -2.5450000000           10.5090000000
 
 
    Interatomic separations (in Angstrom):
@@ -449,6 +474,7 @@ H      5.189000    -2.545000    10.509000
 
       Iterative solver for induced moments will be used
       with convergence threshold: 1.0E-08
+
       Total charge of classical region:    0.0000
  
 
@@ -483,7 +509,7 @@ H      5.189000    -2.545000    10.509000
  Gauge origin    (bohr):      0.000000000000      0.000000000000      0.000000000000
  Dipole origin   (bohr):      0.000000000000      0.000000000000      0.000000000000
 
-Calculation of 2-electron integrals are postoned until they are needed.
+Calculation of 2-electron integrals are postponed until they are needed.
 
 
      ************************************************************************
@@ -502,8 +528,8 @@ Calculation of 2-electron integrals are postoned until they are needed.
       z    398.99866376      1014.15338039      3382.85154721
 
 
-  Total CPU  time used in HERMIT:   0.01 seconds
-  Total wall time used in HERMIT:   0.01 seconds
+  Total CPU  time used in HERMIT:   0.02 seconds
+  Total wall time used in HERMIT:   0.00 seconds
 
 
                         .----------------------------------.
@@ -543,12 +569,12 @@ NCCEXCI for singlet:    1
  **********************************************************************
 
  
-     Date and time (Linux)  : Mon Jul 27 23:11:53 2020
-     Host name              : localhost.localdomain                   
+     Date and time (Linux)  : Wed Dec  9 12:11:16 2026
+     Host name              : sandbox                                 
 
  Title lines from ".mol" input file:
-                                                                             
-                                                                             
+     
+     
 
  Print level on unit LUPRI =   2 is   0
  Print level on unit LUW4  =   2 is   5
@@ -637,12 +663,15 @@ Calculating AOSUPINT
      ************************************************************************
 
 
+***  INFO  GETGAB: GABSO--- not found on AOGABINT. Regenerating.
+
  Threshold for neglecting two-electron integrals:  1.00D-12
  HERMIT - Number of two-electron integrals written:        6966 ( 96.0% )
- HERMIT - Megabytes written:                              0.082
+ HERMIT - Megabytes written:                              0.137
 
      (Precalculated AO two-electron integrals are transformed to P-supermatrix elements.
       Threshold for discarding integrals :  1.00D-12 )
+
 @  1  -130.277763156     -3.234718963515E-02    1.33753D+00   -1.30D+02
       Virial theorem: -V/T =      2.004278
 @    MULPOP   N      -0.01; H       0.10; H       0.10; H       0.11; O      -0.77; H       0.22; H       0.24; 
@@ -674,19 +703,19 @@ Calculating AOSUPINT
       Virial theorem: -V/T =      2.003808
 @    MULPOP   N      -0.50; H       0.20; H       0.20; H       0.21; O      -0.46; H       0.12; H       0.23; 
  -----------------------------------------------------------------------------
-@  8  -130.431167652     -2.061147039860E-02    7.27625D-06   -4.97D-10
+@  8  -130.431167652     -2.061147039860E-02    7.27625D-06   -4.96D-10
       Virial theorem: -V/T =      2.003808
 @    MULPOP   N      -0.50; H       0.20; H       0.20; H       0.21; O      -0.46; H       0.12; H       0.23; 
  -----------------------------------------------------------------------------
-@  9  -130.431167652     -2.061145505961E-02    6.66250D-07   -8.95D-12
+@  9  -130.431167652     -2.061145505961E-02    6.66250D-07   -8.87D-12
       Virial theorem: -V/T =      2.003808
 @    MULPOP   N      -0.50; H       0.20; H       0.20; H       0.21; O      -0.46; H       0.12; H       0.23; 
  -----------------------------------------------------------------------------
-@ 10  -130.431167652     -2.061145484506E-02    1.78138D-07   -2.84D-14
+@ 10  -130.431167652     -2.061145484506E-02    1.78138D-07   -1.14D-13
       Virial theorem: -V/T =      2.003808
 @    MULPOP   N      -0.50; H       0.20; H       0.20; H       0.21; O      -0.46; H       0.12; H       0.23; 
  -----------------------------------------------------------------------------
-@ 11  -130.431167652     -2.061145471705E-02    3.33853D-08    0.00D+00
+@ 11  -130.431167652     -2.061145471705E-02    3.33853D-08   -5.68D-14
 
 @ *** DIIS converged in  11 iterations !
 @     Converged SCF energy, gradient:   -130.431167651751    3.34D-08
@@ -696,8 +725,8 @@ Calculating AOSUPINT
  *** SCF orbital energy analysis ***
    (incl. contribution from polarizable embedding potential)
 
- Number of electrons :   20
- Orbital occupations :   10
+ Number of electrons        :   20
+ Closed shell orbitals      :   10
 
  Sym       Hartree-Fock orbital energies
 
@@ -726,7 +755,7 @@ Calculating AOSUPINT
        Polarization contributions:
             Electronic                -0.110620591409
             Nuclear                    0.106217590079
-            Multipole                 -0.000000000000
+            Multipole                  0.000000000000
             Total                     -0.004403001329
 
        Total PE energy:               -0.020611454717
@@ -734,13 +763,42 @@ Calculating AOSUPINT
 
  --- Writing SIRIFC interface file
 
+--------------------------------------------------------------------------------
+
+
+     .--------------------------------------------------.
+     | HF-SCF KT IPs [a.u. & eV] from Koopmans' theorem |
+     `--------------------------------------------------'
+
+
+     HF-SCF KT symmetry 1 ( A  ) in point group C1  -- 10 principal poles with pole strength 1
+
+   ============  ============  ============  ============  ============
+      20.139733     15.388192      1.198097      1.166741      0.666825
+     548.030013    418.734014     32.601875     31.748639     18.145237
+   ============  ============  ============  ============  ============
+
+   ============  ============  ============  ============  ============
+       0.650554      0.582514      0.454283      0.350312      0.333844
+      17.702468     15.851024     12.361669      9.532482      9.084365
+   ============  ============  ============  ============  ============
+
+@ Summary of HF-SCF KT ionization potentials [eV]:
+
+@ Symmetry 1 (A  ) :   548.030     418.734      32.602      31.749      18.145
+@                       17.702      15.851      12.362       9.532       9.084
+
+  === End of HF-SCF KT output ===
+--------------------------------------------------------------------------------
+
+
 
                            +---------------------------+
                            ! Writing FOCKMAT in siropt !
                            +---------------------------+
 
 
- CPU and wall time for SCF :       0.041       0.042
+ CPU and wall time for SCF :       0.174       0.046
 
 
                        .-----------------------------------.
@@ -760,10 +818,33 @@ Calculating AOSUPINT
 @    Final gradient norm:           0.000000033385
 
  
-     Date and time (Linux)  : Mon Jul 27 23:11:53 2020
-     Host name              : localhost.localdomain                   
+     Date and time (Linux)  : Wed Dec  9 12:11:17 2026
+     Host name              : sandbox                                 
 
-File label for MO orbitals:  27Jul20   FOCKDIIS
+
+      MO gross populations of atomic GTO shells >5.00D-03
+      Type:   MULPOP   
+
+MO number         1         2         3         4         5         6         7         8         9        10
+Occupation   2.000000  2.000000  2.000000  2.000000  2.000000  2.000000  2.000000  2.000000  2.000000  2.000000
+==========   ========  ========  ========  ========  ========  ========  ========  ========  ========  ========
+N      1s      0.0000    1.0015    0.1759    0.5253    0.0001    0.0000    0.0108    0.0188    0.0347    0.0101
+N      2px     0.0000    0.0000    0.0006    0.0047    0.3980    0.0292    0.0766    0.0450    0.0506    0.0110
+N      2py     0.0000    0.0000    0.0003    0.0124    0.0513    0.1572    0.1513    0.1470    0.1837    0.0516
+N      2pz     0.0000    0.0000   -0.0000    0.0027    0.1061    0.3726    0.0385    0.0281    0.0441    0.0118
+H      1s      0.0000   -0.0005    0.0196    0.0682    0.0933    0.2067    0.0039    0.0016    0.0043    0.0012
+H      1s      0.0000   -0.0004    0.0195    0.0673    0.0709    0.2325    0.0010    0.0033    0.0034    0.0016
+H      1s      0.0000   -0.0005    0.0238    0.0759    0.2746    0.0003    0.0141    0.0042    0.0027    0.0004
+O      1s      1.0006    0.0000    0.5940    0.2074    0.0006    0.0000    0.0034    0.0872    0.0113    0.0125
+O      2px     0.0000    0.0000    0.0048    0.0013    0.0003    0.0000    0.0003    0.0470    0.0592    0.8291
+O      2py     0.0000    0.0000    0.0079    0.0010    0.0010   -0.0000    0.0944    0.1130    0.5727    0.0012
+O      2pz     0.0000    0.0000    0.0012    0.0012    0.0009    0.0006    0.2322    0.2873    0.0011    0.0556
+H      1s     -0.0003    0.0000    0.0762    0.0280    0.0003    0.0004    0.1195    0.2136    0.0015    0.0020
+H      1s     -0.0003   -0.0001    0.0763    0.0046    0.0027    0.0004    0.2541    0.0039    0.0307    0.0119
+
+      End of orbital population output
+
+File label for MO orbitals:   9Dec26   FOCKDIIS
 
  (Only coefficients > 0.0100 are printed.)
 
@@ -821,12 +902,78 @@ File label for MO orbitals:  27Jul20   FOCKDIIS
   14 H   :1s    -0.5745
   15 H   :1s     1.0296
 
-  Total CPU  time used in SIRIUS :   0.04 seconds
-  Total wall time used in SIRIUS :   0.04 seconds
+
+                       .------------------------------------.
+                       | --- SIRIUS Population Analysis --- |
+                       `------------------------------------'
+
+POPANA: Occupation of active orbitals:
+
+
+                       Energy analysis
+        ----------------------------------------------------------
+           Total energy                   -130.4311676518
+           Kinetic energy                  129.9363279656
+           Potential energy               -260.3674956173
+           Nuclear repulsion energy         41.3694900222
+           -V/T                              2.003808
+        ----------------------------------------------------------
+
+
+      Total net, overlap, and gross populations, summed over all MOs
+      Type:   MULPOP   
+
+           N         H         H         H         O         H         H         Gross 
+
+ N         6.4464    0.3473    0.3467    0.3512   -0.0200    0.0016    0.0296    7.5027
+ H         0.3473    0.5168   -0.0326   -0.0327    0.0003    0.0000   -0.0023    0.7968
+ H         0.3467   -0.0326    0.5188   -0.0328    0.0003   -0.0001   -0.0021    0.7983
+ H         0.3512   -0.0327   -0.0328    0.5101    0.0002   -0.0000   -0.0050    0.7909
+ O        -0.0200    0.0003    0.0003    0.0002    7.9808    0.2479    0.2512    8.4607
+ H         0.0016    0.0000   -0.0001   -0.0000    0.2479    0.6706   -0.0377    0.8823
+ H         0.0296   -0.0023   -0.0021   -0.0050    0.2512   -0.0377    0.5348    0.7684
+
+      Total gross population of AO basis functions, summed over all MOs
+      distributed over AO types for each center
+      Type:   MULPOP   
+
+           N         H         H         H         O         H         H     
+
+      s    3.5540    0.7968    0.7983    0.7909    3.8340    0.8823    0.7684
+
+   2px     1.2317    0.0000    0.0000    0.0000    1.8838    0.0000    0.0000
+   2py     1.5093    0.0000    0.0000    0.0000    1.5826    0.0000    0.0000
+   2pz     1.2077    0.0000    0.0000    0.0000    1.1604    0.0000    0.0000
+      p    3.9487    0.0000    0.0000    0.0000    4.6268    0.0000    0.0000
+
+    All    7.5027    0.7968    0.7983    0.7909    8.4607    0.8823    0.7684
+
+
+      Total atomic gross populations
+      ------------------------------
+
+@    MULPOP   N      -0.50; H       0.20; H       0.20; H       0.21; O      -0.46; H       0.12; H       0.23; 
+
+     Sum = total charge:   -0.0000
+
+
+      Dipole moment analysis
+      ----------------------
+
+
+         Electronic -201.629967  106.604867 -398.527669
+         Nuclear     202.342425 -108.266189  398.998664
+         Total         0.712458   -1.661323    0.470995
+
+               Total dipole moment (a.u.)  =   1.868000
+               Total dipole moment (Debye) =   4.747523
+
+  Total CPU  time used in SIRIUS :   0.19 seconds
+  Total wall time used in SIRIUS :   0.05 seconds
 
  
-     Date and time (Linux)  : Mon Jul 27 23:11:53 2020
-     Host name              : localhost.localdomain                   
+     Date and time (Linux)  : Wed Dec  9 12:11:17 2026
+     Host name              : sandbox                                 
 
 
                      .---------------------------------------.
@@ -851,12 +998,6 @@ File label for MO orbitals:  27Jul20   FOCKDIIS
  *******************************************************************************
  *******************************************************************************
 
-
-
- CCR12 ANSATZ =   0
-
- CCR12 APPROX =   0
-
    
 
  *******************************************************************
@@ -876,27 +1017,44 @@ File label for MO orbitals:  27Jul20   FOCKDIIS
           Number of t2 amplitudes                 :      1035
           Total number of amplitudes in ccsd      :      1080
 
- Iter.  1: Coupled cluster MP2   energy :    -130.5187628275431280
+ Iter.  1: Coupled cluster MP2   energy :    -130.5187628275431848
+ Time for start-up - cpu wall:   5.8000000000002494E-004   0.0000000000000000     
  Iter.  1: Coupled cluster CCSD  energy :    -130.5386176677405956
+ Time for iteration - cpu wall :   1.3971999999999957E-002   3.0000209808349609E-003
  Iter.  2: Coupled cluster CCSD  energy :    -130.5477387204099671
- Iter.  3: Coupled cluster CCSD  energy :    -130.5480719419292370
- Iter.  4: Coupled cluster CCSD  energy :    -130.5481429503516324
- Iter.  5: Coupled cluster CCSD  energy :    -130.5481333182660819
+ Time for iteration - cpu wall :   1.4127000000000001E-002   4.0000677108764648E-003
+ Iter.  3: Coupled cluster CCSD  energy :    -130.5480719419292939
+ Time for iteration - cpu wall :   1.2717999999999952E-002   3.0000209808349609E-003
+ Iter.  4: Coupled cluster CCSD  energy :    -130.5481429503516893
+ Time for iteration - cpu wall :   1.3323000000000029E-002   3.9999485015869141E-003
+ Iter.  5: Coupled cluster CCSD  energy :    -130.5481333182661388
+ Time for iteration - cpu wall :   4.7090000000000187E-003   3.9999485015869141E-003
  Iter.  6: Coupled cluster CCSD  energy :    -130.5481309241486088
- Iter.  7: Coupled cluster CCSD  energy :    -130.5481304705293439
+ Time for iteration - cpu wall :   2.6599999999999957E-003   3.0000209808349609E-003
+ Iter.  7: Coupled cluster CCSD  energy :    -130.5481304705294008
+ Time for iteration - cpu wall :   2.6090000000000280E-003   3.0000209808349609E-003
  Iter.  8: Coupled cluster CCSD  energy :    -130.5481304403532476
- Iter.  9: Coupled cluster CCSD  energy :    -130.5481304581240067
- Iter. 10: Coupled cluster CCSD  energy :    -130.5481304497554618
- Iter. 11: Coupled cluster CCSD  energy :    -130.5481304398678049
+ Time for iteration - cpu wall :   2.4640000000000217E-003   3.0000209808349609E-003
+ Iter.  9: Coupled cluster CCSD  energy :    -130.5481304581240636
+ Time for iteration - cpu wall :   2.3909999999999765E-003   3.0000209808349609E-003
+ Iter. 10: Coupled cluster CCSD  energy :    -130.5481304497555186
+ Time for iteration - cpu wall :   2.3299999999999987E-003   3.0000209808349609E-003
+ Iter. 11: Coupled cluster CCSD  energy :    -130.5481304398678617
+ Time for iteration - cpu wall :   2.2769999999999735E-003   2.9999017715454102E-003
  Iter. 12: Coupled cluster CCSD  energy :    -130.5481304377647405
- Iter. 13: Coupled cluster CCSD  energy :    -130.5481304381544021
- Iter. 14: Coupled cluster CCSD  energy :    -130.5481304390693822
- Iter. 15: Coupled cluster CCSD  energy :    -130.5481304392494621
- Iter. 16: Coupled cluster CCSD  energy :    -130.5481304392958748
+ Time for iteration - cpu wall :   2.3249999999999660E-003   3.0000209808349609E-003
+ Iter. 13: Coupled cluster CCSD  energy :    -130.5481304381544589
+ Time for iteration - cpu wall :   2.3920000000000052E-003   3.0000209808349609E-003
+ Iter. 14: Coupled cluster CCSD  energy :    -130.5481304390694390
+ Time for iteration - cpu wall :   2.3029999999999995E-003   1.9999742507934570E-003
+ Iter. 15: Coupled cluster CCSD  energy :    -130.5481304392495190
+ Time for iteration - cpu wall :   3.6970000000000058E-003   4.9999952316284180E-003
+ Iter. 16: Coupled cluster CCSD  energy :    -130.5481304392959601
+ Time for iteration - cpu wall :   2.2810000000000330E-003   3.0000209808349609E-003
 
  CCSD  energy converged to within   0.10D-09 is         -130.548130439296
- Final 2-norm of the CC vector function:  1.29015127D-09
-  Change in norm^2 of T-amplitudes in this solvent it.:   4.0804086408663745E-002
+ Final 2-norm of the CC vector function:  1.29015144D-09
+  Change in norm^2 of T-amplitudes in this solvent it.:   4.0804086408663225E-002
 
 
 
@@ -945,8 +1103,8 @@ File label for MO orbitals:  27Jul20   FOCKDIIS
                          ! Coupled Cluster model is: CCSD !
                          +--------------------------------+
 
-  Change in norm^2 of L-amplitudes in this PECC it.:  0.17261107199622899     
- Total <Lambda|H|CC> energy:   -130.54869571401824     
+  Change in norm^2 of L-amplitudes in this PECC it.:  0.17261107199622686     
+ Total <Lambda|H|CC> energy:   -130.52844422906327     
             The singles contribution is:            -0.0002487695
             The doubles contribution is:            -0.0003165052
   
@@ -980,7 +1138,7 @@ File label for MO orbitals:  27Jul20   FOCKDIIS
        Polarization contributions:
             Electronic                -0.106144174537
             Nuclear                    0.102084114616
-            Multipole                 -0.000000000000
+            Multipole                  0.000000000000
             Total                     -0.004060059921
 
        Total PE energy:               -0.019693274313
@@ -991,7 +1149,7 @@ File label for MO orbitals:  27Jul20   FOCKDIIS
                     ! Writing the Fock matrix to FOCKMAT file !
                     +-----------------------------------------+
 
- E(PECC) contribution in iteration           0 :   -1.9693274312746381E-002
+ E(PECC) contribution in iteration           0 :   -1.9693274312745784E-002
   
    
 
@@ -1012,21 +1170,32 @@ File label for MO orbitals:  27Jul20   FOCKDIIS
           Number of t2 amplitudes                 :      1035
           Total number of amplitudes in ccsd      :      1080
 
- Iter.  1: Coupled cluster RSTAR energy :    -130.5481304392958748
- Iter.  1: Coupled cluster CCSD  energy :    -130.5481325830872947
- Iter.  2: Coupled cluster CCSD  energy :    -130.5481367947373883
+ Iter.  1: Coupled cluster RSTAR energy :    -130.5481304392959601
+ Time for start-up - cpu wall:   2.6799999999999047E-004   1.0000467300415039E-003
+ Iter.  1: Coupled cluster CCSD  energy :    -130.5481325830873516
+ Time for iteration - cpu wall :   3.5760000000000236E-003   4.0000677108764648E-003
+ Iter.  2: Coupled cluster CCSD  energy :    -130.5481367947374167
+ Time for iteration - cpu wall :   3.3239999999999936E-003   3.9999485015869141E-003
  Iter.  3: Coupled cluster CCSD  energy :    -130.5481388044163111
- Iter.  4: Coupled cluster CCSD  energy :    -130.5481389346464312
- Iter.  5: Coupled cluster CCSD  energy :    -130.5481389446561025
- Iter.  6: Coupled cluster CCSD  energy :    -130.5481389449016092
+ Time for iteration - cpu wall :   2.6639999999999997E-003   3.0000209808349609E-003
+ Iter.  4: Coupled cluster CCSD  energy :    -130.5481389346464880
+ Time for iteration - cpu wall :   2.6459999999999817E-003   3.0000209808349609E-003
+ Iter.  5: Coupled cluster CCSD  energy :    -130.5481389446561593
+ Time for iteration - cpu wall :   2.5430000000000175E-003   3.9999485015869141E-003
+ Iter.  6: Coupled cluster CCSD  energy :    -130.5481389449015808
+ Time for iteration - cpu wall :   2.4859999999999882E-003   3.0000209808349609E-003
  Iter.  7: Coupled cluster CCSD  energy :    -130.5481389450019378
- Iter.  8: Coupled cluster CCSD  energy :    -130.5481389452810674
- Iter.  9: Coupled cluster CCSD  energy :    -130.5481389450784206
- Iter. 10: Coupled cluster CCSD  energy :    -130.5481389450387439
+ Time for iteration - cpu wall :   2.4039999999999617E-003   3.0000209808349609E-003
+ Iter.  8: Coupled cluster CCSD  energy :    -130.5481389452811243
+ Time for iteration - cpu wall :   2.3490000000000455E-003   1.9999742507934570E-003
+ Iter.  9: Coupled cluster CCSD  energy :    -130.5481389450784775
+ Time for iteration - cpu wall :   2.3470000000000435E-003   3.0000209808349609E-003
+ Iter. 10: Coupled cluster CCSD  energy :    -130.5481389450388576
+ Time for iteration - cpu wall :   2.4429999999999730E-003   3.0000209808349609E-003
 
  CCSD  energy converged to within   0.10D-09 is         -130.548138945039
- Final 2-norm of the CC vector function:  8.24410076D-09
-  Change in norm^2 of T-amplitudes in this solvent it.:   1.5240979698863399E-005
+ Final 2-norm of the CC vector function:  8.24410071D-09
+  Change in norm^2 of T-amplitudes in this solvent it.:   1.5240979699078505E-005
 
 
 
@@ -1077,8 +1246,8 @@ File label for MO orbitals:  27Jul20   FOCKDIIS
 
  Vector nr.  1 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CCSD      L0  vector
-  Change in norm^2 of L-amplitudes in this PECC it.:   4.7405574321618404E-005
- Total <Lambda|H|CC> energy:   -130.54870216253315     
+  Change in norm^2 of L-amplitudes in this PECC it.:   4.7405574323117206E-005
+ Total <Lambda|H|CC> energy:   -130.52845879938124     
             The singles contribution is:            -0.0002509498
             The doubles contribution is:            -0.0003122677
   
@@ -1112,7 +1281,7 @@ File label for MO orbitals:  27Jul20   FOCKDIIS
        Polarization contributions:
             Electronic                -0.106074082204
             Nuclear                    0.102019248655
-            Multipole                 -0.000000000000
+            Multipole                  0.000000000000
             Total                     -0.004054833549
 
        Total PE energy:               -0.019678815247
@@ -1123,7 +1292,7 @@ File label for MO orbitals:  27Jul20   FOCKDIIS
                     ! Writing the Fock matrix to FOCKMAT file !
                     +-----------------------------------------+
 
- E(PECC) contribution in iteration           1 :   -1.9678815246672254E-002
+ E(PECC) contribution in iteration           1 :   -1.9678815246671463E-002
   
    
 
@@ -1144,17 +1313,24 @@ File label for MO orbitals:  27Jul20   FOCKDIIS
           Number of t2 amplitudes                 :      1035
           Total number of amplitudes in ccsd      :      1080
 
- Iter.  1: Coupled cluster RSTAR energy :    -130.5481389450387439
- Iter.  1: Coupled cluster CCSD  energy :    -130.5481389782277404
- Iter.  2: Coupled cluster CCSD  energy :    -130.5481390435269020
- Iter.  3: Coupled cluster CCSD  energy :    -130.5481390746780050
- Iter.  4: Coupled cluster CCSD  energy :    -130.5481390767354810
- Iter.  5: Coupled cluster CCSD  energy :    -130.5481390768831602
- Iter.  6: Coupled cluster CCSD  energy :    -130.5481390768907772
+ Iter.  1: Coupled cluster RSTAR energy :    -130.5481389450388576
+ Time for start-up - cpu wall:   1.7500000000003624E-004   0.0000000000000000     
+ Iter.  1: Coupled cluster CCSD  energy :    -130.5481389782277972
+ Time for iteration - cpu wall :   2.6890000000000525E-003   3.9999485015869141E-003
+ Iter.  2: Coupled cluster CCSD  energy :    -130.5481390435269589
+ Time for iteration - cpu wall :   2.4290000000000145E-003   3.0000209808349609E-003
+ Iter.  3: Coupled cluster CCSD  energy :    -130.5481390746780619
+ Time for iteration - cpu wall :   2.2799999999999487E-003   1.9999742507934570E-003
+ Iter.  4: Coupled cluster CCSD  energy :    -130.5481390767355379
+ Time for iteration - cpu wall :   2.2560000000000358E-003   3.0000209808349609E-003
+ Iter.  5: Coupled cluster CCSD  energy :    -130.5481390768832171
+ Time for iteration - cpu wall :   2.1970000000000045E-003   3.0000209808349609E-003
+ Iter.  6: Coupled cluster CCSD  energy :    -130.5481390768908341
+ Time for iteration - cpu wall :   2.1990000000000620E-003   1.9999742507934570E-003
 
  CCSD  energy converged to within   0.10D-09 is         -130.548139076891
- Final 2-norm of the CC vector function:  6.51630974D-09
-  Change in norm^2 of T-amplitudes in this solvent it.:   2.3757555448616907E-007
+ Final 2-norm of the CC vector function:  6.51630958D-09
+  Change in norm^2 of T-amplitudes in this solvent it.:   2.3757555412534659E-007
 
 
 
@@ -1205,8 +1381,8 @@ File label for MO orbitals:  27Jul20   FOCKDIIS
 
  Vector nr.  1 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CCSD      L0  vector
-  Change in norm^2 of L-amplitudes in this PECC it.:   7.3791026894420852E-007
- Total <Lambda|H|CC> energy:   -130.54870226106323     
+  Change in norm^2 of L-amplitudes in this PECC it.:   7.3791026908298640E-007
+ Total <Lambda|H|CC> energy:   -130.52845902426344     
             The singles contribution is:            -0.0002509825
             The doubles contribution is:            -0.0003122016
   
@@ -1240,7 +1416,7 @@ File label for MO orbitals:  27Jul20   FOCKDIIS
        Polarization contributions:
             Electronic                -0.106072992593
             Nuclear                    0.102018240226
-            Multipole                 -0.000000000000
+            Multipole                  0.000000000000
             Total                     -0.004054752367
 
        Total PE energy:               -0.019678590374
@@ -1251,7 +1427,7 @@ File label for MO orbitals:  27Jul20   FOCKDIIS
                     ! Writing the Fock matrix to FOCKMAT file !
                     +-----------------------------------------+
 
- E(PECC) contribution in iteration           2 :   -1.9678590373571628E-002
+ E(PECC) contribution in iteration           2 :   -1.9678590373571211E-002
   
    
 
@@ -1272,15 +1448,20 @@ File label for MO orbitals:  27Jul20   FOCKDIIS
           Number of t2 amplitudes                 :      1035
           Total number of amplitudes in ccsd      :      1080
 
- Iter.  1: Coupled cluster RSTAR energy :    -130.5481390768907772
- Iter.  1: Coupled cluster CCSD  energy :    -130.5481390774091039
- Iter.  2: Coupled cluster CCSD  energy :    -130.5481390784203199
- Iter.  3: Coupled cluster CCSD  energy :    -130.5481390788903866
- Iter.  4: Coupled cluster CCSD  energy :    -130.5481390789381919
+ Iter.  1: Coupled cluster RSTAR energy :    -130.5481390768908341
+ Time for start-up - cpu wall:   9.3000000000009742E-005   0.0000000000000000     
+ Iter.  1: Coupled cluster CCSD  energy :    -130.5481390774091608
+ Time for iteration - cpu wall :   2.2969999999999935E-003   3.0000209808349609E-003
+ Iter.  2: Coupled cluster CCSD  energy :    -130.5481390784203768
+ Time for iteration - cpu wall :   2.3480000000000167E-003   3.0000209808349609E-003
+ Iter.  3: Coupled cluster CCSD  energy :    -130.5481390788904434
+ Time for iteration - cpu wall :   2.2240000000000038E-003   2.9999017715454102E-003
+ Iter.  4: Coupled cluster CCSD  energy :    -130.5481390789382488
+ Time for iteration - cpu wall :   2.2309999999999830E-003   2.0000934600830078E-003
 
  CCSD  energy converged to within   0.10D-09 is         -130.548139078938
- Final 2-norm of the CC vector function:  1.53324199D-09
-  Change in norm^2 of T-amplitudes in this solvent it.:   3.6714762965961434E-009
+ Final 2-norm of the CC vector function:  1.53324252D-09
+  Change in norm^2 of T-amplitudes in this solvent it.:   3.6714767129297776E-009
 
 
 
@@ -1331,8 +1512,8 @@ File label for MO orbitals:  27Jul20   FOCKDIIS
 
  Vector nr.  1 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CCSD      L0  vector
-  Change in norm^2 of L-amplitudes in this PECC it.:   1.1458154980381607E-008
- Total <Lambda|H|CC> energy:   -130.54870226263108     
+  Change in norm^2 of L-amplitudes in this PECC it.:   1.1458155230181788E-008
+ Total <Lambda|H|CC> energy:   -130.52845902779751     
             The singles contribution is:            -0.0002509830
             The doubles contribution is:            -0.0003122007
   
@@ -1366,7 +1547,7 @@ File label for MO orbitals:  27Jul20   FOCKDIIS
        Polarization contributions:
             Electronic                -0.106072975668
             Nuclear                    0.102018224562
-            Multipole                 -0.000000000000
+            Multipole                  0.000000000000
             Total                     -0.004054751106
 
        Total PE energy:               -0.019678586878
@@ -1377,7 +1558,7 @@ File label for MO orbitals:  27Jul20   FOCKDIIS
                     ! Writing the Fock matrix to FOCKMAT file !
                     +-----------------------------------------+
 
- E(PECC) contribution in iteration           3 :   -1.9678586878176099E-002
+ E(PECC) contribution in iteration           3 :   -1.9678586878175683E-002
  PECC equations are converged in            3  outer iterations
  PECC equations are converged in           82  inner iterations
   
@@ -1445,7 +1626,7 @@ File label for MO orbitals:  27Jul20   FOCKDIIS
  Total excited state energies for states of symmetry/spin    1    1
  Excitation no.       Energy (Hartree) 
  ------------------------------------- 
-@@    1    1          -115.410100876262007
+@@    1    1          -115.389857641428478
 
 
  Analysis of the Coupled Cluster Excitation Vector Number :  1
@@ -1555,7 +1736,7 @@ Try to use right eigenvector as start for a left eigenvector.
  Total excited state energies for states of symmetry/spin    1    1
  Excitation no.       Energy (Hartree) 
  ------------------------------------- 
-@@    1    1          -115.410099779802664
+@@    1    1          -115.389856544969120
 
 
  Analysis of the Coupled Cluster Excitation Vector Number :  1
@@ -1745,7 +1926,7 @@ Try to use right eigenvector as start for a left eigenvector.
  CCRED CVS/IONIS sigma_           6 project out valence occupied or virtual
  CCRED CVS/IONIS sigma_           7 project out valence occupied or virtual
 
- Solution of CC response equations completed.
+Solution of CC response equations completed.
 
 
  *******************************************************************
@@ -1884,7 +2065,7 @@ Try to use right eigenvector as start for a left eigenvector.
             Total SCF   energy:                  -130.4311676518                
             Total RSTAR energy:                  -130.5481390769                
             Total CCSD  energy:                  -130.5481390789                
-            CCSD Total  energy:                  -130.5683808495                
+            CCSD Total  energy:                  -130.5481376147                
             CCSD E(PE-CC)     :                    -0.0196785869                
                                                                                 
                                                                                 
@@ -1898,7 +2079,7 @@ Try to use right eigenvector as start for a left eigenvector.
                                                                                 
                                                                                 
      Total energies in Hartree:                                                 
-             1 ^1A       -115.4101008763                                        
+             1 ^1A       -115.3898576414                                        
                                                                                 
                                                                                 
  +=============================================================================+
@@ -1924,20 +2105,20 @@ Try to use right eigenvector as start for a left eigenvector.
  *******************************************************************************
 
 
- CPU and wall time for CC :       0.641       0.991
+ CPU and wall time for CC :       0.636       1.691
 
  
-     Date and time (Linux)  : Mon Jul 27 23:11:54 2020
-     Host name              : localhost.localdomain                   
+     Date and time (Linux)  : Wed Dec  9 12:11:18 2026
+     Host name              : sandbox                                 
 
 
                       .-------------------------------------.
                       | End of Coupled Cluster Section (CC) |
                       `-------------------------------------'
 
-  Total CPU  time used in DALTON:   0.71 seconds
-  Total wall time used in DALTON:   1.06 seconds
+  Total CPU  time used in DALTON:   0.87 seconds
+  Total wall time used in DALTON:   1.75 seconds
 
  
-     Date and time (Linux)  : Mon Jul 27 23:11:54 2020
-     Host name              : localhost.localdomain                   
+     Date and time (Linux)  : Wed Dec  9 12:11:18 2026
+     Host name              : sandbox                                 

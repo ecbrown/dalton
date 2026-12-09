@@ -2556,7 +2556,7 @@ subroutine pelib_ifc_transformer(rho1,rho2,ctr1,ctr2,model,isymtr,lr,work,lwork)
 
     real*8, parameter :: zero = 0.0d0, one = 1.0d0, half = 0.5d0, two = 2.0d0
     integer, parameter :: izero = 0
-    integer :: lwork, ndim, idldum, isydum, idlino, isymtr
+    integer :: lwork, ndim, idldum, isydum, idlino, isymtr, ioptcc2
     character*1, intent(in) :: lr
     character*2 :: list
     real*8, dimension(lwork) :: work
@@ -2608,14 +2608,16 @@ subroutine pelib_ifc_transformer(rho1,rho2,ctr1,ctr2,model,isymtr,lr,work,lwork)
     call dgefsp(nbast,denmattemp,denmats)
     call pelib_ifc_response(denmats,gmattemp,1)
     call dsptsi(nbast,gmattemp,gmat)
+    ioptcc2 = 0
+    if (cc2) ioptcc2 = 1
     if ((lr .eq. 'L') .or. (lr .eq. 'F')) then
         label = 'GIVE INT'
         list = 'L0'
         idlino = 1
-        call cc_etac(isymtr,label,eta,list,idlino,0,gmat,work,lwork)
+        call cc_etac(isymtr,label,eta,list,idlino,ioptcc2,gmat,work,lwork)
     else if ((lr .eq. 'R') .or. (lr .eq. 'P')) then
         label = 'GIVE INT'
-        call cc_xksi(eta,label,isymtr,0,gmat,work,lwork)
+        call cc_xksi(eta,label,isymtr,ioptcc2,gmat,work,lwork)
         if (lr .eq. 'R') then
             call cclr_diascl(eta(nt1am(isymtr)+1),two,isymtr)
         end if
@@ -2667,7 +2669,7 @@ subroutine pelib_ifc_qrtransformer(rho1,rho2,isyres,listb,idlstb,isymtb, &
                            denmats(:), eta1(:), eta2(:), eta3(:), gbmat(:), &
                            gbmattemp(:)
     character*(*) :: listb, listc
-    integer :: idlstb, isymtb, idlstc, isymtc, isyres, iopt
+    integer :: idlstb, isymtb, idlstc, isymtc, isyres, iopt, ioptcc2
     logical, parameter :: locdeb = .false.
     logical :: lsame
     character*5 :: model, moddum
@@ -2886,6 +2888,8 @@ subroutine pelib_ifc_qrtransformer(rho1,rho2,isyres,listb,idlstb,isymtb, &
         end if
     end if
     label = 'GIVE INT'
+    ioptcc2 = 0
+    if (cc2) ioptcc2 = 1
     if ((rsptyp .eq. 'G') .or. (rsptyp .eq. 'F')) then
         call cclr_fa(label,isymtb,listc,idlstc,listl,0,gbmat, &
                      work,lwork)
@@ -2895,7 +2899,7 @@ subroutine pelib_ifc_qrtransformer(rho1,rho2,isyres,listb,idlstb,isymtb, &
         call daxpy(nt1am(isycb)+nt2am(isycb),1.0d0,work,1,eta1,1)
         call cclr_diascl(eta1(nt1am(isycb)+1),two,isycb)
     else if (rsptyp .eq. 'K') then
-        call cc_etac(isymtb,label,eta1,listc,idlstc,0,gbmat,work,lwork)
+        call cc_etac(isymtb,label,eta1,listc,idlstc,ioptcc2,gbmat,work,lwork)
     end if
     if (locdeb .or.(ipqmmm .gt. 14)) then
         tal1 = ddot(nt1am(isycb),eta1,1,eta1,1)
@@ -2914,7 +2918,7 @@ subroutine pelib_ifc_qrtransformer(rho1,rho2,isyres,listb,idlstb,isymtb, &
             call daxpy(nt1am(isycb)+nt2am(isycb),1.0d0,work,1,eta2,1)
             call cclr_diascl(eta2(nt1am(isycb)+1),two,isycb)
         else if ((rsptyp .eq. 'K') .or. (rsptyp .eq. 'F')) then
-            call cc_etac(isymtc,label,eta2,listb,idlstb,0,gbmat(n2bst(isymtb)+1), &
+            call cc_etac(isymtc,label,eta2,listb,idlstb,ioptcc2,gbmat(n2bst(isymtb)+1), &
                          work,lwork)
         end if
         if (locdeb .or.(ipqmmm .gt. 14)) then
@@ -2925,10 +2929,10 @@ subroutine pelib_ifc_qrtransformer(rho1,rho2,isyres,listb,idlstb,isymtb, &
             write(lupri,*) 'Norm2 of doubles : ', tal2
         end if
         if ((rsptyp .eq. 'G').or.(rsptyp .eq. 'F')) then
-            call cc_etac(isycb,label,eta3,listl,0,0,gbmat(n2bst(isymtb)+ &
+            call cc_etac(isycb,label,eta3,listl,0,ioptcc2,gbmat(n2bst(isymtb)+ &
                          n2bst(isymtc)+1),work,lwork)
         else if ((rsptyp .eq. 'B')) then
-            call cc_xksi(eta3,label,isycb,0,gbmat(n2bst(isymtb)+n2bst(isymtc)+1), &
+            call cc_xksi(eta3,label,isycb,ioptcc2,gbmat(n2bst(isymtb)+n2bst(isymtc)+1), &
                          work,lwork)
             call cclr_diascl(eta3(nt1am(isycb)+1),two,isycb)
         end if
@@ -2943,10 +2947,10 @@ subroutine pelib_ifc_qrtransformer(rho1,rho2,isyres,listb,idlstb,isymtb, &
         end if
     else if (lsame) then
         if (rsptyp .eq. 'G') then
-            call cc_etac(isycb,label,eta2,listl,0,0,gbmat(n2bst(isymtb)+1), &
+            call cc_etac(isycb,label,eta2,listl,0,ioptcc2,gbmat(n2bst(isymtb)+1), &
                          work,lwork)
         else if ((rsptyp .eq. 'B')) then
-            call cc_xksi(eta2, label, isycb, 0, gbmat(n2bst(isymtb)+1), work,lwork)
+            call cc_xksi(eta2, label, isycb, ioptcc2, gbmat(n2bst(isymtb)+1), work,lwork)
             call cclr_diascl(eta2(nt1am(isycb)+1),two,isycb)
         end if
         if (locdeb .or.(ipqmmm .gt. 14)) then

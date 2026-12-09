@@ -1215,7 +1215,7 @@ C
              CALL GPCLOSE(LUFCK,'KEEP' )
 
              ! SCF  Fock matrix in transformed using CMO vector
-             CALL CC_FCKMO(WORK(KFCKHF),WORK(KLAMDP),WORK(KLAMDH),
+             CALL CC_FCKMO(WORK(KFCKHF),WORK(KCMO),WORK(KCMO),
      &                  WORK(KEND2),LWRK2,1,1,1)
 
 C-------------------------------------
@@ -1275,8 +1275,8 @@ C
 C====================================================
 C-------------------------------------
 
-             ! unrelaxed fields are transformed using the Lambda matrices
-             CALL CC_FCKMO(WORK(KFIELD),WORK(KLAMDP),WORK(KLAMDH),
+             ! unrelaxed fields are transformed using the MO matrices
+             CALL CC_FCKMO(WORK(KFIELD),WORK(KCMO),WORK(KCMO),
      *                     WORK(KEND2),LWRK2,1,1,1)
 
              CALL DAXPY(N2BST(1),ONE,WORK(KFIELD),1,WORK(KFCKHF),1)

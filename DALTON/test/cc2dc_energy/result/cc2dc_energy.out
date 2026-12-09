@@ -4,7 +4,7 @@
      *************** Dalton - An Electronic Structure Program ***************
      ************************************************************************
 
-    This is output from DALTON release Dalton2018.alpha (2018)
+    This is output from DALTON release Dalton2026.0-dev (2026)
          ( Web site: http://daltonprogram.org )
 
    ----------------------------------------------------------------------------
@@ -25,9 +25,9 @@
     If results obtained with this code are published,
     the appropriate citations would be both of:
      
-       K. Aidas, C. Angeli, K. L. Bak, V. Bakken, R. Bast,
-       L. Boman, O. Christiansen, R. Cimiraglia, S. Coriani,
-       P. Dahle, E. K. Dalskov, U. Ekstroem,
+       K. Aidas, C. Angeli, K. L. Bak, V. Bakken,
+       R. Bast, L. Boman, O. Christiansen, R. Cimiraglia,
+       S. Coriani, P. Dahle, E. K. Dalskov, U. Ekstroem,
        T. Enevoldsen, J. J. Eriksen, P. Ettenhuber, B. Fernandez,
        L. Ferrighi, H. Fliegl, L. Frediani, K. Hald, A. Halkier,
        C. Haettig, H. Heiberg, T. Helgaker, A. C. Hennum,
@@ -48,144 +48,151 @@
        O. Vahtras, M. A. Watson, D. J. D. Wilson, M. Ziolkowski
        and H. Agren,
        "The Dalton quantum chemistry program system",
-       WIREs Comput. Mol. Sci. 2014, 4:269–284 (doi: 10.1002/wcms.1172)
+       WIREs Comput. Mol. Sci. 2014, 4:269-284 (doi: 10.1002/wcms.1172)
      
     and
      
-       Dalton, a Molecular Electronic Structure Program,
-       Release Dalton2018.alpha (2018), see http://daltonprogram.org
+       Dalton, a molecular electronic structure program,
+       Release Dalton2026.0-dev (2026), see https://daltonprogram.org
    ----------------------------------------------------------------------------
 
-    Authors in alphabetical order (major contribution(s) in parenthesis):
+    Authors in alphabetical order (Major contribution(s) in parenthesis):
 
-  Kestutis Aidas,           Vilnius University,           Lithuania   (QM/MM)
-  Celestino Angeli,         University of Ferrara,        Italy       (NEVPT2)
-  Keld L. Bak,              UNI-C,                        Denmark     (AOSOPPA, non-adiabatic coupling, magnetic properties)
-  Vebjoern Bakken,          University of Oslo,           Norway      (DALTON; geometry optimizer, symmetry detection)
-  Radovan Bast,             UiT The Arctic U. of Norway,  Norway      (DALTON installation and execution frameworks)
-  Pablo Baudin,             University of Valencia,       Spain       (Cholesky excitation energies)
-  Linus Boman,              NTNU,                         Norway      (Cholesky decomposition and subsystems)
-  Ove Christiansen,         Aarhus University,            Denmark     (CC module)
-  Renzo Cimiraglia,         University of Ferrara,        Italy       (NEVPT2)
-  Sonia Coriani,            University of Trieste,        Italy       (CC module, MCD in RESPONS)
-  Janusz Cukras,            University of Trieste,        Italy       (MChD in RESPONS)
-  Paal Dahle,               University of Oslo,           Norway      (Parallelization)
-  Erik K. Dalskov,          UNI-C,                        Denmark     (SOPPA)
-  Thomas Enevoldsen,        Univ. of Southern Denmark,    Denmark     (SOPPA)
-  Janus J. Eriksen,         Aarhus University,            Denmark     (Polarizable embedding model, TDA)
-  Rasmus Faber,             University of Copenhagen,     Denmark     (Vib.avg. NMR with SOPPA, parallel AO-SOPPA)
-  Berta Fernandez,          U. of Santiago de Compostela, Spain       (doublet spin, ESR in RESPONS)
-  Lara Ferrighi,            Aarhus University,            Denmark     (PCM Cubic response)
-  Heike Fliegl,             University of Oslo,           Norway      (CCSD(R12))
-  Luca Frediani,            UiT The Arctic U. of Norway,  Norway      (PCM)
-  Bin Gao,                  UiT The Arctic U. of Norway,  Norway      (Gen1Int library)
-  Christof Haettig,         Ruhr-University Bochum,       Germany     (CC module)
-  Kasper Hald,              Aarhus University,            Denmark     (CC module)
-  Asger Halkier,            Aarhus University,            Denmark     (CC module)
-  Frederik Beyer Hansen,    University of Copenhagen,     Denmark     (Parallel AO-SOPPA)
-  Erik D. Hedegaard,        Univ. of Southern Denmark,    Denmark     (Polarizable embedding model, QM/MM)
-  Hanne Heiberg,            University of Oslo,           Norway      (geometry analysis, selected one-electron integrals)
-  Trygve Helgaker,          University of Oslo,           Norway      (DALTON; ABACUS, ERI, DFT modules, London, and much more)
-  Alf Christian Hennum,     University of Oslo,           Norway      (Parity violation)
-  Hinne Hettema,            University of Auckland,       New Zealand (quadratic response in RESPONS; SIRIUS supersymmetry)
-  Eirik Hjertenaes,         NTNU,                         Norway      (Cholesky decomposition)
-  Pi A. B. Haase,           University of Copenhagen,     Denmark     (Triplet AO-SOPPA)
-  Maria Francesca Iozzi,    University of Oslo,           Norway      (RPA)
-  Christoph Jacob           TU Braunschweig               Germany     (Frozen density embedding model)
-  Brano Jansik              Technical Univ. of Ostrava    Czech Rep.  (DFT cubic response)
-  Hans Joergen Aa. Jensen,  Univ. of Southern Denmark,    Denmark     (DALTON; SIRIUS, RESPONS, ABACUS modules, London, and much more)
-  Dan Jonsson,              UiT The Arctic U. of Norway,  Norway      (cubic response in RESPONS module)
-  Poul Joergensen,          Aarhus University,            Denmark     (RESPONS, ABACUS, and CC modules)
-  Maciej Kaminski,          University of Warsaw,         Poland      (CPPh in RESPONS)
-  Joanna Kauczor,           Linkoeping University,        Sweden      (Complex polarization propagator (CPP) module)
-  Sheela Kirpekar,          Univ. of Southern Denmark,    Denmark     (Mass-velocity & Darwin integrals)
-  Wim Klopper,              KIT Karlsruhe,                Germany     (R12 code in CC, SIRIUS, and ABACUS modules)
-  Stefan Knecht,            ETH Zurich,                   Switzerland (Parallel CI and MCSCF)
-  Rika Kobayashi,           Australian National Univ.,    Australia   (DIIS in CC, London in MCSCF)
-  Henrik Koch,              NTNU,                         Norway      (CC module, Cholesky decomposition)
-  Jacob Kongsted,           Univ. of Southern Denmark,    Denmark     (Polarizable embedding model, QM/MM)
-  Andrea Ligabue,           University of Modena,         Italy       (CTOCD, AOSOPPA)
-  Nanna H. List             Univ. of Southern Denmark,    Denmark     (Polarizable embedding model)
-  Ola B. Lutnaes,           University of Oslo,           Norway      (DFT Hessian)
-  Juan I. Melo,             University of Buenos Aires,   Argentina   (LRESC, Relativistic Effects on NMR Shieldings)
-  Kurt V. Mikkelsen,        University of Copenhagen,     Denmark     (MC-SCRF and QM/MM)
-  Rolf H. Myhre,            NTNU,                         Norway      (Cholesky, subsystems and ECC2)
-  Christian Neiss,          Univ. Erlangen-Nuernberg,     Germany     (CCSD(R12))
-  Christian B. Nielsen,     University of Copenhagen,     Denmark     (QM/MM)
-  Patrick Norman,           KTH Stockholm,                Sweden      (Cubic response and complex frequency response in RESPONS)
-  Jeppe Olsen,              Aarhus University,            Denmark     (SIRIUS CI/density modules)
-  Jogvan Magnus H. Olsen,   Univ. of Southern Denmark,    Denmark     (Polarizable embedding model, QM/MM)
-  Anders Osted,             Copenhagen University,        Denmark     (QM/MM)
-  Martin J. Packer,         University of Sheffield,      UK          (SOPPA)
-  Filip Pawlowski,          Kazimierz Wielki University,  Poland      (CC3)
-  Morten N. Pedersen,       Univ. of Southern Denmark,    Denmark     (Polarizable embedding model)
-  Thomas B. Pedersen,       University of Oslo,           Norway      (Cholesky decomposition)
-  Patricio F. Provasi,      University of Northeastern,   Argentina   (Analysis of coupling constants in localized orbitals)
-  Zilvinas Rinkevicius,     KTH Stockholm,                Sweden      (open-shell DFT, ESR)
-  Elias Rudberg,            KTH Stockholm,                Sweden      (DFT grid and basis info)
-  Torgeir A. Ruden,         University of Oslo,           Norway      (Numerical derivatives in ABACUS)
-  Kenneth Ruud,             UiT The Arctic U. of Norway,  Norway      (DALTON; ABACUS magnetic properties and much more)
-  Pawel Salek,              KTH Stockholm,                Sweden      (DALTON; DFT code)
-  Claire C. M. Samson       University of Karlsruhe       Germany     (Boys localization, r12 integrals in ERI)
-  Alfredo Sanchez de Meras, University of Valencia,       Spain       (CC module, Cholesky decomposition)
-  Trond Saue,               Paul Sabatier University,     France      (direct Fock matrix construction)
-  Stephan P. A. Sauer,      University of Copenhagen,     Denmark     (SOPPA(CCSD), SOPPA prop., AOSOPPA, vibrational g-factors)
-  Andre S. P. Gomes         CNRS/Universite de Lille      France      (Frozen density embedding model)
-  Bernd Schimmelpfennig,    Forschungszentrum Karlsruhe,  Germany     (AMFI module)
-  Kristian Sneskov,         Aarhus University,            Denmark     (Polarizable embedding model, QM/MM)
-  Arnfinn H. Steindal,      UiT The Arctic U. of Norway,  Norway      (parallel QM/MM, Polarizable embedding model)
-  Casper Steinmann,         Univ. of Southern Denmark,    Denmark     (QFIT, Polarizable embedding model)
-  K. O. Sylvester-Hvid,     University of Copenhagen,     Denmark     (MC-SCRF)
-  Peter R. Taylor,          VLSCI/Univ. of Melbourne,     Australia   (Symmetry handling ABACUS, integral transformation)
-  Andrew M. Teale,          University of Nottingham,     England     (DFT-AC, DFT-D)
-  David P. Tew,             University of Bristol,        England     (CCSD(R12))
-  Olav Vahtras,             KTH Stockholm,                Sweden      (triplet response, spin-orbit, ESR, TDDFT, open-shell DFT)
-  Lucas Visscher            Vrije Universiteit Amsterdam  Netherlands (Frozen density embedding model)
-  David J. Wilson,          La Trobe University,          Australia   (DFT Hessian and DFT magnetizabilities)
-  Hans Agren,               KTH Stockholm,                Sweden      (SIRIUS module, RESPONS, MC-SCRF solvation model)
+  Kestutis Aidas,              Vilnius University,        Lithuania   (QM/MM)
+  Celestino Angeli,            University of Ferrara,     Italy       (NEVPT2)
+  Juan J. Aucar,               Northeast National UniversiArgentina   (LRESC, Relativistic Effects on NMR Shieldings and EFG)
+  Keld L. Bak,                 UNI-C,                     Denmark     (AOSOPPA, non-adiabatic coupling, magnetic properties)
+  Vebjoern Bakken,             University of Oslo,        Norway      (DALTON; geometry optimizer, symmetry detection)
+  Radovan Bast,                UiT The Arctic U. of NorwayNorway      (DALTON installation and execution frameworks)
+  Pablo Baudin,                University of Valencia,    Spain       (Cholesky excitation energies)
+  Linus Boman,                 NTNU,                      Norway      (Cholesky decomposition and subsystems)
+  Bruno N. Cabral Tenorio,     Technical Univ. of Denmark,Denmark     (Lanczos-based CC methods)
+  Ove Christiansen,            Aarhus University,         Denmark     (CC module)
+  Renzo Cimiraglia,            University of Ferrara,     Italy       (NEVPT2)
+  Sonia Coriani,               Technical Univ. of Denmark,Denmark     (CC and RESPONS modules)
+  Janusz Cukras,               University of Warsaw,      Poland      (MChD in RESPONS)
+  Paal Dahle,                  University of Oslo,        Norway      (Parallelization)
+  Erik K. Dalskov,             UNI-C,                     Denmark     (SOPPA)
+  Thomas Enevoldsen,           Univ. of Southern Denmark, Denmark     (SOPPA)
+  Janus J. Eriksen,            Aarhus University,         Denmark     (Polarizable embedding, TDA)
+  Rasmus Faber,                Technical Univ. of Denmark,Denmark     (Vib.avg. NMR w. SOPPA, parallel AO-SOPPA, CVS-CC and EOMCC)
+  Tobias Fahleson,             KTH Stockholm,             Sweden      (Damped cubic response)
+  Berta Fernandez,             U. of Santiago de CompostelSpain       (Doublet spin, ESR in RESPONS)
+  Lara Ferrighi,               Aarhus University,         Denmark     (PCM Cubic response)
+  Heike Fliegl,                University of Oslo,        Norway      (CCSD(R12))
+  Luca Frediani,               UiT The Arctic U. of NorwayNorway      (PCM)
+  Emmanuel Fromager,           Univ. Strasbourg,          France      (MC-srDFT)
+  Bin Gao,                     UiT The Arctic U. of NorwayNorway      (Gen1Int library)
+  Andre S. P. Gomes,           CNRS/Universite de Lille,  France      (Frozen density embedding)
+  Christof Haettig,            Ruhr-University Bochum,    Germany     (CC module)
+  Kasper Hald,                 Aarhus University,         Denmark     (CC module)
+  Asger Halkier,               Aarhus University,         Denmark     (CC module)
+  Frederik Beyer Hansen,       University of Copenhagen,  Denmark     (Parallel AO-SOPPA)
+  Erik D. Hedegaard,           Univ. of Southern Denmark, Denmark     (Polarizable embedding, QM/MM, and MC-srDFT)
+  Hanne Heiberg,               University of Oslo,        Norway      (Geometry analysis, selected one-electron integrals)
+  Trygve Helgaker,             University of Oslo,        Norway      (DALTON; ABACUS, ERI, DFT modules, London, and much more)
+  Alf Christian Hennum,        University of Oslo,        Norway      (Parity violation)
+  Hinne Hettema,               University of Auckland,    New Zealand (Quadratic response in RESPONS; SIRIUS supersymmetry)
+  Andreas E. Hillers-Bendtsen, University of Copenhagen,  Denmark     (MP3)
+  Eirik Hjertenaes,            NTNU,                      Norway      (Cholesky decomposition)
+  Nicolai Machholdt Hoeyer,    Aarhus University,         Denmark     (MP3)
+  Pi A. B. Haase,              University of Copenhagen,  Denmark     (Triplet AO-SOPPA)
+  Maria Francesca Iozzi,       University of Oslo,        Norway      (RPA)
+  Christoph Jacob,             TU Braunschweig            Germany     (Frozen density embedding)
+  Brano Jansik,                Technical Univ. of Ostrava Czech Rep.  (DFT cubic response)
+  Hans Joergen Aa. Jensen,     Univ. of Southern Denmark, Denmark     (DALTON; SIRIUS, RESPONS, ABACUS, MC-srDFT, and much more)
+  Dan Jonsson,                 UiT The Arctic U. of NorwayNorway      (Cubic response in RESPONS module)
+  Poul Joergensen,             Aarhus University,         Denmark     (RESPONS, ABACUS, and CC modules)
+  Maciej Kaminski,             University of Warsaw,      Poland      (CPPh in RESPONS)
+  Joanna Kauczor,              Linkoeping University,     Sweden      (Complex polarization propagator (CPP) module)
+  Sheela Kirpekar,             Univ. of Southern Denmark, Denmark     (Mass-velocity & Darwin integrals)
+  Frederik Oersted Kjeldal,    Technical Univ. of Denmark,Denmark     (MP3)
+  Erik Kjellgren,              Univ. of Southern Denmark, Denmark     (MC-srDFT)
+  Wim Klopper,                 KIT Karlsruhe,             Germany     (R12 code in CC, SIRIUS, and ABACUS modules)
+  Stefan Knecht,               ETH Zurich,                Switzerland (Parallel CI and MCSCF, MC-srDFT)
+  Rika Kobayashi,              Australian National Univ., Australia   (DIIS in CC, London in MCSCF)
+  Henrik Koch,                 NTNU,                      Norway      (CC module, Cholesky decomposition)
+  Jacob Kongsted,              Univ. of Southern Denmark, Denmark     (Polarizable embedding, polarizable density embedding, QM/MM)
+  Andrea Ligabue,              University of Modena,      Italy       (CTOCD, AOSOPPA)
+  Nanna H. List,               Univ. of Southern Denmark, Denmark     (Polarizable embedding)
+  Ola B. Lutnaes,              University of Oslo,        Norway      (DFT Hessian)
+  Juan I. Melo,                University of Buenos Aires,Argentina   (LRESC, Relativistic Effects on NMR Shieldings)
+  Jonas Mikkelsen,             Aarhus University,         Denmark     (MBIS pop.ana. and ATMMOM)
+  Kurt V. Mikkelsen,           University of Copenhagen,  Denmark     (MC-SCRF, QM/MM, and MP3)
+  Rolf H. Myhre,               NTNU,                      Norway      (Subsystems and CC3)
+  Christian Neiss,             Univ. Erlangen-Nuernberg,  Germany     (CCSD(R12))
+  Christian B. Nielsen,        University of Copenhagen,  Denmark     (QM/MM)
+  Patrick Norman,              KTH Stockholm,             Sweden      (Cubic response and complex frequency response in RESPONS)
+  Jeppe Olsen,                 Aarhus University,         Denmark     (SIRIUS CI/density modules)
+  Jogvan Magnus H. Olsen,      Aarhus University,         Denmark     (Polarizable embedding and polarizable density embedding)
+  Anders Osted,                Copenhagen University,     Denmark     (QM/MM)
+  Martin J. Packer,            University of Sheffield,   UK          (SOPPA)
+  Filip Pawlowski,             Kazimierz Wielki UniversityPoland      (CC3)
+  Morten N. Pedersen,          Univ. of Southern Denmark, Denmark     (Polarizable embedding)
+  Thomas B. Pedersen,          University of Oslo,        Norway      (Cholesky decomposition)
+  Patricio F. Provasi,         University of Northeastern,Argentina   (Analysis of coupling constants in localized orbitals)
+  Peter Reinholdt,             Univ. of Southern Denmark, Denmark     (Polarizable embedding and polarizable density embedding)
+  Zilvinas Rinkevicius,        KTH Stockholm,             Sweden      (open-shell DFT, ESR)
+  Elias Rudberg,               KTH Stockholm,             Sweden      (DFT grid and basis info)
+  Torgeir A. Ruden,            University of Oslo,        Norway      (Numerical derivatives in ABACUS)
+  Kenneth Ruud,                UiT The Arctic U. of NorwayNorway      (DALTON; ABACUS magnetic properties and much more)
+  Pawel Salek,                 KTH Stockholm,             Sweden      (DALTON; DFT code)
+  Claire C. M. Samson,         University of Karlsruhe    Germany     (Boys localization, r12 integrals in ERI)
+  Alfredo Sanchez de Meras,    University of Valencia,    Spain       (CC module, Cholesky decomposition)
+  Trond Saue,                  Paul Sabatier University,  France      (direct Fock matrix construction)
+  Stephan P. A. Sauer,         University of Copenhagen,  Denmark     (SOPPA(CCSD), SOPPA prop., AOSOPPA, vibrational g-factors)
+  Bernd Schimmelpfennig,       Forschungszentrum KarlsruheGermany     (AMFI module)
+  Anna K. Schnack-Petersen,    University of Copenhagen,  Denmark     (RPA(D) and HRPA(D) properties in AOSOPPA)
+  Kristian Sneskov,            Aarhus University,         Denmark     (Polarizable embedding, QM/MM)
+  Arnfinn H. Steindal,         UiT The Arctic U. of NorwayNorway      (parallel QM/MM, polarizable embedding)
+  Casper Steinmann,            Aalborg University,        Denmark     (QFIT, polarizable embedding)
+  K. O. Sylvester-Hvid,        University of Copenhagen,  Denmark     (MC-SCRF)
+  Peter R. Taylor,             VLSCI/Univ. of Melbourne,  Australia   (Symmetry handling ABACUS, integral transformation)
+  Andrew M. Teale,             University of Nottingham,  England     (DFT-AC, DFT-D)
+  David P. Tew,                University of Bristol,     England     (CCSD(R12))
+  Julien Toulouse,             Sorbonne Univ.,            France      (MC-srDFT)
+  Olav Vahtras,                KTH Stockholm,             Sweden      (Triplet response, spin-orbit, ESR, TDDFT, open-shell DFT)
+  Lucas Visscher,              Vrije Universiteit AmsterdaNetherlands (Frozen density embedding)
+  David J. Wilson,             La Trobe University,       Australia   (DFT Hessian and DFT magnetizabilities)
+  Luna Zamok,                  University of Copenhagen,  Denmark     (Block Lanczos RPA solver in SOPPA module)
+  Hans Agren,                  KTH Stockholm,             Sweden      (SIRIUS module, RESPONS, MC-SCRF solvation)
  --------------------------------------------------------------------------------
 
-     Date and time (Linux)  : Wed Sep  5 11:36:41 2018
-     Host name              : foeroyar                                
+     Date and time (Linux)  : Wed Dec  9 12:02:59 2026
+     Host name              : sandbox                                 
 
  * Work memory size             :    64000000 =  488.28 megabytes.
 
  * Directories for basis set searches:
-   1) /home/magnus/Projects/dalton_devel/dalton-foeroyingur/build/test/cc2dc_energy
-   2) /home/magnus/Projects/dalton_devel/dalton-foeroyingur/build/basis
+   1) /home/admin-kvm/git_reps/check_mr_dalton/build_fix/test/cc2dc_energy
+   2) /home/admin-kvm/git_reps/check_mr_dalton/build_fix/basis
 
 
 Compilation information
 -----------------------
 
- Who compiled             | magnus
- Host                     | foeroyar
- System                   | Linux-4.17.12-200.fc28.x86_64
+ Who compiled             | admin-kvm
+ Host                     | sandbox
+ System                   | Linux-6.8.0-138-generic
  CMake generator          | Unix Makefiles
  Processor                | x86_64
  64-bit integers          | OFF
  MPI                      | OFF
  Fortran compiler         | /usr/bin/gfortran
- Fortran compiler version | GNU Fortran (GCC) 8.1.1 20180712 (Red Hat 8.1.1-5)
+ Fortran compiler version | GNU Fortran (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.
+                          | 0
  C compiler               | /usr/bin/gcc
- C compiler version       | gcc (GCC) 8.1.1 20180712 (Red Hat 8.1.1-5)
+ C compiler version       | gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
  C++ compiler             | /usr/bin/g++
- C++ compiler version     | g++ (GCC) 8.1.1 20180712 (Red Hat 8.1.1-5)
- BLAS                     | /home/magnus/intel/compilers_and_libraries_2018.3.
-                          | 222/linux/mkl/lib/intel64/libmkl_gf_lp64.so;/home/
-                          | magnus/intel/compilers_and_libraries_2018.3.222/li
-                          | nux/mkl/lib/intel64/libmkl_sequential.so;/home/mag
-                          | nus/intel/compilers_and_libraries_2018.3.222/linux
-                          | /mkl/lib/intel64/libmkl_core.so;/usr/lib64/libpthr
-                          | ead.so;/usr/lib64/libm.so
- LAPACK                   | /home/magnus/intel/compilers_and_libraries_2018.3.
-                          | 222/linux/mkl/lib/intel64/libmkl_lapack95_lp64.a;/
-                          | home/magnus/intel/compilers_and_libraries_2018.3.2
-                          | 22/linux/mkl/lib/intel64/libmkl_gf_lp64.so
+ C++ compiler version     | g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+ BLAS                     | /usr/lib/x86_64-linux-gnu/libopenblas.so
+ LAPACK                   | /usr/lib/x86_64-linux-gnu/liblapack.so
  Static linking           | OFF
- Last Git revision        | 81bf9373ccd8f5daaa6ed3ff7e43f676eea84bc1
- Git branch               | master
- Configuration time       | 2018-09-03 20:59:56.165003
+ Last Git revision        | 1e0f13cd80d68c868daf0753c762c8a8b590ccbd
+ Git branch               | develop
+ Configuration time       | 2026-12-09 11:59:26.049603
+
+ * Sequential calculation.
 
 
    Content of the .dal input file
@@ -272,22 +279,13 @@ H            0.756799        0.000000        0.586007
 
 
     The two title cards from your ".mol" input:
-    ------------------------------------------------------------------------
- 1: H2O i H2O(DC)                                                           
- 2: ------------------------                                                
-    ------------------------------------------------------------------------
-
-
-
-@ INFO - deprecated old .mol fixed format input has been detected:
-    2    0         1 1.00D-12                                                   
-@ INFO - this input format may not be supported in future releases.
-
-
-
+    --------------------------------------------------------------------------------
+ 1: H2O i H2O(DC)
+ 2: ------------------------
+    --------------------------------------------------------------------------------
 
   Coordinates are entered in Angstrom and converted to atomic units.
-          - Conversion factor : 1 bohr = 0.52917721 A
+          - Conversion factor : 1 bohr = 0.52917721080 A
 
   Atomic type no.    1
   --------------------
@@ -295,7 +293,7 @@ H            0.756799        0.000000        0.586007
   Number of symmetry independent centers:    1
   Number of basis sets to read;    2
   Basis set file used for this atomic type with Z =   8 :
-     "/home/magnus/Projects/dalton_devel/dalton-foeroyingur/build/basis/cc-pVDZ"
+     "/home/admin-kvm/git_reps/check_mr_dalton/build_fix/basis/cc-pVDZ"
 
   Atomic type no.    2
   --------------------
@@ -303,7 +301,7 @@ H            0.756799        0.000000        0.586007
   Number of symmetry independent centers:    2
   Number of basis sets to read;    2
   Basis set file used for this atomic type with Z =   1 :
-     "/home/magnus/Projects/dalton_devel/dalton-foeroyingur/build/basis/cc-pVDZ"
+     "/home/admin-kvm/git_reps/check_mr_dalton/build_fix/basis/cc-pVDZ"
 
 
                          SYMGRP: Point group information
@@ -322,7 +320,8 @@ H            0.756799        0.000000        0.586007
                        Total mass:    18.010565 amu
                        Natural abundance:  99.730 %
 
- Center-of-mass coordinates (a.u.):    0.000000    0.000000    0.123934
+ Center-of-mass coordinates (a.u.):   -0.000000    0.000000    0.123934
+ Center-of-mass coordinates (Angs):   -0.000000    0.000000    0.065583
 
 
   Atoms and basis sets
@@ -345,13 +344,23 @@ H            0.756799        0.000000        0.586007
   Threshold for neglecting AO integrals:  1.00D-12
 
 
-  Cartesian Coordinates (a.u.)
+  Cartesian Coordinates (bohr)
   ----------------------------
 
   Total number of coordinates:    9
   O       :     1  x   0.0000000000    2  y   0.0000000000    3  z   0.0000000000
   H       :     4  x  -1.4301428417    5  y   0.0000000000    6  z   1.1073927373
   H       :     7  x   1.4301428417    8  y   0.0000000000    9  z   1.1073927373
+
+
+  Cartesian Coordinates (xyz format; angstrom)
+  --------------------------------------------
+
+    3
+
+  O        0.0000000000            0.0000000000            0.0000000000
+  H       -0.7567990000            0.0000000000            0.5860070000
+  H        0.7567990000            0.0000000000            0.5860070000
 
 
    Interatomic separations (in Angstrom):
@@ -430,8 +439,6 @@ H            0.756799        0.000000        0.586007
 
  Default print level:        1
 
- * Nuclear model: Point charge
-
  Calculation of one- and two-electron Hamiltonian integrals.
 
  The following one-electron property integrals are calculated as requested:
@@ -442,7 +449,7 @@ H            0.756799        0.000000        0.586007
           - Electric field at the nuclei
           - Potential energy at the nuclei
 
- Center of mass  (bohr):      0.000000000000      0.000000000000      0.123933711741
+ Center of mass  (bohr):     -0.000000000000      0.000000000000      0.123933711741
  Operator center (bohr):      0.000000000000      0.000000000000      0.000000000000
  Gauge origin    (bohr):      0.000000000000      0.000000000000      0.000000000000
  Dipole origin   (bohr):      0.000000000000      0.000000000000      0.000000000000
@@ -455,7 +462,9 @@ H            0.756799        0.000000        0.586007
  Maximum L quantum number: 10
  All symmetries saved on file.
 
- Cavity center (center of mass):    0.000000    0.000000    0.123934
+ Cavity center (center of mass):   -0.000000    0.000000    0.123934
+
+Calculation of 2-electron integrals are postponed until they are needed.
 
 
      ************************************************************************
@@ -474,13 +483,8 @@ H            0.756799        0.000000        0.586007
       z      2.21478547         5.62942280        18.77773324
 
 
-
- Threshold for neglecting two-electron integrals:  1.00D-12
- HERMIT - Number of two-electron integrals written:       21643 ( 47.9% )
- HERMIT - Megabytes written:                              0.254
-
-  Total CPU  time used in HERMIT:   0.10 seconds
-  Total wall time used in HERMIT:   0.10 seconds
+  Total CPU  time used in HERMIT:   0.12 seconds
+  Total wall time used in HERMIT:   0.03 seconds
 
 
                         .----------------------------------.
@@ -513,12 +517,12 @@ H            0.756799        0.000000        0.586007
  **********************************************************************
 
  
-     Date and time (Linux)  : Wed Sep  5 11:36:41 2018
-     Host name              : foeroyar                                
+     Date and time (Linux)  : Wed Dec  9 12:02:59 2026
+     Host name              : sandbox                                 
 
  Title lines from ".mol" input file:
-     H2O i H2O(DC)                                                           
-     ------------------------                                                
+     H2O i H2O(DC)
+     ------------------------
 
  Print level on unit LUPRI =   2 is   0
  Print level on unit LUW4  =   2 is   5
@@ -535,7 +539,7 @@ H            0.756799        0.000000        0.586007
      Wave function specification
      ============================
 
-     For the specification of the Coupled Cluster: see later.
+     For the specification of the Coupled Cluster: see below.
 
 @    Wave function type        --- CC ---
 @    Number of closed shell electrons          10
@@ -588,8 +592,24 @@ H            0.756799        0.000000        0.586007
  -----------------------------------------------------------------------------
 
 Calculating AOSUPINT
+
+---> (Re)generating AOTWOINT
+
+
+     ************************************************************************
+     ************************** Output from HERINT **************************
+     ************************************************************************
+
+
+***  INFO  GETGAB: GABSO--- not found on AOGABINT. Regenerating.
+
+ Threshold for neglecting two-electron integrals:  1.00D-12
+ HERMIT - Number of two-electron integrals written:       21643 ( 47.9% )
+ HERMIT - Megabytes written:                              0.275
+
      (Precalculated AO two-electron integrals are transformed to P-supermatrix elements.
       Threshold for discarding integrals :  1.00D-12 )
+
 @  1    -75.8496911503        1.64463D+00   -7.58D+01    1
       Virial theorem: -V/T =      2.000031
 @    MULPOP   O      -0.55; H       0.28; H       0.28; 
@@ -629,7 +649,7 @@ Calculating AOSUPINT
       Virial theorem: -V/T =      2.000496
 @    MULPOP   O      -0.31; H       0.15; H       0.15; 
  -----------------------------------------------------------------------------
-@ 10    -76.0268010543        4.38497D-07   -3.58D-12    8
+@ 10    -76.0268010543        4.38497D-07   -3.61D-12    8
       Virial theorem: -V/T =      2.000496
 @    MULPOP   O      -0.31; H       0.15; H       0.15; 
  -----------------------------------------------------------------------------
@@ -637,33 +657,33 @@ Calculating AOSUPINT
       Virial theorem: -V/T =      2.000496
 @    MULPOP   O      -0.31; H       0.15; H       0.15; 
  -----------------------------------------------------------------------------
-@ 12    -76.0268010543        8.38262D-09    1.42D-14    8
+@ 12    -76.0268010543        8.38263D-09    9.95D-14    8
       Virial theorem: -V/T =      2.000496
 @    MULPOP   O      -0.31; H       0.15; H       0.15; 
  -----------------------------------------------------------------------------
-@ 13    -76.0268010543        1.29301D-09    2.84D-14    8
+@ 13    -76.0268010543        1.29300D-09   -5.68D-14    8
       Virial theorem: -V/T =      2.000496
 @    MULPOP   O      -0.31; H       0.15; H       0.15; 
  -----------------------------------------------------------------------------
-@ 14    -76.0268010543        1.58749D-10   -7.11D-14    8
+@ 14    -76.0268010543        1.58758D-10    0.00D+00    8
       Virial theorem: -V/T =      2.000496
 @    MULPOP   O      -0.31; H       0.15; H       0.15; 
  -----------------------------------------------------------------------------
-@ 15    -76.0268010543        2.81179D-11    4.26D-14    8
+@ 15    -76.0268010543        2.81188D-11    2.84D-14    8
       Virial theorem: -V/T =      2.000496
 @    MULPOP   O      -0.31; H       0.15; H       0.15; 
  -----------------------------------------------------------------------------
-@ 16    -76.0268010543        4.91072D-12    5.68D-14    8
+@ 16    -76.0268010543        4.93966D-12   -4.26D-14    8
 
 @ *** DIIS converged in  16 iterations !
-@     Converged SCF energy, gradient:    -76.026801054309    4.91D-12
+@     Converged SCF energy, gradient:    -76.026801054310    4.94D-12
     - total time used in SIRFCK :              0.00 seconds
 
 
  *** SCF orbital energy analysis ***
 
- Number of electrons :   10
- Orbital occupations :    5
+ Number of electrons        :   10
+ Closed shell orbitals      :    5
 
  Sym       Hartree-Fock orbital energies
 
@@ -680,7 +700,30 @@ Calculating AOSUPINT
 
  --- Writing SIRIFC interface file
 
- CPU and wall time for SCF :       0.014       0.014
+--------------------------------------------------------------------------------
+
+
+     .--------------------------------------------------.
+     | HF-SCF KT IPs [a.u. & eV] from Koopmans' theorem |
+     `--------------------------------------------------'
+
+
+     HF-SCF KT symmetry 1 ( A  ) in point group C1  -- 5 principal poles with pole strength 1
+
+   ============  ============  ============  ============  ============
+      20.550419      1.336749      0.699316      0.566623      0.493159
+     559.205356     36.374785     19.029357     15.418589     13.419537
+   ============  ============  ============  ============  ============
+
+@ Summary of HF-SCF KT ionization potentials [eV]:
+
+@ Symmetry 1 (A  ) :   559.205      36.375      19.029      15.419      13.420
+
+  === End of HF-SCF KT output ===
+--------------------------------------------------------------------------------
+
+
+ CPU and wall time for SCF :       0.134       0.047
 
 
                        .-----------------------------------.
@@ -692,17 +735,39 @@ Calculating AOSUPINT
 @    Spatial symmetry:            1 ( irrep  A   in C1  )
 @    Total charge of molecule:    0
 
-@    Final HF energy:             -76.026801054309                 
+@    Final HF energy:             -76.026801054310                 
 @    Nuclear repulsion:             9.195434983361
 @    Electronic energy:           -85.222236037670
 
 @    Final gradient norm:           0.000000000005
 
  
-     Date and time (Linux)  : Wed Sep  5 11:36:41 2018
-     Host name              : foeroyar                                
+     Date and time (Linux)  : Wed Dec  9 12:02:59 2026
+     Host name              : sandbox                                 
 
-File label for MO orbitals:   5Sep18   FOCKDIIS
+
+      MO gross populations of atomic GTO shells >5.00D-03
+      Type:   MULPOP   
+
+MO number         1         2         3         4         5
+Occupation   2.000000  2.000000  2.000000  2.000000  2.000000
+==========   ========  ========  ========  ========  ========
+O      1s      1.0001    0.7282    0.0000    0.1002    0.0000
+O      2px     0.0000    0.0000    0.5769    0.0000    0.0000
+O      2py     0.0000    0.0000    0.0000    0.0000    0.9774
+O      2pz     0.0000    0.0103    0.0000    0.7534    0.0000
+H      1s      0.0000    0.1128    0.2016    0.0659    0.0000
+H      2px    -0.0000    0.0133    0.0004    0.0054    0.0000
+H      2py     0.0000    0.0000    0.0000    0.0000    0.0110
+H      2pz    -0.0000    0.0046    0.0073    0.0015    0.0000
+H      1s      0.0000    0.1128    0.2016    0.0659    0.0000
+H      2px    -0.0000    0.0133    0.0004    0.0054    0.0000
+H      2py     0.0000    0.0000    0.0000    0.0000    0.0110
+H      2pz    -0.0000    0.0046    0.0073    0.0015    0.0000
+
+      End of orbital population output
+
+File label for MO orbitals:   9Dec26   FOCKDIIS
 
  (Only coefficients > 0.0100 are printed.)
 
@@ -710,53 +775,53 @@ File label for MO orbitals:   5Sep18   FOCKDIIS
  ------------------------------------------------
 
     Orbital         1        2        3        4        5        6        7
-   1 O   :1s    -1.0004   0.0082   0.0000  -0.0022  -0.0000   0.0520   0.0000
-   2 O   :1s    -0.0023  -0.8703   0.0000   0.2956  -0.0000  -0.1427   0.0000
-   3 O   :1s     0.0014   0.1229  -0.0000   0.1806  -0.0000  -0.9210   0.0000
-   4 O   :2px    0.0000   0.0000  -0.7140   0.0000  -0.0000   0.0000  -0.4125
-   5 O   :2py   -0.0000  -0.0000  -0.0000   0.0000   0.9196  -0.0000   0.0000
-   6 O   :2pz   -0.0026  -0.1149   0.0000  -0.7948   0.0000  -0.2775   0.0000
-   7 O   :2px   -0.0000   0.0000   0.1069  -0.0000   0.0000  -0.0000  -0.4810
-   8 O   :2py   -0.0000  -0.0000  -0.0000   0.0000   0.0721  -0.0000   0.0000
-   9 O   :2pz    0.0017   0.0660  -0.0000   0.0007   0.0000  -0.2091   0.0000
-  11 O   :3d1-  -0.0000  -0.0000  -0.0000   0.0000   0.0182  -0.0000   0.0000
-  12 O   :3d0   -0.0000  -0.0012  -0.0000  -0.0179   0.0000  -0.0075  -0.0000
-  13 O   :3d1+  -0.0000   0.0000  -0.0268  -0.0000   0.0000  -0.0000  -0.0213
-  15 H   :1s     0.0004  -0.3296   0.5582  -0.3512   0.0000   0.1002  -0.0441
+   1 O   :1s    -1.0004   0.0082   0.0000  -0.0022   0.0000   0.0520   0.0000
+   2 O   :1s    -0.0023  -0.8703  -0.0000   0.2956   0.0000  -0.1427   0.0000
+   3 O   :1s     0.0014   0.1229  -0.0000   0.1806   0.0000  -0.9210  -0.0000
+   4 O   :2px   -0.0000  -0.0000  -0.7140  -0.0000  -0.0000  -0.0000  -0.4125
+   5 O   :2py   -0.0000   0.0000  -0.0000  -0.0000   0.9196   0.0000  -0.0000
+   6 O   :2pz   -0.0026  -0.1149   0.0000  -0.7948  -0.0000  -0.2775   0.0000
+   7 O   :2px    0.0000   0.0000   0.1069   0.0000   0.0000   0.0000  -0.4810
+   8 O   :2py   -0.0000   0.0000  -0.0000  -0.0000   0.0721   0.0000  -0.0000
+   9 O   :2pz    0.0017   0.0660  -0.0000   0.0007  -0.0000  -0.2091  -0.0000
+  11 O   :3d1-  -0.0000   0.0000  -0.0000  -0.0000   0.0182   0.0000  -0.0000
+  12 O   :3d0   -0.0000  -0.0012  -0.0000  -0.0179  -0.0000  -0.0075   0.0000
+  13 O   :3d1+   0.0000   0.0000  -0.0268   0.0000   0.0000   0.0000  -0.0213
+  15 H   :1s     0.0004  -0.3296   0.5582  -0.3512  -0.0000   0.1002  -0.0441
   16 H   :1s    -0.0006   0.1551  -0.1900   0.1358   0.0000   0.7791  -1.4227
   17 H   :2px    0.0006  -0.0373   0.0233  -0.0318   0.0000   0.0176  -0.0208
-  18 H   :2py    0.0000   0.0000   0.0000  -0.0000   0.0311   0.0000  -0.0000
-  19 H   :2pz   -0.0005   0.0205  -0.0327  -0.0075  -0.0000  -0.0163   0.0172
-  20 H   :1s     0.0004  -0.3296  -0.5582  -0.3512   0.0000   0.1002   0.0441
+  18 H   :2py    0.0000  -0.0000   0.0000   0.0000   0.0311  -0.0000   0.0000
+  19 H   :2pz   -0.0005   0.0205  -0.0327  -0.0075   0.0000  -0.0163   0.0172
+  20 H   :1s     0.0004  -0.3296  -0.5582  -0.3512  -0.0000   0.1002   0.0441
   21 H   :1s    -0.0006   0.1551   0.1900   0.1358  -0.0000   0.7791   1.4227
   22 H   :2px   -0.0006   0.0373   0.0233   0.0318   0.0000  -0.0176  -0.0208
-  23 H   :2py    0.0000   0.0000   0.0000  -0.0000   0.0311   0.0000  -0.0000
-  24 H   :2pz   -0.0005   0.0205   0.0327  -0.0075  -0.0000  -0.0163  -0.0172
+  23 H   :2py    0.0000  -0.0000   0.0000   0.0000   0.0311  -0.0000   0.0000
+  24 H   :2pz   -0.0005   0.0205   0.0327  -0.0075   0.0000  -0.0163  -0.0172
 
     Orbital         8        9       10       11       12       13       14
-   1 O   :1s    -0.0000  -0.0651   0.0032   0.0000   0.0000  -0.2017   0.0000
-   2 O   :1s    -0.0000  -0.5028   0.2257   0.0000   0.0000  -1.0395   0.0000
-   3 O   :1s    -0.0000   0.6078   0.6203   0.0000  -0.0000   1.1014  -0.0000
-   4 O   :2px   -0.3903   0.0000   0.0000   0.0000  -1.0695  -0.0000   0.0000
-   5 O   :2py   -0.0000   0.0000   0.0000  -1.4102   0.0000   0.0000  -0.0000
-   6 O   :2pz   -0.0000  -0.4799  -1.0991  -0.0000  -0.0000   0.1923  -0.0000
-   7 O   :2px   -0.2819   0.0000   0.0000  -0.0000   2.2570   0.0000  -0.0000
-   8 O   :2py   -0.0000   0.0000   0.0000   1.6748   0.0000   0.0000   0.0000
-   9 O   :2pz   -0.0000   0.2311   1.7857  -0.0000  -0.0000  -0.8282  -0.0000
-  10 O   :3d2-   0.0000  -0.0000   0.0000   0.0000  -0.0000  -0.0000   0.1312
-  12 O   :3d0    0.0000   0.0010   0.0127  -0.0000  -0.0000   0.1172   0.0000
-  13 O   :3d1+   0.1117   0.0000   0.0000  -0.0000   0.0447  -0.0000   0.0000
-  14 O   :3d2+  -0.0000   0.1071  -0.0067  -0.0000  -0.0000  -0.0046  -0.0000
-  15 H   :1s    -1.6071   1.3396  -0.9315  -0.0000   0.6458   0.5672   0.0000
-  16 H   :1s     1.4914  -1.2191   0.3539  -0.0000   0.5021  -0.4939  -0.0000
-  17 H   :2px    0.0740  -0.2963  -0.0844  -0.0000   0.3026   0.3292   0.0000
-  18 H   :2py    0.0000  -0.0000  -0.0000   0.0080  -0.0000  -0.0000  -0.6856
-  19 H   :2pz   -0.1529   0.0593   0.2506   0.0000  -0.1869   0.5457   0.0000
-  20 H   :1s     1.6071   1.3396  -0.9315  -0.0000  -0.6458   0.5672   0.0000
-  21 H   :1s    -1.4914  -1.2191   0.3539   0.0000  -0.5021  -0.4939  -0.0000
-  22 H   :2px    0.0740   0.2963   0.0844  -0.0000   0.3026  -0.3292  -0.0000
-  23 H   :2py    0.0000  -0.0000  -0.0000   0.0080  -0.0000  -0.0000   0.6856
-  24 H   :2pz    0.1529   0.0593   0.2506   0.0000   0.1869   0.5457   0.0000
+   1 O   :1s    -0.0000  -0.0651  -0.0032  -0.0000   0.0000  -0.2017   0.0000
+   2 O   :1s    -0.0000  -0.5028  -0.2257  -0.0000   0.0000  -1.0395   0.0000
+   3 O   :1s     0.0000   0.6078  -0.6203  -0.0000  -0.0000   1.1014  -0.0000
+   4 O   :2px   -0.3903   0.0000   0.0000   0.0000  -1.0695  -0.0000  -0.0000
+   5 O   :2py   -0.0000   0.0000   0.0000  -1.4102  -0.0000   0.0000  -0.0000
+   6 O   :2pz   -0.0000  -0.4799   1.0991   0.0000   0.0000   0.1923  -0.0000
+   7 O   :2px   -0.2819  -0.0000  -0.0000  -0.0000   2.2570  -0.0000   0.0000
+   8 O   :2py   -0.0000   0.0000   0.0000   1.6748  -0.0000   0.0000   0.0000
+   9 O   :2pz    0.0000   0.2311  -1.7857   0.0000  -0.0000  -0.8282   0.0000
+  10 O   :3d2-   0.0000   0.0000  -0.0000   0.0000   0.0000  -0.0000   0.1312
+  12 O   :3d0   -0.0000   0.0010  -0.0127   0.0000   0.0000   0.1172  -0.0000
+  13 O   :3d1+   0.1117   0.0000   0.0000  -0.0000   0.0447  -0.0000  -0.0000
+  14 O   :3d2+   0.0000   0.1071   0.0067  -0.0000  -0.0000  -0.0046  -0.0000
+  15 H   :1s    -1.6071   1.3396   0.9315   0.0000   0.6458   0.5672  -0.0000
+  16 H   :1s     1.4914  -1.2191  -0.3539  -0.0000   0.5021  -0.4939  -0.0000
+  17 H   :2px    0.0740  -0.2963   0.0844  -0.0000   0.3026   0.3292   0.0000
+  18 H   :2py    0.0000  -0.0000  -0.0000   0.0080   0.0000  -0.0000  -0.6856
+  19 H   :2pz   -0.1529   0.0593  -0.2506  -0.0000  -0.1869   0.5457  -0.0000
+  20 H   :1s     1.6071   1.3396   0.9315   0.0000  -0.6458   0.5672  -0.0000
+  21 H   :1s    -1.4914  -1.2191  -0.3539   0.0000  -0.5021  -0.4939  -0.0000
+  22 H   :2px    0.0740   0.2963  -0.0844  -0.0000   0.3026  -0.3292  -0.0000
+  23 H   :2py    0.0000  -0.0000  -0.0000   0.0080   0.0000  -0.0000   0.6856
+  24 H   :2pz    0.1529   0.0593  -0.2506  -0.0000   0.1869   0.5457  -0.0000
 
     Orbital        15
    5 O   :2py   -0.0300
@@ -765,15 +830,80 @@ File label for MO orbitals:   5Sep18   FOCKDIIS
   18 H   :2py    0.7671
   23 H   :2py    0.7671
 
-  Total CPU  time used in SIRIUS :   0.02 seconds
-  Total wall time used in SIRIUS :   0.02 seconds
+
+                       .------------------------------------.
+                       | --- SIRIUS Population Analysis --- |
+                       `------------------------------------'
+
+POPANA: Occupation of active orbitals:
+
+
+                       Energy analysis
+        ----------------------------------------------------------
+           Total energy                    -76.0268010543
+           Kinetic energy                   75.9891016840
+           Potential energy               -152.0159027383
+           Nuclear repulsion energy          9.1954349834
+           -V/T                              2.000496
+        ----------------------------------------------------------
+
+
+      Total net, overlap, and gross populations, summed over all MOs
+      Type:   MULPOP   
+
+           O         H         H         Gross 
+
+ O         7.5733    0.3660    0.3660    8.3053
+ H         0.3660    0.5146   -0.0334    0.8473
+ H         0.3660   -0.0334    0.5146    0.8473
+
+      Total gross population of AO basis functions, summed over all MOs
+      distributed over AO types for each center
+      Type:   MULPOP   
+
+           O         H         H     
+
+      s    3.6571    0.7606    0.7606
+
+   2px     1.1538    0.0380    0.0380
+   2py     1.9549    0.0220    0.0220
+   2pz     1.5274    0.0267    0.0267
+      p    4.6360    0.0867    0.0867
+
+   3d1-    0.0011    0.0000    0.0000
+   3d0     0.0014    0.0000    0.0000
+   3d1+    0.0089    0.0000    0.0000
+   3d2+    0.0008    0.0000    0.0000
+      d    0.0123    0.0000    0.0000
+
+    All    8.3053    0.8473    0.8473
+
+
+      Total atomic gross populations
+      ------------------------------
+
+@    MULPOP   O      -0.31; H       0.15; H       0.15; 
+
+     Sum = total charge:    0.0000
+
+
+      Dipole moment analysis
+      ----------------------
+
+
+         Electronic    0.000000    0.000000   -1.405694
+         Nuclear       0.000000    0.000000    2.214785
+         Total         0.000000    0.000000    0.809092
+
+               Total dipole moment (a.u.)  =   0.809092
+               Total dipole moment (Debye) =   2.056306
+
+  Total CPU  time used in SIRIUS :   0.16 seconds
+  Total wall time used in SIRIUS :   0.05 seconds
 
  
-     Date and time (Linux)  : Wed Sep  5 11:36:41 2018
-     Host name              : foeroyar                                
-
- NOTE:    1 informational messages have been issued.
- Check output, result, and error files for "INFO".
+     Date and time (Linux)  : Wed Dec  9 12:02:59 2026
+     Host name              : sandbox                                 
 
 
                      .---------------------------------------.
@@ -798,12 +928,6 @@ File label for MO orbitals:   5Sep18   FOCKDIIS
  *******************************************************************************
  *******************************************************************************
 
-
-
- CCR12 ANSATZ =   0
-
- CCR12 APPROX =   0
-
    
 
  *******************************************************************
@@ -823,19 +947,28 @@ File label for MO orbitals:   5Sep18   FOCKDIIS
           Number of t2 amplitudes                 :      4560
           Total number of amplitudes in ccsd      :      4655
 
- Iter.  1: Coupled cluster MP2   energy :     -76.2307602936361235
- Iter.  1: Coupled cluster CC2   energy :     -76.2307527872823982
- Iter.  2: Coupled cluster CC2   energy :     -76.2315500934232233
- Iter.  3: Coupled cluster CC2   energy :     -76.2316174218143345
- Iter.  4: Coupled cluster CC2   energy :     -76.2316035572554114
- Iter.  5: Coupled cluster CC2   energy :     -76.2316046518229484
- Iter.  6: Coupled cluster CC2   energy :     -76.2316052615337441
- Iter.  7: Coupled cluster CC2   energy :     -76.2316052683936363
- Iter.  8: Coupled cluster CC2   energy :     -76.2316052675613207
+ Iter.  1: Coupled cluster MP2   energy :     -76.2307602936361945
+ Time for start-up - cpu wall:   3.2589999999999009E-003   1.0000467300415039E-003
+ Iter.  1: Coupled cluster CC2   energy :     -76.2307527872824124
+ Time for iteration - cpu wall :   5.7729999999999948E-002   1.5999913215637207E-002
+ Iter.  2: Coupled cluster CC2   energy :     -76.2315500934232659
+ Time for iteration - cpu wall :   4.1360999999999981E-002   1.1000037193298340E-002
+ Iter.  3: Coupled cluster CC2   energy :     -76.2316174218144056
+ Time for iteration - cpu wall :   3.5490000000000022E-002   9.9999904632568359E-003
+ Iter.  4: Coupled cluster CC2   energy :     -76.2316035572554966
+ Time for iteration - cpu wall :   3.5472000000000059E-002   9.0000629425048828E-003
+ Iter.  5: Coupled cluster CC2   energy :     -76.2316046518230337
+ Time for iteration - cpu wall :   3.6301000000000028E-002   9.9999904632568359E-003
+ Iter.  6: Coupled cluster CC2   energy :     -76.2316052615337867
+ Time for iteration - cpu wall :   3.9924999999999988E-002   9.9999904632568359E-003
+ Iter.  7: Coupled cluster CC2   energy :     -76.2316052683937357
+ Time for iteration - cpu wall :   3.7492000000000081E-002   9.9999904632568359E-003
+ Iter.  8: Coupled cluster CC2   energy :     -76.2316052675613918
+ Time for iteration - cpu wall :   4.0316000000000018E-002   1.0999917984008789E-002
 
  CC2   energy converged to within   0.10D-08 is          -76.231605267561
  Final 2-norm of the CC vector function:  1.36317665D-06
-  Change in norm^2 of T-amplitudes in this solvent it.:   2.4600305926037583E-002
+  Change in norm^2 of T-amplitudes in this solvent it.:   2.4600305926037947E-002
 
 
 
@@ -882,13 +1015,10 @@ File label for MO orbitals:   5Sep18   FOCKDIIS
                          ! Coupled Cluster model is: CC2 !
                          +-------------------------------+
 
- RPA: call cceq_str
- RPA: exit cceq_str
-  Change in norm^2 of L-amplitudes in this solvent it.:  0.19994468515652439     
- Total <Lambda|H|CC> energy:   -76.231605263269330     
+  Change in norm^2 of L-amplitudes in this solvent it.:  0.19994468515652514     
+ Total <Lambda|H|CC> energy:   -76.231605263269401     
             The singles contribution is:            -0.0000000005
             The doubles contribution is:             0.0000000048
- CCFOP: call CC_D1AO to recalc the 1e Density
 
 
                             +--------------------------+
@@ -929,11 +1059,11 @@ File label for MO orbitals:   5Sep18   FOCKDIIS
                          ! Coupled Cluster model is: CC2 !
                          +-------------------------------+
 
- Solvent energy contribution in iteration  0:        -0.0064632831
- CC energy in the  current solvent iteration:       -76.2380685464
+ Solvent energy contribution in iteration  0:        -0.0064581124
+ CC energy in the  current solvent iteration:       -76.2380633757
  CC energy in the previous solvent iteration:         0.0000000000
  LSLECVG:  F
-  Change in Total energy in this solvent it.:  -76.238068546366250     
+  Change in Total energy in this solvent it.:  -76.238063375683055     
  *******************************************************************
  *        End of coupled cluster solvent program                   *
  *******************************************************************
@@ -958,8 +1088,8 @@ File label for MO orbitals:   5Sep18   FOCKDIIS
                  au               Debye          C m (/(10**-30)
 
       x     -0.00000000        -0.00000000        -0.00000000
-      y      0.00000000         0.00000000         0.00000000
-      z      0.76671339         1.94879094         6.50046686
+      y     -0.00000000        -0.00000000        -0.00000000
+      z      0.76638117         1.94794651         6.49765016
 
 
 
@@ -976,9 +1106,9 @@ File label for MO orbitals:   5Sep18   FOCKDIIS
                     X              Y              Z
 
                Column   1     Column   2     Column   3
-       1       1.49802396    -0.00000000    -0.00000000
-       2      -0.00000000    -1.61725937     0.00000000
-       3      -0.00000000     0.00000000     0.11923541
+       1       1.49768633     0.00000000     0.00000000
+       2       0.00000000    -1.61682854    -0.00000000
+       3       0.00000000    -0.00000000     0.11914221
     ==== End of matrix output ====
 
 
@@ -989,16 +1119,16 @@ File label for MO orbitals:   5Sep18   FOCKDIIS
                     X              Y              Z
 
                Column   1     Column   2     Column   3
-       1       7.27601048     0.00000000     0.00000000
-       2       0.00000000     5.26224893    -0.00000000
-       3       0.00000000    -0.00000000     6.55722310
+       1       7.27670980    -0.00000000    -0.00000000
+       2      -0.00000000     5.26243595     0.00000000
+       3      -0.00000000     0.00000000     6.55775947
     ==== End of matrix output ====
 
- Alfa**2 Invariant:                         40.515272
- Beta**2 Invariant:                          3.124424
+ Alfa**2 Invariant:                         40.521310
+ Beta**2 Invariant:                          3.126026
 
- Isotropic Property:                         6.365161 a.u.
- Property anisotropy invariant:              1.767604 a.u.
+ Isotropic Property:                         6.365635 a.u.
+ Property anisotropy invariant:              1.768057 a.u.
    
 
  *******************************************************************
@@ -1018,21 +1148,32 @@ File label for MO orbitals:   5Sep18   FOCKDIIS
           Number of t2 amplitudes                 :      4560
           Total number of amplitudes in ccsd      :      4655
 
- Iter.  1: Coupled cluster RSTAR energy :     -76.2316052675613207
- Iter.  1: Coupled cluster CC2   energy :     -76.2314459312677855
- Iter.  2: Coupled cluster CC2   energy :     -76.2311761592253845
- Iter.  3: Coupled cluster CC2   energy :     -76.2311576671112334
- Iter.  4: Coupled cluster CC2   energy :     -76.2311627665877438
- Iter.  5: Coupled cluster CC2   energy :     -76.2311631270552539
- Iter.  6: Coupled cluster CC2   energy :     -76.2311628338085967
- Iter.  7: Coupled cluster CC2   energy :     -76.2311625886505766
- Iter.  8: Coupled cluster CC2   energy :     -76.2311625752774233
- Iter.  9: Coupled cluster CC2   energy :     -76.2311625771907444
- Iter. 10: Coupled cluster CC2   energy :     -76.2311625776932686
+ Iter.  1: Coupled cluster RSTAR energy :     -76.2316052675613918
+ Time for start-up - cpu wall:   2.4000000000024002E-004   0.0000000000000000     
+ Iter.  1: Coupled cluster CC2   energy :     -76.2314409084828810
+ Time for iteration - cpu wall :   2.7409000000000461E-002   8.9999437332153320E-003
+ Iter.  2: Coupled cluster CC2   energy :     -76.2311814963127574
+ Time for iteration - cpu wall :   3.3062000000000147E-002   9.0000629425048828E-003
+ Iter.  3: Coupled cluster CC2   energy :     -76.2311643185767451
+ Time for iteration - cpu wall :   3.5038000000000125E-002   9.9999904632568359E-003
+ Iter.  4: Coupled cluster CC2   energy :     -76.2311693843975320
+ Time for iteration - cpu wall :   4.2348999999999748E-002   1.0999917984008789E-002
+ Iter.  5: Coupled cluster CC2   energy :     -76.2311697608988936
+ Time for iteration - cpu wall :   3.3927000000000263E-002   9.0000629425048828E-003
+ Iter.  6: Coupled cluster CC2   energy :     -76.2311694557867412
+ Time for iteration - cpu wall :   3.3020000000000049E-002   9.0000629425048828E-003
+ Iter.  7: Coupled cluster CC2   energy :     -76.2311692113853212
+ Time for iteration - cpu wall :   3.2171000000000394E-002   7.9998970031738281E-003
+ Iter.  8: Coupled cluster CC2   energy :     -76.2311691980377617
+ Time for iteration - cpu wall :   3.1296000000000213E-002   8.0000162124633789E-003
+ Iter.  9: Coupled cluster CC2   energy :     -76.2311691999948806
+ Time for iteration - cpu wall :   3.0224000000000029E-002   8.0000162124633789E-003
+ Iter. 10: Coupled cluster CC2   energy :     -76.2311692004895178
+ Time for iteration - cpu wall :   2.8099000000000096E-002   8.0000162124633789E-003
 
- CC2   energy converged to within   0.10D-08 is          -76.231162577693
- Final 2-norm of the CC vector function:  7.66471277D-08
-  Change in norm^2 of T-amplitudes in this solvent it.:  -3.4029758508979935E-004
+ CC2   energy converged to within   0.10D-08 is          -76.231169200490
+ Final 2-norm of the CC vector function:  7.64493522D-08
+  Change in norm^2 of T-amplitudes in this solvent it.:  -3.3844696696956264E-004
 
 
 
@@ -1048,7 +1189,7 @@ File label for MO orbitals:   5Sep18   FOCKDIIS
 
             Total RSTAR energy:                   -76.2316052676
 
-            Total CC2   energy:                   -76.2311625777
+            Total CC2   energy:                   -76.2311692005
 
 
 
@@ -1079,15 +1220,12 @@ File label for MO orbitals:   5Sep18   FOCKDIIS
                          ! Coupled Cluster model is: CC2 !
                          +-------------------------------+
 
- RPA: call cceq_str
  Vector nr.  1 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       L0  vector
- RPA: exit cceq_str
-  Change in norm^2 of L-amplitudes in this solvent it.:  -2.0497186749267871E-003
- Total <Lambda|H|CC> energy:   -76.231072851552284     
-            The singles contribution is:             0.0002432793
-            The doubles contribution is:            -0.0001535532
- CCFOP: call CC_D1AO to recalc the 1e Density
+  Change in norm^2 of L-amplitudes in this solvent it.:  -2.0343550984534275E-003
+ Total <Lambda|H|CC> energy:   -76.231079788678088     
+            The singles contribution is:             0.0002429412
+            The doubles contribution is:            -0.0001535294
 
 
                             +--------------------------+
@@ -1098,18 +1236,18 @@ File label for MO orbitals:   5Sep18   FOCKDIIS
    Symmetry block number:  1
    ---------------------
   
-   1.99990584   1.98694379   1.97397910   1.97043095   1.96834594
-   0.02312286   0.02087106   0.01748753   0.01048664   0.00551365
-   0.00516992   0.00468418   0.00411557   0.00401115   0.00092334
-   0.00091979   0.00060247   0.00057044   0.00051484   0.00045674
-   0.00043372   0.00041234   0.00005285   0.00004529
+   1.99990584   1.98694310   1.97397800   1.97042814   1.96834229
+   0.02312624   0.02087325   0.01748833   0.01048722   0.00551397
+   0.00517020   0.00468435   0.00411568   0.00401125   0.00092340
+   0.00091984   0.00060250   0.00057048   0.00051490   0.00045676
+   0.00043374   0.00041236   0.00005285   0.00004529
   
    Sum in this symmetry class:  10.000000
   
   
    Total Sum of natural occupation numbers:  10.000000
   
-   Dynamical correlation move: 0.100394 electrons
+   Dynamical correlation move: 0.100403 electrons
    
 
  *******************************************************************
@@ -1128,11 +1266,11 @@ File label for MO orbitals:   5Sep18   FOCKDIIS
                          ! Coupled Cluster model is: CC2 !
                          +-------------------------------+
 
- Solvent energy contribution in iteration  1:        -0.0075710389
- CC energy in the  current solvent iteration:       -76.2386438905
- CC energy in the previous solvent iteration:       -76.2380685464
+ Solvent energy contribution in iteration  1:        -0.0075774099
+ CC energy in the  current solvent iteration:       -76.2386571986
+ CC energy in the previous solvent iteration:       -76.2380633757
  LSLECVG:  F
-  Change in Total energy in this solvent it.:  -5.7534413133453199E-004
+  Change in Total energy in this solvent it.:  -5.9382291219378658E-004
  *******************************************************************
  *        End of coupled cluster solvent program                   *
  *******************************************************************
@@ -1157,8 +1295,8 @@ File label for MO orbitals:   5Sep18   FOCKDIIS
                  au               Debye          C m (/(10**-30)
 
       x      0.00000000         0.00000000         0.00000000
-      y      0.00000000         0.00000000         0.00000000
-      z      0.83983548         2.13464872         7.12042168
+      y     -0.00000000        -0.00000000        -0.00000000
+      z      0.84025654         2.13571897         7.12399165
 
 
 
@@ -1175,9 +1313,9 @@ File label for MO orbitals:   5Sep18   FOCKDIIS
                     X              Y              Z
 
                Column   1     Column   2     Column   3
-       1       1.55825304    -0.00000000     0.00000000
-       2      -0.00000000    -1.70013503     0.00000000
-       3       0.00000000     0.00000000     0.14188199
+       1       1.55856570     0.00000000     0.00000000
+       2       0.00000000    -1.70061464    -0.00000000
+       3       0.00000000    -0.00000000     0.14204894
     ==== End of matrix output ====
 
 
@@ -1188,16 +1326,16 @@ File label for MO orbitals:   5Sep18   FOCKDIIS
                     X              Y              Z
 
                Column   1     Column   2     Column   3
-       1       7.18974210     0.00000000    -0.00000000
-       2       0.00000000     5.27138372    -0.00000000
-       3      -0.00000000    -0.00000000     6.49600972
+       1       7.18937583    -0.00000000    -0.00000000
+       2      -0.00000000     5.27154563     0.00000000
+       3      -0.00000000     0.00000000     6.49574060
     ==== End of matrix output ====
 
- Alfa**2 Invariant:                         39.930332
- Beta**2 Invariant:                          2.830536
+ Alfa**2 Invariant:                         39.928337
+ Beta**2 Invariant:                          2.828928
 
- Isotropic Property:                         6.319045 a.u.
- Property anisotropy invariant:              1.682420 a.u.
+ Isotropic Property:                         6.318887 a.u.
+ Property anisotropy invariant:              1.681942 a.u.
    
 
  *******************************************************************
@@ -1217,20 +1355,30 @@ File label for MO orbitals:   5Sep18   FOCKDIIS
           Number of t2 amplitudes                 :      4560
           Total number of amplitudes in ccsd      :      4655
 
- Iter.  1: Coupled cluster RSTAR energy :     -76.2311625776932686
- Iter.  1: Coupled cluster CC2   energy :     -76.2311466761367171
- Iter.  2: Coupled cluster CC2   energy :     -76.2311242626586676
- Iter.  3: Coupled cluster CC2   energy :     -76.2311226429702629
- Iter.  4: Coupled cluster CC2   energy :     -76.2311229001859800
- Iter.  5: Coupled cluster CC2   energy :     -76.2311229480214649
- Iter.  6: Coupled cluster CC2   energy :     -76.2311229402583734
- Iter.  7: Coupled cluster CC2   energy :     -76.2311229203619547
- Iter.  8: Coupled cluster CC2   energy :     -76.2311229191441413
- Iter.  9: Coupled cluster CC2   energy :     -76.2311229192149540
+ Iter.  1: Coupled cluster RSTAR energy :     -76.2311692004895178
+ Time for start-up - cpu wall:   2.2199999999994446E-004   1.0000467300415039E-003
+ Iter.  1: Coupled cluster CC2   energy :     -76.2311537039691984
+ Time for iteration - cpu wall :   2.4997000000000380E-002   8.0000162124633789E-003
+ Iter.  2: Coupled cluster CC2   energy :     -76.2311320205034519
+ Time for iteration - cpu wall :   3.1313999999999620E-002   8.0000162124633789E-003
+ Iter.  3: Coupled cluster CC2   energy :     -76.2311305072749121
+ Time for iteration - cpu wall :   3.4527000000000196E-002   8.9999437332153320E-003
+ Iter.  4: Coupled cluster CC2   energy :     -76.2311307668435489
+ Time for iteration - cpu wall :   3.2378000000000018E-002   9.0000629425048828E-003
+ Iter.  5: Coupled cluster CC2   energy :     -76.2311308146683473
+ Time for iteration - cpu wall :   3.2408000000000214E-002   7.9998970031738281E-003
+ Iter.  6: Coupled cluster CC2   energy :     -76.2311308057199142
+ Time for iteration - cpu wall :   2.8071999999999875E-002   8.0001354217529297E-003
+ Iter.  7: Coupled cluster CC2   energy :     -76.2311307857447957
+ Time for iteration - cpu wall :   2.7769999999999850E-002   6.9999694824218750E-003
+ Iter.  8: Coupled cluster CC2   energy :     -76.2311307844959885
+ Time for iteration - cpu wall :   2.3533000000000026E-002   5.9999227523803711E-003
+ Iter.  9: Coupled cluster CC2   energy :     -76.2311307845715760
+ Time for iteration - cpu wall :   2.4853000000000236E-002   7.0000886917114258E-003
 
- CC2   energy converged to within   0.10D-08 is          -76.231122919215
- Final 2-norm of the CC vector function:  1.79252063D-08
-  Change in norm^2 of T-amplitudes in this solvent it.:   9.1386301396129133E-006
+ CC2   energy converged to within   0.10D-08 is          -76.231130784572
+ Final 2-norm of the CC vector function:  1.80655750D-08
+  Change in norm^2 of T-amplitudes in this solvent it.:   9.7208407680328401E-006
 
 
 
@@ -1244,9 +1392,9 @@ File label for MO orbitals:   5Sep18   FOCKDIIS
 
             Total SCF   energy:                   -76.0268010543
 
-            Total RSTAR energy:                   -76.2311625777
+            Total RSTAR energy:                   -76.2311692005
 
-            Total CC2   energy:                   -76.2311229192
+            Total CC2   energy:                   -76.2311307846
 
 
 
@@ -1277,15 +1425,12 @@ File label for MO orbitals:   5Sep18   FOCKDIIS
                          ! Coupled Cluster model is: CC2 !
                          +-------------------------------+
 
- RPA: call cceq_str
  Vector nr.  1 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       L0  vector
- RPA: exit cceq_str
-  Change in norm^2 of L-amplitudes in this solvent it.:  -4.9517378613861407E-005
- Total <Lambda|H|CC> energy:   -76.230976900544945     
-            The singles contribution is:             0.0003101981
-            The doubles contribution is:            -0.0001641794
- CCFOP: call CC_D1AO to recalc the 1e Density
+  Change in norm^2 of L-amplitudes in this solvent it.:  -4.6243343257423852E-005
+ Total <Lambda|H|CC> energy:   -76.230984522109523     
+            The singles contribution is:             0.0003105410
+            The doubles contribution is:            -0.0001642785
 
 
                             +--------------------------+
@@ -1296,11 +1441,602 @@ File label for MO orbitals:   5Sep18   FOCKDIIS
    Symmetry block number:  1
    ---------------------
   
-   1.99990581   1.98694671   1.97398722   1.97047419   1.96838337
-   0.02307795   0.02082577   0.01748314   0.01049938   0.00551782
-   0.00516845   0.00468204   0.00411711   0.00401240   0.00092155
-   0.00091813   0.00060119   0.00056791   0.00051176   0.00045597
-   0.00043281   0.00041169   0.00005263   0.00004500
+   1.99990581   1.98694589   1.97398592   1.97047108   1.96837928
+   0.02308160   0.02082805   0.01748408   0.01050025   0.00551828
+   0.00516880   0.00468223   0.00411728   0.00401255   0.00092162
+   0.00091818   0.00060121   0.00056794   0.00051179   0.00045598
+   0.00043283   0.00041172   0.00005264   0.00004500
+  
+   Sum in this symmetry class:  10.000000
+  
+  
+   Total Sum of natural occupation numbers:  10.000000
+  
+   Dynamical correlation move: 0.100312 electrons
+   
+
+ *******************************************************************
+ *    Output from coupled cluster solvent program                  *
+ *******************************************************************
+
+
+ +=====================================================+
+ | Lmax     Cavity(a.u.)    Epsilon_st      Epsilon_op |
+ +-----------------------------------------------------+
+ |  10       4.00000000    78.54000000      1.77800000 |
+ +=====================================================+
+
+
+                         +-------------------------------+
+                         ! Coupled Cluster model is: CC2 !
+                         +-------------------------------+
+
+ Solvent energy contribution in iteration  2:        -0.0076788348
+ CC energy in the  current solvent iteration:       -76.2386633569
+ CC energy in the previous solvent iteration:       -76.2386571986
+ LSLECVG:  F
+  Change in Total energy in this solvent it.:  -6.1583467925174773E-006
+ *******************************************************************
+ *        End of coupled cluster solvent program                   *
+ *******************************************************************
+  
+
+
+             +--------------------------------------------------------+
+             ! Unrelaxed  CC2    First-order one-electron properties: !
+             +--------------------------------------------------------+
+
+
+
+                            +-------------------------+
+                            !  Electric Dipole Moment !
+                            +-------------------------+
+
+
+
+                          Total Molecular Dipole Moment
+                          -----------------------------
+
+                 au               Debye          C m (/(10**-30)
+
+      x      0.00000000         0.00000000         0.00000000
+      y     -0.00000000        -0.00000000        -0.00000000
+      z      0.84681863         2.15239813         7.17962735
+
+
+
+
+                          +-----------------------------+
+                          !  Electric Quadrupole Moment !
+                          +-----------------------------+
+
+
+
+                        Total Molecular quadrupole moment
+                        ---------------------------------
+
+                    X              Y              Z
+
+               Column   1     Column   2     Column   3
+       1       1.56281640     0.00000000     0.00000000
+       2       0.00000000    -1.70728439    -0.00000000
+       3       0.00000000    -0.00000000     0.14446800
+    ==== End of matrix output ====
+
+
+                      +-------------------------------------+
+                      !  Electronic second moment of charge !
+                      +-------------------------------------+
+
+                    X              Y              Z
+
+               Column   1     Column   2     Column   3
+       1       7.18284985    -0.00000000    -0.00000000
+       2      -0.00000000     5.27229995     0.00000000
+       3      -0.00000000     0.00000000     6.49043570
+    ==== End of matrix output ====
+
+ Alfa**2 Invariant:                         39.881690
+ Beta**2 Invariant:                          2.806746
+
+ Isotropic Property:                         6.315195 a.u.
+ Property anisotropy invariant:              1.675335 a.u.
+   
+
+ *******************************************************************
+ *                                                                 *
+ *----------                                             >---------*
+ *---------- OUTPUT FROM COUPLED CLUSTER ENERGY PROGRAM  >---------*
+ *----------                                             >---------*
+ *                                                                 *
+ *******************************************************************
+
+
+             The Direct Coupled Cluster Energy Program
+             -----------------------------------------
+
+
+          Number of t1 amplitudes                 :        95
+          Number of t2 amplitudes                 :      4560
+          Total number of amplitudes in ccsd      :      4655
+
+ Iter.  1: Coupled cluster RSTAR energy :     -76.2311307845715760
+ Time for start-up - cpu wall:   2.5399999999997647E-004   0.0000000000000000     
+ Iter.  1: Coupled cluster CC2   energy :     -76.2311294276209424
+ Time for iteration - cpu wall :   2.4619000000000391E-002   7.9998970031738281E-003
+ Iter.  2: Coupled cluster CC2   energy :     -76.2311275518424623
+ Time for iteration - cpu wall :   3.0603000000000158E-002   8.0001354217529297E-003
+ Iter.  3: Coupled cluster CC2   energy :     -76.2311274195418065
+ Time for iteration - cpu wall :   3.1213999999999409E-002   7.9998970031738281E-003
+ Iter.  4: Coupled cluster CC2   energy :     -76.2311274389361131
+ Time for iteration - cpu wall :   3.4848999999999464E-002   9.0000629425048828E-003
+ Iter.  5: Coupled cluster CC2   energy :     -76.2311274433575932
+ Time for iteration - cpu wall :   3.4143999999999508E-002   8.9999437332153320E-003
+ Iter.  6: Coupled cluster CC2   energy :     -76.2311274428625580
+ Time for iteration - cpu wall :   3.5854000000000497E-002   1.0000109672546387E-002
+
+ CC2   energy converged to within   0.10D-08 is          -76.231127442863
+ Final 2-norm of the CC vector function:  2.84301630D-07
+  Change in norm^2 of T-amplitudes in this solvent it.:   1.1605735812138251E-006
+
+
+
+
+
+             +-------------------------------------------------------+
+             ! Final results from the Coupled Cluster energy program !
+             +-------------------------------------------------------+
+
+
+
+            Total SCF   energy:                   -76.0268010543
+
+            Total RSTAR energy:                   -76.2311307846
+
+            Total CC2   energy:                   -76.2311274429
+
+
+
+
+                   +--------------------------------------------+
+                   ! Calculating singlet intermediates for CCLR !
+                   +--------------------------------------------+
+
+
+
+            E-intermediates calculated 
+            Fock-intermediate calculated 
+
+
+   
+
+ *******************************************************************
+ *                                                                 *
+ *---- OUTPUT FROM COUPLED CLUSTER RESPONSE  -------------*
+ *                                                                 *
+ *----------    CALCULATION OF FIRST ORDER PROPERTIES    >---------*
+ *                                                                 *
+ *******************************************************************
+
+
+
+                         +-------------------------------+
+                         ! Coupled Cluster model is: CC2 !
+                         +-------------------------------+
+
+ Vector nr.  1 of symmetry  1 found on file - RESTART SUCCESS
+ Start vector is a CC2       L0  vector
+  Change in norm^2 of L-amplitudes in this solvent it.:  -2.9687200031602856E-006
+ Total <Lambda|H|CC> energy:   -76.230975814031211     
+            The singles contribution is:             0.0003168193
+            The doubles contribution is:            -0.0001651904
+
+
+                            +--------------------------+
+                            ! CC2  Natural Occupations !
+                            +--------------------------+
+
+  
+   Symmetry block number:  1
+   ---------------------
+  
+   1.99990581   1.98694611   1.97398660   1.97047479   1.96838247
+   0.02307774   0.02082413   0.01748371   0.01050141   0.00551867
+   0.00516867   0.00468204   0.00411742   0.00401267   0.00092146
+   0.00091803   0.00060109   0.00056773   0.00051152   0.00045591
+   0.00043275   0.00041166   0.00005262   0.00004498
+  
+   Sum in this symmetry class:  10.000000
+  
+  
+   Total Sum of natural occupation numbers:  10.000000
+  
+   Dynamical correlation move: 0.100304 electrons
+   
+
+ *******************************************************************
+ *    Output from coupled cluster solvent program                  *
+ *******************************************************************
+
+
+ +=====================================================+
+ | Lmax     Cavity(a.u.)    Epsilon_st      Epsilon_op |
+ +-----------------------------------------------------+
+ |  10       4.00000000    78.54000000      1.77800000 |
+ +=====================================================+
+
+
+                         +-------------------------------+
+                         ! Coupled Cluster model is: CC2 !
+                         +-------------------------------+
+
+ Solvent energy contribution in iteration  3:        -0.0076877297
+ CC energy in the  current solvent iteration:       -76.2386635437
+ CC energy in the previous solvent iteration:       -76.2386633569
+ LSLECVG:  F
+  Change in Total energy in this solvent it.:  -1.8678123581139516E-007
+ *******************************************************************
+ *        End of coupled cluster solvent program                   *
+ *******************************************************************
+  
+
+
+             +--------------------------------------------------------+
+             ! Unrelaxed  CC2    First-order one-electron properties: !
+             +--------------------------------------------------------+
+
+
+
+                            +-------------------------+
+                            !  Electric Dipole Moment !
+                            +-------------------------+
+
+
+
+                          Total Molecular Dipole Moment
+                          -----------------------------
+
+                 au               Debye          C m (/(10**-30)
+
+      x      0.00000000         0.00000000         0.00000000
+      y     -0.00000000        -0.00000000        -0.00000000
+      z      0.84739442         2.15386164         7.18450908
+
+
+
+
+                          +-----------------------------+
+                          !  Electric Quadrupole Moment !
+                          +-----------------------------+
+
+
+
+                        Total Molecular quadrupole moment
+                        ---------------------------------
+
+                    X              Y              Z
+
+               Column   1     Column   2     Column   3
+       1       1.56317104     0.00000000     0.00000000
+       2       0.00000000    -1.70785885    -0.00000000
+       3       0.00000000    -0.00000000     0.14468782
+    ==== End of matrix output ====
+
+
+                      +-------------------------------------+
+                      !  Electronic second moment of charge !
+                      +-------------------------------------+
+
+                    X              Y              Z
+
+               Column   1     Column   2     Column   3
+       1       7.18229557    -0.00000000    -0.00000000
+       2      -0.00000000     5.27236507     0.00000000
+       3      -0.00000000     0.00000000     6.48997131
+    ==== End of matrix output ====
+
+ Alfa**2 Invariant:                         39.877676
+ Beta**2 Invariant:                          2.804856
+
+ Isotropic Property:                         6.314877 a.u.
+ Property anisotropy invariant:              1.674770 a.u.
+   
+
+ *******************************************************************
+ *                                                                 *
+ *----------                                             >---------*
+ *---------- OUTPUT FROM COUPLED CLUSTER ENERGY PROGRAM  >---------*
+ *----------                                             >---------*
+ *                                                                 *
+ *******************************************************************
+
+
+             The Direct Coupled Cluster Energy Program
+             -----------------------------------------
+
+
+          Number of t1 amplitudes                 :        95
+          Number of t2 amplitudes                 :      4560
+          Total number of amplitudes in ccsd      :      4655
+
+ Iter.  1: Coupled cluster RSTAR energy :     -76.2311274428625580
+ Time for start-up - cpu wall:   2.2199999999905629E-004   0.0000000000000000     
+ Iter.  1: Coupled cluster CC2   energy :     -76.2311273227757482
+ Time for iteration - cpu wall :   2.6995999999999576E-002   9.0000629425048828E-003
+ Iter.  2: Coupled cluster CC2   energy :     -76.2311271585875687
+ Time for iteration - cpu wall :   3.0411000000000854E-002   8.0000162124633789E-003
+ Iter.  3: Coupled cluster CC2   energy :     -76.2311271469105520
+ Time for iteration - cpu wall :   3.0168999999999890E-002   7.9998970031738281E-003
+ Iter.  4: Coupled cluster CC2   energy :     -76.2311271485858271
+ Time for iteration - cpu wall :   3.0022000000000659E-002   8.0000162124633789E-003
+ Iter.  5: Coupled cluster CC2   energy :     -76.2311271489842142
+ Time for iteration - cpu wall :   4.9561999999999884E-002   1.4000058174133301E-002
+
+ CC2   energy converged to within   0.10D-08 is          -76.231127148984
+ Final 2-norm of the CC vector function:  8.77367358D-08
+  Change in norm^2 of T-amplitudes in this solvent it.:   1.0368118767353773E-007
+
+
+
+
+
+             +-------------------------------------------------------+
+             ! Final results from the Coupled Cluster energy program !
+             +-------------------------------------------------------+
+
+
+
+            Total SCF   energy:                   -76.0268010543
+
+            Total RSTAR energy:                   -76.2311274429
+
+            Total CC2   energy:                   -76.2311271490
+
+
+
+
+                   +--------------------------------------------+
+                   ! Calculating singlet intermediates for CCLR !
+                   +--------------------------------------------+
+
+
+
+            E-intermediates calculated 
+            Fock-intermediate calculated 
+
+
+   
+
+ *******************************************************************
+ *                                                                 *
+ *---- OUTPUT FROM COUPLED CLUSTER RESPONSE  -------------*
+ *                                                                 *
+ *----------    CALCULATION OF FIRST ORDER PROPERTIES    >---------*
+ *                                                                 *
+ *******************************************************************
+
+
+
+                         +-------------------------------+
+                         ! Coupled Cluster model is: CC2 !
+                         +-------------------------------+
+
+ Vector nr.  1 of symmetry  1 found on file - RESTART SUCCESS
+ Start vector is a CC2       L0  vector
+  Change in norm^2 of L-amplitudes in this solvent it.:  -2.5063307607098295E-007
+ Total <Lambda|H|CC> energy:   -76.230975048625780     
+            The singles contribution is:             0.0003173698
+            The doubles contribution is:            -0.0001652695
+
+
+                            +--------------------------+
+                            ! CC2  Natural Occupations !
+                            +--------------------------+
+
+  
+   Symmetry block number:  1
+   ---------------------
+  
+   1.99990581   1.98694613   1.97398666   1.97047511   1.96838275
+   0.02307740   0.02082379   0.01748368   0.01050152   0.00551870
+   0.00516866   0.00468203   0.00411743   0.00401268   0.00092145
+   0.00091802   0.00060108   0.00056771   0.00051150   0.00045591
+   0.00043274   0.00041166   0.00005262   0.00004498
+  
+   Sum in this symmetry class:  10.000000
+  
+  
+   Total Sum of natural occupation numbers:  10.000000
+  
+   Dynamical correlation move: 0.100304 electrons
+   
+
+ *******************************************************************
+ *    Output from coupled cluster solvent program                  *
+ *******************************************************************
+
+
+ +=====================================================+
+ | Lmax     Cavity(a.u.)    Epsilon_st      Epsilon_op |
+ +-----------------------------------------------------+
+ |  10       4.00000000    78.54000000      1.77800000 |
+ +=====================================================+
+
+
+                         +-------------------------------+
+                         ! Coupled Cluster model is: CC2 !
+                         +-------------------------------+
+
+ Solvent energy contribution in iteration  4:        -0.0076885086
+ CC energy in the  current solvent iteration:       -76.2386635572
+ CC energy in the previous solvent iteration:       -76.2386635437
+ LSLECVG:  T
+  Change in Total energy in this solvent it.:  -1.3504518392437603E-008
+ *******************************************************************
+ *        End of coupled cluster solvent program                   *
+ *******************************************************************
+  
+
+
+             +--------------------------------------------------------+
+             ! Unrelaxed  CC2    First-order one-electron properties: !
+             +--------------------------------------------------------+
+
+
+
+                            +-------------------------+
+                            !  Electric Dipole Moment !
+                            +-------------------------+
+
+
+
+                          Total Molecular Dipole Moment
+                          -----------------------------
+
+                 au               Debye          C m (/(10**-30)
+
+      x      0.00000000         0.00000000         0.00000000
+      y     -0.00000000        -0.00000000        -0.00000000
+      z      0.84744487         2.15398986         7.18493679
+
+
+
+
+                          +-----------------------------+
+                          !  Electric Quadrupole Moment !
+                          +-----------------------------+
+
+
+
+                        Total Molecular quadrupole moment
+                        ---------------------------------
+
+                    X              Y              Z
+
+               Column   1     Column   2     Column   3
+       1       1.56320178     0.00000000     0.00000000
+       2       0.00000000    -1.70790901    -0.00000000
+       3       0.00000000    -0.00000000     0.14470723
+    ==== End of matrix output ====
+
+
+                      +-------------------------------------+
+                      !  Electronic second moment of charge !
+                      +-------------------------------------+
+
+                    X              Y              Z
+
+               Column   1     Column   2     Column   3
+       1       7.18224734    -0.00000000    -0.00000000
+       2      -0.00000000     5.27237077     0.00000000
+       3      -0.00000000     0.00000000     6.48993062
+    ==== End of matrix output ====
+
+ Alfa**2 Invariant:                         39.877325
+ Beta**2 Invariant:                          2.804691
+
+ Isotropic Property:                         6.314850 a.u.
+ Property anisotropy invariant:              1.674721 a.u.
+   
+
+ *******************************************************************
+ *                                                                 *
+ *----------                                             >---------*
+ *---------- OUTPUT FROM COUPLED CLUSTER ENERGY PROGRAM  >---------*
+ *----------                                             >---------*
+ *                                                                 *
+ *******************************************************************
+
+
+             The Direct Coupled Cluster Energy Program
+             -----------------------------------------
+
+
+          Number of t1 amplitudes                 :        95
+          Number of t2 amplitudes                 :      4560
+          Total number of amplitudes in ccsd      :      4655
+
+ Iter.  1: Coupled cluster RSTAR energy :     -76.2311271489842142
+ Time for start-up - cpu wall:   1.8799999999963291E-004   9.9992752075195312E-004
+ Iter.  1: Coupled cluster CC2   energy :     -76.2311271385386959
+ Time for iteration - cpu wall :   1.9988000000000561E-002   6.0000419616699219E-003
+ Iter.  2: Coupled cluster CC2   energy :     -76.2311271240830592
+ Time for iteration - cpu wall :   2.3193000000000019E-002   6.9999694824218750E-003
+ Iter.  3: Coupled cluster CC2   energy :     -76.2311271230418015
+ Time for iteration - cpu wall :   3.2065000000000232E-002   8.0000162124633789E-003
+ Iter.  4: Coupled cluster CC2   energy :     -76.2311271231799026
+ Time for iteration - cpu wall :   2.5608000000000075E-002   6.9999694824218750E-003
+
+ CC2   energy converged to within   0.10D-08 is          -76.231127123180
+ Final 2-norm of the CC vector function:  3.79288179D-08
+  Change in norm^2 of T-amplitudes in this solvent it.:   9.0258676747889677E-009
+
+
+
+
+
+             +-------------------------------------------------------+
+             ! Final results from the Coupled Cluster energy program !
+             +-------------------------------------------------------+
+
+
+
+            Total SCF   energy:                   -76.0268010543
+
+            Total RSTAR energy:                   -76.2311271490
+
+            Total CC2   energy:                   -76.2311271232
+
+
+
+
+                   +--------------------------------------------+
+                   ! Calculating singlet intermediates for CCLR !
+                   +--------------------------------------------+
+
+
+
+            E-intermediates calculated 
+            Fock-intermediate calculated 
+
+
+   
+
+ *******************************************************************
+ *                                                                 *
+ *---- OUTPUT FROM COUPLED CLUSTER RESPONSE  -------------*
+ *                                                                 *
+ *----------    CALCULATION OF FIRST ORDER PROPERTIES    >---------*
+ *                                                                 *
+ *******************************************************************
+
+
+
+                         +-------------------------------+
+                         ! Coupled Cluster model is: CC2 !
+                         +-------------------------------+
+
+ Vector nr.  1 of symmetry  1 found on file - RESTART SUCCESS
+ Start vector is a CC2       L0  vector
+  Change in norm^2 of L-amplitudes in this solvent it.:  -2.1869617172765032E-008
+ Total <Lambda|H|CC> energy:   -76.230974981223497     
+            The singles contribution is:             0.0003174180
+            The doubles contribution is:            -0.0001652761
+
+
+                            +--------------------------+
+                            ! CC2  Natural Occupations !
+                            +--------------------------+
+
+  
+   Symmetry block number:  1
+   ---------------------
+  
+   1.99990581   1.98694613   1.97398666   1.97047514   1.96838277
+   0.02307737   0.02082376   0.01748368   0.01050153   0.00551870
+   0.00516866   0.00468203   0.00411743   0.00401268   0.00092145
+   0.00091802   0.00060108   0.00056771   0.00051150   0.00045591
+   0.00043274   0.00041165   0.00005262   0.00004498
   
    Sum in this symmetry class:  10.000000
   
@@ -1326,600 +2062,18 @@ File label for MO orbitals:   5Sep18   FOCKDIIS
                          ! Coupled Cluster model is: CC2 !
                          +-------------------------------+
 
- Solvent energy contribution in iteration  2:        -0.0076703485
- CC energy in the  current solvent iteration:       -76.2386472490
- CC energy in the previous solvent iteration:       -76.2386438905
- LSLECVG:  F
-  Change in Total energy in this solvent it.:  -3.3585017575887832E-006
- *******************************************************************
- *        End of coupled cluster solvent program                   *
- *******************************************************************
-  
-
-
-             +--------------------------------------------------------+
-             ! Unrelaxed  CC2    First-order one-electron properties: !
-             +--------------------------------------------------------+
-
-
-
-                            +-------------------------+
-                            !  Electric Dipole Moment !
-                            +-------------------------+
-
-
-
-                          Total Molecular Dipole Moment
-                          -----------------------------
-
-                 au               Debye          C m (/(10**-30)
-
-      x      0.00000000         0.00000000         0.00000000
-      y      0.00000000         0.00000000         0.00000000
-      z      0.84626483         2.15099051         7.17493204
-
-
-
-
-                          +-----------------------------+
-                          !  Electric Quadrupole Moment !
-                          +-----------------------------+
-
-
-
-                        Total Molecular quadrupole moment
-                        ---------------------------------
-
-                    X              Y              Z
-
-               Column   1     Column   2     Column   3
-       1       1.56241309    -0.00000000     0.00000000
-       2      -0.00000000    -1.70666422     0.00000000
-       3       0.00000000     0.00000000     0.14425113
-    ==== End of matrix output ====
-
-
-                      +-------------------------------------+
-                      !  Electronic second moment of charge !
-                      +-------------------------------------+
-
-                    X              Y              Z
-
-               Column   1     Column   2     Column   3
-       1       7.18336387     0.00000000    -0.00000000
-       2       0.00000000     5.27213164    -0.00000000
-       3      -0.00000000    -0.00000000     6.49082543
-    ==== End of matrix output ====
-
- Alfa**2 Invariant:                         39.884786
- Beta**2 Invariant:                          2.808816
-
- Isotropic Property:                         6.315440 a.u.
- Property anisotropy invariant:              1.675952 a.u.
-   
-
- *******************************************************************
- *                                                                 *
- *----------                                             >---------*
- *---------- OUTPUT FROM COUPLED CLUSTER ENERGY PROGRAM  >---------*
- *----------                                             >---------*
- *                                                                 *
- *******************************************************************
-
-
-             The Direct Coupled Cluster Energy Program
-             -----------------------------------------
-
-
-          Number of t1 amplitudes                 :        95
-          Number of t2 amplitudes                 :      4560
-          Total number of amplitudes in ccsd      :      4655
-
- Iter.  1: Coupled cluster RSTAR energy :     -76.2311229192149540
- Iter.  1: Coupled cluster CC2   energy :     -76.2311215335523684
- Iter.  2: Coupled cluster CC2   energy :     -76.2311196130181941
- Iter.  3: Coupled cluster CC2   energy :     -76.2311194727756885
- Iter.  4: Coupled cluster CC2   energy :     -76.2311194917695047
- Iter.  5: Coupled cluster CC2   energy :     -76.2311194961647374
- Iter.  6: Coupled cluster CC2   energy :     -76.2311194957763547
-
- CC2   energy converged to within   0.10D-08 is          -76.231119495776
- Final 2-norm of the CC vector function:  2.78960584D-07
-  Change in norm^2 of T-amplitudes in this solvent it.:   1.0900928320116410E-006
-
-
-
-
-
-             +-------------------------------------------------------+
-             ! Final results from the Coupled Cluster energy program !
-             +-------------------------------------------------------+
-
-
-
-            Total SCF   energy:                   -76.0268010543
-
-            Total RSTAR energy:                   -76.2311229192
-
-            Total CC2   energy:                   -76.2311194958
-
-
-
-
-                   +--------------------------------------------+
-                   ! Calculating singlet intermediates for CCLR !
-                   +--------------------------------------------+
-
-
-
-            E-intermediates calculated 
-            Fock-intermediate calculated 
-
-
-   
-
- *******************************************************************
- *                                                                 *
- *---- OUTPUT FROM COUPLED CLUSTER RESPONSE  -------------*
- *                                                                 *
- *----------    CALCULATION OF FIRST ORDER PROPERTIES    >---------*
- *                                                                 *
- *******************************************************************
-
-
-
-                         +-------------------------------+
-                         ! Coupled Cluster model is: CC2 !
-                         +-------------------------------+
-
- RPA: call cceq_str
- Vector nr.  1 of symmetry  1 found on file - RESTART SUCCESS
- Start vector is a CC2       L0  vector
- RPA: exit cceq_str
-  Change in norm^2 of L-amplitudes in this solvent it.:  -3.2601684302746570E-006
- Total <Lambda|H|CC> energy:   -76.230968221230341     
-            The singles contribution is:             0.0003163464
-            The doubles contribution is:            -0.0001650718
- CCFOP: call CC_D1AO to recalc the 1e Density
-
-
-                            +--------------------------+
-                            ! CC2  Natural Occupations !
-                            +--------------------------+
-
-  
-   Symmetry block number:  1
-   ---------------------
-  
-   1.99990581   1.98694694   1.97398791   1.97047790   1.96838657
-   0.02307410   0.02082189   0.01748276   0.01050050   0.00551819
-   0.00516832   0.00468185   0.00411724   0.00401250   0.00092140
-   0.00091799   0.00060108   0.00056770   0.00051150   0.00045590
-   0.00043273   0.00041164   0.00005261   0.00004498
-  
-   Sum in this symmetry class:  10.000000
-  
-  
-   Total Sum of natural occupation numbers:  10.000000
-  
-   Dynamical correlation move: 0.100295 electrons
-   
-
- *******************************************************************
- *    Output from coupled cluster solvent program                  *
- *******************************************************************
-
-
- +=====================================================+
- | Lmax     Cavity(a.u.)    Epsilon_st      Epsilon_op |
- +-----------------------------------------------------+
- |  10       4.00000000    78.54000000      1.77800000 |
- +=====================================================+
-
-
-                         +-------------------------------+
-                         ! Coupled Cluster model is: CC2 !
-                         +-------------------------------+
-
- Solvent energy contribution in iteration  3:        -0.0076789693
- CC energy in the  current solvent iteration:       -76.2386471905
- CC energy in the previous solvent iteration:       -76.2386472490
+ Solvent energy contribution in iteration  5:        -0.0076885768
+ CC energy in the  current solvent iteration:       -76.2386635580
+ CC energy in the previous solvent iteration:       -76.2386635572
  LSLECVG:  T
-  Change in Total energy in this solvent it.:   5.8504355138211395E-008
- *******************************************************************
- *        End of coupled cluster solvent program                   *
- *******************************************************************
-  
-
-
-             +--------------------------------------------------------+
-             ! Unrelaxed  CC2    First-order one-electron properties: !
-             +--------------------------------------------------------+
-
-
-
-                            +-------------------------+
-                            !  Electric Dipole Moment !
-                            +-------------------------+
-
-
-
-                          Total Molecular Dipole Moment
-                          -----------------------------
-
-                 au               Debye          C m (/(10**-30)
-
-      x      0.00000000         0.00000000         0.00000000
-      y      0.00000000         0.00000000         0.00000000
-      z      0.84682329         2.15240997         7.17966685
-
-
-
-
-                          +-----------------------------+
-                          !  Electric Quadrupole Moment !
-                          +-----------------------------+
-
-
-
-                        Total Molecular quadrupole moment
-                        ---------------------------------
-
-                    X              Y              Z
-
-               Column   1     Column   2     Column   3
-       1       1.56275659    -0.00000000     0.00000000
-       2      -0.00000000    -1.70722088     0.00000000
-       3       0.00000000     0.00000000     0.14446429
-    ==== End of matrix output ====
-
-
-                      +-------------------------------------+
-                      !  Electronic second moment of charge !
-                      +-------------------------------------+
-
-                    X              Y              Z
-
-               Column   1     Column   2     Column   3
-       1       7.18282767     0.00000000     0.00000000
-       2       0.00000000     5.27219555    -0.00000000
-       3       0.00000000    -0.00000000     6.49037612
-    ==== End of matrix output ====
-
- Alfa**2 Invariant:                         39.880906
- Beta**2 Invariant:                          2.806984
-
- Isotropic Property:                         6.315133 a.u.
- Property anisotropy invariant:              1.675406 a.u.
-   
-
- *******************************************************************
- *                                                                 *
- *----------                                             >---------*
- *---------- OUTPUT FROM COUPLED CLUSTER ENERGY PROGRAM  >---------*
- *----------                                             >---------*
- *                                                                 *
- *******************************************************************
-
-
-             The Direct Coupled Cluster Energy Program
-             -----------------------------------------
-
-
-          Number of t1 amplitudes                 :        95
-          Number of t2 amplitudes                 :      4560
-          Total number of amplitudes in ccsd      :      4655
-
- Iter.  1: Coupled cluster RSTAR energy :     -76.2311194957763547
- Iter.  1: Coupled cluster CC2   energy :     -76.2311193743636295
- Iter.  2: Coupled cluster CC2   energy :     -76.2311192079447437
- Iter.  3: Coupled cluster CC2   energy :     -76.2311191956982412
- Iter.  4: Coupled cluster CC2   energy :     -76.2311191973224282
- Iter.  5: Coupled cluster CC2   energy :     -76.2311191977148326
-
- CC2   energy converged to within   0.10D-08 is          -76.231119197715
- Final 2-norm of the CC vector function:  8.52400123D-08
-  Change in norm^2 of T-amplitudes in this solvent it.:   9.6420832922106126E-008
-
-
-
-
-
-             +-------------------------------------------------------+
-             ! Final results from the Coupled Cluster energy program !
-             +-------------------------------------------------------+
-
-
-
-            Total SCF   energy:                   -76.0268010543
-
-            Total RSTAR energy:                   -76.2311194958
-
-            Total CC2   energy:                   -76.2311191977
-
-
-
-
-                   +--------------------------------------------+
-                   ! Calculating singlet intermediates for CCLR !
-                   +--------------------------------------------+
-
-
-
-            E-intermediates calculated 
-            Fock-intermediate calculated 
-
-
-   
-
- *******************************************************************
- *                                                                 *
- *---- OUTPUT FROM COUPLED CLUSTER RESPONSE  -------------*
- *                                                                 *
- *----------    CALCULATION OF FIRST ORDER PROPERTIES    >---------*
- *                                                                 *
- *******************************************************************
-
-
-
-                         +-------------------------------+
-                         ! Coupled Cluster model is: CC2 !
-                         +-------------------------------+
-
- RPA: call cceq_str
- Vector nr.  1 of symmetry  1 found on file - RESTART SUCCESS
- Start vector is a CC2       L0  vector
- RPA: exit cceq_str
-  Change in norm^2 of L-amplitudes in this solvent it.:  -2.7381677522586578E-007
- Total <Lambda|H|CC> energy:   -76.230967465990346     
-            The singles contribution is:             0.0003168800
-            The doubles contribution is:            -0.0001651483
- CCFOP: call CC_D1AO to recalc the 1e Density
-
-
-                            +--------------------------+
-                            ! CC2  Natural Occupations !
-                            +--------------------------+
-
-  
-   Symmetry block number:  1
-   ---------------------
-  
-   1.99990581   1.98694696   1.97398797   1.97047822   1.96838684
-   0.02307377   0.02082155   0.01748272   0.01050060   0.00551822
-   0.00516831   0.00468184   0.00411726   0.00401251   0.00092139
-   0.00091798   0.00060107   0.00056768   0.00051147   0.00045589
-   0.00043273   0.00041163   0.00005261   0.00004497
-  
-   Sum in this symmetry class:  10.000000
-  
-  
-   Total Sum of natural occupation numbers:  10.000000
-  
-   Dynamical correlation move: 0.100294 electrons
-   
-
- *******************************************************************
- *    Output from coupled cluster solvent program                  *
- *******************************************************************
-
-
- +=====================================================+
- | Lmax     Cavity(a.u.)    Epsilon_st      Epsilon_op |
- +-----------------------------------------------------+
- |  10       4.00000000    78.54000000      1.77800000 |
- +=====================================================+
-
-
-                         +-------------------------------+
-                         ! Coupled Cluster model is: CC2 !
-                         +-------------------------------+
-
- Solvent energy contribution in iteration  4:        -0.0076797166
- CC energy in the  current solvent iteration:       -76.2386471826
- CC energy in the previous solvent iteration:       -76.2386471905
- LSLECVG:  T
-  Change in Total energy in this solvent it.:   7.9330675362143666E-009
- *******************************************************************
- *        End of coupled cluster solvent program                   *
- *******************************************************************
-  
-
-
-             +--------------------------------------------------------+
-             ! Unrelaxed  CC2    First-order one-electron properties: !
-             +--------------------------------------------------------+
-
-
-
-                            +-------------------------+
-                            !  Electric Dipole Moment !
-                            +-------------------------+
-
-
-
-                          Total Molecular Dipole Moment
-                          -----------------------------
-
-                 au               Debye          C m (/(10**-30)
-
-      x      0.00000000         0.00000000         0.00000000
-      y      0.00000000         0.00000000         0.00000000
-      z      0.84687173         2.15253309         7.18007752
-
-
-
-
-                          +-----------------------------+
-                          !  Electric Quadrupole Moment !
-                          +-----------------------------+
-
-
-
-                        Total Molecular quadrupole moment
-                        ---------------------------------
-
-                    X              Y              Z
-
-               Column   1     Column   2     Column   3
-       1       1.56278607    -0.00000000     0.00000000
-       2      -0.00000000    -1.70726899     0.00000000
-       3       0.00000000     0.00000000     0.14448292
-    ==== End of matrix output ====
-
-
-                      +-------------------------------------+
-                      !  Electronic second moment of charge !
-                      +-------------------------------------+
-
-                    X              Y              Z
-
-               Column   1     Column   2     Column   3
-       1       7.18278147     0.00000000    -0.00000000
-       2       0.00000000     5.27220109    -0.00000000
-       3      -0.00000000    -0.00000000     6.49033716
-    ==== End of matrix output ====
-
- Alfa**2 Invariant:                         39.880571
- Beta**2 Invariant:                          2.806826
-
- Isotropic Property:                         6.315107 a.u.
- Property anisotropy invariant:              1.675358 a.u.
-   
-
- *******************************************************************
- *                                                                 *
- *----------                                             >---------*
- *---------- OUTPUT FROM COUPLED CLUSTER ENERGY PROGRAM  >---------*
- *----------                                             >---------*
- *                                                                 *
- *******************************************************************
-
-
-             The Direct Coupled Cluster Energy Program
-             -----------------------------------------
-
-
-          Number of t1 amplitudes                 :        95
-          Number of t2 amplitudes                 :      4560
-          Total number of amplitudes in ccsd      :      4655
-
- Iter.  1: Coupled cluster RSTAR energy :     -76.2311191977148326
- Iter.  1: Coupled cluster CC2   energy :     -76.2311191872641984
- Iter.  2: Coupled cluster CC2   energy :     -76.2311191727639681
- Iter.  3: Coupled cluster CC2   energy :     -76.2311191716850942
- Iter.  4: Coupled cluster CC2   energy :     -76.2311191718172978
-
- CC2   energy converged to within   0.10D-08 is          -76.231119171817
- Final 2-norm of the CC vector function:  3.64699387D-08
-  Change in norm^2 of T-amplitudes in this solvent it.:   8.3101114670136589E-009
-
-
-
-
-
-             +-------------------------------------------------------+
-             ! Final results from the Coupled Cluster energy program !
-             +-------------------------------------------------------+
-
-
-
-            Total SCF   energy:                   -76.0268010543
-
-            Total RSTAR energy:                   -76.2311191977
-
-            Total CC2   energy:                   -76.2311191718
-
-
-
-
-                   +--------------------------------------------+
-                   ! Calculating singlet intermediates for CCLR !
-                   +--------------------------------------------+
-
-
-
-            E-intermediates calculated 
-            Fock-intermediate calculated 
-
-
-   
-
- *******************************************************************
- *                                                                 *
- *---- OUTPUT FROM COUPLED CLUSTER RESPONSE  -------------*
- *                                                                 *
- *----------    CALCULATION OF FIRST ORDER PROPERTIES    >---------*
- *                                                                 *
- *******************************************************************
-
-
-
-                         +-------------------------------+
-                         ! Coupled Cluster model is: CC2 !
-                         +-------------------------------+
-
- RPA: call cceq_str
- Vector nr.  1 of symmetry  1 found on file - RESTART SUCCESS
- Start vector is a CC2       L0  vector
- RPA: exit cceq_str
-  Change in norm^2 of L-amplitudes in this solvent it.:  -2.3661631987081932E-008
- Total <Lambda|H|CC> energy:   -76.230967400159841     
-            The singles contribution is:             0.0003169263
-            The doubles contribution is:            -0.0001651546
- CCFOP: call CC_D1AO to recalc the 1e Density
-
-
-                            +--------------------------+
-                            ! CC2  Natural Occupations !
-                            +--------------------------+
-
-  
-   Symmetry block number:  1
-   ---------------------
-  
-   1.99990581   1.98694696   1.97398798   1.97047825   1.96838687
-   0.02307374   0.02082152   0.01748272   0.01050061   0.00551822
-   0.00516830   0.00468184   0.00411726   0.00401251   0.00092139
-   0.00091798   0.00060107   0.00056768   0.00051147   0.00045589
-   0.00043273   0.00041163   0.00005261   0.00004497
-  
-   Sum in this symmetry class:  10.000000
-  
-  
-   Total Sum of natural occupation numbers:  10.000000
-  
-   Dynamical correlation move: 0.100294 electrons
-   
-
- *******************************************************************
- *    Output from coupled cluster solvent program                  *
- *******************************************************************
-
-
- +=====================================================+
- | Lmax     Cavity(a.u.)    Epsilon_st      Epsilon_op |
- +-----------------------------------------------------+
- |  10       4.00000000    78.54000000      1.77800000 |
- +=====================================================+
-
-
-                         +-------------------------------+
-                         ! Coupled Cluster model is: CC2 !
-                         +-------------------------------+
-
- Solvent energy contribution in iteration  5:        -0.0076797813
- CC energy in the  current solvent iteration:       -76.2386471815
- CC energy in the previous solvent iteration:       -76.2386471826
- LSLECVG:  T
-  Change in Total energy in this solvent it.:   1.0683436357794562E-009
+  Change in Total energy in this solvent it.:  -7.8527762070734752E-010
 
  Coupled cluster solvent equations are converged in   5 solvent iterations
 
- CC2     converged energy in solvent:            -76.2386471814935760
+ CC2     converged energy in solvent:            -76.2386635580130729
 
 
- CC2     solvation energy:                        -0.0076797813337281
+ CC2     solvation energy:                        -0.0076885767895714
 
  *******************************************************************
  *        End of coupled cluster solvent program                   *
@@ -1945,8 +2099,8 @@ File label for MO orbitals:   5Sep18   FOCKDIIS
                  au               Debye          C m (/(10**-30)
 
       x      0.00000000         0.00000000         0.00000000
-      y      0.00000000         0.00000000         0.00000000
-      z      0.84687593         2.15254377         7.18011314
+      y     -0.00000000        -0.00000000        -0.00000000
+      z      0.84744929         2.15400110         7.18497427
 
 
 
@@ -1963,9 +2117,9 @@ File label for MO orbitals:   5Sep18   FOCKDIIS
                     X              Y              Z
 
                Column   1     Column   2     Column   3
-       1       1.56278860    -0.00000000     0.00000000
-       2      -0.00000000    -1.70727315     0.00000000
-       3       0.00000000     0.00000000     0.14448455
+       1       1.56320444     0.00000000     0.00000000
+       2       0.00000000    -1.70791339    -0.00000000
+       3       0.00000000    -0.00000000     0.14470894
     ==== End of matrix output ====
 
 
@@ -1976,16 +2130,16 @@ File label for MO orbitals:   5Sep18   FOCKDIIS
                     X              Y              Z
 
                Column   1     Column   2     Column   3
-       1       7.18277750     0.00000000    -0.00000000
-       2       0.00000000     5.27220157    -0.00000000
-       3      -0.00000000    -0.00000000     6.49033379
+       1       7.18224315    -0.00000000    -0.00000000
+       2      -0.00000000     5.27237127     0.00000000
+       3      -0.00000000     0.00000000     6.48992707
     ==== End of matrix output ====
 
- Alfa**2 Invariant:                         39.880542
- Beta**2 Invariant:                          2.806812
+ Alfa**2 Invariant:                         39.877295
+ Beta**2 Invariant:                          2.804677
 
- Isotropic Property:                         6.315104 a.u.
- Property anisotropy invariant:              1.675354 a.u.
+ Isotropic Property:                         6.314847 a.u.
+ Property anisotropy invariant:              1.674717 a.u.
   
 
  *******************************************************************************
@@ -2007,31 +2161,31 @@ File label for MO orbitals:   5Sep18   FOCKDIIS
                                                                                 
             Total SCF   energy:                   -76.0268010543                
             Total RSTAR energy:                   -76.2316052676                
-            Total CC2   energy:                   -76.2311625777                
+            Total CC2   energy:                   -76.2311692005                
                                                                                 
                                                                                 
             Total SCF   energy:                   -76.0268010543                
-            Total RSTAR energy:                   -76.2311625777                
-            Total CC2   energy:                   -76.2311229192                
+            Total RSTAR energy:                   -76.2311692005                
+            Total CC2   energy:                   -76.2311307846                
                                                                                 
                                                                                 
             Total SCF   energy:                   -76.0268010543                
-            Total RSTAR energy:                   -76.2311229192                
-            Total CC2   energy:                   -76.2311194958                
+            Total RSTAR energy:                   -76.2311307846                
+            Total CC2   energy:                   -76.2311274429                
                                                                                 
                                                                                 
             Total SCF   energy:                   -76.0268010543                
-            Total RSTAR energy:                   -76.2311194958                
-            Total CC2   energy:                   -76.2311191977                
+            Total RSTAR energy:                   -76.2311274429                
+            Total CC2   energy:                   -76.2311271490                
                                                                                 
                                                                                 
             Total SCF   energy:                   -76.0268010543                
-            Total RSTAR energy:                   -76.2311191977                
-            Total CC2   energy:                   -76.2311191718                
+            Total RSTAR energy:                   -76.2311271490                
+            Total CC2   energy:                   -76.2311271232                
                                                                                 
  Solvent: L_max=10, R_cav=  4.0000, Eps_st = 78.5400, Eps_op =  1.7780:         
-            CC2      Total energy:                 -76.2386471815               
-            CC2      Solvation energy:              -0.0076797813               
+            CC2      Total energy:                 -76.2386635580               
+            CC2      Solvation energy:              -0.0076885768               
                                                                                 
   
 
@@ -2046,20 +2200,20 @@ File label for MO orbitals:   5Sep18   FOCKDIIS
  *******************************************************************************
 
 
- CPU and wall time for CC :       1.831       2.173
+ CPU and wall time for CC :       8.096       2.715
 
  
-     Date and time (Linux)  : Wed Sep  5 11:36:43 2018
-     Host name              : foeroyar                                
+     Date and time (Linux)  : Wed Dec  9 12:03:02 2026
+     Host name              : sandbox                                 
 
 
                       .-------------------------------------.
                       | End of Coupled Cluster Section (CC) |
                       `-------------------------------------'
 
-  Total CPU  time used in DALTON:   1.95 seconds
-  Total wall time used in DALTON:   2.29 seconds
+  Total CPU  time used in DALTON:   8.40 seconds
+  Total wall time used in DALTON:   2.81 seconds
 
  
-     Date and time (Linux)  : Wed Sep  5 11:36:43 2018
-     Host name              : foeroyar                                
+     Date and time (Linux)  : Wed Dec  9 12:03:02 2026
+     Host name              : sandbox                                 
