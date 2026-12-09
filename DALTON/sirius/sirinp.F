@@ -2282,7 +2282,7 @@ C
      *            '.HF    ','.STOP  ','.PRINT ','.TITLE ','.MP2   ',  !  6:10
      *            '.NSYM  ','.CC ONL','.WESTA ','.INTERF','.BASIS ',  ! 11:15
      *            '.SCF   ','.DFT   ','.NEVPT2','.IFCSTA','.IT1STA',  ! 16:20
-     *            '.KSPT2 ','.GASCI ','.NOINTE','xXXXXXX','xXXXXXX',  ! 21:25
+     *            '.KSPT2 ','.GASCI ','.NOINTE','.SRPBEG','xXXXXXX',  ! 21:25
      *            '.CISRDF','.HFSRDF','.MCSRDF','.SRLDA ','.SRFUN ',  ! 26:30
      *            '.SRHYBR','.COPFAC','.STEX  ','.APSG  ','.VIRTRU',  ! 31:35
      *            '.MULOFA','.DSFAC ','.PVALUE','.HFXFAC','.ERF   ',  ! 36:40
@@ -2589,8 +2589,11 @@ C *** Option 23 >NOINTE<  Do not write interface information to LUSIFC
         FLAG(25) = .FALSE.
       GO TO 100
 
-! *** Option 24: not in use
-  124 CONTINUE
+C&&& .SRPBEGWS (SR-DFT) : Use the srPBEGWS functional for both
+C                        exchange and correlation (short for .SRFUN SRPBEGWS)
+  124 SR_FUNCS = 'SRPBEGWS'
+      DFTADD = .TRUE.
+      SRFUN_set = .TRUE.
       GO TO 100
 
 C *** Option 25 not used
@@ -2641,6 +2644,7 @@ C&&& .SRLDA (SR-DFT) : Use SR-LDA functionals for both
 C                     exchange and correlation
   129 SR_FUNCS = 'SRXLDA SRCLDA'
       DFTADD = .TRUE.
+      SRFUN_set = .TRUE.
       IF (.NOT.HFXSET) THEN
          HFXFAC = 0.0D0
          HFXSET = .TRUE.
