@@ -43,7 +43,7 @@ C
       PARAMETER (NTABLE = 14)
       CHARACTER WORD*7, WORD1*7, PROMPT*1, TABLE(NTABLE)*7
       CHARACTER SR_FUNCS*80 ! needed for RSDHf calculations 
-      LOGICAL ALLOPT
+      LOGICAL ALLOPT, SCALE_INPUT
 C
 C Used from common:
 C
@@ -62,6 +62,7 @@ CMAERKE 900918: MP2SAV not implemented, should it be?
 C
 C     ***** PROCESS INPUT FOR MP2INP *****
 C
+      SCALE_INPUT = .FALSE.
       IF (ALLOPT) CALL PRTAB(NTABLE,TABLE,WORD1//' input keywords',
      &                       LUPRI)
   100    READ (LUCMD, '(A7)') WORD
@@ -125,8 +126,9 @@ C *** Option 6 >SRINTS<  calculate MP2 energy from AOSR2INT integrals
 C *** Option 7 >SCSMP2< Grimme's spin-component scaled MP2
 C                       p_S = 1.2, p_T = 1/3
   107 MP2_SCS = .TRUE.
-      IF (MP2_SCALED) CALL QUIT(
+      IF (SCALE_INPUT) CALL QUIT(
      &   'More than one of .SCSMP2, .SOSPMP2, .MP2 SCALED specified.')
+      SCALE_INPUT = .TRUE.
       P_S = 1.2D0
       P_T = (1.0D0/3.0D0)
       MP2_SCALED = .TRUE.
@@ -134,16 +136,18 @@ C                       p_S = 1.2, p_T = 1/3
 C *** Option 8 >SOSMP2< Head-Gordon's scaled opposite spin MP2
 C                       p_S = 1.3, p_T = 0
   108 MP2_SOS = .TRUE.
-      IF (MP2_SCALED) CALL QUIT(
+      IF (SCALE_INPUT) CALL QUIT(
      &   'More than one of .SCSMP2, .SOSPMP2, .MP2 SCALED specified.')
+      SCALE_INPUT = .TRUE.
       P_S = 1.3D0
       P_T = 0.0D0
       MP2_SCALED = .TRUE.
       GO TO 100
 C *** Option 9 >MP2 SCALED< Scaled MP2 calculation
   109 READ(LUCMD,*) P_S, P_T
-      IF (MP2_SCALED) CALL QUIT(
+      IF (SCALE_INPUT) CALL QUIT(
      &   'More than one of .SCSMP2, .SOSPMP2, .MP2 SCALED specified.')
+      SCALE_INPUT = .TRUE.
       MP2_SCALED = .TRUE.
       GO TO 100
 C *** Option 10 >LEVELSHIFT< Level-shift of MP2 denominator
@@ -177,7 +181,9 @@ C *** Option 13 .THR2EL  : accuracy of 2-el MO integrals for MP2
 C ==========================================================================
  2000 CONTINUE
       IF (SRMP2_SRINTS) IPRMP2 = MAX(IPRMP2,1) ! ensure output of energies
-      IF (MP2_SCALED) THEN
+C     Dec 2026: only if scaling specified in this *MP2 INPUT; before,
+C     P_S = P_T = 0 (not initialized) overwrote the scaling from .MP2-MC
+      IF (SCALE_INPUT) THEN
          MP2_SCALEFAC(1) = P_S + P_T
          MP2_SCALEFAC(2) =     - P_T
          IF (MP2_SCS) THEN
