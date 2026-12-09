@@ -1663,6 +1663,60 @@ void dft_mag_current_ao_slave(real *work,integer *lwork,integer *iprint)
 }
 #endif
 
+/* Helpers for the blocked linear-response callbacks (Dec 2026).
+   The AO pair distribution excmat(j,i) += sum_k aos(k,j)*tmp(k,i) is done
+   with one DGEMM over the AOs that are active for this block of grid
+   points, instead of one ddot per (i,j) pair. */
+typedef struct {
+    integer *idxi, *idxj; /* active AO indices (0-based) */
+    real *aoc;            /* [bllen][nj] gathered AO values */
+    real *res;            /* [nj][ni] DGEMM result */
+} LrDistWork;
+
+static void
+lr_dist_work_init(LrDistWork *w, integer bllen)
+{
+    integer nbast = inforb_.nbast;
+    w->idxi = dal_malloc(2*nbast*sizeof(integer));
+    w->idxj = w->idxi + nbast;
+    w->aoc  = dal_malloc(bllen*nbast*sizeof(real));
+    w->res  = dal_malloc(nbast*nbast*sizeof(real));
+}
+
+static void
+lr_dist_work_free(LrDistWork *w)
+{
+    free(w->idxi); free(w->aoc); free(w->res);
+}
+
+static integer
+lr_active_aos(DftIntegratorBl* grid, integer isym, integer *idx)
+{
+    integer (*RESTRICT blocks)[2] = BASBLOCK(grid,isym);
+    integer bl, i, n = 0;
+    for(bl=0; bl<grid->bas_bl_cnt[isym]; bl++)
+        for(i=blocks[bl][0]-1; i<blocks[bl][1]; i++)
+            idx[n++] = i;
+    return n;
+}
+
+/* res(a,b) = sum_{k=blstart}^{blend-1} aos(k,idxj[a]) * tmp(k,b),
+   where tmp holds ni columns of length bllen. */
+static void
+lr_dist_dgemm(LrDistWork *w, const real *aos, const real *tmp,
+              integer ni, integer nj,
+              integer bllen, integer blstart, integer blend)
+{
+    integer a, k, klen = blend-blstart;
+    for(a=0; a<nj; a++) {
+        const real *RESTRICT src = aos + w->idxj[a]*bllen;
+        real *RESTRICT dst = w->aoc + a*bllen;
+        for(k=blstart; k<blend; k++) dst[k] = src[k];
+    }
+    dgemm_("T", "N", &nj, &ni, &klen, &ONER, w->aoc+blstart, &bllen,
+           tmp+blstart, &bllen, &ZEROR, w->res, &nj);
+}
+
 static void
 lin_resp_cb_b_lda(DftIntegratorBl* grid, real * RESTRICT tmp,
                   integer bllen, integer blstart, integer blend,
@@ -1686,6 +1740,8 @@ lin_resp_cb_b_lda(DftIntegratorBl* grid, real * RESTRICT tmp,
                             &data->trplet,batch_vxc);
     }
 #endif
+    LrDistWork w;
+    lr_dist_work_init(&w, bllen);
     for(ivec=0; ivec<data->vecs_in_batch; ivec++) {
         /* compute vector of transformed densities vt */
         FSYM2(getexp_blocked_lda)(&data->ksymop, data->kappa + ivec*inforb_.n2basx,
@@ -1705,38 +1761,35 @@ lin_resp_cb_b_lda(DftIntegratorBl* grid, real * RESTRICT tmp,
         }
 
         for(isym=0; isym<grid->nsym; isym++) {
-            integer (*RESTRICT iblocks)[2] = BASBLOCK(grid,isym);
-            integer ibl_cnt = grid->bas_bl_cnt[isym];
-            
-            for(ibl=0; ibl<ibl_cnt; ibl++)
-                for(i=iblocks[ibl][0]-1; i<iblocks[ibl][1]; i++) { 
-                    integer ioff = i*bllen;
-                    for(k=blstart; k<blend; k++)
-                    tmp[k+ioff] = aos[k+ioff]*vt[k];
-                }
-            
-            for(ibl=0; ibl<ibl_cnt; ibl++) {
-                for(i=iblocks[ibl][0]-1; i<iblocks[ibl][1]; i++) { 
-                    integer ioff = i*inforb_.nbast + ivec*inforb_.n2basx;
-                    integer jsym = inforb_.muld2h[data->ksymop-1][isym]-1;
-                    integer (*RESTRICT jblocks)[2] = BASBLOCK(grid,jsym);
-                    integer jbl_cnt = grid->bas_bl_cnt[jsym];
-                    real *RESTRICT tmpi = &tmp[i*bllen];
-                    if (isym<jsym) continue;
-                    for(jbl=0; jbl<jbl_cnt; jbl++) {
-                        integer jtop = min(jblocks[jbl][1],i);
-                        for(j=jblocks[jbl][0]-1; j<jtop; j++) { 
-                            for(k=blstart; k<blend; k++)
-                                excmat[j+ioff] +=
-                                    aos[k+j*bllen]*tmpi[k];
-                        }
-                    }
-                    for(k=blstart; k<blend; k++)
-                        excmat[i+ioff] += aos[k+i*bllen]*tmpi[k]*0.5;
+            integer jsym = inforb_.muld2h[data->ksymop-1][isym]-1;
+            integer ni, nj, a, b;
+            real *RESTRICT exv = excmat + ivec*inforb_.n2basx;
+            if (isym<jsym) continue;
+            ni = lr_active_aos(grid, isym, w.idxi);
+            nj = lr_active_aos(grid, jsym, w.idxj);
+            if (ni==0 || nj==0) continue;
+            for(b=0; b<ni; b++) {
+                const real *RESTRICT g0i = &aos[w.idxi[b]*bllen];
+                real *RESTRICT tmpb = &tmp[b*bllen];
+                for(k=blstart; k<blend; k++)
+                    tmpb[k] = g0i[k]*vt[k];
+            }
+            lr_dist_dgemm(&w, aos, tmp, ni, nj, bllen, blstart, blend);
+            /* lower triangle (j<i) plus half the diagonal, as before */
+            for(b=0; b<ni; b++) {
+                integer ii = w.idxi[b];
+                integer ioff = ii*inforb_.nbast;
+                for(a=0; a<nj; a++) {
+                    integer jj = w.idxj[a];
+                    if (jj<ii)
+                        exv[jj+ioff] += w.res[a+b*nj];
+                    else if (jj==ii)
+                        exv[jj+ioff] += w.res[a+b*nj]*0.5;
                 }
             }
         }
     }
+    lr_dist_work_free(&w);
 }
 
 static void
@@ -1813,6 +1866,8 @@ lin_resp_cb_b_gga(DftIntegratorBl* grid, real * RESTRICT tmp,
                             &data->trplet,batch_vxc);
     }
 #endif
+    LrDistWork w;
+    lr_dist_work_init(&w, bllen);
     for(ivec=0; ivec<data->vecs_in_batch; ivec++) {
         /* compute vector of transformed densities and dens. gradients vt3 */
         FSYM2(getexp_blocked_gga)(&data->ksymop,data->kappa + ivec*inforb_.n2basx,
@@ -1867,37 +1922,35 @@ lin_resp_cb_b_gga(DftIntegratorBl* grid, real * RESTRICT tmp,
         }
 
         for(isym=0; isym<grid->nsym; isym++) {
-            integer (*RESTRICT iblocks)[2] = BASBLOCK(grid,isym);
-            integer ibl_cnt = grid->bas_bl_cnt[isym];
-
-            for(ibl=0; ibl<ibl_cnt; ibl++) {
-                for(i=iblocks[ibl][0]-1; i<iblocks[ibl][1]; i++) { 
-                    real *RESTRICT g0i = &aos[i*bllen];
-                    real *RESTRICT gxi = &aox[i*bllen];
-                    real *RESTRICT gyi = &aoy[i*bllen];
-                    real *RESTRICT gzi = &aoz[i*bllen];
-                    integer ioff = i*inforb_.nbast + ivec*inforb_.n2basx;
-                    integer jsym = inforb_.muld2h[data->ksymop-1][isym]-1;
-                    integer (*RESTRICT jblocks)[2] = BASBLOCK(grid,jsym);
-                    integer jbl_cnt = grid->bas_bl_cnt[jsym];
-                    for(k=blstart; k<blend; k++)
-                        tmp[k] = (vt3[k][0]*g0i[k] + 
-                                  vt3[k][1]*gxi[k] +
-                                  vt3[k][2]*gyi[k] +
-                                  vt3[k][3]*gzi[k]);
-                    for(jbl=0; jbl<jbl_cnt; jbl++) {
-                        integer jtop = jblocks[jbl][1];
-                        for(j=jblocks[jbl][0]-1; j<jtop; j++) { 
-                            real *RESTRICT g0j = &aos[j*bllen];
-                            integer bllen = blend - blstart;
-                            real s = ddot_(&bllen, g0j+blstart, &ONEI, tmp+blstart, &ONEI);
-                            excmat[j+ioff] += s;
-                        }
-                    }
-                }
+            integer jsym = inforb_.muld2h[data->ksymop-1][isym]-1;
+            integer ni, nj, a, b;
+            real *RESTRICT exv = excmat + ivec*inforb_.n2basx;
+            ni = lr_active_aos(grid, isym, w.idxi);
+            nj = lr_active_aos(grid, jsym, w.idxj);
+            if (ni==0 || nj==0) continue;
+            for(b=0; b<ni; b++) {
+                integer ii = w.idxi[b];
+                const real *RESTRICT g0i = &aos[ii*bllen];
+                const real *RESTRICT gxi = &aox[ii*bllen];
+                const real *RESTRICT gyi = &aoy[ii*bllen];
+                const real *RESTRICT gzi = &aoz[ii*bllen];
+                real *RESTRICT tmpb = &tmp[b*bllen];
+                for(k=blstart; k<blend; k++)
+                    tmpb[k] = (vt3[k][0]*g0i[k] +
+                               vt3[k][1]*gxi[k] +
+                               vt3[k][2]*gyi[k] +
+                               vt3[k][3]*gzi[k]);
+            }
+            lr_dist_dgemm(&w, aos, tmp, ni, nj, bllen, blstart, blend);
+            for(b=0; b<ni; b++) {
+                real *RESTRICT exi = exv + w.idxi[b]*inforb_.nbast;
+                const real *RESTRICT resb = w.res + b*nj;
+                for(a=0; a<nj; a++)
+                    exi[w.idxj[a]] += resb[a];
             }
         }
     }
+    lr_dist_work_free(&w);
 }
 
 /* dft_lin_respf_:
@@ -1919,8 +1972,11 @@ FSYM2(dft_lin_respf)(integer *nosim, real* fmat, real *cmo, real *zymat,
        gradients which is usually small compared to the time spent in
        actual vector transformation. Larger values will only increate
        memory utilization without positive impact on performance.
-       FIXME: consider using work for this purpose. */
-    static const integer MAX_VEC = 5;
+       FIXME: consider using work for this purpose.
+       Dec 2026: raised from 5 to 12, so a typical batch of trial vectors
+       (e.g. 5-6 roots) needs only one pass over the grid. Memory cost is
+       2*N2BASX reals per vector. */
+    static const integer MAX_VEC = 12;
     static const real DP5R = 0.5;
     struct tms starttm, endtm; clock_t utm;
     real electrons = 0;

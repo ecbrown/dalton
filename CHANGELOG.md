@@ -42,6 +42,8 @@
   - Works for MCSCF and MC-srDFT (also open-shell), with all embedding models (PCM, PElib, QM3, dielectric continuum).
 
 ### Technical improvements
+- Performance improvement for CPP Magnetic Circular Dichroism and Magneto-Optical Rotatory Dispersion (.MCD under \*ABSORP): only the 6 Levi-Civita quadratic response functions per frequency contributing to the isotropic orientational average are now evaluated by default.
+  Added new keyword .MCDCHK to optionally evaluate all symmetry-allowed components, and updated the manual documentation. (Janusz Cukras)
 - Performance improvement for CPP Magneto-Chiral Dichroism and Birefringence (.MCHD under \*ABSORP): only the 15 quadratic response functions per frequency contributing to the physical orientational averages are now evaluated by default.
   Added new keyword .MCHDCHK to optionally include the 6 diagnostic traceless-quadrupole check components, and documented both .MCHD and .MCHDCHK in the manual. (Janusz Cukras)
 - Rewritten srDFT integration -- now grid points are read once from file and broadcasted to any MPI workers.

@@ -36,6 +36,9 @@
     # Update system and install necessary packages
     - dnf -y update
     - dnf -y install git python python3 python3-pip wget pkg-config ca-certificates gnupg cmake environment-modules which
+    # libatomic: needed by libfabric 2.6 (intel-oneapi-libfabric), used by Intel MPI 2021.19 and later;
+    # without it MPI_Init fails in MPIDI_OFI_mpi_init_hook ("failed to load libfabric.so.1")
+    - dnf -y install libatomic
     # Download Intel GPG key
     - wget https://yum.repos.intel.com/intel-gpg-keys/GPG-PUB-KEY-INTEL-SW-PRODUCTS.PUB
     # Import Intel GPG key

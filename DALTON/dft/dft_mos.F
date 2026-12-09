@@ -109,47 +109,72 @@ C /* Deck dftmo2 */
       END
 C /* Deck dftmoX */
       SUBROUTINE DFTMOX(NBLEN,NBLCNT,NBLOCKS,LDAIB,GAO,WGHT,CMO,CMO2)
+C
+C     Accumulate the PBHT MO overlap matrices for one block of grid points
+C       CMO2(p,q,1) += sum_i w_i |phi_p(i)|   |phi_q(i)|
+C       CMO2(p,q,2) += sum_i w_i  phi_p(i)**2  phi_q(i)**2
+C     Dec 2026: rewritten with DGEMM (was scalar triple loops).
+C
 #include "implicit.h"
 #include "inforb.h"
-      INTEGER P, Q
+      PARAMETER (D0 = 0.0D0, D1 = 1.0D0)
+      INTEGER P
       DIMENSION GAO(NBLEN,NBAST), WGHT(NBLEN),
      &          NBLCNT(8),NBLOCKS(2,LDAIB,8),
-     &          CMOAO(NBLEN,NORBT),
      &          CMO(NCMOT),
      &          CMO2(NORBT,NORBT,2)
+      REAL*8, ALLOCATABLE :: CMOAO(:,:), AMOAO(:,:), WMOAO(:,:)
+C
+      IF (NBLEN .LE. 0 .OR. NORBT .LE. 0) RETURN
+      ALLOCATE(CMOAO(NBLEN,NORBT), AMOAO(NBLEN,NORBT),
+     &         WMOAO(NBLEN,NORBT))
+C
+C     MO values on the grid points: CMOAO = GAO * CMO,
+C     using only the AO blocks that are non-zero for these points.
 C
       CALL DZERO(CMOAO,NBLEN*NORBT)
       DO ISYM = 1, NSYM
-         IENDI = ICMO(ISYM) - IBAS(ISYM)
-         DO P = IORB(ISYM) + 1, IORB(ISYM) + NORB(ISYM)
-            DO JBL = 1, NBLCNT(ISYM)
-            DO J = NBLOCKS(1,JBL,ISYM), NBLOCKS(2,JBL,ISYM)
-               DO I = 1, NBLEN
-                CMOAO(I,P) = CMOAO(I,P) + CMO(IENDI + J)*GAO(I,J)
-               END DO
-            END DO
-            END DO
-            IENDI = IENDI + NBAS(ISYM)
+         IF (NORB(ISYM) .EQ. 0) CYCLE
+         DO JBL = 1, NBLCNT(ISYM)
+            J1 = NBLOCKS(1,JBL,ISYM)
+            NJ = NBLOCKS(2,JBL,ISYM) - J1 + 1
+            IF (NJ .LE. 0) CYCLE
+            CALL DGEMM('N','N',NBLEN,NORB(ISYM),NJ,D1,
+     &                 GAO(1,J1),NBLEN,
+     &                 CMO(ICMO(ISYM) + J1 - IBAS(ISYM)),NBAS(ISYM),
+     &                 D1,CMOAO(1,IORB(ISYM)+1),NBLEN)
          END DO
       END DO
 C
-      DO Q = 1, NORBT
+C     CMO2(:,:,1) += |C|^T diag(w) |C|
+C
       DO P = 1, NORBT
          DO I = 1, NBLEN
-            CMO2(P,Q,1) = CMO2(P,Q,1)
-     &                  + WGHT(I)*ABS(CMOAO(I,P))*ABS(CMOAO(I,Q))
-#ifdef DFTMOS_DEBUG
-! The following two lines produce the MO overlap matrix, that is a unit matrix,
-! in CMO2(:,:,2), if the code is correct.
-            CMO2(P,Q,2) = CMO2(P,Q,2)
-     &                  + WGHT(I)*CMOAO(I,P)*CMOAO(I,Q)
-#else
-            CMO2(P,Q,2) = CMO2(P,Q,2)
-     &                  + WGHT(I)*(CMOAO(I,P)**2)*(CMOAO(I,Q)**2)
-#endif
+            AMOAO(I,P) = ABS(CMOAO(I,P))
+            WMOAO(I,P) = WGHT(I)*AMOAO(I,P)
          END DO
       END DO
+      CALL DGEMM('T','N',NORBT,NORBT,NBLEN,D1,AMOAO,NBLEN,
+     &           WMOAO,NBLEN,D1,CMO2(1,1,1),NORBT)
+C
+C     CMO2(:,:,2) += (C**2)^T diag(w) (C**2)
+C     (with DFTMOS_DEBUG: C^T diag(w) C, i.e. the MO overlap matrix,
+C      which is a unit matrix if the code is correct.)
+C
+      DO P = 1, NORBT
+         DO I = 1, NBLEN
+#ifdef DFTMOS_DEBUG
+            AMOAO(I,P) = CMOAO(I,P)
+#else
+            AMOAO(I,P) = CMOAO(I,P)**2
+#endif
+            WMOAO(I,P) = WGHT(I)*AMOAO(I,P)
+         END DO
       END DO
+      CALL DGEMM('T','N',NORBT,NORBT,NBLEN,D1,AMOAO,NBLEN,
+     &           WMOAO,NBLEN,D1,CMO2(1,1,2),NORBT)
+C
+      DEALLOCATE(CMOAO, AMOAO, WMOAO)
       RETURN
       END
 C

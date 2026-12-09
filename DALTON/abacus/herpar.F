@@ -1854,6 +1854,7 @@ C     Copied from TWOLOP and rewritten by Paal Dahle Nov.1994
 !     module dependencies
       use parallel_communication_models_mpi
       use pelib_interface, only: use_pelib
+      use fckil, only: fckil_finish
 C
 #include "implicit.h"
 #include "priunit.h"
@@ -2343,6 +2344,11 @@ CAMT Add empirical DFT-D gradient...
             CALL OUTPUT(SUS2EL,1,3,1,3,3,3,1,LUPRI)
          END IF
       END IF
+C
+C     Complete Fock matrices if they were accumulated
+C     in density-interleaved form (module fckil, see TWOCAL)
+C
+      IF (DIRFCK) CALL FCKIL_FINISH(FMAT,NDMAT,NBASIS)
 C
 C     Print Fock matrices (only node masters)
 C
