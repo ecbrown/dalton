@@ -6500,7 +6500,7 @@ C
 C
 C     *** Reducing symmetry of frozen orbitals. ***
 C
-      CALL SDCEIP(NRHFFR,NRHFRB,WORD,'.FROINP')
+      CALL SDCEIP(NRHFFR,NRHFRB,WORD,'.FROIMP')
 C
 C     *** Print. ***
 C
