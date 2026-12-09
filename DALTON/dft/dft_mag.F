@@ -130,7 +130,7 @@ C
 #include "maxaqn.h"
 #include "maxorb.h"
 C
-      PARAMETER (D0 = 0.0D0, D2 = 2.0D0)
+      PARAMETER (D0 = 0.0D0, D1 = 1.0D0, D2 = 2.0D0)
 C
 #include "dftbrhs.h"
 #include "inforb.h"
@@ -146,7 +146,9 @@ C
       DIMENSION BGRAD(NBLEN), BVX(2,NBLEN)
       DIMENSION GAO(NBLEN,NBAST), GAO1(NBLEN,NBAST,3),
      &          GAB1(NBLEN,NBAST,3), GAB2(NBLEN,NBAST,3,3)
-      DIMENSION VXC(NBLEN), VXB(NBLEN), VX(5), GRAVB(3)
+      DIMENSION VXC(NBLEN), VXB(NBLEN), GRAVB(3), ISTA(9)
+      INTEGER, ALLOCATABLE :: LST(:)
+      REAL*8,  ALLOCATABLE :: A(:,:), B(:,:), R(:,:)
       LOGICAL DFT_ISGGA
       EXTERNAL DFT_ISGGA
 C     DOVB is local in dftbrhs.h, so initialize it in this callback.
@@ -160,95 +162,120 @@ C
       CALL DFTPTF0_BLOCK(NBLEN,RHOA,BGRAD,WGHT,BVX)
       IF (.NOT.DOVB) THEN
          DO I = 1, NBLEN
-            CALL DCOPY(2,BVX(1,I),1,VX,1)
-            VXC(I) = D2*VX(1)
-         END DO
-         DO N = 1, NBLEN
-            DO K = 1, 3
-               IF (K.EQ.1) THEN
-                  KY = 2
-                  KZ = 3
-               ELSE IF (K.EQ.2) THEN
-                  KY = 3
-                  KZ = 1
-               ELSE
-                  KY = 1
-                  KZ = 2
-               END IF
-               G10Z = VXC(N)*(COORD(KY,N) - ORIGIN(KY))
-               G10Y = VXC(N)*(COORD(KZ,N) - ORIGIN(KZ))
-               DO JSYM = 1, NSYM
-                  ISYM = MULD2H(JSYM,ISYMAX(K,2) + 1)
-                  DO JBLB = 1, NBLCNT(JSYM)
-                  DO JB = NBLOCKS(1,JBLB,JSYM), NBLOCKS(2,JBLB,JSYM)
-                     FYZ = G10Y*GAB1(N,JB,KY) - G10Z*GAB1(N,JB,KZ)
-                     DO IBLB = 1, NBLCNT(ISYM)
-                     DO IB = NBLOCKS(1,IBLB,ISYM), NBLOCKS(2,IBLB,ISYM)
-                        FMAT(IB,JB,K) = FMAT(IB,JB,K) + FYZ*GAO(N,IB)
-                     END DO
-                     END DO
-                  END DO
-                  END DO
-               END DO
-            END DO
+            VXC(I) = D2*BVX(1,I)
          END DO
       ELSE
          DO I = 1, NBLEN
             GRDNRM = SQRT(GRADA(1,I)**2 + GRADA(2,I)**2 + GRADA(3,I)**2)
-            CALL DCOPY(2,BVX(1,I),1,VX,1)
-            VXC(I) = D2*VX(1)
-            VXB(I) = D2*VX(2)/GRDNRM
+            VXC(I) = D2*BVX(1,I)
+            VXB(I) = D2*BVX(2,I)/GRDNRM
          END DO
-         DO N = 1, NBLEN
-            GRAVB(1) = VXB(N)*GRADA(1,N)
-            GRAVB(2) = VXB(N)*GRADA(2,N)
-            GRAVB(3) = VXB(N)*GRADA(3,N)
-            DO K = 1, 3
-               IF (K.EQ.1) THEN
-                  KY = 2
-                  KZ = 3
-               ELSE IF (K.EQ.2) THEN
-                  KY = 3
-                  KZ = 1
+      END IF
+C
+C     Dec 2026: the sums over grid points are done with DGEMM,
+C        FMAT(I,J,K) += sum_n,t A(n,t,I) B(n,t,J),
+C     with A(:,1,I) = GAO(:,I) (LDA), and for GGA in addition
+C     A(:,2,I) = GAB1(:,I,KZ), A(:,3,I) = GAB1(:,I,KY);
+C     B(:,1,J) = FYZ, B(:,2,J) = FY, B(:,3,J) = -FZ (see below).
+C     (Before: rank-one update of FMAT for every grid point.)
+C
+      IF (DOVB) THEN
+         NT = 3
+      ELSE
+         NT = 1
+      END IF
+C     ... active AOs, ordered by symmetry: LST(ISTA(ISYM)+1:ISTA(ISYM+1))
+      ALLOCATE(LST(NBAST))
+      NACT = 0
+      NBMAX = 0
+      DO ISYM = 1, NSYM
+         ISTA(ISYM) = NACT
+         DO IBLB = 1, NBLCNT(ISYM)
+            DO IB = NBLOCKS(1,IBLB,ISYM), NBLOCKS(2,IBLB,ISYM)
+               NACT = NACT + 1
+               LST(NACT) = IB
+            END DO
+         END DO
+         NBMAX = MAX(NBMAX,NACT-ISTA(ISYM))
+      END DO
+      ISTA(NSYM+1) = NACT
+      IF (NBMAX .EQ. 0) THEN
+         DEALLOCATE(LST)
+         RETURN
+      END IF
+      LDA = NT*NBLEN
+      ALLOCATE(A(LDA,NBMAX),B(LDA,NBMAX),R(NBMAX,NBMAX))
+      DO K = 1, 3
+         IF (K.EQ.1) THEN
+            KY = 2
+            KZ = 3
+         ELSE IF (K.EQ.2) THEN
+            KY = 3
+            KZ = 1
+         ELSE
+            KY = 1
+            KZ = 2
+         END IF
+         DO JSYM = 1, NSYM
+            ISYM = MULD2H(JSYM,ISYMAX(K,2) + 1)
+            NJ = ISTA(JSYM+1) - ISTA(JSYM)
+            NI = ISTA(ISYM+1) - ISTA(ISYM)
+            IF (NI.EQ.0 .OR. NJ.EQ.0) CYCLE
+            DO J = 1, NJ
+               JB = LST(ISTA(JSYM)+J)
+               IF (.NOT.DOVB) THEN
+                  DO N = 1, NBLEN
+                     G10Z = VXC(N)*(COORD(KY,N) - ORIGIN(KY))
+                     G10Y = VXC(N)*(COORD(KZ,N) - ORIGIN(KZ))
+                     B(N,J) = G10Y*GAB1(N,JB,KY) - G10Z*GAB1(N,JB,KZ)
+                  END DO
                ELSE
-                  KY = 1
-                  KZ = 2
-               END IF
-               PY = COORD(KY,N) - ORIGIN(KY)
-               PZ = COORD(KZ,N) - ORIGIN(KZ)
-               G10Z = VXC(N)*PY + GRAVB(KY)
-               G10Y = VXC(N)*PZ + GRAVB(KZ)
-               G21Z = PY*GRAVB(1)
-               G21Y = PZ*GRAVB(1)
-               G22Z = PY*GRAVB(2)
-               G22Y = PZ*GRAVB(2)
-               G23Z = PY*GRAVB(3)
-               G23Y = PZ*GRAVB(3)
-               DO JSYM = 1, NSYM
-                  ISYM = MULD2H(JSYM,ISYMAX(K,2) + 1)
-                  DO JBLB = 1, NBLCNT(JSYM)
-                  DO JB = NBLOCKS(1,JBLB,JSYM), NBLOCKS(2,JBLB,JSYM)
+                  DO N = 1, NBLEN
+                     GRAVB(1) = VXB(N)*GRADA(1,N)
+                     GRAVB(2) = VXB(N)*GRADA(2,N)
+                     GRAVB(3) = VXB(N)*GRADA(3,N)
+                     PY = COORD(KY,N) - ORIGIN(KY)
+                     PZ = COORD(KZ,N) - ORIGIN(KZ)
+                     G10Z = VXC(N)*PY + GRAVB(KY)
+                     G10Y = VXC(N)*PZ + GRAVB(KZ)
                      FYZ = G10Y*GAB1(N,JB,  KY) - G10Z*GAB1(N,JB,  KZ)
-     &                   + G21Y*GAB2(N,JB,1,KY) - G21Z*GAB2(N,JB,1,KZ)
-     &                   + G22Y*GAB2(N,JB,2,KY) - G22Z*GAB2(N,JB,2,KZ)
-     &                   + G23Y*GAB2(N,JB,3,KY) - G23Z*GAB2(N,JB,3,KZ)
+     &                + PZ*GRAVB(1)*GAB2(N,JB,1,KY)
+     &                - PY*GRAVB(1)*GAB2(N,JB,1,KZ)
+     &                + PZ*GRAVB(2)*GAB2(N,JB,2,KY)
+     &                - PY*GRAVB(2)*GAB2(N,JB,2,KZ)
+     &                + PZ*GRAVB(3)*GAB2(N,JB,3,KY)
+     &                - PY*GRAVB(3)*GAB2(N,JB,3,KZ)
                      GD = GRAVB(1)*GAO1(N,JB,1) + GRAVB(2)*GAO1(N,JB,2)
      &                                          + GRAVB(3)*GAO1(N,JB,3)
-                     FY = PY*GD
-                     FZ = PZ*GD
-                     DO IBLB = 1, NBLCNT(ISYM)
-                     DO IB = NBLOCKS(1,IBLB,ISYM), NBLOCKS(2,IBLB,ISYM)
-                        FMAT(IB,JB,K) = FMAT(IB,JB,K) + FYZ*GAO(N,IB)
-     &                                                + FY*GAB1(N,IB,KZ)
-     &                                                - FZ*GAB1(N,IB,KY)
-                     END DO
-                     END DO
+                     B(N,J)         = FYZ
+                     B(NBLEN+N,J)   = PY*GD
+                     B(2*NBLEN+N,J) = -PZ*GD
                   END DO
+               END IF
+            END DO
+            DO I = 1, NI
+               IB = LST(ISTA(ISYM)+I)
+               DO N = 1, NBLEN
+                  A(N,I) = GAO(N,IB)
+               END DO
+               IF (DOVB) THEN
+                  DO N = 1, NBLEN
+                     A(NBLEN+N,I)   = GAB1(N,IB,KZ)
+                     A(2*NBLEN+N,I) = GAB1(N,IB,KY)
                   END DO
+               END IF
+            END DO
+            CALL DGEMM('T','N',NI,NJ,LDA,D1,A,LDA,B,LDA,D0,R,NBMAX)
+            DO J = 1, NJ
+               JB = LST(ISTA(JSYM)+J)
+               DO I = 1, NI
+                  IB = LST(ISTA(ISYM)+I)
+                  FMAT(IB,JB,K) = FMAT(IB,JB,K) + R(I,J)
                END DO
             END DO
          END DO
-      END IF
+      END DO
+      DEALLOCATE(LST,A,B,R)
 C
       RETURN
       END

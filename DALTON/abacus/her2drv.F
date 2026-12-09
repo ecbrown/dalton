@@ -337,6 +337,7 @@ C  /* Deck twocal */
      &            RELCAL_in)
       use pelib_interface, only: pelib_ifc_do_twoints,
      &                           pelib_ifc_do_lao_twoints
+      use fckil, only: fckil_setup, fckil_finish
 #include "implicit.h"
 #include "iratdef.h"
 #include "mxcent.h"
@@ -448,6 +449,13 @@ C
 C        All integrals
 C        =============
 C
+C        Several density matrices in direct Fock build: contract them
+C        all at once using density-interleaved copies (module fckil).
+C        The Fock matrices are completed by FCKIL_FINISH, in PARLOP
+C        before they are sent to the master, or after TWOLOP below.
+C
+         IF (DIRFCK .AND. .NOT.rma_model .AND. NDMAT.GE.2)
+     &      CALL FCKIL_SETUP(DMAT,NDMAT,NBASIS)
 #if defined (VAR_MPI)
          IF (SLAVE .AND. PARHER) THEN
             KTKCPU = KLAST
@@ -480,6 +488,7 @@ C
      &           IREPDM,IFCTYP,ADISTR,I2TYP,JSTRSH,NPRIMS,NCONTS,
      &           IORBSH,ICEDIF,IFTHRS, GABRAO,DMRAO,DMRSO,
      &           DINTSKP,RELCAL_in,WORK(KTFMAT))
+            CALL FCKIL_FINISH(FMAT,NDMAT,NBASIS)
 #if defined (VAR_MPI)
          END IF
 #endif
@@ -2776,10 +2785,15 @@ C                         non-symmetric density matrices
                       DNSMAX   = D0
                       DO I = 1,NDMAT
 C Largest Coulomb contribution
+C (none in the attenuated exchange-only pass, HFXMU .ne. 0)
+                        IF (HFXMU .EQ. 0.0D0) THEN
                         DNSBUF(1,I) = MAX(DMRAO(ISYBLA,ISYBLB,I),
      &                                    DMRAO(ISYBLB,ISYBLA,I),
      &                                    DMRAO(ISYBLC,ISYBLD,I),
      &                                    DMRAO(ISYBLD,ISYBLC,I))
+                        ELSE
+                          DNSBUF(1,I) = 0.0D0
+                        END IF
                         DNSMAX = MAX(DNSMAX,D4*DNSBUF(1,I))
 C Largest exchange contribution
                         IF (HFXFAC .NE. 0.0D0) THEN

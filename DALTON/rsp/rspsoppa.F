@@ -629,6 +629,49 @@ C
  9999 CALL QEXIT('HRPA  ')
       RETURN
       END
+C  /* Deck hrpdt2 */
+      SUBROUTINE HRPDT2(N,NJ,X1,X2,C,IADR,INCADR,R1,R2)
+C
+C     Dec 2026: R1(J) = X1 . C(IADR(J)+1:IADR(J)+N),
+C               R2(J) = X2 . C(IADR(J)+1:IADR(J)+N),  J = 1,NJ,
+C     where IADR(J) = IADR(1+(J-1)*INCADR).  When the addresses are
+C     equally spaced (the usual case) this is one DGEMM which reads the
+C     C blocks once; otherwise two dot products per J (as before).
+C
+#include "implicit.h"
+      PARAMETER (D0 = 0.0D0, D1 = 1.0D0)
+      DIMENSION X1(N), X2(N), C(*), IADR(*), R1(NJ), R2(NJ)
+      REAL*8, ALLOCATABLE :: X(:,:), R(:,:)
+      LOGICAL REGLR
+C
+      IF (NJ .LE. 0) RETURN
+      IA0 = IADR(1)
+      IF (NJ .GT. 1) THEN
+         ISTR = IADR(1+INCADR) - IA0
+      ELSE
+         ISTR = N
+      END IF
+      REGLR = ISTR .GE. N .AND. N .GT. 0
+      DO J = 2, NJ
+         IF (IADR(1+(J-1)*INCADR) .NE. IA0 + (J-1)*ISTR) REGLR=.FALSE.
+      END DO
+      IF (REGLR) THEN
+         ALLOCATE(X(N,2),R(NJ,2))
+         CALL DCOPY(N,X1,1,X(1,1),1)
+         CALL DCOPY(N,X2,1,X(1,2),1)
+         CALL DGEMM('T','N',NJ,2,N,D1,C(IA0+1),ISTR,X,N,D0,R,NJ)
+         CALL DCOPY(NJ,R(1,1),1,R1,1)
+         CALL DCOPY(NJ,R(1,2),1,R2,1)
+         DEALLOCATE(X,R)
+      ELSE
+         DO J = 1, NJ
+            IAJ = IADR(1+(J-1)*INCADR)
+            R1(J) = DDOT(N,X1,1,C(IAJ+1),1)
+            R2(J) = DDOT(N,X2,1,C(IAJ+1),1)
+         END DO
+      END IF
+      RETURN
+      END
 C  /* Deck hrpaf */
       SUBROUTINE HRPAF (FCONE,DONEPT,COEMP2,H2X,H2XP,COEUNP,
      *                    ICI,IDI,ICDSYM,ISEL,IADR1,WRK,LWRK)
@@ -653,6 +696,7 @@ C
       DIMENSION FCONE(NORBT,NORBT), WRK(*), H2XP(NPHMAX)
       DIMENSION COEMP2(*), H2X(NORBT,NORBT)
       DIMENSION COEUNP(NORBT,NORBT), DONEPT(NORBT,NORBT)
+      DIMENSION R1(NORBT), R2(NORBT)
 C
       IMSYM = MULD2H(ICDSYM,KSYMOP)
       IF (TRPLET) THEN
@@ -680,25 +724,21 @@ C F(ia) contribution from H2X(virt,occ) packed into H2XP
             IASTM = -INDXPH(IAST)
             IF((KSYMOP.NE.IBSYM).OR.(ICSYM.NE.IMSYM)) GOTO 20
             IF (IFRMP2(IDI).EQ.0) THEN
+               CALL HRPDT2(NPHSYM(IMSYM),NSSHA,COEUNP,H2XP,
+     *                     COEMP2(MPOFF+1),IADR1(IASTM,IDP),1,R1,R2)
                DO J = 0,NSSHA-1
-                  FCONE(IAST+J,ICI) = FCONE(IAST+J,ICI) +
-     *               DDOT(NPHSYM(IMSYM),COEUNP,1,
-     *               COEMP2(MPOFF+IADR1(IASTM+J,IDP)+1),1)
-                  FCONE(ICI,IAST+J) = FCONE(ICI,IAST+J) +
-     *               DDOT(NPHSYM(IMSYM),H2XP  ,1,
-     *               COEMP2(MPOFF+IADR1(IASTM+J,IDP)+1),1)
+                  FCONE(IAST+J,ICI) = FCONE(IAST+J,ICI) + R1(J+1)
+                  FCONE(ICI,IAST+J) = FCONE(ICI,IAST+J) + R2(J+1)
                ENDDO
             ENDIF
  20         IF((KSYMOP.NE.ICSYM).OR.(IBSYM.NE.IMSYM)) GOTO 30
             IF (IFRMP2(ICI).EQ.0) THEN
                IF(ICI .NE. IDI) THEN
+                  CALL HRPDT2(NPHSYM(IMSYM),NSSHA,COEUNP,H2XP,
+     *                     COEMP2(MPOFF+1),IADR1(IASTM,ICP),1,R1,R2)
                   DO J = 0,NSSHA-1
-                    FCONE(IAST+J,IDI) = FCONE(IAST+J,IDI) +
-     *                 DDOT(NPHSYM(IMSYM),COEUNP,1,
-     *                 COEMP2(MPOFF+IADR1(IASTM+J,ICP)+1),1)
-                    FCONE(IDI,IAST+J) = FCONE(IDI,IAST+J) +
-     *                 DDOT(NPHSYM(IMSYM),H2XP  ,1,
-     *                 COEMP2(MPOFF+IADR1(IASTM+J,ICP)+1),1)
+                    FCONE(IAST+J,IDI) = FCONE(IAST+J,IDI) + R1(J+1)
+                    FCONE(IDI,IAST+J) = FCONE(IDI,IAST+J) + R2(J+1)
                   ENDDO
                ENDIF
             ENDIF
@@ -721,23 +761,21 @@ C F(ia) contribution from H2X(virt,occ)
             IAST  = IORB(IASYM) + 1
             IASTM = INDXPH(IAST)
             IF((KSYMOP.NE.IBSYM).OR.(ICSYM.NE.IMSYM)) GOTO 60
-               DO J = NFRMP2(IASYM),NOCCA-1
-                  FCONE(ICI,IAST+J) = FCONE(ICI,IAST+J) +
-     *               DDOT(NPHSYM(IMSYM),COEUNP,1,
-     *               COEMP2(MPOFF+IADR1(IDP,IASTM+J)+1),1)
-                  FCONE(IAST+J,ICI) = FCONE(IAST+J,ICI) +
-     *               DDOT(NPHSYM(IMSYM),H2XP  ,1,
-     *               COEMP2(MPOFF+IADR1(IDP,IASTM+J)+1),1)
+               J0 = NFRMP2(IASYM)
+               CALL HRPDT2(NPHSYM(IMSYM),NOCCA-J0,COEUNP,H2XP,
+     *                     COEMP2(MPOFF+1),IADR1(IDP,IASTM+J0),NP,R1,R2)
+               DO J = J0,NOCCA-1
+                  FCONE(ICI,IAST+J) = FCONE(ICI,IAST+J) + R1(J-J0+1)
+                  FCONE(IAST+J,ICI) = FCONE(IAST+J,ICI) + R2(J-J0+1)
                ENDDO
  60         IF((KSYMOP.NE.ICSYM).OR.(IBSYM.NE.IMSYM)) GOTO 70
                IF (ICI .NE. IDI) THEN
-                  DO J = NFRMP2(IASYM),NOCCA-1
-                    FCONE(IDI,IAST+J) = FCONE(IDI,IAST+J) +
-     *                 DDOT(NPHSYM(IMSYM),COEUNP,1,
-     *                 COEMP2(MPOFF+IADR1(ICP,IASTM+J)+1),1)
-                    FCONE(IAST+J,IDI) = FCONE(IAST+J,IDI) +
-     *                 DDOT(NPHSYM(IMSYM),H2XP  ,1,
-     *                 COEMP2(MPOFF+IADR1(ICP,IASTM+J)+1),1)
+                  J0 = NFRMP2(IASYM)
+                  CALL HRPDT2(NPHSYM(IMSYM),NOCCA-J0,COEUNP,H2XP,
+     *                     COEMP2(MPOFF+1),IADR1(ICP,IASTM+J0),NP,R1,R2)
+                  DO J = J0,NOCCA-1
+                    FCONE(IDI,IAST+J) = FCONE(IDI,IAST+J) + R1(J-J0+1)
+                    FCONE(IAST+J,IDI) = FCONE(IAST+J,IDI) + R2(J-J0+1)
                   ENDDO
                ENDIF
  70         CONTINUE

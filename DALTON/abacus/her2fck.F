@@ -66,26 +66,20 @@ C
       CALL QENTER('INTFCK')
 #include "memint.h"
 C
-C     Scanning for zero integrals; this is done twice, but
-C     saves quite a bit of memory
+C     Dec 2026: the index buffer is allocated for all NCCINT integrals;
+C     the previous separate scan counting the non-negligible integrals
+C     (to save memory) cost a full extra pass over AOINT.
+C     INTFC1 returns immediately if no integral is above FCKTOL.
 C
       IF (NINTYP .GT. 1) THEN
          CALL QUIT('Programming error please report. NINTYP .gt. 1')
       END IF
-      NBUF = 0
       IF(DOSCRN) THEN
         FCKTOL = MAX((FCKTHR/DNSMAX),1.00D-15)
       ELSE
         FCKTOL = 1.00D-15
       ENDIF
-      DO I = 1,NCCINT
-        IF(ABS(AOINT(I,1)).GT.FCKTOL) NBUF = NBUF + 1
-      ENDDO
-      IF(NBUF.EQ.0) THEN
-        DINTSKP(1,2) = DINTSKP(1,2) + NCCINT
-        DINTSKP(2,2) = DINTSKP(2,2) + NCCINT
-        GOTO 999
-      ENDIF
+      NBUF = NCCINT
       CALL MEMGET('INTE',KIND ,4*NBUF  ,WORK,KFREE,LFREE)
 C
       CALL MEMGET('REAL',KAOINT,(NCCINT*NINTYP),WORK,KFREE,LFREE)
@@ -128,6 +122,7 @@ C*****************************************************************************
 
 !       module dependencies
         use rma_windows
+        use fckil, only: fckil_is_active, fckil_contract
 
 #ifdef VAR_MPI
         use parallel_communication_models_mpi
@@ -153,6 +148,9 @@ C*****************************************************************************
      &          DNSBUF(2,NDMAT),IND(NNBUF,4),DINTSKP(2,4)
        real(8), intent(inout)         :: dmat_tmp(nbasis**2)
        real(8), intent(inout)         :: fmat_tmp(nbasis**2)
+       integer :: IXIL(NDMAT), IYIL(NDMAT)
+       real(8) :: FACIL(NDMAT)
+       logical :: USEIL
 #ifdef VAR_MPI
        integer (kind=mpi_offset_kind) :: offset_mat
        integer (kind=mpi_address_kind):: address_mat
@@ -372,6 +370,7 @@ C
       DINTSKP(2,2) = DINTSKP(2,2) + NDEL
       DINTSKP(1,3) = DINTSKP(1,3) + NCM*NBUF
       DINTSKP(1,4) = DINTSKP(1,4) + NEM*NBUF
+      IF (NBUF .EQ. 0) RETURN
 C
 C     **********************************
 C     ***** Print section  *************
@@ -403,6 +402,14 @@ C
 C We keep to outer loop over NDMAT, but the actual work is
 C transfered to FCKCON, which is also used by eri and sirius.
 C
+      USEIL = fckil_is_active()
+      IF (USEIL) THEN
+         DO I = 1, NDMAT
+            IXIL(I)  = 0
+            IYIL(I)  = 0
+            FACIL(I) = D1
+         END DO
+      END IF
       DO 400 I = 1,NDMAT
         FCM = DNSBUF(1,I)*AOMAX
         FEM = DNSBUF(2,I)*AOMAX
@@ -435,6 +442,13 @@ C        in R12 calculations (WK/UniKA/04-11-2002).
          FAC = -D1
          IY  =   2
       END IF
+      IF (USEIL) THEN
+C        ... all densities are contracted together after this loop
+         IXIL(I)  = IX
+         IYIL(I)  = IY
+         FACIL(I) = FAC
+         GO TO 400
+      END IF
 
 
 
@@ -463,7 +477,7 @@ C        in R12 calculations (WK/UniKA/04-11-2002).
 #endif
 
         call fckcon(fmat_tmp,dmat_tmp,i,aoint2,ind,
-     &              nccint,nbuf,nbuf,ix,iy,fac)
+     &              nccint,nnbuf,nbuf,ix,iy,fac)
 
 #ifdef VAR_MPI
 !       print *, 'shmem_id, offset accum',
@@ -484,10 +498,12 @@ C        in R12 calculations (WK/UniKA/04-11-2002).
 
       else
         CALL FCKCON(FMAT(1,1,I),DMAT(1,1,I),I,AOINT2,IND,
-     &              NCCINT,NBUF,NBUF,IX,IY,FAC)
+     &              NCCINT,NNBUF,NBUF,IX,IY,FAC)
       end if
 C
  400  CONTINUE
+      IF (USEIL) CALL FCKIL_CONTRACT(AOINT2,IND,NNBUF,NBUF,NDMAT,
+     &                    IXIL,IYIL,FACIL,HFXFAC,HFXMU)
 C
       END
 C  /* Deck dsotao */

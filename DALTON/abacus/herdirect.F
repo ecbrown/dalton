@@ -682,6 +682,11 @@ C
       N2DRAO = NSYMBL*NSYMBL*NDMAT
       N2GAB = NSYMBL*NSYMBL      
       CALL MEMGET2('REAL','GABRAO', KGAB ,N2GAB, WORK,KFREE,LFREE)
+      IF (HFXMU.NE.D0 .AND. .NOT.SRINTS) THEN
+         CALL MEMGET2('REAL','GABRLR',KGABLR,N2GAB,WORK,KFREE,LFREE)
+      ELSE
+         KGABLR = KGAB
+      END IF
       CALL MEMGET2('REAL','DMRAO',  KDRAO,N2DRAO,WORK,KFREE,LFREE)
       CALL MEMGET2('REAL','DINTSKP',KDSKP,8     ,WORK,KFREE,LFREE)
 C     
@@ -693,6 +698,10 @@ C
       ELSE
          CALL GETGAB(WORK(KGAB),'GABAO---',N2GAB,
      &               WORK(KFREE),LFREE)
+C        Long-range (erf-attenuated) integrals are smaller, giving
+C        tighter Cauchy-Schwarz bounds for the attenuated exchange pass.
+         IF (KGABLR .NE. KGAB) CALL GETGAB(WORK(KGABLR),'GABAOLR-',
+     &               N2GAB,WORK(KFREE),LFREE)
       END IF
 #if HERFCK_DEBUG > 1
       write(lupri,*) 'HERFCK_1 after GETGAB';flush(LUPRI)
@@ -762,7 +771,7 @@ c             calculation.
      &               WORK(KFREE),WORK(KNSTAT),DUMMY,LFREE,ITYPE,MAXDER,
      &               IATOM,NODV,NOPV,NOCONT,TKTIME,RETUR,IPRINT,IPRTYP,
      &               ICEDIF,IFTHRS,
-     &               WORK(KGAB),WORK(KDRAO),DUMMY,WORK(KDSKP))
+     &               WORK(KGABLR),WORK(KDRAO),DUMMY,WORK(KDSKP))
             IF (IPRINT .GT. 0) THEN
               CALL GETTIM(CPU1,WALL1)
               WALL   = WALL1 - WALL2
@@ -818,7 +827,7 @@ C
      &               IPRNTB,IPRNTC,IPRNTD,RETUR,IDUMMY,I2TYP,
      &               WORK(KJSTRS),WORK(KNPRIM),WORK(KNCONT),
      &               WORK(KIORBS),ICEDIF,IFTHRS,
-     &               WORK(KGAB),WORK(KDRAO),DUMMY,WORK(KDSKP),
+     &               WORK(KGABLR),WORK(KDRAO),DUMMY,WORK(KDSKP),
      &               .FALSE.)
             IF (IPRINT .GT. 0) THEN
               CALL GETTIM(CPU1,WALL1)
