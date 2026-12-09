@@ -71,7 +71,7 @@ C CALCULATE DIAGONAL OF CIMATRIX IN DETERMINANT BASIS
 C RAS VERSION
 C TURBO VERSION
 !
-! Revised May 2020 by Hans Joergen Aa. Jensen:
+! Revised May 2020 by Hans Jørgen Aa. Jensen:
 !  split H1_diag in alpha and beta parts. This
 !  is needed to calculate the correct diagonal
 !  for open-shell MC-srDFT and CI-srDFT.

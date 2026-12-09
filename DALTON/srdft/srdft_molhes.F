@@ -9,7 +9,7 @@ C
 C     This subroutine calculates the static srDFT contributions
 C     to the molecular hessian. 
 C
-C     Jonas Mikkelsen & Hans Joergen Aa. Jensen. Spring 2020.
+C     Jonas Mikkelsen & Hans Jørgen Aa. Jensen. Spring 2020.
 C
 C     Erik R. Kjellgren: extended to GGA. Fall 2020.
 C     hjaaj: extended to srdft_spindns true. Feb. 2021
