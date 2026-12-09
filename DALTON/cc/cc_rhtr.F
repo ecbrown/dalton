@@ -264,7 +264,8 @@ C
       KLAMDH = KLAMDP + NLAMDT
       KDENSI = KLAMDH + NLAMDT
       KFOCK  = KDENSI + N2BAST
-      KEMAT1 = KFOCK  + N2BST(ISYMOP)
+      KCMO = KFOCK + N2BST(ISYMOP)
+      KEMAT1 = KCMO + MAX(NLAMDT,NLAMDS)
       KEMAT2 = KEMAT1 + NE1TOT
       KEND1  = KEMAT2 + NE2TOT
 c  
@@ -1361,11 +1362,31 @@ C
            CALL CCLR_DIASCL(WORK(KEND1),XHALF,ISYMTR)
            CONT(7,IV) = DDOT(NT2AM(ISYMTR),WORK(KEND1),1,RHO2,1)
          END IF
-C
+
          DTIME = SECOND()
+         IF (NONHF) THEN ! Not sure what should be tested here
+
+          LUSIFC = -1
+           CALL GPOPEN(LUSIFC,'SIRIFC','OLD',' ','UNFORMATTED',
+     *                 IDUMMY,.FALSE.)
+           REWIND(LUSIFC)
+           CALL MOLLAB('TRCCINT ',LUSIFC,LUERR)
+           READ(LUSIFC)
+           READ(LUSIFC)
+           READ(LUSIFC) (WORK(KCMO+I-1),I=1,NLAMDS)
+           CALL GPCLOSE(LUSIFC,'KEEP')
+
+         ISIDE = 1
+         CALL CMO_REORDER(WORK(KCMO),WORK(KEND1),LWRK1) 
+         CALL CC2_FCK(RHO2,C2AM,WORK(KEND1),LWRK1,ISYMTR,
+     *                WORK(KCMO),WORK(KCMO),ISIDE)
+         ELSE
+C
          ISIDE = 1
          CALL CC2_FCK(RHO2,C2AM,WORK(KEND1),LWRK1,ISYMTR,
      *                WORK(KLAMDP),WORK(KLAMDH),ISIDE)
+         
+         END IF
          DTIME = SECOND() - DTIME
          TIMFCK = TIMFCK + DTIME
 C

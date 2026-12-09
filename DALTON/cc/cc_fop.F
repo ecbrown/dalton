@@ -92,6 +92,7 @@ C
 !#include "qmmm.h"
 #include "ccqrinf.h"
 #include "cclrinf.h" ! for ATMMOM keyword in response, requires density on file
+#include "infopt.h"
 C
       LOGICAL CCMMCONV,DIELCONV,CCDC
       LOGICAL CC1BSV,CC1ASV,NEWCMO_SAVE,CICLC,HFCLC, DAR2SA,
@@ -116,7 +117,8 @@ C
 C
       INTEGER ISYOF(8),KOFF(8,8),NCVAI1(8,8),NCVAI2(8,8),NCVAI3(8,8)
       INTEGER NCVIJ(8,8),NCVAI5(8,8) 
-      INTEGER IPDD
+      INTEGER IPDD, IOPTCC2
+      DOUBLE PRECISION ESHFT
 
       REAL*8, ALLOCATABLE :: FOCKMAT(:)
 C
@@ -850,7 +852,13 @@ c                CALL CCLR_DIASCL(WORK(KOMEG2),0.5D0,ISYMTR)
      *               DDOT(NT2AM(ISYMOP),WORK(KOMEG2),1,WORK(KOMEG2),1)
               ENDIF
               ECCL = ECCP1 + ECCP2
-              ECCGRS = ECCGRS + ECCL
+              IF (NYQMMM) THEN
+                 CALL CC_EMB_T1SHIFT('G_MATRIXHF',.FALSE.,MODEL,
+     &                               ESHFT,WORK(KWRK3),LWORK-KWRK3+1)
+                 ECCGRS = ECCGRS + ECCL - ESOLT - ESHFT
+              ELSE
+                 ECCGRS = ECCGRS + ECCL
+              END IF
               WRITE(LUPRI,*)'Total <Lambda|H|CC> energy: ',ECCGRS
               WRITE(LUPRI,'(12X,A,F25.10)')
      *        'The singles contribution is:', ECCP1
@@ -947,7 +955,13 @@ C
      *               DDOT(NT2AM(ISYMOP),WORK(KOMEG2),1,WORK(KOMEG2),1)
               ENDIF
               ECCL = ECCP1 + ECCP2
-              ECCGRS = ECCGRS + ECCL
+              IF (NYQMMM) THEN
+                 CALL CC_EMB_T1SHIFT('G_MATRIXHF',.FALSE.,MODEL,
+     &                               ESHFT,WORK(KWRK3),LWORK-KWRK3+1)
+                 ECCGRS = ECCGRS + ECCL - ESOLT - ESHFT
+              ELSE
+                 ECCGRS = ECCGRS + ECCL
+              END IF
               WRITE(LUPRI,*)'Total <Lambda|H|CC> energy: ',ECCGRS
               WRITE(LUPRI,'(12X,A,F25.10)')
      *        'The singles contribution is:', ECCP1
@@ -1004,7 +1018,9 @@ C
            CALL DSPTSI(NBAS,FOCKMAT,WORK(KGMAT))
            DEALLOCATE(FOCKMAT)
            LABELPE = 'GIVE INT'
-           CALL CC_XKSI(WORK(KETA),LABELPE,ISYMTR,0,WORK(KGMAT),
+           IOPTCC2 = 0
+           IF (CC2) IOPTCC2 = 1
+           CALL CC_XKSI(WORK(KETA),LABELPE,ISYMTR,IOPTCC2,WORK(KGMAT),
      &                  WORK(KWRK4),LWRK4)
            KETA1 = KETA
            KETA2 = KETA1 + NT1AMX
@@ -1045,7 +1061,9 @@ C
      &            DDOT(NT2AM(ISYMOP),WORK(KOMEG2),1,WORK(KOMEG2),1)
            ENDIF
            ECCL = ECCP1 + ECCP2
-           ECCGRS = ECCGRS + ECCL
+           CALL CC_EMB_T1SHIFT('FOCKMHF',.TRUE.,MODEL,
+     &                         ESHFT,WORK(KWRK3),LWORK-KWRK3+1)
+           ECCGRS = ECCGRS + ECCL - ESOLT - ESHFT
            WRITE(LUPRI,*)'Total <Lambda|H|CC> energy: ',ECCGRS
            WRITE(LUPRI,'(12X,A,F25.10)')
      &     'The singles contribution is:', ECCP1
@@ -8134,5 +8152,89 @@ C
 C
       RETURN
  1000 CALL QUIT('Error reading CCTWODEN')
+      END
+C
+C/* Deck cc_emb_t1shift */
+      SUBROUTINE CC_EMB_T1SHIFT(FNAME,LPACK,MODEL,ESHFT,WORK,LWORK)
+C
+C     Compute 2 * sum_{ia} v_{ia} * t_i^a for the SCF embedding potential
+C     stored on FNAME (packed triangular if LPACK, full square otherwise).
+C     Subtracting this from CCSD_ECCSD corrects <HF|exp(-T) H_vac exp(T)|HF>
+C     since F_vac_ia = -v_emb(HF)_ia at HF stationarity.
+C
+#include "implicit.h"
+#include "priunit.h"
+#include "dummy.h"
+#include "ccorb.h"
+#include "ccsdsym.h"
+#include "ccinftap.h"
+#include "ccsdinp.h"
+      PARAMETER (ZERO = 0.0D0, TWO = 2.0D0)
+      CHARACTER*(*) FNAME, MODEL
+      LOGICAL LPACK
+      DOUBLE PRECISION ESHFT, WORK(LWORK)
+C
+      CALL QENTER('CC_EMB_T1SHIFT')
+C
+      ESHFT = ZERO
+      IF (CCS .OR. CCD .OR. MP2) THEN
+         CALL QEXIT('CC_EMB_T1SHIFT')
+         RETURN
+      END IF
+C
+      KFOCK = 1
+      KCMO  = KFOCK + N2BST(ISYMOP)
+      KT1AM = KCMO  + MAX(NLAMDT,NLAMDS)
+      KEND1 = KT1AM + NT1AMX
+      LWRK1 = LWORK - KEND1
+      IF (LWRK1 .LT. 0) THEN
+         CALL QUIT('Insufficient memory in CC_EMB_T1SHIFT')
+      END IF
+C
+      IF (LPACK) THEN
+         KPACK = KEND1
+         KEND2 = KPACK + NNBASX
+         LWRK2 = LWORK - KEND2
+         IF (LWRK2 .LT. 0) THEN
+            CALL QUIT('Insufficient memory in CC_EMB_T1SHIFT (pack)')
+         END IF
+         CALL GET_FROM_FILE(FNAME,NNBASX,WORK(KPACK))
+         CALL DSPTSI(NBAS,WORK(KPACK),WORK(KFOCK))
+      ELSE
+         CALL GET_FROM_FILE(FNAME,N2BST(ISYMOP),WORK(KFOCK))
+      END IF
+C
+      LUSIFC = -1
+      CALL GPOPEN(LUSIFC,'SIRIFC','OLD',' ','UNFORMATTED',
+     &            IDUMMY,.FALSE.)
+      REWIND(LUSIFC)
+      CALL MOLLAB('TRCCINT ',LUSIFC,LUPRI)
+      READ(LUSIFC)
+      READ(LUSIFC)
+      READ(LUSIFC) (WORK(KCMO+I-1),I=1,NLAMDS)
+      CALL GPCLOSE(LUSIFC,'KEEP')
+      CALL CMO_REORDER(WORK(KCMO),WORK(KEND1),LWRK1)
+C
+      CALL CC_FCKMO(WORK(KFOCK),WORK(KCMO),WORK(KCMO),
+     &              WORK(KEND1),LWRK1,1,1,1)
+C
+      IOPT = 1
+      CALL CC_RDRSP('R0',0,1,IOPT,MODEL,WORK(KT1AM),DUMMY)
+C
+      DO ISYMI = 1, NSYM
+         ISYMA = MULD2H(ISYMI,ISYMOP)
+         DO I = 1, NRHF(ISYMI)
+            DO A = 1, NVIR(ISYMA)
+               KOFF1 = KT1AM + IT1AM(ISYMA,ISYMI)
+     &               + NVIR(ISYMA)*(I - 1) + A - 1
+               KOFF2 = KFOCK + IFCVIR(ISYMI,ISYMA)
+     &               + NORB(ISYMI)*(A - 1) + I - 1
+               ESHFT = ESHFT + TWO*WORK(KOFF1)*WORK(KOFF2)
+            END DO
+         END DO
+      END DO
+C
+      CALL QEXIT('CC_EMB_T1SHIFT')
+      RETURN
       END
 

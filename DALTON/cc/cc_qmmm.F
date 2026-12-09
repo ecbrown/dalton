@@ -333,6 +333,7 @@ C
       PARAMETER (LOCDEB=.FALSE.)
 C
       CHARACTER*8 LABEL,LR*(1), LIST*(2)
+      INTEGER IOPTCC2
 C
 C
       CALL QENTER('CCMM_TRANSFORMER')
@@ -426,18 +427,21 @@ C
       KETA2 = KETA1 + NTAMP1
 C      
 
+      IOPTCC2 = 0
+      IF (CC2) IOPTCC2 = 1
+
       IF ( (LR.EQ.'L') .OR. (LR.EQ.'F') ) THEN
          LABEL = 'GIVE INT'
          LIST  = 'L0'
          IDLINO = 1
 C
          CALL CC_ETAC(ISYMTR,LABEL,WORK(KETA),
-     *             LIST,IDLINO,0,WORK(KGMAT),WORK(KWRK),LWRK)
+     *             LIST,IDLINO,IOPTCC2,WORK(KGMAT),WORK(KWRK),LWRK)
 C
       ELSE IF ( (LR.EQ.'R') .OR. (LR.EQ.'P') .OR. (LR.EQ.'0')) THEN 
          LABEL = 'GIVE INT'
 C
-         CALL CC_XKSI(WORK(KETA),LABEL,ISYMTR,0,WORK(KGMAT),
+         CALL CC_XKSI(WORK(KETA),LABEL,ISYMTR,IOPTCC2,WORK(KGMAT),
      *                 WORK(KWRK),LWRK) 
 C
          IF (LR .EQ. 'R') THEN
@@ -491,6 +495,8 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "dummy.h"
+#include "ccorb.h"
+#include "inftap.h"
 #include "ccsdinp.h"
 #include "ccsdsym.h"
 #include "cclr.h"
@@ -533,7 +539,9 @@ C
       KL2AM  = KL1AM  + NT1AM(ISYML) ! stores t2 when D^B and tbar2 when D^C
       KT1AM  = KL2AM  + NT2SQ(ISYML)
       KR2AM  = KT1AM  + NT1AM(ISYMR)
-      KEND0  = KR2AM  + NT2AM(ISYMTR)
+      KONEAB_CC2 = KR2AM + NT2AM(ISYMTR)
+      KONEIJ_CC2 = KONEAB_CC2 + NMATAB(1)
+      KEND0  = KONEIJ_CC2 + NMATIJ(1)
 C
       KR2AMT = KEND0
       KEND1  = KR2AMT  + NT2AM(ISYMTR)
@@ -550,6 +558,8 @@ C--------------------------------------------
 C
       CALL DZERO(WORK(KONEAB),NMATAB(1))
       CALL DZERO(WORK(KONEIJ),NMATIJ(1))
+      CALL DZERO(WORK(KONEAB_CC2),NMATAB(1))
+      CALL DZERO(WORK(KONEIJ_CC2),NMATIJ(1))
       CALL DZERO(WORK(KONEAI),NT1AMX)
       CALL DZERO(WORK(KONEIA),NT1AMX)
 C--------------------------------------------
@@ -657,9 +667,16 @@ C--------------------------------------------------------------
 C     Construct <L2|[Emn,R2]|HF> contribution to DXaa and DXii.
 C--------------------------------------------------------------
 C
-      CALL DCOPY(NMATAB(1),WORK(KYMAT),1,WORK(KONEAB),1)
-      CALL CC_EITR(WORK(KONEAB),WORK(KONEIJ),WORK(KEND2),LWRK2,1)
-      CALL DAXPY(NMATIJ(1),-ONE,WORK(KXMAT),1,WORK(KONEIJ),1)
+      IF (CC2) THEN
+         CALL DCOPY(NMATAB(1),WORK(KYMAT),1,WORK(KONEAB_CC2),1)
+         CALL CC_EITR(WORK(KONEAB_CC2),WORK(KONEIJ_CC2),
+     *                WORK(KEND2),LWRK2,1)
+         CALL DAXPY(NMATIJ(1),-ONE,WORK(KXMAT),1,WORK(KONEIJ_CC2),1)
+      ELSE
+         CALL DCOPY(NMATAB(1),WORK(KYMAT),1,WORK(KONEAB),1)
+         CALL CC_EITR(WORK(KONEAB),WORK(KONEIJ),WORK(KEND2),LWRK2,1)
+         CALL DAXPY(NMATIJ(1),-ONE,WORK(KXMAT),1,WORK(KONEIJ),1)
+      END IF
 C
       IF ( (LR .EQ. 'R') .OR. (LR .EQ. 'F') .OR. (LR .EQ. 'Q')) THEN
 C
@@ -755,6 +772,29 @@ CC
       CALL CC_DENAO(AODEN,ISDEN,WORK(KONEAI),WORK(KONEAB),
      *              WORK(KONEIJ),WORK(KONEIA),ISDEN,WORK(KLAMDP),1,
      *              WORK(KLAMDH),1,WORK(KEND4),LWRK4)
+      IF (CC2) THEN
+         KCMO  = KEND4
+         KEND5 = KCMO + MAX(NLAMDT,NLAMDS)
+         LWRK5 = LWORK - KEND5
+         IF (LWRK5 .LT. 0) THEN
+            CALL QUIT('Insufficient memory for CMO in CCMM_D1AO')
+         END IF
+         LUSIFC = -1
+         CALL GPOPEN(LUSIFC,'SIRIFC','OLD',' ','UNFORMATTED',
+     &               IDUMMY,.FALSE.)
+         REWIND LUSIFC
+         CALL MOLLAB('TRCCINT ',LUSIFC,LUPRI)
+         READ (LUSIFC)
+         READ (LUSIFC)
+         READ (LUSIFC) (WORK(KCMO+I-1), I=1,NLAMDS)
+         CALL GPCLOSE(LUSIFC,'KEEP')
+         CALL CMO_REORDER(WORK(KCMO),WORK(KEND5),LWRK5)
+         CALL DZERO(WORK(KONEAI),NT1AMX)
+         CALL DZERO(WORK(KONEIA),NT1AMX)
+         CALL CC_DENAO(AODEN,ISDEN,WORK(KONEAI),WORK(KONEAB_CC2),
+     *                 WORK(KONEIJ_CC2),WORK(KONEIA),ISDEN,WORK(KCMO),1,
+     *                 WORK(KCMO),1,WORK(KEND5),LWRK5)
+      END IF
 C
       CALL QEXIT('CCMM_D1AO')
 C
@@ -1928,6 +1968,7 @@ C
       CHARACTER*(2) LISTL
 C
       CHARACTER*8 LABEL,DENTYP*(1),RSPTYP*(1) 
+      INTEGER IOPTCC2
 C
 C
       CALL QENTER('CCMM_QRTRANSFORMER')
@@ -2160,7 +2201,9 @@ C Dynamical memory allocation to store the response transformed operator
      *       WORK(KETA1),LWRK2)
           CALL CCLR_DIASCL(WORK(KETA2),TWO,ISYCB)
         ELSE IF ( (RSPTYP.EQ.'K') .OR. (RSPTYP.EQ.'F')) THEN
-          CALL CC_ETAC(ISYMTC,LABEL,WORK(KETA1),LISTB,IDLSTB,0,
+          IOPTCC2 = 0
+          IF (CC2) IOPTCC2 = 1
+          CALL CC_ETAC(ISYMTC,LABEL,WORK(KETA1),LISTB,IDLSTB,IOPTCC2,
      *                WORK(KGCMAT),WORK(KWRK2),LWRK2)
           DENTYP='Q' ! only effect for F term since K contains no more conts
         END IF
@@ -2236,11 +2279,13 @@ C Then do response transformation
         CALL DZERO(WORK(KETA1),NT1AM(ISYCB)+NT2AM(ISYCB))
     
         LABEL='GIVE INT'
+        IOPTCC2 = 0
+        IF (CC2) IOPTCC2 = 1
         IF ( (RSPTYP .EQ. 'G') .OR. (RSPTYP .EQ. 'F')) THEN
-          CALL CC_ETAC(ISYCB,LABEL,WORK(KETA1),LISTL,0,0,
+          CALL CC_ETAC(ISYCB,LABEL,WORK(KETA1),LISTL,0,IOPTCC2,
      *                WORK(KGBC),WORK(KWRK2),LWRK2)
         ELSE IF (RSPTYP .EQ. 'B') THEN
-          CALL CC_XKSI(WORK(KETA1),LABEL,ISYCB,0,WORK(KGBC),
+          CALL CC_XKSI(WORK(KETA1),LABEL,ISYCB,IOPTCC2,WORK(KGBC),
      *                 WORK(KWRK2),LWRK2)
           CALL CCLR_DIASCL(WORK(KETA2),TWO,ISYCB)
         END IF

@@ -1,0 +1,54 @@
+#!/usr/bin/env python
+
+import os
+import re
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+from runtest_dalton import Filter, TestRun
+
+test = TestRun(__file__, sys.argv)
+
+f_qm = Filter()
+f_qm.add(string='Final HF energy:',
+         abs_tolerance=1.0e-9)
+f_qm.add(string='Total CC2   energy:',
+         abs_tolerance=1.0e-9)
+f_qm.add(string='Total CCSD  energy:',
+         abs_tolerance=1.0e-9)
+
+f_pe = Filter()
+f_pe.add(string='Final HF energy:',
+         abs_tolerance=1.0e-9)
+f_pe.add(from_string='CC2 Total  energy:',
+         num_lines=2,
+         abs_tolerance=1.0e-9)
+f_pe.add(from_string='CCSD Total  energy:',
+         num_lines=2,
+         abs_tolerance=1.0e-9)
+
+test.run(['qm.dal'], ['h2o_plus1e.mol'], f={'out': f_qm})
+test.run(['pe.dal'], ['h2o.mol'], ['plus1e.pot'], f={'out': f_pe},
+         accepted_errors=['not implemented for parallel calculations.'])
+
+if not test.skip_run and test.return_code == 0:
+    pe_out_path = os.path.join(test.work_dir, 'pe_h2o_plus1e.out')
+    qm_out_path = os.path.join(test.work_dir, 'qm_h2o_plus1e.out')
+    if os.path.exists(pe_out_path) and os.path.exists(qm_out_path):
+        with open(qm_out_path) as fq:
+            qm_txt = fq.read()
+        with open(pe_out_path) as fp:
+            pe_txt = fp.read()
+        if 'not implemented for parallel calculations.' not in pe_txt:
+            for model in ('CC2', 'CCSD'):
+                e_qm = float(re.findall(rf'Coupled cluster {model}\s+energy :\s+([-\d.]+)', qm_txt)[-1])
+                e_pe = float(re.search(rf'{model} Total  energy:\s+([-\d.]+)', pe_txt).group(1))
+                diff = abs(e_pe - e_qm)
+                if diff > 1.0e-8:
+                    sys.stderr.write(
+                        f'ERROR: PE-{model} static pointcharge energy ({e_pe:.12f}) '
+                        f'disagrees with QM pointcharge ({e_qm:.12f}), diff={diff:.3e}\n'
+                    )
+                    test.return_code += 1
+
+sys.exit(test.return_code)

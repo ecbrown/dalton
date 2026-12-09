@@ -123,7 +123,7 @@ fi
 #            Total CC2-R12/A energy:               -75.3610583583
 #
 #                    XDIPLEN : zero by symmetry 
-#                    YDIPLEN :  -0.71631508
+#                    YDIPLEN :  -0.71682142
 #                    ZDIPLEN : zero by symmetry
 #
 CRIT1=`$GREP "Total MP2-R12/A energy: *-75.359926821" $log | wc -l`
@@ -135,7 +135,7 @@ TEST[2]=`expr   $CRIT2`
 CTRL[2]=2
 ERROR[2]="CC2-R12/A ENERGY NOT CORRECT"
 #
-CRIT3=`$GREP "YDIPLEN : * (-|-0)\.71631508" $log | wc -l`
+CRIT3=`$GREP "YDIPLEN : * (-|-0)\.71682142" $log | wc -l`
 TEST[3]=`expr   $CRIT3`
 CTRL[3]=1
 ERROR[3]="CC2-R12/A Y-DIPOLE MOMENT NOT CORRECT"

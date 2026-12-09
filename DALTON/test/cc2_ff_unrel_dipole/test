@@ -1,0 +1,53 @@
+#!/usr/bin/env python
+
+import os
+import re
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+from runtest_dalton import Filter, TestRun
+
+test = TestRun(__file__, sys.argv)
+
+f_an = Filter()
+f_an.add(string='Final HF energy:',
+         abs_tolerance=1.0e-9)
+f_an.add(string='Total CC2   energy:',
+         abs_tolerance=1.0e-9)
+f_an.add(from_string='Total Molecular Dipole Moment',
+         num_lines=8,
+         abs_tolerance=1.0e-7)
+
+f_ff = Filter()
+f_ff.add(string='Final HF energy:',
+         abs_tolerance=1.0e-9)
+f_ff.add(string='Total CC2   energy:',
+         abs_tolerance=1.0e-9)
+
+test.run(['cc2_an.dal'], ['h2o.mol'], f={'out': f_an})
+test.run(['cc2_ffp.dal', 'cc2_ffm.dal'], ['h2o.mol'], f={'out': f_ff})
+
+if not test.skip_run and test.return_code == 0:
+    an_path = os.path.join(test.work_dir, 'cc2_an_h2o.out')
+    p_path = os.path.join(test.work_dir, 'cc2_ffp_h2o.out')
+    m_path = os.path.join(test.work_dir, 'cc2_ffm_h2o.out')
+    if all(os.path.exists(p) for p in (an_path, p_path, m_path)):
+        with open(an_path) as fa, open(p_path) as fp, open(m_path) as fm:
+            an_txt, p_txt, m_txt = fa.read(), fp.read(), fm.read()
+        idx = an_txt.find('Total Molecular Dipole Moment')
+        mu_z_an = float(re.search(r'\bz\s+([-\d.]+)\s+[-\d.]+\s+[-\d.]+', an_txt[idx:]).group(1))
+        e_p = float(re.findall(r'Coupled cluster CC2\s+energy :\s+([-\d.]+)', p_txt)[-1])
+        e_m = float(re.findall(r'Coupled cluster CC2\s+energy :\s+([-\d.]+)', m_txt)[-1])
+        h = 5.0e-5
+        fd_z = (e_p - e_m) / (2.0 * h)
+        # Nuclear dipole along z is 0 by construction (8*0.1173 + 2*(-0.4692) = 0);
+        # .FIELD adds +h * ZDIPLEN to H_el, so |dE/dF| must match |mu_z|.
+        diff = abs(abs(mu_z_an) - abs(fd_z))
+        if diff > 1.0e-7:
+            sys.stderr.write(
+                f'ERROR: CC2 analytical unrelaxed dipole ({mu_z_an:.10f}) '
+                f'disagrees with FD ({fd_z:.10f}), diff={diff:.3e}\n'
+            )
+            test.return_code += 1
+
+sys.exit(test.return_code)

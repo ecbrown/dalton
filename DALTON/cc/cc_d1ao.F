@@ -394,14 +394,59 @@ C
 C
 C-----------------------------------------------------------
 C        Backtransform the one electron density to AO-basis.
+C        For unrelaxed CC2, only [F,T2]-derived blocks (Y_ab
+C        and -X_ij) are in CMO basis; 2*delta_ij, D_ai, D_ia
+C        remain T1-transformed.
 C-----------------------------------------------------------
 C
          CALL DZERO(AODEN,N2BST(1))
 C
          ISDEN = 1
-         CALL CC_DENAO(AODEN,1,WORK(KONEAI),WORK(KONEAB),
-     *                 WORK(KONEIJ),WORK(KONEIA),ISDEN,WORK(KLAMDP),1,
-     *                 WORK(KLAMDH),1,WORK(KEND1),LWRK1)
+         IF (CC2) THEN
+            KZRO1  = KEND1
+            KDUMAB = KZRO1  + NT1AMX
+            KDUMIJ = KDUMAB + NMATAB(1)
+            KZERO  = KDUMIJ + NMATIJ(1)
+            KEND2  = KZERO  + NMATIJ(1)
+            LWRK2  = LWORK  - KEND2
+            IF (LWRK2 .LT. 0) THEN
+               CALL QUIT('Insufficient memory in CC_D1AO (CC2)')
+            END IF
+C
+            CALL DZERO(WORK(KZRO1),NT1AMX)
+            CALL DZERO(WORK(KDUMAB),NMATAB(1))
+            CALL DZERO(WORK(KDUMIJ),NMATIJ(1))
+            CALL DZERO(WORK(KZERO),NMATIJ(1))
+            CALL DIJGEN(WORK(KDUMIJ),WORK(KZERO))
+C
+            CALL CC_DENAO(AODEN,1,WORK(KONEAI),WORK(KDUMAB),
+     *                    WORK(KDUMIJ),WORK(KONEIA),ISDEN,
+     *                    WORK(KLAMDP),1,WORK(KLAMDH),1,
+     *                    WORK(KEND2),LWRK2)
+C
+            CALL DCOPY(NMATIJ(1),WORK(KONEIJ),1,WORK(KZERO),1)
+            CALL DAXPY(NMATIJ(1),-ONE,WORK(KDUMIJ),1,WORK(KZERO),1)
+C
+            LUSIFC = -1
+            CALL GPOPEN(LUSIFC,'SIRIFC','OLD',' ','UNFORMATTED',IDUMMY,
+     &                  .FALSE.)
+            REWIND LUSIFC
+            CALL MOLLAB('TRCCINT ',LUSIFC,LUPRI)
+            READ (LUSIFC)
+            READ (LUSIFC)
+            READ (LUSIFC) (WORK(KCMO+I-1), I=1,NLAMDS)
+            CALL GPCLOSE(LUSIFC,'KEEP')
+            CALL CMO_REORDER(WORK(KCMO),WORK(KEND2),LWRK2)
+C
+            CALL CC_DENAO(AODEN,1,WORK(KZRO1),WORK(KONEAB),
+     *                    WORK(KZERO),WORK(KZRO1),ISDEN,WORK(KCMO),1,
+     *                    WORK(KCMO),1,WORK(KEND2),LWRK2)
+         ELSE
+            CALL CC_DENAO(AODEN,1,WORK(KONEAI),WORK(KONEAB),
+     *                    WORK(KONEIJ),WORK(KONEIA),ISDEN,
+     *                    WORK(KLAMDP),1,WORK(KLAMDH),1,
+     *                    WORK(KEND1),LWRK1)
+         END IF
 C
          IF (RELORB) THEN
 C

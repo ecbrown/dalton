@@ -169,8 +169,8 @@ CTRL[8]=1
 ERROR[8]="CCS EXCITED STATE DIPOLE MOMENT IS NOT CORRECT"
 
 # CC2 excited state dipole moment for 1 state in symmetry 1
-# z     -0.07521183        -0.19116938        -0.63767241
-CRIT1=`$GREP "( -|-0)\.075211.. * ( -|-0)\.191169.. * ( -|-0)\.637672.." $log | wc -l`
+# z     -0.07529570        -0.19138258        -0.63838356
+CRIT1=`$GREP "( -|-0)\.075295.. * ( -|-0)\.191382.. * ( -|-0)\.638383.." $log | wc -l`
 TEST[9]=`expr $CRIT1`
 CTRL[9]=1
 ERROR[9]="CC2 EXCITED STATE DIPOLE MOMENT IS NOT CORRECT"
@@ -191,8 +191,8 @@ ERROR[11]="CCS EXCITED STATE SECOND MOMENTS ARE NOT CORRECT"
 
 
 # CC2 excited state SECOND MOMENTS for 1 state in symmetry 1
-# Property anisotropy invariant:              4.276446 a.u.
-CRIT1=`$GREP "Property anisotropy invariant:  * 4.27644. a\.u\." $log | wc -l`
+# Property anisotropy invariant:              4.276563 a.u.
+CRIT1=`$GREP "Property anisotropy invariant:  * 4.27656. a\.u\." $log | wc -l`
 TEST[12]=`expr $CRIT1`
 CTRL[12]=1
 ERROR[12]="CC2 EXCITED STATE SECOND MOMENTS ARE NOT CORRECT"

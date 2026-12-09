@@ -4,7 +4,7 @@
      *************** Dalton - An Electronic Structure Program ***************
      ************************************************************************
 
-    This is output from DALTON release Dalton2017.alpha (2017)
+    This is output from DALTON release Dalton2026.0-dev (2026)
          ( Web site: http://daltonprogram.org )
 
    ----------------------------------------------------------------------------
@@ -25,9 +25,9 @@
     If results obtained with this code are published,
     the appropriate citations would be both of:
      
-       K. Aidas, C. Angeli, K. L. Bak, V. Bakken, R. Bast,
-       L. Boman, O. Christiansen, R. Cimiraglia, S. Coriani,
-       P. Dahle, E. K. Dalskov, U. Ekstroem,
+       K. Aidas, C. Angeli, K. L. Bak, V. Bakken,
+       R. Bast, L. Boman, O. Christiansen, R. Cimiraglia,
+       S. Coriani, P. Dahle, E. K. Dalskov, U. Ekstroem,
        T. Enevoldsen, J. J. Eriksen, P. Ettenhuber, B. Fernandez,
        L. Ferrighi, H. Fliegl, L. Frediani, K. Hald, A. Halkier,
        C. Haettig, H. Heiberg, T. Helgaker, A. C. Hennum,
@@ -48,133 +48,149 @@
        O. Vahtras, M. A. Watson, D. J. D. Wilson, M. Ziolkowski
        and H. Agren,
        "The Dalton quantum chemistry program system",
-       WIREs Comput. Mol. Sci. 2014, 4:269–284 (doi: 10.1002/wcms.1172)
+       WIREs Comput. Mol. Sci. 2014, 4:269-284 (doi: 10.1002/wcms.1172)
      
     and
      
-       Dalton, a Molecular Electronic Structure Program,
-       Release Dalton2017.alpha (2017), see http://daltonprogram.org
+       Dalton, a molecular electronic structure program,
+       Release Dalton2026.0-dev (2026), see https://daltonprogram.org
    ----------------------------------------------------------------------------
 
-    Authors in alphabetical order (major contribution(s) in parenthesis):
+    Authors in alphabetical order (Major contribution(s) in parenthesis):
 
-  Kestutis Aidas,           Vilnius University,           Lithuania   (QM/MM)
-  Celestino Angeli,         University of Ferrara,        Italy       (NEVPT2)
-  Keld L. Bak,              UNI-C,                        Denmark     (AOSOPPA, non-adiabatic coupling, magnetic properties)
-  Vebjoern Bakken,          University of Oslo,           Norway      (DALTON; geometry optimizer, symmetry detection)
-  Radovan Bast,             UiT The Arctic U. of Norway,  Norway      (DALTON installation and execution frameworks)
-  Pablo Baudin,             University of Valencia,       Spain       (Cholesky excitation energies)
-  Linus Boman,              NTNU,                         Norway      (Cholesky decomposition and subsystems)
-  Ove Christiansen,         Aarhus University,            Denmark     (CC module)
-  Renzo Cimiraglia,         University of Ferrara,        Italy       (NEVPT2)
-  Sonia Coriani,            University of Trieste,        Italy       (CC module, MCD in RESPONS)
-  Janusz Cukras,            University of Trieste,        Italy       (MChD in RESPONS)
-  Paal Dahle,               University of Oslo,           Norway      (Parallelization)
-  Erik K. Dalskov,          UNI-C,                        Denmark     (SOPPA)
-  Thomas Enevoldsen,        Univ. of Southern Denmark,    Denmark     (SOPPA)
-  Janus J. Eriksen,         Aarhus University,            Denmark     (Polarizable embedding model, TDA)
-  Rasmus Faber,             University of Copenhagen,     Denmark     (Vib.avg. NMR with SOPPA, parallel AO-SOPPA)
-  Berta Fernandez,          U. of Santiago de Compostela, Spain       (doublet spin, ESR in RESPONS)
-  Lara Ferrighi,            Aarhus University,            Denmark     (PCM Cubic response)
-  Heike Fliegl,             University of Oslo,           Norway      (CCSD(R12))
-  Luca Frediani,            UiT The Arctic U. of Norway,  Norway      (PCM)
-  Bin Gao,                  UiT The Arctic U. of Norway,  Norway      (Gen1Int library)
-  Christof Haettig,         Ruhr-University Bochum,       Germany     (CC module)
-  Kasper Hald,              Aarhus University,            Denmark     (CC module)
-  Asger Halkier,            Aarhus University,            Denmark     (CC module)
-  Frederik Beyer Hansen,    University of Copenhagen,     Denmark     (Parallel AO-SOPPA)
-  Erik D. Hedegaard,        Univ. of Southern Denmark,    Denmark     (Polarizable embedding model, QM/MM)
-  Hanne Heiberg,            University of Oslo,           Norway      (geometry analysis, selected one-electron integrals)
-  Trygve Helgaker,          University of Oslo,           Norway      (DALTON; ABACUS, ERI, DFT modules, London, and much more)
-  Alf Christian Hennum,     University of Oslo,           Norway      (Parity violation)
-  Hinne Hettema,            University of Auckland,       New Zealand (quadratic response in RESPONS; SIRIUS supersymmetry)
-  Eirik Hjertenaes,         NTNU,                         Norway      (Cholesky decomposition)
-  Pi A. B. Haase,           University of Copenhagen,     Denmark     (Triplet AO-SOPPA)
-  Maria Francesca Iozzi,    University of Oslo,           Norway      (RPA)
-  Brano Jansik              Technical Univ. of Ostrava    Czech Rep.  (DFT cubic response)
-  Hans Joergen Aa. Jensen,  Univ. of Southern Denmark,    Denmark     (DALTON; SIRIUS, RESPONS, ABACUS modules, London, and much more)
-  Dan Jonsson,              UiT The Arctic U. of Norway,  Norway      (cubic response in RESPONS module)
-  Poul Joergensen,          Aarhus University,            Denmark     (RESPONS, ABACUS, and CC modules)
-  Maciej Kaminski,          University of Warsaw,         Poland      (CPPh in RESPONS)
-  Joanna Kauczor,           Linkoeping University,        Sweden      (Complex polarization propagator (CPP) module)
-  Sheela Kirpekar,          Univ. of Southern Denmark,    Denmark     (Mass-velocity & Darwin integrals)
-  Wim Klopper,              KIT Karlsruhe,                Germany     (R12 code in CC, SIRIUS, and ABACUS modules)
-  Stefan Knecht,            ETH Zurich,                   Switzerland (Parallel CI and MCSCF)
-  Rika Kobayashi,           Australian National Univ.,    Australia   (DIIS in CC, London in MCSCF)
-  Henrik Koch,              NTNU,                         Norway      (CC module, Cholesky decomposition)
-  Jacob Kongsted,           Univ. of Southern Denmark,    Denmark     (Polarizable embedding model, QM/MM)
-  Andrea Ligabue,           University of Modena,         Italy       (CTOCD, AOSOPPA)
-  Nanna H. List             Univ. of Southern Denmark,    Denmark     (Polarizable embedding model)
-  Ola B. Lutnaes,           University of Oslo,           Norway      (DFT Hessian)
-  Juan I. Melo,             University of Buenos Aires,   Argentina   (LRESC, Relativistic Effects on NMR Shieldings)
-  Kurt V. Mikkelsen,        University of Copenhagen,     Denmark     (MC-SCRF and QM/MM)
-  Rolf H. Myhre,            NTNU,                         Norway      (Cholesky, subsystems and ECC2)
-  Christian Neiss,          Univ. Erlangen-Nuernberg,     Germany     (CCSD(R12))
-  Christian B. Nielsen,     University of Copenhagen,     Denmark     (QM/MM)
-  Patrick Norman,           Linkoeping University,        Sweden      (Cubic response and complex frequency response in RESPONS)
-  Jeppe Olsen,              Aarhus University,            Denmark     (SIRIUS CI/density modules)
-  Jogvan Magnus H. Olsen,   Univ. of Southern Denmark,    Denmark     (Polarizable embedding model, QM/MM)
-  Anders Osted,             Copenhagen University,        Denmark     (QM/MM)
-  Martin J. Packer,         University of Sheffield,      UK          (SOPPA)
-  Filip Pawlowski,          Kazimierz Wielki University,  Poland      (CC3)
-  Morten N. Pedersen,       Univ. of Southern Denmark,    Denmark     (Polarizable embedding model)
-  Thomas B. Pedersen,       University of Oslo,           Norway      (Cholesky decomposition)
-  Patricio F. Provasi,      University of Northeastern,   Argentina   (Analysis of coupling constants in localized orbitals)
-  Zilvinas Rinkevicius,     KTH Stockholm,                Sweden      (open-shell DFT, ESR)
-  Elias Rudberg,            KTH Stockholm,                Sweden      (DFT grid and basis info)
-  Torgeir A. Ruden,         University of Oslo,           Norway      (Numerical derivatives in ABACUS)
-  Kenneth Ruud,             UiT The Arctic U. of Norway,  Norway      (DALTON; ABACUS magnetic properties and much more)
-  Pawel Salek,              KTH Stockholm,                Sweden      (DALTON; DFT code)
-  Claire C. M. Samson       University of Karlsruhe       Germany     (Boys localization, r12 integrals in ERI)
-  Alfredo Sanchez de Meras, University of Valencia,       Spain       (CC module, Cholesky decomposition)
-  Trond Saue,               Paul Sabatier University,     France      (direct Fock matrix construction)
-  Stephan P. A. Sauer,      University of Copenhagen,     Denmark     (SOPPA(CCSD), SOPPA prop., AOSOPPA, vibrational g-factors)
-  Bernd Schimmelpfennig,    Forschungszentrum Karlsruhe,  Germany     (AMFI module)
-  Kristian Sneskov,         Aarhus University,            Denmark     (Polarizable embedding model, QM/MM)
-  Arnfinn H. Steindal,      UiT The Arctic U. of Norway,  Norway      (parallel QM/MM, Polarizable embedding model)
-  Casper Steinmann,         Univ. of Southern Denmark,    Denmark     (QFIT, Polarizable embedding model)
-  K. O. Sylvester-Hvid,     University of Copenhagen,     Denmark     (MC-SCRF)
-  Peter R. Taylor,          VLSCI/Univ. of Melbourne,     Australia   (Symmetry handling ABACUS, integral transformation)
-  Andrew M. Teale,          University of Nottingham,     England     (DFT-AC, DFT-D)
-  David P. Tew,             University of Bristol,        England     (CCSD(R12))
-  Olav Vahtras,             KTH Stockholm,                Sweden      (triplet response, spin-orbit, ESR, TDDFT, open-shell DFT)
-  David J. Wilson,          La Trobe University,          Australia   (DFT Hessian and DFT magnetizabilities)
-  Hans Agren,               KTH Stockholm,                Sweden      (SIRIUS module, RESPONS, MC-SCRF solvation model)
+  Kestutis Aidas,              Vilnius University,        Lithuania   (QM/MM)
+  Celestino Angeli,            University of Ferrara,     Italy       (NEVPT2)
+  Juan J. Aucar,               Northeast National UniversiArgentina   (LRESC, Relativistic Effects on NMR Shieldings and EFG)
+  Keld L. Bak,                 UNI-C,                     Denmark     (AOSOPPA, non-adiabatic coupling, magnetic properties)
+  Vebjoern Bakken,             University of Oslo,        Norway      (DALTON; geometry optimizer, symmetry detection)
+  Radovan Bast,                UiT The Arctic U. of NorwayNorway      (DALTON installation and execution frameworks)
+  Pablo Baudin,                University of Valencia,    Spain       (Cholesky excitation energies)
+  Linus Boman,                 NTNU,                      Norway      (Cholesky decomposition and subsystems)
+  Bruno N. Cabral Tenorio,     Technical Univ. of Denmark,Denmark     (Lanczos-based CC methods)
+  Ove Christiansen,            Aarhus University,         Denmark     (CC module)
+  Renzo Cimiraglia,            University of Ferrara,     Italy       (NEVPT2)
+  Sonia Coriani,               Technical Univ. of Denmark,Denmark     (CC and RESPONS modules)
+  Janusz Cukras,               University of Warsaw,      Poland      (MChD in RESPONS)
+  Paal Dahle,                  University of Oslo,        Norway      (Parallelization)
+  Erik K. Dalskov,             UNI-C,                     Denmark     (SOPPA)
+  Thomas Enevoldsen,           Univ. of Southern Denmark, Denmark     (SOPPA)
+  Janus J. Eriksen,            Aarhus University,         Denmark     (Polarizable embedding, TDA)
+  Rasmus Faber,                Technical Univ. of Denmark,Denmark     (Vib.avg. NMR w. SOPPA, parallel AO-SOPPA, CVS-CC and EOMCC)
+  Tobias Fahleson,             KTH Stockholm,             Sweden      (Damped cubic response)
+  Berta Fernandez,             U. of Santiago de CompostelSpain       (Doublet spin, ESR in RESPONS)
+  Lara Ferrighi,               Aarhus University,         Denmark     (PCM Cubic response)
+  Heike Fliegl,                University of Oslo,        Norway      (CCSD(R12))
+  Luca Frediani,               UiT The Arctic U. of NorwayNorway      (PCM)
+  Emmanuel Fromager,           Univ. Strasbourg,          France      (MC-srDFT)
+  Bin Gao,                     UiT The Arctic U. of NorwayNorway      (Gen1Int library)
+  Andre S. P. Gomes,           CNRS/Universite de Lille,  France      (Frozen density embedding)
+  Christof Haettig,            Ruhr-University Bochum,    Germany     (CC module)
+  Kasper Hald,                 Aarhus University,         Denmark     (CC module)
+  Asger Halkier,               Aarhus University,         Denmark     (CC module)
+  Frederik Beyer Hansen,       University of Copenhagen,  Denmark     (Parallel AO-SOPPA)
+  Erik D. Hedegaard,           Univ. of Southern Denmark, Denmark     (Polarizable embedding, QM/MM, and MC-srDFT)
+  Hanne Heiberg,               University of Oslo,        Norway      (Geometry analysis, selected one-electron integrals)
+  Trygve Helgaker,             University of Oslo,        Norway      (DALTON; ABACUS, ERI, DFT modules, London, and much more)
+  Alf Christian Hennum,        University of Oslo,        Norway      (Parity violation)
+  Hinne Hettema,               University of Auckland,    New Zealand (Quadratic response in RESPONS; SIRIUS supersymmetry)
+  Andreas E. Hillers-Bendtsen, University of Copenhagen,  Denmark     (MP3)
+  Eirik Hjertenaes,            NTNU,                      Norway      (Cholesky decomposition)
+  Nicolai Machholdt Hoeyer,    Aarhus University,         Denmark     (MP3)
+  Pi A. B. Haase,              University of Copenhagen,  Denmark     (Triplet AO-SOPPA)
+  Maria Francesca Iozzi,       University of Oslo,        Norway      (RPA)
+  Christoph Jacob,             TU Braunschweig            Germany     (Frozen density embedding)
+  Brano Jansik,                Technical Univ. of Ostrava Czech Rep.  (DFT cubic response)
+  Hans Joergen Aa. Jensen,     Univ. of Southern Denmark, Denmark     (DALTON; SIRIUS, RESPONS, ABACUS, MC-srDFT, and much more)
+  Dan Jonsson,                 UiT The Arctic U. of NorwayNorway      (Cubic response in RESPONS module)
+  Poul Joergensen,             Aarhus University,         Denmark     (RESPONS, ABACUS, and CC modules)
+  Maciej Kaminski,             University of Warsaw,      Poland      (CPPh in RESPONS)
+  Joanna Kauczor,              Linkoeping University,     Sweden      (Complex polarization propagator (CPP) module)
+  Sheela Kirpekar,             Univ. of Southern Denmark, Denmark     (Mass-velocity & Darwin integrals)
+  Frederik Oersted Kjeldal,    Technical Univ. of Denmark,Denmark     (MP3)
+  Erik Kjellgren,              Univ. of Southern Denmark, Denmark     (MC-srDFT)
+  Wim Klopper,                 KIT Karlsruhe,             Germany     (R12 code in CC, SIRIUS, and ABACUS modules)
+  Stefan Knecht,               ETH Zurich,                Switzerland (Parallel CI and MCSCF, MC-srDFT)
+  Rika Kobayashi,              Australian National Univ., Australia   (DIIS in CC, London in MCSCF)
+  Henrik Koch,                 NTNU,                      Norway      (CC module, Cholesky decomposition)
+  Jacob Kongsted,              Univ. of Southern Denmark, Denmark     (Polarizable embedding, polarizable density embedding, QM/MM)
+  Andrea Ligabue,              University of Modena,      Italy       (CTOCD, AOSOPPA)
+  Nanna H. List,               Univ. of Southern Denmark, Denmark     (Polarizable embedding)
+  Ola B. Lutnaes,              University of Oslo,        Norway      (DFT Hessian)
+  Juan I. Melo,                University of Buenos Aires,Argentina   (LRESC, Relativistic Effects on NMR Shieldings)
+  Jonas Mikkelsen,             Aarhus University,         Denmark     (MBIS pop.ana. and ATMMOM)
+  Kurt V. Mikkelsen,           University of Copenhagen,  Denmark     (MC-SCRF, QM/MM, and MP3)
+  Rolf H. Myhre,               NTNU,                      Norway      (Subsystems and CC3)
+  Christian Neiss,             Univ. Erlangen-Nuernberg,  Germany     (CCSD(R12))
+  Christian B. Nielsen,        University of Copenhagen,  Denmark     (QM/MM)
+  Patrick Norman,              KTH Stockholm,             Sweden      (Cubic response and complex frequency response in RESPONS)
+  Jeppe Olsen,                 Aarhus University,         Denmark     (SIRIUS CI/density modules)
+  Jogvan Magnus H. Olsen,      Aarhus University,         Denmark     (Polarizable embedding and polarizable density embedding)
+  Anders Osted,                Copenhagen University,     Denmark     (QM/MM)
+  Martin J. Packer,            University of Sheffield,   UK          (SOPPA)
+  Filip Pawlowski,             Kazimierz Wielki UniversityPoland      (CC3)
+  Morten N. Pedersen,          Univ. of Southern Denmark, Denmark     (Polarizable embedding)
+  Thomas B. Pedersen,          University of Oslo,        Norway      (Cholesky decomposition)
+  Patricio F. Provasi,         University of Northeastern,Argentina   (Analysis of coupling constants in localized orbitals)
+  Peter Reinholdt,             Univ. of Southern Denmark, Denmark     (Polarizable embedding and polarizable density embedding)
+  Zilvinas Rinkevicius,        KTH Stockholm,             Sweden      (open-shell DFT, ESR)
+  Elias Rudberg,               KTH Stockholm,             Sweden      (DFT grid and basis info)
+  Torgeir A. Ruden,            University of Oslo,        Norway      (Numerical derivatives in ABACUS)
+  Kenneth Ruud,                UiT The Arctic U. of NorwayNorway      (DALTON; ABACUS magnetic properties and much more)
+  Pawel Salek,                 KTH Stockholm,             Sweden      (DALTON; DFT code)
+  Claire C. M. Samson,         University of Karlsruhe    Germany     (Boys localization, r12 integrals in ERI)
+  Alfredo Sanchez de Meras,    University of Valencia,    Spain       (CC module, Cholesky decomposition)
+  Trond Saue,                  Paul Sabatier University,  France      (direct Fock matrix construction)
+  Stephan P. A. Sauer,         University of Copenhagen,  Denmark     (SOPPA(CCSD), SOPPA prop., AOSOPPA, vibrational g-factors)
+  Bernd Schimmelpfennig,       Forschungszentrum KarlsruheGermany     (AMFI module)
+  Anna K. Schnack-Petersen,    University of Copenhagen,  Denmark     (RPA(D) and HRPA(D) properties in AOSOPPA)
+  Kristian Sneskov,            Aarhus University,         Denmark     (Polarizable embedding, QM/MM)
+  Arnfinn H. Steindal,         UiT The Arctic U. of NorwayNorway      (parallel QM/MM, polarizable embedding)
+  Casper Steinmann,            Aalborg University,        Denmark     (QFIT, polarizable embedding)
+  K. O. Sylvester-Hvid,        University of Copenhagen,  Denmark     (MC-SCRF)
+  Peter R. Taylor,             VLSCI/Univ. of Melbourne,  Australia   (Symmetry handling ABACUS, integral transformation)
+  Andrew M. Teale,             University of Nottingham,  England     (DFT-AC, DFT-D)
+  David P. Tew,                University of Bristol,     England     (CCSD(R12))
+  Julien Toulouse,             Sorbonne Univ.,            France      (MC-srDFT)
+  Olav Vahtras,                KTH Stockholm,             Sweden      (Triplet response, spin-orbit, ESR, TDDFT, open-shell DFT)
+  Lucas Visscher,              Vrije Universiteit AmsterdaNetherlands (Frozen density embedding)
+  David J. Wilson,             La Trobe University,       Australia   (DFT Hessian and DFT magnetizabilities)
+  Luna Zamok,                  University of Copenhagen,  Denmark     (Block Lanczos RPA solver in SOPPA module)
+  Hans Agren,                  KTH Stockholm,             Sweden      (SIRIUS module, RESPONS, MC-SCRF solvation)
  --------------------------------------------------------------------------------
 
-     Date and time (Linux)  : Thu Mar 22 14:52:34 2018
-     Host name              : adm-101499                              
+     Date and time (Linux)  : Wed Dec  9 12:02:54 2026
+     Host name              : sandbox                                 
 
  * Work memory size             :    64000000 =  488.28 megabytes.
 
  * Directories for basis set searches:
-   1) /home/NAT-SDU/dalibor/dalton/dalton/DALTON/test/cc2mm_lr_qr
-   2) /home/NAT-SDU/dalibor/dalton/dalton/build/basis
+   1) /home/admin-kvm/git_reps/check_mr_dalton/build_fix/test/cc2mm_lr_qr
+   2) /home/admin-kvm/git_reps/check_mr_dalton/build_fix/basis
 
 
 Compilation information
 -----------------------
 
- Who compiled             | dalibor
- Host                     | adm-101499
- System                   | Linux-4.4.0-75-generic
+ Who compiled             | admin-kvm
+ Host                     | sandbox
+ System                   | Linux-6.8.0-138-generic
  CMake generator          | Unix Makefiles
  Processor                | x86_64
  64-bit integers          | OFF
- MPI                      | ON
- Fortran compiler         | /usr/bin/mpif90
- Fortran compiler version | GNU Fortran (Ubuntu 5.4.0-6ubuntu1~16.04.9) 5.4.0 
-                          | 20160609
- C compiler               | /usr/bin/mpicc
- C compiler version       | gcc (Ubuntu 5.4.0-6ubuntu1~16.04.9) 5.4.0 20160609
- C++ compiler             | /usr/bin/mpicxx
- C++ compiler version     | unknown
- BLAS                     | /usr/lib/libblas.so
- LAPACK                   | /usr/lib/liblapack.so
+ MPI                      | OFF
+ Fortran compiler         | /usr/bin/gfortran
+ Fortran compiler version | GNU Fortran (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.
+                          | 0
+ C compiler               | /usr/bin/gcc
+ C compiler version       | gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+ C++ compiler             | /usr/bin/g++
+ C++ compiler version     | g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+ BLAS                     | /usr/lib/x86_64-linux-gnu/libopenblas.so
+ LAPACK                   | /usr/lib/x86_64-linux-gnu/liblapack.so
  Static linking           | OFF
- Last Git revision        | 984eb062da25b587ece56079816e618e1efda2f3
- Git branch               | cc_dalibor
- Configuration time       | 2018-03-22 14:17:13.352905
+ Last Git revision        | 1e0f13cd80d68c868daf0753c762c8a8b590ccbd
+ Git branch               | develop
+ Configuration time       | 2026-12-09 11:59:26.049603
 
  * Sequential calculation.
 
@@ -349,22 +365,13 @@ H          -1.188882       -2.069739       -6.563926  10   3
 
 
     The two title cards from your ".mol" input:
-    ------------------------------------------------------------------------
- 1: QM SO2 and 10 MM H2O                                                    
- 2: ------------------------                                                
-    ------------------------------------------------------------------------
-
-
-
-@ INFO - deprecated old .mol fixed format input has been detected:
-    5    0         1 1.00D-15                                                   
-@ INFO - this input format may not be supported in future releases.
-
-
-
+    --------------------------------------------------------------------------------
+ 1: QM SO2 and 10 MM H2O
+ 2: ------------------------
+    --------------------------------------------------------------------------------
 
   Coordinates are entered in Angstrom and converted to atomic units.
-          - Conversion factor : 1 bohr = 0.52917721 A
+          - Conversion factor : 1 bohr = 0.52917721080 A
 
   Atomic type no.    1
   --------------------
@@ -373,7 +380,7 @@ H          -1.188882       -2.069739       -6.563926  10   3
   Number of basis sets to read;    2
   The basis set is "STO-2G" from the basis set library.
   Basis set file used for this atomic type with Z =   8 :
-     "/home/NAT-SDU/dalibor/dalton/dalton/build/basis/STO-2G"
+     "/home/admin-kvm/git_reps/check_mr_dalton/build_fix/basis/STO-2G"
 
   Atomic type no.    2
   --------------------
@@ -382,7 +389,7 @@ H          -1.188882       -2.069739       -6.563926  10   3
   Number of basis sets to read;    2
   The basis set is "STO-2G" from the basis set library.
   Basis set file used for this atomic type with Z =  16 :
-     "/home/NAT-SDU/dalibor/dalton/dalton/build/basis/STO-2G"
+     "/home/admin-kvm/git_reps/check_mr_dalton/build_fix/basis/STO-2G"
 
   Atomic type no.    3
   --------------------
@@ -391,7 +398,7 @@ H          -1.188882       -2.069739       -6.563926  10   3
   Number of basis sets to read;    2
   The basis set is "STO-2G" from the basis set library.
   Basis set file used for this atomic type with Z =   1 :
-     "/home/NAT-SDU/dalibor/dalton/dalton/build/basis/STO-2G"
+     "/home/admin-kvm/git_reps/check_mr_dalton/build_fix/basis/STO-2G"
 
   Atomic type no.    4
   --------------------
@@ -406,6 +413,8 @@ H          -1.188882       -2.069739       -6.563926  10   3
   Number of symmetry independent centers:   20
   Number of basis sets to read;    2
   This is an MM atom without basis functions.
+
+QM3: added 11 MM subsystem center-of-mass pseudo-atoms "a "
 
 
                          SYMGRP: Point group information
@@ -428,6 +437,7 @@ H          -1.188882       -2.069739       -6.563926  10   3
                        Natural abundance:  94.309 %
 
  Center-of-mass coordinates (a.u.):   -0.003443    0.005600    0.266458
+ Center-of-mass coordinates (Angs):   -0.001822    0.002963    0.141004
 
 
   Atoms and basis sets
@@ -450,6 +460,25 @@ H          -1.188882       -2.069739       -6.563926  10   3
   Spherical harmonic basis used.
 
   Threshold for neglecting AO integrals:  1.00D-15
+
+
+  Cartesian Coordinates (bohr)
+  ----------------------------
+
+  Total number of coordinates:  141
+
+
+  Cartesian Coordinates (xyz format; angstrom)
+  --------------------------------------------
+
+   47
+
+  O       -1.2442550000            0.0152160000            1.4461610000
+  O        1.2255430000            0.0152160000            1.4461610000
+  O       -0.0093560000            0.0152160000           -3.2151610000
+  S       -0.0093560000            0.0152160000            0.7235170000
+  H       -0.3370340000           -0.8612840000           -3.0138960000
+  H        0.9311130000           -0.1048600000           -3.3464710000
 
   Max    interatomic separation is    5.2646 Angstrom (    9.9486 Bohr)
   between atoms    6 and    1, "H     " and "O     ".
@@ -537,8 +566,6 @@ H          -1.188882       -2.069739       -6.563926  10   3
 
  Default print level:        1
 
- * Nuclear model: Point charge
-
  Calculation of one- and two-electron Hamiltonian integrals.
 
  The following one-electron property integrals are calculated as requested:
@@ -551,6 +578,8 @@ H          -1.188882       -2.069739       -6.563926  10   3
  Operator center (bohr):      0.000000000000      0.000000000000      0.000000000000
  Gauge origin    (bohr):      0.000000000000      0.000000000000      0.000000000000
  Dipole origin   (bohr):      0.000000000000      0.000000000000      0.000000000000
+
+Calculation of 2-electron integrals are postponed until they are needed.
 
 
      ************************************************************************
@@ -569,13 +598,8 @@ H          -1.188882       -2.069739       -6.563926  10   3
       z      4.97601360        12.64776421        42.18840024
 
 
-
- Threshold for neglecting two-electron integrals:  1.00D-15
- HERMIT - Number of two-electron integrals written:       30804 ( 49.9% )
- HERMIT - Megabytes written:                              0.357
-
-  Total CPU  time used in HERMIT:   0.08 seconds
-  Total wall time used in HERMIT:   0.07 seconds
+  Total CPU  time used in HERMIT:   0.11 seconds
+  Total wall time used in HERMIT:   0.03 seconds
 
 
                         .----------------------------------.
@@ -611,12 +635,12 @@ HUCDRV: reduced number of huckel orbitals in sym 1 from 31 to 26
  **********************************************************************
 
  
-     Date and time (Linux)  : Thu Mar 22 14:52:34 2018
-     Host name              : adm-101499                              
+     Date and time (Linux)  : Wed Dec  9 12:02:54 2026
+     Host name              : sandbox                                 
 
  Title lines from ".mol" input file:
-     QM SO2 and 10 MM H2O                                                    
-     ------------------------                                                
+     QM SO2 and 10 MM H2O
+     ------------------------
 
  Print level on unit LUPRI =   2 is   0
  Print level on unit LUW4  =   2 is   5
@@ -637,7 +661,7 @@ HUCDRV: reduced number of huckel orbitals in sym 1 from 31 to 26
      Wave function specification
      ============================
 
-     For the specification of the Coupled Cluster: see later.
+     For the specification of the Coupled Cluster: see below.
 
 @    Wave function type        --- CC ---
 @    Number of closed shell electrons          42
@@ -692,8 +716,25 @@ HUCDRV: reduced number of huckel orbitals in sym 1 from 31 to 26
  -----------------------------------------------------------------------------
 
 Calculating AOSUPINT
+
+---> (Re)generating AOTWOINT
+
+
+     ************************************************************************
+     ************************** Output from HERINT **************************
+     ************************************************************************
+
+
+***  INFO  GETGAB: GABSO--- not found on AOGABINT. Regenerating.
+
+ Threshold for neglecting two-electron integrals:  1.00D-15
+ HERMIT - Number of two-electron integrals written:       30804 ( 49.9% )
+ HERMIT - Megabytes written:                              0.412
+
+ 2-el. screening, shell pairs skipped          48
      (Precalculated AO two-electron integrals are transformed to P-supermatrix elements.
       Threshold for discarding integrals :  1.00D-15 )
+
 @  1  -597.458219786       0.00000000000        3.32232D+00   -5.97D+02
       Virial theorem: -V/T =      2.018714
 @    MULPOP   O      -0.98; O      -0.98; O      -0.32; S       1.97; H       0.16; H       0.16; 
@@ -747,7 +788,7 @@ Calculating AOSUPINT
       Virial theorem: -V/T =      2.022531
 @    MULPOP   O      -0.34; O      -0.34; O      -0.25; S       0.68; H       0.13; H       0.13; 
  -----------------------------------------------------------------------------
-@ 13  -598.073924787       0.00000000000        8.22582D-06   -9.16D-11
+@ 13  -598.073924787       0.00000000000        8.22582D-06   -9.25D-11
       Virial theorem: -V/T =      2.022531
 @    MULPOP   O      -0.34; O      -0.34; O      -0.25; S       0.68; H       0.13; H       0.13; 
  -----------------------------------------------------------------------------
@@ -755,66 +796,66 @@ Calculating AOSUPINT
       Virial theorem: -V/T =      2.022531
 @    MULPOP   O      -0.34; O      -0.34; O      -0.25; S       0.68; H       0.13; H       0.13; 
  -----------------------------------------------------------------------------
-@ 15  -598.073924787       0.00000000000        9.72986D-07   -1.02D-11
+@ 15  -598.073924787       0.00000000000        9.72985D-07   -1.02D-11
       Virial theorem: -V/T =      2.022531
 @    MULPOP   O      -0.34; O      -0.34; O      -0.25; S       0.68; H       0.13; H       0.13; 
  -----------------------------------------------------------------------------
-@ 16  -598.073924787       0.00000000000        7.14295D-07   -4.55D-13
+@ 16  -598.073924787       0.00000000000        7.14295D-07    0.00D+00
       Virial theorem: -V/T =      2.022531
 @    MULPOP   O      -0.34; O      -0.34; O      -0.25; S       0.68; H       0.13; H       0.13; 
  -----------------------------------------------------------------------------
-@ 17  -598.073924787       0.00000000000        5.72605D-07    1.14D-12
+@ 17  -598.073924787       0.00000000000        5.72605D-07   -4.55D-13
       Virial theorem: -V/T =      2.022531
 @    MULPOP   O      -0.34; O      -0.34; O      -0.25; S       0.68; H       0.13; H       0.13; 
  -----------------------------------------------------------------------------
-@ 18  -598.073924787       0.00000000000        1.72398D-07   -1.36D-12
+@ 18  -598.073924787       0.00000000000        1.72398D-07    0.00D+00
       Virial theorem: -V/T =      2.022531
 @    MULPOP   O      -0.34; O      -0.34; O      -0.25; S       0.68; H       0.13; H       0.13; 
  -----------------------------------------------------------------------------
-@ 19  -598.073924787       0.00000000000        3.64412D-08    6.82D-13
+@ 19  -598.073924787       0.00000000000        3.64412D-08    0.00D+00
       Virial theorem: -V/T =      2.022531
 @    MULPOP   O      -0.34; O      -0.34; O      -0.25; S       0.68; H       0.13; H       0.13; 
  -----------------------------------------------------------------------------
-@ 20  -598.073924787       0.00000000000        1.32248D-08    4.55D-13
+@ 20  -598.073924787       0.00000000000        1.32249D-08    0.00D+00
       Virial theorem: -V/T =      2.022531
 @    MULPOP   O      -0.34; O      -0.34; O      -0.25; S       0.68; H       0.13; H       0.13; 
  -----------------------------------------------------------------------------
-@ 21  -598.073924787       0.00000000000        7.54559D-09    0.00D+00
+@ 21  -598.073924787       0.00000000000        7.54564D-09    4.55D-13
       Virial theorem: -V/T =      2.022531
 @    MULPOP   O      -0.34; O      -0.34; O      -0.25; S       0.68; H       0.13; H       0.13; 
  -----------------------------------------------------------------------------
-@ 22  -598.073924787       0.00000000000        5.05390D-09    0.00D+00
+@ 22  -598.073924787       0.00000000000        5.05394D-09   -2.27D-13
       Virial theorem: -V/T =      2.022531
 @    MULPOP   O      -0.34; O      -0.34; O      -0.25; S       0.68; H       0.13; H       0.13; 
  -----------------------------------------------------------------------------
-@ 23  -598.073924787       0.00000000000        2.26749D-09    0.00D+00
+@ 23  -598.073924787       0.00000000000        2.26744D-09    0.00D+00
       Virial theorem: -V/T =      2.022531
 @    MULPOP   O      -0.34; O      -0.34; O      -0.25; S       0.68; H       0.13; H       0.13; 
  -----------------------------------------------------------------------------
-@ 24  -598.073924787       0.00000000000        8.45379D-10    6.82D-13
+@ 24  -598.073924787       0.00000000000        8.45391D-10    0.00D+00
       Virial theorem: -V/T =      2.022531
 @    MULPOP   O      -0.34; O      -0.34; O      -0.25; S       0.68; H       0.13; H       0.13; 
  -----------------------------------------------------------------------------
-@ 25  -598.073924787       0.00000000000        2.48082D-10   -4.55D-13
+@ 25  -598.073924787       0.00000000000        2.48063D-10    0.00D+00
       Virial theorem: -V/T =      2.022531
 @    MULPOP   O      -0.34; O      -0.34; O      -0.25; S       0.68; H       0.13; H       0.13; 
  -----------------------------------------------------------------------------
-@ 26  -598.073924787       0.00000000000        1.52272D-10   -9.09D-13
+@ 26  -598.073924787       0.00000000000        1.52252D-10   -2.27D-13
       Virial theorem: -V/T =      2.022531
 @    MULPOP   O      -0.34; O      -0.34; O      -0.25; S       0.68; H       0.13; H       0.13; 
  -----------------------------------------------------------------------------
-@ 27  -598.073924787       0.00000000000        9.72625D-11    6.82D-13
+@ 27  -598.073924787       0.00000000000        9.72106D-11    2.27D-13
 
 @ *** DIIS converged in  27 iterations !
-@     Converged SCF energy, gradient:   -598.073924787070    9.73D-11
+@     Converged SCF energy, gradient:   -598.073924787070    9.72D-11
     - total time used in SIRFCK :              0.00 seconds
 
 
  *** SCF orbital energy analysis ***
     (incl. solvent contribution)
 
- Number of electrons :   42
- Orbital occupations :   21
+ Number of electrons        :   42
+ Closed shell orbitals      :   21
 
  Sym       Hartree-Fock orbital energies
 
@@ -832,7 +873,54 @@ Calculating AOSUPINT
 
  --- Writing SIRIFC interface file
 
- CPU and wall time for SCF :       0.036       0.037
+--------------------------------------------------------------------------------
+
+
+     .--------------------------------------------------.
+     | HF-SCF KT IPs [a.u. & eV] from Koopmans' theorem |
+     `--------------------------------------------------'
+
+
+     HF-SCF KT symmetry 1 ( A  ) in point group C1  -- 21 principal poles with pole strength 1
+
+   ============  ============  ============  ============  ============
+      88.323734     19.594439     19.551052     19.549946      8.648975
+    2403.411064    533.191804    532.011186    531.981092    235.350595
+   ============  ============  ============  ============  ============
+
+   ============  ============  ============  ============  ============
+       6.336901      6.328552      6.327546      1.389694      1.270206
+     172.435859    172.208649    172.181297     37.815494     34.564074
+   ============  ============  ============  ============  ============
+
+   ============  ============  ============  ============  ============
+       1.245915      0.703816      0.605354      0.563303      0.560617
+      33.903072     19.151803     16.472507     15.328266     15.255159
+   ============  ============  ============  ============  ============
+
+   ============  ============  ============  ============  ============
+       0.510034      0.426387      0.358210      0.335540      0.273672
+      13.878721     11.602573      9.747397      9.130520      7.447004
+   ============  ============  ============  ============  ============
+
+   ============
+       0.253060
+       6.886104
+   ============
+
+@ Summary of HF-SCF KT ionization potentials [eV]:
+
+@ Symmetry 1 (A  ) :  2403.411     533.192     532.011     531.981     235.351
+@                      172.436     172.209     172.181      37.815      34.564
+@                       33.903      19.152      16.473      15.328      15.255
+@                       13.879      11.603       9.747       9.131       7.447
+@                        6.886
+
+  === End of HF-SCF KT output ===
+--------------------------------------------------------------------------------
+
+
+ CPU and wall time for SCF :       0.116       0.056
 
 
                        .-----------------------------------.
@@ -853,15 +941,64 @@ Calculating AOSUPINT
 
 @    Final HF energy:            -598.073924787070                 
 @    Nuclear repulsion:           156.536166830493
-@    Electronic energy:          -754.610091617563
+@    Electronic energy:          -754.610091617564
 
 @    Final gradient norm:           0.000000000097
 
  
-     Date and time (Linux)  : Thu Mar 22 14:52:34 2018
-     Host name              : adm-101499                              
+     Date and time (Linux)  : Wed Dec  9 12:02:54 2026
+     Host name              : sandbox                                 
 
-File label for MO orbitals:  22Mar18   FOCKDIIS
+
+      MO gross populations of atomic GTO shells >5.00D-03
+      Type:   MULPOP   
+
+MO number         1         2         3         4         5         6         7         8         9        10
+Occupation   2.000000  2.000000  2.000000  2.000000  2.000000  2.000000  2.000000  2.000000  2.000000  2.000000
+==========   ========  ========  ========  ========  ========  ========  ========  ========  ========  ========
+O      1s      0.0000    0.0000    0.9666    0.0347   -0.0005   -0.0007   -0.0002   -0.0000    0.2726    0.3806
+O      2px     0.0000   -0.0000    0.0000    0.0000   -0.0003   -0.0002   -0.0002   -0.0000    0.0287    0.0164
+O      2pz     0.0000   -0.0000    0.0000    0.0000   -0.0001   -0.0003    0.0000    0.0000    0.0066    0.0087
+O      1s      0.0000    0.0000    0.0347    0.9666   -0.0005   -0.0007   -0.0002   -0.0000    0.2727    0.3803
+O      2px     0.0000   -0.0000    0.0000    0.0000   -0.0003   -0.0002   -0.0002   -0.0000    0.0286    0.0164
+O      2pz     0.0000   -0.0000   -0.0000    0.0000   -0.0001   -0.0003    0.0000    0.0000    0.0067    0.0088
+O      1s     -0.0000    1.0016    0.0000    0.0000   -0.0000   -0.0000    0.0000   -0.0000    0.0000    0.0000
+S      1s      1.0000    0.0000   -0.0006   -0.0003    1.0014    0.0000    0.0004    0.0000    0.3320   -0.0000
+S      2px     0.0000   -0.0000   -0.0004   -0.0009    0.0000    1.0022    0.0000    0.0000    0.0000    0.1888
+S      2py     0.0000   -0.0000    0.0000    0.0000    0.0000    0.0000    0.0003    0.9999    0.0000    0.0000
+S      2pz     0.0000    0.0000   -0.0003   -0.0001    0.0004    0.0000    1.0002    0.0003    0.0521    0.0000
+
+MO number        11        12        13        14        15        16        17        18        19        20
+Occupation   2.000000  2.000000  2.000000  2.000000  2.000000  2.000000  2.000000  2.000000  2.000000  2.000000
+==========   ========  ========  ========  ========  ========  ========  ========  ========  ========  ========
+O      1s      0.0000    0.1549    0.0000    0.0010    0.0523    0.0925    0.0000    0.0000    0.0094    0.0014
+O      2px     0.0000    0.0272    0.0000    0.0032    0.1823    0.0547    0.0000    0.0000    0.3364    0.0005
+O      2py     0.0000    0.0000    0.0000    0.1680    0.0028    0.0000    0.0000    0.0000    0.0000    0.0000
+O      2pz    -0.0000    0.0413    0.0000    0.0008    0.0553    0.2349    0.0000    0.0001    0.1506    0.3886
+O      1s      0.0000    0.1555    0.0000    0.0010    0.0516    0.0927    0.0000    0.0000    0.0093    0.0015
+O      2px     0.0000    0.0273    0.0000    0.0032    0.1819    0.0553    0.0000    0.0000    0.3361    0.0005
+O      2py     0.0000    0.0000    0.0000    0.1685    0.0028    0.0000    0.0000    0.0000    0.0000    0.0000
+O      2pz    -0.0000    0.0413   -0.0000    0.0008    0.0560    0.2331    0.0000    0.0001    0.1507    0.3896
+O      1s      0.7539    0.0000    0.0000    0.0000    0.0000    0.0000    0.1491    0.0000    0.0000   -0.0000
+O      2px     0.0072    0.0000    0.3603    0.0000    0.0001    0.0000    0.1865    0.0249    0.0000    0.0000
+O      2py     0.0191    0.0000    0.1283    0.0000    0.0000    0.0000    0.4934    0.0268    0.0000    0.0000
+O      2pz     0.0001    0.0000    0.0248    0.0000    0.0000    0.0000    0.0023    0.9482    0.0000    0.0001
+S      1s      0.0000    0.4534    0.0000   -0.0000   -0.0012    0.0000    0.0000    0.0000    0.0000    0.0694
+S      2px     0.0000    0.0000    0.0000    0.0000    0.0000    0.2369    0.0000   -0.0000    0.0075    0.0000
+S      2py     0.0000    0.0000    0.0000    0.6470    0.0108    0.0000    0.0000    0.0000    0.0000    0.0000
+S      2pz     0.0000    0.0990    0.0000    0.0066    0.4053    0.0000    0.0000    0.0000    0.0000    0.1483
+H      1s      0.1099    0.0000    0.2433    0.0000    0.0000    0.0000    0.0843    0.0000    0.0000   -0.0000
+H      1s      0.1097    0.0000    0.2430    0.0000    0.0000    0.0000    0.0843    0.0000    0.0000    0.0000
+
+MO number        21
+Occupation   2.000000
+==========   ========
+O      2py     0.4995
+O      2py     0.5005
+
+      End of orbital population output
+
+File label for MO orbitals:   9Dec26   FOCKDIIS
 
  (Only coefficients > 0.0100 are printed.)
 
@@ -970,18 +1107,77 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
   25 H   :1s     0.0011  -0.0195   0.0195  -0.7839   0.8215
   26 H   :1s     0.0002  -0.0149   0.0112  -0.7825  -0.8234
 
-  Total CPU  time used in SIRIUS :   0.04 seconds
-  Total wall time used in SIRIUS :   0.05 seconds
+
+                       .------------------------------------.
+                       | --- SIRIUS Population Analysis --- |
+                       `------------------------------------'
+
+POPANA: Occupation of active orbitals:
+
+
+                       Energy analysis
+        ----------------------------------------------------------
+           Total energy                   -598.0739247871
+           Kinetic energy                  584.8957499277
+           Potential energy              -1182.9696747148
+           Nuclear repulsion energy        156.5361668305
+           -V/T                              2.022531
+        ----------------------------------------------------------
+
+
+      Total net, overlap, and gross populations, summed over all MOs
+      Type:   MULPOP   
+
+           O         O         O         S         H         H         Gross 
+
+ O         8.1955   -0.0098    0.0000    0.1545   -0.0000   -0.0000    8.3403
+ O        -0.0098    8.1987    0.0000    0.1540   -0.0000   -0.0000    8.3429
+ O         0.0000    0.0000    7.7351   -0.0000    0.2593    0.2595    8.2539
+ S         0.1545    0.1540   -0.0000   15.0083    0.0000    0.0000   15.3168
+ H        -0.0000   -0.0000    0.2593    0.0000    0.6614   -0.0471    0.8735
+ H        -0.0000   -0.0000    0.2595    0.0000   -0.0471    0.6603    0.8727
+
+      Total gross population of AO basis functions, summed over all MOs
+      distributed over AO types for each center
+      Type:   MULPOP   
+
+           O         O         O         S         H         H     
+
+      s    3.9290    3.9289    3.8093    5.7088    0.8735    0.8727
+
+   2px     1.2975    1.2971    1.1582    2.8685    0.0000    0.0000
+   2py     1.3405    1.3434    1.3354    3.3161    0.0000    0.0000
+   2pz     1.7733    1.7734    1.9510    3.4234    0.0000    0.0000
+      p    4.4113    4.4140    4.4446    9.6080    0.0000    0.0000
+
+    All    8.3403    8.3429    8.2539   15.3168    0.8735    0.8727
+
+
+      Total atomic gross populations
+      ------------------------------
+
+@    MULPOP   O      -0.34; O      -0.34; O      -0.25; S       0.68; H       0.13; H       0.13; 
+
+     Sum = total charge:   -0.0000
+
+
+      Dipole moment analysis
+      ----------------------
+
+
+         Electronic   -0.118566    0.189109   -5.285491
+         Nuclear       0.415436   -0.675585    4.976014
+         Total         0.296869   -0.486475   -0.309478
+
+               Total dipole moment (a.u.)  =   0.648511
+               Total dipole moment (Debye) =   1.648190
+
+  Total CPU  time used in SIRIUS :   0.15 seconds
+  Total wall time used in SIRIUS :   0.07 seconds
 
  
-     Date and time (Linux)  : Thu Mar 22 14:52:34 2018
-     Host name              : adm-101499                              
-
- NOTE:    1 informational messages have been issued.
- Check output, result, and error files for "INFO".
-
- NOTE:    1 warnings have been issued.
- Check output, result, and error files for "WARNING".
+     Date and time (Linux)  : Wed Dec  9 12:02:54 2026
+     Host name              : sandbox                                 
 
 
                      .---------------------------------------.
@@ -1013,12 +1209,6 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
  Freezing HF-orbital   3 of symmetry   1 and with orbital energy  -19.5511
  In total frozen-core per symmetry-class:  3
  
-
-
- CCR12 ANSATZ =   0
-
- CCR12 APPROX =   0
-
    
 
  *******************************************************************
@@ -1038,21 +1228,27 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
           Number of t2 amplitudes                 :      4095
           Total number of amplitudes in ccsd      :      4185
 
- Iter.  1: Coupled cluster MP2   energy :    -598.3192338200518634
- Iter.  1: Coupled cluster CC2   energy :    -598.3175899388744483
- Iter.  2: Coupled cluster CC2   energy :    -598.3388388132131013
- Iter.  3: Coupled cluster CC2   energy :    -598.3523764053550167
- Iter.  4: Coupled cluster CC2   energy :    -598.3547856046234301
- Iter.  5: Coupled cluster CC2   energy :    -598.3559221231106449
+ Iter.  1: Coupled cluster MP2   energy :    -598.3192338200520908
+ Time for start-up - cpu wall:   1.1790000000000411E-003   9.9992752075195312E-004
+ Iter.  1: Coupled cluster CC2   energy :    -598.3175899388749031
+ Time for iteration - cpu wall :   3.6656999999999995E-002   9.0000629425048828E-003
+ Iter.  2: Coupled cluster CC2   energy :    -598.3388396285126873
+ Time for iteration - cpu wall :   3.7834000000000034E-002   9.9999904632568359E-003
+ Iter.  3: Coupled cluster CC2   energy :    -598.3523713657912140
+ Time for iteration - cpu wall :   3.7369000000000041E-002   9.9999904632568359E-003
+ Iter.  4: Coupled cluster CC2   energy :    -598.3547799459555563
+ Time for iteration - cpu wall :   4.2420000000000013E-002   1.1000037193298340E-002
+ Iter.  5: Coupled cluster CC2   energy :    -598.3559155763003901
+ Time for iteration - cpu wall :   4.7467999999999955E-002   1.1999964714050293E-002
 
  CC2  energy will not be converged further
 
- right now in CCSLV calc.
+ right now in CCSLV/PE-CC calc.
  Accumulated inner iterations at this point are     5
 
- CC2   energy converged to within   0.10D-08 is         -598.355922123111
- Final 2-norm of the CC vector function:  4.11030606D-03
-  Change in norm^2 of T-amplitudes in this solvent it.:  0.18995791040282484     
+ CC2   energy converged to within   0.10D-08 is         -598.355915576300
+ Final 2-norm of the CC vector function:  4.10984734D-03
+  Change in norm^2 of T-amplitudes in this solvent it.:  0.18992618328287483     
 
 
 
@@ -1083,15 +1279,19 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
                          ! Coupled Cluster model is: CC2 !
                          +-------------------------------+
 
- RPA: call cceq_str
- RPA: exit cceq_str
-  CCSLV: We stop for now though not fully converged yet
+ CCSLV/PE: We stop for now though not fully converged yet
   Accumulated inner iterations are:          10
-  Change in norm^2 of L-amplitudes in this ccmm it.:   1.1363859548239963     
- Total <Lambda|H|CC> energy:   -598.35657273093830     
-            The singles contribution is:            -0.0002976203
-            The doubles contribution is:            -0.0003529875
- CCFOP: call CC_D1AO to recalc the 1e Density
+  Change in norm^2 of L-amplitudes in this ccmm it.:   1.1362342877789937     
+  Time used in LR=R       is       0.12 seconds
+ Total <Lambda|H|CC> energy:   -598.35656623555951     
+            The singles contribution is:            -0.0002973132
+            The doubles contribution is:            -0.0003533461
+
+
+                           +----------------------------+
+                           ! Calling CC_QM3 from CC_FOP !
+                           +----------------------------+
+
    
 
  *****************************************************************
@@ -1104,11 +1304,11 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
                          +-------------------------------+
 
       QM3 induced Dipole vector converged in  11 iterations.
-      Final norm2 of QM3 induced dipole moment vector:    0.253612469631604
+      Final norm2 of QM3 induced dipole moment vector:    0.253551706109729
 
 
- E(QM/MM) contribution in iteration  0:           -0.0101703571
- CC energy in the  current CCMM iteration:      -598.3667430880
+ E(QM/MM) contribution in iteration  0:           -0.0101613011
+ CC energy in the  current CCMM iteration:      -598.3667275366
  CC energy in the previous CCMM iteration:         0.0000000000
  Change in Total energy in this CCMM it.:         -0.598367E+03
 
@@ -1136,9 +1336,9 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
 
                  au               Debye          C m (/(10**-30)
 
-      x      0.37436380         0.95153781         3.17398848
-      y     -0.44295243        -1.12587271        -3.75550711
-      z      0.09977722         0.25360837         0.84594646
+      x      0.37538851         0.95414235         3.18267630
+      y     -0.44268975        -1.12520504        -3.75328000
+      z      0.12035204         0.30590435         1.02038708
 
 
    
@@ -1160,21 +1360,27 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
           Number of t2 amplitudes                 :      4095
           Total number of amplitudes in ccsd      :      4185
 
- Iter.  1: Coupled cluster RSTAR energy :    -598.3559221231106449
- Iter.  1: Coupled cluster CC2   energy :    -598.3557806850103589
- Iter.  2: Coupled cluster CC2   energy :    -598.3557355725898788
- Iter.  3: Coupled cluster CC2   energy :    -598.3557246303012107
- Iter.  4: Coupled cluster CC2   energy :    -598.3557334502776257
- Iter.  5: Coupled cluster CC2   energy :    -598.3557462782937364
+ Iter.  1: Coupled cluster RSTAR energy :    -598.3559155763003901
+ Time for start-up - cpu wall:   2.2600000000005949E-004   0.0000000000000000     
+ Iter.  1: Coupled cluster CC2   energy :    -598.3557729347631948
+ Time for iteration - cpu wall :   4.1549999999999976E-002   1.1999964714050293E-002
+ Iter.  2: Coupled cluster CC2   energy :    -598.3557332134136004
+ Time for iteration - cpu wall :   5.8959999999999901E-002   1.4999985694885254E-002
+ Iter.  3: Coupled cluster CC2   energy :    -598.3557218760507794
+ Time for iteration - cpu wall :   5.1382000000000039E-002   1.4000058174133301E-002
+ Iter.  4: Coupled cluster CC2   energy :    -598.3557307251214752
+ Time for iteration - cpu wall :   4.7962000000000060E-002   1.1999964714050293E-002
+ Iter.  5: Coupled cluster CC2   energy :    -598.3557436020917066
+ Time for iteration - cpu wall :   4.6791999999999945E-002   1.3000011444091797E-002
 
  CC2  energy will not be converged further
 
- right now in CCSLV calc.
+ right now in CCSLV/PE-CC calc.
  Accumulated inner iterations at this point are    15
 
- CC2   energy converged to within   0.10D-08 is         -598.355746278294
- Final 2-norm of the CC vector function:  6.86551145D-05
-  Change in norm^2 of T-amplitudes in this solvent it.:   5.2627636765084640E-005
+ CC2   energy converged to within   0.10D-08 is         -598.355743602092
+ Final 2-norm of the CC vector function:  6.84603617D-05
+  Change in norm^2 of T-amplitudes in this solvent it.:   4.7094940492348192E-005
 
 
 
@@ -1205,17 +1411,20 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
                          ! Coupled Cluster model is: CC2 !
                          +-------------------------------+
 
- RPA: call cceq_str
  Vector nr.  1 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       L0  vector
- RPA: exit cceq_str
-  CCSLV: We stop for now though not fully converged yet
+ CCSLV/PE: We stop for now though not fully converged yet
   Accumulated inner iterations are:          20
-  Change in norm^2 of L-amplitudes in this ccmm it.:   8.3317425272566581E-005
- Total <Lambda|H|CC> energy:   -598.35482486795695     
-            The singles contribution is:             0.0013391612
-            The doubles contribution is:            -0.0004177509
- CCFOP: call CC_D1AO to recalc the 1e Density
+  Change in norm^2 of L-amplitudes in this ccmm it.:   5.1055526059107237E-005
+ Total <Lambda|H|CC> energy:   -598.35482295025020     
+            The singles contribution is:             0.0013385192
+            The doubles contribution is:            -0.0004178674
+
+
+                           +----------------------------+
+                           ! Calling CC_QM3 from CC_FOP !
+                           +----------------------------+
+
    
 
  *****************************************************************
@@ -1228,13 +1437,13 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
                          +-------------------------------+
 
       QM3 induced Dipole vector converged in   9 iterations.
-      Final norm2 of QM3 induced dipole moment vector:    0.257973072716800
+      Final norm2 of QM3 induced dipole moment vector:    0.257933196170999
 
 
- E(QM/MM) contribution in iteration  1:           -0.0109399012
- CC energy in the  current CCMM iteration:      -598.3657647691
- CC energy in the previous CCMM iteration:      -598.3667430880
- Change in Total energy in this CCMM it.:          0.978319E-03
+ E(QM/MM) contribution in iteration  1:           -0.0109344854
+ CC energy in the  current CCMM iteration:      -598.3657574357
+ CC energy in the previous CCMM iteration:      -598.3667275366
+ Change in Total energy in this CCMM it.:          0.970101E-03
 
 
  *****************************************************************
@@ -1260,9 +1469,9 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
 
                  au               Debye          C m (/(10**-30)
 
-      x      0.39772957         1.01092766         3.37209170
-      y     -0.43886955        -1.11549506        -3.72089102
-      z      0.09488646         0.24117732         0.80448095
+      x      0.39824126         1.01222826         3.37643003
+      y     -0.43861744        -1.11485425        -3.71875350
+      z      0.11527284         0.29299431         0.97732381
 
 
    
@@ -1284,21 +1493,27 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
           Number of t2 amplitudes                 :      4095
           Total number of amplitudes in ccsd      :      4185
 
- Iter.  1: Coupled cluster RSTAR energy :    -598.3557462782937364
- Iter.  1: Coupled cluster CC2   energy :    -598.3557431934203805
- Iter.  2: Coupled cluster CC2   energy :    -598.3557434758870386
- Iter.  3: Coupled cluster CC2   energy :    -598.3557444739174116
- Iter.  4: Coupled cluster CC2   energy :    -598.3557460216812842
- Iter.  5: Coupled cluster CC2   energy :    -598.3557468818193001
+ Iter.  1: Coupled cluster RSTAR energy :    -598.3557436020917066
+ Time for start-up - cpu wall:   2.9799999999990945E-004   1.0000467300415039E-003
+ Iter.  1: Coupled cluster CC2   energy :    -598.3557403411987252
+ Time for iteration - cpu wall :   6.5564000000000178E-002   1.9999980926513672E-002
+ Iter.  2: Coupled cluster CC2   energy :    -598.3557408326722680
+ Time for iteration - cpu wall :   8.2822000000000173E-002   2.3000001907348633E-002
+ Iter.  3: Coupled cluster CC2   energy :    -598.3557417687627549
+ Time for iteration - cpu wall :  0.12834199999999996        3.6999940872192383E-002
+ Iter.  4: Coupled cluster CC2   energy :    -598.3557433476747747
+ Time for iteration - cpu wall :   7.5898000000000021E-002   1.9999980926513672E-002
+ Iter.  5: Coupled cluster CC2   energy :    -598.3557441858591801
+ Time for iteration - cpu wall :   6.6899999999999959E-002   1.8000125885009766E-002
 
  CC2  energy will not be converged further
 
- right now in CCSLV calc.
+ right now in CCSLV/PE-CC calc.
  Accumulated inner iterations at this point are    25
 
- CC2   energy converged to within   0.10D-08 is         -598.355746881819
- Final 2-norm of the CC vector function:  3.72414455D-06
-  Change in norm^2 of T-amplitudes in this solvent it.:   3.1687328938878601E-005
+ CC2   energy converged to within   0.10D-08 is         -598.355744185859
+ Final 2-norm of the CC vector function:  3.69103839D-06
+  Change in norm^2 of T-amplitudes in this solvent it.:   3.1228653122827854E-005
 
 
 
@@ -1329,17 +1544,20 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
                          ! Coupled Cluster model is: CC2 !
                          +-------------------------------+
 
- RPA: call cceq_str
  Vector nr.  1 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       L0  vector
- RPA: exit cceq_str
-  CCSLV: We stop for now though not fully converged yet
+ CCSLV/PE: We stop for now though not fully converged yet
   Accumulated inner iterations are:          30
-  Change in norm^2 of L-amplitudes in this ccmm it.:   6.1585265448860227E-005
- Total <Lambda|H|CC> energy:   -598.35478067928591     
-            The singles contribution is:             0.0013735304
-            The doubles contribution is:            -0.0004073278
- CCFOP: call CC_D1AO to recalc the 1e Density
+  Change in norm^2 of L-amplitudes in this ccmm it.:   5.8710325382405060E-005
+ Total <Lambda|H|CC> energy:   -598.35477861091010     
+            The singles contribution is:             0.0013729524
+            The doubles contribution is:            -0.0004073775
+
+
+                           +----------------------------+
+                           ! Calling CC_QM3 from CC_FOP !
+                           +----------------------------+
+
    
 
  *****************************************************************
@@ -1352,13 +1570,13 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
                          +-------------------------------+
 
       QM3 induced Dipole vector converged in   8 iterations.
-      Final norm2 of QM3 induced dipole moment vector:    0.258145766593185
+      Final norm2 of QM3 induced dipole moment vector:    0.258107678987951
 
 
- E(QM/MM) contribution in iteration  2:           -0.0109700157
- CC energy in the  current CCMM iteration:      -598.3657506950
- CC energy in the previous CCMM iteration:      -598.3657647691
- Change in Total energy in this CCMM it.:          0.140741E-04
+ E(QM/MM) contribution in iteration  2:           -0.0109649168
+ CC energy in the  current CCMM iteration:      -598.3657435277
+ CC energy in the previous CCMM iteration:      -598.3657574357
+ Change in Total energy in this CCMM it.:          0.139079E-04
 
 
  *****************************************************************
@@ -1384,9 +1602,9 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
 
                  au               Debye          C m (/(10**-30)
 
-      x      0.39872834         1.01346630         3.38055969
-      y     -0.43871727        -1.11510800        -3.71959992
-      z      0.09467207         0.24063239         0.80266326
+      x      0.39923872         1.01476355         3.38488685
+      y     -0.43846506        -1.11446696        -3.71746162
+      z      0.11505078         0.29242989         0.97544110
 
 
    
@@ -1408,21 +1626,27 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
           Number of t2 amplitudes                 :      4095
           Total number of amplitudes in ccsd      :      4185
 
- Iter.  1: Coupled cluster RSTAR energy :    -598.3557468818193001
- Iter.  1: Coupled cluster CC2   energy :    -598.3557467411998232
- Iter.  2: Coupled cluster CC2   energy :    -598.3557465708041718
- Iter.  3: Coupled cluster CC2   energy :    -598.3557465814562875
- Iter.  4: Coupled cluster CC2   energy :    -598.3557465784780334
- Iter.  5: Coupled cluster CC2   energy :    -598.3557465602334560
+ Iter.  1: Coupled cluster RSTAR energy :    -598.3557441858591801
+ Time for start-up - cpu wall:   3.4000000000000696E-004   0.0000000000000000     
+ Iter.  1: Coupled cluster CC2   energy :    -598.3557440448321358
+ Time for iteration - cpu wall :   5.8142000000000138E-002   1.6999959945678711E-002
+ Iter.  2: Coupled cluster CC2   energy :    -598.3557438707389338
+ Time for iteration - cpu wall :   5.9292000000000122E-002   1.6000032424926758E-002
+ Iter.  3: Coupled cluster CC2   energy :    -598.3557438824295787
+ Time for iteration - cpu wall :   6.2327999999999939E-002   1.5999913215637207E-002
+ Iter.  4: Coupled cluster CC2   energy :    -598.3557438765444658
+ Time for iteration - cpu wall :   5.9464000000000183E-002   1.4999985694885254E-002
+ Iter.  5: Coupled cluster CC2   energy :    -598.3557438547962875
+ Time for iteration - cpu wall :   6.8889999999999674E-002   1.9000053405761719E-002
 
  CC2  energy will not be converged further
 
- right now in CCSLV calc.
+ right now in CCSLV/PE-CC calc.
  Accumulated inner iterations at this point are    35
 
- CC2   energy converged to within   0.10D-08 is         -598.355746560233
- Final 2-norm of the CC vector function:  2.89283630D-07
-  Change in norm^2 of T-amplitudes in this solvent it.:   2.5785426374658194E-007
+ CC2   energy converged to within   0.10D-08 is         -598.355743854796
+ Final 2-norm of the CC vector function:  2.85996906D-07
+  Change in norm^2 of T-amplitudes in this solvent it.:   2.0776226139496146E-007
 
 
 
@@ -1453,17 +1677,20 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
                          ! Coupled Cluster model is: CC2 !
                          +-------------------------------+
 
- RPA: call cceq_str
  Vector nr.  1 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       L0  vector
- RPA: exit cceq_str
-  CCSLV: We stop for now though not fully converged yet
+ CCSLV/PE: We stop for now though not fully converged yet
   Accumulated inner iterations are:          40
-  Change in norm^2 of L-amplitudes in this ccmm it.:   6.2759909469356501E-007
- Total <Lambda|H|CC> energy:   -598.35477857647129     
-            The singles contribution is:             0.0013751998
-            The doubles contribution is:            -0.0004072160
- CCFOP: call CC_D1AO to recalc the 1e Density
+  Change in norm^2 of L-amplitudes in this ccmm it.:   6.2678150181127990E-007
+ Total <Lambda|H|CC> energy:   -598.35477652781606     
+            The singles contribution is:             0.0013746434
+            The doubles contribution is:            -0.0004073165
+
+
+                           +----------------------------+
+                           ! Calling CC_QM3 from CC_FOP !
+                           +----------------------------+
+
    
 
  *****************************************************************
@@ -1476,13 +1703,13 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
                          +-------------------------------+
 
       QM3 induced Dipole vector converged in   6 iterations.
-      Final norm2 of QM3 induced dipole moment vector:    0.258152485266347
+      Final norm2 of QM3 induced dipole moment vector:    0.258114507325910
 
 
- E(QM/MM) contribution in iteration  3:           -0.0109711730
- CC energy in the  current CCMM iteration:      -598.3657497494
- CC energy in the previous CCMM iteration:      -598.3657506950
- Change in Total energy in this CCMM it.:          0.945564E-06
+ E(QM/MM) contribution in iteration  3:           -0.0109660936
+ CC energy in the  current CCMM iteration:      -598.3657426214
+ CC energy in the previous CCMM iteration:      -598.3657435277
+ Change in Total energy in this CCMM it.:          0.906367E-06
 
 
  *****************************************************************
@@ -1508,9 +1735,9 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
 
                  au               Debye          C m (/(10**-30)
 
-      x      0.39876799         1.01356707         3.38089582
-      y     -0.43871657        -1.11510623        -3.71959401
-      z      0.09466208         0.24060698         0.80257851
+      x      0.39927908         1.01486613         3.38522902
+      y     -0.43846446        -1.11446543        -3.71745653
+      z      0.11504047         0.29240368         0.97535371
 
 
    
@@ -1532,15 +1759,20 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
           Number of t2 amplitudes                 :      4095
           Total number of amplitudes in ccsd      :      4185
 
- Iter.  1: Coupled cluster RSTAR energy :    -598.3557465602334560
- Iter.  1: Coupled cluster CC2   energy :    -598.3557465634661412
- Iter.  2: Coupled cluster CC2   energy :    -598.3557465529953561
- Iter.  3: Coupled cluster CC2   energy :    -598.3557465562918196
- Iter.  4: Coupled cluster CC2   energy :    -598.3557465557607884
+ Iter.  1: Coupled cluster RSTAR energy :    -598.3557438547962875
+ Time for start-up - cpu wall:   2.3700000000026478E-004   1.0000467300415039E-003
+ Iter.  1: Coupled cluster CC2   energy :    -598.3557438593135203
+ Time for iteration - cpu wall :   5.8711999999999875E-002   1.6999959945678711E-002
+ Iter.  2: Coupled cluster CC2   energy :    -598.3557438485074726
+ Time for iteration - cpu wall :   6.3991999999999827E-002   1.6000032424926758E-002
+ Iter.  3: Coupled cluster CC2   energy :    -598.3557438522810799
+ Time for iteration - cpu wall :   6.2619999999999898E-002   1.5999913215637207E-002
+ Iter.  4: Coupled cluster CC2   energy :    -598.3557438518359959
+ Time for iteration - cpu wall :   6.5418000000000198E-002   1.8000006675720215E-002
 
- CC2   energy converged to within   0.10D-08 is         -598.355746555761
- Final 2-norm of the CC vector function:  1.77616056D-08
-  Change in norm^2 of T-amplitudes in this solvent it.:   2.0192662070206424E-008
+ CC2   energy converged to within   0.10D-08 is         -598.355743851836
+ Final 2-norm of the CC vector function:  1.82085816D-08
+  Change in norm^2 of T-amplitudes in this solvent it.:   2.1570802088977103E-008
 
 
 
@@ -1571,17 +1803,20 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
                          ! Coupled Cluster model is: CC2 !
                          +-------------------------------+
 
- RPA: call cceq_str
  Vector nr.  1 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       L0  vector
- RPA: exit cceq_str
-  CCSLV: We stop for now though not fully converged yet
+ CCSLV/PE: We stop for now though not fully converged yet
   Accumulated inner iterations are:          49
-  Change in norm^2 of L-amplitudes in this ccmm it.:   2.2396688348358396E-007
- Total <Lambda|H|CC> energy:   -598.35477857016201     
-            The singles contribution is:             0.0013752230
-            The doubles contribution is:            -0.0004072374
- CCFOP: call CC_D1AO to recalc the 1e Density
+  Change in norm^2 of L-amplitudes in this ccmm it.:   2.0914268583638318E-007
+ Total <Lambda|H|CC> energy:   -598.35477652444229     
+            The singles contribution is:             0.0013746671
+            The doubles contribution is:            -0.0004073397
+
+
+                           +----------------------------+
+                           ! Calling CC_QM3 from CC_FOP !
+                           +----------------------------+
+
    
 
  *****************************************************************
@@ -1594,13 +1829,13 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
                          +-------------------------------+
 
       QM3 induced Dipole vector converged in   4 iterations.
-      Final norm2 of QM3 induced dipole moment vector:    0.258152686747593
+      Final norm2 of QM3 induced dipole moment vector:    0.258114714389576
 
 
- E(QM/MM) contribution in iteration  4:           -0.0109712065
- CC energy in the  current CCMM iteration:      -598.3657497766
- CC energy in the previous CCMM iteration:      -598.3657497494
- Change in Total energy in this CCMM it.:         -0.271976E-07
+ E(QM/MM) contribution in iteration  4:           -0.0109661280
+ CC energy in the  current CCMM iteration:      -598.3657426525
+ CC energy in the previous CCMM iteration:      -598.3657426214
+ Change in Total energy in this CCMM it.:         -0.310758E-07
 
 
  *****************************************************************
@@ -1626,9 +1861,9 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
 
                  au               Debye          C m (/(10**-30)
 
-      x      0.39876940         1.01357065         3.38090776
-      y     -0.43871694        -1.11510717        -3.71959713
-      z      0.09466186         0.24060643         0.80257668
+      x      0.39928049         1.01486971         3.38524096
+      y     -0.43846484        -1.11446639        -3.71745973
+      z      0.11504023         0.29240308         0.97535168
 
 
    
@@ -1650,12 +1885,14 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
           Number of t2 amplitudes                 :      4095
           Total number of amplitudes in ccsd      :      4185
 
- Iter.  1: Coupled cluster RSTAR energy :    -598.3557465557607884
- Iter.  1: Coupled cluster CC2   energy :    -598.3557465555207955
+ Iter.  1: Coupled cluster RSTAR energy :    -598.3557438518359959
+ Time for start-up - cpu wall:   2.3299999999970566E-004   0.0000000000000000     
+ Iter.  1: Coupled cluster CC2   energy :    -598.3557438515725835
+ Time for iteration - cpu wall :   5.9484000000000314E-002   1.8000006675720215E-002
 
- CC2   energy converged to within   0.10D-08 is         -598.355746555521
- Final 2-norm of the CC vector function:  1.42813089D-08
-  Change in norm^2 of T-amplitudes in this solvent it.:  -5.2248205761884492E-011
+ CC2   energy converged to within   0.10D-08 is         -598.355743851573
+ Final 2-norm of the CC vector function:  1.45866494D-08
+  Change in norm^2 of T-amplitudes in this solvent it.:  -2.4984320168286445E-011
 
 
 
@@ -1686,17 +1923,20 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
                          ! Coupled Cluster model is: CC2 !
                          +-------------------------------+
 
- RPA: call cceq_str
  Vector nr.  1 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       L0  vector
- RPA: exit cceq_str
-  CCSLV: We stop for now though not fully converged yet
+ CCSLV/PE: We stop for now though not fully converged yet
   Accumulated inner iterations are:          55
-  Change in norm^2 of L-amplitudes in this ccmm it.:  -4.1045870924349970E-008
- Total <Lambda|H|CC> energy:   -598.35477856983186     
-            The singles contribution is:             0.0013752246
-            The doubles contribution is:            -0.0004072389
- CCFOP: call CC_D1AO to recalc the 1e Density
+  Change in norm^2 of L-amplitudes in this ccmm it.:  -4.1824937735412959E-008
+ Total <Lambda|H|CC> energy:   -598.35477652396992     
+            The singles contribution is:             0.0013746688
+            The doubles contribution is:            -0.0004073412
+
+
+                           +----------------------------+
+                           ! Calling CC_QM3 from CC_FOP !
+                           +----------------------------+
+
    
 
  *****************************************************************
@@ -1709,13 +1949,13 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
                          +-------------------------------+
 
       QM3 induced Dipole vector converged in   2 iterations.
-      Final norm2 of QM3 induced dipole moment vector:    0.258152692403082
+      Final norm2 of QM3 induced dipole moment vector:    0.258114720196031
 
 
- E(QM/MM) contribution in iteration  5:           -0.0109712075
- CC energy in the  current CCMM iteration:      -598.3657497773
- CC energy in the previous CCMM iteration:      -598.3657497766
- Change in Total energy in this CCMM it.:         -0.661089E-09
+ E(QM/MM) contribution in iteration  5:           -0.0109661290
+ CC energy in the  current CCMM iteration:      -598.3657426530
+ CC energy in the previous CCMM iteration:      -598.3657426525
+ Change in Total energy in this CCMM it.:         -0.543196E-09
 
 
  *****************************************************************
@@ -1741,9 +1981,9 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
 
                  au               Debye          C m (/(10**-30)
 
-      x      0.39876943         1.01357072         3.38090801
-      y     -0.43871694        -1.11510716        -3.71959712
-      z      0.09466185         0.24060640         0.80257655
+      x      0.39928051         1.01486977         3.38524117
+      y     -0.43846484        -1.11446638        -3.71745971
+      z      0.11504021         0.29240304         0.97535156
 
 
    
@@ -1765,12 +2005,14 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
           Number of t2 amplitudes                 :      4095
           Total number of amplitudes in ccsd      :      4185
 
- Iter.  1: Coupled cluster RSTAR energy :    -598.3557465555207955
- Iter.  1: Coupled cluster CC2   energy :    -598.3557465553919883
+ Iter.  1: Coupled cluster RSTAR energy :    -598.3557438515725835
+ Time for start-up - cpu wall:   3.0299999999972016E-004   0.0000000000000000     
+ Iter.  1: Coupled cluster CC2   energy :    -598.3557438514743581
+ Time for iteration - cpu wall :   5.9629000000000154E-002   1.8000006675720215E-002
 
- CC2   energy converged to within   0.10D-08 is         -598.355746555392
- Final 2-norm of the CC vector function:  8.22750580D-09
-  Change in norm^2 of T-amplitudes in this solvent it.:   1.0386683180207967E-010
+ CC2   energy converged to within   0.10D-08 is         -598.355743851474
+ Final 2-norm of the CC vector function:  8.35749049D-09
+  Change in norm^2 of T-amplitudes in this solvent it.:   1.3981565905041293E-010
 
 
 
@@ -1801,15 +2043,18 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
                          ! Coupled Cluster model is: CC2 !
                          +-------------------------------+
 
- RPA: call cceq_str
  Vector nr.  1 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       L0  vector
- RPA: exit cceq_str
-  Change in norm^2 of L-amplitudes in this ccmm it.:   1.9976791332254606E-009
- Total <Lambda|H|CC> energy:   -598.35477856964758     
-            The singles contribution is:             0.0013752248
-            The doubles contribution is:            -0.0004072390
- CCFOP: call CC_D1AO to recalc the 1e Density
+  Change in norm^2 of L-amplitudes in this ccmm it.:   1.9579646792777794E-009
+ Total <Lambda|H|CC> energy:   -598.35477652385975     
+            The singles contribution is:             0.0013746690
+            The doubles contribution is:            -0.0004073414
+
+
+                           +----------------------------+
+                           ! Calling CC_QM3 from CC_FOP !
+                           +----------------------------+
+
    
 
  *****************************************************************
@@ -1822,13 +2067,13 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
                          +-------------------------------+
 
       QM3 induced Dipole vector converged in   2 iterations.
-      Final norm2 of QM3 induced dipole moment vector:    0.258152693279801
+      Final norm2 of QM3 induced dipole moment vector:    0.258114721084695
 
 
- E(QM/MM) contribution in iteration  6:           -0.0109712076
- CC energy in the  current CCMM iteration:      -598.3657497772
- CC energy in the previous CCMM iteration:      -598.3657497773
- Change in Total energy in this CCMM it.:          0.472937E-10
+ E(QM/MM) contribution in iteration  6:           -0.0109661292
+ CC energy in the  current CCMM iteration:      -598.3657426530
+ CC energy in the previous CCMM iteration:      -598.3657426530
+ Change in Total energy in this CCMM it.:         -0.295586E-10
 
 
 
@@ -1838,13 +2083,13 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
  ------------------------------------------------------------------------
  |  Eelec = Sum_n,s[ (Q_n*Q_s)/|R_n - R_s| ]        |       -0.03404007 |
  ------------------------------------------------------------------------
- |  Epol  = - 1/2*Sum_a[ MYind_a*E^site_a ]         |       -0.00931197 |
+ |  Epol  = - 1/2*Sum_a[ MYind_a*E^site_a ]         |       -0.00931195 |
  ------------------------------------------------------------------------
  |  Evdw  = Sum_a[ A_ma/|R_ma|^12 - B_ma/|R_ma|^6 ] |        0.00000000 |
  ------------------------------------------------------------------------
  |**************************************************|*******************|
  ------------------------------------------------------------------------
- |  E(MM/MM) = Eelec + Epol + Evdw                  |       -0.04335204 |
+ |  E(MM/MM) = Eelec + Epol + Evdw                  |       -0.04335202 |
  ------------------------------------------------------------------------
 
 
@@ -1853,13 +2098,13 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
  +======================================================================+
  |      Eelec      |      Epol       |      Evdw       |    E(QM/MM)    |
  +----------------------------------------------------------------------+
- |   -0.0091001911 |   -0.0018710165 |    0.0000000000 |  -0.0109712076 |
+ |   -0.0090967893 |   -0.0018693399 |    0.0000000000 |  -0.0109661292 |
  +----------------------------------------------------------------------+
  +======================================================================+
  +----------------------------------------------------------------------+
  |  <L|H(vac)|CC>  | <H(qm)+H(qmmm)> | Delta E(mm/mm)  | E_rep          |
  +----------------------------------------------------------------------+
- | -598.3547785696 | -598.3657497772 |    0.0001334976 |   0.0000000000 |
+ | -598.3547765239 | -598.3657426530 |    0.0001335155 |   0.0000000000 |
  +======================================================================+
 
 
@@ -1892,9 +2137,9 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
 
                  au               Debye          C m (/(10**-30)
 
-      x      0.39876943         1.01357074         3.38090806
-      y     -0.43871694        -1.11510716        -3.71959712
-      z      0.09466184         0.24060639         0.80257654
+      x      0.39928052         1.01486980         3.38524125
+      y     -0.43846484        -1.11446639        -3.71745972
+      z      0.11504021         0.29240304         0.97535155
 
 
      
@@ -2111,251 +2356,223 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
    will be performed.
 
 
- RPA: call cceq_str
  Vector nr.  1 of type R1  and symmetry  1 was not found on file.
  Vector nr.  2 of type R1  and symmetry  1 was not found on file.
  Vector nr.  3 of type R1  and symmetry  1 was not found on file.
- RPA: exit cceq_str
- RPA: call cceq_str
  Vector nr.  1 of type L1  and symmetry  1 was not found on file.
  Vector nr.  2 of type L1  and symmetry  1 was not found on file.
  Vector nr.  3 of type L1  and symmetry  1 was not found on file.
- RPA: exit cceq_str
-  CCSLV: We stop for now though not fully converged yet
+ CCSLV/PE: We stop for now though not fully converged yet
   Accumulated inner iterations are:         127
 
 
  Testing R1 list: 
 
  List nr.  Label     Symmetry      Frequency      T1-norm        T2-norm
-     1     XDIPLEN      1         0.0000000000   7.0271781853   1.2043485784
-     2     YDIPLEN      1         0.0000000000   3.0075973361   0.2664063547
-     3     ZDIPLEN      1         0.0000000000   1.8461649454   0.2970982458
+     1     XDIPLEN      1         0.0000000000   7.0275606902   1.2039259553
+     2     YDIPLEN      1         0.0000000000   3.0077186283   0.2663333761
+     3     ZDIPLEN      1         0.0000000000   1.8461436541   0.2969957486
 
 
  Testing L1 list: 
 
  List nr.  Label     Symmetry      Frequency      T1-norm        T2-norm
-     1     XDIPLEN      1         0.0000000000  11.0593150087   4.0686492556
-     2     YDIPLEN      1         0.0000000000   8.1264349995   1.1465366109
-     3     ZDIPLEN      1         0.0000000000   4.8532851614   2.7138673599
+     1     XDIPLEN      1         0.0000000000  11.0567276555   4.0678014685
+     2     YDIPLEN      1         0.0000000000   8.1269741016   1.1463595430
+     3     ZDIPLEN      1         0.0000000000   4.8531701947   2.7129163138
   Solvent 1-order response equations not converged in           1  solvent iterations
   A New iteration starts 
- RPA: call cceq_str
  Vector nr.  1 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       R1  vector
  Vector nr.  2 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       R1  vector
  Vector nr.  3 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       R1  vector
- RPA: exit cceq_str
- RPA: call cceq_str
  Vector nr.  1 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       L1  vector
  Vector nr.  2 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       L1  vector
  Vector nr.  3 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       L1  vector
- RPA: exit cceq_str
-  CCSLV: We stop for now though not fully converged yet
+ CCSLV/PE: We stop for now though not fully converged yet
   Accumulated inner iterations are:         185
 
 
  Testing R1 list: 
 
  List nr.  Label     Symmetry      Frequency      T1-norm        T2-norm
-     1     XDIPLEN      1         0.0000000000   7.0673435890   1.2043717794
-     2     YDIPLEN      1         0.0000000000   3.0138900581   0.2665597555
-     3     ZDIPLEN      1         0.0000000000   1.8503143328   0.2973678487
+     1     XDIPLEN      1         0.0000000000   7.0677195753   1.2039499670
+     2     YDIPLEN      1         0.0000000000   3.0140114894   0.2664867576
+     3     ZDIPLEN      1         0.0000000000   1.8502927278   0.2972652816
 
 
  Testing L1 list: 
 
  List nr.  Label     Symmetry      Frequency      T1-norm        T2-norm
-     1     XDIPLEN      1         0.0000000000  11.0568877168   4.0775726056
-     2     YDIPLEN      1         0.0000000000   8.1734683887   1.1403098742
-     3     ZDIPLEN      1         0.0000000000   4.8519212922   2.7121072899
+     1     XDIPLEN      1         0.0000000000  11.0542645318   4.0767305861
+     2     YDIPLEN      1         0.0000000000   8.1739847415   1.1401360242
+     3     ZDIPLEN      1         0.0000000000   4.8518048959   2.7111585480
   Solvent 1-order response equations not converged in           2  solvent iterations
   A New iteration starts 
- RPA: call cceq_str
  Vector nr.  1 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       R1  vector
  Vector nr.  2 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       R1  vector
  Vector nr.  3 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       R1  vector
- RPA: exit cceq_str
- RPA: call cceq_str
  Vector nr.  1 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       L1  vector
  Vector nr.  2 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       L1  vector
  Vector nr.  3 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       L1  vector
- RPA: exit cceq_str
-  CCSLV: We stop for now though not fully converged yet
+ CCSLV/PE: We stop for now though not fully converged yet
   Accumulated inner iterations are:         226
 
 
  Testing R1 list: 
 
  List nr.  Label     Symmetry      Frequency      T1-norm        T2-norm
-     1     XDIPLEN      1         0.0000000000   7.0672133952   1.2043730590
-     2     YDIPLEN      1         0.0000000000   3.0139088476   0.2665598288
-     3     ZDIPLEN      1         0.0000000000   1.8503126765   0.2973678395
+     1     XDIPLEN      1         0.0000000000   7.0675893130   1.2039512439
+     2     YDIPLEN      1         0.0000000000   3.0140302576   0.2664868306
+     3     ZDIPLEN      1         0.0000000000   1.8502910588   0.2972652717
 
 
  Testing L1 list: 
 
  List nr.  Label     Symmetry      Frequency      T1-norm        T2-norm
-     1     XDIPLEN      1         0.0000000000  11.0573605553   4.0776737431
-     2     YDIPLEN      1         0.0000000000   8.1750477624   1.1411748096
-     3     ZDIPLEN      1         0.0000000000   4.8518144711   2.7125671684
+     1     XDIPLEN      1         0.0000000000  11.0547370860   4.0768318950
+     2     YDIPLEN      1         0.0000000000   8.1755646354   1.1410012441
+     3     ZDIPLEN      1         0.0000000000   4.8516980506   2.7116183663
   Solvent 1-order response equations not converged in           3  solvent iterations
   A New iteration starts 
- RPA: call cceq_str
  Vector nr.  1 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       R1  vector
  Vector nr.  2 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       R1  vector
  Vector nr.  3 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       R1  vector
- RPA: exit cceq_str
- RPA: call cceq_str
  Vector nr.  1 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       L1  vector
  Vector nr.  2 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       L1  vector
  Vector nr.  3 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       L1  vector
- RPA: exit cceq_str
-  CCSLV: We stop for now though not fully converged yet
+ CCSLV/PE: We stop for now though not fully converged yet
   Accumulated inner iterations are:         257
 
 
  Testing R1 list: 
 
  List nr.  Label     Symmetry      Frequency      T1-norm        T2-norm
-     1     XDIPLEN      1         0.0000000000   7.0672137277   1.2043730542
-     2     YDIPLEN      1         0.0000000000   3.0139086311   0.2665598127
-     3     ZDIPLEN      1         0.0000000000   1.8503125500   0.2973678313
+     1     XDIPLEN      1         0.0000000000   7.0675896446   1.2039512391
+     2     YDIPLEN      1         0.0000000000   3.0140300399   0.2664868146
+     3     ZDIPLEN      1         0.0000000000   1.8502909322   0.2972652635
 
 
  Testing L1 list: 
 
  List nr.  Label     Symmetry      Frequency      T1-norm        T2-norm
-     1     XDIPLEN      1         0.0000000000  11.0573702314   4.0776628272
-     2     YDIPLEN      1         0.0000000000   8.1751243226   1.1411653694
-     3     ZDIPLEN      1         0.0000000000   4.8518119120   2.7125653986
+     1     XDIPLEN      1         0.0000000000  11.0547467500   4.0768209878
+     2     YDIPLEN      1         0.0000000000   8.1756412269   1.1409918178
+     3     ZDIPLEN      1         0.0000000000   4.8516954895   2.7116165970
   Solvent 1-order response equations not converged in           4  solvent iterations
   A New iteration starts 
- RPA: call cceq_str
  Vector nr.  1 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       R1  vector
  Vector nr.  2 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       R1  vector
  Vector nr.  3 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       R1  vector
- RPA: exit cceq_str
- RPA: call cceq_str
  Vector nr.  1 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       L1  vector
  Vector nr.  2 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       L1  vector
  Vector nr.  3 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       L1  vector
- RPA: exit cceq_str
-  CCSLV: We stop for now though not fully converged yet
+ CCSLV/PE: We stop for now though not fully converged yet
   Accumulated inner iterations are:         281
 
 
  Testing R1 list: 
 
  List nr.  Label     Symmetry      Frequency      T1-norm        T2-norm
-     1     XDIPLEN      1         0.0000000000   7.0672137918   1.2043730541
-     2     YDIPLEN      1         0.0000000000   3.0139086546   0.2665598129
-     3     ZDIPLEN      1         0.0000000000   1.8503125522   0.2973678314
+     1     XDIPLEN      1         0.0000000000   7.0675897085   1.2039512390
+     2     YDIPLEN      1         0.0000000000   3.0140300636   0.2664868148
+     3     ZDIPLEN      1         0.0000000000   1.8502909345   0.2972652636
 
 
  Testing L1 list: 
 
  List nr.  Label     Symmetry      Frequency      T1-norm        T2-norm
-     1     XDIPLEN      1         0.0000000000  11.0573714099   4.0776631342
-     2     YDIPLEN      1         0.0000000000   8.1751275600   1.1411667552
-     3     ZDIPLEN      1         0.0000000000   4.8518118893   2.7125653670
+     1     XDIPLEN      1         0.0000000000  11.0547479279   4.0768212958
+     2     YDIPLEN      1         0.0000000000   8.1756444645   1.1409932022
+     3     ZDIPLEN      1         0.0000000000   4.8516954668   2.7116165654
   Solvent 1-order response equations not converged in           5  solvent iterations
   A New iteration starts 
- RPA: call cceq_str
  Vector nr.  1 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       R1  vector
  Vector nr.  2 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       R1  vector
  Vector nr.  3 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       R1  vector
- RPA: exit cceq_str
- RPA: call cceq_str
  Vector nr.  1 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       L1  vector
  Vector nr.  2 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       L1  vector
  Vector nr.  3 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       L1  vector
- RPA: exit cceq_str
-  CCSLV: We stop for now though not fully converged yet
+ CCSLV/PE: We stop for now though not fully converged yet
   Accumulated inner iterations are:         295
 
 
  Testing R1 list: 
 
  List nr.  Label     Symmetry      Frequency      T1-norm        T2-norm
-     1     XDIPLEN      1         0.0000000000   7.0672137898   1.2043730539
-     2     YDIPLEN      1         0.0000000000   3.0139086550   0.2665598130
-     3     ZDIPLEN      1         0.0000000000   1.8503125523   0.2973678315
+     1     XDIPLEN      1         0.0000000000   7.0675897066   1.2039512388
+     2     YDIPLEN      1         0.0000000000   3.0140300639   0.2664868148
+     3     ZDIPLEN      1         0.0000000000   1.8502909345   0.2972652636
 
 
  Testing L1 list: 
 
  List nr.  Label     Symmetry      Frequency      T1-norm        T2-norm
-     1     XDIPLEN      1         0.0000000000  11.0573714667   4.0776631071
-     2     YDIPLEN      1         0.0000000000   8.1751277756   1.1411667397
-     3     ZDIPLEN      1         0.0000000000   4.8518118893   2.7125653671
+     1     XDIPLEN      1         0.0000000000  11.0547479846   4.0768212687
+     2     YDIPLEN      1         0.0000000000   8.1756446800   1.1409931868
+     3     ZDIPLEN      1         0.0000000000   4.8516954668   2.7116165655
   Solvent 1-order response equations not converged in           6  solvent iterations
   A New iteration starts 
- RPA: call cceq_str
  Vector nr.  1 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       R1  vector
  Vector nr.  2 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       R1  vector
  Vector nr.  3 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       R1  vector
- RPA: exit cceq_str
- RPA: call cceq_str
  Vector nr.  1 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       L1  vector
  Vector nr.  2 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       L1  vector
  Vector nr.  3 of symmetry  1 found on file - RESTART SUCCESS
  Start vector is a CC2       L1  vector
- RPA: exit cceq_str
 
 
  Testing R1 list: 
 
  List nr.  Label     Symmetry      Frequency      T1-norm        T2-norm
-     1     XDIPLEN      1         0.0000000000   7.0672137900   1.2043730539
-     2     YDIPLEN      1         0.0000000000   3.0139086551   0.2665598130
-     3     ZDIPLEN      1         0.0000000000   1.8503125523   0.2973678315
+     1     XDIPLEN      1         0.0000000000   7.0675897067   1.2039512388
+     2     YDIPLEN      1         0.0000000000   3.0140300640   0.2664868148
+     3     ZDIPLEN      1         0.0000000000   1.8502909345   0.2972652636
 
 
  Testing L1 list: 
 
  List nr.  Label     Symmetry      Frequency      T1-norm        T2-norm
-     1     XDIPLEN      1         0.0000000000  11.0573714658   4.0776631071
-     2     YDIPLEN      1         0.0000000000   8.1751277788   1.1411667419
-     3     ZDIPLEN      1         0.0000000000   4.8518118893   2.7125653671
+     1     XDIPLEN      1         0.0000000000  11.0547479837   4.0768212687
+     2     YDIPLEN      1         0.0000000000   8.1756446832   1.1409931890
+     3     ZDIPLEN      1         0.0000000000   4.8516954667   2.7116165655
   Solvent 1-order response equations converged in           6  solvent iterations
 
- Solution of CC response equations completed.
+Solution of CC response equations completed.
 
 
  *******************************************************************
@@ -2379,16 +2596,16 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
 
 
 
- Time used for    3 F matrix transformations:        0.27 seconds.
+ Time used for    3 F matrix transformations:        0.41 seconds.
  +==================================================+
 
 
 
- Time used for    3 J matrix transformations:        0.08 seconds.
+ Time used for    3 J matrix transformations:        0.02 seconds.
 
- Time used for    3 O1/X1 vector calculation:        0.02 seconds.
+ Time used for    3 O1/X1 vector calculation:        0.00 seconds.
 
- Total time for   9 linear response function:        0.36 seconds.
+ Total time for   9 linear response function:        0.44 seconds.
 
 
              +--------------------------------------------------------+
@@ -2399,23 +2616,23 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
   A operator                  B operator                     property 
 ------------------------------------------------------------------------
 
- XDIPLEN  (unrel.) -0.0000   XDIPLEN  (unrel.)  0.0000      19.924366    
+ XDIPLEN  (unrel.) -0.0000   XDIPLEN  (unrel.)  0.0000      19.924649    
 
- XDIPLEN  (unrel.) -0.0000   YDIPLEN  (unrel.)  0.0000      1.2163923    
+ XDIPLEN  (unrel.) -0.0000   YDIPLEN  (unrel.)  0.0000      1.2163866    
 
- XDIPLEN  (unrel.) -0.0000   ZDIPLEN  (unrel.)  0.0000    -0.87519889    
+ XDIPLEN  (unrel.) -0.0000   ZDIPLEN  (unrel.)  0.0000    -0.87517235    
 
- YDIPLEN  (unrel.) -0.0000   XDIPLEN  (unrel.)  0.0000      1.2163923    
+ YDIPLEN  (unrel.) -0.0000   XDIPLEN  (unrel.)  0.0000      1.2163866    
 
- YDIPLEN  (unrel.) -0.0000   YDIPLEN  (unrel.)  0.0000      7.1132498    
+ YDIPLEN  (unrel.) -0.0000   YDIPLEN  (unrel.)  0.0000      7.1132820    
 
- YDIPLEN  (unrel.) -0.0000   ZDIPLEN  (unrel.)  0.0000    -0.70671370    
+ YDIPLEN  (unrel.) -0.0000   ZDIPLEN  (unrel.)  0.0000    -0.70669022    
 
- ZDIPLEN  (unrel.) -0.0000   XDIPLEN  (unrel.)  0.0000    -0.87519889    
+ ZDIPLEN  (unrel.) -0.0000   XDIPLEN  (unrel.)  0.0000    -0.87517235    
 
- ZDIPLEN  (unrel.) -0.0000   YDIPLEN  (unrel.)  0.0000    -0.70671370    
+ ZDIPLEN  (unrel.) -0.0000   YDIPLEN  (unrel.)  0.0000    -0.70669022    
 
- ZDIPLEN  (unrel.) -0.0000   ZDIPLEN  (unrel.)  0.0000      5.5854177    
+ ZDIPLEN  (unrel.) -0.0000   ZDIPLEN  (unrel.)  0.0000      5.5852503    
 ------------------------------------------------------------------------
 
 
@@ -2443,88 +2660,32 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
 
 
  +--------------------------------------------------+
- | total time for   6 G transforms.:      0.77 secs.|
+ | total time for   6 G transforms.:      0.22 secs.|
  +==================================================+
 
 
 
- Time used for    6 G matrix transformations:        0.77 seconds.
+ Time used for    6 G matrix transformations:        0.22 seconds.
  +--------------------------------------------------+
- | total time for   6 B transforms.:      0.72 secs.|
+ | total time for   6 B transforms.:      0.77 secs.|
  +==================================================+
 
 
 
- Time used for    6 B matrix transformations:        0.72 seconds.
-
-
-                                +-----------------+
-                                ! ENTERED CC_KMAT !
-                                +-----------------+
-
- LISTA : L1 
- LISTB : L1 
- FILBMA: R1 
- NKTRAN:            6
- IOPTRES:           5
- K matrix transformation for ITRAN,           1
- IADRTH:           1
- LISTA,IDLSTA:L1            1
- LISTB,IDLSTB:L1            1
- ISYMA,ISYMB,ISYMAB:           1           1           1
- Printing norm2 TGCMO in KMAT:    6.9583323814777958E-003
- Printing first contribution.                                     Norm2 of singles:    1.1884852363058507E-003 Norm2 of doubles:    1.6453687612469910E-002
- K matrix transformation for ITRAN,           2
- IADRTH:           1
- LISTA,IDLSTA:L1            1
- LISTB,IDLSTB:L1            2
- ISYMA,ISYMB,ISYMAB:           1           1           1
- Printing norm2 TGCMO in KMAT:    5.0507527707915564E-004
- Printing first contribution.                                     Norm2 of singles:    6.4699220875755035E-005 Norm2 of doubles:    1.1545958767002445E-003
- Printing second contribution.                                  Norm2 of singles:    1.0868884667079597E-004 Norm2 of doubles:    1.3706513535875891E-002
- K matrix transformation for ITRAN,           3
- IADRTH:           1
- LISTA,IDLSTA:L1            1
- LISTB,IDLSTB:L1            3
- ISYMA,ISYMB,ISYMAB:           1           1           1
- Printing norm2 TGCMO in KMAT:    9.5645152525709626E-004
- Printing first contribution.                                     Norm2 of singles:    9.2197169501689009E-005 Norm2 of doubles:    1.3209034482891287E-003
- Printing second contribution.                                  Norm2 of singles:    7.6364966735466652E-005 Norm2 of doubles:    8.1850077543113957E-003
- K matrix transformation for ITRAN,           4
- IADRTH:           1
- LISTA,IDLSTA:L1            2
- LISTB,IDLSTB:L1            2
- ISYMA,ISYMB,ISYMAB:           1           1           1
- Printing norm2 TGCMO in KMAT:    5.0507527707915564E-004
- Printing first contribution.                                     Norm2 of singles:    2.1109737024546564E-005 Norm2 of doubles:    8.7075548031355268E-004
- K matrix transformation for ITRAN,           5
- IADRTH:           1
- LISTA,IDLSTA:L1            2
- LISTB,IDLSTB:L1            3
- ISYMA,ISYMB,ISYMAB:           1           1           1
- Printing norm2 TGCMO in KMAT:    9.5645152525709626E-004
- Printing first contribution.                                     Norm2 of singles:    1.0893403485316161E-005 Norm2 of doubles:    1.0842070842576271E-003
- Printing second contribution.                                  Norm2 of singles:    5.6488323326921682E-006 Norm2 of doubles:    5.3148502709622484E-004
- K matrix transformation for ITRAN,           6
- IADRTH:           1
- LISTA,IDLSTA:L1            3
- LISTB,IDLSTB:L1            3
- ISYMA,ISYMB,ISYMAB:           1           1           1
- Printing norm2 TGCMO in KMAT:    9.5645152525709626E-004
- Printing first contribution.                                     Norm2 of singles:    6.5715921415067358E-006 Norm2 of doubles:    6.5769992183196545E-004
+ Time used for    6 B matrix transformations:        0.77 seconds.
  +==================================================+
 
 
 
- Time used for    6 K matrix transformations:        0.15 seconds.
+ Time used for    6 K matrix transformations:        0.07 seconds.
 
- Time used for    9 F{O} matrix transform.:          0.01 seconds.
+ Time used for    9 F{O} matrix transform.:          0.00 seconds.
 
- Time used for    9 ETA{O} vector calculat.:         0.02 seconds.
+ Time used for    9 ETA{O} vector calculat.:         0.01 seconds.
 
  Time used for    0 Xksi{O} and Eta{O2} vector calculat.:         0.00 seconds.
 
- Total time for  27 quadratic response func.:        1.67 seconds.
+ Total time for  27 quadratic response func.:        1.07 seconds.
 
 
                   +--------------------------------------------------------------------------------------+
@@ -2535,59 +2696,59 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
   A operator                  B operator                  C operator                     property 
 ------------------------------------------------------------------------------------------------------
 
- XDIPLEN  (unrel.) -0.0000   XDIPLEN  (unrel.)  0.0000   XDIPLEN  (unrel.)  0.0000     -7.4889043    
+ XDIPLEN  (unrel.) -0.0000   XDIPLEN  (unrel.)  0.0000   XDIPLEN  (unrel.)  0.0000     -7.4862194    
 
- XDIPLEN  (unrel.) -0.0000   XDIPLEN  (unrel.)  0.0000   YDIPLEN  (unrel.)  0.0000      1.7043737    
+ XDIPLEN  (unrel.) -0.0000   XDIPLEN  (unrel.)  0.0000   YDIPLEN  (unrel.)  0.0000      1.7035646    
 
- XDIPLEN  (unrel.) -0.0000   XDIPLEN  (unrel.)  0.0000   ZDIPLEN  (unrel.)  0.0000     -17.171714    
+ XDIPLEN  (unrel.) -0.0000   XDIPLEN  (unrel.)  0.0000   ZDIPLEN  (unrel.)  0.0000     -17.169217    
 
- XDIPLEN  (unrel.) -0.0000   YDIPLEN  (unrel.)  0.0000   XDIPLEN  (unrel.)  0.0000      1.7043737    
+ XDIPLEN  (unrel.) -0.0000   YDIPLEN  (unrel.)  0.0000   XDIPLEN  (unrel.)  0.0000      1.7035646    
 
- XDIPLEN  (unrel.) -0.0000   YDIPLEN  (unrel.)  0.0000   YDIPLEN  (unrel.)  0.0000      2.0438669    
+ XDIPLEN  (unrel.) -0.0000   YDIPLEN  (unrel.)  0.0000   YDIPLEN  (unrel.)  0.0000      2.0438336    
 
- XDIPLEN  (unrel.) -0.0000   YDIPLEN  (unrel.)  0.0000   ZDIPLEN  (unrel.)  0.0000    -0.56865886    
+ XDIPLEN  (unrel.) -0.0000   YDIPLEN  (unrel.)  0.0000   ZDIPLEN  (unrel.)  0.0000    -0.56860539    
 
- XDIPLEN  (unrel.) -0.0000   ZDIPLEN  (unrel.)  0.0000   XDIPLEN  (unrel.)  0.0000     -17.171714    
+ XDIPLEN  (unrel.) -0.0000   ZDIPLEN  (unrel.)  0.0000   XDIPLEN  (unrel.)  0.0000     -17.169217    
 
- XDIPLEN  (unrel.) -0.0000   ZDIPLEN  (unrel.)  0.0000   YDIPLEN  (unrel.)  0.0000    -0.56865886    
+ XDIPLEN  (unrel.) -0.0000   ZDIPLEN  (unrel.)  0.0000   YDIPLEN  (unrel.)  0.0000    -0.56860539    
 
- XDIPLEN  (unrel.) -0.0000   ZDIPLEN  (unrel.)  0.0000   ZDIPLEN  (unrel.)  0.0000    -0.70606149E-01
+ XDIPLEN  (unrel.) -0.0000   ZDIPLEN  (unrel.)  0.0000   ZDIPLEN  (unrel.)  0.0000    -0.70649632E-01
 
- YDIPLEN  (unrel.) -0.0000   XDIPLEN  (unrel.)  0.0000   XDIPLEN  (unrel.)  0.0000      1.7043737    
+ YDIPLEN  (unrel.) -0.0000   XDIPLEN  (unrel.)  0.0000   XDIPLEN  (unrel.)  0.0000      1.7035646    
 
- YDIPLEN  (unrel.) -0.0000   XDIPLEN  (unrel.)  0.0000   YDIPLEN  (unrel.)  0.0000      2.0438669    
+ YDIPLEN  (unrel.) -0.0000   XDIPLEN  (unrel.)  0.0000   YDIPLEN  (unrel.)  0.0000      2.0438336    
 
- YDIPLEN  (unrel.) -0.0000   XDIPLEN  (unrel.)  0.0000   ZDIPLEN  (unrel.)  0.0000    -0.56865886    
+ YDIPLEN  (unrel.) -0.0000   XDIPLEN  (unrel.)  0.0000   ZDIPLEN  (unrel.)  0.0000    -0.56860539    
 
- YDIPLEN  (unrel.) -0.0000   YDIPLEN  (unrel.)  0.0000   XDIPLEN  (unrel.)  0.0000      2.0438669    
+ YDIPLEN  (unrel.) -0.0000   YDIPLEN  (unrel.)  0.0000   XDIPLEN  (unrel.)  0.0000      2.0438336    
 
- YDIPLEN  (unrel.) -0.0000   YDIPLEN  (unrel.)  0.0000   YDIPLEN  (unrel.)  0.0000      5.8537735    
+ YDIPLEN  (unrel.) -0.0000   YDIPLEN  (unrel.)  0.0000   YDIPLEN  (unrel.)  0.0000      5.8535099    
 
- YDIPLEN  (unrel.) -0.0000   YDIPLEN  (unrel.)  0.0000   ZDIPLEN  (unrel.)  0.0000     -8.3364938    
+ YDIPLEN  (unrel.) -0.0000   YDIPLEN  (unrel.)  0.0000   ZDIPLEN  (unrel.)  0.0000     -8.3368998    
 
- YDIPLEN  (unrel.) -0.0000   ZDIPLEN  (unrel.)  0.0000   XDIPLEN  (unrel.)  0.0000    -0.56865886    
+ YDIPLEN  (unrel.) -0.0000   ZDIPLEN  (unrel.)  0.0000   XDIPLEN  (unrel.)  0.0000    -0.56860539    
 
- YDIPLEN  (unrel.) -0.0000   ZDIPLEN  (unrel.)  0.0000   YDIPLEN  (unrel.)  0.0000     -8.3364938    
+ YDIPLEN  (unrel.) -0.0000   ZDIPLEN  (unrel.)  0.0000   YDIPLEN  (unrel.)  0.0000     -8.3368998    
 
- YDIPLEN  (unrel.) -0.0000   ZDIPLEN  (unrel.)  0.0000   ZDIPLEN  (unrel.)  0.0000     0.38293593    
+ YDIPLEN  (unrel.) -0.0000   ZDIPLEN  (unrel.)  0.0000   ZDIPLEN  (unrel.)  0.0000     0.38281214    
 
- ZDIPLEN  (unrel.) -0.0000   XDIPLEN  (unrel.)  0.0000   XDIPLEN  (unrel.)  0.0000     -17.171714    
+ ZDIPLEN  (unrel.) -0.0000   XDIPLEN  (unrel.)  0.0000   XDIPLEN  (unrel.)  0.0000     -17.169217    
 
- ZDIPLEN  (unrel.) -0.0000   XDIPLEN  (unrel.)  0.0000   YDIPLEN  (unrel.)  0.0000    -0.56865886    
+ ZDIPLEN  (unrel.) -0.0000   XDIPLEN  (unrel.)  0.0000   YDIPLEN  (unrel.)  0.0000    -0.56860539    
 
- ZDIPLEN  (unrel.) -0.0000   XDIPLEN  (unrel.)  0.0000   ZDIPLEN  (unrel.)  0.0000    -0.70606149E-01
+ ZDIPLEN  (unrel.) -0.0000   XDIPLEN  (unrel.)  0.0000   ZDIPLEN  (unrel.)  0.0000    -0.70649632E-01
 
- ZDIPLEN  (unrel.) -0.0000   YDIPLEN  (unrel.)  0.0000   XDIPLEN  (unrel.)  0.0000    -0.56865886    
+ ZDIPLEN  (unrel.) -0.0000   YDIPLEN  (unrel.)  0.0000   XDIPLEN  (unrel.)  0.0000    -0.56860539    
 
- ZDIPLEN  (unrel.) -0.0000   YDIPLEN  (unrel.)  0.0000   YDIPLEN  (unrel.)  0.0000     -8.3364938    
+ ZDIPLEN  (unrel.) -0.0000   YDIPLEN  (unrel.)  0.0000   YDIPLEN  (unrel.)  0.0000     -8.3368998    
 
- ZDIPLEN  (unrel.) -0.0000   YDIPLEN  (unrel.)  0.0000   ZDIPLEN  (unrel.)  0.0000     0.38293593    
+ ZDIPLEN  (unrel.) -0.0000   YDIPLEN  (unrel.)  0.0000   ZDIPLEN  (unrel.)  0.0000     0.38281214    
 
- ZDIPLEN  (unrel.) -0.0000   ZDIPLEN  (unrel.)  0.0000   XDIPLEN  (unrel.)  0.0000    -0.70606149E-01
+ ZDIPLEN  (unrel.) -0.0000   ZDIPLEN  (unrel.)  0.0000   XDIPLEN  (unrel.)  0.0000    -0.70649632E-01
 
- ZDIPLEN  (unrel.) -0.0000   ZDIPLEN  (unrel.)  0.0000   YDIPLEN  (unrel.)  0.0000     0.38293593    
+ ZDIPLEN  (unrel.) -0.0000   ZDIPLEN  (unrel.)  0.0000   YDIPLEN  (unrel.)  0.0000     0.38281214    
 
- ZDIPLEN  (unrel.) -0.0000   ZDIPLEN  (unrel.)  0.0000   ZDIPLEN  (unrel.)  0.0000      3.4130338    
+ ZDIPLEN  (unrel.) -0.0000   ZDIPLEN  (unrel.)  0.0000   ZDIPLEN  (unrel.)  0.0000      3.4126849    
 
 
                   +--------------------------------------------------------------------------------------+
@@ -2602,21 +2763,21 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
                     +----------+----------+----------+----------+----------+
                     | Property:| Freq_A:  | Freq_B:  | Freq_C:  | Value:   |
                     |----------+----------+----------+----------+----------|
-                    | Dipole_x |   0.0000 |   0.0000 |   0.0000 |   0.3988 |
-                    | Dipole_y |   0.0000 |   0.0000 |   0.0000 |  -0.4387 |
-                    | Dipole_z |   0.0000 |   0.0000 |   0.0000 |   0.0947 |
+                    | Dipole_x |   0.0000 |   0.0000 |   0.0000 |   0.3993 |
+                    | Dipole_y |   0.0000 |   0.0000 |   0.0000 |  -0.4385 |
+                    | Dipole_z |   0.0000 |   0.0000 |   0.0000 |   0.1150 |
                     |----------+----------+----------+----------+----------|
-                    | beta_x   |  -0.0000 |   0.0000 |   0.0000 |  -5.5156 |
-                    | beta_y   |  -0.0000 |   0.0000 |   0.0000 |   7.9411 |
-                    | beta_z   |  -0.0000 |   0.0000 |   0.0000 | -22.0952 |
+                    | beta_x   |  -0.0000 |   0.0000 |   0.0000 |  -5.5130 |
+                    | beta_y   |  -0.0000 |   0.0000 |   0.0000 |   7.9399 |
+                    | beta_z   |  -0.0000 |   0.0000 |   0.0000 | -22.0934 |
                     +----------+----------+----------+----------+----------+
-                    | mu*bet_x |  -0.0000 |   0.0000 |   0.0000 |  -2.1995 |
-                    | mu*bet_y |  -0.0000 |   0.0000 |   0.0000 |  -3.4839 |
-                    | mu*bet_z |  -0.0000 |   0.0000 |   0.0000 |  -2.0916 |
+                    | mu*bet_x |  -0.0000 |   0.0000 |   0.0000 |  -2.2012 |
+                    | mu*bet_y |  -0.0000 |   0.0000 |   0.0000 |  -3.4814 |
+                    | mu*bet_z |  -0.0000 |   0.0000 |   0.0000 |  -2.5416 |
                     +----------+----------+----------+----------+----------+
-                    |  mu*bet  |  -0.0000 |   0.0000 |   0.0000 |  -7.7749 |
+                    |  mu*bet  |  -0.0000 |   0.0000 |   0.0000 |  -8.2242 |
                     +----------+----------+----------+----------+----------+
-                    | |mu*bet| |  -0.0000 |   0.0000 |   0.0000 |   4.6206 |
+                    | |mu*bet| |  -0.0000 |   0.0000 |   0.0000 |   4.8400 |
                     +----------+----------+----------+----------+----------+
                     | <beta>   |  -0.0000 |   0.0000 |   0.0000 |   0.0000 |
                     +----------+----------+----------+----------+----------+
@@ -2638,8 +2799,8 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
  *******************************************************************************
  *******************************************************************************
 
-             CC2 Total  energy:                  -598.3657497772                
-             CC2 E(QM/MM)     :                    -0.0109712076                
+             CC2 Total  energy:                  -598.3657426530                
+             CC2 E(QM/MM)     :                    -0.0109661292                
                                                                                 
   
 
@@ -2654,20 +2815,23 @@ File label for MO orbitals:  22Mar18   FOCKDIIS
  *******************************************************************************
 
 
- CPU and wall time for CC :      28.164      28.644
+ CPU and wall time for CC :      67.488      25.481
 
  
-     Date and time (Linux)  : Thu Mar 22 14:53:03 2018
-     Host name              : adm-101499                              
+     Date and time (Linux)  : Wed Dec  9 12:03:19 2026
+     Host name              : sandbox                                 
 
 
                       .-------------------------------------.
                       | End of Coupled Cluster Section (CC) |
                       `-------------------------------------'
 
-  Total CPU  time used in DALTON:  28.30 seconds
-  Total wall time used in DALTON:  28.77 seconds
+  Total CPU  time used in DALTON:  1 minute   8 seconds
+  Total wall time used in DALTON:  25.59 seconds
+
+ NOTE:    1 warnings have been issued.
+ Check output, result, and error files for "WARNING".
 
  
-     Date and time (Linux)  : Thu Mar 22 14:53:03 2018
-     Host name              : adm-101499                              
+     Date and time (Linux)  : Wed Dec  9 12:03:19 2026
+     Host name              : sandbox                                 
