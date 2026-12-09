@@ -20,6 +20,8 @@ C     THRP_MP2                ! threshold for neglect of two-electron MO integra
 C     MP2_FRZ_EORB  = 0.0D0   ! if negative: freeze (in MP2) the occupied SCF orbitals with
 C                             ! orbital energy below MP2_FRZ_EORB, unless .MP2 FROZEN in input
 C                             ! (.EFROZEN in *MP2 INPUT; .MP2-MC default -10.0D0, Dec 2026)
+C     MP2_FRZTRA              ! old transformation (TRACTL_1) without the frozen MP2 orbitals,
+C                             ! the readers then use NEEDTP = -1 (Dec 2026)
 C
 C     DCPT2       : degeneracy corrected PT2
 C     SAVE_MP2WF1 : calculate and save MP2 coefficients on SIRIFC
@@ -29,12 +31,12 @@ C
      &        IPHORD, INDXPH, IFRMP2, NPHTOT
       LOGICAL MP2FRO, MP2_SOS, MP2_SCS, MP2_TDA, MP2_NO_OCCVIR,
      &        MP2_SCALED, SRMP2_SELFCONSISTENT, SRMP2_SRINTS,
-     &        DCPT2, DO_RSDHF, SAVE_MP2WF1, MP2_ASSIGN
+     &        DCPT2, DO_RSDHF, SAVE_MP2WF1, MP2_ASSIGN, MP2_FRZTRA
       COMMON /INFMP2/ MP2_SCALEFAC(2), MP2_LSHIFT, LAMSR, THRP_MP2,
      &        MP2_FRZ_EORB,
      &        IPRMP2, NFRMP2(8), NPHSYM(8), NPHMAX, NP, NH,
      &        IPHORD(MXCORB), INDXPH(MXCORB), IFRMP2(MXCORB), NPHTOT(8),
      &        MP2FRO, MP2_SOS, MP2_SCS, MP2_TDA, MP2_NO_OCCVIR,
      &        MP2_SCALED, SRMP2_SELFCONSISTENT, SRMP2_SRINTS,
-     &        DCPT2, DO_RSDHF, SAVE_MP2WF1, MP2_ASSIGN
+     &        DCPT2, DO_RSDHF, SAVE_MP2WF1, MP2_ASSIGN, MP2_FRZTRA
 C  -- end of infmp2.h --

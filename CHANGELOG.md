@@ -55,9 +55,12 @@
   instead of a third order Mulliken (gg|go) transformation. (H. J. Aa. Jensen)
 - Possibility to speed-up MP2-NO by neglecting two-electron MO integrals abs value less than new threshold \.THR2EL. (H. J. Aa. Jensen)
 - New option \.MP2-MC for cheaper, approximate MP2 initial guess orbitals for MCSCF/MCsrDFT, without compromising MCSCF convergence.
-  Core orbitals (orbital energy below -10 au) are frozen in MP2 and, with .FCKTRA, not transformed. (H. J. Aa. Jensen)
+  Core orbitals (orbital energy below -10 au) are frozen in MP2 and not transformed. (H. J. Aa. Jensen)
 - New keyword .EFROZEN in \*MP2 INPUT: freeze the occupied orbitals with orbital energy below a given threshold in MP2,
   an alternative to .MP2 FROZEN (default -10 au for .MP2-MC, 0 au otherwise). (H. J. Aa. Jensen)
+- MP2 with frozen orbitals (also the always frozen open-shell orbitals of ROHF): the frozen orbitals are not included in the
+  integral transformation, also in the original transformation (up to 255 orbitals) and with .FCKTRA for ROHF or with the
+  occupied-virtual block. (H. J. Aa. Jensen)
 - Faster two-electron integrals (HERMIT), in particular for generally contracted basis sets (e.g. ANO-RCC, and cc-pVXZ from the Dalton basis library):
   screening of negligible primitive pairs for generally contracted shells reactivated (it had been disabled since 2005 because it gave wrong integrals;
   the scratch arrays were too short when screening leaves fewer primitives than contracted functions in a shell),

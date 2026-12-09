@@ -446,6 +446,7 @@ C
       LAMSR           = D0
       THRP_MP2        = -1.0d0 ! accuracy of 2-el MO integrals
       MP2_FRZ_EORB    = 0.0D0  ! no automatic frozen core in MP2
+      MP2_FRZTRA      = .FALSE.
       MP2_SCALED   = .FALSE.
       MP2_SCS      = .FALSE.
       MP2_SOS      = .FALSE.

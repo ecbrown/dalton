@@ -17,10 +17,34 @@
 !
 !
 C
-#ifdef OLD_REV_OLG
-!===========================================================================
+! File: sirtra.F
 !
-!---
+! Definition of integral transformation levels (copied from subroutine TRACTL)
+!
+!     ITRLVL=0: first order transformation (gv|xy)
+!               (one index general orbitals, other indices active orbitals)
+!
+!     ITRLVL=1: full second order transformation  (gg|oo) and (go|go)
+!               (g : general orbital, o : occupied orbital)
+!     ITRLVL=2: SIRIUS 2. order transformation, include (ii|aa) and (ia|ia)
+!               included: (uv|ab), (ua|vb), (ii|aa), and (ia|ia)
+!               (two indices active orbitals, other indices secondary orbitals)
+!     ITRLVL=3: SIRIUS 2. order transformation, neglect (ii|aa) and (ia|ia)
+!               included: (uv|ab) and (ua|vb)
+!     ITRLVL=4: full 2. order transformation (o1 o2|g1 g2) and (o1 g1|o2 g2)
+!               (two indices occupied orbitals, other indices general orbitals)
+!
+!     ITRLVL=5: third order transformation (g1 g2|g3 o)
+!               (Three indices all orbitals, last index occupied orbitals)
+!
+!     ITRLVL=6: third order transformation (g1 g2|g3 u)
+!               (Three indices all orbitals, last index active orbitals)
+!
+!     ITRLVL=10: Full integral transformation (g1 g2|g3 g4)
+!
+
+! Old revision log
+!===========================================================================
 !971201-hjaaj: TRACTL: make check for transformation already there
 !              also work when AOSRTINT.DA has been deleted !!!
 !951219-hjaaj: TRACTL: defined DM1=-1.0D0 (was undefined); never
@@ -90,7 +114,7 @@ C
 !    and only write TRANSFORMATION level each time if iprtra .gt. 0
 !    and corrected 890615 tractl output error in TRACTL
 !===========================================================================
-#endif
+
 C  /* Deck trauth */
       SUBROUTINE TRAUTH(IWUNIT)
 C
@@ -921,7 +945,6 @@ C
      2       /'  PERCENT NON-ZERO INTEGRALS',F18.2)
       END
 C  /* Deck tracd */
-#include "vdir.h"
       SUBROUTINE TRACD(ITRLVL,LUHALF,LUDA,CMOT,BUF,IBUF,OUTB,IOUTB,PQCD,
      &                 PQRD,TRI,ITSMO,ITSAO,ITSX,IT,THRP2)
 C
@@ -1277,7 +1300,6 @@ C
       RETURN
       END
 C  /* Deck traab */
-#include "vdir.h"
       SUBROUTINE TRAAB(ITRLVL,LUDA2,CMOT,BUF,IBUF,OUTB,IOUTB,ABCD,PBCD,
      &                 TRI,ITSMO,ITSAO,ITSW,ITSX,IT)
 C

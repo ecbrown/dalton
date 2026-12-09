@@ -263,7 +263,7 @@ C
 C
       REAL*8    ESRDFTCMD(3)
       LOGICAL   FCKFRO, MP2FRZ, USEDRC_save, FLAG25_save, FRZTRA
-      INTEGER   NFRO_save(8)
+      INTEGER   NFRO_save(8), NISH_save(8), NASH_save(8)
       CHARACTER AO2INTFILE_LABEL_SAVE*8
       CHARACTER SR_FUNCS*80                 ! for RSDHf calculation
       INTEGER   FCKTRA_TYPE_save
@@ -462,10 +462,11 @@ C
 C     Dec 2026 hjaaj: with JTRLVL 15 (FCKTRA) the frozen MP2 orbitals
 C     are not transformed: they are frozen (NFRO) orbitals during the
 C     transformation and while the integrals are read (NXTH2D skips
-C     distributions with frozen orbitals). Then the full MP2 with
-C     only the frozen SCF orbitals frozen (MP2FRO) is not possible.
+C     distributions with frozen orbitals). Not if also the full MP2
+C     with only the frozen SCF orbitals frozen is requested (MP2FRO,
+C     MP2 print level 2 or higher).
       FRZTRA = .FALSE.
-      IF (JTRLVL .EQ. 15) THEN
+      IF (JTRLVL .EQ. 15 .AND. .NOT. MP2FRO) THEN
          DO ISYM = 1, NSYM
             IF (MIN(NFRMP2(ISYM),NISH(ISYM)) .GT. NFRO(ISYM))
      &         FRZTRA = .TRUE.
@@ -477,10 +478,48 @@ C     only the frozen SCF orbitals frozen (MP2FRO) is not possible.
             NFRO(ISYM) = MAX(NFRO(ISYM),MIN(NFRMP2(ISYM),NISH(ISYM)))
          END DO
          CALL SETORB
-         IF (MP2FRO .AND. IPRMP2 .GE. 0) WRITE(LUPRI,'(/A)')
-     &   ' INFO: no MP2 without frozen orbitals, because the'//
-     &   ' frozen orbitals are not included in the transformation.'
-         MP2FRO = .FALSE.
+      END IF
+C
+C     Dec 2026 hjaaj: also in the old transformation (TRACTL_1, max 255
+C     orbitals; e.g. the sequential Dalton web app) and in FCKTRA with
+C     the Mulliken integrals (level 5: open shell, or occ-virt block)
+C     the frozen MP2 orbitals are not transformed: during TRACTL the
+C     frozen MP2 orbitals are the inactive orbitals and the other
+C     closed shell orbitals are the active orbitals; old transformation:
+C     level 2 ((uv|gg), (ug|vg); u,v active) instead of 4 and level 6
+C     ((gg|gu)) instead of 5; FCKTRA: level 6 ((gg|gu), u active)
+C     instead of 5 (FCKTRA level 2 would include the inactive orbitals,
+C     and its distributions (**|uv) are not particle-hole).
+C     NISH and NASH are restored after TRACTL; the readers MP2PHD and
+C     MP2MUL then use NEEDTP = -1 (MP2_FRZTRA) for the particle-hole
+C     distributions, as the level on MOTWOINT is lower than 4.
+C     Not if MP2FRO (full MP2 also requested, see above).
+C     Open shell (RHF): the singly occupied orbitals are always frozen
+C     in MP2 (MP2SET), they are secondary orbitals during TRACTL (only
+C     general indices, which levels 2 and 6 have for all orbitals).
+      MP2_FRZTRA = .FALSE.
+      IF ( ( (FCKTRA_TYPE .GT. 0 .AND. JTRLVL .EQ. 5) .OR.
+     &       (.NOT. NEWTRA .AND. (JTRLVL .EQ. 4 .OR. JTRLVL .EQ. 5)) )
+     &    .AND. .NOT. (MP2_TDA .OR. SRMP2_SRINTS .OR. MP2FRO)) THEN
+         IF (NASHT .GT. 0) MP2_FRZTRA = .TRUE.
+         DO ISYM = 1, NSYM
+            IF (MIN(NFRMP2(ISYM),NISH(ISYM)) .GT. 0) MP2_FRZTRA = .TRUE.
+         END DO
+      END IF
+      IF (MP2_FRZTRA) THEN
+         NISH_save(1:8) = NISH(1:8)
+         NASH_save(1:8) = NASH(1:8)
+         DO ISYM = 1, NSYM
+            NFRI       = MIN(NFRMP2(ISYM),NISH(ISYM))
+            NASH(ISYM) = NISH(ISYM) - NFRI ! closed shells not frozen
+            NISH(ISYM) = NFRI
+         END DO
+         CALL SETORB
+         IF (JTRLVL .EQ. 4) THEN ! old transformation, no occ-virt
+            JTRLVL = 2
+         ELSE ! old transformation with occ-virt, or FCKTRA
+            JTRLVL = 6
+         END IF
       END IF
       USEDRC_save = USEDRC
       USEDRC = .FALSE. ! MP2 cannot use integrals in Dirac format (yet)
@@ -490,6 +529,11 @@ C     only the frozen SCF orbitals frozen (MP2FRO) is not possible.
      &   ' - Neglecting MO integrals abs value less than',THRP
       CALL TRACTL(JTRLVL,WRK(KCMO),WRK(KFREE),LFREE)
 C     CALL TRACTL(ITRLVL,CMO,WRK,LFREE)
+      IF (MP2_FRZTRA) THEN ! restore the orbital classes
+         NISH(1:8) = NISH_save(1:8)
+         NASH(1:8) = NASH_save(1:8)
+         CALL SETORB
+      END IF
       USEDRC = USEDRC_save
       THRP = THRP_save
 C
@@ -590,6 +634,7 @@ C     ... END REPEAT
          NFRO(1:8) = NFRO_save(1:8)
          CALL SETORB
       END IF
+      MP2_FRZTRA = .FALSE. ! MOTWOINT is not used any more by MP2
 C
 C     Modify D_ONE to obtain correct one electron density matrix
 C     ( factors are defined in MP2DEN ) and add zeroth order
@@ -2148,6 +2193,7 @@ C
       NEEDTP(2:5)  = 1 !  ... only particle-hole distributions needed
                        !      assumed: NRHF(isym) .ge. NISH(isym)
                        !           and NVIR(isym) .le. NSSH(isym)
+      IF (MP2_FRZTRA) NEEDTP(2:5) = -1 ! frozen orbitals not transformed
 
       KFREE = KFRSAV
       LFREE = LFRSAV
@@ -2480,6 +2526,7 @@ C
 
       NEEDTP(-4:6) = 0 ! negative: frozen orbital in distribution
       NEEDTP( 2:5) = 1 !  ... only particle-hole distributions needed
+      IF (MP2_FRZTRA) NEEDTP(2:5) = -1 ! frozen orbitals not transformed
                        !      assumed: NRHF(isym) .ge. NISH(isym)
                        !           and NVIR(isym) .le. NSSH(isym)
 C

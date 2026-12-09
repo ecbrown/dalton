@@ -327,7 +327,7 @@ and 4) frozen core: the occupied Hartree--Fock orbitals with orbital energy belo
 functions, and the MCSCF active space normally only contains valence orbitals);
 the threshold can be changed with \quotekw{.EFROZEN} under \Sec{MP2 INPUT}
 (\quotekw{.EFROZEN} 0 and \quotekw{.MP2 FROZEN} for user-defined frozen orbitals).
-With \quotekw{.FCKTRA} the frozen orbitals are not included in the integral transformation.
+The frozen orbitals are not included in the integral transformation.
 The relatively small change in the initial guess orbitals compared to full MP2 has not been found to have any significance for the following MCSCF/MC--srDFT calculation.
 
 \item[\Key{CC}]
@@ -1667,8 +1667,9 @@ For open--shell SCF, the singly occupied orbitals are frozen in the MP2 section.
   \kw{READ (LUINP,*) IPRMP2} \\
   Print level for MP2 calculation
   (default is the general print level from \verb|**DALTON| plus one;
-  at print level 2 or higher the MP2 energy without frozen orbitals is also printed,
-  when frozen orbitals are specified and they are included in the integral transformation).
+  at print level 2 or higher the MP2 energy without frozen orbitals is also printed
+  when frozen orbitals are specified; then the frozen orbitals are included in the integral
+  transformation, otherwise they are not).
 
 \item[\Key{SAVE WF1}] \ \\
   Save first order wave function on SIRIFC.
