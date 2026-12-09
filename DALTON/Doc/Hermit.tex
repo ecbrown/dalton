@@ -1020,11 +1020,13 @@ exponents $\gamma_k$ are taken from a fixed least-squares fit
 (the exponents are scaled with $\alpha^2$). A gnuplot script \verb|cin.N| comparing
 the fit with the exact function is written.
 
-\item[\Key{R12EXP}]\verb| |\newline
-\verb|READ (LUCMD,*) GAMMAC|
-
-Same as \Key{R12} but with Gaussian-damped linear $r_{12}$ terms of
-the form $r_{12}\exp{-\gamma r_{12}^2}$. The value of $\gamma$ is read from the input line.
+% Dec. 2026: the keyword .R12EXP does not exist in Dalton (not in the HERINP
+% keyword table); probably from a development branch never merged into master.
+%\item[\Key{R12EXP}]\verb| |\newline
+%\verb|READ (LUCMD,*) GAMMAC|
+%
+%Same as \Key{R12} but with Gaussian-damped linear $r_{12}$ terms of
+%the form $r_{12}\exp{-\gamma r_{12}^2}$. The value of $\gamma$ is read from the input line.
 
 \item[\Key{R12GTG}]\verb| |\newline
 \verb|READ (LUCMD,*) NTOGAM|\newline
