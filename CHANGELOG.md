@@ -40,6 +40,11 @@
     The optimization returns to NEO if the update stagnates.
   - \*UPDATE input section revised: .INVERSE (now default), .NEOHES, .MAX STEP, and new .BFGS (BFGS instead of SR1 update).
   - Works for MCSCF and MC-srDFT (also open-shell), with all embedding models (PCM, PElib, QM3, dielectric continuum).
+- srDFT molecular gradients for HF-srDFT and MC-srDFT with LDA, GGA, and meta-GGA short-range functionals,
+  including the contribution from the short-range two-electron integrals, also with MPI. Geometry optimization with srDFT.
+  (Frederik Kamper Jørgensen, Erik Kjellgren, H. J. Aa. Jensen)
+- HSROHF-srDFT: high-spin restricted open-shell HF-srDFT. (H. J. Aa. Jensen)
+- Open-shell MC-srDFT with the spin density in the short-range functionals. (Erik D. Hedegård and H. J. Aa. Jensen)
 - New keyword .SRPBEGWS in \*\*WAVE FUNCTIONS: short for .SRFUN with SRPBEGWS, the most used srDFT functional. (H. J. Aa. Jensen)
 - Manual: about 170 input keywords that were missing in the manual are now documented, and all short-range functionals
   for .SRFUN are listed with the .SRFUN input syntax. (H. J. Aa. Jensen)
