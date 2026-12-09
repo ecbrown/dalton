@@ -197,6 +197,13 @@ recommended step length is 0.05~\cite{krpoaprtjcp112}. As for the calculation of
 calculation requires the determination of one analytical Hessian in
 order to determine the harmonic force field.
 
+By default the property derivatives along each normal coordinate are
+obtained by numerical differentiation with two displaced geometries
+($\pm$ the step length). With the keyword \Key{ACCURA} in the
+\Sec{WALK} module, a five-point formula with four displaced
+geometries ($\pm$ one and two times the step length) is used
+instead, which doubles the number of displaced geometries.
+
 The default maximum number of iterations is 20. However, \dalton\ will
 automatically reset the maximum number of iterations to 6$K$+1 in case
 of vibrational averaging calculations. The maximum number of

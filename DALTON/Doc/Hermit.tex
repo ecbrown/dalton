@@ -84,6 +84,17 @@ $\sum_K\left<\chi_{\mu}\left|\frac{Z_K}{r_{K}}\right|\chi_{\nu}\right>$
 \item Property label: \verb|POTENERG|
 \end{list}
 
+\item[\Key{2-EL D}] Two-electron Darwin integrals\index{Darwin
+integrals!two-electron}, written to the file \verb|AO2ELDAR|.
+In srDFT calculations (\Key{ERF}, \Key{ERFEXP}, or \Key{ERFGAU} in \Sec{TWOINT})
+these integrals are computed without range separation.
+
+\begin{list}{}{}
+\item Integral:
+$\left<\chi_{\mu}\chi_{\nu}\left|\delta\left({\mathbf
+r}_{12}\right)\right|\chi_{\rho}\chi_\sigma\right>$
+\end{list}
+
 \item[\Key{AD2DAR}]\verb| |\newline
 \verb|READ (LUCMD,*) DARFAC|
 
@@ -179,6 +190,17 @@ r}\right)\right|\chi_{\nu}\right>$
 \item[\Key{DCCR12}] Only required for interfaces to other
   implementations of the R12 approach. Obsolete, do not use.
 
+\item[\Key{DERAM}] Geometrical first derivatives of the angular momentum
+integrals (see \Key{ANGMOM}). Symmetry is not implemented for these integrals.
+
+\begin{list}{}{}
+\item Integral: $-\frac{\partial}{\partial {\mathbf
+R}_K}\left<\chi_{\mu}\left|{\bf r}_{O}\times\bm\nabla\right|\chi_{\nu}\right>$
+\item Property labels: \verb|xyzAMDRd|
+\end{list}
+where $xyz$ is the nuclear coordinate and $d$ the component (x/y/z) of the
+angular momentum.
+
 \item[\Key{DEROVL}] Geometrical first derivatives of overlap
 integrals.
 
@@ -235,6 +257,9 @@ direction (x/y/z) of the dipole moment.
 \item Integral: $\left<\chi_{\mu}\left|{\bf r}\right|\chi_{\nu}\right>$
 \item Property labels: \verb|XDIPLEN |, \verb|YDIPLEN |, \verb|ZDIPLEN |
 \end{list}
+
+\item[\Key{DIPLOC}] Same as \Key{DIPLEN}. Used together with the local
+field option \Key{LOCFLD} in \Sec{PCM}.
 
 \item[\Key{DIPORG}]\verb| |\newline
 \verb|READ (LUCMD, *) (DIPORG(I), I = 1, 3)|
@@ -369,6 +394,26 @@ Ref.~\cite{thpjjcp95}.
 integrals\index{diamagnetic magnetizability} with London atomic
 orbitals\index{London orbitals}. Mainly for debugging purposes.
 
+\item[\Key{EFBDER}] First-order London orbital (magnetic field)
+derivatives of the electric field integrals at a point in space.
+These integrals are used internally by the QM/MM (\Sec{QM3}) code for
+magnetic properties with London orbitals.
+Symmetry is not implemented for these integrals.
+
+\begin{list}{}{}
+\item Property labels: \verb|BX EF X|, \verb|BY EF X|, \verb|BZ EF X|,
+\verb|BX EF Y|, $\ldots$, \verb|BZ EF Z|
+\end{list}
+
+\item[\Key{EFBDR2}] Second-order London orbital (magnetic field)
+derivatives of the electric field integrals at a point in space,
+see \Key{EFBDER}.
+Symmetry is not implemented for these integrals.
+
+\begin{list}{}{}
+\item Property labels: \verb|BXX EF X|, \verb|BXY EF X|, $\ldots$, \verb|BZZ EF Z|
+\end{list}
+
 \item[\Key{EFGCAR}] Cartesian electric field gradient
 integrals\index{electric field!gradient}.
 
@@ -467,6 +512,11 @@ calculations of gauge-dependent magnetic one-electron integrals,
 including angular momentum integrals.
 Read one more line containing the three Cartesian components. Default is~(0,0,0).
 
+\item[\Key{GENINT}] Run the test suite of the Gen1Int interface: a number of
+one-electron property integrals are calculated both with {\her} and with
+the Gen1Int library, and the results are compared.
+Only active if \dalton\ has been built with Gen1Int. Mainly for debugging purposes.
+
 \item[\Key{HBDO}] Symmetric combination of half-differentiated
   overlap matrix with respect to an external magnetic field
   perturbation when London orbitals are used.
@@ -510,6 +560,17 @@ integral. Mainly for debugging purposes.
 for debugging purposes, but also a good option to check if the \molinp\ input
 has been typed in correctly.
 
+\item[\Key{KINADI}] One-electron adiabatic kinetic energy integrals:
+one-center kinetic energy integrals multiplied by the inverse nuclear mass
+(in atomic units) of the isotope at that center.
+
+\begin{list}{}{}
+\item Integral:
+$-\frac{1}{2M_K}\left<\chi_{\mu}\left|\nabla^{2}\right|\chi_{\nu}\right>$,
+$\chi_{\mu}$ and $\chi_{\nu}$ both on nucleus $K$, zero otherwise
+\item Property label: \verb|KINADIAB|
+\end{list}
+
 \item[\Key{KINENE}] Kinetic energy integrals\index{kinetic
 energy}. Note however, that the kinetic energy integrals used in the
 wave function optimization is generated in the \Sec{ONEINT} section.
@@ -541,6 +602,16 @@ LAPEFG\;\;018 &\equiv& \frac{1}{3}\left<\chi_{\mu}\left|\frac{\partial^2}{\parti
 
 
 
+\end{list}
+
+\item[\Key{LFDIPLN}] Effective (local field) dipole length integrals for
+polarizable embedding calculations with the PE library (\Key{PELIB} in \Sec{*DALTON}).
+The integrals are calculated as standard dipole length integrals and are
+augmented with the PE contribution by the PE library. Without polarizable
+embedding they are identical to the \Key{DIPLEN} integrals.
+
+\begin{list}{}{}
+\item Property labels: \verb|XLFDIPLN|, \verb|YLFDIPLN|, \verb|ZLFDIPLN|
 \end{list}
 
 \item[\Key{LONMOM}] Contribution to the London magnetic
@@ -579,6 +650,13 @@ r}h\right|\chi_{\nu}\right>$
 \item Property label: \verb|dh/dBX  |, \verb|dh/dBY  |, \verb|dh/dBZ  |.
 \end{list}
 
+\item[\Key{MAGQDP}] Magnetic quadrupole\index{magnetic quadrupole} integrals.
+
+\begin{list}{}{}
+\item Property labels: \verb|XXMAGQDP|, \verb|XYMAGQDP|, \verb|XZMAGQDP|,
+\verb|YXMAGQDP|, $\ldots$, \verb|ZZMAGQDP|
+\end{list}
+
 \item[\Key{MASSVE}] Mass-velocity\index{mass-velocity} integrals.
 
 \begin{list}{}{}
@@ -607,6 +685,10 @@ Set the threshold for which two-electron integrals should be tested
  as the ANO sets, and in some cases also the correlation-consistent
  basis sets ((aug-)cc-p(C)VXZ)).
 
+\item[\Key{MQDPTS}] Test of the magnetic quadrupole integrals calculated with
+the keyword \Key{MAGQDP}, by comparison with the angular momentum integrals
+(\Key{ANGMOM}). Implies \Key{MAGQDP} and \Key{ANGMOM}. Mainly for debugging purposes.
+
 \item[\Key{NELFLD}] Nuclear electric field integrals\index{electric
  field at nucleus}.
 
@@ -626,6 +708,12 @@ of the symmetry-adapted nuclear coordinate.
 
 \item[\Key{NOPICH}] Do not add direct perturbation theory correction
   to Hamiltonian integral, see keyword~\Key{FINDPT}.
+
+\item[\Key{NORMAOTWO}] Do not delete existing two-electron AO integral files
+(\verb|AOTWOINT|, \verb|AOSR2INT|, \verb|AOSUPINT|, and \verb|AOGABINT|) at the start
+of the integral calculation. By default these files are deleted, because they may be
+left over from a previous calculation. With this keyword it is the
+responsibility of the user that the existing files are correct for the present calculation.
 
 \item[\Key{NOSUP}] Do not calculate the supermatrix\index{supermatrix}
 integral file.
@@ -748,6 +836,19 @@ R}_K}\left<\chi_{\mu}\left|{\mathbf r}^3\right|\chi_{\nu}\right>$
 where \verb|ab| is the symmetry adapted nuclear coordinate, and \verb|cde| the
 component (x/y/z) of the third moment tensor. Currently, this integral
 does not work with symmetry.
+
+\item[\Key{ONEELD}] First derivatives of the one-electron Hamiltonian
+integrals with respect to an external electric field, as needed with
+electric-field-dependent basis functions. See also \Key{S1ELE} and \Key{S1ELB}.
+
+\begin{list}{}{}
+\item Property labels: \verb|dh1/dEX |, \verb|dh1/dEY |, \verb|dh1/dEZ |
+\end{list}
+
+\item[\Key{ORB-OR}] Two-electron orbit-orbit (Breit--Pauli)
+integrals\index{orbit-orbit integrals}, written to the file \verb|2-ORBORB|.
+In srDFT calculations (\Key{ERF}, \Key{ERFEXP}, or \Key{ERFGAU} in \Sec{TWOINT})
+these integrals are computed without range separation.
 
 \item[\Key{OZ-KE}] Calculates the kinetic energy correction to the
   orbital Zeeman operator, see Ref.~\cite{pmpljvkrjcp119}.
@@ -907,13 +1008,83 @@ One-electron integrals for the R12 method (Cartesian multipole integrals up to o
 are precomputed and stored on the file \texttt{AOPROPER}. Two-electron integrals are
 computed in direct mode.
 
+\item[\Key{R12ERF}]\verb| |\newline
+\verb|READ (LUCMD,*) ALPSTG|\newline
+\verb|READ (LUCMD,*) NTOGAM|
+
+Same as \Key{R12} but with the ERFC-type geminal
+$1-\mathrm{erf}(\alpha r_{12})$ ($\alpha$ = \verb|ALPSTG|) fitted by
+Gaussians, $\sum_{k=1}^{N} c_k \exp(-\gamma_k r_{12}^2)$,
+where the $N$ (\verb|NTOGAM|, $1\le N\le 6$) coefficients $c_k$ and
+exponents $\gamma_k$ are taken from a fixed least-squares fit
+(the exponents are scaled with $\alpha^2$). A gnuplot script \verb|cin.N| comparing
+the fit with the exact function is written.
+
 \item[\Key{R12EXP}]\verb| |\newline
 \verb|READ (LUCMD,*) GAMMAC|
 
 Same as \Key{R12} but with Gaussian-damped linear $r_{12}$ terms of
 the form $r_{12}\exp{-\gamma r_{12}^2}$. The value of $\gamma$ is read from the input line.
 
+\item[\Key{R12GTG}]\verb| |\newline
+\verb|READ (LUCMD,*) NTOGAM|\newline
+\verb|DO I = 1, NTOGAM|\newline
+\verb|   READ (LUCMD,*) GAMAB(I), GAMAX(I)|\newline
+\verb|END DO|
+
+Same as \Key{R12} but with Gaussian-damped linear $r_{12}$ terms
+$r_{12}\sum_{k=1}^{N} c_k \exp(-\gamma_k r_{12}^2)$, where
+$N$ = \verb|NTOGAM| ($N \le 50$), $c_k$ = \verb|GAMAB(k)|, and $\gamma_k$ = \verb|GAMAX(k)|.
+The input \verb|NTOGAM| = 1 with $c_1 = 1$ and $\gamma_1 = 0$ gives the linear
+$r_{12}$ term. The input is identical to that of \Key{R12RGG}.
+
 \item[\Key{R12INT}] Calculation of two-electron integrals over r12.
+
+\item[\Key{R12RGG}]\verb| |\newline
+\verb|READ (LUCMD,*) NTOGAM|\newline
+\verb|DO I = 1, NTOGAM|\newline
+\verb|   READ (LUCMD,*) GAMAB(I), GAMAX(I)|\newline
+\verb|END DO|
+
+Same as \Key{R12GTG}: R12 method with Gaussian-damped linear $r_{12}$ terms
+$r_{12}\sum_{k=1}^{N} c_k \exp(-\gamma_k r_{12}^2)$, where
+$N$ = \verb|NTOGAM| ($N \le 50$), $c_k$ = \verb|GAMAB(k)|, and $\gamma_k$ = \verb|GAMAX(k)|.
+
+\item[\Key{R12RRF}]\verb| |\newline
+\verb|READ (LUCMD,*) ALPSTG|\newline
+\verb|READ (LUCMD,*) NTOGAM|
+
+Same as \Key{R12} but with the geminal
+$r_{12}[1-\mathrm{erf}(\alpha r_{12})]$ ($\alpha$ = \verb|ALPSTG|) fitted as
+$r_{12}\sum_{k=1}^{N} c_k \exp(-\gamma_k r_{12}^2)$,
+where the $N$ (\verb|NTOGAM|, $1\le N\le 6$) coefficients $c_k$ and
+exponents $\gamma_k$ are taken from a fixed least-squares fit
+(the exponents are scaled with $\alpha^2$). A gnuplot script \verb|din.N| comparing
+the fit with the exact function is written.
+
+\item[\Key{R12RSG}]\verb| |\newline
+\verb|READ (LUCMD,*) ALPSTG|\newline
+\verb|READ (LUCMD,*) NTOGAM|
+
+Same as \Key{R12} but with the geminal
+$r_{12}\exp(-\alpha r_{12})$ ($\alpha$ = \verb|ALPSTG|) fitted as
+$r_{12}\sum_{k=1}^{N} c_k \exp(-\gamma_k r_{12}^2)$,
+where the $N$ (\verb|NTOGAM|, $1\le N\le 6$) coefficients $c_k$ and
+exponents $\gamma_k$ are taken from a fixed least-squares fit
+(the exponents are scaled with $\alpha^2$). A gnuplot script \verb|sin.N| comparing
+the fit with the exact function is written.
+
+\item[\Key{R12STG}]\verb| |\newline
+\verb|READ (LUCMD,*) ALPSTG|\newline
+\verb|READ (LUCMD,*) NTOGAM|
+
+Same as \Key{R12} but with the Slater-type geminal
+$\exp(-\alpha r_{12})$ ($\alpha$ = \verb|ALPSTG|) fitted by Gaussians,
+$\sum_{k=1}^{N} c_k \exp(-\gamma_k r_{12}^2)$,
+where the $N$ (\verb|NTOGAM|, $1\le N\le 6$) coefficients $c_k$ and
+exponents $\gamma_k$ are taken from a fixed least-squares fit
+(the exponents are scaled with $\alpha^2$). A gnuplot script \verb|gin.N| comparing
+the fit with the exact function is written.
 
 \item[\Key{ROTSTR}] Rotational strength integrals in the mixed
 representation~\cite{tbphkkrjcp110}.
@@ -940,6 +1111,22 @@ of the symmetry-adapted nuclear magnetic moment coordinate and \verb|d| refers t
 x, y, z component of the magnetic field
 \end{list}
 
+
+\item[\Key{S1ELB}] First derivatives of the overlap integrals with respect to an
+external electric field, type B, as needed with electric-field-dependent basis
+functions. See also \Key{S1ELE} and \Key{ONEELD}.
+
+\begin{list}{}{}
+\item Property labels: \verb|dS/dEXb |, \verb|dS/dEYb |, \verb|dS/dEZb |
+\end{list}
+
+\item[\Key{S1ELE}] First derivatives of the overlap integrals with respect to an
+external electric field, type A, as needed with electric-field-dependent basis
+functions. See also \Key{S1ELB} and \Key{ONEELD}.
+
+\begin{list}{}{}
+\item Property labels: \verb|dS/dEXa |, \verb|dS/dEYa |, \verb|dS/dEZa |
+\end{list}
 
 \item[\Key{S1MAG}] Calculate the first derivative overlap
 matrix\index{overlap!magnetic field derivative} with respect to an
@@ -1001,6 +1188,32 @@ r}^{T}\right|\chi_{\nu}\right>Q_{MN}$
 
 \item[\Key{S2MAGT}] Test the integrals calculated with the keyword
 \Key{S2MAG}. Mainly for debugging purposes.
+
+\item[\Key{S2MBRA}] Bra part of the second derivatives of the overlap
+integrals with respect to an external magnetic field, when London orbitals are used
+(see \Key{S2MAG}).
+
+\begin{list}{}{}
+\item Property labels: \verb|<<S/B2XX|, \verb|<<S/B2XY|, \verb|<<S/B2XZ|,
+\verb|<<S/B2YY|, \verb|<<S/B2YZ|, \verb|<<S/B2ZZ|
+\end{list}
+
+\item[\Key{S2MKET}] Ket part of the second derivatives of the overlap
+integrals with respect to an external magnetic field, when London orbitals are used
+(see \Key{S2MAG}).
+
+\begin{list}{}{}
+\item Property labels: \verb|>>S/B2XX|, \verb|>>S/B2XY|, \verb|>>S/B2XZ|,
+\verb|>>S/B2YY|, \verb|>>S/B2YZ|, \verb|>>S/B2ZZ|
+\end{list}
+
+\item[\Key{S2MMIX}] Mixed bra-ket part of the second derivatives of the overlap
+integrals with respect to an external magnetic field, when London orbitals are used
+(see \Key{S2MAG}).
+
+\begin{list}{}{}
+\item Property labels: \verb|<>S/B2XX|, \verb|<>S/B2XY|, $\ldots$, \verb|<>S/B2ZZ| (nine components)
+\end{list}
 
 \item[\Key{SD}] Spin-dipole integrals,
 \index{spin-dipole integrals}\index{integrals!spin-dipole},
@@ -1139,6 +1352,16 @@ $\left<\chi_{\mu}\chi_{\nu}\left|\frac{{\bf l}_{12}}{r_{12}^{3}}\right|\chi_{\rh
 %of the symmetry-adapted coordinate being differentiated.
 %\end{list}
 
+\item[\Key{SQHD2O}] Square, non-symmetrized overlap integrals with the
+ket second differentiated with respect to geometric distortions.
+
+\begin{list}{}{}
+\item Integral: $\left<\chi_{\mu}\mid\frac{\partial^2\chi_{\nu}}{\partial
+R_{abc}^2}\right>$
+\item Property label: \verb|HD2ORabc|, where \verb|abc| is the number
+of the symmetry-adapted coordinate being differentiated.
+\end{list}
+
 \item[\Key{SQHDOR}] Square, non-symmetrized half-differentiated
 overlap integrals with respect to geometric distortions\index{overlap!half-differentiated}, see
 Ref.~\cite{klbpjhjajjothjcp97}. Differentiation on the ket-vector.
@@ -1188,6 +1411,10 @@ moment integrals!traceless} integrals as defined by Buckingham~\cite{adbacp12}.
 \verb|XYY 3MOM|, \verb|XYZ 3MOM|, \verb|XZZ 3MOM|, \verb|YYY 3MOM|, 
 \verb|YYZ 3MOM|, \verb|YYZ 3MOM|, \verb|ZZZ 3MOM|. 
 \end{list}
+
+\item[\Key{TWOBYTEPACKING}] Use two-byte packing of the orbital indices on the
+two-electron integral files also when there are less than 256 basis
+functions. Two-byte packing is always used for more than 255 basis functions.
 
 \item[\Key{U12INT}] Calculation of two-electron integrals over
   $\left[T1,r_{12}\right]$.
@@ -1275,6 +1502,23 @@ integral calculation appear in the \Sec{TWOINT} section.
 
 \begin{description}
 
+\item[\Key{COMLAM}]\verb| |\newline
+\verb|READ (LUCMD,*) VLAMBDA|
+
+Linear separation of the electron-electron interaction,
+$\lambda/r_{12} + (1-\lambda)/r_{12}$, with $\lambda$ = \verb|VLAMBDA|:
+the ``long-range'' two-electron integrals are multiplied by $\lambda$, see
+K.~Sharkas, A.~Savin, H.~J.~Aa.~Jensen, and J.~Toulouse, J.~Chem.~Phys.\ {\bf 137}, 044104 (2012). To be used with lambda-dependent density functionals
+(see \Sec{*WAVE FUNCTIONS}). Range separation must also be activated, with a very
+large value of $\mu$, for example:
+\begin{verbatim}
+*TWOINT
+.COMLAM
+ 0.25
+.ERF
+ 1.0D10
+\end{verbatim}
+
 \item[\Key{ERF   }] Default: standard two-electron repulsion integrals.\newline
 \verb|READ (LUCMD,*) MU_VALUE| \\
 Here \verb|MU_VALUE| is the value of $\mu$ used in the separation of two-electron repulsion integrals in a short-range part and a long-range part using the error function:
@@ -1285,6 +1529,31 @@ Vsr &=& [1 -\mathrm{erf}(\mu r_{12})]/(r_{12})
 \end{eqnarray*}
 This option is used to specify the long-range and the short-range two-electron repulsion integrals
 in HF-srDFT, MP2-srDFT, CI-srDFT, MC-srDFT calculations.
+
+\item[\Key{ERFEXP}]\verb| |\newline
+\verb|READ (LUCMD,*) MU_VALUE|
+
+As \Key{ERF}, but the long-range interaction is the ``erf+exp'' operator
+\begin{eqnarray*}
+Vlr &=& \mathrm{erf}(\mu r_{12})/r_{12} - \frac{10\mu}{9\sqrt{\pi}}\exp\left(-\frac{3}{5}\mu^2 r_{12}^2\right)
+\end{eqnarray*}
+and $Vsr = 1/r_{12} - Vlr$.
+When srDFT functionals defined for the erf interaction are used,
+they are evaluated with $\mu/2.25$.
+
+\item[\Key{ERFGAU}]\verb| |\newline
+\verb|READ (LUCMD,*) MU_VALUE|
+
+As \Key{ERF}, but the long-range interaction is the ``erf+Gaussian'' operator
+of Toulouse, Colonna, and Savin~\cite{srdft:erfgau}
+\begin{eqnarray*}
+Vlr &=& \mathrm{erf}(\mu r_{12})/r_{12} - \frac{2\mu}{\sqrt{\pi}}\exp\left(-\frac{1}{3}\mu^2 r_{12}^2\right)
+\end{eqnarray*}
+and $Vsr = 1/r_{12} - Vlr$.
+When srDFT functionals defined for the erf interaction are used,
+they are evaluated with $\mu/\sqrt{1+6\sqrt{3}}$.
+Strongly not recommended for application projects; experience has shown
+that this range separation generally gives poor results.
 
 \item[\Key{ICEDIF}]\verb| |\newline
 \verb|READ (LUCMD,*) ICDIFF,IEDIFF|
@@ -1302,6 +1571,13 @@ Screening threshold\index{integral screening} used in direct and
 parallel calculations. The treshold for excluded integrals will be $10^{\rm -IFTHRS}$.
 The default is that this value will change dynamically as the wave function converges more and more tightly
 in direct calculations.
+
+\item[\Key{KSPT2M}]\verb| |\newline
+\verb|READ (LUCMD,*) MU_VALUE|
+
+Two-electron integrals for range-separated Kohn--Sham perturbation theory (KS-PT2)
+with the range-separation parameter $\mu$ = \verb|MU_VALUE|.
+The calculation is forced to be direct (as with \Key{DIRECT} in \Sec{*DALTON}).
 
 \item[\Key{PANAS}] Calculates scaled two-electron integrals as
 proposed by Panas as a simple way of introducing electron
@@ -1547,6 +1823,10 @@ construction of the supermatrix file. This may increase the disc space
 requirements as well as  CPU time. Since \aba\ do not use the
 supermatrix file (which it in the current version does not), this
 keyword is mainly for debugging purposes.
+
+\item[\Key{ONLY J}] Construct a supermatrix file with only Coulomb
+integrals (no exchange contribution), and the file is called \verb|AO2_JINT| instead of
+\verb|AOSUPINT|.
 
 \item[\Key{PRINT}]\verb| |\newline
 \verb|READ (LUCMD,*) IPRSUP|

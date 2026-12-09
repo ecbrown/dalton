@@ -160,6 +160,8 @@ The complete list of control keywords for \Sec{LROPTE} is:
 \item[\Key{PRTALL}] Full output of individual LRESC corrections will be prompted in output file. If not, only the total relativistic corrections are printed. 
 \item[\Key{ORBCON}] Orbital contributions for the mean values corrections are printed.
 \item[\Key{PQPKIN}] Prints out the so called $\Delta^{pqp}$ and $\Delta^{kin}$ corrections, for debugging purpose.
+\item[\Key{C2}] Only the first-order (order $c^{-2}$) LRESC corrections are calculated. By default both the first-order and the second-order (order $c^{-4}$) corrections are calculated.
+\item[\Key{C4}] Only the second-order (order $c^{-4}$) LRESC corrections (SO-L and SO-S) are calculated. The SO-S contribution (also calculated by default, i.e. without \Key{C2}) requires the file \verb|efg.bin| with the corresponding matrices, generated externally with PySCF.
 \end{list}
 
 \section{Static and frequency dependent

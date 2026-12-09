@@ -77,6 +77,26 @@ preceding wave function
 calculation is the same as for the \Key{SOPPA} keyword.
 This keyword overrides a simultaneous specification of \Key{SOPPA}.
 
+\item{\Key{HRPAD}}
+Request a linear response calculation with the HRPA(D) model\index{HRPA(D)}
+(higher RPA with a doubles correction) using the
+atomic integral direct SOPPA code (see Chapter~\ref{ch:soppa}).
+As for the other atomic orbital based models, the MP2 correlation coefficients
+must have been generated in the preceding coupled cluster calculation
+(\Key{CC} in \Sec{*WAVE FUNCTIONS} with \Key{MP2} and \Key{AO-SOPPA} in \Sec{CC INPUT}).
+
+\item{\Key{AO-SOPPA}}
+Use the atomic integral direct SOPPA code (see Chapter~\ref{ch:soppa}) for the
+requested SOPPA-type linear response calculation.
+The MP2 correlation coefficients must have been generated in the preceding coupled cluster calculation,
+as for \Key{HRPAD}.
+
+\item{\Key{RPA(D)}}
+Request a linear response calculation with the RPA(D) model\index{RPA(D)}
+(RPA with a perturbative doubles correction) using the
+atomic integral direct SOPPA code (see Chapter~\ref{ch:soppa}).
+The requirements are the same as for \Key{HRPAD}.
+
 \item{\Key{INPTEST}}
 Input test. For debugging purposes only. The program stops after the
 input section.
@@ -197,6 +217,18 @@ to disk (set \Key{RUN RESPONSE} in \Sec{*DALTON} input, \Key{HF} and
  or \Key{SOPPA(CCSD)} in \Sec{CC INPUT}). See example input in
 Chapter~\ref{ch:starting}.
 
+\item{\Key{SOPRPA}}
+SOPPA\index{SOPPA!embedding} calculation in an embedding environment
+(PCM, QM/MM, polarizable embedding, \ldots) where the response of the
+environment is only included at the RPA level (SOPPA/RPA).
+Full embedding SOPPA is not implemented; therefore \Key{SOPRPA} must
+be used instead of \Key{SOPPA} for SOPPA calculations with an
+environment (\Key{SOPPA} is then interpreted as \Key{SOPRPA}).
+The program stops if \Key{SOPRPA} is used for a calculation without an environment;
+use \Key{SOPPA} for such calculations.
+The requirements to the preceding wave function calculation are the same
+as for \Key{SOPPA}.
+
 \item{\Key{SOPW4}}
 Calculate explicitly the W4 term described by Oddershede {\it et
 al.\/}~\cite{jopjdycpr2}. This term is already included in the normal
@@ -267,21 +299,38 @@ Requires \verb|NoSymmetry| in the molecule input.
 \item{\Key{DIPLEN}}
 Add the three dipole component operators to both the $A$ and $B$ operator lists, also known as dipole length operators.\index{dipole length}
 
-\item{\Key{DIPLNX/Y/Z}}
+\item{\Key{DIPLF}}
+Add the three local field corrected dipole length operators (integral labels
+\verb|XDIPLOC|, \verb|YDIPLOC|, \verb|ZDIPLOC|) to both the $A$ and $B$ operator lists.
+These are used for PCM calculations with the local field (effective external field) correction
+\index{local field}\index{PCM!local field}.
+The integrals must be calculated by requesting \Key{DIPLOC}
+in the \Sec{*INTEGRALS} input module (with \Key{LOCFLD} in \Sec{*PCM}).
+
+\item{\Key{DIPLFX}, \Key{DIPLFY}, \Key{DIPLFZ}}
+Add the X, Y, or Z component of the local field corrected dipole length operator,
+respectively, to both the $A$ and $B$ operator lists, see \Key{DIPLF}.
+
+\item{\Key{DIPLNX}, \Key{DIPLNY}, \Key{DIPLNZ}}
 Sets $A$ and $B$ to the X, Y, or Z component of the dipole length operators, respectively\index{dipole length}.
 
 \item{\Key{DIPMAG}}
 Add the three angular momentum component operators to both the $A$ and $B$ operator lists.\index{angular momentum}
 
-\item{\Key{DIPMGX/Y/Z}}
+\item{\Key{DIPMGX}, \Key{DIPMGY}, \Key{DIPMGZ}}
 Sets $A$ and $B$ to the X, Y, or Z component of the angular momentum operators\index{angular momentum}.
 
 \item{\Key{DIPVEL}}
 Add the three dipole velocity component operators to both the $A$ and $B$ operator lists.\index{dipole velocity}
 
-\item{\Key{DIPVLX/Y/Z}}
+\item{\Key{DIPVLX}, \Key{DIPVLY}, \Key{DIPVLZ}}
 Sets $A$ and $B$ to the X, Y, or Z component of the dipole velocity
 operator, respectively\index{dipole velocity}.
+
+\item{\Key{DIROIT}}
+Use direct one-index transformation \cite{ovhahjajjcc15}.
+This is the default; the keyword only cancels a \Key{NODOIT} given in
+the \Sec{*RESPONSE} section.
 
 \item{\Key{FERMI}}
 Add all Fermi-contact operators
@@ -350,7 +399,7 @@ must be set.
 Add the six cartesian quadrupole\index{quadrupole operator} component operators
 to both the $A$ and $B$ operator lists.
 
-\item{\Key{QUADXX/XY/XZ/YY/YZ/ZZ}}
+\item{\Key{QUADXX}, \Key{QUADXY}, \Key{QUADXZ}, \Key{QUADYY}, \Key{QUADYZ}, \Key{QUADZZ}}
 Sets $A$ and $B$ to the XX, XY, XZ, YY, YZ, or ZZ component of the
 quadrupole\index{quadrupole operator} operator, respectively.
 
@@ -375,7 +424,7 @@ Sets $A$ and $B$ to Breit-Pauli spin-orbit component operators,
 both the one- and two-electron parts\index{spin-orbit}. 
 The \Key{TRIPLET} keyword will also be set by this option.
 
-\item{\Key{SPNORX/Y/Z}}
+\item{\Key{SPNORX}, \Key{SPNORY}, \Key{SPNORZ}}
 Sets $A$ and $B$ to the X, Y, or Z component of the spin--orbit
 operator, respectively\index{spin-orbit}. 
 The \Key{TRIPLET} keyword will also be set by this option.
@@ -478,19 +527,19 @@ The needed property integrals must be requested in the \Sec{*INTEGRALS} input mo
 \item{\Key{DIPLEN}}
 Sets $A$ and $B$ to the X, Y, and Z components of the dipole length operators\index{dipole length}.
 
-\item{\Key{DIPLNX/Y/Z}}
+\item{\Key{DIPLNX}, \Key{DIPLNY}, \Key{DIPLNZ}}
 Sets $A$ and $B$ to the X, Y, or Z component of the dipole length operators, respectively\index{dipole length}.
 
 \item{\Key{DIPMAG}}
 Sets $A$ and $B$ to angular momentum (aka magnetic dipole) operators\index{angular momentum}.
 
-\item{\Key{DIPMGX/Y/Z}}
+\item{\Key{DIPMGX}, \Key{DIPMGY}, \Key{DIPMGZ}}
 Sets $A$ and $B$ to the X, Y, or Z component of the angular momentum operators\index{angular momentum}.
 
 \item{\Key{DIPVEL}}
 Sets $A$ and $B$ to the dipole velocity (aka momentum) operators\index{dipole velocity}.
 
-\item{\Key{DIPVLX/Y/Z}}
+\item{\Key{DIPVLX}, \Key{DIPVLY}, \Key{DIPVLZ}}
 Sets $A$ and $B$ to the X, Y, or Z component of the dipole velocity
 operator, respectively\index{dipole velocity}.
 
@@ -537,7 +586,7 @@ This keyword may be repeated for different properties.
 \item{\Key{QUADMOM}}
 Sets $A$ and $B$ to the quadrupole\index{quadrupole operator} operators.
 
-\item{\Key{QUADXX/XY/XZ/YY/YZ/ZZ}}
+\item{\Key{QUADXX}, \Key{QUADXY}, \Key{QUADXZ}, \Key{QUADYY}, \Key{QUADYZ}, \Key{QUADZZ}}
 Sets $A$ and $B$ to the XX, XY, XZ, YY, YZ, or ZZ component of the
 quadrupole\index{quadrupole operator} operator, respectively.
 
@@ -572,7 +621,7 @@ forces the excitations to be of triplet symmetry,
 and all operators---including
 {\it e.g.\/} \Key{DIPLEN}---will be assumed by the program to be of triplet symmetry!!
 
-\item{\Key{SPNORX/Y/Z}}
+\item{\Key{SPNORX}, \Key{SPNORY}, \Key{SPNORZ}}
 Sets $A$ and $B$ to the X, Y, or Z component of the spin--orbit
 operator, respectively\index{spin-orbit}.
 Warning: this option implies \Key{TRIPLET} and
@@ -686,7 +735,7 @@ Default is one frequency of each type: zero (static).
 \item{\Key{DIPLEN}}
 Sets $A$, $B$, and $C$ to dipole operators\index{dipole length}.
 
-\item{\Key{DIPLNX/Y/Z}}
+\item{\Key{DIPLNX}, \Key{DIPLNY}, \Key{DIPLNZ}}
 Sets $A$, $B$, and $C$ operators to the X, Y, or Z component of the
 dipole length operators, respectively\index{dipole length}.
 
@@ -742,6 +791,14 @@ Remember to specify operators as well, {\it e.g.\/} \Key{DIPLEN}.
 \item{\Key{PRINT}}\\
 \verb|READ *,IPRHYP|\\
 Print level. Default is 2.
+
+\item{\Key{QLOP}}
+Solve the second-order response equations for each pair of $B$ and $C$
+operators and frequencies, and save the second-order response vectors on the
+\verb|RSPVEC| file for later LoProp\index{LoProp} analysis of
+hyperpolarizabilities (e.g.\ with external Python tools).
+The quadratic response function is then evaluated with the
+$A$ property gradient and the second-order response vector.
 
 \item{\Key{REFCHK}} Only used for internal testing.
 
@@ -943,6 +1000,12 @@ is then multiplied the dipole-allowed one-photon transition moment
 from state $f$ (for the $\gamma$ component, with $\alpha \neq \beta \neq \gamma$).
 \cite{Coriani:MCDRSP}
 
+\item{\Key{MCDPRJ}}
+As \Key{MCDBTERM}, but the redundant excited state component is projected
+out of the dipole length linear response equations which are solved at the excitation energies.
+Only for SCF and DFT wave functions;
+for MCSCF and CI wave functions the projection is switched off.
+
 \item{\Key{MNFPHO}}
 Specifies a phosphorescence\index{phosphorescence} calculation using
 the atomic mean-field approximation for the spin--orbit operator, {\it i.e.\/}
@@ -1073,13 +1136,13 @@ Sets $A$ to the $z$ dipole operator\index{dipole length}.
 \item{\Key{DIPMAG}}
 Sets $A$ to angular momentum operators\index{angular momentum}.
 
-\item{\Key{DIPMGX/Y/Z}}
+\item{\Key{DIPMGX}, \Key{DIPMGY}, \Key{DIPMGZ}}
 Sets $A$ to the $x$, $y$, or $z$ component of the angular momentum operators\index{angular momentum}.
 
 \item{\Key{DIPVEL}}
 Sets $A$ to the dipole velocity operators\index{dipole velocity}.
 
-\item{\Key{DIPVLX/Y/Z}}
+\item{\Key{DIPVLX}, \Key{DIPVLY}, \Key{DIPVLZ}}
 Sets $A$ to the $x$, $y$, or $z$ component of the dipole velocity
 operator, respectively\index{dipole velocity}.
 
@@ -1087,6 +1150,19 @@ operator, respectively\index{dipole velocity}.
 Test the contributions to the quadratic response function arising from
 the $E^{\left[3\right]}$ and $S^{\left[3\right]}$ terms.  Mainly for
 debugging purposes.
+
+\item{\Key{ESA}}\\
+\verb|READ (LUCMD,*) ESASYM|\\
+\verb|READ (LUCMD,*) (NPPCNV(J),J=1,NSYM)|\\
+Excited state absorption\index{excited state absorption}:
+calculate the dipole length transition moments\index{dipole length}
+from the lowest excited state of spatial symmetry \verb|ESASYM|
+to the other excited states.
+The second line gives the number of excited states to converge in each
+spatial symmetry, as for \Key{ROOTS}; at least one state is
+calculated in symmetry \verb|ESASYM|.
+Sets $A$ to the dipole operators.
+May be used instead of \Key{DOUBLE RESIDUE}.
 
 \item{\Key{EXMTES}}
 Test that the transition moment is symmetric, {\it i.e.\/} that
@@ -1143,7 +1219,7 @@ AOPROPER. This option may be repeated for different property operators.
 \item{\Key{QUADMOM}}
 Sets $A$ to the quadrupole\index{quadrupole operator} operators.
 
-\item{\Key{QUADXX/XY/XZ/YY/YZ/ZZ}}
+\item{\Key{QUADXX}, \Key{QUADXY}, \Key{QUADXZ}, \Key{QUADYY}, \Key{QUADYZ}, \Key{QUADZZ}}
 Sets $A$ to the XX, XY, XZ, YY, YZ, or ZZ component of the
 quadrupole\index{quadrupole operator} operator, respectively.
 
@@ -1161,13 +1237,25 @@ forces the excitations to be of triplet symmetry,
 and all operators---including
 {\it e.g.\/} \Key{DIPLEN}---will be assumed by the program to be of triplet symmetry!!
 
-\item{\Key{SPNORX/Y/Z}}
+\item{\Key{SPNORX}, \Key{SPNORY}, \Key{SPNORZ}}
 Sets $A$ to the X, Y, or Z component of the spin--orbit
 operator, respectively\index{spin-orbit}.
 Warning: this option implies \Key{TRIPLET} and
 forces the excitations to be of triplet symmetry,
 and all operators---including
 {\it e.g.\/} \Key{DIPLEN}---will be assumed by the program to be of triplet symmetry!!
+
+\item{\Key{SROOTS}}\\
+\verb|DO JSYM = 1, NSYM|\\
+\verb|   READ (LUCMD,*) NSEL, (ISEL(J),J=1,NSEL)|\\
+\verb|END DO|\\
+Compute transition moments only between selected excited states.
+One line for each spatial symmetry: the number of selected states
+in this symmetry followed by their indices (counted from 1 for the lowest
+excited state of the symmetry).
+Use instead of \Key{ROOTS}: the number of states converged in each symmetry is
+set to one more than the highest selected index in that symmetry
+(one state if no states are selected in the symmetry).
 
 \item{\Key{THCPP}}\\
 \verb|READ *, THCPP|\\
@@ -1228,6 +1316,12 @@ Sets the frequencies\index{frequency!cubic response} whenever a optical process 
 Can also be used for the residue calculation and in which case
 both $\omega_b$ and $\omega_c$ for the single residue and only
 $\omega_b$ for the double residue.
+
+\item{\Key{GAMALL}}
+Calculate and print all components of the second hyperpolarizability $\gamma$.
+By default, when the operators are specified with \Key{DIPLEN} or
+\Key{DIPLNX}, \Key{DIPLNY}, \Key{DIPLNZ}, only the components
+contributing to the average $\gamma$ are calculated.
 
 \item{\Key{IDRI  }}
 Only response functions connected to the intensity dependent
@@ -1496,19 +1590,19 @@ all for $M_L = -L,\ldots,0,\ldots,L$).
 \item{\Key{DIPLEN}}
 Sets $A$ and $B$ to dipole operators\index{dipole length}.
 
-\item{\Key{DIPLNX/Y/Z}}
+\item{\Key{DIPLNX}, \Key{DIPLNY}, \Key{DIPLNZ}}
 Sets $A$ and $B$ to the X, Y, or Z component of the dipole length operators, respectively\index{dipole length}.
 
 \item{\Key{DIPMAG}}
 Sets $A$ and $B$ to angular momentum operators\index{angular momentum}.
 
-\item{\Key{DIPMGX/Y/Z}}
+\item{\Key{DIPMGX}, \Key{DIPMGY}, \Key{DIPMGZ}}
 Sets $A$ and $B$ to the X, Y, or Z component of the angular momentum operators\index{angular momentum}.
 
 \item{\Key{DIPVEL}}
 Sets $A$ and $B$ to the dipole velocity operators\index{dipole velocity}.
 
-\item{\Key{DIPVLX/Y/Z}}
+\item{\Key{DIPVLX}, \Key{DIPVLY}, \Key{DIPVLZ}}
 Sets $A$ and $B$ to the X, Y, or Z component of the dipole velocity
 operator, respectively\index{dipole velocity}.
 
@@ -1538,14 +1632,22 @@ Default is 5.
 \verb|READ (LUCMD,*) MAXMOM|\\
 The maximum order of the Cauchy moments calculated. The default order is 6.
 
-\item{\Key{GRID}}\\
+\item{\Key{NGRID}}\\
 \verb|READ (LUCMD,*) NGRID|\\
 Read in the number of grid points to use in the numerical integration of the Cauchy moments. Default is 10.
+The imaginary frequencies are generated with a Gauss--Chebyshev scheme.
+Ignored if \Key{GSLEGN} or \Key{ORIENT} is specified.
+
+\item{\Key{ORIENT}}
+Calculate the imaginary polarizabilities at the 10 imaginary frequencies (plus zero)
+used by default in the ORIENT program\index{ORIENT program},
+instead of the Gauss--Chebyshev grid.
+Not implemented for dipole velocity operators.
 
 \item{\Key{QUADMOM}}
 Sets $A$ and $B$ to the quadrupole\index{quadrupole operator} operators.
 
-\item{\Key{QUADXX/XY/XZ/YY/YZ/ZZ}}
+\item{\Key{QUADXX}, \Key{QUADXY}, \Key{QUADXZ}, \Key{QUADYY}, \Key{QUADYZ}, \Key{QUADZZ}}
 Sets $A$ and $B$ to the XX, XY, XZ, YY, YZ, or ZZ component of the
 quadrupole\index{quadrupole operator} operator, respectively.
 
@@ -1559,6 +1661,11 @@ Sets $A$ and $B$ to a given operator with label; LABEL.
 (The calculation of the operator must be specified to the integral
 module, see section \ref{ch:hermit}.)
 This keyword may be repeated for different properties.
+
+\item{\Key{RESTC6}}
+Restart the calculation of the imaginary polarizabilities and Cauchy moments:
+linear response solutions already available on the \verb|RSPVEC| file are reused
+(as \Key{RESTLR} for \Sec{LINEAR}).
 
 \item{\Key{SELATM}}\\
 \verb|READ (LUCMD,*) NATM|\\
@@ -1603,6 +1710,12 @@ with symmetrized trial vectors \cite{kauczor:2011} is used.
 \item{\Key{ALPHA}} \\
 Calculate the linear polarizability.
 
+\item{\Key{VELOCI}} \\
+Calculate the damped linear response functions of the dipole velocity
+operators\index{dipole velocity} instead of the dipole length operators.
+Frequencies are given with \Key{FREQUE} or \Key{FREQ I}.
+Requires the \verb|.DIPVEL| integrals in the \verb|**INTEGRALS| input section.
+
 \item{\Key{MCD}} \\
 Calculate the Magnetic Circular Dichroism (MCD) and Magneto-Optical Rotatory Dispersion (MORD) within the damped response formalism~\cite{solheim2008}\index{magnetic circular dichroism}\index{magneto-optical rotatory dispersion}\index{MCD}\index{MORD}.
 It requires specification of the \verb|.DIPLEN| and \verb|.ANGMOM| integrals in the \verb|**INTEGRALS| input section, and optical frequencies via \Key{BFREQ} (or \Key{BFREQI}).
@@ -1631,10 +1744,42 @@ See \verb|rsp_cpp_nscd| for an example of NSCD calculations.
 \item{\Key{BETA}}\\
 Calculate the first-order hyperpolarizability.
 
+\item{\Key{IDRI}}\\
+Calculate the intensity dependent refractive index\index{intensity dependent refractive index}
+with damped cubic response functions, instead of $\alpha$, $\beta$, or $\gamma$.
+The frequencies are given as for \Key{GAMMA}.
+
 \item{\Key{SHG}}\\
 Only response functions connected with second harmonic
 generation\index{second harmonic generation}\index{response!second harmonic generation}\index{quadratic response!second harmonic generation}
 are computed, $\beta(-2\omega,\omega,\omega)$ .
+
+\item{\Key{GAMMA}}\\
+Calculate the second-order hyperpolarizability\index{second hyperpolarizability} $\gamma$
+with damped cubic response functions of the dipole length operators.
+The frequencies are given with \Key{BFREQ}, \Key{CFREQ}, and \Key{DFREQ},
+which must be specified after \Key{GAMMA}.
+By default, only the components contributing to the isotropic average
+of $\gamma$ are calculated, and all combinations of the
+$\omega_b$, $\omega_c$, and $\omega_d$ frequencies are used.
+
+\item{\Key{ALLELE}}\\
+Calculate all 81 components of $\gamma$.
+Must be specified after \Key{GAMMA}; ignored if \Key{ELEMNT} has been specified.
+
+\item{\Key{ELEMNT}}\\
+\verb|READ (LUCMD,*) NELEMENTS|\\
+\verb|READ (LUCMD,*) (ELEMENT(I), I = 1, NELEMENTS)|\\
+Calculate only the specified components of $\gamma$, each given as four
+Cartesian indices, e.g.\ \verb|ZZZZ| (maximum 81 components).
+Must be specified after \Key{GAMMA}, and not together with \Key{ALLELE}.
+
+\item{\Key{OTOFGA}}\\
+One-to-one frequencies for \Key{GAMMA} or \Key{IDRI}:
+the $i$-th frequencies of \Key{BFREQ}, \Key{CFREQ}, and \Key{DFREQ} are combined,
+instead of all combinations of the frequencies.
+The number of frequencies must be the same for $\omega_b$, $\omega_c$, and $\omega_d$.
+Must be specified after \Key{GAMMA} or \Key{IDRI}.
 
 \item{\Key{FREQUE}} \\
 \verb|READ (LUCMD,*),ABS_NFREQ_ALPHA |\\
@@ -1669,6 +1814,18 @@ The frequencies\index{frequency!cubic response}
 $\omega_c$. Input as in \Key{FREQUE}.
 Default only zero frequency (static).
 
+\item{\Key{CFREQI}} \\
+\verb|READ (LUCMD,*),FREQ1 FREQ2 STEP |\\
+Select the frequency interval for $\omega_c$ (for \Key{BETA}).
+\verb|FREQ1| and \verb|FREQ2| refer to the first and the last frequency in
+the interval, and \verb|STEP| is a step between frequencies of interest.
+
+\item{\Key{DFREQ}} \\
+\verb|READ (LUCMD,*),ABS_NFREQ_GAMMA_D |\\
+\verb|READ (LUCMD,*) (ABS_FREQ_GAMMA_D(I), I = 1, ABS_NFREQ_GAMMA_D) | \\
+The frequencies\index{frequency!cubic response}
+$\omega_d$ for \Key{GAMMA}. Input as in \Key{FREQUE}.
+
 \item{\Key{DAMPING}}      \\
 \verb|READ (LUCMD,*),ABS_DAMP |\\
    Select the broadening (damping) parameter $\gamma$.
@@ -1695,7 +1852,7 @@ more iterations and thus larger dimension of the reduced space.
 \verb|READ (LUCMD,*),IPRABSLRS |\\
    The print level for the ABSLRS routines.
 
-\item{\Key{XX/YY/ZZCOMP}}     \\
+\item{\Key{XXCOMP}, \Key{YYCOMP}, \Key{ZZCOMP}}     \\
      Only XX, YY or ZZ component of linear polarizability is calculated.
 
 \item{\Key{IMAG F}} \\
@@ -1715,6 +1872,11 @@ calculations for many frequencies on large systems.
 If calculations are performed using DFT, it is recommended to use
 a multiplicity of 4 to obtain full efficiency.
 
+\item{\Key{NOREBD}} \\
+Do not reuse the reduced space from the previously solved damped response equations
+as the start for the next set of equations; each set of equations is solved from scratch.
+By default the reduced space is reused.
+
 \item{\Key{OLDCPP}}\\
  The old complex polarization propagator
 solver \cite{pndmbhjajjojcp123,pndmbhjajjojcp115} is used
@@ -1726,7 +1888,57 @@ old CPP solver is always used.
 It is neglected in the input unless the
 {\Key{OLDCPP}} is specified.
 
+\item{\Key{BATCH}}\\
+\verb|READ (LUCMD,*),NFREQ_BATCH|\\
+Number of frequencies per batch when a frequency interval is given
+with \Key{FREQ I} and the old CPP solver (\Key{OLDCPP}) is used.
+Default is 10.
+
 \end{description}
+
+\subsection{Spin--orbit property vectors: \Sec{SPIN-O}}
+\label{sec:rspspino}
+
+Options for the calculation of the property vectors (gradients) of the
+spin--orbit operators\index{spin-orbit}, for example requested with \Key{SPIN-O}
+or \Key{SPNORX}, \Key{SPNORY}, \Key{SPNORZ} in \Sec{LINEAR} or \Sec{QUADRA}.
+By default both the one- and two-electron spin--orbit contributions are included.
+Note that \Key{SPIN-O} and \Key{SPNORX}, \Key{SPNORY}, \Key{SPNORZ} in \Sec{LINEAR}
+(and in \Sec{QUADRA} with \Key{DOUBLE RESIDUE})
+reset \Key{SO1ONLY} and \Key{SO2ONLY}; \Sec{SPIN-O} should therefore be placed after these sections.
+
+\begin{description}
+
+\item{\Key{OLDTRA}}
+Use the two-electron spin--orbit integrals in MO basis on the file
+\verb|MOHSOINT| from a previous calculation instead of transforming
+the AO integrals again. If the file does not exist, the integrals are transformed as usual.
+
+\item{\Key{PRINT}}\\
+\verb|READ (LUCMD,*) IPRHSO|\\
+Print level for the spin--orbit property vector calculation.
+
+\item{\Key{SO1ONLY}}
+Include only the one-electron part of the spin--orbit operators.
+
+\item{\Key{SO2ONLY}}
+Include only the two-electron part of the spin--orbit operators.
+
+\item{\Key{TESTZY}}
+Calculate both the $Z$ and the $Y$ parts of the configuration part of the
+spin--orbit property vector explicitly. For debugging purposes.
+
+\item{\Key{X2GRAD}}
+Test of the spin--orbit property vector: the vector is also calculated
+with an alternative algorithm and the two vectors are compared in the output.
+For debugging purposes.
+
+\item{\Key{X2MAT}}
+Calculate the full $X^{\left[2\right]}$ matrix explicitly in quadratic response
+calculations. For debugging purposes only; the program stops after this test.
+
+\end{description}
+
 \subsection{Electron Spin Resonance: \Sec{ESR}}
 
 Calculation of ESR parameters\index{ESR}
