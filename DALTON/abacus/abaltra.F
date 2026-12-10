@@ -20,17 +20,9 @@ C  FILE: abacus/abaltra.F
 C  PRINCIPAL AUTHOR: Hans Jørgen Aa. Jensen 1992, 1995
 C  PURPOSE: MO transformation of London two-electron integrals
 C           for H2LAC(u,v,x,y) and FQL(p,u)
+C  Note that H2LAC(u,v,x,y) =  H2LAC(x,y,u,v) ! particle symmetry
+C       but  H2LAC(u,v,x,y) = -H2LAC(v,u,x,y) etc.
 C
-#ifdef UNDEF
-========================================================================
-/* Comdeck log */
-950102-hjaaj TRLTDS: improved vectorization->now not NASHA in inner loop
-941215-hjaaj removed TRFDIS (routine was duplicated in abadtra.F)
-921117:to do: skip pack/unpack if NSYM .eq. 1
-              option for only FQL if open-shell Hartree-Fock ?
-              probably not worth the effort
-========================================================================
-#endif
 C  /* Deck lontra */
       SUBROUTINE LONTRA(IBXYZ,IBOPSY,H2LAC,FQL,CMO,PVSQ,WRK,LWRK,IPRINT)
 C
@@ -53,8 +45,9 @@ C
 #include "implicit.h"
 #include "iratdef.h"
 #include "priunit.h"
-      DIMENSION H2LAC(*), FQL(*), CMO(*), PVSQ(N2ASHX,NASHT,NASHT)
-      DIMENSION WRK(LWRK)
+      INTEGER  IBXYZ,IBOPSY,LWRK,IPRINT
+      REAL*8   H2LAC(*), FQL(*), CMO(*), PVSQ(N2ASHX,NASHT,NASHT)
+      REAL*8   WRK(LWRK)
 C
 C Used from common blocks:
 C  INFORB : NASHT,NBAST,N2BASX,N2ASHX
@@ -107,7 +100,7 @@ C           ... KUVSYM = KXYSYM for PVSQ(KU,KV,KX,KY) .ne. 0
                write (lupri,*)
      *         'PV(u,v) square for KX,KY,KXYSYM',KX,KY,KXYSYM
                CALL OUTPUT(PVSQ(1,KX,KY),1,NASHT,1,NASHT,
-     &            NASHT,NASHT,1,LUPRI)
+     &            NASHT,NASHT,-1,LUPRI)
                write (lupri,*)
      *         'PV(u,v) packed NDAC(KXYSYM)=',NDAC(KXYSYM)
                CALL wrtmat(WRK(KPVFPK),1,NDAC(KXYSYM),1,NDAC(KXYSYM),0)
@@ -124,7 +117,7 @@ C
       CALL MEMGET2('REAL','FQAQA',KFQAOA,NBAST*NASHT,WRK,KFREE,LFREE)
       CALL MEMGET2('INTE','INDI', KINDDI,N2BASX,WRK,KFREE,LFREE)
 C     need LW1 in TRLDRV:
-      LBINT = 600
+      LBINT = 600 ! buffer length on LU2DER; TODO make it much bigger for performance
 C     record: BUF(LBINT),IBUF(LBINT,NIBUF),LENGTH + IINDX4(4,LBINT)
       LENBUF = LBINT*(IRAT + 2 + 4) + 1 ! NIBUF .le. 2
       LENBUF = LENBUF/IRAT + 1
@@ -132,17 +125,19 @@ C     record: BUF(LBINT),IBUF(LBINT,NIBUF),LENGTH + IINDX4(4,LBINT)
 C
       MXDIS = (LFREE-LW1-100) / MXNDAO
       MXDIS = MIN(MXDIS,NNBASX)
-      CALL MEMGET('REAL',KH2LBU,MXDIS*MXNDAO,WRK,KFREE,LFREE)
+      CALL MEMGET2('REAL','H2LBU',KH2LBU,MXDIS*MXNDAO,WRK,KFREE,LFREE)
       CALL DZERO(WRK(KFQAOA),NBAST*NASHT)
       CALL TRLDRV(IBXYZ,IBOPSY,H2LAC,WRK(KFQAOA),CMO,PVSQ,
      *            MXDIS,WRK(KH2LBU),
      *            WRK(KINDAO),WRK(KINDAC),WRK(KINDRS),WRK(KINDDI),
-     *            WRK,KFREE,LFREE,IPRINT)
+     *            LBINT,WRK,KFREE,LFREE,IPRINT)
 C
       if (iprint .gt. 4) then
          write (lupri,*) 'finished TRLDRV'
-         write (lupri,*) 'FQLAO(NBAST,NASHT) matrix:'
-         CALL OUTPUT(WRK(KFQAOA),1,NBAST,1,NASHT,NBAST,NASHT,1,LUPRI)
+         if (iprint .gt. 5) then
+            write (lupri,*) 'FQLAO(NBAST,NASHT) matrix:'
+            CALL OUTPUT(WRK(KFQAOA),1,NBAST,1,NASHT,NBAST,NASHT,1,LUPRI)
+         end if
          CALL FLSHFO(LUPRI)
       end if
       CALL MEMREL('LONTRA.TRLDRV',WRK,KFRSAV,KINDDI,KFREE,LFREE)
@@ -154,7 +149,7 @@ C
       if (iprint .gt. 4) then
          write (lupri,*) 'finished TRLFQ'
          write (lupri,*) 'FQL(NORBT,NASHT) matrix:'
-         CALL OUTPUT(FQL,1,NORBT,1,NASHT,NORBT,NASHT,1,LUPRI)
+         CALL OUTPUT(FQL,1,NORBT,1,NASHT,NORBT,NASHT,-1,LUPRI)
          CALL FLSHFO(LUPRI)
       end if
 C
@@ -167,7 +162,7 @@ C
          write (lupri,*) 'finished TRLH2U'
          if (iprint .gt. 5) then
             write (lupri,*) 'H2LAC matrix'
-            call output(h2lac,1,n2ashx,1,n2ashx,n2ashx,n2ashx,1,LUPRI)
+            call output(h2lac,1,n2ashx,1,n2ashx,n2ashx,n2ashx,-1,lupri)
          end if
          CALL FLSHFO(LUPRI)
       end if
@@ -199,7 +194,7 @@ C
 C  /* Deck trldrv */
       SUBROUTINE TRLDRV(IBXYZ,IBOPSY,H2LAC,FQAOAC,CMO,PVF, MXDIS,
      *                  H2LBUF,INDAO,INDAC,INDRS,INDDIS,
-     *                  WRK,KFRSAV,LFRSAV,IPRINT)
+     *                  LBINT,WRK,KFRSAV,LFRSAV,IPRINT)
 C
 C Written 2.Oct.1992 hjaaj
 C
@@ -208,9 +203,11 @@ C
 #include "implicit.h"
 #include "iratdef.h"
 #include "priunit.h"
-      DIMENSION H2LAC(*),FQAOAC(NBAST,NASHT),CMO(NCMOT),PVF(*)
-      DIMENSION H2LBUF(MXNDAO,*),INDDIS(NBAST,NBAST),WRK(*)
-      DIMENSION INDAO(NBAST,NBAST), INDAC(NASHT,NASHT), INDRS(8,8)
+      REAL*8    H2LAC(*),FQAOAC(NBAST,NASHT),CMO(NCMOT),PVF(*)
+      REAL*8    H2LBUF(MXNDAO,*), WRK(*)
+      INTEGER   INDDIS(NBAST,NBAST)
+      INTEGER   INDAO(NBAST,NBAST), INDAC(NASHT,NASHT), INDRS(8,8)
+      INTEGER   LBINT, KFRSAV, LFRSAVIPRINT
 C
 C Used from common blocks:
 C   INFORB : NCMOT,NBAST,NASHT,...
@@ -218,6 +215,7 @@ C   INFIND : ISAO(*)
 C   INFTRL : MXNDAO
 C
 #include "maxorb.h"
+#include "dummy.h"
 #include "inforb.h"
 #include "inftap.h"
 #include "infind.h"
@@ -225,10 +223,13 @@ C
 ! eribuf: NIBUF
 #include "eribuf.h"
 C
-C-B-HJTEMP-MAERKE
-      PARAMETER (LBINT = 600)
-C-E-HJTEMP-MAERKE
+      CHARACTER*8, SAVE :: KEY = 'AO2MGINT' ! label for the desired 2-el integrals
 C
+      IF (LU2DER .GT. 0) CALL GPCLOSE(LU2DER,'KEEP')
+      CALL GPOPEN(LU2DER,'AO2MGINT','OLD',' ','UNFORMATTED',
+     &            IDUMMY,.FALSE.)
+      REWIND LU2DER
+
       KFREE = KFRSAV
       LFREE = LFRSAV
 C
@@ -261,12 +262,12 @@ C
       ICASE = -1
       LRL   = 0
       LSL   = 0
-C
+
 C     Begin passes over AO file
-C
+
       NPASS = 0
   100 CONTINUE
-C
+
 C        Read as many /rs) AO distributions as fit in memory.
 C        INDDIS(r,s) is index for these distributions.
 C        H2LBUF(pq,inddis(r,s)) all (pq/ for given /rs)
@@ -293,10 +294,11 @@ C        ... finished when ICASE .lt. 0 !
          end if
 C
          CALL DZERO(H2LBUF,NDIS*MXNDAO)
-         CALL TRLRAO(LU2DER,IBXYZ,WRK(KIINDX4),H2LBUF,
-     *               INDAO,INDDIS,WRK(KBUFW1))
+         CALL TRLRAO(LU2DER, KEY, LBINT,
+     &               IBXYZ,WRK(KIINDX4),H2LBUF,
+     &               INDAO,INDDIS,WRK(KBUFW1))
          if (iprint .gt. 20) then
-            write (LUPRI,*) 'TRLDRV: finished TRLRAO in pass no.',NPASS
+            write (lupri,*) 'TRLDRV: finished TRLRAO in pass no.',NPASS
             CALL FLSHFO(LUPRI)
          end if
 C
@@ -635,20 +637,31 @@ C
       RETURN
       END
 C  /* Deck trlrao */
-      SUBROUTINE TRLRAO(LULONA,IBXYZ,IINDX4,H2LAO,INDAO,INDDIS,WRK)
+      SUBROUTINE TRLRAO(LULONA,KEY,LBUF_MG2INT,
+     &   IBXYZ,IINDX4,H2LAO,INDAO,INDDIS,WRK)
 C
-C 25-Sep-1992 hjaaj / revised 6-Oct-1992
+C 25-Sep-1992 hjaaj / revised 6-Oct-1992 / 22-Feb-2021 hjaaj
 C
 C Reads two-electron London integrals from file to H2LAO buffer.
-C LULONA: File to read
+C LULONA: File to read with London 2-el integrals in AO basis
+C LBUF_MG2INT : buffer length on LULONA
 C IBXYZ : =1,2,3 for Bx,By,Bz respectively.
-C IINDX4(1:4,i): The four indices of the integral no. i
+C IINDX4(1:4,i): The four indices A,B,C,D of integral no. i
+C
+C out:
 C H2LAO : H2LAO(r,s,pq), pq=(mpqoff+1:mpqoff+npq); dim (nbasr,nbass,npq)
 C
+C KEY = 'AO2MGINT' label for standard full-range 2-el. integrals;
+C                        or long-range 2-el integrals for srDFT
+C KEY = 'AO2MGSRI' label for short-range integrals for srDFT
+C 
 #include "implicit.h"
 #include "priunit.h"
-      DIMENSION H2LAO(MXNDAO,*), IINDX4(4,600), WRK(*)
-      DIMENSION INDAO(NBAST,NBAST), INDDIS(NBAST,NBAST)
+      CHARACTER*8 KEY
+      INTEGER     LULONA, LBUF_MG2INT, IBXYZ
+      INTEGER     IINDX4(4,LBUF_MG2INT)
+      REAL*8      H2LAO(MXNDAO,*), WRK(*)
+      INTEGER     INDAO(NBAST,NBAST), INDDIS(NBAST,NBAST)
 C
 C Used from common blocsk:
 C   INFORB : IBAS(8)
@@ -662,15 +675,18 @@ C
 C
 C     Local variables:
 C
-      CHARACTER*8 KEY
       LOGICAL DOCOOR, FIRST
 C
 C
-      CALL REWSPL(LULONA)
-      KEY = 'AO2MGINT'
+      IF (LULONA .LE. 0) THEN
+         write(lupri,*)'TRLRAO ERROR: LULONA not positive:',LULONA
+         call quit('TRLRAO ERROR: LULONA not positive')
+      END IF
+      REWIND LULONA
       CALL MOLLAB(KEY,LULONA,LUPRI)
+
       CALL ERIBUF_INI
-      LBUF = 600
+      LBUF = LBUF_MG2INT ! LBUF saved in eribuf.h
 C
       LENINT4 = 2*LBUF + NIBUF*LBUF + 1  ! length in integer*4 units
       KINT  = 1
@@ -730,10 +746,10 @@ C 'AH2' for Add to H2LAC
 C Add (uv / rs) contribution to (uv / xy) (x .ge. y)
 C
 #include "implicit.h"
-      DIMENSION CMOR(NBASR,NASHR), CMOS(NBASS,NASHS)
-      DIMENSION INDDIS(NBAST,NBAST)
-      DIMENSION H2UVRS(MXNDAO,*), H2LAC(N2ASHX,NASHT,NASHT)
-      DIMENSION H2UVRY(MXNDAC), H2VUYR(MXNDAC)
+      REAL*8    CMOR(NBASR,NASHR), CMOS(NBASS,NASHS)
+      INTEGER   INDDIS(NBAST,NBAST)
+      REAL*8    H2UVRS(MXNDAO,*), H2LAC(N2ASHX,NASHT,NASHT)
+      REAL*8    H2UVRY(MXNDAC), H2VUYR(MXNDAC)
       PARAMETER ( DP5 = 0.5D0, D0 = 0.0D0 )
 C
 C Used from common blocks:
@@ -881,10 +897,8 @@ C PVXS(uv,1) =  sum(y) PVF(uv,x,y) * CMO(s,y) =  [uv|xs]
 C PVXS(uv,2) = -sum(y) PVF(uv,y,x) * CMO(s,y) = -[uv|sx] = -[vu|xs]
 C
 #include "implicit.h"
-      DIMENSION CMOS(NBASS,NASHS), PVF(N2ASHX,NASHT,NASHT)
-      DIMENSION PVXS(MXNDAC,2)
-C
-      PARAMETER (DM1 = -1.0D0)
+      REAL*8    CMOS(NBASS,NASHS), PVF(N2ASHX,NASHT,NASHT)
+      REAL*8    PVXS(MXNDAC,2)
 C
 C Used from common blocks:
 C  INFORB : NASHT
@@ -892,6 +906,8 @@ C  INFTRL : NDAC(8), IH1AC(8,8)
 C
 #include "inforb.h"
 #include "inftrl.h"
+C
+      PARAMETER (DM1 = -1.0D0)
 C
       NDACUV = NDAC(KUVSYM)
       CALL DZERO(PVXS,2*MXNDAC)
@@ -926,8 +942,9 @@ C
          NASHK  = NASH(KSYM)
       IF (NASHK.EQ.0) GO TO 800
          IASYM  = MULD2H(KSYM,IBOPSY)
-         NORBA  = NORB(IASYM)
          NBASA  = NBAS(IASYM)
+      IF (NBASA.EQ.0) GO TO 800
+         NORBA  = NORB(IASYM)
          IASHK1 = IASH(KSYM) + 1
          IORBA1 = IORB(IASYM) + 1
          IBASA1 = IBAS(IASYM) + 1

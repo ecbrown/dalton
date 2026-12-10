@@ -901,10 +901,9 @@ C Modified  11-Nov-89 for abacus.dertra, hjaaj
 C
 C Purpose:
 C
-C    To get array of 2-electron integrals with active indices
-C    for CI-use.
+C    To get array of 2-electron integrals with active indices for CI-use.
 C    To calculate FQ Fock matrix contribution
-C    (FQ(p,t) = SUM(uvx): PV(tu:vx)*(pu:vx) )
+C        (FQ(p,t) = SUM(uvx): PV(tu:vx)*(pu:vx) )
 C    To add non-Fock matrix contributions to orbital diagonal.
 C
 C Input:  DV (active 1-dm)
@@ -920,8 +919,8 @@ C Scratch: WRK
 C
 C ****************************************************************
 #include "implicit.h"
-      DIMENSION H2AC(NNASHX,NNASHX), FQ(NORBT,NASHT), ORDIAG(*)
-      DIMENSION DV(NNASHX), PV(NNASHX,NNASHX), WRK(LFRSAV)
+      REAL*8    H2AC(NNASHX,NNASHX), FQ(NORBT,NASHT), ORDIAG(*)
+      REAL*8    DV(NNASHX), PV(NNASHX,NNASHX), WRK(LFRSAV)
       LOGICAL   FULODG
 C
       PARAMETER ( D2=2.0D0 )
@@ -1056,9 +1055,6 @@ C        ... |cd) active-active distribution
                WRITE (LUPRI,*) 'active-active |cd) distribution'
                WRITE (LUPRI,*) 'NCW,   NDW,   NCDW   ',NCW,NDW,NCDW
             END IF
-            CALL SIRPVD(NCW,NDW,WRK(KPVCD),PV,1)
-            IF (NCW .NE. NDW) CALL DSCAL(N2ASHX,D2,WRK(KPVCD),1)
-C           ... C,D and D,C contributions are identical
 C
 C           Add active-active elements to H2AC
 C
@@ -1074,6 +1070,10 @@ C           b) if FLAG(23), that is if active-active orbital rotations
 C           c) if FLAG(25), write converged Fock matrix to LUSIFC
 C                           (information for geometry optimization)
 C
+            CALL SIRPVD(NCW,NDW,WRK(KPVCD),PV,1)
+            IF (NCW .NE. NDW) CALL DSCAL(N2ASHX,D2,WRK(KPVCD),1)
+C           ... C,D and D,C contributions are identical
+
             CALL ADDFQ(NCW,NDW,FQ,WRK(KH2CD),WRK(KPVCD),INTSYM)
 C           CALL ADDFQ(NXW,NYW,FQ,H2XY,PVXY,JH2SYM)
 C
@@ -3105,8 +3105,8 @@ C  /* Deck adh2ac */
 C
 C 891013-hjaaj
 C
-C Add contributions from (xy) distribution to
-C H2AC(uv,xy) from H2XY(uv); (uv) distribution has symmetry IUVSYM
+C Add contributions from (xy) distribution to packed
+C H2AC(uv,xy) from H2XY(u,v); (uv) distribution has symmetry IUVSYM
 C
 C Subroutine can also be used for contributions to H2XAC.
 C

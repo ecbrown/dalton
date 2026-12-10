@@ -5264,6 +5264,7 @@ C
 C  /* Deck mincgh */
 C
 C     Calls WLKCGH to do some transformations.
+C     "CGH" : Cartesian Gradient and Hessian
 C
       SUBROUTINE MINCGH(EGRAD,EHESS,ALLHES,WORK,LWORK)
 #include "implicit.h"

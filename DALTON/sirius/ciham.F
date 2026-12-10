@@ -1427,7 +1427,8 @@ C
 C get (tu|vx) integral where t,u,v,x are in Lunar order
 C
 #include "implicit.h"
-      DIMENSION H2AC(NNASHX,NNASHX), ILTSOB(NASHT)
+      REAL*8  H2AC(NNASHX,*)
+      INTEGER ILTSOB(NASHT) ! "Lunar" to "Sirius" order
 #include "iratdef.h"
 C
 C Used from common blocks:

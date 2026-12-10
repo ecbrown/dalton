@@ -1,0 +1,1209 @@
+
+
+     ************************************************************************
+     *************** Dalton - An Electronic Structure Program ***************
+     ************************************************************************
+
+    This is output from DALTON release Dalton2021.alpha (2020)
+         ( Web site: http://daltonprogram.org )
+
+   ----------------------------------------------------------------------------
+
+    NOTE:
+     
+    Dalton is an experimental code for the evaluation of molecular
+    properties using (MC)SCF, DFT, CI, and CC wave functions.
+    The authors accept no responsibility for the performance of
+    the code or for the correctness of the results.
+     
+    The code (in whole or part) is provided under a licence and
+    is not to be reproduced for further distribution without
+    the written permission of the authors or their representatives.
+     
+    See the home page "http://daltonprogram.org" for further information.
+     
+    If results obtained with this code are published,
+    the appropriate citations would be both of:
+     
+       K. Aidas, C. Angeli, K. L. Bak, V. Bakken, R. Bast,
+       L. Boman, O. Christiansen, R. Cimiraglia, S. Coriani,
+       P. Dahle, E. K. Dalskov, U. Ekstroem,
+       T. Enevoldsen, J. J. Eriksen, P. Ettenhuber, B. Fernandez,
+       L. Ferrighi, H. Fliegl, L. Frediani, K. Hald, A. Halkier,
+       C. Haettig, H. Heiberg, T. Helgaker, A. C. Hennum,
+       H. Hettema, E. Hjertenaes, S. Hoest, I.-M. Hoeyvik,
+       M. F. Iozzi, B. Jansik, H. J. Aa. Jensen, D. Jonsson,
+       P. Joergensen, J. Kauczor, S. Kirpekar,
+       T. Kjaergaard, W. Klopper, S. Knecht, R. Kobayashi, H. Koch,
+       J. Kongsted, A. Krapp, K. Kristensen, A. Ligabue,
+       O. B. Lutnaes, J. I. Melo, K. V. Mikkelsen, R. H. Myhre,
+       C. Neiss, C. B. Nielsen, P. Norman, J. Olsen,
+       J. M. H. Olsen, A. Osted, M. J. Packer, F. Pawlowski,
+       T. B. Pedersen, P. F. Provasi, S. Reine, Z. Rinkevicius,
+       T. A. Ruden, K. Ruud, V. Rybkin, P. Salek, C. C. M. Samson,
+       A. Sanchez de Meras, T. Saue, S. P. A. Sauer,
+       B. Schimmelpfennig, K. Sneskov, A. H. Steindal,
+       K. O. Sylvester-Hvid, P. R. Taylor, A. M. Teale,
+       E. I. Tellgren, D. P. Tew, A. J. Thorvaldsen, L. Thoegersen,
+       O. Vahtras, M. A. Watson, D. J. D. Wilson, M. Ziolkowski
+       and H. Agren,
+       "The Dalton quantum chemistry program system",
+       WIREs Comput. Mol. Sci. 2014, 4:269–284 (doi: 10.1002/wcms.1172)
+     
+    and
+     
+       Dalton, a molecular electronic structure program,
+       Release Dalton2021.alpha (2020), see http://daltonprogram.org
+   ----------------------------------------------------------------------------
+
+    Authors in alphabetical order (Major contribution(s) in parenthesis):
+
+  Kestutis Aidas,           Vilnius University,           Lithuania   (QM/MM)
+  Celestino Angeli,         University of Ferrara,        Italy       (NEVPT2)
+  Keld L. Bak,              UNI-C,                        Denmark     (AOSOPPA, non-adiabatic coupling, magnetic properties)
+  Vebjoern Bakken,          University of Oslo,           Norway      (DALTON; geometry optimizer, symmetry detection)
+  Radovan Bast,             UiT The Arctic U. of Norway,  Norway      (DALTON installation and execution frameworks)
+  Pablo Baudin,             University of Valencia,       Spain       (Cholesky excitation energies)
+  Linus Boman,              NTNU,                         Norway      (Cholesky decomposition and subsystems)
+  Bruno N. Cabral Tenorio,  Technical Univ. of Denmark,   Denmark     (Lanczos-based CC methods)
+  Ove Christiansen,         Aarhus University,            Denmark     (CC module)
+  Renzo Cimiraglia,         University of Ferrara,        Italy       (NEVPT2)
+  Sonia Coriani,            Technical Univ. of Denmark,   Denmark     (CC and RESPONS modules)
+  Janusz Cukras,            University of Warsaw,         Poland      (MChD in RESPONS)
+  Paal Dahle,               University of Oslo,           Norway      (Parallelization)
+  Erik K. Dalskov,          UNI-C,                        Denmark     (SOPPA)
+  Thomas Enevoldsen,        Univ. of Southern Denmark,    Denmark     (SOPPA)
+  Janus J. Eriksen,         Aarhus University,            Denmark     (Polarizable embedding, TDA)
+  Rasmus Faber,             Technical Univ. of Denmark,   Denmark     (Vib.avg. NMR w. SOPPA, parallel AO-SOPPA, CVS-CC and EOMCC)
+  Tobias Fahleson,          KTH Stockholm,                Sweden      (Damped cubic response)
+  Berta Fernandez,          U. of Santiago de Compostela, Spain       (Doublet spin, ESR in RESPONS)
+  Lara Ferrighi,            Aarhus University,            Denmark     (PCM Cubic response)
+  Heike Fliegl,             University of Oslo,           Norway      (CCSD(R12))
+  Luca Frediani,            UiT The Arctic U. of Norway,  Norway      (PCM)
+  Emmanuel Fromager,        Univ. Strasbourg,             France      (MC-srDFT)
+  Bin Gao,                  UiT The Arctic U. of Norway,  Norway      (Gen1Int library)
+  Andre S. P. Gomes,        CNRS/Universite de Lille,     France      (Frozen density embedding)
+  Christof Haettig,         Ruhr-University Bochum,       Germany     (CC module)
+  Kasper Hald,              Aarhus University,            Denmark     (CC module)
+  Asger Halkier,            Aarhus University,            Denmark     (CC module)
+  Frederik Beyer Hansen,    University of Copenhagen,     Denmark     (Parallel AO-SOPPA)
+  Erik D. Hedegaard,        Univ. of Southern Denmark,    Denmark     (Polarizable embedding, QM/MM, and MC-srDFT)
+  Hanne Heiberg,            University of Oslo,           Norway      (Geometry analysis, selected one-electron integrals)
+  Trygve Helgaker,          University of Oslo,           Norway      (DALTON; ABACUS, ERI, DFT modules, London, and much more)
+  Alf Christian Hennum,     University of Oslo,           Norway      (Parity violation)
+  Hinne Hettema,            University of Auckland,       New Zealand (Quadratic response in RESPONS; SIRIUS supersymmetry)
+  Eirik Hjertenaes,         NTNU,                         Norway      (Cholesky decomposition)
+  Pi A. B. Haase,           University of Copenhagen,     Denmark     (Triplet AO-SOPPA)
+  Maria Francesca Iozzi,    University of Oslo,           Norway      (RPA)
+  Christoph Jacob           TU Braunschweig               Germany     (Frozen density embedding)
+  Brano Jansik              Technical Univ. of Ostrava    Czech Rep.  (DFT cubic response)
+  Hans Joergen Aa. Jensen,  Univ. of Southern Denmark,    Denmark     (DALTON; SIRIUS, RESPONS, ABACUS, MC-srDFT, and much more)
+  Dan Jonsson,              UiT The Arctic U. of Norway,  Norway      (Cubic response in RESPONS module)
+  Poul Joergensen,          Aarhus University,            Denmark     (RESPONS, ABACUS, and CC modules)
+  Maciej Kaminski,          University of Warsaw,         Poland      (CPPh in RESPONS)
+  Joanna Kauczor,           Linkoeping University,        Sweden      (Complex polarization propagator (CPP) module)
+  Sheela Kirpekar,          Univ. of Southern Denmark,    Denmark     (Mass-velocity & Darwin integrals)
+  Erik Kjellgren,           Univ. of Southern Denmark,    Denmark     (MC-srDFT)
+  Wim Klopper,              KIT Karlsruhe,                Germany     (R12 code in CC, SIRIUS, and ABACUS modules)
+  Stefan Knecht,            ETH Zurich,                   Switzerland (Parallel CI and MCSCF, MC-srDFT)
+  Rika Kobayashi,           Australian National Univ.,    Australia   (DIIS in CC, London in MCSCF)
+  Henrik Koch,              NTNU,                         Norway      (CC module, Cholesky decomposition)
+  Jacob Kongsted,           Univ. of Southern Denmark,    Denmark     (Polarizable embedding, polarizable density embedding, QM/MM)
+  Andrea Ligabue,           University of Modena,         Italy       (CTOCD, AOSOPPA)
+  Nanna H. List             Univ. of Southern Denmark,    Denmark     (Polarizable embedding)
+  Ola B. Lutnaes,           University of Oslo,           Norway      (DFT Hessian)
+  Juan I. Melo,             University of Buenos Aires,   Argentina   (LRESC, Relativistic Effects on NMR Shieldings)
+  Kurt V. Mikkelsen,        University of Copenhagen,     Denmark     (MC-SCRF and QM/MM)
+  Rolf H. Myhre,            NTNU,                         Norway      (Subsystems and CC3)
+  Christian Neiss,          Univ. Erlangen-Nuernberg,     Germany     (CCSD(R12))
+  Christian B. Nielsen,     University of Copenhagen,     Denmark     (QM/MM)
+  Patrick Norman,           KTH Stockholm,                Sweden      (Cubic response and complex frequency response in RESPONS)
+  Jeppe Olsen,              Aarhus University,            Denmark     (SIRIUS CI/density modules)
+  Jogvan Magnus H. Olsen,   Aarhus University,            Denmark     (Polarizable embedding and polarizable density embedding)
+  Anders Osted,             Copenhagen University,        Denmark     (QM/MM)
+  Martin J. Packer,         University of Sheffield,      UK          (SOPPA)
+  Filip Pawlowski,          Kazimierz Wielki University,  Poland      (CC3)
+  Morten N. Pedersen,       Univ. of Southern Denmark,    Denmark     (Polarizable embedding)
+  Thomas B. Pedersen,       University of Oslo,           Norway      (Cholesky decomposition)
+  Patricio F. Provasi,      University of Northeastern,   Argentina   (Analysis of coupling constants in localized orbitals)
+  Peter Reinholdt,          Univ. of Southern Denmark,    Denmark     (Polarizable embedding and polarizable density embedding)
+  Zilvinas Rinkevicius,     KTH Stockholm,                Sweden      (open-shell DFT, ESR)
+  Elias Rudberg,            KTH Stockholm,                Sweden      (DFT grid and basis info)
+  Torgeir A. Ruden,         University of Oslo,           Norway      (Numerical derivatives in ABACUS)
+  Kenneth Ruud,             UiT The Arctic U. of Norway,  Norway      (DALTON; ABACUS magnetic properties and much more)
+  Pawel Salek,              KTH Stockholm,                Sweden      (DALTON; DFT code)
+  Claire C. M. Samson       University of Karlsruhe       Germany     (Boys localization, r12 integrals in ERI)
+  Alfredo Sanchez de Meras, University of Valencia,       Spain       (CC module, Cholesky decomposition)
+  Trond Saue,               Paul Sabatier University,     France      (direct Fock matrix construction)
+  Stephan P. A. Sauer,      University of Copenhagen,     Denmark     (SOPPA(CCSD), SOPPA prop., AOSOPPA, vibrational g-factors)
+  Bernd Schimmelpfennig,    Forschungszentrum Karlsruhe,  Germany     (AMFI module)
+  Anna K. Schnack-Petersen, University of Copenhagen,     Denmark     (RPA(D) and HRPA(D) properties in AOSOPPA)
+  Kristian Sneskov,         Aarhus University,            Denmark     (Polarizable embedding, QM/MM)
+  Arnfinn H. Steindal,      UiT The Arctic U. of Norway,  Norway      (parallel QM/MM, polarizable embedding)
+  Casper Steinmann,         Aalborg University,           Denmark     (QFIT, polarizable embedding)
+  K. O. Sylvester-Hvid,     University of Copenhagen,     Denmark     (MC-SCRF)
+  Peter R. Taylor,          VLSCI/Univ. of Melbourne,     Australia   (Symmetry handling ABACUS, integral transformation)
+  Andrew M. Teale,          University of Nottingham,     England     (DFT-AC, DFT-D)
+  David P. Tew,             University of Bristol,        England     (CCSD(R12))
+  Julien Toulouse,          Sorbonne Univ.,               France      (MC-srDFT)
+  Olav Vahtras,             KTH Stockholm,                Sweden      (Triplet response, spin-orbit, ESR, TDDFT, open-shell DFT)
+  Lucas Visscher,           Vrije Universiteit Amsterdam, Netherlands (Frozen density embedding)
+  David J. Wilson,          La Trobe University,          Australia   (DFT Hessian and DFT magnetizabilities)
+  Hans Agren,               KTH Stockholm,                Sweden      (SIRIUS module, RESPONS, MC-SCRF solvation)
+ --------------------------------------------------------------------------------
+
+     Date and time (Linux)  : Wed Mar 10 19:29:35 2021
+     Host name              : adm-110765.pc.sdu.dk                    
+
+ * Work memory size             :    64000000 =  488.28 megabytes.
+
+ * Directories for basis set searches:
+   1) /home/hjj/progs/gitDalton_hjaaj-apsg/build_london_debug/test/srdft_lda_molhes_nosym
+   2) /home/hjj/progs/gitDalton_hjaaj-apsg/build_london_debug/basis
+
+
+Compilation information
+-----------------------
+
+ Who compiled             | hjj
+ Host                     | adm-110765.pc.sdu.dk
+ System                   | Linux-4.15.0-135-generic
+ CMake generator          | Unix Makefiles
+ Processor                | x86_64
+ 64-bit integers          | OFF
+ MPI                      | OFF
+ Fortran compiler         | /usr/bin/gfortran
+ Fortran compiler version | GNU Fortran (Ubuntu 8.4.0-1ubuntu1~18.04) 8.4.0
+ C compiler               | /usr/bin/gcc
+ C compiler version       | gcc (Ubuntu 8.4.0-1ubuntu1~18.04) 8.4.0
+ C++ compiler             | /usr/bin/g++
+ C++ compiler version     | g++ (Ubuntu 8.4.0-1ubuntu1~18.04) 8.4.0
+ BLAS                     | /usr/lib/x86_64-linux-gnu/libopenblas.so
+ LAPACK                   | /usr/lib/x86_64-linux-gnu/liblapack.so
+ Static linking           | OFF
+ Last Git revision        | 393ebdd65793a34c858906fbd4bad680f4ba232d
+ Git branch               | london-srdft
+ Configuration time       | 2021-03-10 19:28:21.176555
+
+
+   Content of the .dal input file
+ ----------------------------------
+
+**DALTON INPUT
+.RUN PROPERTIES
+**WAVE FUNCTIONS
+.DFT
+ LDA
+**PROPERTIES
+.PRINT
+  3
+.MOLHES
+!.DIPGRA
+!.VIBANA
+**END OF DALTON INPUT
+
+
+
+   Content of the .mol file
+ ----------------------------
+
+BASIS
+STO-3G
+LDA molecular hessian without symmetry
+dihydrogen, 1.4 a.u.
+    1   0
+        1.    2
+H1      0.0               0.0             -0.7000000000
+H2      0.0               0.0              0.7000000000
+
+
+
+       *******************************************************************
+       *********** Output from DALTON general input processing ***********
+       *******************************************************************
+
+ --------------------------------------------------------------------------------
+   Overall default print level:    0
+   Print level for DALTON.STAT:    1
+
+    HERMIT 1- and 2-electron integral sections will be executed
+    "Old" integral transformation used (limited to max 255 basis functions)
+    Wave function sections will be executed (SIRIUS module)
+    Static molecular property section will be executed (ABACUS module)
+ --------------------------------------------------------------------------------
+
+
+   ****************************************************************************
+   *************** Output of molecule and basis set information ***************
+   ****************************************************************************
+
+
+    The two title cards from your ".mol" input:
+    ------------------------------------------------------------------------
+ 1: LDA molecular hessian without symmetry                                  
+ 2: dihydrogen                                                              
+    ------------------------------------------------------------------------
+
+  Atomic type no.    1
+  --------------------
+  Nuclear charge:   1.00000
+  Number of symmetry independent centers:    2
+  Number of basis sets to read;    2
+  Basis set file used for this atomic type with Z =   1 :
+     "/home/hjj/progs/gitDalton_hjaaj-apsg/build_london_debug/basis/STO-3G"
+
+
+                         SYMGRP: Point group information
+                         -------------------------------
+
+@    Point group: C1 
+
+
+                                 Isotopic Masses
+                                 ---------------
+
+                           H1          1.007825
+                           H2          1.007825
+
+                       Total mass:     2.015650 amu
+                       Natural abundance:  99.970 %
+
+ Center-of-mass coordinates (a.u.):    0.000000    0.000000    0.000000
+ Center-of-mass coordinates (Angs):    0.000000    0.000000    0.000000
+
+
+  Atoms and basis sets
+  --------------------
+
+  Number of atom types :    1
+  Total number of atoms:    2
+
+  Basis set used is "STO-3G" from the basis set library.
+
+  label    atoms   charge   prim   cont     basis
+  ----------------------------------------------------------------------
+  H2          2    1.0000     3     1      [3s|1s]                                            
+  ----------------------------------------------------------------------
+  total:      2    2.0000     6     2
+  ----------------------------------------------------------------------
+
+  Threshold for neglecting AO integrals:  1.00D-12
+
+
+  Cartesian Coordinates (a.u.)
+  ----------------------------
+
+  Total number of coordinates:    6
+  H1      :     1  x   0.0000000000    2  y   0.0000000000    3  z  -0.7000000000
+  H2      :     4  x   0.0000000000    5  y   0.0000000000    6  z   0.7000000000
+
+
+   Interatomic separations (in Angstrom):
+   --------------------------------------
+
+            H1          H2    
+            ------      ------
+ H1    :    0.000000
+ H2    :    0.740848    0.000000
+
+
+  Max    interatomic separation is    0.7408 Angstrom (    1.4000 Bohr)
+  between atoms    2 and    1, "H2    " and "H1    ".
+
+  Min HX interatomic separation is    0.7408 Angstrom (    1.4000 Bohr)
+
+
+  Bond distances (Angstrom):
+  --------------------------
+
+                  atom 1     atom 2       distance
+                  ------     ------       --------
+  bond distance:  H2         H1           0.740848
+
+
+
+
+ Principal moments of inertia (u*A**2) and principal axes
+ --------------------------------------------------------
+
+   IA       0.000000          0.000000    0.000000    1.000000
+   IB       0.276575          0.000000    1.000000    0.000000
+   IC       0.276575          1.000000    0.000000    0.000000
+
+
+ Rotational constants
+ --------------------
+
+@    The molecule is linear.
+
+               B =      1827274.23 MHz     (   60.951307 cm-1)
+
+
+@  Nuclear repulsion energy :    0.714285714286 Hartree
+
+
+                     .---------------------------------------.
+                     | Starting in Integral Section (HERMIT) |
+                     `---------------------------------------'
+
+
+
+ ***************************************************************************************
+ ****************** Output from **INTEGRALS input processing (HERMIT) ******************
+ ***************************************************************************************
+
+
+ - Using defaults, no **INTEGRALS input found
+
+ Default print level:        1
+
+ Calculation of one- and two-electron Hamiltonian integrals.
+
+ Center of mass  (bohr):      0.000000000000      0.000000000000      0.000000000000
+ Operator center (bohr):      0.000000000000      0.000000000000      0.000000000000
+ Gauge origin    (bohr):      0.000000000000      0.000000000000      0.000000000000
+ Dipole origin   (bohr):      0.000000000000      0.000000000000      0.000000000000
+
+Calculation of 2-electron integrals are postponed until they are needed.
+
+
+     ************************************************************************
+     ************************** Output from HERINT **************************
+     ************************************************************************
+
+
+
+                      Nuclear contribution to dipole moments
+                      --------------------------------------
+
+                 au               Debye          C m (/(10**-30)
+
+      x      0.00000000         0.00000000         0.00000000
+      y      0.00000000         0.00000000         0.00000000
+      z      0.00000000         0.00000000         0.00000000
+
+
+  Total CPU  time used in HERMIT:   0.13 seconds
+  Total wall time used in HERMIT:   0.00 seconds
+
+
+                        .----------------------------------.
+                        | End of Integral Section (HERMIT) |
+                        `----------------------------------'
+
+
+
+                   .--------------------------------------------.
+                   | Starting in Wave Function Section (SIRIUS) |
+                   `--------------------------------------------'
+
+
+ *** Output from Huckel module :
+
+     Using EWMO model:          T
+     Using EHT  model:          F
+     Number of Huckel orbitals each symmetry:    2
+
+ EWMO - Energy Weighted Maximum Overlap - is a Huckel type method,
+        which normally is better than Extended Huckel Theory.
+ Reference: Linderberg and Ohrn, Propagators in Quantum Chemistry (Wiley, 1973)
+
+ Huckel EWMO eigenvalues for symmetry :  1
+           -0.861421      -0.138579
+
+ **********************************************************************
+ *SIRIUS* a direct, restricted step, second order MCSCF program       *
+ **********************************************************************
+
+ 
+     Date and time (Linux)  : Wed Mar 10 19:29:35 2021
+     Host name              : adm-110765.pc.sdu.dk                    
+
+ Title lines from ".mol" input file:
+     LDA molecular hessian without symmetry                                  
+     dihydrogen                                                              
+
+ Print level on unit LUPRI =   2 is   0
+ Print level on unit LUW4  =   2 is   5
+
+@    Restricted, closed shell Kohn-Sham DFT calculation.
+
+ Initial molecular orbitals are obtained according to
+ ".MOSTART EWMO  " input option
+
+     Wave function specification
+     ============================
+@    Wave function type        --- KS-DFT ---
+@    Number of closed shell electrons           2
+@    Number of electrons in active shells       0
+@    Total charge of the molecule               0
+
+@    Spin multiplicity and 2 M_S                1         0
+@    Total number of symmetries                 1 (point group: C1 )
+@    Reference state symmetry                   1 (irrep name : A  )
+ 
+     This is a DFT calculation of type: LDA
+
+     Orbital specifications
+     ======================
+@    Abelian symmetry species          All |    1
+@                                          |  A  
+                                       --- |  ---
+@    Occupied SCF orbitals               1 |    1
+@    Secondary orbitals                  1 |    1
+@    Total number of orbitals            2 |    2
+@    Number of basis functions           2 |    2
+
+     Optimization information
+     ========================
+@    Number of configurations                 1
+@    Number of orbital rotations              1
+     ------------------------------------------
+@    Total number of variables                2
+
+     Maximum number of Fock   iterations      0
+     Maximum number of DIIS   iterations     60
+     Maximum number of QC-SCF iterations     60
+     Threshold for SCF convergence     1.00D-05
+ 
+     This is a DFT calculation of type: LDA
+
+
+ ***********************************************
+ ***** DIIS acceleration of SCF iterations *****
+ ***********************************************
+
+ C1-DIIS algorithm; max error vectors =    2
+
+ Iter      Total energy        Error norm    Delta(E)  DIIS dim.
+ -----------------------------------------------------------------------------
+
+---> (Re)generating AOTWOINT
+
+
+     ************************************************************************
+     ************************** Output from HERINT **************************
+     ************************************************************************
+
+
+ Threshold for neglecting two-electron integrals:  1.00D-12
+ HERMIT - Number of two-electron integrals written:           6 (100.0% )
+ HERMIT - Megabytes written:                              0.007
+
+      K-S energy, electrons, error :     -0.679080441063   1.9999999752   -2.48D-08
+@  1    -1.12120069123        1.18242D-16   -1.12D+00    1
+
+@ *** DIIS converged in   1 iterations !
+@     Converged SCF energy, gradient:     -1.121200691228    1.18D-16
+    - total time used in SIRFCK :              0.00 seconds
+
+
+ *** SCF orbital energy analysis ***
+
+ Number of electrons        :    2
+ Closed shell orbitals      :    1
+
+ Sym       Kohn-Sham orbital energies
+
+1 A      -0.34726362     0.40041527
+
+    E(LUMO) :     0.40041527 au (symmetry 1)
+  - E(HOMO) :    -0.34726362 au (symmetry 1)
+  ------------------------------------------
+    gap     :     0.74767889 au
+
+ --- Writing SIRIFC interface file
+
+--------------------------------------------------------------------------------
+
+
+     .------------------------------------------------------------.
+     | DFT KT IPs [a.u. & eV], pole strengths, and Dyson orbitals |
+     `------------------------------------------------------------'
+
+     DFT KT symmetry 1 ( A  ) in point group C1  -- 1 principal poles
+
+   ============
+       0.347264
+       9.449524
+   ------------
+       1.000000
+   ============
+       1.000000
+   ============
+  
+
+@ Summary of DFT KT ionization potentials [eV] and pole strengths:
+
+@ Symmetry 1 (A  ) :     9.450
+@ Pole strengths   :     1.000
+
+  === End of DFT KT output ===
+--------------------------------------------------------------------------------
+
+
+ CPU and wall time for SCF :       2.467       0.092
+
+
+                       .-----------------------------------.
+                       | --- Final results from SIRIUS --- |
+                       `-----------------------------------'
+
+
+@    Spin multiplicity:           1
+@    Spatial symmetry:            1 ( irrep  A   in C1  )
+@    Total charge of molecule:    0
+
+@    Final DFT energy:             -1.121200691228                 
+@    Nuclear repulsion:             0.714285714286
+@    Electronic energy:            -1.835486405513
+
+@    Final gradient norm:           0.000000000000
+
+ 
+     Date and time (Linux)  : Wed Mar 10 19:29:35 2021
+     Host name              : adm-110765.pc.sdu.dk                    
+
+File label for MO orbitals:  10Mar21   FOCKDIIS
+
+ (Only coefficients > 0.0100 are printed.)
+
+ Molecular orbitals for symmetry species 1  (A  )
+ ------------------------------------------------
+
+    Orbital         1        2
+   1 H1  :1s     0.5489  -1.2115
+   2 H2  :1s     0.5489   1.2115
+
+  Total CPU  time used in SIRIUS :   2.56 seconds
+  Total wall time used in SIRIUS :   0.10 seconds
+
+ 
+     Date and time (Linux)  : Wed Mar 10 19:29:35 2021
+     Host name              : adm-110765.pc.sdu.dk                    
+
+
+                     .---------------------------------------.
+                     | End of Wave Function Section (SIRIUS) |
+                     `---------------------------------------'
+
+
+
+        *****************************************************************
+        ******** Output from **PROPE input processing for ABACUS ********
+        *****************************************************************
+
+
+
+ The following molecular properties will be calculated in this run:
+ ------------------------------------------------------------------
+
+ Default print level:        3
+
+      The molecular gradient
+      The molecular Hessian
+      Natural orbital connection is used
+      for perturbation dependent basis sets.
+
+
+                                 Isotopic Masses
+                                 ---------------
+
+                           H1          1.007825
+                           H2          1.007825
+
+                       Total mass:     2.015650 amu
+                       Natural abundance:  99.970 %
+
+ Center-of-mass coordinates (a.u.):    0.000000    0.000000    0.000000
+ Center-of-mass coordinates (Angs):    0.000000    0.000000    0.000000
+
+ Center of mass dipole origin  :    0.000000    0.000000    0.000000
+
+ Center of mass gauge origin   :    0.000000    0.000000    0.000000
+
+
+                 .------------------------------------------------.
+                 | Starting in Static Property Section (ABACUS) - |
+                 `------------------------------------------------'
+
+
+ 
+     Date and time (Linux)  : Wed Mar 10 19:29:35 2021
+     Host name              : adm-110765.pc.sdu.dk                    
+
+
+
+                            **************************
+                            *** Output from TROINV ***
+                            **************************
+
+
+
+  Translational and rotational coordinates
+  ----------------------------------------
+
+
+  Symmetry  1
+
+        Translation along X axis
+        Translation along Y axis
+        Rotation around Z axis
+             - not independent
+        Translation along Z axis
+        Rotation around Y axis
+        Rotation around X axis
+
+
+
+
+
+  Dependent and independent Cartesian coordinates
+  -----------------------------------------------
+
+
+  Symmetry 1
+
+        H1   x   -    dependent 
+        H1   y   -    dependent 
+        H1   z   -    dependent 
+        H2   x   -    dependent 
+        H2   y   -    dependent 
+        H2   z   -  independent 
+  ---------- Output from NUCREP ---------- 
+
+
+                            Nuclear repulsion gradient
+                            --------------------------
+
+ H1         0.0000000000            0.0000000000            0.5102040816
+ H2         0.0000000000            0.0000000000           -0.5102040816
+
+
+
+
+
+                            Nuclear repulsion Hessian
+                            -------------------------
+
+           H1   x      H1   y      H1   z      H2   x      H2   y      H2   z
+
+ H1   x   -0.364431
+ H1   y    0.000000   -0.364431
+ H1   z    0.000000    0.000000    0.728863
+
+ H2   x    0.364431    0.000000    0.000000   -0.364431
+ H2   y    0.000000    0.364431    0.000000    0.000000   -0.364431
+ H2   z    0.000000    0.000000   -0.728863    0.000000    0.000000    0.728863
+
+
+
+
+
+                            **************************
+                            *** Output from ONEINT ***
+                            **************************
+
+
+
+                      Nuclear contribution to dipole moments
+                      --------------------------------------
+
+                 au               Debye          C m (/(10**-30)
+
+      x      0.00000000         0.00000000         0.00000000
+      y      0.00000000         0.00000000         0.00000000
+      z      0.00000000         0.00000000         0.00000000
+
+
+
+ Greatest diff. between AO and SO reorthonormalization gradients:       0.00E+00
+ Greatest diff. between AO and SO one-electron Hamiltonian gradients:   0.00E+00
+
+
+                         Kinetic energy integral gradient
+                         --------------------------------
+
+ H1         0.0000000000            0.0000000000            0.3800143077
+ H2         0.0000000000            0.0000000000           -0.3800143077
+
+
+
+
+
+                       Nuclear attraction integral gradient
+                       ------------------------------------
+
+ H1         0.0000000000            0.0000000000           -1.5424629775
+ H2         0.0000000000            0.0000000000            1.5424629775
+
+
+
+
+
+                          Reorthonormalization gradient
+                          -----------------------------
+
+ H1         0.0000000000            0.0000000000            0.1449176791
+ H2         0.0000000000            0.0000000000           -0.1449176791
+
+
+
+
+
+                           DFT contribution to gradient
+                           ----------------------------
+
+ H1        -0.0000000000            0.0000000000           -0.2614181566
+ H2        -0.0000000000            0.0000000000            0.2614181566
+
+
+
+
+
+                         Kinetic energy integral Hessian
+                         -------------------------------
+
+           H1   x      H1   y      H1   z      H2   x      H2   y      H2   z
+
+ H1   x   -0.271439
+ H1   y    0.000000   -0.271439
+ H1   z    0.000000    0.000000    0.296717
+
+ H2   x    0.271439    0.000000    0.000000   -0.271439
+ H2   y    0.000000    0.271439    0.000000    0.000000   -0.271439
+ H2   z    0.000000    0.000000   -0.296717    0.000000    0.000000    0.296717
+
+
+
+
+
+                       Nuclear attraction integral Hessian
+                       -----------------------------------
+
+           H1   x      H1   y      H1   z      H2   x      H2   y      H2   z
+
+ H1   x    1.101759
+ H1   y    0.000000    1.101759
+ H1   z    0.000000    0.000000   -0.844972
+
+ H2   x   -1.101759    0.000000    0.000000    1.101759
+ H2   y    0.000000   -1.101759    0.000000    0.000000    1.101759
+ H2   z    0.000000    0.000000    0.844972    0.000000    0.000000   -0.844972
+
+
+
+
+
+                    Highest order reorthonormalization Hessian
+                    ------------------------------------------
+
+           H1   x      H1   y      H1   z      H2   x      H2   y      H2   z
+
+ H1   x   -0.103513
+ H1   y    0.000000   -0.103513
+ H1   z    0.000000    0.000000    0.009083
+
+ H2   x    0.103513    0.000000    0.000000   -0.103513
+ H2   y    0.000000    0.103513    0.000000    0.000000   -0.103513
+ H2   z    0.000000    0.000000   -0.009083    0.000000    0.000000    0.009083
+
+
+
+
+
+                            **************************
+                            *** Output from MAGINT ***
+                            **************************
+
+
+
+                            **************************
+                            *** Output form MAGDR1 ***
+                            **************************
+
+
+
+                      Nuclear contribution to dipole moments
+                      --------------------------------------
+
+                 au               Debye          C m (/(10**-30)
+
+      x      0.00000000         0.00000000         0.00000000
+      y      0.00000000         0.00000000         0.00000000
+      z      0.00000000         0.00000000         0.00000000
+
+
+
+
+                            **************************
+                            *** Output form MAGDR1 ***
+                            **************************
+
+
+
+                            **************************
+                            *** Output form MAGDR1 ***
+                            **************************
+
+
+  ---------- Output from TWOEXP ---------- 
+
+
+
+  Maximum work space allocations in TWOINT
+  ----------------------------------------
+
+ Total allocation:                          16973
+ Expansion coefficients (electron 1):        7290
+ Expansion coefficients (electron 2):        7290
+ Two-electron densities:                        0
+ SO integrals:                                  0
+ AO integrals:                                  9
+ Hermite integrals:                           810
+ Hermite integral pointer:                      0
+ Hermite-Cartesian integrals:                 360
+ Gamma functions:                             243
+ Work space for Hermite integrals:            810
+ Allocations in C1DRIV:                       406
+ Allocations in C2DRIV:                        10
+ Allocations in C2HINT:                        41
+ Allocations in C2EINT:                        39
+
+ Allocations in INTEXP:                        29
+ Allocations in PPRIM :                         0
+ Allocations in DRSYM2:                         0
+
+
+
+  Performance of TWOINT
+  ---------------------
+
+  Number of contracted functions:    2
+  Number of primitive  functions:    6
+
+  Number of integrals written                    :           6
+  Number of contracted integrals (counting zeros):           6
+  Number of primitive integrals (counting zeros) :         231
+
+
+  Average time for non-zero (written) integrals:   26.7 microseconds
+  Average time for zero/non-zero integrals     :   26.7 microseconds
+  Average time for primitive integrals         :    0.7 microseconds
+
+ Average reduction of primitive ODC vectors:    0.00 %
+ Average reduction of contracted ODC vectors:   0.00 %
+
+
+                          Two-electron integral gradient
+                          ------------------------------
+
+ H1         0.0000000000            0.0000000000            0.7649976583
+ H2         0.0000000000            0.0000000000           -0.7649976583
+
+
+
+
+
+                     Potential energy (NN + NE + EE) gradient
+                     ----------------------------------------
+
+ H1         0.0000000000            0.0000000000           -0.2672612376
+ H2         0.0000000000            0.0000000000            0.2672612376
+
+
+
+
+
+                                Molecular gradient
+                                ------------------
+
+ H1         0.0000000000            0.0000000000            0.2576707492
+ H2         0.0000000000            0.0000000000           -0.2576707492
+
+
+
+
+                   Molecular gradient norm:  3.64E-01
+
+
+                          Two-electron integral Hessian
+                          -----------------------------
+
+           H1   x      H1   y      H1   z      H2   x      H2   y      H2   z
+
+ H1   x   -0.546427
+ H1   y    0.000000   -0.546427
+ H1   z    0.000000    0.000000    0.324712
+
+ H2   x    0.546427    0.000000    0.000000   -0.546427
+ H2   y    0.000000    0.546427    0.000000    0.000000   -0.546427
+ H2   z    0.000000    0.000000   -0.324712    0.000000    0.000000    0.324712
+
+
+
+
+  ---------- Output from RHSIDE ----------
+
+
+ Differentiation for nucleus  2
+ ------------------------------
+
+
+  ---------- Output from MAKEGD ----------
+
+
+
+ Perturbation symmetry ............ :       1
+ Orbital variables         - NWOPPT :       1
+ Configuration variables   - NCONST :       0
+ Total number of variables - NVARPT :       1
+
+
+ Differentiation Direction and symmetry  3  1
+ ============================================ 
+
+
+SIRFCK: Construction of   1 Fock matrices from integrals on file
+        Input IFCTYP:   13
+
+ SIRFCK: CPU and WALL time used in Fock matrix constructions     0.000     0.000
+  ---------- OUTPUT FROM REORT ---------- 
+
+
+                    Lowest-order reorthonormalization Hessian
+                    -----------------------------------------
+
+           H1   x      H1   y      H1   z      H2   x      H2   y      H2   z
+
+ H2   z    0.000000    0.000000    0.000000    0.000000    0.000000    0.223832
+
+
+
+
+
+  ---------- Output from RESPON ---------- 
+
+
+
+ Perturbation symmetry ............ :       1
+ Orbital variables         - NWOPPT :       1
+ Configuration variables   - NCONST :       0
+ Total number of variables - NVARPT :       1
+
+ Maximum number of response vectors for this symmetry :    1
+  ---------- Output from RELAX ---------- 
+
+
+
+ Perturbation symmetry ............ :       1
+ Orbital variables         - NWOPPT :       1
+ Configuration variables   - NCONST :       0
+ Total number of variables - NVARPT :       1
+
+
+                   DFT static contribution to molecular Hessian
+                   --------------------------------------------
+
+           H1   x      H1   y      H1   z      H2   x      H2   y      H2   z
+
+ H1   x    0.186727
+ H1   y   -0.000000    0.186727
+ H1   z   -0.000000    0.000000   -0.022932
+
+ H2   x   -0.186727   -0.000000    0.000000    0.186727
+ H2   y   -0.000000   -0.186727   -0.000000   -0.000000    0.186727
+ H2   z    0.000000    0.000000    0.107068   -0.000000   -0.000000   -0.022932
+
+
+
+
+
+                            Relaxation part of Hessian
+                            --------------------------
+
+           H1   x      H1   y      H1   z      H2   x      H2   y      H2   z
+
+ H2   z    0.000000    0.000000    0.000000    0.000000    0.000000   -0.253184
+
+
+
+
+
+                            **************************
+                            *** Output from TROINV ***
+                            **************************
+
+
+
+            +---------------------------------------------------------+
+            ! Gradient elements calculated directly and from symmetry !
+            +---------------------------------------------------------+
+
+
+
+        Coordinate    Direct calc.     Tra.-rot. sym.   Difference
+        ----------------------------------------------------------
+
+        H1   x       -0.0000000000     0.0000000000    -0.0000000000
+        H1   y        0.0000000000     0.0000000000     0.0000000000
+        H1   z       -0.0037474074    -0.0037474074    -0.0000000000
+        H2   x       -0.0000000000     0.0000000000    -0.0000000000
+        H2   y        0.0000000000     0.0000000000     0.0000000000
+
+ Largest deviation from tra-rot symmetry is in gradient element  3:  3.33E-16
+
+
+                         Total molecular Hessian - TRAROT
+                         --------------------------------
+
+           H1   x      H1   y      H1   z      H2   x      H2   y      H2   z
+
+ H1   x    0.002677
+ H1   y    0.000000    0.002677
+ H1   z    0.000000   -0.000000    0.462118
+
+ H2   x   -0.002677    0.000000    0.000000    0.002677
+ H2   y    0.000000   -0.002677   -0.000000    0.000000    0.002677
+ H2   z   -0.000000    0.000000   -0.462118    0.000000   -0.000000    0.462118
+
+
+
+
+
+   ***************************************************************************
+   ************************ FINAL RESULTS from ABACUS ************************
+   ***************************************************************************
+
+
+ 
+     Date and time (Linux)  : Wed Mar 10 19:29:35 2021
+     Host name              : adm-110765.pc.sdu.dk                    
+
+
+                             Molecular geometry (au)
+                             -----------------------
+
+ H1         0.0000000000            0.0000000000           -0.7000000000
+ H2         0.0000000000            0.0000000000            0.7000000000
+
+
+
+
+
+                        Molecular wave function and energy
+                        ----------------------------------
+
+     Spatial symmetry   1 ( A   )
+     Spin multiplicity  1
+     2 * M_S            0
+     State number       1
+     Total charge       0
+
+     Total energy         -1.1212006912 au (Hartrees)
+                           -30.50942279 eV
+                             -2943.7120 kJ/mol
+                              -703.5640 kcal/mol
+
+
+                   Scalar Breit-Pauli relativistic corrections
+                   -------------------------------------------
+
+     Darwin correction:                          0.0000593713 au
+     Mass-velocity correction:                  -0.0000680734 au
+
+     Total relativistic correction:             -0.0000087021 au ( 0.0008%)
+     Non-relativistic + relativistic energy:    -1.1212093933 au
+
+
+
+      (Note that these corrections are NOT included in the results below.)
+
+
+                             Molecular gradient (au)
+                             -----------------------
+
+ H1        -0.0000000000            0.0000000000           -0.0037474074
+ H2        -0.0000000000            0.0000000000            0.0037474074
+
+
+
+
+
+                              Molecular Hessian (au)
+                              ----------------------
+
+           H1   x      H1   y      H1   z      H2   x      H2   y      H2   z
+
+ H1   x    0.002677
+ H1   y    0.000000    0.002677
+ H1   z    0.000000   -0.000000    0.462118
+
+ H2   x   -0.002677    0.000000    0.000000    0.002677
+ H2   y    0.000000   -0.002677   -0.000000    0.000000    0.002677
+ H2   z   -0.000000    0.000000   -0.462118    0.000000   -0.000000    0.462118
+
+
+
+
+
+                                  Dipole moment
+                                  -------------
+
+                 au               Debye          C m (/(10**-30)
+              0.000000           0.000000           0.000000
+
+
+                             Dipole moment components
+                             ------------------------
+
+                 au               Debye          C m (/(10**-30)
+
+      x      0.00000000         0.00000000         0.00000000
+      y      0.00000000         0.00000000         0.00000000
+      z      0.00000000         0.00000000         0.00000000
+
+
+   Units:   1 a.u. =   2.54175 Debye 
+            1 a.u. =   8.47835 (10**-30) C m (SI)
+
+
+
+
+   Interatomic separations (in Angstrom):
+   --------------------------------------
+
+            H1          H2    
+            ------      ------
+ H1    :    0.000000
+ H2    :    0.740848    0.000000
+
+
+  Max    interatomic separation is    0.7408 Angstrom (    1.4000 Bohr)
+  between atoms    2 and    1, "H2    " and "H1    ".
+
+  Min HX interatomic separation is    0.7408 Angstrom (    1.4000 Bohr)
+
+
+  Bond distances (Angstrom):
+  --------------------------
+
+                  atom 1     atom 2       distance
+                  ------     ------       --------
+  bond distance:  H2         H1           0.740848
+
+
+  Total CPU  time used in ABACUS:   0.22 seconds
+  Total wall time used in ABACUS:   0.22 seconds
+
+
+                   .-------------------------------------------.
+                   | End of Static Property Section (ABACUS) - |
+                   `-------------------------------------------'
+
+  Total CPU  time used in DALTON:   3.14 seconds
+  Total wall time used in DALTON:   0.32 seconds
+
+ 
+     Date and time (Linux)  : Wed Mar 10 19:29:35 2021
+     Host name              : adm-110765.pc.sdu.dk                    

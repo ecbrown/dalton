@@ -71,6 +71,11 @@ specifying the keyword \quotekw{\Key{OPTIONS}}.  For example, the input
 
    will cause a dump of all keywords in the \quotekw{*ORBITAL INPUT} input group
    in {\sir} (this is also an example of using mixed case for the keywords).
+   If \quotekw{\Key{ALLOPT}} is specified instead of \quotekw{.OPTIONS}
+   directly after \quotekw{**WAVE FUNCTIONS} (or in the first part of the
+   \quotekw{**WAVE FUNCTIONS} input before any \quotekw{*} input group),
+   the keywords of the current input group and of every {\sir} input group
+   read after it are dumped.
 }
 
 \item{ The {\sir} input is finished with a line beginning with two stars {\starstarkey},
@@ -278,9 +283,23 @@ Specification of which wave function calculation is to be performed.
 \item[\Key{SRFUN}] \ \\
   \kw{READ (LUINP,'(A80)') LINE} \\
   Specification of functional to be used for \quotekw{.HFSRDFT}, \quotekw{.MP2SRDFT}, \quotekw{.CISRDFT},
-  and \quotekw{.MCSRDFT} calculations. It is \emph{required} for these calculations, there is no default functional.
+  and \quotekw{.MCSRDFT} calculations. It is \emph{required} for these calculations, there is no default functional
+  (\quotekw{.SRLDA} and \quotekw{.SRPBEGWS} are short forms of \quotekw{.SRFUN} for two common functionals).
   \index{Short-range functionals!.SRFUN}
-  Note that this keyword must not be specified together with the Kohn--Shan DFT keyword \quotekw{.DFT}.
+  Note that this keyword must not be specified together with the Kohn--Sham DFT keyword \quotekw{.DFT}.
+  The input line contains either one combined functional name or the names of an exchange and
+  a correlation functional, optionally followed by a third option;
+  see Section~\ref{ref-srdft} for the syntax and the available srDFT functionals.
+
+\item[\Key{SRLDA}]
+  Short for \quotekw{.SRFUN} with \quotekw{SRLDA} (short-range LDA exchange and correlation),
+  see Section~\ref{ref-srdft}.
+  \index{Short-range functionals!.SRLDA}
+
+\item[\Key{SRPBEGWS}]
+  Short for \quotekw{.SRFUN} with \quotekw{SRPBEGWS} (short-range PBE exchange and correlation
+  of Goll, Werner, and Stoll), the most used srDFT functional, see Section~\ref{ref-srdft}.
+  \index{Short-range functionals!.SRPBEGWS}
 
 \item[\Key{HFXFAC}] \ \\
   \kw{READ (LUINP,*) HFXFAC} \\
@@ -401,6 +420,22 @@ The relatively small change in the initial guess orbitals compared to full MP2 h
 
 \begin{description}
 
+\item[\Key{COPFAC}] \ \\
+  \kw{READ (LUINP,*) COPFAC} \\
+  Scaling factor for the range-separation parameter $\mu$ in the srDFT functionals with
+  weighted interpolation (\verb|SRXWIB|, \verb|SRXWI2|, \verb|SRXWI3|, \verb|SRXWI4|, \verb|SRCWIB|,
+  \verb|SRCWI2|, \verb|SRCWI3|, \verb|SRCWI4|; see Section~\ref{ref-srdft}): $\mu$ is replaced by
+  COPFAC$\cdot\mu$ in the interpolation function.
+  Default is 1 for the error function range separation.
+  Only for testing of srDFT functionals.
+
+\item[\Key{DSFAC}] \ \\
+  \kw{READ (LUINP,*) DSFAC} \\
+  Scaling factor for the model active spin density matrix $D_S = 4 D^2 - 4 D^3 + D^4$
+  used in the local spin model, which is activated with
+  \verb|SRLOCALSPIN| as the third word in the \quotekw{.SRFUN} input line
+  (see Section~\ref{ref-srdft}). Default: no scaling.
+
 \item[\Key{ERF}] \ \\
   \kw{READ (LUINP,*) new\_mu\_value} \\
   Default range-separation for all srDFT modelse is the error function with $\mu = 0.4$, our standard value.
@@ -416,6 +451,24 @@ The relatively small change in the initial guess orbitals compared to full MP2 h
 
 \item[\Key{INTERFACE}]
   Write the "\verb|SIRIFC|" interface file\index{interface file} for post-processing programs.
+
+\item[\Key{IT1START}]
+  Start from the orbitals (and, for MCSCF, the CI vector) on the {\sir} restart file
+  \verb|SIRIUS.RST|, for example from a calculation at another geometry.
+  In contrast to \quotekw{.RESTART}, the restart information about the
+  previous optimization (energy, trust radius) is not used.
+
+\item[\Key{MULOFAC}] \ \\
+  \kw{READ (LUINP,*) XMULFAC} \\
+  Factor in the local $\mu$ value of the srDFT correlation functionals \verb|SRCMULO_A|
+  (default XMULFAC = 1.3) and \verb|SRCMULO_B| (the default factor 0.8145 is multiplied by XMULFAC),
+  see Section~\ref{ref-srdft}.
+
+\item[\Key{NOINTERFACE}]
+  Do not write the "\verb|SIRIFC|" interface file\index{interface file}
+  (it is written by default).
+  The interface file is needed by the post-processing modules,
+  for example \aba\ and \resp.
 
 %hjaaj oct 2003: obsolete ...
 %\item[\Key{NSYM}]
@@ -437,6 +490,14 @@ The relatively small change in the initial guess orbitals compared to full MP2 h
 %hjaaj Oct 2003: obsolete, we want the specific .HF or .DFT
 %\item[\Key{SCF}]
 %    Alias for the \quotekw{\Key{HF}} keyword.
+
+\item[\Key{SRHYBR}]
+  Experimental hybrid of Kohn--Sham DFT and MC--srDFT for \quotekw{.MCsrDFT}:
+  the inactive (core) orbitals are treated with the full-range BLYP functional
+  (only Coulomb, no Hartree--Fock exchange, for the inactive density),
+  while the active (valence) orbitals are treated with MC--srDFT.
+  Not implemented for non-singlet spin densities, and the corresponding
+  linear transformations for response are not complete.
 
 \item[\Key{STOP}] \ \\
   \kw{READ (LUINP,'(A20)') REWORD} \\
@@ -512,12 +573,34 @@ Options for a CI calculation.
   \kw{READ (LUINP,*) NROOCI} \\
   Converge the lowest \kw{NROOCI} CI roots\index{root!CI} to threshold.
 
+\item[\Key{CISD}]
+  CISD\index{CISD} calculation based on the SCF orbitals: the occupied SCF orbitals
+  (\quotekw{.DOUBLY OCCUPIED}), except frozen orbitals, are placed in RAS1 and all virtual orbitals
+  in RAS3, allowing at most two holes in RAS1 and at most two electrons in RAS3.
+  No active orbitals may be specified in \quotekw{*CONFIGURATION INPUT}.
+  Only one of \quotekw{.CINO}, \quotekw{.CISD}, and \quotekw{.FULLCI} may be specified.
+
 \item[\Key{DISKH2}]
   Active two-electron MO integrals on disk (see comments below).
+
+\item[\Key{FULLCI}]
+  Full CI\index{full CI} calculation: all orbitals, except frozen orbitals,
+  are active (CAS). No active orbitals may be specified in \quotekw{*CONFIGURATION INPUT}.
+  Only one of \quotekw{.CINO}, \quotekw{.CISD}, and \quotekw{.FULLCI} may be specified.
 
 \item[\Key{MAX ITERATIONS}] \ \\
   \kw{READ (LUINP,*) MXCIMA} \\
   Max iterations in iterative diagonalization of CI matrix (default = 25).
+
+\item[\Key{SPDENS}] \ \\
+  \kw{READ (LUINP,*) SPINDENS\_LVL} \\
+  Level of spin density calculation when \verb|LUCITA| is the CI program
+  (\quotekw{.CI PROGRAM} under \quotekw{*OPTIMIZATION}):
+  1 for one-particle spin densities, 2 for also two-particle spin densities
+  (limited by the level of the density matrix calculation).
+  For CI--srDFT with \verb|LUCITA|, a positive value also gives the spin density and
+  $\langle S^2 \rangle$ for each CI root.
+  Default is 0 (no spin densities).
 
 \item[\Key{STATE}]
   Default: not specified\\
@@ -797,6 +880,10 @@ LIBXC GGA_X_PBE GGA_C_PBE
   keyword for specifying the $s_6$, $\alpha$, $s_{r,6}$, $s_{r,8}$ and $s_8$ parameters of the DFT-D3 methods. Note, take care to 
   match the parameter values to the correct version of the DFT-D3 correction.
 
+\item[\Key{DFDTST}]
+  Test option for the DFT-D dispersion corrections: print the Cartesian DFT-D gradient contribution
+  and stop the calculation after it has been calculated.
+
 \item[\Key{DFTELS}] \ \\
   \kw{READ (LUINP,*) DFTELS} \\
   safety threshold -- stop if the charge integration gives too large
@@ -828,6 +915,17 @@ LIBXC GGA_X_PBE GGA_C_PBE
   integration of spherical harmonics will be exact up to the specified
   order. Default value is 35.
 
+\item[\Key{ANGMIN}] \ \\
+  \kw{READ (LUINP,*) ANGMIN} \\
+  The angular grid is pruned close to the nuclei, i.e.\ a smaller
+  angular expansion order than ANGINT is used for points close to a nucleus.
+  ANGMIN is the minimum angular expansion order used in the pruning. Default value is 15.
+
+\item[\Key{NOPRUN}]
+  No pruning of the angular grid close to the nuclei
+  in the srDFT grid (used for srDFT wave functions).
+  The Kohn--Sham DFT grid is not affected.
+
 \item[\Key{GRID TYPE}] \ \\
   \kw{READ (LUINP,*) LINE} \\
   Allows specification of different partitioning methods and radial
@@ -852,8 +950,13 @@ LIBXC GGA_X_PBE GGA_C_PBE
   Shortcut keyword for radial integration accuracy $10^{-13}$ and
   angular expansion order equal to $42$.
 \item[\Key{ULTRAF}]
-  Shortcut keyword for radial integration accuracy $10^{-15}$ and
-  angular expansion order equal to $65$.
+  Shortcut keyword for radial integration accuracy $2\times10^{-15}$ and
+  angular expansion order equal to $64$.
+\item[\Key{GRID1}, \Key{GRID2}, \Key{GRID3}, \Key{GRID4}, \Key{GRID5}]
+  Shortcut keywords selecting the second-order Gauss--Chebyshev radial scheme (\verb|GC2|, see \quotekw{.GRID TYPE})
+  together with radial integration accuracy and angular expansion order
+  $10^{-3}$ and 17 (\quotekw{.GRID1}), $10^{-5}$ and 23 (\quotekw{.GRID2}), $10^{-6}$ and 29 (\quotekw{.GRID3}),
+  $10^{-7}$ and 35 (\quotekw{.GRID4}), and $10^{-9}$ and 47 (\quotekw{.GRID5}), respectively.
 
 \end{description}
 
@@ -1525,12 +1628,21 @@ The functonals are actived by specifying them in the input line following the \q
 The most common srDFT functionals can be specified as a single word, whereas custom combinations of exchange and correlation are specified with two words.
 The exchange functional must be specified first and the correlation functional second.
 For example, \verb| SRXPBEGWS SRCPBEGWS| (which is the same combined functional as obtained with the \verb| SRPBEGWS| keyword).
+An optional third word can be added after the exchange and correlation functionals, see ``Third Options'' below.
+The input is case sensitive: the names must be given in capital letters, as listed here.
+
+Unless \quotekw{.HFXFAC} is specified, no full-range Hartree--Fock-like exchange is added to the srDFT exchange
+functional (HFXFAC = 0), except for \verb|HFEXCH| (HFXFAC = 1) and \verb|SRPBE0GWS| (HFXFAC = 0.25).
+The range-separation parameter $\mu$ is set with \quotekw{.ERF} (default 0.4).
+
+In the exchange and correlation lists below, the functionals after the line
+``Experimental functionals'' are mainly for method development and testing.
 
 \subsubsection{Combined functionals}
 \providecommand\onefn[1]{#1}
 \begin{description}
 
-\item[SRLDA] combination of \quotekw{SRXLDA} for exchange and \quotekw{SRCVWN5} for correlation~\cite{srdft:LDAERF}
+\item[SRLDA] combination of \quotekw{SRXLDA} for exchange and \quotekw{SRCLDA} (= \quotekw{SRCVWN5}) for correlation~\cite{srdft:LDAERF}
 
 \item[LRCLDA] combination of \quotekw{SRXLDA} for exchange and \quotekw{CVWN5} for correlation~\cite{srdft:LDAERF}
 
@@ -1562,6 +1674,31 @@ For example, \verb| SRXPBEGWS SRCPBEGWS| (which is the same combined functional 
 
 \item[SRXTPSS] short-range metaGGA exchange functional based on the TPSS exchange functional by Goll, Ernst, Moegle-Hofacker and Stoll~\cite{srdft:srTPSS}
 
+\item[LRCWPBE] short-range GGA exchange functional of the $\omega$PBE functional (wPBE); combined with \quotekw{CPBE} it gives a long-range corrected PBE functional
+
+\item[{\it Experimental functionals:}] \
+
+\item[SRXPBETCS] short-range GGA exchange functional based on the PBE exchange functional by Toulouse, Colonna and Savin, J.\ Chem.\ Phys.\ 122, 014110 (2005)
+
+\item[SRXPBERI] short-range GGA exchange functional based on rational interpolation of the PBE exchange functional between the short-range and the long-range limits by Toulouse, Colonna and Savin~\cite{srdft:erfgau}
+
+\item[SRXGGA] estimated gradient correction to the short-range LDA exchange functional:
+  the full-range Becke88 exchange functional (Slater + Becke) scaled with the local ratio between the short-range and the full-range LDA exchange energy densities
+
+\item[SRGGA2] as \quotekw{SRXGGA}, but using the scaling factor of the short-range LDA correlation functional
+
+\item[SRBCK] full-range Becke88 exchange functional (Slater + Becke), without range separation; not implemented for MC--srDFT
+
+\item[SRXWIB, SRXWI2, SRXWI3, SRXWI4] weighted interpolation, with the error function, between the full-range Becke88 exchange functional
+  (the $\mu = 0$ limit) and the short-range LDA exchange functional, with interpolation schemes 1, 2, 3, and 12, respectively.
+  Must be combined with the correlation functional with the same interpolation scheme (\quotekw{SRCWIB}, \quotekw{SRCWI2}, \quotekw{SRCWI3}, \quotekw{SRCWI4}).
+  The $\mu$ value in the interpolation can be scaled with \quotekw{.COPFAC}
+
+\item[LXLDA, LXLDAS, LXPBEGWS, LXBCK] $\lambda$-dependent complement exchange functionals
+  for the linear separation of the electron-electron interaction
+  (K.\ Sharkas, A.\ Savin, H.\ J.\ Aa.\ Jensen, and J.\ Toulouse, J.\ Chem.\ Phys.\ 137, 044104 (2012)):
+  LDA, LDA with spin density, PBE (from \quotekw{SRXPBEGWS} at $\mu = 0$), and Becke88, respectively
+
 \end{description}
 
 \subsubsection{Correlation Functionals}
@@ -1572,11 +1709,14 @@ For example, \verb| SRXPBEGWS SRCPBEGWS| (which is the same combined functional 
 
 \item[SRCVWN5] short-range LDA correlation functional based on VWN5 by Paziani \textit{et al.}~\cite{srdft:LDAERF}
 
+\item[SRCLDA] alias for \quotekw{SRCVWN5}
+
 \item[CVWN5] full-range LDA correlation functional by Vosko, Wilk and Nusair\cite{dft:vwn}
 
 \item[SRCPW92] short-range LDA correlation functional based on PW92 by Paziani \textit{et al.}~\cite{srdft:LDAERF}
 
-\item[CPW92] full-range LDA correlation functional by Perdew and Wang, 1992~\cite{dft:pw91,dft:pw92}
+%hjaaj-doc: CPW92 is not in the list of correlation functionals in SRFUN_INPUT (srdft.F)
+%\item[CPW92] full-range LDA correlation functional by Perdew and Wang, 1992~\cite{dft:pw91,dft:pw92}
 
 \item[SRCPBEGWS] short-range GGA correlation functional based on the PBE correlation functional by Goll, Werner and Stoll~\cite{srdft:PBEGWSa,srdft:PBEGWSb}
 
@@ -1586,6 +1726,51 @@ For example, \verb| SRXPBEGWS SRCPBEGWS| (which is the same combined functional 
 
 \item[SRCTPSS] short-range metaGGA correlation functional based on the TPSS correlation functional by Goll, Ernst, Moegle-Hofacker and Stoll~\cite{srdft:srTPSS}
 
+\item[{\it Experimental functionals:}] \
+
+\item[SRCPBETCS] short-range GGA correlation functional based on the PBE correlation functional by Toulouse, Colonna and Savin, J.\ Chem.\ Phys.\ 122, 014110 (2005)
+
+\item[SRCPBETCSJ] as \quotekw{SRCPBETCS}, with a modification by Jensen
+
+\item[SRCPBEWI] short-range GGA correlation functional based on weighted interpolation of the PBE correlation functional by Toulouse, Colonna and Savin~\cite{srdft:erfgau}
+
+\item[SRCLYPRI] short-range GGA correlation functional based on rational interpolation of the LYP correlation functional by Toulouse, Colonna and Savin~\cite{srdft:erfgau}
+
+\item[SRCPBELO] short-range correlation functional with a local energy formula: the maximum of the PBE correlation energy density and the short-range LDA correlation energy density
+
+\item[SRCMDLDA] short-range spin-dependent LDA correlation functional with multideterminant reference
+  (Section V of Paziani, Moroni, Gori-Giorgi, and Bachelet, Phys.\ Rev.\ B 73, 155111 (2006));
+  this is the functional used for the short-range correlation in \quotekw{.RSDHF} under \Sec{MP2 INPUT}
+
+\item[SRCGGA] estimated gradient correction to the short-range LDA correlation functional:
+  the full-range LYP correlation functional scaled with the local ratio between the short-range and the full-range LDA correlation energy densities
+
+\item[SRLYPT] full-range LYP correlation functional, without range separation
+
+\item[SRCMULO\_A] short-range LDA correlation functional with the local value $\mu(\mathbf{r}) = A/r_s(\mathbf{r})$
+  ($A$ = 1.3, can be changed with \quotekw{.MULOFAC})
+
+\item[SRCMULO\_B] short-range LDA correlation functional with the local value $\mu(\mathbf{r}) = 2\sqrt{\alpha/\pi}/\sqrt{r_s(\mathbf{r})}$
+  (the factor can be scaled with \quotekw{.MULOFAC})
+
+\item[SRCMULO\_C] short-range LDA correlation functional with the local value $\mu(\mathbf{r}) = |\nabla n(\mathbf{r})|/(4 n(\mathbf{r}))$,
+  a modification of the local $\mu$ formula of Toulouse, Colonna and Savin, J.\ Chem.\ Phys.\ 122, 014110 (2005)
+
+\item[SRCMULO\_D] modified version of \quotekw{SRCMULO\_A}
+
+\item[SRCMULO\_E] extension of \quotekw{SRCMULO\_A} where the factor $A$ depends on $|\nabla n|/n$
+
+\item[SRCWIB, SRCWI2, SRCWI3, SRCWI4] weighted interpolation, with the error function, between the full-range LYP correlation functional
+  (the $\mu = 0$ limit) and the short-range LDA correlation functional, with interpolation schemes 1, 2, 3, and 12, respectively.
+  Must be combined with the exchange functional with the same interpolation scheme (\quotekw{SRXWIB}, \quotekw{SRXWI2}, \quotekw{SRXWI3}, \quotekw{SRXWI4})
+
+\item[LSCLDA, LNSCLDA, LNSCLDAS, LSCPBEGWS, LNSCPBEGWS, LSCLYP, LNCLYP] $\lambda$-dependent complement correlation functionals
+  for the linear separation of the electron-electron interaction
+  (K.\ Sharkas, A.\ Savin, H.\ J.\ Aa.\ Jensen, and J.\ Toulouse, J.\ Chem.\ Phys.\ 137, 044104 (2012)):
+  LDA with density scaling, LDA without density scaling, LDA without density scaling with spin density,
+  PBE (from \quotekw{SRCPBEGWS} at $\mu = 0$) with and without density scaling,
+  and LYP with and without density scaling, respectively
+
 \end{description}
  
 \subsubsection{Third Options}
@@ -1593,6 +1778,14 @@ For example, \verb| SRXPBEGWS SRCPBEGWS| (which is the same combined functional 
 \begin{description}
 
 \item[NO\_SPINDENSITY] can be put as a third option in the functional specification to force the program to not use spin-densities. This option only works with explicitly specified exchange and correlation functional. For example, \verb|SRXPBEGWS SRCPBEGWS NO_SPINDENSITY|
+
+\item[SRLOCALSPIN] (experimental) use the local spin model: the active spin density matrix is not calculated from the wave function,
+  but modelled from the active density matrix $D$ as $D_S = D^2 (2 - D)^2$ (scaled with \quotekw{.DSFAC}, if specified).
+  For example, \verb|SRXPBEGWS SRCPBEGWS SRLOCALSPIN|
+
+\item[mu\_0] (experimental) only for the correlation functional \quotekw{SRCPBERI}: a number given as the third word is read as the
+  parameter $\mu_0$ of the rational interpolation.
+  For example, \verb|SRXPBEHSE SRCPBERI 0.5|
 
 \end{description}
 \pagebreak[3]
@@ -1663,6 +1856,13 @@ For open--shell SCF, the singly occupied orbitals are frozen in the MP2 section.
   \kw{READ (LUINP,*) (NFRMP2(I),I=1,NSYM)} \\
   Occupied SCF orbitals frozen in MP2 calculation.
 
+\item[\Key{NO OV BLOCK}]
+  Do not include the occupied-virtual block of the second-order MP2 density matrix,
+  thus the MP2 natural orbitals are obtained from the occupied-occupied and virtual-virtual blocks only.
+  This avoids the calculation of the second-order wave function correction needed
+  for the occupied-virtual block and thereby the MO integrals with three general indices.
+  Set automatically by \quotekw{.MP2-MC} under \Sec{WAVE FUNCTIONS}.
+
 \item[\Key{PRINT}] \ \\
   \kw{READ (LUINP,*) IPRMP2} \\
   Print level for MP2 calculation
@@ -1676,6 +1876,21 @@ For open--shell SCF, the singly occupied orbitals are frozen in the MP2 section.
   Default is only to save first order wave function if MP2 is the last wave function level
   \emph{and} at least one of the modules PROPERTIES (ABACUS) or RESPONSE have been
   requested (presumably then for a SOPPA calculation).
+
+\item[\Key{SC\_SRMP2}]
+  Only for MP2--srDFT (\quotekw{.MP2srDFT} after \quotekw{.HFsrDFT}):
+  calculate in addition the MP2--srDFT natural orbitals and occupation numbers where the
+  second-order short-range DFT contributions to the density matrix
+  are included self-consistently.
+  The MP2--srDFT natural orbitals without these contributions are always printed.
+
+\item[\Key{SRINTS}]
+  Only for MP2--srDFT (\quotekw{.MP2srDFT} after \quotekw{.HFsrDFT}):
+  analysis of the MP2 energy contribution calculated with the HF--srDFT orbitals.
+  The MP2 energy expression is evaluated three times, with
+  the short-range two-electron integrals, with the long-range two-electron integrals,
+  and with the full two-electron integrals, and the short-range,
+  long-range, and mixed short-range--long-range contributions are printed.
 
 \item[\Key{THR2EL}]
   Default = general threshold\\
@@ -1702,6 +1917,28 @@ For open--shell SCF, the singly occupied orbitals are frozen in the MP2 section.
 \item[\Key{LEVELSHIFT}] \ \\
   \kw{READ (LUINP,*) MP2\_LSHIFT} \\
   Level shift of MP2 denominators.
+
+\item[\Key{DCPT2}]
+  Degeneracy-corrected second-order perturbation theory (DCPT2) energy\index{DCPT2}
+  of Assfeld, Alml{\"o}f, and Truhlar instead of MP2.
+  Work in progress, the results may not be correct.
+  Cannot be combined with scaled MP2 or level shift.
+  (DCPT2 is also available in the coupled cluster module, see Chapter~\ref{ch:CC}.)
+
+\item[\Key{RSDHF}] \ \\
+  \kw{READ (LUINP,*) LAMSR} \\
+  Only for MP2--srDFT (\quotekw{.MP2srDFT} after \quotekw{.HFsrDFT}):
+  calculate the range-separated double-hybrid energy RSDHf, in which the fraction LAMSR of the
+  short-range exchange-correlation energy is described with short-range Hartree--Fock exchange
+  and MP2 correlation, using the HF--srDFT orbitals:
+  $E = E_{\textrm{HF-srDFT}} - \lambda E_{xc}^{\textrm{sr,DFT}} + \lambda E_x^{\textrm{sr,HF}}
+  + \lambda E_c^{\textrm{sr,md-LDA}} + (1-\lambda) E^{(2)}_{\textrm{lr}} + \lambda (E^{(2)} - E^{(2)}_{\textrm{sr}})$,
+  where $\lambda$ = LAMSR, $E_c^{\textrm{sr,md-LDA}}$ is the complementary short-range LDA correlation
+  functional with multideterminant reference (\verb|SRCMDLDA|),
+  and $E^{(2)}$, $E^{(2)}_{\textrm{lr}}$, and $E^{(2)}_{\textrm{sr}}$ are the MP2 energy contributions with
+  full, long-range, and short-range two-electron integrals, respectively.
+  LAMSR = 1 corresponds to the original RSDHf model.
+  Activates \quotekw{.SRINTS}.
 \end{description}
 
 \noindent{\bf Comments:}
@@ -1861,6 +2098,12 @@ Some of the options also affect a QC-HF optimization.
   \quotekw{\Key{PHPRESIDUAL}} is specified.
   \kw{MAXPHP} is the maximum dimension of PHP, the actual dimension
   will be less if \kw{MAXPHP} will split degenerate configurations.
+
+\item[\Key{CI PROGRAM}] \ \\
+  \kw{READ (LUINP,*) CI\_PROGRAM} \\
+  CI program used for the CI part of the CI, MCSCF, and srDFT variants:
+  \verb|SIRIUS-CI| (default) or \verb|LUCITA|.
+  Any other value gives a warning and \verb|SIRIUS-CI| is used.
 
 \item[\Key{COREHOLE}] \ \\
   \kw{READ (LUINP,*) JCHSYM,JCHORB} \\
@@ -2344,6 +2587,14 @@ reordering and punching of orbitals.
   read there with \quotekw{.MOSTART} followed by \quotekw{ FORM18} on
   next line from this input section.
 
+\item[\Key{R12ORB}] \ \\
+  Default: 0 in all symmetries.\\
+  \kw{READ (LUINP,*) (NRXR12(I), I = 1,NSYM)} \\
+  Number of virtual orbitals in each symmetry which are added to the occupied orbitals
+  in the orbital space of the R12\index{R12 theory} part of MP2-R12 and CC-R12 calculations
+  (see Section~\ref{sec:r12}).
+  Cannot be used with localized orbitals in local MP2-R12.
+
 \item[\Key{REORDER}]
 Default: no reordering.
 \begin{verbatim}
@@ -2404,6 +2655,14 @@ Requires a set of natural orbitals\index{natural orbitals!population analysis} a
 \item[\Key{GROSSMO}]
   Do gross MO population analysis.\index{population analysis}
 
+\item[\Key{HJPOP}]
+  Use a modified Mulliken population analysis\index{population analysis}:
+  the overlap population of two Gaussian basis functions on different atoms is not divided
+  equally between the two atoms, as in Mulliken population analysis, but according to
+  the distances from the two atoms to the center of the Gaussian product distribution.
+  The modified overlap integrals (label \verb|HJPOPOVL|) are calculated together with the overlap integrals.
+  Experimental.
+
 \item[\Key{MULLIKEN}]
   Do Mulliken population analysis\index{population analysis}\index{population analysis!Mulliken}\index{Mulliken population analysis}
 
@@ -2433,6 +2692,11 @@ To control the printing of specific output.
 \item[\Key{CANONI}] \ \\
   Generate and print canonical/natural orbitals if the wave function has
   converged\index{canonical orbital}\index{natural orbitals}.
+
+\item[\Key{CMOPRINT}]
+  Print all final molecular orbital coefficients, including the virtual orbitals
+  (by default the occupied orbitals are only printed if the \quotekw{.PRINTLEVELS} IPRI4 value
+  is at least 5 and there are at most 50 basis functions).
 
 \item[\Key{IPRAVE}] \ \\
   \kw{READ (LUINP,*) IPRAVE} \\
@@ -2507,6 +2771,10 @@ To control the printing of specific output.
   Default: IPRI6 = 0 and IPRI4 = 5 \\
   \kw{READ (LUINP,*) IPRI6,IPRI4 } \\
   Print levels on units LUW6 and LUW4, respectively.
+
+\item[\Key{RESFILE}]
+  Write the {\sir} summary output (unit LUW4) to the separate file \verb|SIRIUS.RES|
+  instead of to the main output file.
 %
 %\item[\Key{PRINTUNITS}]
 %  \kw{READ (LUINP,*) LUW6,LUW4 } \\
@@ -2639,6 +2907,9 @@ in the \Sec{CONFIGURATION INPUT} section.
 \item[\Key{H1VIRT}] Use the virtual orbitals that diagonalize the
   one-electron Hamiltonian operator.
 
+\item[\Key{HF OCCUPATION}]
+  Obsolete alias for \quotekw{.DOUBLY OCCUPIED} (a warning is printed).
+
 \item[\Key{MAX DIIS ITERATIONS}] \ \\
   \kw{READ (LUINP,*) MXDIIS} \\
   Maximum number of DIIS iterations\index{iteration number!DIIS, max}\index{DIIS!max iterations} (default = 60).
@@ -2658,6 +2929,19 @@ in the \Sec{CONFIGURATION INPUT} section.
 \item[\Key{MAX MICRO ITERATIONS}] \ \\
   \kw{READ (LUINP,*) MXHFMI} \\
   Maximum number of QCSCF\index{SCF!quadratic convergent} micro iterations per macro iteration (default = 12).
+
+\item[\Key{MEP}]
+  Calculate the molecular electrostatic potential and electric field (nuclear plus electronic contributions)
+  from the final SCF density in the points listed in the file \verb|MEP.INP|.
+  The first line of \verb|MEP.INP| contains the number of points,
+  the second line the unit of the coordinates (\verb|AA| for {\AA}ngstr{\"o}m or \verb|AU| for bohr),
+  followed by one line with the $x$, $y$, $z$ coordinates for each point.
+  The results are written to the file \verb|MEP.OUT|: number of points, unit, and for each point
+  the coordinates, the potential, and the $x$, $y$, $z$ components of the electric field (in atomic units).
+
+\item[\Key{NO BACKSTEP}]
+  Do not restart DIIS\index{DIIS} when it stalls (energy increase or unusual
+  DIIS coefficients); by default DIIS is restarted in these cases.
 
 \item[\Key{NODIIS}]
   Do not use DIIS algorithms\index{DIIS} (default: use DIIS algorithm).
@@ -3058,6 +3342,10 @@ basis\index{molecular orbital}.
   \kw{READ (LUINP,*) ITRLVL} \\
   Integral transformation level (see comments).
 
+\item[\Key{NO DRC}]
+  Do not use MO integrals in Dirac format, i.e.\ do not calculate the exchange-type MO integrals
+  in the integral transformation (see \quotekw{.USEDRC}).
+
 \item[\Key{OLD TRANSFORMATION}]
   Use existing transformed integrals
 
@@ -3075,6 +3363,14 @@ basis\index{molecular orbital}.
   efficiently if it can be kept within the possible resident memory
   size: the real memory size.  {\sir} will attempt to only use MWORK
   double precision words in the transformation.
+
+\item[\Key{USEDRC}]
+  Also calculate and use MO integrals in Dirac format ($\langle ij|ab\rangle$, exchange-type integrals)
+  in the integral transformation.
+  Default is true when the default integral transformation is used.
+  For transformation levels 1 to 4 the Dirac format integrals are always calculated
+  (they are needed for second-order optimization), thus \quotekw{.NO DRC}
+  only has an effect for higher transformation levels.
 \end{description}
 
 

@@ -3157,8 +3157,8 @@ C  /* Deck cghint */
       SUBROUTINE CGHINT(MXRCRD,MX2CRD,SCLVEC,HESTMP,TMPMAT,TMPMT2,
      &     TMPMT3,TMPMT4,WILBMT,BMTINV,BMTRAN,HESINT,WORK,LWORK)
 C
-C     Transforms Cartesian gradient and Hessian to redundant internal
-C     coordinates.
+C     Transforms Cartesian gradient and Hessian ("CGH") to
+C     redundant internal ("INT") coordinates.
 C
 #include "implicit.h"
 #include "priunit.h"

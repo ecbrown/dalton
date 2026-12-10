@@ -2299,7 +2299,7 @@ C
 C     ----- Print Section - Gradient and Hessian Elements -----
 C
       IF (EXPECT) THEN
-         IF (JPRINT .GT. 5) THEN
+         IF (JPRINT .GE. 2) THEN
             KCSTRA = 1
             KSCTRA = KCSTRA + 9*NUCDEP*NUCDEP
             KLAST  = KSCTRA + 9*NUCDEP*NUCDEP

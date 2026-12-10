@@ -219,8 +219,8 @@ C        to be calculated in the CALL HERINT call below
 
       IF ((RUNTWO .OR. RUNERI) .AND. .NOT. DCCR12) THEN
          CALL GPOPEN(LUINTA,'AOTWOINT','UNKNOWN',' ',' ',IDUMMY,.FALSE.)
-         IF (DOSRIN) CALL
-     &     GPOPEN(LUINTA_SR,'AOSR2INT','UNKNOWN',' ',' ',IDUMMY,.FALSE.)
+         IF (DOSRIN) CALL GPOPEN(
+     &       LUINTA_SR,'AOSR2INT','UNKNOWN',' ',' ',IDUMMY,.FALSE.)
       END IF
 C
       CALL GPOPEN(LUONEL,'AOONEINT','OLD',' ',' ',IDUMMY,.FALSE.)
@@ -2120,7 +2120,8 @@ C&&&         NEW VERSION March 2010 mnp+hjaj
 C&&& DOSRIN : Calculate short-range 2-elec. integrals needed for
 C&&&          computing the short-range Hartree term (U_sr) in MC-srDFT
                DOSRIN = .TRUE.
-               WRITE(LUPRI,*) 'INFO: .DOSRIN option is obsolete'
+               WRITE(LUPRI,'(/A)') 'INFO: .DOSRIN option is obsolete,'//
+     &            ' it is automatically set when using .ERF or .ERFEXP'
                ! is set by .ERF* options, which always are needed
                ! for DOSRIN = .TRUE.
                GO TO 100
@@ -3840,7 +3841,14 @@ C        *****************************************************
 C        ***** Spatial two-electron spin-orbit integrals *****
 C        *****************************************************
 C
+         CHIVAL_save = CHIVAL
          IF (SPNORB.and..not.no2so) THEN
+            IF (DOSRIN) THEN ! use full-range 2el spinorbit integrals when MC-srDFT
+               SRINTS = .FALSE.
+               CHIVAL = -1.0d0
+               WRITE (LUPRI,'(/A)')
+     &         'INFO: no range-separation in 2-el spin-orbit integrals'
+            END IF
             NPAO = MXSHEL*MXAOVC
             CALL MEMGET('INTE',KJSTRS,NPAO*2,WORK,KFREE,LFREE)     
             CALL MEMGET('INTE',KNPRIM,NPAO*2,WORK,KFREE,LFREE)     
@@ -3874,6 +3882,7 @@ C
      &      '   Spin-orbit 2-electron CPU  time ',SOCPU,' seconds',
      &      '   Spin-orbit 2-electron wall time ',SOWAL,' seconds'
             CALL FLSHFO(LUPRI)
+            CHIVAL = CHIVAL_save
          END IF
 C
 C        *****************************************
@@ -3881,6 +3890,12 @@ C        ***** Two-electron Darwin integrals *****
 C        *****************************************
 C
          IF (DAR2EL) THEN
+            IF (DOSRIN) THEN ! use full-range 2el Darwin integrals when MC-srDFT
+               SRINTS = .FALSE.
+               CHIVAL = -1.0d0
+               WRITE (LUPRI,'(/A)')
+     &         'INFO: no range-separation in 2-el Darwin integrals'
+            END IF
             NPAO = MXSHEL*MXAOVC
             CALL MEMGET('INTE',KJSTRS,NPAO*2,WORK,KFREE,LFREE)     
             CALL MEMGET('INTE',KNPRIM,NPAO*2,WORK,KFREE,LFREE)     
@@ -3920,6 +3935,7 @@ C
      &      '   Spin-orbit Darwin CPU  time ',DACPU,' seconds',
      &      '   Spin-orbit Darwin wall time ',DAWAL,' seconds'
             CALL FLSHFO(LUPRI)
+            CHIVAL = CHIVAL_save
          END IF
 C
 C        **********************************************
@@ -3927,6 +3943,12 @@ C        ***** Two-electron orbit-orbit integrals *****
 C        **********************************************
 C
          IF (ORBORB) THEN
+            IF (DOSRIN) THEN ! use full-range 2el orbit-orbit integrals when MC-srDFT
+               SRINTS = .FALSE.
+               CHIVAL = -1.0d0
+               WRITE (LUPRI,'(/A)')
+     &         'INFO: no range-separation in 2-el orbit-orbit integrals'
+            END IF
             NPAO = MXSHEL*MXAOVC
             CALL MEMGET('INTE',KJSTRS,NPAO*2,WORK,KFREE,LFREE)     
             CALL MEMGET('INTE',KNPRIM,NPAO*2,WORK,KFREE,LFREE)     
@@ -3966,6 +3988,7 @@ C
      &      '   Orbit-orbit CPU  time ',DACPU,' seconds',
      &      '   Orbit-orbit wall time ',DAWAL,' seconds'
             CALL FLSHFO(LUPRI)
+            CHIVAL = CHIVAL_save
          END IF
 C
 C        *************************************
@@ -4162,6 +4185,7 @@ C
     6          CONTINUE
                   READ (LUCMD, *) ISNTSYM
                   IF (ISNTSYM .NE. 1) ICHANG = ICHANG + 1
+               GO TO 100
     7          CONTINUE
                   DELAO = .TRUE.
                   ICHANG=ICHANG+1
@@ -4216,9 +4240,9 @@ C
       CHARACTER PROMPT*1, WORD*7, TABLE(NTABLE)*7, WORD1*7
 C
       SAVE SET
-      DATA TABLE /'.ATOM  ', '.LRGAUGE', '.LRCMG  ','.LRGATM'/
+      DATA TABLE /'.ATOM  ', '.LRGAUG', '.LRCMG ','.LRGATM'/
       DATA SET/.FALSE./
-      REAL*8 LRATMG
+      INTEGER LRATMG
 C
       CALL QENTER('LRSHIINP')
       IF (SET) THEN

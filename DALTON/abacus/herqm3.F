@@ -612,6 +612,7 @@ C
               GOTO 156
             END IF
   346     CONTINUE
+          CALL QUIT('Empty line in QM3 potential input')
 C
   103     CONTINUE
           LOALIS = .TRUE.

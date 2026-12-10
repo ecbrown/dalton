@@ -17,6 +17,12 @@ c -*-mode:fortran; fortran-continuation-string: "&" -*-
 !
 !
 C
+C abafsd.F - calculate
+C    FD: Fock matrices built from derivative integrals
+C    FS: Fock matrices built from reorthonormalization integrals (from "connection")
+C        (added to FD befor return)
+C FDFTD: extra contribution when DFT or srDFT
+C
 C  /* Deck getfd */
       SUBROUTINE GETFD(IATOM,NOORBI,TWOH1,NOH1,NOH2,NODC,NODV,IPRINT,
      &                 DERIV,EMYD,CMO,DV,FCD,FVD,FDFTD,WORK,LWORK,
@@ -35,7 +41,9 @@ C Used from common blocks:
 C   INFORB : NNBASX,...
 C
 #include "inforb.h"
-C
+
+      INTEGER, PARAMETER :: LBUF_INT = 600
+
       CALL QENTER('GETFD')
       IF (IATOM .lt. 0) THEN
          CALL QUIT('GETFD error: IATOM is negative')
@@ -58,7 +66,7 @@ C
       END IF
       KDCFO  = KDCAO  + NNBASX
       KIINDX4= KDCFO  + NNBASX
-      KGETFD = KIINDX4+ 4*600/IRAT
+      KGETFD = KIINDX4+ 4*LBUF_INT/IRAT
       LGETFD = LWORK  - KGETFD + 1
       IF (KGETFD.GT.LWORK) CALL STOPIT('GETFD',' ',KGETFD,LWORK)
 C
@@ -91,7 +99,10 @@ C
       LOGICAL TWOH1, NOH1, NOH2, NODC, NODV, DERIV(3), DERX, DERY, DERZ,
      *        NOORBI, DOFV, DOREAL
 #include "inforb.h"
-      DIMENSION IINDX4(4,600), CMO(*), DV(*),
+
+      INTEGER, PARAMETER :: LBUF_INT = 600
+
+      DIMENSION IINDX4(4,LBUF_INT), CMO(*), DV(*),
      *          FCD(N2BASX,3), FVD(N2ORBX,3), FDFTD(N2BASX,3),
      *          FCSOX(NNBASX), FCSOY(NNBASX), FCSOZ(NNBASX),
      *          FVSOX(NNBASX), FVSOY(NNBASX), FVSOZ(NNBASX),
@@ -117,10 +128,18 @@ C
          WRITE (LUPRI, '(A,L5)') ' NODC  ', NODC
          WRITE (LUPRI, '(A,L5)') ' NODV  ', NODV
       END IF
+
+      IF (FCKDDR .AND. SRDFTRUN) THEN
+         write(lupri,'(//A)')
+     &   'GETFD: FCKDDR disabled because not implemented for srSDFT yet'
+         FCKDDR = .FALSE.
+
+!        CALL QUIT('GETFD ERROR: FCKDDR not implemented for srDFT yet')
+      END IF
+
       CALL ERIBUF_INI
-      LBUF = 600
 C
-      LENINT4 = 2*LBUF + NIBUF*LBUF + 1  ! length in integer*4 units
+      LENINT4 = 2*LBUF_INT + NIBUF*LBUF_INT + 1  ! length in integer*4 units
 C
 C
 C     ***************************************************
@@ -136,11 +155,11 @@ C     *******************************************************
 C
 C     Inactive FOCK matrix
 C
-      CALL DZERO(FCD,3*N2BASX)
+      EMY1X = D0
+      EMY1Y = D0
+      EMY1Z = D0
       IF (NOH1) THEN
-         EMY1X = D0
-         EMY1Y = D0
-         EMY1Z = D0
+         CALL DZERO(FCD,3*N2BASX)
       ELSE
 C
 C     Due to changes in GETSD, UFCSOX/Y/Z are now square, K.Ruud, Nov.-93
@@ -151,19 +170,24 @@ C
 C
 C        DFT contribution
 C
-         IF (DFTADD) THEN
+         IF (DFTADD .or. SRDFTRUN) THEN
             CALL DZERO(FDFTD,3*N2BASX)
             IF (IATOM.GT.0) THEN
-               CALL DFTHED(IATOM,FCD,FDFTD,WORK,LWORK,IPRINT)
+               IF (SRDFTRUN) THEN
+                  CALL SRDFT_GD_DRIVER(IATOM,FCD,FDFTD,
+     &                                 WORK,LWORK,IPRINT)
+               ELSE ! KS-DFT
+                  CALL DFTHED(IATOM,FCD,FDFTD,WORK,LWORK,IPRINT)
+               END IF
             ELSE IF (IATOM .EQ. 0 .AND. .NOT.NOLOND) THEN
-               CALL DFTBRHS(FCD,WORK,LWORK,IPRINT)
+               IF (SRDFTRUN) THEN
+                  call SRDFTBRHS(FCD, WORK, LWORK, IPRINT)
+               ELSE ! KS-DFT
+                  CALL DFTBRHS(FCD,WORK,LWORK,IPRINT)
+               END IF
             END IF
          END IF
-C
-c        IF (DFTADD .AND. IATOM .EQ. 0 .AND. .NOT.NOLOND) THEN
-c            CALL DFTBRHS(FCD,WORK,LWORK,IPRINT)
-c        END IF
-C
+
          IF (IATOM .GT. 0) THEN ! nuclear derivative - symmetric matrix
             CALL DSITSP(NBAST,FCD(1,1),FCSOX)
             CALL DSITSP(NBAST,FCD(1,2),FCSOY)
@@ -190,12 +214,12 @@ C     *******************************************************
 C     ***** Two-electron contributions to Fock matrices *****
 C     *******************************************************
 C
+
       IF ((NISHT.GT.0) .AND. (.NOT.(NOH2.OR.NOORBI))
      &                 .AND. (.NOT.(IATOM.EQ.0 .AND. NOLOND))) THEN
 C
-C        Field Derivatives
-C        =================
-C
+C        Magnetic Field Derivatives
+C        ==========================
          IF (IATOM.EQ.0) THEN
 C
             IF (FCKDDR) THEN
@@ -228,8 +252,11 @@ C
                   KFVSQ = LLAST
                   KDVSQ = KFVSQ + 3*NBAST*NBAST
                   LLAST = KDVSQ +   NBAST*NBAST
+               ELSE
+                  KFVSQ = LLAST
+                  KDVSQ = KFVSQ
                END IF
-               LVLAST = LLAST + 600*(IRAT + 1) + 1
+               LVLAST = LLAST + LBUF_INT*(IRAT + 1) + 1
 C
                IF (LVLAST.GT.LWORK) 
      &              CALL STOPIT('GETFD1',' ',LVLAST,LWORK)
@@ -263,15 +290,34 @@ C
                   CALL READDX(LUDFCK,IREC+6,LNGTH,FVSOZ)
                END IF
             ELSE
-               CALL REWSPL(LU2DER)
+               IF (LU2DER .GT. 0) CALL GPCLOSE(LU2DER,'KEEP')
+               CALL GPOPEN(LU2DER,'AO2DRINT','OLD',' ','UNFORMATTED',
+     &            IDUMMY,.FALSE.)
+               REWIND LU2DER
+               CALL MOLLAB('AO2DRINT',LU2DER,LUPRI)
+               HFXFAC_save = HFXFAC
+               NASHT_save  = NASHT
+               IF (SRDFTRUN) THEN
+                  HFXFAC = 1.0D0 ! always full exchange in long-range part for srDFT
+               END IF
+
+!     ITURN = 1 for standard or, if srdft, long-range magnetic integrals
+!     ITURN = 2 only for srdft, then short-range magnetic integrals
+
+               ITURN = 0
+  100          ITURN = ITURN + 1
+
+
                KINT  = 1
-               KIINT = KINT + LBUF
+               KIINT = KINT + LBUF_INT
  150           CONTINUE
                CALL READI4(LU2DER,LENINT4,WORK(KINT))
-               CALL AOLAB4(WORK(KIINT),LBUF,NIBUF,NBITS,IINDX4,LENGTH)
-               IF (IPRINT .GE. 05) WRITE (LUPRI, '(/,A,I5)')
-     &               ' Two-electron integral buffer read, LENGTH =',
-     &               LENGTH
+               CALL AOLAB4(WORK(KIINT),LBUF_INT,NIBUF,NBITS,
+     &            IINDX4,LENGTH)
+                  IF (IPRINT .GE. 05) WRITE (LUPRI, '(/A,I5)')
+     &            ' Two-electron integral buffer read, LENGTH =',LENGTH
+                  if (LENGTH .gt. 0 .AND. IPRINT .GE. 25)
+     &            write(lupri,'(1P,10E12.5)') WORK(KINT:KINT-1+LENGTH)
                   IF (LENGTH .GT. 0) THEN
                      CALL FCKTWO(FCSOX,FVSOX,DCSO,DVSO,WORK(KINT),
      &                           IINDX4,LENGTH,IPRINT)
@@ -281,6 +327,24 @@ C
                GO TO 150
 C
   300          CONTINUE
+               IF (ITURN .EQ. 1 .AND. srDFTRUN) THEN
+                  HFXFAC = HFXFAC_save
+                  IF (NASHT .GT. 0) THEN
+                  ! only full density matrix for short-range contribution,
+                  ! new DCSO = old DCSO + DVSO = DTotSO
+                     CALL DAXPY(NNBASX,1.0D0,DVSO,1,DCSO,1)
+                     NASHT = -1 ! in order to omit DV part in iturn 2
+                  END IF
+                  CALL GPCLOSE(LU2DER,'KEEP')
+                  CALL GPOPEN(LU2DER,'AO2DRSRI','OLD',' ','UNFORMATTED',
+     &               IDUMMY,.FALSE.)
+                  REWIND LU2DER
+                  CALL MOLLAB('AO2DRSRI',LU2DER,LUPRI)
+                  GO TO 100 !  next ITURN, now with short-range integrals
+               ELSE IF (ITURN .EQ. 2) THEN
+                  NASHT = NASHT_save
+                  CALL GPCLOSE(LU2DER,'KEEP')
+               END IF
            END IF
         END IF
       END IF
@@ -300,38 +364,41 @@ C
       IF (DERX) THEN
          IF (IPRINT .GE. 5) CALL TITLER
      &      ('Differentiation in x direction',' ',200)
-         ISIM = 1
-         IF (IATOM .GT. 0) THEN
-            EMYD(ISIM) = DP5*(EMY1X + DDOT(NNBASX,DCFOLD,1,FCSOX,1))
+         Ixyz = 1
+         IF (IATOM .GT. 0) THEN !  x nuclear coordinate derivative
+            EMYD(Ixyz) = DP5*(EMY1X + DDOT(NNBASX,DCFOLD,1,FCSOX,1))
             CALL DSPTSI(NBAST,FCSOX,WORK(KFSOSQ))
-         ELSE ! IATOM .eq. 0, i.e. B-field
+         ELSE                   !  x B-field derivative
             CALL DAPTGE(NBAST,FCSOX,WORK(KFSOSQ))
          END IF
-         CALL ONETRA(CMO,FCD(1,ISIM),WORK(KFSOSQ),WORK(KLAST),LFREE,
+
+         CALL ONETRA(CMO,FCD(1,Ixyz),WORK(KFSOSQ),WORK(KLAST),LFREE,
      &               IATOM,1,IPRINT)
+
          IF (DOFV) THEN
             IF (IATOM .GT. 0) THEN
                CALL DSPTSI(NBAST,FVSOX,WORK(KFSOSQ))
             ELSE
                CALL DAPTGE(NBAST,FVSOX,WORK(KFSOSQ))
             END IF
-            CALL ONETRA(CMO,FVD(1,ISIM),WORK(KFSOSQ),WORK(KLAST),LFREE,
+            CALL ONETRA(CMO,FVD(1,Ixyz),WORK(KFSOSQ),WORK(KLAST),LFREE,
      &                  IATOM,1,IPRINT)
          END IF
          IF (IPRINT .GE. 5) THEN
-            WRITE (LUPRI,'(A,F24.10,/)')
-     *        ' Inactive contribution to molecular gradient:',EMYD(ISIM)
-            CALL HEADER('Inactive SO Fock matrix',-1)
+            WRITE (LUPRI,'(/A,F24.10)')
+     *        ' Inactive contribution to molecular gradient:',EMYD(Ixyz)
+            CALL HEADER('Inactive SO Fock matrix - x direction',-1)
             CALL OUTPAK(FCSOX,NBAST,1,LUPRI)
-            CALL HEADER('Inactive MO Fock matrix',-1)
-            CALL OUTPUT(FCD(1,ISIM),1,NORBT,1,NORBT,NBAST,NBAST,1,LUPRI)
+            CALL HEADER('Inactive MO Fock matrix - x direction',-1)
+            CALL OUTPUT(FCD(1,Ixyz),1,NORBT,1,NORBT,NBAST,NBAST,1,LUPRI)
             IF (DOFV) THEN
-               CALL HEADER('Active SO Fock matrix',-1)
+               CALL HEADER('Active SO Fock matrix - x direction',-1)
                CALL OUTPAK(FVSOX,NBAST,1,LUPRI)
-               CALL HEADER('Active MO Fock matrix',-1)
-               CALL OUTPUT(FVD(1,ISIM),1,NORBT,1,NORBT,NORBT,NORBT,1,
+               CALL HEADER('Active MO Fock matrix - x direction',-1)
+               CALL OUTPUT(FVD(1,Ixyz),1,NORBT,1,NORBT,NORBT,NORBT,1,
      &                     LUPRI)
             END IF
+            flush(lupri)
          END IF
       END IF
 C
@@ -341,14 +408,14 @@ C
       IF (DERY) THEN
          IF (IPRINT .GE. 5) CALL TITLER
      *      ('Differentiation in y direction',' ',200)
-         ISIM = 2
+         Ixyz = 2
          IF (IATOM .GT. 0) THEN
-            EMYD(ISIM) = DP5*(EMY1Y + DDOT(NNBASX,DCFOLD,1,FCSOY,1))
+            EMYD(Ixyz) = DP5*(EMY1Y + DDOT(NNBASX,DCFOLD,1,FCSOY,1))
             CALL DSPTSI(NBAST,FCSOY,WORK(KFSOSQ))
          ELSE
             CALL DAPTGE(NBAST,FCSOY,WORK(KFSOSQ))
          END IF
-         CALL ONETRA(CMO,FCD(1,ISIM),WORK(KFSOSQ),WORK(KLAST),LFREE,
+         CALL ONETRA(CMO,FCD(1,Ixyz),WORK(KFSOSQ),WORK(KLAST),LFREE,
      &               IATOM,2,IPRINT)
          IF (DOFV) THEN
             IF (IATOM .GT. 0) THEN
@@ -356,23 +423,24 @@ C
             ELSE
                CALL DAPTGE(NBAST,FVSOY,WORK(KFSOSQ))
             END IF
-            CALL ONETRA(CMO,FVD(1,ISIM),WORK(KFSOSQ),WORK(KLAST),LFREE,
+            CALL ONETRA(CMO,FVD(1,Ixyz),WORK(KFSOSQ),WORK(KLAST),LFREE,
      &                  IATOM,2,IPRINT)
          END IF
          IF (IPRINT .GE. 5) THEN
             WRITE (LUPRI,'(A,F24.10,/)')
-     *        ' Inactive contribution to molecular gradient:',EMYD(ISIM)
-            CALL HEADER('Inactive SO Fock matrix',-1)
+     *        ' Inactive contribution to molecular gradient:',EMYD(Ixyz)
+            CALL HEADER('Inactive SO Fock matrix - y direction',-1)
             CALL OUTPAK(FCSOY,NBAST,1,LUPRI)
-            CALL HEADER('Inactive MO Fock matrix',-1)
-            CALL OUTPUT(FCD(1,ISIM),1,NORBT,1,NORBT,NBAST,NBAST,1,LUPRI)
+            CALL HEADER('Inactive MO Fock matrix - y direction',-1)
+            CALL OUTPUT(FCD(1,Ixyz),1,NORBT,1,NORBT,NORBT,NORBT,1,LUPRI)
             IF (DOFV) THEN
-               CALL HEADER('Active SO Fock matrix',-1)
+               CALL HEADER('Active SO Fock matrix - y direction',-1)
                CALL OUTPAK(FVSOY,NBAST,1,LUPRI)
-               CALL HEADER('Active MO Fock matrix',-1)
-               CALL OUTPUT(FVD(1,ISIM),1,NORBT,1,NORBT,NORBT,NORBT,1,
+               CALL HEADER('Active MO Fock matrix - y direction',-1)
+               CALL OUTPUT(FVD(1,Ixyz),1,NORBT,1,NORBT,NORBT,NORBT,1,
      &                     LUPRI)
             END IF
+            flush(lupri)
          END IF
       END IF
 C
@@ -382,14 +450,14 @@ C
       IF (DERZ) THEN
          IF (IPRINT .GE. 5) CALL TITLER
      *      ('Differentiation in z direction',' ',200)
-         ISIM = 3
+         Ixyz = 3
          IF (IATOM .GT. 0) THEN
-            EMYD(ISIM) = DP5*(EMY1Z + DDOT(NNBASX,DCFOLD,1,FCSOZ,1))
+            EMYD(Ixyz) = DP5*(EMY1Z + DDOT(NNBASX,DCFOLD,1,FCSOZ,1))
             CALL DSPTSI(NBAST,FCSOZ,WORK(KFSOSQ))
          ELSE
             CALL DAPTGE(NBAST,FCSOZ,WORK(KFSOSQ))
          END IF
-         CALL ONETRA(CMO,FCD(1,ISIM),WORK(KFSOSQ),WORK(KLAST),LFREE,
+         CALL ONETRA(CMO,FCD(1,Ixyz),WORK(KFSOSQ),WORK(KLAST),LFREE,
      &               IATOM,3,IPRINT)
          IF (DOFV) THEN
             IF (IATOM .EQ. 0) THEN
@@ -397,23 +465,24 @@ C
             ELSE
                CALL DSPTSI(NBAST,FVSOZ,WORK(KFSOSQ))
             END IF
-            CALL ONETRA(CMO,FVD(1,ISIM),WORK(KFSOSQ),WORK(KLAST),LFREE,
+            CALL ONETRA(CMO,FVD(1,Ixyz),WORK(KFSOSQ),WORK(KLAST),LFREE,
      &                  IATOM,3,IPRINT)
          END IF
          IF (IPRINT .GE. 5) THEN
             WRITE (LUPRI,'(A,F24.10,/)')
-     *        ' Inactive contribution to molecular gradient:',EMYD(ISIM)
-            CALL HEADER('Inactive SO Fock matrix',-1)
+     *        ' Inactive contribution to molecular gradient:',EMYD(Ixyz)
+            CALL HEADER('Inactive SO Fock matrix - z direction',-1)
             CALL OUTPAK(FCSOZ,NBAST,1,LUPRI)
-            CALL HEADER('Inactive MO Fock matrix',-1)
-            CALL OUTPUT(FCD(1,ISIM),1,NORBT,1,NORBT,NBAST,NBAST,1,LUPRI)
+            CALL HEADER('Inactive MO Fock matrix - z direction',-1)
+            CALL OUTPUT(FCD(1,Ixyz),1,NORBT,1,NORBT,NBAST,NBAST,1,LUPRI)
             IF (DOFV) THEN
-               CALL HEADER('Active SO Fock matrix',-1)
+               CALL HEADER('Active SO Fock matrix - z direction',-1)
                CALL OUTPAK(FVSOZ,NBAST,1,LUPRI)
-               CALL HEADER('Active MO Fock matrix',-1)
-               CALL OUTPUT(FVD(1,ISIM),1,NORBT,1,NORBT,NORBT,NORBT,1,
+               CALL HEADER('Active MO Fock matrix - z direction',-1)
+               CALL OUTPUT(FVD(1,Ixyz),1,NORBT,1,NORBT,NORBT,NORBT,1,
      &                     LUPRI)
             END IF
+            flush(lupri)
          END IF
       END IF
       RETURN
@@ -479,6 +548,7 @@ C
          IOFF = IBAS(ISYM)
          DO 100 R = 1, NBAS(ISYM)
             DO 200 S = 1,R
+               RS = (IOFF + R)*(IOFF + R - 1)/2 + IOFF + S
 C
 C              (I) Inactive contribution DCRS
 C
@@ -488,8 +558,14 @@ C
                   DCRS = DCRS + CMO(ICEND+ICENDI+R)*CMO(ICEND+ICENDI+S)
                   ICENDI = ICENDI + NBAS(ISYM)
   300          CONTINUE
-               DCRS = DCRS + DCRS
+               DCRS = DCRS + DCRS ! doubly occupied
                IF (NODC) DCRS = D0
+               DCSO(RS) = DCRS
+               IF (R .EQ. S) THEN
+                  DCFOLD(RS) = DCRS
+               ELSE
+                  DCFOLD(RS) = DCRS + DCRS
+               END IF
 C
 C              (II) Active contribution DVRS
 C
@@ -514,15 +590,8 @@ C
   410                CONTINUE
                      UV = UV + IASHI
                      ICENDU = ICENDU + NBAS(ISYM)
+                     DVSO(RS) = DVRS
   400             CONTINUE
-               END IF
-               RS = (IOFF + R)*(IOFF + R - 1)/2 + IOFF + S
-               DCSO(RS) = DCRS
-               DVSO(RS) = DVRS
-               IF (R .EQ. S) THEN
-                  DCFOLD(RS) = DCRS
-               ELSE
-                  DCFOLD(RS) = DCRS + DCRS
                END IF
   200       CONTINUE
   100    CONTINUE
@@ -564,26 +633,35 @@ C
      *           HALF = 0.50D00, IBIT08 = 255)
       INTEGER P, Q, R, S
       LOGICAL FIRST, ACTIVE
+
+! dftcom.h : HFXFAC
 #include "inforb.h"
-      DIMENSION BUF(600), IINDX4(4,600), ITRI(MXCORB),
+#include "dftcom.h"
+
+      INTEGER, PARAMETER :: LBUF_INT = 600
+
+      DIMENSION BUF(LBUF_INT), IINDX4(4,LBUF_INT), ITRI(MXCORB),
      *          FC(3*NNBASX), FV(3*NNBASX),
      *          DC(NNBASX),   DV(NNBASX)
       SAVE FIRST, ITRI, ACTIVE, IOFF
       DATA FIRST /.TRUE./
+      LOGICAL :: DO_EXCH
 
 C
       IF (FIRST) THEN
          DO 100 I = 1, NBAST
             ITRI(I) = I*(I - 1)/2
   100    CONTINUE
-         ACTIVE = NASHT .GT. 0
          FIRST = .FALSE.
       END IF
+
+      ACTIVE = NASHT .GT. 0
+      DO_EXCH = HFXFAC .NE. 0.0D0
 C
       DO 200 I = 1, LENGTH
          S    = IINDX4(4,I)
          IF (S .EQ. 0) THEN
-            IOFF = (IINDX4(3,I) - 1)*NNBASX
+            IOFF = (IINDX4(3,I) - 1)*NNBASX ! coordinate 1, 2, or 3
             IF (IPRINT .GE. 25) THEN
                ICOOR = IINDX4(3,I)
                IREPE = IINDX4(2,I)
@@ -591,34 +669,40 @@ C
             END IF
          ELSE
             DINT = BUF(I)
+            EINT = HFXFAC*HALF*DINT
             P = IINDX4(1,I)
             Q = IINDX4(2,I)
             R = IINDX4(3,I)
             IF (IPRINT .GE. 25) WRITE (LUPRI,'(1X,F12.6,5X,4I5)')
      *                                  DINT,P,Q,R,S
+            ! (PQ|RS) derivative integral
             IF (Q .LT. R) THEN
                IF (Q .LT. S) THEN
                   IF (R .EQ. S) THEN
 C
-C                    p > r = s > q
+C                    p > r = s > q    (PQ|RR)
 C
                      II = ITRI(R) + R
                      IK = ITRI(P) + R
                      IL = ITRI(R) + Q
                      KL = ITRI(P) + Q
                      FC(II+IOFF) = FC(II+IOFF) +  TWO*DC(KL)*DINT
-                     FC(IL+IOFF) = FC(IL+IOFF) - HALF*DC(IK)*DINT
-                     FC(IK+IOFF) = FC(IK+IOFF) - HALF*DC(IL)*DINT
                      FC(KL+IOFF) = FC(KL+IOFF) +      DC(II)*DINT
+                     IF (DO_EXCH) THEN
+                        FC(IL+IOFF) = FC(IL+IOFF) - DC(IK)*EINT
+                        FC(IK+IOFF) = FC(IK+IOFF) - DC(IL)*EINT
+                     END IF
                      IF (ACTIVE) THEN
                         FV(II+IOFF) = FV(II+IOFF) +  TWO*DV(KL)*DINT
-                        FV(IL+IOFF) = FV(IL+IOFF) - HALF*DV(IK)*DINT
-                        FV(IK+IOFF) = FV(IK+IOFF) - HALF*DV(IL)*DINT
                         FV(KL+IOFF) = FV(KL+IOFF) +      DV(II)*DINT
+                        IF (DO_EXCH) THEN
+                           FV(IL+IOFF) = FV(IL+IOFF) - DV(IK)*EINT
+                           FV(IK+IOFF) = FV(IK+IOFF) - DV(IL)*EINT
+                        END IF
                      END IF
                   ELSE
 C
-C                    p > r > s > q
+C                    p > r > s > q in (PQ|RS)
 C
                      IJ = ITRI(P) + Q
                      IK = ITRI(P) + R
@@ -627,77 +711,104 @@ C
                      JL = ITRI(S) + Q
                      KL = ITRI(R) + S
                      FC(IJ+IOFF) = FC(IJ+IOFF) +  TWO*DC(KL)*DINT
-                     FC(IK+IOFF) = FC(IK+IOFF) - HALF*DC(JL)*DINT
-                     FC(IL+IOFF) = FC(IL+IOFF) - HALF*DC(JK)*DINT
-                     FC(JK+IOFF) = FC(JK+IOFF) - HALF*DC(IL)*DINT
-                     FC(JL+IOFF) = FC(JL+IOFF) - HALF*DC(IK)*DINT
                      FC(KL+IOFF) = FC(KL+IOFF) +  TWO*DC(IJ)*DINT
+                     IF (DO_EXCH) THEN
+                        EINT = HFXFAC*HALF*DINT
+                        FC(IK+IOFF) = FC(IK+IOFF) - DC(JL)*EINT
+                        FC(IL+IOFF) = FC(IL+IOFF) - DC(JK)*EINT
+                        FC(JK+IOFF) = FC(JK+IOFF) - DC(IL)*EINT
+                        FC(JL+IOFF) = FC(JL+IOFF) - DC(IK)*EINT
+                     END IF
                      IF (ACTIVE) THEN
                         FV(IJ+IOFF) = FV(IJ+IOFF) +  TWO*DV(KL)*DINT
-                        FV(IK+IOFF) = FV(IK+IOFF) - HALF*DV(JL)*DINT
-                        FV(IL+IOFF) = FV(IL+IOFF) - HALF*DV(JK)*DINT
-                        FV(JK+IOFF) = FV(JK+IOFF) - HALF*DV(IL)*DINT
-                        FV(JL+IOFF) = FV(JL+IOFF) - HALF*DV(IK)*DINT
                         FV(KL+IOFF) = FV(KL+IOFF) +  TWO*DV(IJ)*DINT
+                        IF (DO_EXCH) THEN
+                           FV(IK+IOFF) = FV(IK+IOFF) - DV(JL)*EINT
+                           FV(IL+IOFF) = FV(IL+IOFF) - DV(JK)*EINT
+                           FV(JK+IOFF) = FV(JK+IOFF) - DV(IL)*EINT
+                           FV(JL+IOFF) = FV(JL+IOFF) - DV(IK)*EINT
+                        END IF
                      END IF
                   END IF
                ELSE IF (Q .EQ. S) THEN
                   IF (P .EQ. R) THEN
 C
-C                    p = r > q = s
+C                    p = r > q = s  (PQ|PQ)
 C
                      II = ITRI(P) + P
                      IJ = ITRI(P) + Q
                      JJ = ITRI(Q) + Q
-                     FC(II+IOFF) = FC(II+IOFF) -   HALF*DC(JJ)*DINT
-                     FC(IJ+IOFF) = FC(IJ+IOFF) + THRHLF*DC(IJ)*DINT
-                     FC(JJ+IOFF) = FC(JJ+IOFF) -   HALF*DC(II)*DINT
+                     FC(IJ+IOFF) = FC(IJ+IOFF) + TWO*DC(IJ)*DINT
+                     IF (DO_EXCH) THEN
+                        FC(II+IOFF) = FC(II+IOFF) - DC(JJ)*EINT
+                        FC(IJ+IOFF) = FC(IJ+IOFF) - DC(IJ)*EINT
+                        FC(JJ+IOFF) = FC(JJ+IOFF) - DC(II)*EINT
+                     END IF
                      IF (ACTIVE) THEN
-                        FV(II+IOFF) = FV(II+IOFF) -   HALF*DV(JJ)*DINT
-                        FV(IJ+IOFF) = FV(IJ+IOFF) + THRHLF*DV(IJ)*DINT
-                        FV(JJ+IOFF) = FV(JJ+IOFF) -   HALF*DV(II)*DINT
+                        FV(IJ+IOFF) = FV(IJ+IOFF) + TWO*DV(IJ)*DINT
+                        IF (DO_EXCH) THEN
+                           FV(II+IOFF) = FV(II+IOFF) - DV(JJ)*EINT
+                           FV(IJ+IOFF) = FV(IJ+IOFF) - DV(IJ)*EINT
+                           FV(JJ+IOFF) = FV(JJ+IOFF) - DV(II)*EINT
+                        END IF
                      END IF
                   ELSE
 C
-C                    p > r > q = s
+C                    p > r > q = s  (PQ|RQ)
 C
                      IJ = ITRI(P) + Q
                      IL = ITRI(P) + R
                      JJ = ITRI(Q) + Q
                      JL = ITRI(R) + Q
-                     FC(IJ+IOFF) = FC(IJ+IOFF) + THRHLF*DC(JL)*DINT
-                     FC(IL+IOFF) = FC(IL+IOFF) -   HALF*DC(JJ)*DINT
-                     FC(JJ+IOFF) = FC(JJ+IOFF) -        DC(IL)*DINT
-                     FC(JL+IOFF) = FC(JL+IOFF) + THRHLF*DC(IJ)*DINT
+                     FC(IJ+IOFF) = FC(IJ+IOFF) + TWO*DC(JL)*DINT
+                     FC(JL+IOFF) = FC(JL+IOFF) + TWO*DC(IJ)*DINT
+                     IF (DO_EXCH) THEN
+                        FC(IJ+IOFF) = FC(IJ+IOFF) - DC(JL)*EINT
+                        FC(JL+IOFF) = FC(JL+IOFF) - DC(IJ)*EINT
+                        FC(IL+IOFF) = FC(IL+IOFF) - DC(JJ)*EINT
+                        FC(JJ+IOFF) = FC(JJ+IOFF) - DC(IL)*EINT*TWO ! D_PR and D_RP contributions to F_QQ
+                     END IF
                      IF (ACTIVE) THEN
-                        FV(IJ+IOFF) = FV(IJ+IOFF) + THRHLF*DV(JL)*DINT
-                        FV(IL+IOFF) = FV(IL+IOFF) -   HALF*DV(JJ)*DINT
-                        FV(JJ+IOFF) = FV(JJ+IOFF) -        DV(IL)*DINT
-                        FV(JL+IOFF) = FV(JL+IOFF) + THRHLF*DV(IJ)*DINT
+                        FV(IJ+IOFF) = FV(IJ+IOFF) + TWO*DV(JL)*DINT
+                        FV(JL+IOFF) = FV(JL+IOFF) + TWO*DV(IJ)*DINT
+                        IF (DO_EXCH) THEN
+                           FV(IJ+IOFF) = FV(IJ+IOFF) - DV(JL)*EINT
+                           FV(JL+IOFF) = FV(JL+IOFF) - DV(IJ)*EINT
+                           FV(IL+IOFF) = FV(IL+IOFF) - DV(JJ)*EINT
+                           FV(JJ+IOFF) = FV(JJ+IOFF) - DV(IL)*EINT*TWO
+                        END IF
                      END IF
                   END IF
                ELSE
                   IF (P .EQ. R) THEN
 C
-C                    p = r > q > s
+C                    p = r > q > s  (PQ|PS)
 C
                      IJ = ITRI(P) + Q
                      IL = ITRI(Q) + S
                      JJ = ITRI(P) + P
                      JL = ITRI(P) + S
-                     FC(IJ+IOFF) = FC(IJ+IOFF) + THRHLF*DC(JL)*DINT
-                     FC(IL+IOFF) = FC(IL+IOFF) -   HALF*DC(JJ)*DINT
-                     FC(JJ+IOFF) = FC(JJ+IOFF) -        DC(IL)*DINT
-                     FC(JL+IOFF) = FC(JL+IOFF) + THRHLF*DC(IJ)*DINT
+                     FC(IJ+IOFF) = FC(IJ+IOFF) + TWO*DC(JL)*DINT
+                     FC(JL+IOFF) = FC(JL+IOFF) + TWO*DC(IJ)*DINT
+                     IF (DO_EXCH) THEN
+                        FC(IJ+IOFF) = FC(IJ+IOFF) - DC(JL)*EINT
+                        FC(JL+IOFF) = FC(JL+IOFF) - DC(IJ)*EINT
+                        FC(IL+IOFF) = FC(IL+IOFF) - DC(JJ)*EINT
+                        FC(JJ+IOFF) = FC(JJ+IOFF) - DC(IL)*EINT*TWO ! D_QS and D_SQ constibutions
+                     END IF
                      IF (ACTIVE) THEN
-                        FV(IJ+IOFF) = FV(IJ+IOFF) + THRHLF*DV(JL)*DINT
-                        FV(IL+IOFF) = FV(IL+IOFF) -   HALF*DV(JJ)*DINT
-                        FV(JJ+IOFF) = FV(JJ+IOFF) -        DV(IL)*DINT
-                        FV(JL+IOFF) = FV(JL+IOFF) + THRHLF*DV(IJ)*DINT
+                        FV(IJ+IOFF) = FV(IJ+IOFF) + TWO*DV(JL)*DINT
+                        FV(JL+IOFF) = FV(JL+IOFF) + TWO*DV(IJ)*DINT
+                        IF (DO_EXCH) THEN
+                           FV(IJ+IOFF) = FV(IJ+IOFF) - DV(JL)*EINT
+                           FV(JL+IOFF) = FV(JL+IOFF) - DV(IJ)*EINT
+                           FV(IL+IOFF) = FV(IL+IOFF) - DV(JJ)*EINT
+                           FV(JJ+IOFF) = FV(JJ+IOFF) - DV(IL)*EINT*TWO
+                        END IF
                      END IF
                   ELSE
 C
-C                    p > r > q > s
+C                    p > r > q > s  (PQ|RS)
 C
                      IJ = ITRI(P) + Q
                      IK = ITRI(P) + R
@@ -706,18 +817,22 @@ C
                      JL = ITRI(Q) + S
                      KL = ITRI(R) + S
                      FC(IJ+IOFF) = FC(IJ+IOFF) +  TWO*DC(KL)*DINT
-                     FC(IK+IOFF) = FC(IK+IOFF) - HALF*DC(JL)*DINT
-                     FC(IL+IOFF) = FC(IL+IOFF) - HALF*DC(JK)*DINT
-                     FC(JK+IOFF) = FC(JK+IOFF) - HALF*DC(IL)*DINT
-                     FC(JL+IOFF) = FC(JL+IOFF) - HALF*DC(IK)*DINT
                      FC(KL+IOFF) = FC(KL+IOFF) +  TWO*DC(IJ)*DINT
+                     IF (DO_EXCH) THEN
+                        FC(IK+IOFF) = FC(IK+IOFF) - DC(JL)*EINT
+                        FC(IL+IOFF) = FC(IL+IOFF) - DC(JK)*EINT
+                        FC(JK+IOFF) = FC(JK+IOFF) - DC(IL)*EINT
+                        FC(JL+IOFF) = FC(JL+IOFF) - DC(IK)*EINT
+                     END IF
                      IF (ACTIVE) THEN
                         FV(IJ+IOFF) = FV(IJ+IOFF) +  TWO*DV(KL)*DINT
-                        FV(IK+IOFF) = FV(IK+IOFF) - HALF*DV(JL)*DINT
-                        FV(IL+IOFF) = FV(IL+IOFF) - HALF*DV(JK)*DINT
-                        FV(JK+IOFF) = FV(JK+IOFF) - HALF*DV(IL)*DINT
-                        FV(JL+IOFF) = FV(JL+IOFF) - HALF*DV(IK)*DINT
                         FV(KL+IOFF) = FV(KL+IOFF) +  TWO*DV(IJ)*DINT
+                        IF (DO_EXCH) THEN
+                           FV(IK+IOFF) = FV(IK+IOFF) - DV(JL)*EINT
+                           FV(IL+IOFF) = FV(IL+IOFF) - DV(JK)*EINT
+                           FV(JK+IOFF) = FV(JK+IOFF) - DV(IL)*EINT
+                           FV(JL+IOFF) = FV(JL+IOFF) - DV(IK)*EINT
+                        END IF
                      END IF
                   END IF
                END IF
@@ -725,54 +840,64 @@ C
                IF (P .EQ. Q) THEN
                   IF (R .EQ. S) THEN
 C
-C                    p = q = r = s
+C                    p = q = r = s  (PP|PP)
 C
                      II = ITRI(P) + P
-                     FC(II+IOFF) = FC(II+IOFF) + HALF*DC(II)*DINT
-                     FV(II+IOFF) = FV(II+IOFF) + HALF*DV(II)*DINT
+                     FC(II+IOFF) = FC(II+IOFF) + DC(II)*(DINT-EINT)
+                     IF (ACTIVE) THEN
+                        FV(II+IOFF) = FV(II+IOFF) + DV(II)*(DINT-EINT)
+                     END IF
                   ELSE
 C
-C                    p = q = r > s
+C                    p = q = r > s  (PP|PS)
 C
                      II = ITRI(P) + P
                      IL = ITRI(P) + S
-                     FC(II+IOFF) = FC(II+IOFF) +      DC(IL)*DINT
-                     FC(IL+IOFF) = FC(IL+IOFF) + HALF*DC(II)*DINT
+                     FC(II+IOFF) = FC(II+IOFF) + TWO*DC(IL)*(DINT-EINT)
+                     FC(IL+IOFF) = FC(IL+IOFF) +     DC(II)*(DINT-EINT)
                      IF (ACTIVE) THEN
-                        FV(II+IOFF) = FV(II+IOFF) +      DV(IL)*DINT
-                        FV(IL+IOFF) = FV(IL+IOFF) + HALF*DV(II)*DINT
+                        FV(II+IOFF) = FV(II+IOFF)+TWO*DV(IL)*(DINT-EINT)
+                        FV(IL+IOFF) = FV(IL+IOFF)+    DV(II)*(DINT-EINT)
                      END IF
                   END IF
                ELSE
                   IF (R .EQ. S) THEN
 C
-C                    p > q = r = s
+C                    p > q = r = s  (PQ|QQ)
 C
                      II = ITRI(Q) + Q
                      IL = ITRI(P) + Q
-                     FC(II+IOFF) = FC(II+IOFF) +      DC(IL)*DINT
-                     FC(IL+IOFF) = FC(IL+IOFF) + HALF*DC(II)*DINT
+                     FC(II+IOFF) = FC(II+IOFF) + TWO*DC(IL)*(DINT-EINT)
+                     FC(IL+IOFF) = FC(IL+IOFF) +     DC(II)*(DINT-EINT)
                      IF (ACTIVE) THEN
-                        FV(II+IOFF) = FV(II+IOFF) +      DV(IL)*DINT
-                        FV(IL+IOFF) = FV(IL+IOFF) + HALF*DV(II)*DINT
+                        FV(II+IOFF) = FV(II+IOFF)+TWO*DV(IL)*(DINT-EINT)
+                        FV(IL+IOFF) = FV(IL+IOFF)+    DV(II)*(DINT-EINT)
                      END IF
                   ELSE
 C
-C                    p > q = r > s
+C                    p > q = r > s  (PQ|QS)
 C
                      IJ = ITRI(P) + Q
                      IL = ITRI(P) + S
                      JJ = ITRI(Q) + Q
                      JL = ITRI(Q) + S
-                     FC(IJ+IOFF) = FC(IJ+IOFF) + THRHLF*DC(JL)*DINT
-                     FC(IL+IOFF) = FC(IL+IOFF) -   HALF*DC(JJ)*DINT
-                     FC(JJ+IOFF) = FC(JJ+IOFF) -        DC(IL)*DINT
-                     FC(JL+IOFF) = FC(JL+IOFF) + THRHLF*DC(IJ)*DINT
+                     FC(IJ+IOFF) = FC(IJ+IOFF) + TWO*DC(JL)*DINT
+                     FC(JL+IOFF) = FC(JL+IOFF) + TWO*DC(IJ)*DINT
+                     IF (DO_EXCH) THEN
+                        FC(IJ+IOFF) = FC(IJ+IOFF) -     DC(JL)*EINT
+                        FC(JL+IOFF) = FC(JL+IOFF) -     DC(IJ)*EINT
+                        FC(IL+IOFF) = FC(IL+IOFF) -     DC(JJ)*EINT
+                        FC(JJ+IOFF) = FC(JJ+IOFF) - TWO*DC(IL)*EINT
+                     END IF
                      IF (ACTIVE) THEN
-                        FV(IJ+IOFF) = FV(IJ+IOFF) + THRHLF*DV(JL)*DINT
-                        FV(IL+IOFF) = FV(IL+IOFF) -   HALF*DV(JJ)*DINT
-                        FV(JJ+IOFF) = FV(JJ+IOFF) -        DV(IL)*DINT
-                        FV(JL+IOFF) = FV(JL+IOFF) + THRHLF*DV(IJ)*DINT
+                        FV(IJ+IOFF) = FV(IJ+IOFF) + TWO*DV(JL)*DINT
+                        FV(JL+IOFF) = FV(JL+IOFF) + TWO*DV(IJ)*DINT
+                        IF (DO_EXCH) THEN
+                           FV(IJ+IOFF) = FV(IJ+IOFF) -     DV(JL)*EINT
+                           FV(JL+IOFF) = FV(JL+IOFF) -     DV(IJ)*EINT
+                           FV(IL+IOFF) = FV(IL+IOFF) -     DV(JJ)*EINT
+                           FV(JJ+IOFF) = FV(JJ+IOFF) - TWO*DV(IL)*EINT
+                        END IF
                      END IF
                   END IF
                END IF
@@ -780,60 +905,64 @@ C
                IF (P .EQ. Q) THEN
                   IF (R .EQ. S) THEN
 C
-C                    p = q > r = s
+C                    p = q > r = s  (PP|RR)
 C
                      II = ITRI(P) + P
                      IK = ITRI(P) + R
                      KK = ITRI(R) + R
-                     FC(II+IOFF) = FC(II+IOFF) +      DC(KK)*DINT
-                     FC(IK+IOFF) = FC(IK+IOFF) - HALF*DC(IK)*DINT
-                     FC(KK+IOFF) = FC(KK+IOFF) +      DC(II)*DINT
+                     FC(II+IOFF) = FC(II+IOFF) + DC(KK)*DINT
+                     FC(KK+IOFF) = FC(KK+IOFF) + DC(II)*DINT
+                     FC(IK+IOFF) = FC(IK+IOFF) - DC(IK)*EINT
                      IF (ACTIVE) THEN
-                        FV(II+IOFF) = FV(II+IOFF) +      DV(KK)*DINT
-                        FV(IK+IOFF) = FV(IK+IOFF) - HALF*DV(IK)*DINT
-                        FV(KK+IOFF) = FV(KK+IOFF) +      DV(II)*DINT
+                        FV(II+IOFF) = FV(II+IOFF) + DV(KK)*DINT
+                        FV(KK+IOFF) = FV(KK+IOFF) + DV(II)*DINT
+                        FV(IK+IOFF) = FV(IK+IOFF) - DV(IK)*EINT
                      END IF
                   ELSE
 C
-C                    p = q > r > s
+C                    p = q > r > s  (PP|RS)
 C
                      II = ITRI(P) + P
                      IK = ITRI(P) + R
                      IL = ITRI(P) + S
                      KL = ITRI(R) + S
                      FC(II+IOFF) = FC(II+IOFF) +  TWO*DC(KL)*DINT
-                     FC(IL+IOFF) = FC(IL+IOFF) - HALF*DC(IK)*DINT
-                     FC(IK+IOFF) = FC(IK+IOFF) - HALF*DC(IL)*DINT
                      FC(KL+IOFF) = FC(KL+IOFF) +      DC(II)*DINT
+                     IF (DO_EXCH) THEN
+                        FC(IL+IOFF) = FC(IL+IOFF) - DC(IK)*EINT
+                        FC(IK+IOFF) = FC(IK+IOFF) - DC(IL)*EINT
+                     END IF
                      IF (ACTIVE) THEN
                         FV(II+IOFF) = FV(II+IOFF) +  TWO*DV(KL)*DINT
-                        FV(IL+IOFF) = FV(IL+IOFF) - HALF*DV(IK)*DINT
-                        FV(IK+IOFF) = FV(IK+IOFF) - HALF*DV(IL)*DINT
                         FV(KL+IOFF) = FV(KL+IOFF) +      DV(II)*DINT
+                        IF (DO_EXCH) THEN
+                           FV(IL+IOFF) = FV(IL+IOFF) - DV(IK)*EINT
+                           FV(IK+IOFF) = FV(IK+IOFF) - DV(IL)*EINT
+                        END IF
                      END IF
                   END IF
                ELSE
                   IF (R .EQ. S) THEN
 C
-C                    p > q > r = s
+C                    p > q > r = s  (PQ|SS)
 C
                      II = ITRI(R) + R
                      IK = ITRI(P) + R
                      IL = ITRI(Q) + R
                      KL = ITRI(P) + Q
                      FC(II+IOFF) = FC(II+IOFF) +  TWO*DC(KL)*DINT
-                     FC(IL+IOFF) = FC(IL+IOFF) - HALF*DC(IK)*DINT
-                     FC(IK+IOFF) = FC(IK+IOFF) - HALF*DC(IL)*DINT
                      FC(KL+IOFF) = FC(KL+IOFF) +      DC(II)*DINT
+                     FC(IL+IOFF) = FC(IL+IOFF) -      DC(IK)*EINT
+                     FC(IK+IOFF) = FC(IK+IOFF) -      DC(IL)*EINT
                      IF (ACTIVE) THEN
                         FV(II+IOFF) = FV(II+IOFF) +  TWO*DV(KL)*DINT
-                        FV(IL+IOFF) = FV(IL+IOFF) - HALF*DV(IK)*DINT
-                        FV(IK+IOFF) = FV(IK+IOFF) - HALF*DV(IL)*DINT
                         FV(KL+IOFF) = FV(KL+IOFF) +      DV(II)*DINT
+                        FV(IL+IOFF) = FV(IL+IOFF) -      DV(IK)*EINT
+                        FV(IK+IOFF) = FV(IK+IOFF) -      DV(IL)*EINT
                      END IF
                   ELSE
 C
-C                    p > q > r > s
+C                    p > q > r > s  (PQ|RS)
 C
                      IJ = ITRI(P) + Q
                      IK = ITRI(P) + R
@@ -842,18 +971,22 @@ C
                      JL = ITRI(Q) + S
                      KL = ITRI(R) + S
                      FC(IJ+IOFF) = FC(IJ+IOFF) +  TWO*DC(KL)*DINT
-                     FC(IK+IOFF) = FC(IK+IOFF) - HALF*DC(JL)*DINT
-                     FC(IL+IOFF) = FC(IL+IOFF) - HALF*DC(JK)*DINT
-                     FC(JK+IOFF) = FC(JK+IOFF) - HALF*DC(IL)*DINT
-                     FC(JL+IOFF) = FC(JL+IOFF) - HALF*DC(IK)*DINT
                      FC(KL+IOFF) = FC(KL+IOFF) +  TWO*DC(IJ)*DINT
+                     IF (DO_EXCH) THEN
+                        FC(IK+IOFF) = FC(IK+IOFF) - DC(JL)*EINT
+                        FC(IL+IOFF) = FC(IL+IOFF) - DC(JK)*EINT
+                        FC(JK+IOFF) = FC(JK+IOFF) - DC(IL)*EINT
+                        FC(JL+IOFF) = FC(JL+IOFF) - DC(IK)*EINT
+                     END IF
                      IF (ACTIVE) THEN
                         FV(IJ+IOFF) = FV(IJ+IOFF) +  TWO*DV(KL)*DINT
-                        FV(IK+IOFF) = FV(IK+IOFF) - HALF*DV(JL)*DINT
-                        FV(IL+IOFF) = FV(IL+IOFF) - HALF*DV(JK)*DINT
-                        FV(JK+IOFF) = FV(JK+IOFF) - HALF*DV(IL)*DINT
-                        FV(JL+IOFF) = FV(JL+IOFF) - HALF*DV(IK)*DINT
                         FV(KL+IOFF) = FV(KL+IOFF) +  TWO*DV(IJ)*DINT
+                        IF (DO_EXCH) THEN
+                           FV(IK+IOFF) = FV(IK+IOFF) - DV(JL)*EINT
+                           FV(IL+IOFF) = FV(IL+IOFF) - DV(JK)*EINT
+                           FV(JK+IOFF) = FV(JK+IOFF) - DV(IL)*EINT
+                           FV(JL+IOFF) = FV(JL+IOFF) - DV(IK)*EINT
+                        END IF
                      END IF
                   END IF
                END IF
@@ -871,27 +1004,38 @@ C     | This subroutine adds magnetic-field derivative two-electron  |
 C     | integrals to the active and inactive Fock matrices.          |
 C     ================================================================
 C
+C note: symmet is always true when FCKMG2 called (Feb.2021)
+C
 #include "implicit.h"
 #include "priunit.h"
       PARAMETER (DP5 = 0.50D00, IBIT08 = 255)
       LOGICAL SYMMET
       INTEGER P, Q, R, S, X
+
+      INTEGER, PARAMETER :: LBUF_INT = 600
+
       DIMENSION FC(3*NNBASX), FV(3*NNBASX), DC(NNBASX), DV(NNBASX),
      &          FCSQ(NBAST,NBAST,3), FVSQ(NBAST,NBAST,3),
      &          DCSQ(NBAST,NBAST), DVSQ(NBAST,NBAST),
-     &          IINDX4(4,600), WORK(*)
+     &          IINDX4(4,LBUF_INT), WORK(*)
+
+! gnrinf.h : SRINTS
+! dftcom.h : SRDFTRUN and more
+#include "gnrinf.h"
 #include "dftcom.h"
 #include "inftap.h"
 #include "eribuf.h"
 #include "inforb.h"
 
+      LOGICAL  :: DO_FV, DO_EXCH
 C
-      LBUF = 600
+      CALL QENTER('FCKMG2')
       CALL ERIBUF_INI
+      DO_FV = NASHT .GE. 1
 C
-      LENINT4 = 2*LBUF + NIBUF*LBUF + 1  ! length in integer*4 units
+      LENINT4 = 2*LBUF_INT + NIBUF*LBUF_INT + 1  ! length in integer*4 units
       KINT   = 1
-      KIINT  = KINT + LBUF
+      KIINT  = KINT + LBUF_INT
 C
       CALL DZERO(FCSQ,3*N2BASX)
       IF (NASHT .GE. 1) CALL DZERO(FVSQ,3*N2BASX)
@@ -909,14 +1053,54 @@ C
 C     Read integrals into buffers and process the integrals
 C     =====================================================
 C
-      CALL REWSPL(LU2DER)
-      CALL MOLLAB('AO2MGINT',LU2DER,LUPRI)
+C     Use SRDFTRUN for special handling of MC-srDFT, without affecting MCSCF.
+C     HJAaJ Feb. 2021
+C
+      HFXFAC_save = HFXFAC
+      ITURN = 0
+  100 ITURN = ITURN + 1
+      IF (SRDFTRUN) THEN
+         IF (ITURN.EQ.1) THEN
+            SRINTS = .FALSE. ! long-range London integrals (MCSCF part)
+            HFXFAC = 1.0D0   ! full exchange for long-range Fock matrices
+            DO_FV  = NASHT.GE.1
+         ELSE
+            SRINTS = .TRUE.  ! short-range London integrals (srDFT part)
+            HFXFAC = HFXFAC_save
+            IF (NASHT .GT. 0) CALL DAXPY(N2BASX,1.0D0,DVSQ,1,DCSQ,1) ! use total density matrix for short-range
+            DO_FV  = .FALSE.
+         END IF
+      END IF
+
+      IF (HFXFAC .NE. 0.0D0) THEN
+         DO_EXCH = .TRUE.
+      ELSE
+         DO_EXCH = .FALSE.
+      END IF
+
+      IF (LU2DER .GT. 0) CALL GPCLOSE(LU2DER,'KEEP')
+
+      IF (SRINTS) THEN
+         CALL GPOPEN(LU2DER,'AO2MGSRI','OLD',' ','UNFORMATTED',
+     &            IDUMMY,.FALSE.)
+         REWIND LU2DER
+         CALL MOLLAB('AO2MGSRI',LU2DER,LUPRI)
+         IF (IPRINT .GE. 04) WRITE (LUPRI, '(/A)')
+     &      ' sr Two-electron integral file AO2MGSRI in use'
+      ELSE
+         CALL GPOPEN(LU2DER,'AO2MGINT','OLD',' ','UNFORMATTED',
+     &            IDUMMY,.FALSE.)
+         REWIND LU2DER
+         CALL MOLLAB('AO2MGINT',LU2DER,LUPRI)
+         IF (IPRINT .GE. 04) WRITE (LUPRI, '(/A)')
+     &      ' Two-electron integral file AO2MGINT in use'
+      END IF
 C
  300  CONTINUE
          CALL READI4(LU2DER,LENINT4,WORK(KINT))
-         CALL AOLAB4(WORK(KIINT),LBUF,NIBUF,NBITS,IINDX4,LENGTH)
-         IF (IPRINT .GE. 05) WRITE (LUPRI, '(/,A,I5)')
-     *      ' Two-electron integral buffer read, LENGTH =', LENGTH
+         CALL AOLAB4(WORK(KIINT),LBUF_INT,NIBUF,NBITS,IINDX4,LENGTH)
+         IF (IPRINT .GE. 05) WRITE (LUPRI, '(/A,I0)')
+     &      ' Two-electron integral buffer read, LENGTH = ', LENGTH
          IF (LENGTH .GT. 0) THEN
 C
             DO 400 I = 1, LENGTH
@@ -932,11 +1116,10 @@ C
                   P = IINDX4(1,I)
                   Q = IINDX4(2,I)
                   R = IINDX4(3,I)
-C                 IF (IPRINT .GE. 25) WRITE (LUPRI,'(1X,F12.6,5X,4I5)')
-C    &                                        CINT,P,Q,R,S
-C
-                  IF (P.EQ.R .AND. S.EQ.Q) CINT = DP5*CINT
-                  EINT = DP5*HFXFAC*CINT
+                  IF (IPRINT .GE. 25) WRITE (LUPRI,'(F13.6,5X,4I5)')
+     &                                        CINT,P,Q,R,S
+
+                  IF (P.EQ.R .AND. S.EQ.Q) CINT = DP5*CINT  ! (PQ|PQ) integral
 C
 C     Add Coulomb contributions to inactive fock matrix
 C     =================================================
@@ -949,12 +1132,15 @@ C
 C     Add Exchange contributions to inactive fock matrix
 C     ==================================================
 C
+               IF (DO_EXCH) THEN
+                  EINT = DP5*HFXFAC*CINT
                   FCSQ(P,S,X) = FCSQ(P,S,X) + EINT*DCSQ(Q,R)
                   FCSQ(S,P,X) = FCSQ(S,P,X) - EINT*DCSQ(R,Q)
                   FCSQ(R,Q,X) = FCSQ(R,Q,X) + EINT*DCSQ(S,P)
                   FCSQ(Q,R,X) = FCSQ(Q,R,X) - EINT*DCSQ(P,S)
+               END IF
 C
-                  IF (NASHT.GE.1) THEN
+                  IF (DO_FV) THEN
 C
 C     Add Coulomb contributions to active fock matrix
 C     ===============================================
@@ -967,10 +1153,12 @@ C
 C     Add Exchange contributions to active fock matrix
 C     ================================================
 C
+                  IF (DO_EXCH) THEN
                      FVSQ(P,S,X) = FVSQ(P,S,X) + EINT*DVSQ(Q,R)
                      FVSQ(S,P,X) = FVSQ(S,P,X) - EINT*DVSQ(R,Q)
                      FVSQ(R,Q,X) = FVSQ(R,Q,X) + EINT*DVSQ(S,P)
                      FVSQ(Q,R,X) = FVSQ(Q,R,X) - EINT*DVSQ(P,S)
+                  END IF
 C
                   END IF
 C
@@ -980,11 +1168,16 @@ C
             GO TO 500
          END IF
       GO TO 300
+      SRINTS = .FALSE.
 C
 C     Pack active and inactive fock matrices in lower triangular form
 C     ===============================================================
 C
   500 CONTINUE
+
+      IF (SRDFTRUN .AND. ITURN .EQ. 1) GO TO 100 ! go back and add short-range contributions
+
+      HFXFAC = HFXFAC_save
 C
       IF (SYMMET) THEN
          IPCK = 0
@@ -1010,6 +1203,8 @@ C
          END IF
       END IF
 C
+      IF (LU2DER .GT. 0) CALL GPCLOSE(LU2DER,'KEEP')
+      CALL QEXIT('FCKMG2')
       RETURN
       END
 C  /* Deck trsoao */
@@ -1103,6 +1298,7 @@ C
       ELSE IF (IATOM .EQ. 0 .OR. IATOM .EQ. -1) THEN
          FACTOR = 1.0D0
       ELSE
+         FACTOR = 1.0D0 ! just to quench a compiler warning for may be used uninitialized ...
          CALL QENTER('TRAORB')
          CALL QUIT('IATOM .lt. -1')
       END IF
@@ -1433,7 +1629,7 @@ C     ***** Make square matrix *****
 C
       IF (IPRINT .GT. 15) THEN
          CALL HEADER('Square SO matrix',-1)
-         CALL OUTPUT(SQSO,1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+         CALL OUTPUT(SQSO,1,NBAST,1,NBAST,NBAST,NBAST,-1,LUPRI)
       END IF
 C
 C     ***** Transform matrix from SO to MO basis *****
@@ -1464,11 +1660,7 @@ C
                   WRITE (LUPRI,'(/A,I5,A)')
      *               ' MO coefficients for symmetry', IREPA
                   CALL OUTPUT(CMO(ICMO(IREPA)+1),1,NBAS(IREPA),1,
-     *               NORB(IREPA),NBAS(IREPA),NORB(IREPA),1,LUPRI)
-                  WRITE (LUPRI,'(/A,I5,A)')
-     *               ' MO coefficients for symmetry', IREPB
-                  CALL OUTPUT(CMO(ICMO(IREPB)+1),1,NBAS(IREPB),1,
-     *               NORB(IREPB),NBAS(IREPB),NORB(IREPB),1,LUPRI)
+     *               NORB(IREPA),NBAS(IREPA),NORB(IREPA),-1,LUPRI)
                END IF
 C
 C              Transform matrix block(s)
@@ -1483,8 +1675,8 @@ C
 C              Print transformed matrix thus far
 C
                IF (IPRINT.GT.25) THEN
-                  WRITE(LUPRI,'(/4A)')' Unfinished matrix in MO basis'
-                  CALL OUTPUT(SQMO,1,NORBT,1,NORBT,NORBT,NORBT,1,LUPRI)
+                WRITE(LUPRI,'(/A)')' Unfinished SQMO matrix in MO basis'
+                CALL OUTPUT(SQMO,1,NORBT,1,NORBT,NORBT,NORBT,-1,LUPRI)
                END IF
             END IF
          END IF
@@ -1492,8 +1684,8 @@ C
       END IF
  100  CONTINUE
       IF (IPRINT.GT.15) THEN
-         CALL HEADER('Matrix in MO basis',-1)
-         CALL OUTPUT(SQMO,1,NORBT,1,NORBT,NORBT,NORBT,1,LUPRI)
+         CALL HEADER('SQMO matrix in MO basis',-1)
+         CALL OUTPUT(SQMO,1,NORBT,1,NORBT,NORBT,NORBT,-1,LUPRI)
       END IF
       RETURN
       END
@@ -1517,7 +1709,7 @@ C
  150      FORMAT(/' Dimension of matrix A is ',I5,I5,
      &           /' ANTSYM =',F10.2)
           WRITE(LUPRI,'(/A)')' Matrix to be (anti)symmetrized '
-          CALL OUTPUT(A(1,1),1,NA,1,NB,NA,NB,1,LUPRI)
+          CALL OUTPUT(A(1,1),1,NA,1,NB,NA,NB,-1,LUPRI)
        END IF
        DO 200 I=1,NB
          DO 100 J=1,I
@@ -1526,7 +1718,7 @@ C
  200   CONTINUE
        IF (IPRINT.GT.15) THEN
           WRITE(LUPRI,'(/A)')' Matrix after (anti)symmetrization '
-          CALL OUTPUT(B(1,1),1,NB,1,NA,NB,NA,1,LUPRI)
+          CALL OUTPUT(B(1,1),1,NB,1,NA,NB,NA,-1,LUPRI)
        END IF
        RETURN
       END
@@ -1561,18 +1753,19 @@ C
          WRITE (LUPRI, '(A,L5)')  ' DIAGTD', DIAGTD
       END IF
       CALL DZERO(TD,3*N2BASX)
+! - Calculate Sa_x, Sa_y and Sa_z (a = IATOM)
       CALL ONEDRL(KEY,TD(1,1),TD(1,2),TD(1,3),IATOM,
      &            DERIV(1),DERIV(2),DERIV(3),WORK,LWORK,IPRINT,INTPRI)
       IF (IPRINT .GT. 10) THEN
          CALL HEADER('SO overlap matrix - x direction',-1)
          CALL OUTPUT(TD(1,1),1,NBAST,1,NBAST,NBAST,NBAST,
-     &               1,LUPRI)
+     &               -1,LUPRI)
          CALL HEADER('SO overlap matrix - y direction',-1)
          CALL OUTPUT(TD(1,2),1,NBAST,1,NBAST,NBAST,NBAST,
-     &               1,LUPRI)
+     &               -1,LUPRI)
          CALL HEADER('SO overlap matrix - z direction',-1)
          CALL OUTPUT(TD(1,3),1,NBAST,1,NBAST,NBAST,NBAST,
-     &               1,LUPRI)
+     &               -1,LUPRI)
       END IF 
       KSMOSQ = 1
       KGETSD = KSMOSQ +   N2BASX
@@ -1589,10 +1782,12 @@ C
                   CALL TITLER('Differentiation in z direction',' ',200)
                END IF
             END IF
+            ! transform to MO basis
             CALL ONETRA(CMO,WORK(KSMOSQ),TD(1,ICOOR),WORK(KGETSD),
      &                  LGETSD,IATOM,ICOOR,IPRINT)
             CALL DCOPY(N2ORBX,WORK(KSMOSQ),1,TD(1,ICOOR),1)
             IF (DOTD) THEN
+            ! get connection matrix TD from overlap derivative matrix SD
                IF (KEY .EQ. 'SMAT' .OR. KEY .EQ. 'OMAT') THEN
                   DIVIDE = .TRUE.
                ELSE
@@ -1602,13 +1797,13 @@ C
                IF (IPRINT .GE. 10) THEN
                   CALL HEADER('TD matrix',-1)
                   CALL OUTPUT(TD(1,ICOOR),1,NORBT,1,NORBT,NORBT,NORBT,
-     &                        1,LUPRI)
+     &                        -1,LUPRI)
                END IF
             ELSE
                IF (IPRINT .GE. 10) THEN
                   CALL HEADER('SO overlap matrix',-1)
                   CALL OUTPUT(TD(1,ICOOR),1,NORBT,1,NORBT,NORBT,NORBT,
-     &                        1,LUPRI)
+     &                        -1,LUPRI)
                END IF
             END IF
          END IF
@@ -1820,15 +2015,15 @@ C
          WRITE (LUPRI,'(2X,2A,I3)') 'Integral type and atom:',KEY,IATOM
          IF (DERX) THEN
             CALL HEADER('X component in ONEDRL',-1)
-            CALL OUTPUT(OMATX,1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+            CALL OUTPUT(OMATX,1,NBAST,1,NBAST,NBAST,NBAST,-1,LUPRI)
          END IF
          IF (DERY) THEN
             CALL HEADER('Y component in ONEDRL',-1)
-            CALL OUTPUT(OMATY,1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+            CALL OUTPUT(OMATY,1,NBAST,1,NBAST,NBAST,NBAST,-1,LUPRI)
          END IF
          IF (DERZ) THEN
             CALL HEADER('Z component in ONEDRL',-1)
-            CALL OUTPUT(OMATZ,1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+            CALL OUTPUT(OMATZ,1,NBAST,1,NBAST,NBAST,NBAST,-1,LUPRI)
          END IF
       END IF
       RETURN
@@ -1883,8 +2078,8 @@ C
 C                       ***** Print section *****
 C
                         IF (IPRINT .GE. 15) THEN
-                           WRITE (LUPRI,'(//A,2X,A,I5)')
-     *                          ' Coordinate and symmetry: ',
+                           WRITE (LUPRI,'(//A,A,I5)')
+     *                          ' Coordinate and symmetry:   ',
      *                          NAMEX(3*ICENT - 3 + ICOOR), IREPO
                            WRITE (LUPRI,'(/A,2I5)')
      *                          ' Symmetry of orbitals:', IREPA, IREPB
@@ -1892,10 +2087,10 @@ C
      *                          ' Number of orbitals:  ', NDIMA, NDIMB
                            IF (.NOT.DNULL) THEN
                               IF (TOTSYM) THEN
-                                 CALL OUTPAK(WORK,NDIMA,1,LUPRI)
+                                 CALL OUTPAK(WORK,NDIMA,-1,LUPRI)
                               ELSE
                                  CALL OUTPUT(WORK,1,NDIMB,1,NDIMA,
-     *                                NDIMB,NDIMA,1,LUPRI)
+     *                                NDIMB,NDIMA,-1,LUPRI)
                               END IF
                            END IF
                         END IF
@@ -1922,7 +2117,7 @@ C
                   DO 556 IFIELD = 1, NFIELD
                      IF (EFIELD(IFIELD) .NE. 0.D0) THEN
                         IF (LFIELD(IFIELD)(2:8) .NE. 'DIPLEN ') THEN
-                           WRITE (LUPRI,'(/,3A,/)') 'Field type ',
+                           WRITE (LUPRI,'(/3A/)') 'Field type ',
      &                          LFIELD(IFIELD),
      &                  ' not implemented for geometric derivatives'
                            CALL QUIT('Illegal field type for '//
@@ -1937,7 +2132,7 @@ C
      &                       //'DPG '// LFIELD(IFIELD)(1:1)
                         REWIND LUPROP
                         IF (.NOT. FNDLAB(LABEL,LUPROP)) THEN
-                           WRITE(LUPRI,'(1X,3A)')'Label ',
+                           WRITE(LUPRI,'(3A)')' Label ',
      &                          LABEL, ' not found on file AOPROPER'
                            CALL QUIT('Error in ONEDER')
                         END IF
@@ -1948,7 +2143,7 @@ C
  556              CONTINUE
                   CALL GPCLOSE(LUPROP,'KEEP')
                END IF
-            ELSE
+            ELSE ! natural connection
                CALL GETDMA(ISCOOR,ONEMAT,WORK,DNULL)
             END IF
          END IF
@@ -1962,7 +2157,7 @@ C
          ELSE
             CALL HEADER('Differentiated overlap matrix',-1)
          END IF
-         CALL OUTPUT(ONEMAT,1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+         CALL OUTPUT(ONEMAT,1,NBAST,1,NBAST,NBAST,NBAST,-1,LUPRI)
       END IF
       RETURN
       END

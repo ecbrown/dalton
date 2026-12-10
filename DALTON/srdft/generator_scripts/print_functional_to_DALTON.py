@@ -17,8 +17,8 @@ def print_function(string_list, output_file):
                 next_string += i
                 if len(next_string) == 72:
                     if next_string[-1] != "\n":
-                        # To prevent case were the last bit had a lenght of 72
-                        #  if this is the case, priint it in the print statement after the loop
+                        # To prevent case were the last bit had a length of 72
+                        #  if this is the case, print it in the print statement after the loop
                         output_file.write(next_string+"\n")
                         next_string = "     &"
             output_file.write(next_string)
@@ -38,7 +38,7 @@ def dalton_functional_printer(kernel, routinename, input_variables, output_varia
         print("ERROR: order of derivatives does not match number of idx lists")
     for i in range(0, len(diff_order)):
         if diff_order[i] != len(diff_idx[i]):
-            print("ERROR: Number of "+i+"'th derivatives does not match lenght of corrosponding idx list")
+            print("ERROR: Number of "+i+"'th derivatives does not match length of corrosponding idx list")
     # Format kernel expression
     #kernel = kernel.evalf() # evalf is super slow!
     E_cse = cse(kernel, optimizations="basic")

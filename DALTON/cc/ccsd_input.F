@@ -1614,6 +1614,7 @@ C
               DO I = 1, MSYM
                  write(LUpri,*) (IVIRION(J,I),J=1,NVIRION(I))
               END DO
+            GO TO 100
 C----------------------------------------------------------------
 CDISABLED   .CVSPERTurbation correction
 C----------------------------------------------------------------
@@ -2448,7 +2449,7 @@ c/* deck cc_opainp */
       SUBROUTINE CC_OPAINP(WORD,MSYM)
 C---------------------------------------------------------------------*
 C
-C    Purpose: Read input for absorption strenghts
+C    Purpose: Read input for absorption strengths
 C             WORD='*CCOPA '  ground  to ex. state one-photon transit.
 C             WORD='*CCTPA '  ground  to ex. state two-photon transit.
 C             WORD='*CCXOPA'  excited to ex. state one-photon transit.
@@ -2770,7 +2771,7 @@ C           -----------------------------------------------------
 
 C           ------------------------------------------------------
 C           .ANGMOM: calculate complete magnetic dipole transition 
-C                    vectors and if possible rotatory strenghts
+C                    vectors and if possible rotatory strengths
 C           ------------------------------------------------------
 6           CONTINUE
             IF (GSTOPA) THEN
@@ -4834,6 +4835,7 @@ C
                  ORVEL  = .TRUE.
                  CALL CC_LRINPREQ(LABDPV,LABANG,3,3,.TRUE.,LRELAX)
               ENDIF
+            GO TO 100
  
 C----------------------------------------------------
 C           '.OR    ': same as '.OR MVE' + '.OR LEN'.

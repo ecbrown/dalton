@@ -115,8 +115,7 @@ C         is needed for the VxcTD matrix.
          IF (LWRK1.LT.0) CALL ERRWRK('LAGRAN',KWRK1-1,LWRK)
          IF (DOHFSRDFT .OR. DOMCSRDFT) THEN
             CALL QUIT('LAGRANGE is not implemented yet for srDFT')
-         END IF
-         IF ((DFTADD.OR.HSROHF).AND.TRPLET) THEN
+         ELSE IF ((DFTADD.OR.HSROHF).AND.TRPLET) THEN
             CALL DAXPY(NNORBT,D1,FC,1,FV,1)
             CALL DSCAL(NNORBT,DM1,FV,1)
          END IF

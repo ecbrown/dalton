@@ -172,7 +172,7 @@ C     file if desired:
      &              "(k beta'|r12|l delta')")
         end if
 
-        ! nr2bas2 = lenghts for nr1bas x nr1xbas over all symmetries 
+        ! nr2bas2 = lengths for nr1bas x nr1xbas over all symmetries 
         nr2bas2 = 0
         do isym = 1, nsym
            nr2bas2 = nr2bas2 + nr1bas(isym)*nr1xbas(isym)

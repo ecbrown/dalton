@@ -26,7 +26,7 @@ C
 C     Purpose: Driver routine for coupled cluster modules in
 C              calculation of
 C              ground state energies, excitation energies,
-C              oscilator strenghts,
+C              oscilator strengths,
 C              frequency dependent polarizabilities and first order
 C              properties without orbital relaxation.
 C

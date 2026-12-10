@@ -66,6 +66,11 @@ independent for Nuclear Magnetic Shieldings. The default gauge origin is chosen 
 the center of mass.  \Key{CTOCD} and \Key{SOPPA} or \Key{SOPPA(CCSD)} can be combined to
 perform CTOCD calculations at the SOPPA\index{SOPPA} or SOPPA(CCSD)\index{SOPPA(CCSD)} level.
 
+\item[\Key{D2DQ2}] Calculates and prints
+$\langle \partial\Psi/\partial Q \vert \partial\Psi/\partial Q \rangle$
+for each nuclear coordinate $Q$, from the solution vectors of the
+geometric response equations. This keyword invokes \Key{MOLHES}.
+
 \item[\Key{DIPGRA}] Invokes the calculation of dipole moment
 gradients\index{dipole gradient}\index{atomic polar tensor}\index{APT}
 (commonly known also as Atomic Polar Tensors
@@ -88,6 +93,11 @@ differentiation with respect to electric field perturbations. For such
 finite-field calculations\index{finite field}, we refer to Chapter
 \ref{ch:finite}, which deals with finite field calculations. It is
 primarily used for debugging.
+
+\item[\Key{DISDIP}] Invokes the calculation of the static
+polarizability (\Key{POLARI}), the dipole moment gradient
+(\Key{DIPGRA}), and the quadrupole moment gradient (\Key{QPGRAD})
+in the same run.
 
 \item[\Key{ECD}] Invokes the calculation of Electronic Circular
 Dichroism (ECD)\index{electronic circular dichroism}\index{ECD} as
@@ -257,10 +267,14 @@ disabled in SOPPA\index{SOPPA} or SOPPA(CCSD)\index{SOPPA(CCSD)} calculations.
 
 \item[\Key{MOLGRA}] Invokes the calculation of the analytical
 molecular gradient as \index{molecular gradient}described in Ref.~\cite{tuhjahjajpjjcp84}.
+Contributions to the molecular gradient from different parts of the Hamiltonian
+will be printed if the print level settable in this input block is 2 or more.
 
 \item[\Key{MOLHES}] Invokes the calculation of the analytical
 molecular Hessian\index{molecular Hessian} and gradient\index{molecular gradient} as
 described in Ref.~\cite{tuhjahjajpjjcp84}.
+Contributions to the molecular Hessian from different parts of the Hamiltonian
+will be printed if the print level settable in this input block is 2 or more.
 
 \item[\Key{NACME}] Invokes the calculation of first-order non-adiabatic
 coupling\index{non-adiabatic coupling matrix element} matrix elements as
@@ -385,6 +399,13 @@ Set default print level for the calculation.  Read one
 more line containing print level. Default print level is the
 value of \verb|IPRDEF| from the general input module.
 
+\item[\Key{QPGRAD}] Invokes the calculation of the quadrupole
+moment gradient\index{quadrupole moment gradient}, that is the
+derivatives of the molecular quadrupole moment with respect to the
+nuclear coordinates, in analogy with \Key{DIPGRA} for the dipole
+moment. Requires \Key{NOCMC}. Not available with \Key{SOPPA}, and not
+calculated together with \Key{TOTSYM} in a geometry optimization.
+
 \item[\Key{QUADRU}] Calculates the molecular quadrupole
 moment\index{quadrupole moments}\index{moments!total quadrupole}.
 This includes both the electronic and nuclear contributions to the
@@ -399,6 +420,11 @@ Ref.~\cite{thkrklbpjjofd99}. This property needs a lot of settings
 in order to perform correctly, and the reader is therefore referred to
 Section~\ref{sec:vroa}, where the calculation of this property is described in more detail.
 
+\item[\Key{RPA}] Requests an RPA calculation of the requested
+properties with the atomic orbital based implementation of
+Chapter~\ref{ch:soppa}. Equivalent to \Key{AORPA} in the
+\Sec{SOPPA} section.
+
 \item[\Key{REPS}] \verb| |\newline
 \verb|READ (LUCMD, *) NREPS|\newline
 \verb|READ (LUCMD, *) (IDOSYM(I),I = 1, NREPS)|
@@ -408,8 +434,20 @@ line specifying how many symmetries, then one line listing the
 desired symmetries. This option is currently only implemented
 for geometric perturbations.
 
-%\item[\Key{RESTART}] Restart in the property evaluation section. This
-%keyword is currently disabled.
+\item[\Key{RESTART}]\verb| |\newline
+\verb|READ (LUCMD,'(A12)') REWORD|
+
+Restart in the property evaluation section from the information saved
+on the file \verb|ABACUS.RESTART| by a previous calculation. The next
+line must contain either \verb|.FROM | or \verb|.AT | followed by a
+six-character label of the starting point (the label starts in column
+7 after \verb|.FROM | and in column 5 after \verb|.AT |). If the label
+is blank, the restart information on \verb|ABACUS.RESTART| determines
+which parts of the calculation are skipped. Otherwise the calculation
+is restarted at the given point; the known labels are
+\verb|ORTREL|, \verb|DIPCTL|, \verb|RESPON|, \verb|RELAX |,
+\verb|DIPREL|, \verb|TROINV|, \verb|CCRHS |, \verb|CCTRES|,
+\verb|CCRELA|, and \verb|QPGCTL|.
 
 \item[\Key{SELECT}]\verb| |
 \newline
@@ -700,6 +738,19 @@ solver \cite{pndmbhjajjojcp123,pndmbhjajjojcp115}
 is used to solve damped response equations. \Key{OLDCPP} requires that
 \Key{DAMPING} is specified.
 
+\item[\Key{BATCH}]\verb| |\newline
+\verb|READ (LUCMD,*) NFREQ_BATCH|
+
+Number of frequencies for which the damped response equations are
+solved simultaneously in one batch with the complex polarization
+propagator solver selected with \Key{OLDCPP}. Default value is~10.
+
+\item[\Key{NOREBD}] In damped response calculations
+(\Key{DAMPING}), do not reuse the reduced space (reduced $E^{[2]}$ and
+$S^{[2]}$ matrices) from the previous response equations as starting
+point when solving the damped response equations for the next
+operator. By default the reduced space is reused.
+
 \item[\Key{MAX IT}]\verb| |\newline
 \verb|READ (LUCMD,*) MAXITE|
 
@@ -752,6 +803,14 @@ Set the convergence threshold for the solution
 of the frequency dependent response equations. Read one more line
 containing the convergence threshold~(D12.6). The default value is
 $5.0\cdot10^{-5}$.
+
+\item[\Key{VIBGREP}]\verb| |\newline
+\verb|READ (LUCMD,*) IRVIBG|
+
+In a calculation of the vibrational g factor (\Key{VIB\_G} in
+\Sec{*PROPERTIES}), only perturbations in symmetry \verb|IRVIBG| are
+included in the response equations and in the output.
+By default all symmetries are included.
 
 \item[\Key{WAVELE}]\verb| |\newline
 \verb|READ (LUCMD,*) NWVLEN|\newline
@@ -918,6 +977,23 @@ Mainly for debugging purposes.
 \item[\Key{STOP}] Stops the program after finishing the
 calculation of the eigenvalue equations.
 Mainly for debugging purposes.
+
+\item[\Key{STOPPW}]\verb| |\newline
+\verb|READ (LUCMD,*) QMIN, QMAX, QSTEP|\newline
+\verb|READ (LUCMD,*) VMIN, VMAX, VSTEP|\newline
+\verb|READ (LUCMD,*) QINP|
+
+Calculate the electronic stopping power\index{stopping power} for a
+projectile of charge 1 from generalized oscillator strengths, as a
+function of the projectile velocity. The first line gives the grid of
+momentum transfers (minimum, maximum, step), the second line the grid
+of projectile velocities (minimum, maximum, step), and the third line
+the momentum transfer \verb|QINP| above which the asymptotic
+(Bethe) expression is used for the contribution from large momentum
+transfers. All values in atomic units. \verb|QMAX| is reset to
+$2\cdot$\verb|VMAX|. This keyword also sets the convergence threshold
+(\Key{THRESH}) to $1\cdot10^{-3}$. Only implemented in the atomic orbital
+based RPA/SOPPA code (Chapter~\ref{ch:soppa}).
 
 \item[\Key{SUMRUL}] Calculate oscillator strength sum rules from
 the calculated excitation energies and dipole oscillator strengths.
@@ -1750,6 +1826,21 @@ calculation. This is possible for the calculation of
 electronic singlet and triplet excitation energies and singlet type 
 linear response functions. 
 
+\item[\Key{HRPAD}] Requests an atomic orbital based HRPA(D)
+(doubles corrected higher-order RPA) calculation. An HRPA calculation
+will also be performed. The keyword \verb|.HRPA(D)| is a synonym.
+The necessary M{\o}ller-Plesset correlation coefficients have to be
+requested as for \Key{DCRPA}.
+
+\item[\Key{AOTOP}] Requests an atomic orbital based TOPPA
+(third-order polarization propagator approximation) calculation, in
+which the terms of the TOPPA A matrix involving the second-order
+doubles correlation coefficients are included. The necessary
+M{\o}ller-Plesset correlation coefficients have to be requested by the
+\Key{CC} keyword in the \Sec{*WAVE FUNCTIONS} input module combined
+with the \Key{MP2}, \Key{MP3}, and \Key{AO-SOPPA} keywords in the
+\Sec{CC INPUT} section of the \Sec{*WAVE FUNCTIONS} input module.
+
 \item[\Key{AORPA}] Requests a RPA calculating run using the AO-based 
 SOPPA implementation. This can be useful for calculation of excitation 
 energies, since a subsequent calculation at a higher level of theory will 
@@ -1781,6 +1872,10 @@ use the converged RPA vectors as a starting guess.
 \item[\Key{SOPCHK}] Request that the $E[2]$ and $S[2]$ matrices are
 calculated explicitly and written to the output. This is only for
 debugging purposes of the atomic integral direct implementation.
+
+\item[\Key{AOTEST}] Test the orthonormality of the trial vectors and
+compare the linearly transformed trial vectors in the atomic integral
+direct implementation. Only for debugging purposes.
 
 \item[\Key{NSAVMX}]\verb| |\newline
 \verb|READ (LUCMD,*) NSAVMX|
@@ -1877,7 +1972,8 @@ results for the total spin-spin couplings.
 
 Set the print level in the output of the final results from the
 spin-spin coupling constants. In order to get all individual tensor
-components (in a.u.), a print level of at least~5 is needed. Read one
+components (in a.u.), a print level of at least~5 is needed,
+and with a level of at least~6 individual contributions are printed. Read one
 more line containing the print level. Default value is the value
 of \verb|IPRDEF| from the general input module.
 
@@ -1934,6 +2030,17 @@ means that it is only possible in combination with Hartree-Fock
 wavefunctions (RPA) or with density functional theory. The occupied
 orbitals can be canonical Hartree-Fock or Kohn-Sham orbitals or can be
 localized with the \Key{LOCALI} keyword in the \Sec{*PROPERTIES}
+section.
+
+\item [\Key{SOCVIR}]
+Analysis of the spin-spin coupling constants in terms of the
+contributions from pairs of one occupied and one virtual orbital.
+Like \Key{SOS} and \Key{SOSOCC}, this implies that the coupling
+constants are calculated as sum over all excited states, which means
+that it is only possible in combination with Hartree-Fock
+wavefunctions (RPA) or with density functional theory. The occupied
+and virtual orbitals can be canonical Hartree-Fock or Kohn-Sham
+orbitals or can be localized with the keywords in the \Sec{LOCALI}
 section.
 
 \item [\Key{SOSOCS}]\verb| |\newline

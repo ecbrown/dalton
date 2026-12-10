@@ -18,15 +18,8 @@
 C
 c===========================================================================
 c/* old abaedrv_log */
-c930209-hjaaj: RESMC: defined IPRSOL=IPRINT
 c930204-hjaaj: READMC: subtract solvent contribution from FC
-c920324-hjaaj: RESINP: increased MAXNR from 20 to 40
-c920302-hjaaj: corrected NCONST checks (was .gt. 1, should be .gt. 0)
 c900216-hjaaj: reimplementing INGD (not finished)
-c-- RESST: check for zero norm of GD vectors
-c900219-hjaaj:
-c-- RESST: corrected error (removed unnec., erron. ref. to IBNDX)
-c      END
 c===========================================================================
 C  /* Deck resinp */
       SUBROUTINE RESINP(WORD)
@@ -365,7 +358,6 @@ C
 #include "priunit.h"
 #include "mxcent.h"
 #include "iratdef.h"
-      PARAMETER (D1 = 1.0D0)
 C
       DIMENSION WRK(*)
       LOGICAL INGD
@@ -505,7 +497,7 @@ C
          IF (D1DIAG) THEN
             WRITE (LUPRI,'(A/)') ' Diagonal Hessian set to unity.'
             DO 200 I = 1, NVARPT
-               WRK(KWRK1 - 1 + I) = D1
+               WRK(KWRK1 - 1 + I) = 1.0D0
   200       CONTINUE
          ELSE
             CALL ABADIA(WRK(KUDV),WRK(KFOCK),WRK(KFC),WRK(KFV),
@@ -544,8 +536,14 @@ C    with sufficient space for linear transformation of at least one trial vecto
          NGD_SIM = MIN((LLEFT/NVARPT),LMAXSI,NGD_MAX)
 C Max number of simultaneous trial vectors with NGD_SIM GDvecs
          LMAXVE = (LWRK2 - NGD_SIM*NVARPT)/LMAX
-         write(lupri,*) 'RESMC info: ISYM, NGD, NGD_SIM, LMAXVE',
-     &      ISYM,NGD_MAX,NGD_SIM,LMAXVE
+         LMAXVE = MIN(LMAXVE, 2*NGD_SIM)
+         IF (IPRLIN .GT. 0) THEN
+            write(lupri,'(/A/A,4I15/A,4I15/A,4I15/)')
+     &       'RESMC memory analysis info for # trial vectors:',
+     &       'ISYM,  NGD, NGD_SIM, LMAXVE', ISYM,NGD_MAX,NGD_SIM,LMAXVE,
+     &       'LEACH, LCONF, LORB,  LMAX  ', LEACH,LCONF,LORB,LMAX,
+     &       'LWRK1, LWRK2, LLEFT, NVARPT', LWRK1, LWRK2, LLEFT, NVARPT
+         END IF
 
          IF (NGD_SIM .LE. 0 .OR. LMAXVE .LE. 0) THEN
             WRITE(LUPRI,'(/A/3(A,I10))')
@@ -587,7 +585,6 @@ C
 #include "implicit.h"
 #include "priunit.h"
 #include "maxorb.h"
-      PARAMETER (D0 = 0.0D0, D1 = 1.0D0, D2 = 2.0D0)
       DIMENSION CMO(*),CREF(*),DV(*),PV(*),FOCK(*),
      *          FC(*),FV(*),FCAC(*),H2AC(*),GORB(*),WRK(*)
 C
@@ -704,9 +701,9 @@ C
 #include "iratdef.h"
 #include "ibndxdef.h"
       PARAMETER ( VECTOL=1.0D-3 , THRLDP=1.0D-20 , DTEST = 1.D-3 )
-      PARAMETER ( D0 = 0.0D0 )
-      DIMENSION IBNDX(*),CREF(*),DIACI(*),DIAOR(*),WRK(*)
-      LOGICAL INGD, FNDTRI, FINDDX, ENDRD
+      INTEGER   IBNDX(*)
+      REAL*8    CREF(*),DIACI(*),DIAOR(*),WRK(*)
+      LOGICAL   INGD, FNDTRI, FINDDX, ENDRD
 #include "cbires.h"
 C
 #include "inftap.h"
@@ -744,7 +741,7 @@ C
       IF (LOFFRD.EQ.1) THEN
          NCONRX = MAX(4,NCONRF)
          CALL WRITT(LUNR3,NCONRX,CREF)
-         CALL DZERO(WRK(KW1),NMAX)
+         CALL DZERO(WRK(KW1),NMAX) ! MCSCF gradient not used, set to zero
          IF (NCONST.GT.0) CALL WRITT(LUNR5,NCONFX,WRK(KW1))
          IF (NWOPPT.GT.0) CALL WRITT(LUNR5,NWOPTX,WRK(KW1))
          IBNDX(1) = JBCNDX
@@ -821,7 +818,7 @@ C
              CALL OUTPUT(WRK(IWRK),1,NVARPT,1,1,NVARPT,1,1,LUPRI)
           END IF
           GDNRM = DNRM2(NVARPT,WRK(IWRK),1)
-          IF (GDNRM .EQ. D0) THEN
+          IF (GDNRM .EQ. 0.0D0) THEN
              IF (INGD) THEN
                 WRITE (LUPRI,'(/A)')
      &             ' Input GD vector in RESST zero vector (INGD .true.)'
@@ -900,7 +897,7 @@ C    $              BCVECS,BOVECS,THRLDP,TT0,OLDVEC)
         END IF
         NOSIM=NOSIM+NBO
         NCSIM=NCSIM+NBC
- 4000 CONTINUE
+ 4000 CONTINUE ! DO 4000 ISIM = 1,NRSTV,NSIM
       NRSTV=NOSIM+NCSIM
       RETURN
 C

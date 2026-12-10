@@ -673,22 +673,22 @@ C
          IF (SRMP2_SRINTS) THEN
             IF (DCPT2) WRITE (LUPRI,'(/A)') '@   *** DCPT2 result:'
             if (isrints_loop .eq. 1) then
-               WRITE (LUPRI,'(//A,F25.10)') '@     MP2 contribution'//
+               WRITE (LUPRI,'(/A,F25.10)') '@     MP2 contribution'//
      &          ' from short-range integrals :',EMP2
                EMP2_SR = EMP2
             ELSE IF (ISRINTS_LOOP .EQ. 2) THEN
-               WRITE (LUPRI,'(//A,F25.10)') '@     MP2 contribution'//
+               WRITE (LUPRI,'(/A,F25.10)') '@     MP2 contribution'//
      &          ' from  long-range integrals :',EMP2
                EMP2_LR = EMP2
             ELSE IF (ISRINTS_LOOP .EQ. 3) THEN
                CHIVAL = CHIVAL_SAVE
                EMP2_SRLR = EMP2 - EMP2_SR - EMP2_LR
-               WRITE (LUPRI,'(//A,F25.10)') '@     MP2 contribution'//
+               WRITE (LUPRI,'(/A,F25.10)') '@     MP2 contribution'//
      &         ' from       sr-lr integrals :',EMP2_SRLR
                EMP2_SRLR = EMP2_SRLR + EMP2_SR
-               WRITE (LUPRI,'(//A,F25.10)') '@     MP2 contribution'//
+               WRITE (LUPRI,'(A,F25.10)') '@     MP2 contribution'//
      &         ' from sr-sr+sr-lr integrals :',EMP2_SRLR
-               WRITE (LUPRI,'(//A,F25.10)') '@     MP2 contribution'//
+               WRITE (LUPRI,'(A,F25.10)') '@     MP2 contribution'//
      &          ' from        full integrals :',EMP2
 !     
 ! Manu 06-12-2012: If RSDHf calculation then ... 
@@ -743,12 +743,13 @@ C
                   ESRDFTCMD = 0.0D0
                   IPRMANU = IPRFCK
 !                 IPRMANU = 10 
-                  CALL SRDFT(1,WRK(KVSRAO),WRK(KDHFAO),ESRDFTCMD,
-     &                       .TRUE.,.FALSE.,.FALSE.,.FALSE.,
-     &                       WRK(KFREE),LFREE,IPRMANU)
-C                      SRDFT(ND_SIM,EXCMAT,DMAT,ESRDFT(1:3),DOERG,
-!                            DO_MOLGRAD,DOATR,TRIPLET,WORK,LWORK,IPRINT)
-                   write(lupri,*) 'Esrcmd_dft = ', ESRDFTCMD
+                  CALL SRDFT(1,WRK(KVSRAO),WRK(KDHFAO),ESRDFTCMD,VDUMMY,
+     &                       .TRUE.,.FALSE.,.FALSE.,.FALSE.,.FALSE.,
+     &                       .FALSE., WRK(KFREE),LFREE,IPRMANU)
+!                      SRDFT(ND_SIM,VxcMAT,DMAT,ESRDFT,HESDFT,
+!    &                       DOERG,DO_MOLGRAD,DO_MOLHES,DOLND,DOATR,
+!    &                       TRIPLET,WORK,LWORK,IPRINT_in)
+                   write(lupri,*) 'Esrcmd_dft = ', ESRDFTCMD 
 !
 ! *** Compute the srHFX term ***
                   ESRHFX = D0

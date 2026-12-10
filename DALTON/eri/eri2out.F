@@ -2024,7 +2024,7 @@ C  /* Deck nrdint */
       RETURN
       END
 C  /* Deck erican */
-      SUBROUTINE ERICAN(IBIN4,INTS,LBIN,NIBUF,NBITS)
+      SUBROUTINE ERICAN(IBIN4,N_INTS,LBIN,NIBUF,NBITS)
 #include "implicit.h"
       INTEGER*4 IBIN4(NIBUF,LBIN)
 
@@ -2033,28 +2033,28 @@ C
       IBIT2 = 2**(2*NBITS) - 1
 C
       IF (NIBUF .EQ. 1) THEN
-         DO INT = 1, INTS
-            I_IJKL = IBIN4(1,INT)
+         DO jINT = 1, N_INTS
+            I_IJKL = IBIN4(1,jINT)
             I = IAND(ISHFT(I_IJKL,-3*NBITS),IBIT1)
             J = IAND(ISHFT(I_IJKL,-2*NBITS),IBIT1)
             K = IAND(ISHFT(I_IJKL,  -NBITS),IBIT1)
             L = IAND(       I_IJKL,         IBIT1)
             IJ = MAX(I,J)*IBIT1 + I + J
             KL = MAX(K,L)*IBIT1 + K + L
-            IBIN4(1,INT) = MAX(IJ,KL)*IBIT2 + IJ + KL
+            IBIN4(1,jINT) = MAX(IJ,KL)*IBIT2 + IJ + KL
          END DO
       ELSE
-         DO INT = 1, INTS
-            I_IJ = IBIN4(1,INT)
-            I_KL = IBIN4(2,INT)
+         DO jINT = 1, N_INTS
+            I_IJ = IBIN4(1,jINT)
+            I_KL = IBIN4(2,jINT)
             I = IAND(ISHFT(I_IJ,-NBITS),IBIT1)
             J = IAND(       I_IJ,       IBIT1)
             K = IAND(ISHFT(I_KL,-NBITS),IBIT1)
             L = IAND(       I_KL,       IBIT1)
             IJ = MAX(I,J)*IBIT1 + I + J
             KL = MAX(K,L)*IBIT1 + K + L
-            IBIN4(1,INT) = MAX(IJ,KL)
-            IBIN4(2,INT) = MIN(IJ,KL)
+            IBIN4(1,jINT) = MAX(IJ,KL)
+            IBIN4(2,jINT) = MIN(IJ,KL)
          END DO
       END IF
       RETURN
@@ -2069,16 +2069,16 @@ C  /* Deck eripri */
 
       ITRI(I,J) = MAX(I,J)*(MAX(I,J) - 1)/2 + MIN(I,J)
       IBIT1 = 2**NBITS - 1
-      DO INT = 1, ICOUNT
+      DO jINT = 1, ICOUNT
          IF (NIBUF .EQ. 1) THEN
-            I_IJKL = IBUF4(1,INT)
+            I_IJKL = IBUF4(1,jINT)
             I0 = IAND(ISHFT(I_IJKL,-3*NBITS),IBIT1)
             J0 = IAND(ISHFT(I_IJKL,-2*NBITS),IBIT1)
             K0 = IAND(ISHFT(I_IJKL,  -NBITS),IBIT1)
             L0 = IAND(       I_IJKL,         IBIT1)
          ELSE
-            I_IJ = IBUF4(1,INT)
-            I_KL = IBUF4(2,INT)
+            I_IJ = IBUF4(1,jINT)
+            I_KL = IBUF4(2,jINT)
             I0 = IAND(ISHFT(I_IJ,-NBITS),IBIT1)
             J0 = IAND(       I_IJ,       IBIT1)
             K0 = IAND(ISHFT(I_KL,-NBITS),IBIT1)
@@ -2096,7 +2096,7 @@ C  /* Deck eripri */
             L = MIN(I0,J0)
          END IF
          WRITE (LUPRI,'(10X,A,2X,I5,5X,4I4,5X,1P,D16.8)')
-     &                ' @@ ', ISCOOR, I, J, K, L, BUF(INT)
+     &                ' @@ ', ISCOOR, I, J, K, L, BUF(jINT)
       END DO
       RETURN
       END
@@ -2126,9 +2126,9 @@ C
       IF(.NOT.COMPRS)CALL QUIT('ERITRX not implemented for .NOT.COMPRS')
       IBIT1 = 2**NBITS - 1
 C
-      INT = 0
+      N_INT = 0
       DO IDIST = 1, NDISTR
-         INT0 = INT
+         N_INT0 = N_INT
          DO ICMPCD = 1, KHKTCD
          DO ICMPAB = 1, KHKTAB
          IF (IODDCC(IPNTUV(ICMPCD,ICART,2)).EQ. 
@@ -2139,9 +2139,9 @@ C
                   LABEL = INDORB(I,ICMPAB,ICMPCD,1)
                   IDSTR = INDXDS(IAND(ISHFT(LABEL,-3*NBITS),IBIT1))
                   IF (IDSTR.EQ.IDIST.AND.ABS(SOINT).GT.THRSH) THEN
-                     INT = INT + 1
-                     BIN  (  INT) = SOINT
-                     IBIN4(1,INT) = LABEL
+                     N_INT = N_INT + 1
+                     BIN  (N_INT) = SOINT
+                     IBIN4(1,N_INT) = LABEL
                   END IF  
                END DO   
             ELSE
@@ -2151,17 +2151,17 @@ C
                   LABEL2 = INDORB(I,ICMPAB,ICMPCD,2)
                   IDSTR  = INDXDS(IAND(ISHFT(LABEL1,-NBITS),IBIT1))
                   IF (IDSTR.EQ.IDIST.AND.ABS(SOINT).GT.THRSH) THEN
-                     INT = INT + 1
-                     BIN  (  INT) = SOINT
-                     IBIN4(1,INT) = LABEL1
-                     IBIN4(2,INT) = LABEL2
+                     N_INT = N_INT + 1
+                     BIN  (N_INT) = SOINT
+                     IBIN4(1,N_INT) = LABEL1
+                     IBIN4(2,N_INT) = LABEL2
                   END IF
                END DO  
             END IF
          END IF
          END DO 
          END DO
-         NINTS(IDIST) = INT - INT0
+         NINTS(IDIST) = N_INT - N_INT0
       END DO
 C
       RETURN

@@ -1088,13 +1088,13 @@ C
 #include "energy.h"
 
 C
-      IF (IPRINT .GT. 5) CALL HEADER('Subroutine SKLEXP',-1)
+      IF (IPRINT .GT. 3) CALL HEADER('Subroutine SKLEXP',-1)
 C
-      IF (IPRINT .GT. 5) THEN
+      IF (IPRINT .GT. 3) THEN
          CALL HEADER("Input skeleton molecular gradient",1)
          CALL OUTPUT(GRADEE,1,1,1,3*NUCDEP,1,MXCOOR,-1,LUPRI)
       END IF
-      IF (MAXDER .EQ. 2 .AND. IPRINT .GT. 5) THEN
+      IF (MAXDER .EQ. 2 .AND. IPRINT .GT. 3) THEN
          CALL HEADER("Input skeleton molecular Hessian",1)
          CALL OUTPUT(HESSEE,1,3*NUCDEP,1,3*NUCDEP,MXCOOR,MXCOOR,
      &               -1,LUPRI)
@@ -1106,7 +1106,7 @@ C
             HESSEE(I,J) = HESSEE(I,J) + HESSEE(J,I)
             HESSEE(J,I) = HESSEE(I,J)
    10    CONTINUE
-         IF (IPRINT .GT. 5) THEN
+         IF (IPRINT .GT. 3) THEN
             CALL HEADER("Skeleton molecular Hessian symmetrized",1)
             CALL OUTPUT(HESSEE,1,3*NUCDEP,1,3*NUCDEP,MXCOOR,MXCOOR,
      &                  -1,LUPRI)
@@ -1176,11 +1176,11 @@ C
             CALL DSCAL(MXCOOR**2,FAC,HESSEE,1)
          END IF
 C
-         IF (IPRINT .GT. 5) THEN
+         IF (IPRINT .GT. 3) THEN
            CALL HEADER("Full molecular gradient (non-symmetry basis)",1)
            CALL OUTPUT(GRADEE,1,1,1,3*NUCDEP,1,MXCOOR,-1,LUPRI)
          END IF
-         IF (MAXDER .EQ. 2 .AND. IPRINT .GT. 5) THEN
+         IF (MAXDER .EQ. 2 .AND. IPRINT .GT. 3) THEN
            CALL HEADER("Full molecular Hessian (non-symmetry basis)",1)
            CALL OUTPUT(HESSEE,1,3*NUCDEP,1,3*NUCDEP,MXCOOR,MXCOOR,
      &                 -1,LUPRI)
@@ -1245,11 +1245,11 @@ C
   600       CONTINUE
          END IF
       END IF
-      IF (IPRINT .GT. 5) THEN
+      IF (IPRINT .GE. 4) THEN
          CALL HEADER("Symmetrized molecular gradient",1)
          CALL PRIGRD(GRADEE,CSTRA,SCTRA)
       END IF
-      IF (MAXDER .EQ. 2 .AND. IPRINT .GT. 5) THEN
+      IF (MAXDER .EQ. 2 .AND. IPRINT .GE. 4) THEN
          CALL HEADER("Symmetrized molecular Hessian",1)
          CALL PRIHES(HESSEE,'CENTERS',CSTRA,SCTRA)
       END IF

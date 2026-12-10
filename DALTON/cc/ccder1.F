@@ -401,7 +401,7 @@ C
 #include "inftap.h"
 
 C
-      CALL REWSPL(LU2DER)
+      REWIND LU2DER
 C
       IF (ITYPE.EQ.5) THEN
         CALL MOLLAB('AO2MGINT',LU2DER,LUPRI)
@@ -691,8 +691,6 @@ c /* deck ccgeth2d */
       PARAMETER (MSGDBG = '[debug] CCGETH2D> ')
       LOGICAL LOCDBG
       PARAMETER (LOCDBG = .false.) 
-      INTEGER NBUFS
-      PARAMETER ( NBUFS = 600 )
 
       LOGICAL LDERINT(8,3)
       CHARACTER*8 LABELOP
@@ -700,10 +698,8 @@ c /* deck ccgeth2d */
       INTEGER LWORK
       INTEGER ISYMDM(*), IFCTYP(*)
 
-
       LOGICAL RELCAL
       INTEGER MAXDIS
-      INTEGER IBUF(NBUFS)
       INTEGER KJSTRS, KNPRIM, KNCONT, KIORBS, KJORBS, KKORBS, KLAST  
       INTEGER NFMAT, LFMAT, K2INT, L2INT, ITYPE, I2TYP
       INTEGER ICOOR, ICORSY, JR, JS, JP, JQ, JRS, JPQ, I
@@ -714,7 +710,6 @@ c /* deck ccgeth2d */
       DOUBLE PRECISION TIM0, TIM1, TIM2, TIM3
 
 * external functions
-      DOUBLE PRECISION BUF(NBUFS)
 
       CALL QENTER('CCGETH2D')
 *---------------------------------------------------------------------*

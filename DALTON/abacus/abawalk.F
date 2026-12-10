@@ -1292,6 +1292,7 @@ C  /* Deck wlkcgh */
       SUBROUTINE WLKCGH(GRDCAR,HESCAR,DIPM,DIPG0,WORK,LWORK,DOREPW,
      *                  DOHESS,DODIP,NCRTOT,N2CRT,NXYZ,NCART,START,
      *                  IPRINT)
+C     CGH:  Cartesian coordinates, gradient and Hessian
 #include "implicit.h"
 #include "priunit.h"
 #include "maxaqn.h"

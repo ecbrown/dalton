@@ -292,7 +292,7 @@ C
 C     Set some MC parameters
 C
       NWOPT  = 0
-      IPRSTAT = 1
+      IPRSTAT = MAX(IPRSTAT,1)
       DO 100 I = 1,NPFLAG
          P4FLAG(I) = .FALSE.
          P6FLAG(I) = .FALSE.
@@ -306,7 +306,7 @@ C
          P6FLAG(I) = .TRUE.
   102 CONTINUE
       IPRSIR = MAX(IPRIN4,IPRIN6)
-      IPRSTAT = IPRSIR
+      IPRSTAT = MAX(IPRSTAT,IPRSIR)
       IPRCIX = IPRSIR
       IPRSIG = IPRSIR
       IPRDNS = IPRSIR

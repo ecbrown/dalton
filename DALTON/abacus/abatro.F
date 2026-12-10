@@ -287,6 +287,7 @@ C                 CALL VECTRA(WORK(IVCIND),WORK(IVCDEP))
 C  /* Deck setper */
       SUBROUTINE SETPER(IPRINT)
 C
+C     "SET PERturbations"
 C     Sets DCORD, DCORGD, NGDVEC, IGDREC, IGDCOR, NGDTOT
 C
 #include "implicit.h"
@@ -326,7 +327,7 @@ C
 C     DCORD & DCORGD
 C
       DO 100 I = 1, 2
-C        ... I = 1 geometric pertubations, I = 2 magnetic perturbations
+C        ... I = 1 geometric perturbations, I = 2 magnetic perturbations
          DOPERT(0,I) = .FALSE.
          DO 110 JATOM = 1, NUCIND
             DO 120 ICOOR = 1, 3
@@ -1265,7 +1266,7 @@ C
       KLAST  = KSCTRA + 9*NUCDEP*NUCDEP
       IF (KLAST .GT. LWORK) CALL STOPIT('TRAROT','TRACOR',KLAST,LWORK)
       IF (TROHES) THEN
-         IF (IPRINT .GE. 5) THEN
+         IF (IPRINT .GE. 2) THEN
             CALL HEADER('Total molecular Hessian - TRAROT',-1)
             CALL PRIHES(HESTR,'CENTERS',WORK(KCSTRA),WORK(KSCTRA))
          END IF
@@ -1764,9 +1765,9 @@ C           Calculate dependent vector
 C
             CALL DZERO(VECDEP,NVAR)
             DO 300 IATOM = 1, NUCIND
-               IF (ITYPE .EQ. 1) THEN
+               IF (ITYPE .EQ. 1) THEN ! GD vector
                   INDCOR = DCORGD(IATOM,ICOOR,1)
-               ELSE
+               ELSE ! RD vector
                   INDCOR = DCORD(IATOM,ICOOR,1)
                END IF
                IF (IPRINT .GE. 5) THEN

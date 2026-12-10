@@ -133,7 +133,7 @@ C
       END IF
   300 CONTINUE
       IF (ICHANG .GT. 0) THEN
-         CALL HEADER('Changes of defaults for LINRES:',0)
+         CALL HEADER('Changes of defaults for *LINRES:',0)
          IF (SKIP) THEN
             WRITE (LUPRI,'(A)') ' LINRES skipped in this run.'
          ELSE
@@ -212,8 +212,7 @@ C
       CALL QENTER('LRSDRV')
       IF (IPRCLC .GT. 0) THEN
          CALL TIMER('START ',TIMEIN,TIMOUT)
-         WRITE (LUPRI,'(//A,/)')
-     *    '  ---------- Output from LRSDRV ---------- '
+         CALL HEADER('Output from LRSDRV - Linear Response driver',-1)
       END IF
 C
       PASS = .TRUE.
@@ -268,7 +267,7 @@ C
      &               THRCLC,MAXCLC,IPRCLC,MXRM,MXPHP,ZERNRM,WORK,LWORK)
       ELSE
 #ifndef use_getrhs
-         CALL QUIT('program error: LRSDR1 not defined for this call')
+         CALL QUIT('program error: LRSDR1 disabled for NACME')
 #else
 c is the following old code for NACME which we might want to reactivate?
 c -- hjaaj Aug 2004
@@ -296,6 +295,8 @@ C  /* Deck getmrh */
       SUBROUTINE GETMRH(OOTV,NABATY,NABAOP,LUGDVE,LUSOVE,LUREVE,
      &                  THRCLC,MAXCLC,IPRCLC,MXRM,MXPHP,ZERNRM,WORK,
      &                  LWORK)
+
+!     Get Magnetic Right-Hand-Side response vectors for external magnetic field B
 #include "implicit.h"
 #include "priunit.h"
 #include "iratdef.h"
@@ -327,7 +328,7 @@ C
       NEXVAL = 1
 C
       DO 50 ISYM = 1, NSYM
-         NREC = NGDVEC(ISYM,2)
+         NREC = NGDVEC(ISYM,2) ! Number of B field components of this symmetry
          IF (NREC .GT. 0) THEN
             CALL ABAVAR(ISYM,TRPCLC,IPRCLC,WORK,LWORK)
          IF (NVARPT .EQ. 0) GO TO 50
@@ -356,10 +357,14 @@ C
                   ELSE
                      ZERNRM(I) = .TRUE.
                   END IF
+                  IF (IPRCLC .GT. 0) THEN
+                     WRITE (LUPRI,'(A,I5)')
+     &               ' Solving for B coordinate:',ICOOR
                   IF (IPRCLC .GT. 10) THEN
-                     WRITE (LUPRI,'(A,I5)') ' Coordinate:',ICOOR
-                     WRITE (LUPRI,'(A,I5)') ' Record:    ',IREC
+                     WRITE (LUPRI,'(A,I5)')
+     &               ' GD(B) from  ABACUS.GDI record #',IREC
                      CALL OUTPUT(WORK,1,NVARPT,1,1,NVARPT,1,1,LUPRI)
+                  END IF
                   END IF
                END IF
 C
@@ -443,11 +448,16 @@ ckr                  IDORCI(IREC,2) = 2
 #ifdef use_getrhs
 C  /* Deck getrhs */
       SUBROUTINE GETRHS(IOPSYM,NEXVAL,LUGDVE,IPRINT,WORK,LWORK)
+C
+C Get atomic coordinate right hand side GD vectors
+C and write them to LUGDVE for linear response calculation
+C of NACME
+C
 #include "implicit.h"
 #include "iratdef.h"
 #include "mxcent.h"
 C
-      LOGICAL TRIPLE, OLDDX
+      LOGICAL TRIPLET, OLDDX
       DIMENSION WORK(LWORK)
 #include "inftap.h"
 #include "infdim.h"
@@ -455,8 +465,8 @@ C
 #include "gdvec.h"
 #include "nuclei.h"
 C
-      TRIPLE = .FALSE.
-      CALL ABAVAR(IOPSYM,TRIPLE,IPRINT,WORK,LWORK)
+      TRIPLET = .FALSE.
+      CALL ABAVAR(IOPSYM,TRIPLET,IPRINT,WORK,LWORK)
       CALL GPOPEN(LUGDR,ABAGDR,'UNKNOWN','DIRECT',' ',IRAT*NVARMA,OLDDX)
       REWIND LUGDVE
       IF (NVARPT .GT. LWORK) CALL STOPIT('GETRHS',' ',NVARPT,LWORK)

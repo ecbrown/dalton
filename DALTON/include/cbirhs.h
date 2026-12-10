@@ -1,8 +1,12 @@
 C
 C cbirhs.h  1998/08/11
-C Common Block Information for abacus/abarhs.F
+C Common Block Information for Right Hand Side (abacus/abarhs.F)
 C
-      LOGICAL         SKIP, RUNINT, RUNFCK,
+      INTEGER         MAXSIM, IPRMAX, IPRALL, IPRFD,                            ! integers
+     &                IPRINT, IPRNTA, IPRNTB, IPRNTC, IPRNTD,
+     &                IPRSDR, IPRTRA, IPRGDY, IPRPTR, IPRSOR,
+     &                IPRIN4, IPRIN6
+      LOGICAL         SKIP, RUNINT, RUNFCK,                                     ! logicals
      &                TWOH1, NOH1, NOH2, FCKTST, RUNSDR, RUNTRA,
      &                SDRTST, UNDIF, TRATST, RUNGDY,
      &                NODC, NODV, NOPV, TESTFS, DIAGTD, NOFD,

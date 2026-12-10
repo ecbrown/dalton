@@ -193,12 +193,12 @@ add_dalton_runtest(prop_spinspin3                "dalton;serial;runtest;mcscf;pr
 add_dalton_runtest(prop_spinspin4                "dalton;serial;runtest;prop;short")
 add_dalton_runtest(prop_spinspin5                "dalton;serial;runtest;prop;short")
 add_dalton_runtest(prop_socvir                   "dalton;serial;runtest;prop;short") 
-add_dalton_runtest(prop_vibvcd                   "dalton;runtest;prop;short")
+add_dalton_runtest(prop_vibvcd                   "dalton;runtest;prop;short;essential")
 add_dalton_runtest(prop_ctocd                    "dalton;runtest;prop;short;essential")
 add_dalton_runtest(prop_soppactocd               "dalton;serial;runtest;prop;soppa;short;essential")
 add_dalton_runtest(prop_newtrasoppa              "dalton;serial;runtest;prop;soppa;short")
 add_dalton_runtest(prop_newtrasoppacc            "dalton;serial;runtest;prop;soppa;short")
-add_dalton_runtest(prop_newtramcscf              "dalton;serial;runtest;mcscf;prop;short")
+add_dalton_runtest(prop_newtramcscf              "dalton;serial;runtest;mcscf;prop;short;essential")
 add_dalton_runtest(prop_vibg1                    "dalton;serial;runtest;mcscf;prop;short;essential")
 add_dalton_runtest(prop_vibg2                    "dalton;serial;runtest;mcscf;prop;short;essential")
 add_dalton_runtest(prop_cpp_ecd                  "dalton;runtest;prop;short")
@@ -703,16 +703,16 @@ endif()
 
     add_dalton_runtest(cino                          "dalton;runtest;short;essential")
 
-# some srdft tests
-    add_dalton_test(energy_srpbe0_mp2                       "dalton;srdft;energy;short;parallel;essential")
-    add_dalton_test(energy_srpbe_mp2                        "dalton;srdft;energy;short;parallel")
-    add_dalton_test(energy_srpbe_nevpt2                     "dalton;srdft;energy;medium;parallel")
-    add_dalton_test(energy_srpbe_nolr                       "dalton;srdft;energy;short;parallel;essential")
-    add_dalton_runtest(energy_srlda_openshell               "dalton;srdft;runtest;energy;medium;parallel;essential")
-    add_dalton_runtest(energy_srpbe_openshell               "dalton;srdft;runtest;energy;long;parallel;essential")
+# Tests for correctness of srDFT calculations
+    add_dalton_runtest(energy_srpbe0_mp2                    "dalton;srdft;runtest;energy;short;parallel;essential")
+    add_dalton_runtest(energy_srpbe_mp2                     "dalton;srdft;runtest;energy;short;parallel")
+    add_dalton_runtest(energy_srpbe_nevpt2                  "dalton;srdft;runtest;energy;medium;parallel")
+    add_dalton_runtest(energy_srpbe_nolr                    "dalton;srdft;runtest;energy;short;parallel;essential")
+    add_dalton_runtest(energy_srlda_openshell               "dalton;srdft;runtest;energy;short;parallel;essential")
+    add_dalton_runtest(energy_srpbe_openshell               "dalton;srdft;runtest;energy;short;parallel;essential")
     add_dalton_runtest(energy_srTPSS_openshell              "dalton;srdft;runtest;energy;short;parallel")
-    #add_dalton_runtest(energy_srhfxfac_H                    "dalton;srdft;rsp;runtest;parallel;essential")
-    #add_dalton_runtest(energy_srhfxfac_H_nosym              "dalton;srdft;rsp;runtest;parallel;essential")
+   #add_dalton_runtest(energy_srhfxfac_H                    "dalton;srdft;rsp;runtest;parallel;essential")
+   #add_dalton_runtest(energy_srhfxfac_H_nosym              "dalton;srdft;rsp;runtest;parallel;essential")
     add_dalton_runtest(energy_srhfxfac_Li                   "dalton;srdft;rsp;runtest;parallel;short;essential")
     add_dalton_runtest(energy_srhfxfac_Li_nosym             "dalton;srdft;rsp;runtest;parallel;short;essential")
     add_dalton_runtest(energy_lrcwpbe_openshell             "dalton;srdft;rsp;runtest;parallel;short;essential")
@@ -727,6 +727,17 @@ endif()
     # The following tests seem to be unstable
     add_dalton_runtest(rsp_srpbe_polar                      "dalton;srdft;rsp;short;parallel")
     add_dalton_runtest(energy_srpbe_state2                  "dalton;srdft;runtest;energy;medium;parallel")
+
+
+# srdft geometry optimization tests
+   add_dalton_runtest(hfsrlda_dftlimit_geoopt_nosym        "dalton;srdft;geoopt;runtest;parallel;essential")
+   add_dalton_runtest(hfsrpbe_dftlimit_geoopt_nosym        "dalton;srdft;geoopt;runtest;parallel;essential")
+   add_dalton_runtest(hfsrpbe0_dftlimit_geoopt_nosym       "dalton;srdft;geoopt;runtest;parallel;essential")
+   add_dalton_runtest(cassrlda_caslimit_geoopt_nosym       "dalton;srdft;geoopt;runtest;parallel;essential")
+   add_dalton_runtest(cassrpbe_caslimit_geoopt_nosym       "dalton;srdft;geoopt;runtest;parallel;essential")
+   add_dalton_runtest(cassrpbe0_caslimit_geoopt_nosym      "dalton;srdft;geoopt;runtest;parallel;essential")
+#  add_dalton_runtest(srdft_lda_molhes_nosym               "dalton;srdft;geoopt;runtest;parallel;essential")
+#  add_dalton_runtest(srpbe_molhes_nosym                   "dalton;srdft;geoopt;runtest;parallel;essential")
 
 # MCSCF with LUCITA is not currently working /hjaaj 20-Mar-2020; test disabled
 # add_dalton_test(energy_lucita_mc_corehole     "dalton;energy;short;multistep")

@@ -17,9 +17,8 @@
 !
 C
 !===========================================================================
-! 1-Mar-1989 (c) Copyright Hans Jørgen Aa. Jensen
-! Package for trace back, and maybe later call trees and timing
-! statistics.
+!  1-Mar-1989 (c) Copyright Hans Jørgen Aa. Jensen
+! Package for trace back, and maybe later call trees and timing statistics.
 ! 24-Aug-1998 hjaaj: string operations take too much time, have modified QENTER
 !  (see "Chj1"), have disabled LQTREE counting because not used in this version
 !  (see "Chj2")
@@ -199,8 +198,6 @@ C
   100 CONTINUE
       WRITE (LUPRI,'(A/)') ' ========================'
       CALL FLSHFO(LUPRI)
-C920522-hjaaj: do not call TRACE because it will abort on some computers
-C9000 CALL our_own_traceback
  9000 CONTINUE
       RETURN
       END

@@ -251,6 +251,7 @@ CAMT  Determine what functional parameters are relevant and their values
       ENDIF
 
 CAMT  Set the run type (currently only energy / gradients)
+      L_GRAD = .FALSE. ! to quench compiler warning
       IF (NDERIV.EQ.0) THEN
         L_GRAD=.FALSE.
       ELSE IF (NDERIV.EQ.1) THEN
@@ -2599,7 +2600,7 @@ C
 !Careful this work is not overwritten between the use above and here...
 !Input: Gradient in Symm Coord. Output: Print Cart. Grad.
         IF (IPRLOC.GT.1) THEN
-          CALL HEADER('Output from PRIGRD',-1)
+          CALL HEADER('DFT-D contribution to molecular gradient',-1)
           CALL PRIGRD(GRADFTD,WORK(ISTRT),WORK(ISTRT + NCOOR*NCOOR))
         ENDIF
       ENDIF

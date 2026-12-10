@@ -28,7 +28,7 @@ c900216-hjaaj: changed names from NR... to ANR... (A for Abacus).
 c- save perturbation symmetry on LUNR1 for restart, new restart label.
 c===========================================================================
 C  /* Deck anrctl */
-      SUBROUTINE ANRCTL(LMAXVE,REDH,REDGD,NREDH,NGD,NLOAD,DOXKAP,
+      SUBROUTINE ANRCTL(LMAXVE,REDH,REDGD,NREDH,NGD,NLOAD_GD,DOXKAP,
      &                  SOLEQ,CMO,CREF,GORB,DV,PV,FC,FV,FCAC,H2AC,
      &                  DIACI,DIAOR,INDXCI,IBNDX,KNR,GD,
      &                  WRK,LWRK,MAXRED)
@@ -82,6 +82,7 @@ C
       CALL QENTER('ANRCTL')
 C
 C
+      IPRKAP = IPRNR
       IF (IPRNR.GT.100) THEN
          WRITE(LUPRI,'(/A)')' ***** ENTERING ANRCTL **** '
          IF (NASHT.GT.0) THEN
@@ -96,8 +97,7 @@ C
       END IF
 C
       IF (IPRNR .GT. 0) CALL TIMER ('START ',TIMEIN,TIMOUT)
-      IPRKAP = IPRNR
-      IF (L2PRI) THEN
+      IF (L2PRI) THEN ! debug option, calculate electronic Hessian explicitly
          CALL ABALMT(IPRNR,REDH,REDGD,NREDH,NGD,SOLEQ,CMO,
      *               CREF,GORB,DV,PV,FC,FV,FCAC,H2AC,
      *               INDXCI,GD,WRK,LWRK)
@@ -111,8 +111,9 @@ C
 C Initialize pointer to the NGD gradient vectors
 C
       KNRSIM = NGD
-      DO 95 I = 1,KNRSIM
-95       KNR(I) = I
+      DO I = 1,KNRSIM
+         KNR(I) = I
+      END DO
 C
       IF (IPRNR.GT.30) THEN
          CALL AROUND('Test output of GD vectors from ANRCTL')
@@ -125,10 +126,10 @@ C
 C
 C CONSTRUCT NREDH START VECTORS
 C
-      IF (IPRNR.GT.15) THEN
-         WRITE(LUPRI,'(/A,I8)')' NLOAD:',NLOAD
-         WRITE(LUPRI,'(/A,I8,A,I8)')
-     *   '    NREDH:',NREDH,'     LMAXVE:',LMAXVE
+      IF (IPRNR.GT.0) THEN
+         WRITE(LUPRI,'(/A,I8)')' NLOAD_GD:',NLOAD_GD
+         WRITE(LUPRI,'(/3(A,I8))') '    NREDH:',NREDH,
+     &     ', NGD:',NGD,', LMAXVE:',LMAXVE
          flush(lupri)
       END IF
 
@@ -136,8 +137,8 @@ C
       NOSIM = 0
 
       REWIND LUNR3
-      IF (LOFFRD.EQ.1) READ (LUNR3)
-      IF (NLOAD.EQ.1) THEN
+      IF (LOFFRD.EQ.1) READ (LUNR3) ! skip CREF
+      IF (NLOAD_GD.EQ.1) THEN ! use B vectors generated in RESST and calculate their Svecs, no Svecs yet
          IF (NREDH.LE.LMAXVE) THEN
             BINMEM=.TRUE.
             DO 94 I = 1,NREDH
@@ -147,13 +148,17 @@ C
                   NOSIM = NOSIM + 1
                ENDIF
    94       CONTINUE
-            IF (IPRNR.GT.15) WRITE(LUPRI,'(/A,I5,A,I5)')
+!           IF (IPRNR.GT.15) WRITE(LUPRI,'(/A,I5,A,I5)')
+            IF (IPRNR.GT.0) THEN
+               WRITE(LUPRI,'(/A,I5,A,I5)')
      &         ' NCSIM:',NCSIM,'    NOSIM:',NOSIM
-            IF (IPRNR.GT.20) THEN
+!           IF (IPRNR.GT.20) THEN
                WRITE(LUPRI,'(/A)')' IBNDX(LOFFRD+I),I=1,NREDH'
                WRITE(LUPRI,'(5I5,5X,5I5)')
      &            (IBNDX(LOFFRD+I),I=1,NREDH)
+!           END IF
             END IF
+
             ISTBC = 1
             ISTBO = ISTBC + NCSIM*NCONST
             DO 96 I=1,NREDH
@@ -165,24 +170,25 @@ C
                   ISTBO=ISTBO+NWOPPT
                ENDIF
  96         CONTINUE
-         ELSE
+            IF (IPRNR.GT.30) THEN
+               IOFF = 0
+               DO 960 J = 1,NCSIM
+                  WRITE(LUPRI,'(/I4,A,I0)')
+     &                J,'. start CI vector of ',NCSIM
+                  WRITE(LUPRI,'(10F10.4)') (WRK(IOFF+I),I=1,NCONST)
+                  IOFF = IOFF + NCONST
+  960          CONTINUE
+               DO 965 J = 1,NOSIM
+                  WRITE(LUPRI,'(/I4,A,I0)')
+     &                J,'. start orbital vector of ',NOSIM
+                  WRITE(LUPRI,'(10F10.4)') (WRK(IOFF+I),I=1,NWOPPT)
+                  IOFF = IOFF + NWOPPT
+  965          CONTINUE
+            END IF
+         ELSE ! NREDH .gt. LMAXVE
             BINMEM=.FALSE.
          ENDIF
-         IF (IPRNR.GT.30 .AND. BINMEM) THEN
-            IOFF = 0
-            DO 960 J = 1,NCSIM
-               WRITE(LUPRI,'(/I4,A,I0)') J,'. start CI vector of ',NCSIM
-               WRITE(LUPRI,'(10F10.4)') (WRK(IOFF+I),I=1,NCONST)
-               IOFF = IOFF + NCONST
-  960       CONTINUE
-            DO 965 J = 1,NOSIM
-               WRITE(LUPRI,'(/I4,A,I0)')
-     &             J,'. start orbital vector of ',NOSIM
-               WRITE(LUPRI,'(10F10.4)') (WRK(IOFF+I),I=1,NWOPPT)
-               IOFF = IOFF + NWOPPT
-  965       CONTINUE
-         END IF
-      ELSE
+      ELSE ! NLOAD_GD .gt. 1, i.e. both Bvecs and Svecs on file; calculate REDGD
          DO 97 I=1,NREDH
             IF (IBNDX(LOFFRD+I).EQ.JBONDX) THEN
                NTOT=NWOPPT
@@ -213,7 +219,7 @@ C
 C
 C
 C
-      IF (NLOAD .EQ. 1) THEN
+      IF (NLOAD_GD .EQ. 1) THEN
          JNRSIM = NREDH
          NREDH = 0
          ITNR = 0
@@ -234,16 +240,17 @@ C
 C        ------------v
       END IF
  100  CONTINUE
-      IF ( IPRNR .GT. 5) THEN
-         WRITE(LUPRI,'(A,3I5)')' JNRSIM,ITNR, NLOAD ',JNRSIM,ITNR,NLOAD
-         WRITE(LUPRI,'(A,3I5)')' LMAXVE,NREDH,LOFFRD'
-     &                          ,LMAXVE,NREDH,LOFFRD
+!     IF ( IPRNR .GT. 5) THEN
+         WRITE(LUPRI,'(A,3I5)')' JNRSIM,ITNR, NLOAD_GD ',
+     &      JNRSIM,ITNR,NLOAD_GD
+         WRITE(LUPRI,'(A,3I5)')' LMAXVE,NREDH,LOFFRD,JNRSIM'
+     &                          ,LMAXVE,NREDH,LOFFRD,JNRSIM
          WRITE(LUPRI,'(A,L8)') ' BINMEM',BINMEM
-      END IF
-      IF (IPRNR.GT.20) THEN
+!     END IF
+!     IF (IPRNR.GT.20) THEN
          WRITE(LUPRI,'(/A)')' IBNDX(I),I=1,(LOFFRD+NREDH+JNRSIM)'
          WRITE(LUPRI,'(5I5,5X,5I5)')(IBNDX(I),I=1,LOFFRD+NREDH+JNRSIM)
-      END IF
+!     END IF
       ITNR  = ITNR + 1
       IF (IPRNR .GE. 2) TIMIT = SECOND()
 C
@@ -323,7 +330,7 @@ C
 C        Write (A-B)*X on LUNR5
 C
          REWIND LUNR5
-         IF (LOFFRD.EQ.1) THEN
+         IF (LOFFRD.EQ.1) THEN ! skip cref gradient
             IF (NCONST.GT.0) READ (LUNR5)
             IF (NWOPPT.GT.0) READ (LUNR5)
          END IF
@@ -379,7 +386,7 @@ C
   800 CONTINUE
       ICTL=3
 C
-  810 CONTINUE
+  810 CONTINUE ! go to here when restart with old trial vectors
       MRED = MRED + 1
       TIMRED = TIMRED - SECOND()
       CALL ANRRED(ICTL,REDH,REDGD,NREDH,NSIM,NGD,SOLEQ,GD,IBNDX,
@@ -463,12 +470,10 @@ C
      *      ' Total time in microiterations',TIMMIC,' s.',
      *      '   Total number of CI and orbital trial vectors :',
      *      MCLIN,MOLIN
-        IF (IPRNR .GE. 2) THEN
          WRITE (LUPRI,'(T14,A)') 'ROUTINE   CALLS    TIME'
          WRITE (LUPRI,'(T14,A,I8,F10.2)')   'ABALIN',MLIN,TIMLIN
          WRITE (LUPRI,'(T14,A,I8,F10.2)')   'ANRRED',MRED,TIMRED
          WRITE (LUPRI,'(T14,A,I8,F10.2)')   'ANRNEX',MNEX,TIMNEX
-        END IF
       END IF
       IF (IPRNR .GT. 0) CALL TIMER ('ANRCTL',TIMEIN,TIMOUT)
       CALL QEXIT('ANRCTL')

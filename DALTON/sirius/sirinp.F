@@ -364,6 +364,8 @@ C     IORTO    = 1 stops calculation after orthogonalization
       IORTO = 0
 C
       FLAG(1:NFLAG) = .FALSE.
+      FLAG(25) = .TRUE. ! nov.2020: revised default
+                        ! to always write SIRIFC if converged
       P4FLAG(1:NPFLAG) = .FALSE.
       P6FLAG(1:NPFLAG) = .FALSE.
 C
@@ -384,6 +386,7 @@ C  ---> Initialize SR-DFT stuff here !
       SRHYBR    = .FALSE.
       SRDFT_SPINDNS = .FALSE.
       SRDFT_LOCALSPIN = .FALSE.
+      SKIP_SRDFT = .TRUE.
 C <---
       DOCINO    = .FALSE.
       DOFCI     = .FALSE. ! Do Full CI
@@ -1625,6 +1628,17 @@ C
       END IF
       ISPIN = MULTS
 C     .. ISPIN in infinp.h, MULTS in spinfo.h for CI module
+
+! Feb.&Dec.21:
+! SRDFT_SPINDNS is by default set .true. in srdft input and the spin version
+! of the functionals is used, unless explicitly disabled with NO_SPINDENSITY.
+! srdft module. We here make sure SRDFT_SPINDNS is false for singlet wave
+! functions without spin density from local spin model or on-top pair density.
+! It saves CPU time not calculating contributions from zero spin density
+! matrices ... /hjaaj
+      IF (ISPIN.EQ.1 .AND. .NOT.SRDFT_LOCALSPIN .AND. .NOT.SRDFT_ONTOP)
+     &   SRDFT_SPINDNS = .FALSE.
+
 C
 C     Call AVESET to set up super symmetry information
 C     (If SUPSYM false, then super symmetry information
@@ -1654,16 +1668,6 @@ C         SETORB has already been called.
          CALL SIRSET(CMO(K1),LCMO-K1,.FALSE.)
 C        CALL SIRSET(WRK,LWRK,OLDWOP)
          CALL AVECHK(INPERR)
-      END IF
-C
-C SRDFT_SPINDNS is by default set .true. in srdft input unless explicitly
-C disabled with NO_SPINDENSITY. We here disable spin density for singlet
-C wave functions without spin density from local spin model.
-C This saves CPU time not calculate contributions from zero spin density
-C matrices ... /Dec2021, hjaaj
-C
-      IF(ISPIN.EQ.1 .AND. SRDFT_SPINDNS .AND. .NOT.SRDFT_LOCALSPIN) THEN
-         SRDFT_SPINDNS = .FALSE.
       END IF
 C
 C  Do we use embedding ?
@@ -2278,7 +2282,7 @@ C
      *            '.HF    ','.STOP  ','.PRINT ','.TITLE ','.MP2   ',  !  6:10
      *            '.NSYM  ','.CC ONL','.WESTA ','.INTERF','.BASIS ',  ! 11:15
      *            '.SCF   ','.DFT   ','.NEVPT2','.IFCSTA','.IT1STA',  ! 16:20
-     *            '.KSPT2 ','.GASCI ','xXXXXXX','xXXXXXX','xXXXXXX',  ! 21:25
+     *            '.KSPT2 ','.GASCI ','.NOINTE','.SRPBEG','xXXXXXX',  ! 21:25
      *            '.CISRDF','.HFSRDF','.MCSRDF','.SRLDA ','.SRFUN ',  ! 26:30
      *            '.SRHYBR','.COPFAC','.STEX  ','.APSG  ','.VIRTRU',  ! 31:35
      *            '.MULOFA','.DSFAC ','.PVALUE','.HFXFAC','.ERF   ',  ! 36:40
@@ -2303,7 +2307,7 @@ C
             DO 1102 II = 1, NTABLE
                IF (TABLE(II) .EQ. WORD) THEN
                   GO TO (101,102,103,104,105,106,107,108,109,110,
-     &                   111,112,113,114,115,106,117,118,119,120,
+     &                   111,112,113,114,115,116,117,118,119,120,
      &                   121,122,123,124,125,126,127,128,129,130,
      &                   131,132,133,134,135,136,137,138,139,140,
      &                   141,142,143), II
@@ -2498,7 +2502,10 @@ C    Default: specified by integral program
   115 CONTINUE
         READ (LUCMD,*) (NBAS(I), I = 1,NSYM)
       GO TO 100
-
+C
+C *** Option 16 >SCF   <  Alias for '.HF    '
+  116 CONTINUE
+      GO TO 106
 
 C *** Option 17 >DFT   <  Restricted Kohn-Sham DFT
   117 CONTINUE
@@ -2513,8 +2520,7 @@ C           ... DOSCF may also be set with .CC
          FLAG(21) = .TRUE. ! QC-SCF
 C        ... flag for QCSCF -- quadratically convergent HF or DFT
 
-c     dodft should be enough but it is sometimes necessary to have also dftrun set.
-c     (especially for ABACUS)
+c     DODFT is used in sirius and rsp, DFTRUN is used in abacus
          DFTRUN = .TRUE.
          DFTADD = .TRUE.
          LUSUPM   = -1
@@ -2578,12 +2584,16 @@ C *** Option 22: .GASCI
         NUMRUN   = NUMRUN + 1
       GO TO 100
 
-! *** Option 23: not in use
+C *** Option 23 >NOINTE<  Do not write interface information to LUSIFC
   123 CONTINUE
+        FLAG(25) = .FALSE.
       GO TO 100
 
-! *** Option 24: not in use
-  124 CONTINUE
+C&&& .SRPBEGWS (SR-DFT) : Use the srPBEGWS functional for both
+C                        exchange and correlation (short for .SRFUN SRPBEGWS)
+  124 SR_FUNCS = 'SRPBEGWS'
+      DFTADD = .TRUE.
+      SRFUN_set = .TRUE.
       GO TO 100
 
 C *** Option 25 not used
@@ -2634,6 +2644,7 @@ C&&& .SRLDA (SR-DFT) : Use SR-LDA functionals for both
 C                     exchange and correlation
   129 SR_FUNCS = 'SRXLDA SRCLDA'
       DFTADD = .TRUE.
+      SRFUN_set = .TRUE.
       IF (.NOT.HFXSET) THEN
          HFXFAC = 0.0D0
          HFXSET = .TRUE.
@@ -2722,6 +2733,7 @@ C
 
 !     if long-range WFT short-range DFT, process functional keywords :
       IF (ADDSRI) THEN
+        SKIP_SRDFT= .FALSE. ! variable for skipping srDFT xc in SIRFCK, but not skipping sr 2-el integrals
         IF (SRFUN_set) THEN
           CALL SRFUN_INPUT(SR_FUNCS)
           IF (CHIVAL .LT. 0.0D0) THEN

@@ -1,3 +1,4 @@
+#define HERGP_DEBUG -1
 !
 !  Dalton, a molecular electronic structure program
 !  Copyright (C) The Dalton Authors (see AUTHORS file for details).
@@ -61,18 +62,30 @@ C  /* Deck addgrd */
       END
 C  /* Deck addhes */
       SUBROUTINE ADDHES(HESS)
-#include "implicit.h"
+      implicit none
+#include "priunit.h"
 #include "mxcent.h"
 #include "trkoor.h"
-      DIMENSION HESS(MXCOOR,MXCOOR)
-      REAL*8 ERGMOL, GRDMOL(NCOOR), HESMOL(NCOOR,NCOOR) ! automatic arrays
+      REAL*8  HESS(MXCOOR,MXCOOR)
+      REAL*8  ERGMOL, GRDMOL(NCOOR), HESMOL(NCOOR,NCOOR) ! automatic arrays
+      INTEGER I, J
 C
       CALL ABAREAD_TAYMOL(ERGMOL,GRDMOL,HESMOL,NCOOR)
+#if HERGP_DEBUG > 0
+      write(lupri,*) 'ADDRES HESMOL start'
+      call output(hesmol,1,ncoor,1,ncoor,ncoor,ncoor,-1,lupri)
+      write(lupri,*) 'ADDRES HESS to add'
+      call output(hess,1,ncoor,1,ncoor,mxcoor,mxcoor,-1,lupri)
+#endif
       DO 100 I = 1, NCOOR
          DO 200 J = 1, NCOOR
             HESMOL(J,I) = HESMOL(J,I) + HESS(J,I)
   200    CONTINUE
   100 CONTINUE
+#if HERGP_DEBUG > 0
+      write(lupri,*) 'ADDRES HESMOL end'
+      call output(hesmol,1,ncoor,1,ncoor,ncoor,ncoor,-1,lupri)
+#endif
       CALL ABAWRIT_TAYMOL(ERGMOL,GRDMOL,HESMOL,NCOOR)
 
       RETURN
@@ -141,6 +154,7 @@ C
       INTEGER BEGIN, NROW, NCOL, NROW_DIM
       real(8), allocatable :: CHESS(:,:)
 C
+      NROW = -1 ! to avoid compiler warnings
       IF (KEY .EQ. 'HESMOL') THEN
          NROW = 3*NUCDEP
          NROW_DIM = NROW
@@ -1715,6 +1729,7 @@ C
          CALL QUIT('MAXCHR exceeded in DISOTP')
       END IF
 C
+      DISOTP = D0 ! to quench compiler warnings
       IF (IATOM .LE. 0) THEN
 C        This is a floating orbital, a point charge,
 C        or an auxiliary basis set /Mar 2004 hjaaj
@@ -1826,6 +1841,7 @@ C
 #include "nuclei.h"
 #include "symmet.h"
       CARTRA = .TRUE.
+      FACTOR = 1.D200 ! to avoid compiler warnings
 C
 C     Atomic polar tensors (au)
 C
@@ -2394,3 +2410,4 @@ C
       WRITE (LUPRI,'()')
       RETURN
       END
+! -- end of hergp.F --

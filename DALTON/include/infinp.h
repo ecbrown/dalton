@@ -44,12 +44,14 @@
      &                DO_CUBE, DOAPSG, DO_VIRTRUNC
 !     variables for srDFT /hjaaj
       LOGICAL         DOCISRDFT,DOHFSRDFT,DOMCSRDFT,ADDSRI,SRHYBR
+      LOGICAL         SKIP_SRDFT
       COMMON /LOGINP/ FLAG(NFLAG), DOSCF,DOMP2,DOCINO,DOCI,DOMC,DORSP,  &
      &                FCVORB,LNOROT,LMOORD,DIRFCK,CORHOL,CORRLX,RESPHP, &
      &                JOLSEN,       INERSI,INERSF,DODFT,DONEVPT,HSROHF, &
      &                BOYORB,PIPORB,BOYSEL,DOFCI,DOCISD,DOLUCITA,DOMEP, &
+     &                DO_CUBE, DOAPSG, DO_VIRTRUNC,                     &
      &                DOCISRDFT,DOHFSRDFT,DOMCSRDFT,ADDSRI,SRHYBR,      &
-     &                DO_CUBE, DOAPSG, DO_VIRTRUNC
+     &                SKIP_SRDFT
       LOGICAL         LOGINPlast
       COMMON /LOGINP/ LOGINPlast ! for MPI and getbytespan
       LOGICAL         SUPSYM

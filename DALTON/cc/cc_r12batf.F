@@ -109,7 +109,7 @@ c-----------------------------------------------------------------------
      & nrgkl,nrxgkl,n2bst1,ir1orb,ir1xorb,ir1bas,ir1xbas,ir2bas,ir2xbas,
      & irgkl,irxgkl,iaodis1,nalphaj,ialphaj)
 
-      ! nr2bas2 = lenghts for nr1bas x nr1xbas over all symmetries 
+      ! nr2bas2 = lengths for nr1bas x nr1xbas over all symmetries 
       ! nvircc  = number of active virtual orbitals in a symmetry
       nr2bas2 = 0
       do isym = 1, nsym
@@ -776,7 +776,7 @@ c       end do
 c     end do
 
 c     ---------------------------------------
-c     lenghts for nr1bas over all symmetries 
+c     lengths for nr1bas over all symmetries 
 c     ---------------------------------------
       nr2bas = 0
       do isym = 1, nsym

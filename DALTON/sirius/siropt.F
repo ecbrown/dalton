@@ -627,7 +627,7 @@ C
 C     HJ-860808 no absorption if orb.grd. .lt. fakabs*ci.grd.
 C
       IF ( ITABS .EQ. 0 .AND. GNORM(2) .LT. FAKABS*GNORM(1) ) THEN
-         IF (IPRI6.GE.5) WRITE (LUPRI,'(/A/A/)')
+         WRITE (LUPRI,'(/A/A/)')
      *   ' *** no orbital absorption this macro',
      *   '     orbital gradient significantly smaller than CI gradient.'
          ITABS = -1
@@ -2639,7 +2639,7 @@ C
 C Written 14-Feb-1985 Hans Jørgen Aa. Jensen
 C Revisions:
 C  21-Nov-1985 hjaaj (for RHF)
-C   8-Feb-1987 hjaaj (full Fock matrix)
+C   8-Feb-1987 hjaaj (full generalized Fock matrix, aka Langrangian)
 C     Oct-1988 hjaaj (for non-guga mcscf)
 C   6-Sep-1989 hjaaj (corrected FCDIA calculation)
 C   2-Sep-1999 hjaaj (do not use FV for NASHT.eq.0)
@@ -2784,7 +2784,7 @@ C
      &            'UNKNOWN',' ','UNFORMATTED',IDUMMY,.FALSE.)
       REWIND (LUSIFC)
 
-      IF (IPRI6 .GE. 2 .AND. .NOT.ONLY_EKT) WRITE (LUPRI,'(/3A)')
+      IF (IPRI6 .GE. 1 .AND. .NOT.ONLY_EKT) WRITE (LUPRI,'(/3A)')
      &   ' --- Writing Sirius interface file "',FNSIFC,
      &   '" for other Dalton modules ---'
       ! as **CC, **PROPERTIES, **RESPONS and more
@@ -3456,7 +3456,7 @@ C
 #include "infinp.h"
 #include "pgroup.h"
 
-! debug SRDFT_SPINDNS
+! dftcom.h :SRDFT_SPINDNS
 #include "dftcom.h"
 
       REAL*8, DIMENSION(N2ORBT), INTENT(IN)  :: V  ! symmetry packed

@@ -224,6 +224,7 @@ C
       END IF
       IF (SRINTS) THEN
          LUINTA_SR = LUINTA ! to signal if closed or not
+                            ! LUINTA has changed to negative value if AO2SRINT file has been closed
          LUINTA  = LUINTA_save
       END IF
       RETURN
@@ -249,7 +250,7 @@ C
 
 C
       IF (ITYPE .EQ. -1) THEN ! initialize LUINTA
-         CALL REWSPL(LUINTA)
+         REWIND LUINTA
          CALL NEWLAB('BASINFO ',LUINTA,LUPRI)
          LENINT4 = 2*LBUF + NIBUF*LBUF + 1 ! BUF(LBUF),IBUF4(LBUF*NIBUF),ICOUNT4
          WRITE (LUINTA) MAXREP+1,NAOS(1:8),LBUF,NIBUF,NBITS,LENINT4
@@ -304,7 +305,7 @@ C
             IF (ICOUNT .GT. 0) THEN
                WRITE (LUPRI,'(2X,A,I3,A,I5,A/)') 'Type',ITYPE,
      &            ' integral buffer #',NBUF+1,' has been written.'
-               write (lupri,*) ICOUNT,' integrals in buffer'
+               WRITE (LUPRI,*) ICOUNT,' integrals in buffer'
                IBIT1 = 2**NBITS - 1
                DO 200 jINT = 1, ICOUNT
                   IF (NIBUF .EQ. 1) THEN
@@ -450,6 +451,9 @@ C
                         NBUFCL = NBUFCL + 1
                         CALL FCKDIR(FMAT,DMAT,NDMAT,BUF,IBUF,ICOUNT,
      &                              IPRINT)
+! hjaaj aug 2025: for activating SOFOCK, compare to:
+!                       SUBROUTINE FCKCON(FMAT,DMAT,I,AOINT,IND,
+!    &        NINT,NIND,NBUF,IX,IY1,FAC)
                         ICOUNT = 0
                      END IF
                   END IF
@@ -567,8 +571,8 @@ C
       RETURN
       END
 C  /* Deck dr2out */
-      SUBROUTINE DR2OUT(SO,IATOM,MULE,FIRST,LAST,SPNORB,SQ12EL,THRESH,
-     &                  IPNTNO,IPNTRP,IPNTLG,NINDAB,NINDCD,IPRINT)
+      SUBROUTINE DR2OUT(SO,IATOM,MULE,FIRST,LAST,SRINTS,SPNORB,SQ12EL,
+     &                 THRESH,IPNTNO,IPNTRP,IPNTLG,NINDAB,NINDCD,IPRINT)
 C
 C     tuh Sep 92
 C
@@ -577,12 +581,15 @@ C           magnetic integrals   (IATOM .eq. 0), or
 C           spin-orbit integrals (IATOM .eq. 0 .and. SPNORB .eqv. .TRUE.)
 C     to file (LU2DER).
 C
+C hjaaj Feb 2021: if srDFT,
+C   for derivative and magnetic integrals, save both long-range and short-range
+C
 #include "implicit.h"
 #include "maxorb.h"
 #include "mxcent.h"
 #include "maxaqn.h"
       LOGICAL NOTEST, DCMPAB, DCMPCD, DRALTB, DRCLTD, FIRST, LAST,
-     &        DRABAB, DCABAB, SPNORB, SQ12EL, IPNTLG(3,NINTMX,*)
+     &        DRABAB, DCABAB, SRINTS, SPNORB, SQ12EL, IPNTLG(3,NINTMX,*)
       DIMENSION IPNTNO(4,NINTMX,*), IPNTRP(3,NINTMX,*),
      &          NINDAB(NORBA*NORBB,2), NINDCD(NORBC*NORBD,2)
       DIMENSION SO(*)
@@ -600,16 +607,14 @@ C
       SAVE      BUF, IBUF4, ICOUNT, NBUFCL
 
 C
-
-C
       IF (IPRINT .GT. 6) CALL HEADER('Subroutine DR2OUT',-1)
-C
+
       CALL ERIBUF_INI  ! set NIBUF, NBITS, IBIT1, IBIT2
       LBUF = LBUF_alloc
-C
+
       IF (FIRST) CALL DR2WRT(BUF,IBUF4,LBUF,NIBUF,ICOUNT,
-     &                       IATOM,ICOOR,IREPE,-1,SPNORB,IPRINT)
-C
+     &                       IATOM,ICOOR,IREPE,-1,SRINTS,SPNORB,IPRINT)
+
       ISOFF = 0
       DO 100 ICOOR = 1, 3
       IF (DOXYZ(ICOOR)) THEN
@@ -622,7 +627,7 @@ C
              IF(IAND(MULE,IEOR(IREPE,ISYMAX(ICOOR,1))).NE.0)GOTO 200
             END IF
             CALL DR2WRT(BUF,IBUF4,LBUF,NIBUF,ICOUNT,
-     &                  IATOM,ICOOR,IREPE,2,SPNORB,IPRINT)
+     &                  IATOM,ICOOR,IREPE,2,SRINTS,SPNORB,IPRINT)
             NBUFCL = 0
             IREPX  = IPTREP(IREPE,2)
             NOTEST = .NOT.(SHAEQB .OR. SHCEQD .OR. SHABAB)
@@ -681,7 +686,7 @@ C
                            IF (ICOUNT.EQ.LBUF) THEN
                               NBUFCL = NBUFCL + 1
                               CALL DR2WRT(BUF,IBUF4,LBUF,NIBUF,ICOUNT,
-     &                               IATOM,ICOOR,IREPE,0,SPNORB,IPRINT)
+     &                         IATOM,ICOOR,IREPE,0,SRINTS,SPNORB,IPRINT)
                            END IF
                         END IF
   410                CONTINUE
@@ -754,7 +759,7 @@ C
                            IF (ICOUNT.EQ.LBUF) THEN
                               NBUFCL = NBUFCL + 1
                               CALL DR2WRT(BUF,IBUF4,LBUF,NIBUF,ICOUNT,
-     &                               IATOM,ICOOR,IREPE,0,SPNORB,IPRINT)
+     &                         IATOM,ICOOR,IREPE,0,SRINTS,SPNORB,IPRINT)
                            END IF
                         END IF
   510                CONTINUE
@@ -766,12 +771,12 @@ C
       END IF
   100 CONTINUE
       IF (LAST) CALL DR2WRT(BUF,IBUF4,LBUF,NIBUF,ICOUNT,
-     &                      IATOM,ICOOR,IREPE,1,SPNORB,IPRINT)
+     &                      IATOM,ICOOR,IREPE,1,SRINTS,SPNORB,IPRINT)
       RETURN
       END
 C  /* Deck dr2wrt */
-      SUBROUTINE DR2WRT(BUF,IBUF4,LBUF,NIBUF,ICOUNT,
-     &                  IATOM,ICOOR,IREPE,ITYPE,SPNORB,IPRINT_in)
+      SUBROUTINE DR2WRT(BUF,IBUF4,LBUF,NIBUF,ICOUNT,IATOM,
+     &                  ICOOR,IREPE,ITYPE,SRINTS,SPNORB,IPRINT_in)
 C
 #include "implicit.h"
 #include "priunit.h"
@@ -780,14 +785,16 @@ C
 #include "mxcent.h"
 #include "maxaqn.h"
       PARAMETER (TEN14 = 1.1D14)
-      LOGICAL   SPNORB
+      LOGICAL   SRINTS, SPNORB
       REAL*8    BUF(LBUF)
       INTEGER*4 IBUF4(LBUF*NIBUF), ICOUNT4
 #include "inftap.h"
 #include "nodint.h"
 #include "symmet.h"
 #include "chrxyz.h"
-      SAVE NBUF, NFLAGS, IRPOLD, ICROLD, ICTOLD, NBFOLD
+      INTEGER NBUF, NFLAGS, IRPOLD, ICROLD, ICTOLD, NBFOLD
+      SAVE    NBUF, NFLAGS, IRPOLD, ICROLD, ICTOLD, NBFOLD
+      CHARACTER*8 KEY
 C
 C     Initialization
 C     ==============
@@ -795,25 +802,48 @@ C
       IPRINT = IPRINT_in
       IF (ITYPE .EQ. -1) THEN
          IF (SPNORB) THEN
+            IF (LU2DER .gt. 0) CALL GPCLOSE(LU2DER,'KEEP')
             CALL GPOPEN(LU2DER,'AO2SOINT','UNKNOWN',' ','UNFORMATTED',
      *                  IDUMMY,.FALSE.)
-            CALL REWSPL(LU2DER)
+            REWIND LU2DER
             CALL NEWLAB('BASINFO ',LU2DER,LUPRI)
             LENINT4 = 2*LBUF + NIBUF*LBUF + 1 ! BUF(LBUF),IBUF4(LBUF*NIBUF),ICOUNT4
             WRITE (LU2DER) MAXREP+1,NAOS(1:8),LBUF,NIBUF,NBITS,LENINT4
             CALL NEWLAB('AO2SOINT',LU2DER,LUPRI)
          ELSE IF (IATOM .EQ. 0) THEN
-            CALL GPOPEN (LU2DER,'AO2MGINT','UNKNOWN',' ','UNFORMATTED',
-     *            IDUMMY,.FALSE.)
+            IF (LU2DER .gt. 0) CALL GPCLOSE(LU2DER,'KEEP')
+            IF (SRINTS) THEN ! for short-range integrals
+               CALL GPOPEN (LU2DER,'AO2MGSRI','UNKNOWN',' ',
+     &            'UNFORMATTED',IDUMMY,.FALSE.)
+            ELSE
+               CALL GPOPEN (LU2DER,'AO2MGINT','UNKNOWN',' ',
+     &            'UNFORMATTED',IDUMMY,.FALSE.)
+            END IF
+            REWIND LU2DER
             CALL NEWLAB('BASINFO ',LU2DER,LUPRI)
             LENINT4 = 2*LBUF + NIBUF*LBUF + 1 ! BUF(LBUF),IBUF4(LBUF*NIBUF),ICOUNT4
             WRITE (LU2DER) MAXREP+1,NAOS(1:8),LBUF,NIBUF,NBITS,LENINT4
-            CALL NEWLAB('AO2MGINT',LU2DER,LUPRI)
+            IF (SRINTS) THEN
+               CALL NEWLAB('AO2MGSRI',LU2DER,LUPRI)
+            ELSE
+               CALL NEWLAB('AO2MGINT',LU2DER,LUPRI)
+            END IF
          ELSE
-            IF (LU2DER .LE. 0) THEN
-               CALL QUIT('illegal unit number LU2DER in DR2WRT')
+            IF (LU2DER .gt. 0) CALL GPCLOSE(LU2DER,'KEEP')
+            IF (SRINTS) THEN ! for short-range integrals
+               CALL GPOPEN (LU2DER,'AO2DRSRI','UNKNOWN',' ',
+     &            'UNFORMATTED',IDUMMY,.FALSE.)
+               KEY = 'AO2DRSRI'
+            ELSE
+               CALL GPOPEN (LU2DER,'AO2DRINT','UNKNOWN',' ',
+     &            'UNFORMATTED',IDUMMY,.FALSE.)
+               KEY = 'AO2DRINT'
             ENDIF
             REWIND LU2DER
+            CALL NEWLAB('BASINFO ',LU2DER,LUPRI)
+            LENINT4 = 2*LBUF + NIBUF*LBUF + 1 ! BUF(LBUF),IBUF4(LBUF*NIBUF),ICOUNT4
+            WRITE (LU2DER) MAXREP+1,NAOS(1:8),LBUF,NIBUF,NBITS,LENINT4
+            CALL NEWLAB(KEY,LU2DER,LUPRI)
          END IF
 C
          ICOUNT =  0
@@ -845,9 +875,9 @@ C     =========================================
 C
       ELSE IF (ITYPE .EQ. 2) THEN
          IF (IREPE.NE.IRPOLD .OR. ICOOR.NE.ICROLD) THEN
-            INTS = (NBUF - NBFOLD)*LBUF + ICOUNT - ICTOLD
-            IF (INTS .GT. 0) NDSINT(ICROLD,IRPOLD) =
-     &                       NDSINT(ICROLD,IRPOLD) + INTS
+            N_INTS = (NBUF - NBFOLD)*LBUF + ICOUNT - ICTOLD
+            IF (N_INTS .GT. 0) NDSINT(ICROLD,IRPOLD) =
+     &                         NDSINT(ICROLD,IRPOLD) + N_INTS
             ICOUNT = ICOUNT + 1
             BUF(ICOUNT)  = TEN14
             IF (NIBUF .EQ. 1) THEN
@@ -874,9 +904,9 @@ C     Empty final buffer and do statistics
 C     ====================================
 C
       ELSE
-         INTS = (NBUF - NBFOLD)*LBUF + ICOUNT - ICTOLD
-         IF (INTS .GT. 0) NDSINT(ICROLD,IRPOLD) =
-     &                    NDSINT(ICROLD,IRPOLD) + INTS
+         N_INTS = (NBUF - NBFOLD)*LBUF + ICOUNT - ICTOLD
+         IF (N_INTS .GT. 0) NDSINT(ICROLD,IRPOLD) =
+     &                      NDSINT(ICROLD,IRPOLD) + N_INTS
          IF (ICOUNT .GT. 0) THEN
             ICOUNT4 = ICOUNT
             WRITE (LU2DER) BUF, IBUF4, ICOUNT4
@@ -888,7 +918,10 @@ C
          ICOUNT4 = -1
          WRITE (LU2DER) BUF, IBUF4, ICOUNT4
          END FILE LU2DER
-         IF (SPNORB) CALL GPCLOSE(LU2DER,'KEEP')
+! HJAaJ Feb 21: always close and keep LU2DER, simpler to keep track of
+!               because LU2DER is used for different types of integrals
+!        IF (SPNORB) CALL GPCLOSE(LU2DER,'KEEP')
+         CALL GPCLOSE(LU2DER,'KEEP')
          NTOTAL = LBUF*NBUF + ICOUNT - NFLAGS
          NOINTS = NTOTAL
        IF (IPRINT .GE. 2) THEN
@@ -948,8 +981,8 @@ C  /* Deck dr2pri */
       RETURN
       END
 C  /* Deck mg2out */
-      SUBROUTINE MG2OUT(SO,FIRST,LAST,THRESH,IPNTNO,IPNTRP,IPNTLG,
-     &                  NINDAB,NINDCD,IPRINT)
+      SUBROUTINE MG2OUT(SO,SRINTS,FIRST,LAST,THRESH,IPNTNO,IPNTRP,
+     &                  IPNTLG,NINDAB,NINDCD,IPRINT)
 C
 C     tuh Sep 92
 C
@@ -957,21 +990,24 @@ C
 #include "maxorb.h"
 #include "mxcent.h"
 #include "maxaqn.h"
-      REAL*8  SO(*)
-      LOGICAL NOTEST, DCMPAB, DCMPCD, DRALTB, DRCLTD, FIRST, LAST,
-     &        DRABAB, DCABAB, SPNORB, IPNTLG(3,NINTMX,*)
-      DIMENSION IPNTNO(4,NINTMX,*), IPNTRP(3,NINTMX,*),
-     &          NINDAB(NORBA*NORBB,2), NINDCD(NORBC*NORBD,2)
+      REAL*8   SO(*)
+      LOGICAL  SRINTS
+      LOGICAL  NOTEST, DCMPAB, DCMPCD, DRALTB, DRCLTD, FIRST, LAST,
+     &         DRABAB, DCABAB, IPNTLG(3,NINTMX,*)
+      INTEGER  IPNTNO(4,NINTMX,*), IPNTRP(3,NINTMX,*)
+      INTEGER  NINDAB(NORBA*NORBB,2), NINDCD(NORBC*NORBD,2)
+
 #include "nuclei.h"
 #include "twocom.h"
 #include "dorps.h"
 #include "symmet.h"
 #include "eribuf.h"
+      LOGICAL, PARAMETER :: SPNORB = .FALSE.
 
       PARAMETER (LBUF_alloc = 600)
       REAL*8    BUF(LBUF_alloc)
       INTEGER*4 IBUF4(LBUF_alloc*2)
-      SAVE BUF, IBUF4, ICOUNT, NBUFCL
+      SAVE      BUF, IBUF4, ICOUNT, NBUFCL
 
 C
       IF (IPRINT .GT. 6) CALL HEADER('Subroutine MG2OUT',-1)
@@ -980,9 +1016,8 @@ C
       LBUF = LBUF_alloc
 C
       IATOM  = 0
-      SPNORB = .FALSE.
       IF (FIRST) CALL DR2WRT(BUF,IBUF4,LBUF,NIBUF,ICOUNT,
-     &                       IATOM,ICOOR,IREPE,-1,SPNORB,IPRINT)
+     &                       IATOM,ICOOR,IREPE,-1,SRINTS,SPNORB,IPRINT)
 C
       NOTEST = .NOT.(SHAEQB .OR. SHCEQD .OR. SHABAB)
       NBUFCL = 0
@@ -990,7 +1025,7 @@ C
       DO 100 ICOOR = 1, 3
          IREPE = ISYMAX(ICOOR,2)
          CALL DR2WRT(BUF,IBUF4,LBUF,NIBUF,ICOUNT,0,ICOOR,
-     &               IREPE,2,.FALSE.,IPRINT)
+     &               IREPE,2,SRINTS,.FALSE.,IPRINT)
          IREPX = IPTREP(IREPE,2)
          NINTX = NINTSR(IREPX)
          ISOFF1 = ISOFF0
@@ -1032,7 +1067,7 @@ C
                         IF (ICOUNT.EQ.LBUF) THEN
                            NBUFCL = NBUFCL + 1
                            CALL DR2WRT(BUF,IBUF4,LBUF,NIBUF,ICOUNT,
-     &                                IATOM,ICOOR,IREPE,0,SPNORB,IPRINT)
+     &                         IATOM,ICOOR,IREPE,0,SRINTS,SPNORB,IPRINT)
                         END IF
                      END IF
                      SOINT = SO(ISOFF2 + jINT)
@@ -1050,12 +1085,13 @@ C
                         IF (ICOUNT.EQ.LBUF) THEN
                            NBUFCL = NBUFCL + 1
                            CALL DR2WRT(BUF,IBUF4,LBUF,NIBUF,ICOUNT,
-     &                                IATOM,ICOOR,IREPE,0,SPNORB,IPRINT)
+     &                         IATOM,ICOOR,IREPE,0,SRINTS,SPNORB,IPRINT)
                         END IF
                      END IF
   410             CONTINUE
   400          CONTINUE
             ELSE
+
                DCMPAB = IPNTLG(1,I,IREPX)
                DCMPCD = IPNTLG(2,I,IREPX)
                DCABAB = IPNTLG(3,I,IREPX)
@@ -1104,7 +1140,8 @@ C
                         IF (ICOUNT.EQ.LBUF) THEN
                            NBUFCL = NBUFCL + 1
                            CALL DR2WRT(BUF,IBUF4,LBUF,NIBUF,ICOUNT,
-     &                                IATOM,ICOOR,IREPE,0,SPNORB,IPRINT)
+     &                                IATOM,ICOOR,IREPE,0,
+     &                                SRINTS,SPNORB,IPRINT)
                         END IF
                      END IF
                      SOINT = SO(ISOFF2 + jINT)
@@ -1124,7 +1161,8 @@ C
                         IF (ICOUNT.EQ.LBUF) THEN
                            NBUFCL = NBUFCL + 1
                            CALL DR2WRT(BUF,IBUF4,LBUF,NIBUF,ICOUNT,
-     &                                IATOM,ICOOR,IREPE,0,SPNORB,IPRINT)
+     &                                IATOM,ICOOR,IREPE,0,
+     &                                SRINTS,SPNORB,IPRINT)
                         END IF
                      END IF
   510             CONTINUE
@@ -1136,7 +1174,8 @@ C
          ISOFF0 = ISOFF0 + 2*NINTX*NOABCD
   100 CONTINUE
       IF (LAST) CALL DR2WRT(BUF,IBUF4,LBUF,NIBUF,ICOUNT,
-     &                      IATOM,ICOOR,IREPE,1,SPNORB,IPRINT)
+     &                      IATOM,ICOOR,IREPE,1,
+     &                      SRINTS,SPNORB,IPRINT)
       RETURN
       END
 C  /* Deck ds2out */
@@ -1595,7 +1634,8 @@ C
 C        Statistics
 C
 #ifdef DO_NOT_INCLUDE
- hjaaj: INDA is never 0 here; code is copy from UN2WRT. Should be modified and controlled with IPRINT
+ hjaaj: INDA is never 0 here; code is copy from UN2WRT.
+ Should be modified and controlled with IPRINT
          IF (INDA .EQ. 0) THEN
 C           N2WRIT = LBUF*NBUFX(0) + ICOUNT
 C           hjaaj: do all intermediates with integer*8 N2WRIT

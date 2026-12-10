@@ -581,7 +581,7 @@ C     by LABEL and returns the array LABINT and INTREP with the labels
 C     and the symmetry of the desired property. It works only for the 
 C     DIPLEN, DIPVEL, ANGMOM, RPSO and PSO but is not difficult to 
 C     extend it to other properties. The LUNG is an integer that 
-C     contains the real lenght of the LABEL.
+C     contains the real length of the LABEL.
 C
 C     At present it look always in the AOPROPER files but it will be 
 C     easy to generalize this subroutine.

@@ -339,7 +339,7 @@ c       WRITE(LUPRI,*) ' '
 
 C
 C-------------------------------------------
-C     Perform analysis for dipole strenghts.
+C     Perform analysis for dipole strengths.
 C-------------------------------------------
 C
       CALL DCOPY(3*3*NEXCI*NEXCI,WORK(KOSCS2),1,WORK(KTRS),1)

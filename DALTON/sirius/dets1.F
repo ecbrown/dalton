@@ -61,7 +61,7 @@ C  /* Deck cidia4 */
       SUBROUTINE CIDIA4(NAEL,NASTR,IASTR,
      &                  NBEL,NBSTR,IBSTR,
      &                  NORB,DIAG,NDET,NSTASA,NSTASB,
-     &                  MAXSYM,H,
+     &                  MAXSYM,H1_DIAG,
      &                  ISTBAA,ISTBAB,
      &                  ICSYM,XA,XB,SCR,RJ,RK,
      &                  SYMPRO,NSSOA,NSSOB,IOCOC,NOCTPA,NOCTPB,
@@ -70,6 +70,12 @@ C
 C CALCULATE DIAGONAL OF CIMATRIX IN DETERMINANT BASIS
 C RAS VERSION
 C TURBO VERSION
+!
+! Revised May 2020 by Hans Jørgen Aa. Jensen:
+!  split H1_diag in alpha and beta parts. This
+!  is needed to calculate the correct diagonal
+!  for open-shell MC-srDFT and CI-srDFT.
+!
 #include "implicit.h"
 #include "priunit.h"
 C
@@ -79,7 +85,8 @@ C
       DIMENSION IASTR(NAEL,NASTR),IBSTR(NBEL,NBSTR)
       DIMENSION NSTASA(MAXSYM),NSTASB(MAXSYM)
       DIMENSION ISTBAB(MAXSYM),ISTBAA(MAXSYM)
-      DIMENSION H(NORB),DIAG(NDET)
+      DIMENSION H1_DIAG(NORB,2),DIAG(NDET)
+      ! H1_DIAG(:,1) is H1_alpha and H2_DIAG(:,2) is H2_beta
       DIMENSION RJ(NORB,NORB),RK(NORB,NORB)
       DIMENSION XA(NORB),XB(NORB),SCR(2*NORB)
       DIMENSION ICOOS(NOCTPB,NOCTPA,MAXSYM)
@@ -97,25 +104,13 @@ C** 1 : OBTAIN EXCHANGE INTEGRALS (IJ!IJ) IN RK(I,J)
 C              COULOMB  INTEGRALS (II!JJ) IN RJ(I,J)
 C ALREADY IN IN  THIS VERSION
 C
-C** 2 : MODIFY ONE ELECTRON INTEGRALS ACCORDING TO
-C       H(I) -1/2 * SUM(K)K(I,K)
-C
-      DO 100 K = 1, NORB
-        CALL VECSUM(H,H,RK(1,K),1.0D0,-0.5D0,NORB)
-  100 CONTINUE
-C
-C MODIFY BACK ( FOR THE FUN OF IT )
-      DO 101 K = 1, NORB
-        CALL VECSUM(H,H,RK(1,K),1.0D0,+0.5D0,NORB)
-  101 CONTINUE
-C
 C K GOES TO J - K
       CALL VECSUM(RK,RK,RJ,-1.0D0,+1.0D0,NORB**2)
 C
 C
-C**3 DIAGONAL ELEMENTS ACCORDING TO HANDYS FORMULAE ( CORRECTED FOR ERRO
+C** 2 DIAGONAL ELEMENTS ACCORDING TO HANDYS FORMULAE ( CORRECTED FOR ERRORS)
 C
-C   DIAG(IDET) = HII*(NIA+NIB)
+C   DIAG(IDET) = H1_diag(I,1)*NIA + H1_diag(I,2)*NIB
 C              + 0.5 * ( J(I,J)-K(I,J) ) * NIA*NJA
 C              + 0.5 * ( J(I,J)-K(I,J) ) * NIB*NJB
 C              +         J(I,J) * NIA*NJB
@@ -139,7 +134,7 @@ C
 C
        DO 990 IEL = 1, NBEL
          IBEL = IBSTR(IEL,IB)
-         HB = HB + H(IBEL )
+         HB = HB + H1_diag(IBEL,2 )
 C
          DO 980 JEL = 1, NBEL
            RJBB = RJBB + RK(IBSTR(JEL,IB),IBEL )
@@ -163,7 +158,7 @@ C
             X2 = 0.0D0
             DO 890 IEL = 1, NAEL
               IAEL = IASTR(IEL,IA)
-              X1 = X1 + ( H(IAEL )+XB(IAEL) )
+              X1 = X1 + ( H1_diag(IAEL,1 )+XB(IAEL) )
 C
               DO 880 JEL = 1, NAEL
                X2 = X2 + RK(IASTR(JEL,IA),IAEL )

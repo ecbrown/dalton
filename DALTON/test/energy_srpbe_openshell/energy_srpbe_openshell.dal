@@ -1,17 +1,21 @@
+   energy_srpbe_openshell
+   ----------------------
+   Molecule:         H2O
+   Wave Functions:   MCsrDFT (CAS) triplet symmetry 2 (B1) / MINI(Scaled) (Atombasis)
+   Test Purpose:     Check srDFT energy calculations of open-shell CAS-srSCF
+                     with symmetry, with GGA (PBE), with erf 0.4
+
 **DALTON INPUT
 .RUN WAVE FUNCTION
 .DIRECT
-**INTEGRALS
-*TWOINT
-.DOSRINTEGRALS
-.ERF
- 0.4
 **WAVE FUNCTIONS
 .HFSRDFT
-.MP2
+.MP2SRDFT
 .MCSRDFT
 .SRFUN
- SRXPBEGWS SRCPBEGWS
+ SRPBEGWS
+.ERF
+ 0.4
 *SCF INPUT
 .DOUBLY OCCUPIED
  3 1 1 0

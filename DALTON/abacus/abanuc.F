@@ -351,7 +351,7 @@ C     *************************
 C     ***** PRINT SECTION *****
 C     *************************
 C
-      IF (IPRINT .GT. 1) THEN
+      IF (IPRINT .GE. 2) THEN
          CALL HEADER('Nuclear repulsion gradient',-1)
          CALL PRIGRD(GRADNN,CSTRA,SCTRA)
          IF (SECOND) THEN

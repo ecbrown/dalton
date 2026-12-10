@@ -45,7 +45,6 @@ C------------------------------------------------------------------------------
       RADINT = 1.0D-13
       ANGINT = 35
       ANGMIN = 15
-c     LEBMIN is in the common block but is used only internally in make_dftgrid
       DFTADD = .FALSE.
       DFTGRID_DONE = .FALSE.
       srDFTGRID_DONE = .FALSE.

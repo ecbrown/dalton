@@ -358,7 +358,7 @@ C
                      WRITE (LUPRI,'(/A,2I5)') ' ICOOR, ICRD', ICOOR,ICRD
                      CALL AROUND('YMAT in REORT')
                      CALL OUTPUT(YXMAT,1,NORBT,1,NORBT,NORBT,
-     &                           NORBT,1,LUPRI)
+     &                           NORBT,-1,LUPRI)
                   END IF
 C
 C                 ***** Loop over S/K matrices *****
@@ -431,7 +431,7 @@ C
 C
 C     ***** PRINT SECTION *****
 C
-      IF (IPRINT .GT. 1) THEN
+      IF (IPRINT .GE. 2) THEN
          CALL HEADER('Lowest-order reorthonormalization Hessian',-1)
          CALL PRIHES(HESFS1,'CENTERS',CSTRA,SCTRA)
          IF (SOLVNT) THEN

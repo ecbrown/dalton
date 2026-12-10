@@ -260,6 +260,7 @@ C
 #include "inftap.h"
 #include "symmet.h"
 #include "nuclei.h"
+#include "gnrinf.h"
 #include "infpar.h"
 #include "infinp.h"
 #include "taysol.h"
@@ -278,6 +279,7 @@ C
       PARAMETER (D0 = 0.0D0)
       PARAMETER (MXDMAT = 2*MXCOOR)
       LOGICAL   DDFOCK, NOBLK, ZFS2EL, PARHER_IS_OK, PARHER_SAVE
+      LOGICAL   NODV_SAVE, NOPV_SAVE
       INTEGER   IFCTYP(MXDMAT), ISYMDM(MXDMAT)
       DIMENSION ALPGR1(MXPRIM)
       DIMENSION GRADEE_copy(MXCOOR)
@@ -457,6 +459,13 @@ C        ERI can only be used for Hartree-Fock gradients
 C
          DOERI = RUNERI .AND. .NOT. PARHER_IS_OK .AND. NODV .AND. NOPV
      &                  .AND. ITYPE.EQ.2 .AND. MAXDIF .LT. 2
+         IF (SRDFTRUN) DOERI = .FALSE.
+
+         IF (SRDFTRUN .AND. PARHER) THEN
+            write(lupri,'(/A)') ' INFO: PARHER not implemented for '//
+     &      'srDFT - using sequential code. TODO.'
+            PARHER_IS_OK = .FALSE. ! TODO implement later parher for srDFT
+         END IF
 C
          CALL GETDMT(WORK(KDMAT),NDMAT,WORK(KLAST),LWRK,NODC,NODV,
      &               .NOT.DOERI,IPRINT)
@@ -553,6 +562,19 @@ cfrj-end
                IF (IPRINT .GE. 2) CALL TIMER('START ',TIMSTR,TIMEND)
                HFXM0 = HFXMU
                HFXMU = D0
+               HFXFC0 = HFXFAC
+               IF (SRDFTRUN) THEN
+                  IF (SRDFT_SPINDNS .AND. ISPIN .NE. 1) THEN
+                     CALL QUIT('srDFT: spin density not implemented'//
+     &               ' in GRADEE contribution to molecular gradient')
+                  END IF
+                  IF (ABS(ITYPE) .EQ. 5) call quit('TWOEXP ERROR, '//
+     &               'second derivative B-field integrals '//
+     &               'not implemented for srDFT')
+                  SRINTS = .FALSE.
+                  HFXFAC = 1.0D0   ! full exchange for long-range srDFT
+                  DFTADD = .FALSE. ! otherwise TWOINT uses ROKS code
+               END IF
                CALL TWOINT(WORK(KLAST),LWRK,WORK(KHESEE),WORK(KFMAT),
      &                     WORK(KDMAT),NDMAT,ISYMDM,IFCTYP,DUMMY,IDUMMY,
      &                     NUMDIS,1,ITYPE,MAXDIF,0,NODV,NOPV,NOCONT,
@@ -560,21 +582,63 @@ cfrj-end
      &                     RETUR,IDUMMY,I2TYP,WORK(KJSTRS),WORK(KNPRIM),
      &                     WORK(KNCONT),WORK(KIORBS),IDUMMY,IDUMMY,
      &                     DUMMY,DUMMY,DUMMY,DUMMY,.FALSE.)
-               HFXMU = HFXM0
-               IF (HFXMU.NE.D0) THEN
-                  HFXFC0 = HFXFAC
-                  HFXFAC = HFXATT
+               HFXMU  = HFXM0
+               HFXFAC = HFXFC0
+               IF (SRDFTRUN .OR. HFXMU.NE.D0) THEN
+                  IF (IPRINT .GE. 2) THEN
+                     CALL TIMER('lr TWOEXP/TWOINT',TIMSTR,TIMEND)
+                     IF (SRDFTRUN) THEN
+                       KCSTRA = KLAST
+                       KSCTRA = KCSTRA + 9*NUCDEP*NUCDEP
+                       KLAST  = KSCTRA + 9*NUCDEP*NUCDEP
+                       IF (MOLGRD) THEN
+                         CALL HEADER('srDFT long-range'//
+     &                   ' two-electron integral gradient',-1)
+                         CALL PRIGRD(GRADEE,WORK(KCSTRA),WORK(KSCTRA))
+                       END IF
+                       IF (MOLHES) THEN
+                         CALL HEADER('srDFT long-range'//
+     &                   ' two-electron integral Hessian',-1)
+                         CALL PRIHES(WORK(KHESEE),'CENTERS',
+     &                            WORK(KCSTRA),WORK(KSCTRA))
+                       END IF
+                     END IF
+                  END IF
+                  NODV_SAVE = NODV
+                  NOPV_SAVE = NOPV
+                  IF (HFXMU.NE.D0) THEN
+                     HFXFC0 = HFXFAC
+                     HFXFAC = HFXATT
+                     NDMAT_2 = NDMAT
+                  ELSE ! SRDFTRUN nuclear derivatives of short-range Hartree term
+                     SRINTS = .TRUE. ! short-range 2-electron integrals
+                     NODV   = .TRUE. ! WORK(KDMAT) contains DTAO = DCAO + DVAO
+                     NOPV   = .TRUE. ! no 2-electron density matrix for Hartree term
+                     DFTADD = .TRUE. ! use HFXFAC for exchange
+                     JDVMAT = KDMAT + N2BASX
+                     IF (NASHT.GE.1) CALL DAXPY(N2BASX,1.0D0,
+     &                     WORK(JDVMAT),1,WORK(KDMAT),1) ! now DTAO at WORK(KDMAT)
+                     NDMAT_2 = 1
+                     ! after next TWOINT: WORK(KFMAT) = FC_lr + FC_sr
+                     !                    WORK(KFMAT+N2BASX) = FV_lr (not touched)
+                  END IF
                   CALL TWOINT(WORK(KLAST),LWRK,WORK(KHESEE),WORK(KFMAT),
-     &                     WORK(KDMAT),NDMAT,ISYMDM,IFCTYP,DUMMY,IDUMMY,
-     &                     NUMDIS,1,ITYPE,MAXDIF,0,NODV,NOPV,NOCONT,
-     &                     TKTIME,IPRINT,IPRNTA,IPRNTB,IPRNTC,IPRNTD,
-     &                     RETUR,IDUMMY,I2TYP,WORK(KJSTRS),WORK(KNPRIM),
-     &                     WORK(KNCONT),WORK(KIORBS),IDUMMY,IDUMMY,
-     &                     DUMMY,DUMMY,DUMMY,DUMMY,.FALSE.)
+     &                   WORK(KDMAT),NDMAT_2,ISYMDM,IFCTYP,DUMMY,IDUMMY,
+     &                   NUMDIS,1,ITYPE,MAXDIF,0,NODV,NOPV,NOCONT,
+     &                   TKTIME,IPRINT,IPRNTA,IPRNTB,IPRNTC,IPRNTD,
+     &                   RETUR,IDUMMY,I2TYP,WORK(KJSTRS),WORK(KNPRIM),
+     &                   WORK(KNCONT),WORK(KIORBS),IDUMMY,IDUMMY,
+     &                   DUMMY,DUMMY,DUMMY,DUMMY,.FALSE.)
                   HFXFAC = HFXFC0
+                  SRINTS = .FALSE.
+                  NODV   = NODV_SAVE
+                  NOPV   = NOPV_SAVE
+                  IF (IPRINT .GE. 2) THEN
+                     CALL TIMER('sr TWOEXP/TWOINT',TIMSTR,TIMEND)
+                  END IF
+               ELSE IF (IPRINT .GE. 2) THEN ! neither srDFT nor attenuated
+                  CALL TIMER('TWOEXP/TWOINT',TIMSTR,TIMEND)
                END IF
-               IF (IPRINT .GE. 2)
-     &         CALL TIMER('TWOEXP/TWOINT',TIMSTR,TIMEND)
             END IF
 #if defined (VAR_MPI)
             PARHER = PARHER_SAVE
@@ -596,7 +660,7 @@ C
          KLAST  = KSCTRA + 9*NUCDEP*NUCDEP
          IF (KLAST .GT. LWORK) 
      &        CALL STOPIT('TWOLOP','PRINT ',KLAST,LWORK)
-         IF (IPRINT .GT. 0) THEN
+         IF (IPRINT .GE. 2) THEN
             IF (EXPGRA) THEN
                CALL HEADER('Alpha gradient',-1)
                WRITE (LUPRI,'(2X,5F12.8)') (ALPGRD(I),I=1,NPBAS)

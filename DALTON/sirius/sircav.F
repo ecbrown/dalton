@@ -1677,7 +1677,7 @@ C     Se la tessera non e' stata scartata, a questo punto ne troviamo
 C     l'area e il punto rappresentativo
 C
 C
-Clf We label the edges whose lenght is lower than a certain threshold
+Clf We label the edges whose length is lower than a certain threshold
 C
       NVNEGL = 0
       DO I=1,NV

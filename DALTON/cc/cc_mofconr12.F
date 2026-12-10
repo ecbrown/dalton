@@ -723,7 +723,7 @@ c     -----------------------------------
       end do
 
 c     -------------------------------------- 
-c     lenghts for nr1bas over all symmetries
+c     lengths for nr1bas over all symmetries
 c     -------------------------------------- 
       nr2bas = 0
       do isymg = 1, nsym

@@ -242,21 +242,9 @@ C
       ELSE
          IF (MOLHES) THEN
             KHESRL = KLAST
-#if 0
-            IF (DFTRUN) THEN 
-               KDFTSH = KHESRL + MXCOOR*MXCOOR
-               KLAST  = KDFTSH + MXCOOR*MXCOOR
-            ELSE 
-               KDFTSH = KTEST
-               KLAST  = KHESRL + MXCOOR*MXCOOR
-            END IF
-#else
-            KDFTSH = KTEST
             KLAST  = KHESRL + MXCOOR*MXCOOR
-#endif
          ELSE
             KHESRL = KTEST
-            KDFTSH = KTEST
          END IF
       END IF
       LWRK1  = LWORK - KLAST + 1
@@ -389,10 +377,12 @@ C     ******************************************************
 C     Calculate static contribution to dft molecular hessian
 C     ******************************************************
 C
-      IF (MOLHES.AND.DFTRUN) 
-     &           CALL DFTMOLHES(LURD,WORK(KLAST),LWRK1,IPRINT)
-      IF (MOLHES.AND.SRDFTRUN) THEN
-         call quit('ERROR: MOLHES not implemented for srDFT')
+      IF (MOLHES) THEN
+         IF (DFTRUN) THEN
+            CALL DFTMOLHES(LURD,WORK(KLAST),LWRK1,IPRINT)
+         ELSE IF (SRDFTRUN) THEN
+            CALL SRDFT_MOLHES_DRIVER(WORK(KLAST),LWRK1,IPRINT)
+         END IF
       END IF
 C
 C     ******************************************************
@@ -465,7 +455,7 @@ C
          KLAST  = KSCTRA + 9*NUCDEP*NUCDEP
          IF (KLAST .GT. LWRK1) 
      &        CALL STOPIT('RELAX ','TRACOR',KLAST,LWRK1)
-         IF (MOLHES .AND. .NOT. DOTRPL) THEN
+         IF (MOLHES .AND. .NOT. DOTRPL .AND. IPRINT .GE. 2) THEN
             CALL HEADER('Relaxation part of Hessian',-1)
             CALL PRIHES(WORK(KHESRL),'CENTERS',
      &                  WORK(KCSTRA),WORK(KSCTRA))
@@ -656,6 +646,8 @@ CHJ Sep 2001 end
       END IF
       IF (DOSEL .OR. SYMTST) THEN
          DIFMAX = D0
+         IMX    = 0
+         JMX    = 0
          DO 300 I = 1, NOP
             DO 400 J = 1, I - 1
                DIF = ABS(REL(I,J) - REL(J,I))
@@ -673,7 +665,8 @@ CHJ Sep 2001 end
             CALL HEADER('Relaxation matrix after averaging',-1)
             CALL OUTPUT(REL,1,NOP,1,NOP,NOP,NOP,1,LUPRI)
             WRITE (LUPRI,'(A,1P,D16.8)') ' Largest deviation:', DIFMAX
-            WRITE (LUPRI,'(A,2I5)')      ' Element:          ', IMX,JMX
+            IF (IMX .NE. 0)
+     &      WRITE (LUPRI,'(A,2I5)')      ' Element:          ', IMX,JMX
          END IF
       END IF
       RETURN

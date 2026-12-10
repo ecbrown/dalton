@@ -1,0 +1,9 @@
+BASIS
+STO-3G
+
+
+AtomTypes=2 Charge=0 Angstrom NoSymmetry
+Charge=3.0 Atoms=1
+Li   0.000000    0.000000   0.000000
+Charge=1.0 Atoms=1
+H    1.400000    0.000000   0.000000

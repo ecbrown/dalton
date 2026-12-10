@@ -217,6 +217,7 @@ C
 C              (moved here June 09, because LMULBS used in READIN
 C              (renamed from .AUXBAS) /hjaaj
                   LMULBS = .TRUE.
+               GO TO 100
    13          CONTINUE ! .NOMOVE
 C setting NOMOVE to true disables redefinition of coordinates for automatically
 C determined symmetry

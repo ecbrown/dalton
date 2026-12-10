@@ -38,6 +38,18 @@ a print level of at least 2 is needed in the \Sec{PARALLEL} submodule.
 \begin{description}
 %\item[\Key{ABACUS}] Alternative keyword to \verb|.PROPERTIES|. Obsolete, do not use.
 
+\item[\Key{2TRATYPE}]\verb| |\newline
+\verb|READ (LUCMD,*) FCKTRA_TYPE|
+
+Select the two-electron integral transformation, mainly for debugging and
+development:
+a negative value selects the old integral transformation;
+0 the ``new'' integral transformation (as \Key{NEWTRA});
+1 the standard Fock-matrix based transformation (as \Key{FCKTRA});
+2 \Key{FCKTRA} not parallel, even in parallel calculations;
+3 \Key{FCKTRA} not parallel, with Coulomb-only integrals on the \verb|AO2_JINT| file;
+4 \Key{FCKTRA} not parallel, without use of the \verb|AO2_JINT| file.
+
 \item[\Key{CHOLES}] The calculation will use Cholesky decomposed two-electron
 integrals~\cite{choint}\index{Cholesky decomposition-based methods} where implemented.
 At present, the use of decomposed integrals is only implemented for calculation of energy and
@@ -74,6 +86,16 @@ integral indices~\cite{directCC}.
 
 \item[\Key{DOUGLAS-KROLL}] Include scalar relativistic effects by using the
 Douglas-Kroll-Hess second-order (DKH2) transformed one-electron potential and kinetic energy Hamiltonian.
+
+\item[\Key{EXTPCM}] Include solvent effects with the polarizable continuum model
+as implemented in the external PCMSolver library\index{PCMSolver}\index{PCM!PCMSolver}.
+Only available if \dalton\ has been built with PCMSolver.
+The PCMSolver input file (extension \verb|.pcm|) is given to the \verb|dalton| script
+as an additional file (option \verb|-pcm|).
+Further options may be given in the \Sec{EXTPCM} input section:
+\Key{PRINT} (followed by a line with the print level),
+\Key{FASTINT} (use the alternative charge-attraction integral routines), and
+\Key{SEPARATE} (split potentials and polarization charges in nuclear and electronic parts).
 
 \item[\Key{FDE}] activates the use of frozen density embedding (FDE) to include environment effects
 (See Chapter~\ref{ch:fde-embedding} for an introduction to FDE). Further options may be specified via
@@ -196,6 +218,8 @@ PE/PDE potential. See further input options
 in the \Sec{PELIB} input section (see subsection~\ref{subsec:pelib}). See
 Chapter~\ref{ch:embedding} for an introduction to PE and PDE calculations.
 
+\item[\Key{PEQM}] Deprecated alternative to \Key{PELIB}.
+
 \item[\Key{PRIERR}]\verb| |\newline
 \verb|READ (LUCMD, *) IPRERR|
 \index{error print level} \index{print level!error}
@@ -237,6 +261,14 @@ Invoke the modules {\her} and {\sir} for a single point energy calculation.
 %\item[\Key{RUNRSP}] Alternative keyword to \verb|.RUN RESPONSE|. Obsolete, do not use.
 
 %\item[\Key{RUNSIR}] Alternative keyword to \verb|.RUN WAVE FUNCTIONS|. Obsolete, do not use.
+
+\item[\Key{THRRED}]\verb| |\newline
+\verb|READ (LUCMD,*) THR_REDFAC|
+
+Multiply most convergence thresholds (for example of the SCF, MCSCF, DFT integration,
+and the linear and nonlinear response equations) by the factor \verb|THR_REDFAC|,
+in order to check which digits of the results are affected by the convergence
+thresholds. Must be larger than $10^{-10}$. Default: thresholds are not scaled.
 
 \item[\Key{TOTSYM}] Consider only totally symmetric
 perturbations\index{symmetry!only totally symmetric perturbations}.
@@ -325,6 +357,17 @@ Molecular Hessians will be calculated at every
 geometry. The level-shifted Newton method and
 Cartesian coordinates\index{Cartesian coordinates} are used. Identical
 to specifying the keywords \Key{NEWTON} and \Key{CARTES}.
+
+\item[\Key{ADDCRD}]\verb| |\newline
+\verb|READ (LUCMD,*) NADD|\newline
+\verb|DO I = 1, NADD|\newline
+\verb|   READ (LUCMD,*) (IADDCR(I,J), J = 1, 4)|\newline
+\verb|END DO|
+
+Add \verb|NADD| (between 1 and 10) internal coordinates to the redundant internal
+coordinates. Each coordinate is given by the indices of the atoms defining it:
+two atoms for a bond, three for an angle, four for a dihedral angle; unused
+indices are given as zero. Only has effect with redundant internal coordinates.
 
 \item[\Key{BAKER}]
 Activates the convergence criteria of Baker \cite{Baker}. The minimum
@@ -551,6 +594,11 @@ using a quartic polynomial. By default this
 is turned off, as there seems to be no gain in efficiency. Can only be
 used for minimizations.
 
+\item[\Key{LOOSE}]
+Set the thresholds for the root-mean-square gradient and step to $10^{-4}$
+(the thresholds for the largest elements are 1.5 times larger).
+Only has effect together with \Key{NATNRM}, and cannot be combined with \Key{GRADIE} or \Key{STEP T}.
+
 \item[\Key{M-BFGS}]
 A list of old geometries and gradients are kept. At each new point,
 displacements and gradient difference for the last few steps are
@@ -578,6 +626,11 @@ Default value is 25.
 Read maximum number of rejected steps\index{rejected geometry step}\index{geometry optimization!rejected step}
 in each iterations, default is 3.
 
+\item[\Key{MEDIUM}]
+Set the thresholds for the root-mean-square gradient and step to $10^{-5}$
+(the thresholds for the largest elements are 1.5 times larger).
+Only has effect together with \Key{NATNRM}, and cannot be combined with \Key{GRADIE} or \Key{STEP T}.
+
 \item[\Key{MODE}]\verb| | \newline
 \verb|READ(LUCMD,*) NSPMOD|
 
@@ -593,6 +646,16 @@ Determine a new model molecular Hessian (see \Key{INIMOD})
 at every geometry without doing any updating. The model is thus used
 in much the same manner as an exact molecular Hessian, though it is obviously
 only a relatively crude approximation to the analytical molecular Hessian.
+
+\item[\Key{NATNRM}]
+Use the alternative convergence criteria intended for larger molecules: the
+root-mean-square (RMS) gradient, the largest gradient element, the RMS step and the
+largest step element must all be below their thresholds. The default threshold for the
+RMS gradient and RMS step is $10^{-5}$, and the thresholds for the largest elements are
+1.5 times the RMS thresholds. The RMS thresholds may be set with \Key{GRADIE} and
+\Key{STEP T}, or with one of \Key{VLOOSE}, \Key{LOOSE}, \Key{MEDIUM}, \Key{TIGHT}, and
+\Key{VTIGHT}. Ignored if \Key{BAKER} is specified.
+See also Chapter~\ref{ch:geometrywalks}.
 
 \item[\Key{NEWTON}]
 Specifies that a second-order Newton method should be used for\index{geometry optimization!second-order}
@@ -610,6 +673,11 @@ usually speeds up the geometry optimization slightly. \Key{NOAUX}
 turns this off. For saddle point optimizations and constrained
 geometry optimization this is off by default (cannot be switched on).
 
+\item[\Key{NOADDA}]
+Only has effect when using redundant internal coordinates. Do not add the extra
+angle coordinates that are added by default for (nearly) linear bond angles
+(175 degrees or more).
+
 \item[\Key{NOBREA}]
 Disables breaking of symmetry\index{symmetry!breaking}\index{geometry optimization!symmetry breaking}.
 The geometry will be optimized within the given symmetry, even if a non-zero molecular Hessian
@@ -624,6 +692,9 @@ angles. Not too useful, but may be used if one wants to limit the
 number of internal coordinates. Constrained geometry optimizations can
 sometimes benefit from having all dihedral angles removed (assuming no
 dihedral angles needs to be frozen).
+
+\item[\Key{NOHESWR}]
+Do not write the molecular Hessian to the file \verb|DALTON.HES|.
 
 %\item[\Key{NOREIN}]
 %When first-order methods are used, the
@@ -683,6 +754,11 @@ update formula should be used for optimization.
 Specifies that a first-order method with the rank one update\index{rank one update}\index{molecular Hessian update!rank one}\index{molecular Hessian update!MS}\index{molecular Hessian update!SR1}
 formula should be used for optimization. This updating is also
 referred to as symmetric rank one (SR1) or Murtagh-Sargent (MS).
+
+\item[\Key{RREDUN}]
+Only has effect when using redundant internal coordinates. Reduce the redundancy
+by removing some of the dihedral angles, if there are at least 10 dihedral angles
+and they make up at least one third of the internal coordinates.
 
 \item[\Key{REDINT}]
 Specifies that redundant internal coordinates\index{redundant internal coordinates}\index{coordinate system!redundant internal coordinates}
@@ -796,6 +872,11 @@ second-order\index{second-order geometry optimization} methods and when the
 keyword \Key{NOBREA} is not present. The default value of this
 threshold is $5.0\cdot 10^{-3}$.
 
+\item[\Key{TIGHT}]
+Set the thresholds for the root-mean-square gradient and step to $10^{-6}$
+(the thresholds for the largest elements are 1.5 times larger).
+Only has effect together with \Key{NATNRM}, and cannot be combined with \Key{GRADIE} or \Key{STEP T}.
+
 \item[\Key{TR FAC}]\verb| | \newline
 \verb|READ(LUCMD,*) TRSTIN, TRSTDE|
 
@@ -844,6 +925,11 @@ writing a VRML file of the molecular geometry. {\em{No optimization
 will be performed when this keyword is given}}. See also related
 keywords \Key{VR-BON}, \Key{VR-COR}, \Key{VR-EIG} and \Key{VR-VIB}.
 
+\item[\Key{VLOOSE}]
+Set the thresholds for the root-mean-square gradient and step to $10^{-3}$
+(the thresholds for the largest elements are 1.5 times larger).
+Only has effect together with \Key{NATNRM}, and cannot be combined with \Key{GRADIE} or \Key{STEP T}.
+
 \item[\Key{VRML}]
 Specifies that the molecule should be
 visualized\index{visualization}\index{VRML}. VRML files describing
@@ -884,6 +970,11 @@ mode vectors (the mass-weighted eigenvectors). These are written to
 the files \verb|norm_###.wrl|. Keyword only has effect when a
 vibrational analysis has been requested.
 
+\item[\Key{VTIGHT}]
+Set the thresholds for the root-mean-square gradient and step to $10^{-7}$
+(the thresholds for the largest elements are 1.5 times larger).
+Only has effect together with \Key{NATNRM}, and cannot be combined with \Key{GRADIE} or \Key{STEP T}.
+
 \end{description}
 
 
@@ -920,6 +1011,12 @@ Specify the print level for the parallel control routines in a parallel calculat
 A print level of at least 2 is needed in order to be able to evaluate the
 parallel efficiency\index{parallel efficiency}. A complete
 timing for all nodes will be given if the print level is 4 or higher.
+
+\item[\Key{RMA-MD}]\verb| |\newline
+Use the remote memory access (RMA) model with MPI shared-memory windows for the
+density and Fock matrices in the parallel direct Fock-matrix construction in {\her}.
+With this option, the first MPI process on each shared-memory node gets the same amount of
+work memory as the master. Experimental.
 \end{description}
 
 \subsection{Polarizable embedding model: \Sec{PELIB}}
@@ -1211,6 +1308,33 @@ Defines the solvent radius.
 \verb|READ (LUCMD, *) IPRPCM|\verb| |\newline
 Print level for the PCM calculation (default 0).
 
+\item[\Key{RET}]\verb| |\newline
+\verb|READ (LUCMD, *) RET|\verb| |\newline
+Minimum radius of the spheres added in the cavity generation (default 0.2).
+
+\item[\Key{ICOMPCM}]\verb| |\newline
+\verb|READ (LUCMD, *) ICOMPCM|\verb| |\newline
+Renormalization of the apparent surface charges (default 0, no renormalization):
+1: correction proportional to the tessera areas; 2 and 3: equal correction on each tessera.
+
+\item[\Key{NON-EQ}]\verb| |\newline
+Non-equilibrium solvation (the optical dielectric constant is used for the fast part of the solvent response).
+
+\item[\Key{NPCMMT}]\verb| |\newline
+\verb|READ (LUCMD, *) NPCMMT|\verb| |\newline
+Correction of the PCM matrices: 0: no correction, 1: correction of the DI and SI matrices (default),
+2: correction of the DI, SI, and C matrices.
+
+\item[\Key{LOCFLD}]\verb| |\newline
+Include local field effects (cavity field) in response calculations.
+
+\item[\Key{OUTFLD}]\verb| |\newline
+Include local field effects for sum-frequency generation
+(Mizrahi and Sipe, Phys.~Rev.~B \textbf{34}, 3700 (1986)); implies \Key{LOCFLD}.
+
+\item[\Key{NEWQR}]\verb| |\newline
+Use the newer quadratic response routine with PCM.
+
 \end{description}
 
 \subsection{The PCM cavity: \Sec{PCMCAV}}
@@ -1253,6 +1377,13 @@ contribution, and radii = R(van der Waals) for the cavitation.
 \verb|  READ (LUCMD, *) XE(I),YE(I),ZE(I)|\verb| |\newline
 \verb|END DO|\newline
 xyz coordinates of the center of cavity spheres, given in \angstrom{}.
+
+\item[\Key{OLDCEN}]\verb| |\newline
+Use the old definition of the tessera centres (average of the vertices).
+
+\item[\Key{RWCAV}]\verb| |\newline
+\verb|READ (LUCMD, *) NRWCAV|\verb| |\newline
+1: read the cavity from file; 2: write the cavity to file (default 0: neither).
 
 \end{description}
 
@@ -1374,6 +1505,13 @@ calculations of Raman intensities and optical activity\index{Raman
 appear in the \Sec{WALK} section.
 
 \begin{description}
+\item[\Key{ACCURA}]
+Use a five-point formula, with four displaced geometries ($\pm$ one and two times
+the step length), instead of the default three-point formula for the numerical
+property derivatives along the normal coordinates in vibrational averaging
+(\Key{VIBAVE}) and normal-mode property derivative calculations.
+See also Chapter~\ref{ch:vibave}.
+
 \item[\Key{ANHARM}]
 Requests that a determination of the cubic force field is to be determined.
 By default this is done calculating numerical derivatives of analytical
@@ -1693,6 +1831,10 @@ The directives in this section extend or modify the reading of the molecule geom
 specifications in the "\verb|.mol|" input file (internally \molinp).
 
 \begin{description}
+\item[\Key{ANGSTROM}]
+The atomic coordinates in the \molinp\ file are in \angstrom{},
+also if this is not specified in the \molinp\ file.
+
 \item[\Key{CM FUN}]\verb| |\newline
 \verb|READ (LUCMD,*) LCMMAX, CMSTR, CMEND|
 
@@ -1739,6 +1881,12 @@ No charge of the ion-core is required for these functions.
 If no center named \verb|X| is present in the \molinp\ file,
 this input will be ignored.
 
+\item[\Key{EXPONE}]\verb| |\newline
+\verb|READ (LUCMD,*) LRNUCEXP|
+
+Use \verb|LRNUCEXP| as the exponent of the Gaussian nuclear charge distribution for all
+nuclei. Only has effect with the Gaussian nuclear model (\Key{NUCMOD} = 2).
+
 \item[\Key{MAXPRI}]\verb| |\newline
 \verb|READ (LUCMD,*) MAXPRI|
 
@@ -1761,6 +1909,10 @@ Do not rotate the molecule after automatic symmetry detection to get maximum sym
 Choose nuclear model.
 A 1 corresponds to a point nucleus (which is the default in Dalton),
 and 2 corresponds to a Gaussian distribution model (which is the default in the Dirac program, \url{http://diracprogram.org}).
+
+\item[\Key{ONLYOV}] Stop after the calculation of the overlap integrals.
+For the QM/MM (\Sec{QM3}) model: the overlap integrals between the QM and MM
+basis functions are written to files.
 
 \item[\Key{PRINT}]\verb| |\newline
 \verb|READ (LUCMD,*) IPREAD|
@@ -1809,6 +1961,11 @@ selected first- and second-order molecular properties.
 
 \begin{description}
 
+\item[\Key{C4FORC}]\verb| |\newline
+Read the molecular Hessian from the file \verb|FCM| written by the CFOUR program
+instead of from \verb|DALTON.HES|. In vibrational averaging of properties,
+the cubic force field is also read from the CFOUR file \verb|cubic|.
+
 \item[\Key{DISPLACEMENT}]\verb| |\newline
 \verb|READ (LUCMD,*) DISPLC|
 
@@ -1844,6 +2001,14 @@ the calculated molecular Hessian matrix.
 \item[\Key{MANUAL}]\verb| |\newline
 Dump each individual geometry input file to the \verb|DALTON.OUT|
 file. Primarily of interest for debugging purposes.
+
+\item[\Key{MIDAS}]\verb| |\newline
+Write an operator file \verb|DALTON.MOP| with the force field for the MidasCpp
+program. Only implemented for normal coordinates (\Key{NORMAL}).
+See also \Key{THRMID}.
+
+\item[\Key{MINOUT}]\verb| |\newline
+Minimal output: the third derivatives (cubic force field) are not printed.
 
 \item[\Key{NORMAL}]\verb| |\newline
 Using this keyword the numerical differentiation will be carried out
@@ -1914,6 +2079,13 @@ axis needs to be set to the z-axis in the .mol file. Additional
 generating elements needs to be the x-axis for a C2 rotation, and the
 xy plane for a mirror plane. The current implementation only allows
 for symmetry use, when differentiating from energies.
+
+\item[\Key{THRMID}]\verb| |\newline
+\verb|READ (LUCMD,*) THRMID|
+
+Threshold for the terms written to the MidasCpp operator file (\Key{MIDAS}):
+terms smaller than \verb|THRMID| relative to the largest harmonic term are not
+written. Default is $10^{-15}$.
 
 \item[\Key{TEST N}]\verb| |\newline
 Test if the normal coordinates used for calculated geometrical

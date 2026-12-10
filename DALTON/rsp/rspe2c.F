@@ -1566,13 +1566,14 @@ C
 C
       KFREE = 1
       LFREE = LWRK
-      CALL MEMGET('REAL',KISOL,KZYVAR,WRK,KFREE,LFREE)
-      CALL MEMGET('REAL',KJSOL,KZYVAR,WRK,KFREE,LFREE)
+      CALL MEMGET2('REAL','ISOL',KISOL,KZYVAR,WRK,KFREE,LFREE)
+      CALL MEMGET2('REAL','JSOL',KJSOL,KZYVAR,WRK,KFREE,LFREE)
       KJRES = KJSOL
-      KGP   = KFREE
+      KGP   = KFREE ! cannot be allocated with MEMGET2 because GETGPV uses it also as scratch
       LWRKGP= LWRK  - KGP
       KWRK1 = KGP   + KZYVAR
-      IF (KWRK1 .GT. LWRK) CALL ERRWRK('LRSOPR',-(KWRK1-1),LWRK)
+      LWRK1 = LWRK  - KWRK1
+      IF (KWRK1 .GT. LWRK) CALL ERRWRK('LRSOPR',-LWRK1,LWRK)
 C
       CALL HEADER('Final output of second order properties from'//
      &            ' linear response',-1)
@@ -1600,7 +1601,7 @@ C
             JST = IOP
          END IF
          CALL GETGPV(LBLLR(KSYMOP,IOP),FC,DUMMY,CMO,UDV,PV,XINDX,ANTSYM,
-     *               WRK(KGP),LWRKGP)
+     &               WRK(KGP),LWRKGP)
          DO 200 IFREQ = 1,NFREQ
             IFRSOL = (IOP-1)*NFREQ*2 + (IFREQ-1)*2 + 1
             CALL READDX(LURSP2,IFRSOL,IRAT*KZYVAR,WRK(KISOL))
@@ -1608,7 +1609,7 @@ C
                JFRSOL = (JOP-1)*NFREQ*2 + (IFREQ-1)*2 + 1
                CALL READDX(LURSP2,JFRSOL,IRAT*KZYVAR,WRK(KJSOL))
                SOPR(IFREQ,IOP,JOP) =
-     *            DDOT(KZYVAR,WRK(KGP),1,WRK(KJSOL),1)
+     &            DDOT(KZYVAR,WRK(KGP),1,WRK(KJSOL),1)
                IF (IOP.NE.JOP) THEN
                   IF (SOPRSY) THEN
                      WRITE(LUPRI,'(/A/A,1P,D15.7,A/,A,3X,A,D15.7)')
@@ -1622,11 +1623,24 @@ C
                   SOPR(IFREQ,IOP,JOP) = SOPR(IFREQ,IOP,JOP)
      *                 - DDOT(KZYVAR,WRK(KISOL),1,WRK(KJRES),1)
                END IF
- 300        CONTINUE
- 200     CONTINUE
- 100  CONTINUE
+ 300        CONTINUE ! JOP
+!           calculate average excitation energy for this solution vector
+!           if static property
+            IF ( abs(FREQ(IFREQ)).LT.DTOL ) THEN
+               FE2F = SOPR(IFREQ,IOP,IOP)
+               CALL GET_S2V(WRK(KGP),WRK(KJSOL),UDV,XINDX,
+     &            WRK(KWRK1),LWRK1)
+               FS2F =
+     &            DDOT(KZYVAR,WRK(KGP),1,WRK(KJSOL),1)
+               DeltaE_av = FE2F / FS2F
+               WRITE(LUPRI,'(/3A,1P,D15.7,A,D15.7,A,D15.7,A)')
+     &         ' Average excitation energy for property ',
+     &         LBLLR(KSYMOP,IOP),' :',DeltaE_av,' = ',FE2F,' / ',FS2F
+            END IF
+ 200     CONTINUE ! IFREQ
+ 100  CONTINUE ! IOP
       DO 500 IFREQ = 1,NFREQ
-         IF ( FREQ(IFREQ).LT.DTOL ) THEN
+         IF ( abs(FREQ(IFREQ)).LT.DTOL ) THEN
             WRITE(LUPRI,'(/A/)')
      *      '@ FREQUENCY INDEPENDENT SECOND ORDER PROPERTIES'
          ELSE
@@ -1673,9 +1687,10 @@ C JK
                   CALL GOZHSO(IOP,JOP,XPROP)
                END IF
  600        CONTINUE
- 400     CONTINUE
+ 400     CONTINUE ! IOP
          if (elweak) call printelweak(nop,sopr,ksymop)
- 500  CONTINUE
+ 500  CONTINUE ! IFREQ
+      CALL MEMREL('LRSOPR',WRK,1,1,KFREE,LFREE)
       RETURN
       END
 C  /* Deck orbdia */
@@ -4953,6 +4968,49 @@ C     Calculate S[2] * RD where we use RD_Y = -RD_Z
       END IF
       CALL DAXPY(KZVAR,D1,WRK(KS2LIN),1,WRK(KS2LIN+KZVAR),1)
       CALL DCOPY(KZVAR,WRK(KS2LIN+KZVAR),1,WRK(KS2LIN),1)
+      RETURN
+      END
+C  /* Deck get_s2v */
+      SUBROUTINE get_s2v(v,S2v,UDV,XINDX,WRK,LWRK)
+!
+! Purpose: retrun S2v = S[2] * v
+!
+! Based on RDS2 and RSPNEX - hjaaj May 2020
+
+      implicit none
+
+      real*8  :: v(*), S2v(*), UDV(*), XINDX(*), WRK(*)
+      integer :: LWRK
+!
+! Used from common blocks:
+! dummy.h  : vdummy
+! infrsp.h :
+! wrkrsp.h : KZYVAR, ...
+
+#include "dummy.h"
+#include "infrsp.h"
+#include "wrkrsp.h"
+
+      integer :: KFREE, LFREE, KVORB, i
+
+      KFREE = 1
+      LFREE = LWRK
+      CALL MEMGET2('REAL','v_orb',KVORB,KZYWOP,WRK,KFREE,LFREE)
+C     Calculate S[2] * v
+      CALL DZERO(S2v,KZYVAR)
+      IF ( KZCONF .GT. 0 ) THEN
+         DO i = 1, KZCONF
+            S2v(      i) =  v(      i)     ! unit metric
+            S2v(KZVAR+i) =  v(KZVAR+i)     ! unit metric
+         END DO
+      END IF
+      IF ( KZWOPT.GT.0 ) THEN
+         CALL DCOPY(KZWOPT,v(1+KZCONF),1,WRK(KVORB),1)
+         CALL DCOPY(KZWOPT,v(1+KZVAR+KZCONF),1,WRK(KVORB+KZWOPT),1)
+         call dscal(kzwopt,-1.0d0,WRK(KVORB+KZWOPT),1)
+         CALL RSPSLI(0,1,VDUMMY,WRK(KVORB),UDV,
+     *               S2v,XINDX,WRK(KFREE),LFREE)
+      ENDIF
       RETURN
       END
 C  /* Deck rspres */

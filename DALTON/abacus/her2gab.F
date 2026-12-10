@@ -671,7 +671,7 @@ c     HKABCD = FMULT(IAND(MULAB,MULCD)). /Feb 19 1998 - jth
       DOXYZ(2) = DOY
       DOXYZ(3) = DOZ
 C
-      INTS = .FALSE.
+      INTS = .FALSE. ! will be set true if in CAOINT if any integrals calculated
 C
       ICENTA = -1
       ICENTB = -2
@@ -738,7 +738,7 @@ c the total contribution is zero).  /jan.98-hjaaj,jth
          NSYMS = 0
          DO 200 ISYMS = 0, MAXOPR
          IF (IAND(ISYMS,IOR(MULC,MULD)) .EQ. 0) THEN
-           IF(IJOB.EQ.0) THEN
+           IF(IJOB.EQ.0) THEN ! integrals in AO basis
              IF(ISYMS.NE.ISYMR) THEN
                GOTO 200
              ELSE
@@ -773,7 +773,7 @@ C
             END IF
             DO 300 ISYMT = 0, MAXOPR
             IF (IAND(ISYMT,IOR(MULAB,MULCD)) .EQ. 0) THEN
-              IF(IJOB.EQ.0) THEN
+              IF(IJOB.EQ.0) THEN ! integrals in AO basis
                 IF(ISYMT.NE.0) GOTO 300
               ENDIF
               ISYMTS = IEOR(ISYMT,ISYMS)
@@ -917,7 +917,7 @@ C            ********************************
 C            ***** Process AO integrals *****
 C            ********************************
 C
-             IF(IJOB.EQ.0) THEN
+             IF(IJOB.EQ.0) THEN ! integrals in AO basis
                 IF (MAXDER.EQ.0) THEN
                    CALL GAOGAT(GABM,WORK(KAOINT),DUMMY,
      &                         NCCINT,NINTYP,IORBSH,HKABCD,
@@ -949,7 +949,7 @@ C     ***** Process SO integrals *****
 C     ********************************
 C
   400 CONTINUE
-      IF (IJOB.EQ.1.AND.INTS) THEN
+      IF (IJOB.EQ.1.AND.INTS) THEN ! integrals in SO basis
 CTROND Legg inn utpaking av integraler her !!!!!
 C
 C        A) Undifferentiated integrals

@@ -40,8 +40,8 @@ C     variables for SRCPBERI
 C     general variables
       character, intent(in) :: SRFTMP*80
       logical :: SETXFUN, SETCFUN
-      integer, parameter :: NXTABLE=21, NCTABLE=36, NXCTABLE=7, maxfld=3
-      integer :: lenfld(maxfld), I, J, IXWINT, ICWINT, nfld
+      integer, parameter :: NXTABLE=20, NCTABLE=33, NXCTABLE=7, maxfld=3
+      integer :: lenfld(maxfld), I, J, IXWINT, ICWINT, Nfld
       character(len=23) :: XTABLE(NXTABLE), CTABLE(NCTABLE),
      &                     XCTABLE(NXCTABLE), SRXCFUN, fields(maxfld)
       DATA XCTABLE/'SRLDA                  ','SRPBEGWS               ', ! 1:2
@@ -57,8 +57,7 @@ C     general variables
      &             'SRXPBERI               ','SRXPBEGWS              ', ! 13:14
      &             'LXLDAS                 ','LXLDA                  ', ! 15:16
      &             'LXPBEGWS               ','LXBCK                  ', ! 17:18
-     &             'SRXLDA_C               ','SRXTPSS                ', ! 19:20
-     &             'LRCWPBE                '/                           ! 21:22
+     &             'SRXTPSS                ','LRCWPBE                '/ ! 19:20
       DATA CTABLE /'NULL                   ','SRCLDA                 ', ! 1:2
      &             'SRCGGA                 ','SRCMULO_A              ', ! 3:4
      &             'SRLYPT                 ','SRCWIB                 ', ! 5:6
@@ -66,36 +65,35 @@ C     general variables
      &             'SRCWI4                 ','SRCPBETCS              ', ! 9:10
      &             'SRCPBETCSJ             ','SRCPBERI               ', ! 11:12
      &             'SRCPBELO               ','SRCPBEWI               ', ! 13:14
-     &             'SRCPBEGWSC             ','SRCLDA_S               ', ! 15:16
-     &             'SRCMULO_B              ','SRCMULO_C              ', ! 17:18
-     &             'SRCMULO_D              ','SRCMULO_E              ', ! 19:20
-     &             'SRCMDLDA               ','LNSCLDAS               ', ! 21:22
-     &             'LNSCLDA                ','LSCLDA                 ', ! 23:24
-     &             'LNSCPBEGWS             ','LSCPBEGWS              ', ! 25:26
-     &             'LNCLYP                 ','LSCLYP                 ', ! 27:28
-     &             'SRCLYPRI               ','SRCPBEGWS              ', ! 29:30
-     &             'SRCLDA_C               ','SRCTPSS                ', ! 31:32
-     &             'CPBE                   ','SRCVWN5                ', ! 33:34
-     &             'SRCPW92                ','CVWN5                  '/ ! 35:36
+     &             'SRCMULO_B              ','SRCMULO_C              ', ! 15:16
+     &             'SRCMULO_D              ','SRCMULO_E              ', ! 17:18
+     &             'SRCMDLDA               ','LNSCLDAS               ', ! 19:20
+     &             'LNSCLDA                ','LSCLDA                 ', ! 21:22
+     &             'LNSCPBEGWS             ','LSCPBEGWS              ', ! 23:24
+     &             'LNCLYP                 ','LSCLYP                 ', ! 25:26
+     &             'SRCLYPRI               ','SRCPBEGWS              ', ! 27:28
+     &             'SRCTPSS                ','CPBE                   ', ! 29:30
+     &             'SRCVWN5                ','SRCPW92                ', ! 31:32
+     &             'CVWN5                  '/                           ! 33
 
 C K. Sharkas and J. Toulouse beg
 C List of lambda-dependent complement density functionals for linear separation of the electron-electron interaction.
 C K. Sharkas, A. Savin, H. J. Aa. Jensen, J. Toulouse, J. Chem. Phys. 137, 044104 (2012)
 C
 C Complement exchange functionals:
-C LXLDA: lambda-dependent exchange LDA
-C LXLDAS: lambda-dependent exchange LDA with spin density
-C LXPBEGWS: lambda-dependent exchange PBE (from srPBEGWS at mu=0)
-C LXBCK: lambda-dependent exchange B88
+C LXLDA:      lambda-dependent exchange LDA
+C LXLDAS:     lambda-dependent exchange LDA with spin density
+C LXPBEGWS:   lambda-dependent exchange PBE (from srPBEGWS at mu=0)
+C LXBCK:      lambda-dependent exchange B88
 C
 C Complement correlation functionals:
-C LSCLDA: lambda-dependent correlation LDA with density scaling
-C LNSCLDA: lambda-dependent correlation LDA without density scaling
-C LNSCLDAS: lambda-dependent correlation LDA without density scaling with spin density
-C LSCPBEGWS: lambda-dependent correlation PBE (from srPBEGWS at mu=0) with density scaling
+C LSCLDA:     lambda-dependent correlation LDA with density scaling
+C LNSCLDA:    lambda-dependent correlation LDA without density scaling
+C LNSCLDAS:   lambda-dependent correlation LDA without density scaling with spin density
+C LSCPBEGWS:  lambda-dependent correlation PBE (from srPBEGWS at mu=0) with density scaling
 C LNSCPBEGWS: lambda-dependent correlation PBE (from srPBEGWS at mu=0) without density scaling
-C LSCLYP: lambda-dependent correlation LYP with density scaling
-C LNCLYP: lambda-dependent correlation LYP without density scaling
+C LSCLYP:     lambda-dependent correlation LYP with density scaling
+C LNCLYP:     lambda-dependent correlation LYP without density scaling
 C
 C See in herdrv.F for how to activate the scaling of the two-electron integrals by lambda.
 C
@@ -107,35 +105,49 @@ C C K. Sharkas and J. Toulouse end
       ICWINT = 0
       mu_0   = -1.0D0
 
+C     set some srdft defaults (variables in dftcom.h)
+      SRDFT_ONTOP   = .FALSE.
+
 C Cut string SRFTMP
-      call CUT_INTO_FIELDS(SRFTMP, ' ', maxfld, fields, lenfld, nfld)
+
       SRDFT_ONTOP = .FALSE. ! not implemented yet
-      IF (nfld .EQ. 1) THEN
+      call CUT_INTO_FIELDS(SRFTMP, ' ', maxfld, fields, lenfld, Nfld)
+      IF (NFld .LE. 0) THEN
+          WRITE(LUPRI,'(//A/A/2A)') ' FATAL INPUT ERROR, '//
+     &  'invalid specification of short range functionals.',
+     &  ' Both an exchange and a correlation functional must be given.',
+     &  ' Input line: ',SRFTMP
+          WRITE(LUPRI,'(/A/,(5X,A))') ' Known exchange functionals:',
+     &       (XTABLE(I),I=1,NXTABLE)
+          WRITE(LUPRI,'(/A/,(5X,A))') ' Known correlation functionals:',
+     &       (CTABLE(I),I=1,NCTABLE)
+          CALL QUIT('Invalid specification of short range functionals')
+      ELSE IF (Nfld .EQ. 1) THEN
          SRXCFUN = fields(1)
          SRXFUN = ' '
          SRCFUN = ' '
          SRLOCALSPIN = ' '
          SRDFT_LOCALSPIN = .FALSE.
          SRDFT_SPINDNS = .TRUE.
-      ELSE IF (nfld .GE. 2) THEN
+      ELSE IF (Nfld .GE. 2) THEN
          SRXCFUN = ' '
          SRXFUN = fields(1)
          SRCFUN = fields(2)
          SRLOCALSPIN = ' '
          SRDFT_LOCALSPIN = .FALSE.
          SRDFT_SPINDNS = .TRUE.
-      END IF
-      IF (nfld .GE. 3) THEN
-         SRLOCALSPIN = fields(3)
-         IF (INDEX(SRLOCALSPIN,'SRLOCALSP') .GT. 0) THEN
-            SRDFT_LOCALSPIN = .TRUE.
-            SRDFT_SPINDNS   = .TRUE.
-            write (lupri,*) 'SRDFT_LOCALSPIN activated! ',SRLOCALSPIN
-            ! Do not quit if field 3 not used here.
-            ! field 3 might be mu_0 for SRCPBERI below
-            ! 160523-hjaaj
-         ELSE IF (SRLOCALSPIN .EQ. 'NO_SPINDENSITY') THEN
-            SRDFT_SPINDNS = .FALSE.
+         IF (Nfld .GE. 3) THEN ! fields 1:2 handled above
+            SRLOCALSPIN = fields(3)
+            IF (INDEX(SRLOCALSPIN,'SRLOCALSP') .GT. 0) THEN
+               SRDFT_LOCALSPIN = .TRUE.
+               SRDFT_SPINDNS   = .TRUE.
+               write (lupri,*) 'SRDFT_LOCALSPIN activated! ',SRLOCALSPIN
+               ! Do not quit if field 3 not used here.
+               ! field 3 might be mu_0 for SRCPBERI below
+               ! 160523-hjaaj
+            ELSE IF (SRLOCALSPIN .EQ. 'NO_SPINDENSITY') THEN
+               SRDFT_SPINDNS = .FALSE.
+            END IF
          END IF
       END IF
 
@@ -181,7 +193,7 @@ C Short-range TPSS functional
       DO I = 1, NXTABLE
         IF (XTABLE(I) .EQ. SRXFUN) THEN
           GO TO (101,102,103,104,105,106,107,108,109,110,111,112,113,
-     &           114,115,116,117,118,119,120,121),I
+     &           114,115,116,117,118,120,121),I
         END IF
       END DO
       SETXFUN = .FALSE.
@@ -256,10 +268,6 @@ C  Complement exchange PBE functional (KS 08-08-11)
 C Complement Beck exchange functional (KS 08-08-11)
 118   DOLAX_GGABCK = .TRUE.
       GO TO 15
-C Short-range spin-dependent exchange LDA functional to fit with LDA (edh 10-02-16)
-119   DOSRX_LDA = .TRUE.
-      ISJT    = .TRUE.
-      GO TO 15
 C Short-range TPSS exchange functional (erk 27 aug. 18)
 120   DOSRX_TPSS   = .TRUE.
       ISJT         = .TRUE.
@@ -275,8 +283,8 @@ C Short-range wPBE exchange functional (erk 27 feb. 19)
       DO I = 1, NCTABLE
         IF (CTABLE(I) .EQ. SRCFUN) THEN
           GO TO (201,202,203,204,205,206,207,208,209,210,211,212,213,
-     &           214,215,216,217,218,219,220,221,222,223,224,225,226,
-     &           227,228,229,230,231,232,233,234,235,236),I
+     &           214,217,218,219,220,221,222,223,224,225,226,227,228,
+     &           229,230,232,233,234,235,236),I
         END IF
       END DO
       SETCFUN = .FALSE.
@@ -326,7 +334,7 @@ C     Short-range correlation PBE TCS J functional
 C     Rational interpolation
 212   DOSRC_PBERI = .TRUE.
       ISJT    = .TRUE.
-      IF (nfld .ge. 3 .AND. .NOT.SRDFT_LOCALSPIN .AND.
+      IF (Nfld .ge. 3 .AND. .NOT.SRDFT_LOCALSPIN .AND.
      &   (.NOT. SRLOCALSPIN .EQ. 'NO_SPINDENSITY')) THEN
          read (fields(3),*) MU_0
          mu_0_m4 = mu_0 ** (-4)
@@ -342,14 +350,6 @@ C     No description
       GO TO 20
 C     Weighted interpolation
 214   DOSRC_PBEWI = .TRUE.
-      ISJT    = .TRUE.
-      GO TO 20
-C Short-range correlation PBE function of GWS (JT 11-08-09)
-215   DOSRC_PBEGWS = .TRUE.
-      ISJT         = .TRUE.
-      GO TO 20
-C Short-range spin-dependent correlation LDA function (JT 18-08-09)
-216   DOSRC_LDA = .TRUE.
       ISJT    = .TRUE.
       GO TO 20
 C     SRCMULO_B :
@@ -413,10 +413,6 @@ C Modified short-range spin-dependent correlation PBE functional of GWS (edh 21-
 230   DOSRC_PBEGWS = .TRUE.
       ISJT    = .TRUE.
       GO TO 20
-C Short-range spin-dependent correlation LDA functional w. PW92 param. (edh 29-03-15)
-231   DOSRC_LDA_PW92 = .TRUE.
-      ISJT           = .TRUE.
-      GO TO 20
 C Short-range TPSS spin-unpolarized correlation functional (erk 03 sep. 18)
 232   DOSRC_TPSS   = .TRUE.
       ISJT         = .TRUE.
@@ -440,7 +436,7 @@ C mu independt VWN5 spin-unpolarized correlation functional (erk 01 mar. 19)
 
   20  CONTINUE
 
-      IF ((nfld .EQ. 1) .AND. (.NOT.SETXFUN) .AND. (.NOT.SETCFUN)) THEN
+      IF ((Nfld .EQ. 1) .AND. (.NOT.SETXFUN) .AND. (.NOT.SETCFUN)) THEN
           WRITE(LUPRI,'(/2A/,A/)') '  SRFUN_INPUT : '//
      & 'Invalid or no SR exchange-correlation functional specified : ',
      &    SRXCFUN,'             Currently implemented functionals are :'
@@ -486,16 +482,19 @@ C        then set HF exchange factor to zero.
       END
 
 
-C****************************************************************************
-      SUBROUTINE SRDFT(ND_SIM,EXCMAT,DMAT,ESRDFT,DOERG,
-     &                 DO_MOLGRAD,DOATR,TRIPLET,WORK,LWORK,IPRINT_in)
+C*****************************************************************************
+      SUBROUTINE SRDFT(ND_SIM,VxcMAT,DMAT,ESRDFT,HESDFT,
+     &                 DOERG,DO_MOLGRAD,DO_MOLHES,DOLND,DOATR,TRIPLET,
+     &                 WORK,LWORK,IPRINT_in)
 C*****************************************************************************
 C    Purpose : Calculate SR DFT-energy and potential contribution for
 C               SR-DFT hybrid methods.
 C
-C    Input:        ND_SIM : number of input density matrices and output potential matrices
+C    Input:        ND_SIM : number of input density matrices and,
+C                           if DOERG or DOATR, output potential matrices
 C                  DOERG   true: xc energy and Vxc potential matrix
 C                  DO_MOLGRAD   true: molecular gradient contribution
+C                  DO_MOLHES    true: molecular gradient and Hessian contributions
 C                  DOATR   true: electronic Hessian, non-linear Exc second derivative terms
 C                  TRIPLET true: triplet operators
 C                  DMAT(1) = charge density matrix
@@ -506,13 +505,18 @@ C            (if SRHYBR then different ordering of DMAT matrices)
 C            (Note that the order of DMATs also fits for gradient calculations, DOATR false:
 C             for energy and gradien calculations DMAT(2) will be the DVAO matrix needed
 C             for Coulomb and exchange Fock matrices and not needed for SRDFT.)
+C    If DO_MOLHES: VxcMAT() contains V1AO() needed for SRDFT_MOLHES
 C
-C    Output:       EXCMAT(1) = charge density potential matrix
-C                  EXCMAT(2) = spin density potential matrix (SRDFT_SPINDNS)
+C    Output:
+C    If not DO_MOLGRAD and not DO_MOLHES:
+C                  VxcMAT(1) = charge density potential matrix Vxc_C
+C                  VxcMAT(2) = spin density potential matrix Vxc_S (SRDFT_SPINDNS)
 C                         or = special potential matrix (SRHYBR)
 C                  ESRDFT(1) = srDFT energy
 C                  ESRDFT(2) = srDFT exchange energy
 C                  ESRDFT(3) = srDFT correlation energy
+C    If DO_MOLGRAD or DO_MOLHES:
+C                  gradft(:) in common block file energy.h
 C
 C    Created: Jesper Kielberg Pedersen, Mar. 2003
 C    Modified: 17-08-09, J. Toulouse, add spin density matrix
@@ -528,22 +532,28 @@ C*****************************************************************************
       integer(kind=MPI_INTEGER_KIND) :: ierr_mpi, len_mpi
 #endif
 
+! mxcent.h : MXCOOR
 ! infpar.h : MYNUM, NODTOT
+! energy.h : GRADFT(:)
+#include "mxcent.h"
 #include "maxorb.h"
 #include "infpar.h"
 #include "infinp.h"
 #include "inforb.h"
 #include "dftinf.h"
 #include "dftcom.h"
-      logical, intent(in) :: DO_MOLGRAD, DOERG, DOATR, TRIPLET
-      logical :: DOLND, DOGGA, do_metagga
+#include "energy.h"
+      logical, intent(in) :: DO_MOLGRAD, DOERG, DOATR, TRIPLET,
+     &                       DO_MOLHES, DOLND
+      logical :: DOGGA, do_metagga
       logical :: first_call, LSRHYBR
       DATA       first_call /.true./
-      real*8 :: EXCMAT(NBAST,NBAST,*),DMAT(N2BASX,*),ESRDFT(3)
+      real*8 :: VxcMAT(NBAST,NBAST,*),DMAT(N2BASX,*),ESRDFT(3)
+      real*8 :: HESDFT(MXCOOR,MXCOOR)
       real*8 :: WORK(LWORK)
       real*8 :: RESULTS(11), RESULTS_tmp(11)
-      real*8, allocatable :: excmat_tmp(:)
-      integer*8 :: i,j,loc
+      real*8, allocatable :: Vxcmat_tmp(:)
+      integer :: i,j,loc
 
       CALL QENTER('SRDFT')
       CALL TIMER('START ',TIMSTR,TIMEND)
@@ -553,12 +563,11 @@ C*****************************************************************************
       KFREE  = KFRSAV
       LFREE  = LWORK
 
-      IF (TRIPLET) THEN
-#if SRDFT_DEBUG > 4
-         WRITE(lupri,*) 'srdft.F: Calling srDFT with triplet'
-         flush(lupri)
+#if SRDFT_DEBUG > 0
+      WRITE(lupri,*) 'in srdft.F call: '//
+     &     'DOERG,DO_MOLGRAD,DO_MOLHES,DOLND,DOATR,TRIPLET',
+     &      DOERG,DO_MOLGRAD,DO_MOLHES,DOLND,DOATR,TRIPLET
 #endif
-      END IF
 
       IPRINT  = max(IPRINT_in, SRDFT_DEBUG)
       LSRHYBR = SRHYBR .AND. .NOT.DOHFSRDFT
@@ -566,13 +575,30 @@ C*****************************************************************************
          CALL QUIT('SRDFT: Spin density AND SRHYBR not implemented')
       END IF
 
-#if SRDFT_DEBUG > 4
-      write(lupri,*) 'Entered SRDFT, SDRDT_DEBUG defined'
-      write(lupri,*) 'NDER,NTYPSO =',NDER,NTYPSO
+      IF (DO_MOLHES) THEN
+#if SRDFT_DEBUG > 6
+        WRITE(LUPRI,'(//A//)') ' --- SRDFT: Total QTAO on entry ---'
+        CALL OUTPUT(VxcMAT,1,NBAST,1,3*NBAST,NBAST,3*NBAST,-1,LUPRI)
 #endif
+        NVxcMAT = 0
+      ELSE IF (DO_MOLGRAD) THEN
+        NVxcMAT = 0
+      ELSE IF (DOLND) THEN
+        NVxcMAT = 3
+        if (srdft_spindns) then
+         NVxcMAT = 6
+        end if
+      ELSE IF (SRDFT_SPINDNS .OR. LSRHYBR) THEN
+        NVxcMAT = 2
+      ELSE
+        NVxcMAT = 1
+      ENDIF
+
 #if SRDFT_DEBUG > 10
-      WRITE(LUPRI,'(//A//)') ' --- SRDFT: Total EXCMAT on entry ---'
-      CALL OUTPUT(EXCMAT,1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+      IF (NVxcMAT.GT.0) THEN
+         WRITE(LUPRI,'(//A//)') ' --- SRDFT: Total VxcMAT on entry ---'
+         CALL OUTPUT(VxcMAT,1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+      END IF
       WRITE(LUPRI,'(//A//)') ' --- SRDFT: Total density matrix ---'
       CALL OUTPUT(DMAT,1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
       IF (LSRHYBR) THEN
@@ -595,8 +621,10 @@ C*****************************************************************************
           WRITE(LUPRI,'(//A/)') ' --- SRDFT: Spin DTRMAT ---'
           CALL OUTPUT(DMAT(1,4),1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
         END IF
-        WRITE(LUPRI,'(//A//)')' --- SRDFT: Total spin EXCMAT on entry'
-        CALL OUTPUT(EXCMAT(1,1,2),1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+      IF (NVxcMAT.GT.0) THEN
+        WRITE(LUPRI,'(//A//)')' --- SRDFT: Total spin VxcMAT on entry'
+        CALL OUTPUT(VxcMAT(1,1,2),1,NBAST,1,NBAST,NBAST,NBAST,1,LUPRI)
+      END IF
       END IF
 #endif
 
@@ -614,24 +642,16 @@ C     =============================
 !     Shall we go in MPI parallel mode for srdft ?
 
 #ifdef VAR_MPI
-      IF (MYNUM .EQ. 0 .AND. NODTOT .GT. 0) THEN
-#if SRDFT_DEBUG > 4
-         WRITE(lupri,*) 'calling srdft_par_master, iprint',iprint
-         flush(lupri)
-#endif
+      IF (MYNUM .EQ. MASTER .AND. NODTOT .GT. 0) THEN
          CALL SRDFT_PAR_MASTER(
-     &        ND_SIM,DMAT,ESRDFT,
-     &        DOERG,DO_MOLGRAD,DOATR,TRIPLET,
+     &        ND_SIM,DMAT,ESRDFT,HESDFT,
+     &        DOERG,DO_MOLGRAD,DO_MOLHES,DOLND,DOATR,TRIPLET,
      &        WORK,LWORK,IPRINT)
-#if SRDFT_DEBUG > 4
-         WRITE(lupri,*) 'returned from srdft_par_master'
-         flush(lupri)
-#endif
          GO TO 8000
       END IF
 #endif
 
-!     Enter here for sequential runs (NODTOT.eq.0) or for slaves
+C     Enter here for sequential runs (NODTOT.eq.0) or for slaves
 C     =================================
 C     Initializations :
 C     Number of AOs and their addresses
@@ -639,7 +659,6 @@ C     =================================
       DFTHR0 = 1.0D-8
       DFTHRL = 1.0D-10
       DFTHRI = 1.0D-13
-      DOLND  = .FALSE.
 
 C     ... erk : For setting meta-GGAs
       do_metagga = DOSRC_TPSS_S .OR. DOSRX_TPSS_S .OR. DOSRC_TPSS .OR.
@@ -657,10 +676,11 @@ C     ... jkp : For gradient correction to SR-LDA
      &       .OR.DOSRX_wPBE
 C     ... erk : Sets DOGGA active when using meta-GGAs
      &        .OR. do_metagga
-C
 
       NDER  = 0
+      IF (DOLND)      NDER = 1
       IF (DO_MOLGRAD) NDER = 1
+      IF (DO_MOLHES)  NDER = 2
       IF (LSRHYBR) THEN
          NDER = NDER + 2
 C        ... we use DFTPOT for SRHYBR
@@ -668,17 +688,18 @@ C        ... we use DFTPOT for SRHYBR
          NDER = NDER + 1
          IF (.NOT.ISJT) NDER = NDER + 1
 C        ... we always use DFTPOT when not ISJT
-CC       IF (DFTPOT) NDER = NDER + 1
+C        IF (DFTPOT) NDER = NDER + 1
       END IF
-C
-C
+
       IF (NDER.EQ.0) NTYPSO =  1
       IF (NDER.EQ.1) NTYPSO =  4
       IF (NDER.EQ.2) NTYPSO = 10
-      IF (NDER.GT.2) CALL QUIT('NDER.gt.2 not implemented')
+      IF (NDER.EQ.3) NTYPSO = 20
+      IF (NDER.GT.3) CALL QUIT('NDER.GT.3 not implemented')
       NSO0 = 1
       NSO1 = 2
       NSO2 = 5
+      NSO3 = 11
       IF (DOLND) THEN
          NTYPSO = NTYPSO + 3
          NSOB   = NTYPSO - 2
@@ -690,8 +711,10 @@ C
       KSO0 = (NSO0-1)*NBAST + 1
       KSO1 = (NSO1-1)*NBAST + 1
       KSO2 = (NSO2-1)*NBAST + 1
+      KSO3 = (NSO3-1)*NBAST + 1
       KSOB = (NSOB-1)*NBAST + 1
       KSOB1= (NSOB1-1)*NBAST + 1
+
 C     =============================
 C     Allocations
 C     =============================
@@ -710,72 +733,117 @@ C     =============================
       ELSE
          CALL MEMGET2('REAL','DGAT ',KDGAT ,     0    ,WORK,KFREE,LFREE)
       END IF
-
       IF(ISJT) THEN
-        CALL SRDFT1JT(ND_SIM,EXCMAT,DMAT,DOLND,WORK(KXYZW),
+#if SRDFT_DEBUG > 0
+         write(lupri,*) 'ISJT in SRDFT.F, NVxcMAT', ISJT, NVxMAT
+#endif
+#if SRDFT_DEBUG > 5
+         write(lupri,*) 'DMAT_11 SRDFT.F - DTAO'
+         call output(dmat(1,1),1, nbast,1, nbast,
+     &               nbast, nbast, -1, lupri)
+        if (doatr) then
+         write(lupri,*) 'DMAT_12 SRDFT.F - DXTAO'
+         call output(dmat(1,2),1, nbast,1, nbast,
+     &               nbast, nbast, -1, lupri)
+        end if
+        if (srdft_spindns) then
+         write(lupri,*) 'DMAT_13 SRDFT.F - DSAO'
+         call output(dmat(1,3),1, nbast,1, nbast,
+     &               nbast, nbast, -1, lupri)
+        if (doatr) then
+         write(lupri,*) 'DMAT_14 SRDFT.F - DXSAO'
+         call output(dmat(1,4),1, nbast,1, nbast,
+     &               nbast, nbast, -1, lupri)
+        end if
+        end if
+#endif
+        CALL SRDFT1JT(ND_SIM,VxcMAT,DMAT,DOLND,WORK(KXYZW),
      &            NTOT_DFTGRID,WORK(KGSO),
-     &            WORK(KDGASR),DOGGA,DOERG,DO_MOLGRAD,DOATR,TRIPLET,
-     &            do_metagga,
+     &            WORK(KDGASR),DOGGA,HESDFT,DOERG,DO_MOLGRAD,DO_MOLHES,
+     &            DOATR,TRIPLET,do_metagga,
      &            RESULTS,WORK(KFREE),LFREE,IPRINT)
       ELSE
-        CALL SRDFT1(ND_SIM,EXCMAT,DMAT,DOLND,WORK(KXYZW),
+        CALL SRDFT1(ND_SIM,VxcMAT,DMAT,DOLND,WORK(KXYZW),
      &            NTOT_DFTGRID,WORK(KGSO),
-     &            WORK(KDGASR),WORK(KDGAT),DOGGA,DOERG,DO_MOLGRAD,DOATR,
+     &            WORK(KDGASR),WORK(KDGAT),DOGGA,
+     &            DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,
      &            TRIPLET,RESULTS,WORK(KFREE),LFREE,IPRINT)
       ENDIF
       CALL MEMREL('SRDFT',WORK,KFRSAV,KFRSAV,KFREE,LFREE)
 
-C
  8000 CONTINUE
 
       IF (SRDFT_SPINDNS .OR. LSRHYBR) THEN
-        NEXCMAT = 2
+        NVxcMAT = 2
       ELSE
-        NEXCMAT = 1
+        NVxcMAT = 1
       ENDIF
 !
 !     parallel stuff
 !
 #if defined (VAR_MPI)
       IF (NODTOT .GT. 0) THEN
+      IF (DO_MOLGRAD) THEN
+         len_mpi = MXCOOR
+         IF (MYNUM .EQ. MASTER) THEN
+            gradft(:) = 0.0d0
+            CALL MPI_REDUCE(MPI_IN_PLACE,GRADFT,len_mpi,
+     &        my_MPI_REAL8, MPI_SUM, 0, MPI_COMM_WORLD, ierr_mpi)
+         ELSE
+            CALL MPI_REDUCE(GRADFT,MPI_IN_PLACE,len_mpi,
+     &        my_MPI_REAL8, MPI_SUM, 0, MPI_COMM_WORLD, ierr_mpi)
+         END IF
+      ELSE IF (DO_MOLHES) THEN
+         call quit('srDFT molhes not implemented yet for MPI')
+      ELSE
          CALL MPI_BARRIER(MPI_COMM_WORLD,ierr_mpi)
-C
-         IF (MYNUM .EQ. 0) THEN
+         ! the four MPI_REDUCE calls below have been rewritten
+         ! to avoid MPI_IN_PLACE, because MPI_IN_PLACE did not always
+         ! work with int64 code and int32 MPI.
+         IF (MYNUM .EQ. MASTER) THEN
+
             len_mpi = 11
             RESULTS_TMP(:) = 0.0d0 ! RESULTS(:) is already zeroed
             CALL MPI_REDUCE(RESULTS_TMP,RESULTS,len_mpi,
      &        my_MPI_REAL8, MPI_SUM, 0, MPI_COMM_WORLD, ierr_mpi)
 
-            length  = N2BASX*NEXCMAT
-            allocate(excmat_tmp(length))
-            excmat_tmp(1:length) = 0.0d0
-            call dzero(EXCMAT,length)
+            length  = N2BASX*NVxcMAT
+            allocate(Vxcmat_tmp(length))
+            Vxcmat_tmp(1:length) = 0.0d0
+            call dzero(VxcMAT,length)
             len_mpi = length
-            CALL MPI_REDUCE(excmat_tmp,EXCMAT,len_mpi,
+            CALL MPI_REDUCE(Vxcmat_tmp,VxcMAT,len_mpi,
      &         my_MPI_REAL8, MPI_SUM, 0, MPI_COMM_WORLD, ierr_mpi)
-            deallocate(excmat_tmp)
+            deallocate(Vxcmat_tmp)
+
          ELSE
+
             len_mpi = 11
             CALL MPI_REDUCE(RESULTS,dummy,len_mpi,
      &         my_MPI_REAL8, MPI_SUM, 0, MPI_COMM_WORLD, ierr_mpi)
 
-            len_mpi = N2BASX*NEXCMAT
-            CALL MPI_REDUCE(EXCMAT,dummy,len_mpi,
+            len_mpi = N2BASX*NVxcMAT
+            CALL MPI_REDUCE(VxcMAT,dummy,len_mpi,
      &         my_MPI_REAL8, MPI_SUM, 0, MPI_COMM_WORLD, ierr_mpi)
+
          END IF
          IF (IPRINT .GE. 1) THEN
             write(lupri,*) 'srdft results on node, DOATR',mynum,DOATR
             write(lupri,'(6F15.10)') RESULTS(1:11)
-            write(lupri,*) 'srdft excmat on node, DOATR',mynum,DOATR
-            call output(excmat,1,nbast,1,nbast,nbast,nbast,-1,lupri)
+            write(lupri,*) 'srdft Vxcmat on node, DOATR',mynum,DOATR
+            call output(Vxcmat,1,nbast,1,nbast,nbast,nbast,-1,lupri)
             flush(lupri)
          END IF
-      END IF
+      END IF ! DO_MOLGRAD ... ELSE ...
+      END IF ! NODTOT .GT. 0
 #endif
 
-!     end of parallel stuff, now only master continues
+C     if DO_MOLGRAD or DO_MOLHES, nothing more to do
+      IF (DO_MOLGRAD .OR. DO_MOLHES) GO TO 9000
 
-      IF (MYNUM .GT. 0) GO TO 9000
+C     end of parallel stuff, now only master continues
+
+      IF (SLAVE) GO TO 9000
 
       ELCTRN    = RESULTS(1)
       ELCTRSKIP = RESULTS(2)
@@ -802,18 +870,25 @@ C
          FAC = 0.5D0
       ELSE IF (DOATR) THEN
          FAC = 1.0D0
+      ELSE IF (dolnd) THEN
+         FAC = 1.0D0
       ELSE
-         CALL QUIT('both DOERG and DOATR are false')
+         CALL QUIT('ERROR: DOERG, DOLND, DOATR are all false.')
       END IF
-
-      DO K = 1, NEXCMAT
-      DO I = 1, NBAST
-      DO J = 1, I - 1
-         AVERAG = FAC*(EXCMAT(I,J,K) + EXCMAT(J,I,K))
-         EXCMAT(I,J,K) = AVERAG
-         EXCMAT(J,I,K) = AVERAG
-      END DO
-      END DO
+      DO K = 1, NVxcMAT
+         DO I = 1, NBAST
+            DO J = 1, I - 1
+               if (dolnd .and. .not. doerg) then
+                  AVERAG = FAC*(VxcMAT(I,J,K+3) - VxcMAT(J,I,K+3))
+                  VxcMAT(I,J,K+3) = AVERAG
+                  VxcMAT(J,I,K+3) = -AVERAG
+               else
+                  AVERAG = FAC*(VxcMAT(I,J,K) + VxcMAT(J,I,K))
+                  VxcMAT(I,J,K) = AVERAG
+                  VxcMAT(J,I,K) = AVERAG
+               end if
+            END DO
+         END DO
       END DO
 C
 C     Print section
@@ -861,18 +936,18 @@ C
          WRITE(LUPRI,'(/A)') ' srDFT linear transformation finished'
       END IF
 
-      IF (IPRINT.GE.8) THEN
-         WRITE(LUPRI,'(//A/)') ' --- SRDFT: Total EXCMAT on exit'
-         CALL OUTPUT(EXCMAT,1,NBAST,1,NBAST,NBAST,NBAST,-1,LUPRI)
+      IF (IPRINT.GE.8 .AND. NVxcMAT.GT.0) THEN
+         WRITE(LUPRI,'(//A/)') ' --- SRDFT: Total VxcMAT on exit'
+         CALL OUTPUT(VxcMAT,1,NBAST,1,NBAST,NBAST,NBAST,-1,LUPRI)
          IF (SRDFT_SPINDNS) THEN
-            WRITE(LUPRI,'(//A/)')' --- SRDFT: Total spin EXCMAT on exit'
-            CALL OUTPUT(EXCMAT(1,1,2),1,NBAST,1,NBAST,NBAST,NBAST,
+            WRITE(LUPRI,'(//A/)')' --- SRDFT: Total spin VxcMAT on exit'
+            CALL OUTPUT(VxcMAT(1,1,2),1,NBAST,1,NBAST,NBAST,NBAST,
      &         -1,LUPRI)
          END IF
          IF (LSRHYBR) THEN
             WRITE(LUPRI,'(//A/)')
-     &         ' --- SRDFT: SRHYBR valence EXCMAT on exit'
-            CALL OUTPUT(EXCMAT(1,1,2),1,NBAST,1,NBAST,NBAST,NBAST,
+     &         ' --- SRDFT: SRHYBR valence VxcMAT on exit'
+            CALL OUTPUT(VxcMAT(1,1,2),1,NBAST,1,NBAST,NBAST,NBAST,
      &         -1,LUPRI)
          END IF
       END IF  ! IPRINT .GE. 5
@@ -880,16 +955,17 @@ C
       END IF  ! IPRINT .GE. 1
 
  9000 IF (IPRINT .GT. 0) CALL TIMER('SRDFT ',TIMSTR,TIMEND)
+
       CALL QEXIT('SRDFT')
       RETURN
       END
 
 
 C*****************************************************************************
-      SUBROUTINE SRDFT1(ND_SIM,EXCMAT,DMAT,DOLND,XYZW,
+      SUBROUTINE SRDFT1(ND_SIM,VxcMAT,DMAT,DOLND,XYZW,
      &                  NBUF,GSO,DMATGAOSR,DMATGAOT,DOGGA,
-     &                  DOERG,DO_MOLGRAD,DOATR,TRIPLET,RESULTS,
-     &                  WORK,LWORK,IPRINT)
+     &                  DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,TRIPLET,
+     &                  RESULTS,WORK,LWORK,IPRINT)
 C*****************************************************************************
 C
 C     Written by Jesper Kielberg Pedersen, Mar. 2003
@@ -916,13 +992,13 @@ C*****************************************************************************
 #include "dftinf.h"
 #include "dftcom.h"
 
-      PARAMETER (D0 = 0.0D0, DP5 = 0.5D0, D1 = 1.0D0, D2 = 2.0D0)
-      PARAMETER (DP3 = 1.0D0/3.0D0)
+      REAL*8, PARAMETER :: D0 = 0.0D0, DP5 = 0.5D0, D1 = 1.0D0,
+     &                     D2 = 2.0D0, DP3 = 1.0D0/3.0D0
 
-      LOGICAL   DOLND,DOGGA,DOERG,DO_MOLGRAD,DOATR,TRIPLET
-      LOGICAL   LDOGGA,LSRHYBR,RTEST,ldebug
+      LOGICAL :: DOLND,DOGGA,DOERG,DO_MOLGRAD,DO_MOLHES,DOATR,TRIPLET,
+     &           LDOGGA,LSRHYBR,RTEST,ldebug
       REAL*8    XYZW(NBUF,4)
-      REAL*8    EXCMAT(NBAST,NBAST,*), DMAT(N2BASX,*),
+      REAL*8 :: VxcMAT(NBAST,NBAST,*), DMAT(N2BASX,*),
      &          GSO(NBAST*NTYPSO),
      &          DMATGAOSR(NBAST),DMATGAOT(NBAST),RESULTS(11),
      &          WORK(LWORK),
@@ -943,8 +1019,9 @@ C*****************************************************************************
       WRITE(LUPRI,*) 'SRDFT1: ND_SIM =',ND_SIM
       WRITE(LUPRI,*) 'SRDFT1: CHIVAL =',CHIVAL
       WRITE(LUPRI,*) 'SRDFT1: HFXFAC =',HFXFAC
-      WRITE(LUPRI,*) 'SRDFT1: DOERG,DOATR,DO_MOLGRAD,DOGGA,TRIPLET  =',
-     &   DOERG,DOATR,DO_MOLGRAD,DOGGA,TRIPLET
+      WRITE(LUPRI,*)
+     &   'SRDFT1: DOERG,DOATR,DO_MOLGRAD,DO_MOLHES,DOGGA,TRIPLET  =',
+     &   DOERG,DOATR,DO_MOLGRAD,DO_MOLHES,DOGGA,TRIPLET
       WRITE(LUPRI,*) 'SRDFT1: ERFEXP(0:2) =',ERFEXP(0:2)
 #endif
 
@@ -959,6 +1036,9 @@ C*****************************************************************************
       IF (DO_MOLGRAD) THEN
          CALL QUIT('SRDFT1: DO_MOLGRAD not implemented yet')
       END IF
+      IF (DO_MOLHES) THEN
+         CALL QUIT('SRDFT1: DO_MOLHES not implemented yet')
+      END IF
 
       IF (SRDFT_SPINDNS) THEN
          CALL QUIT('SRDFT1: spin density not implemented yet')
@@ -970,13 +1050,8 @@ C*****************************************************************************
 
       ldebug = .false.
       LSRHYBR = SRHYBR .AND. .NOT.DOHFSRDFT
-      IF (LSRHYBR) THEN
-         NEXCMAT = 2
-      ELSE
-         NEXCMAT = 1
-      END IF
 #if SRDFT_DEBUG > 10
-!     debug print of quadrature points between IPNTstart and IPNTend
+C     debug print of quadrature points between IPNTstart and IPNTend
       !IPNTstart = 8168
       IPNTstart = 0
 C     IPNTend   = 10210
@@ -995,7 +1070,7 @@ C         zero if NULL functional is defined.
       EXC    = D0
       ETX    = D0
       ETC    = D0
-      VXC    = D0
+      Vxc    = D0
       VTX    = D0
       VTC    = D0
       VXBT   = D0
@@ -1163,8 +1238,8 @@ C              RTEST = (ABS(RHOTST-RHOOLD) .GT. THRDRHO)
 C              IF (RTEST) THEN
                IF (.true.) THEN
 C              ... hjaaj 10. July 2003: we could make this better by using that
-C                  EXC(RHO) = EXC(RHOOLD+DRHO) ~ EXC(RHOOLD) + VXC(RHOOLD)*DRHO
-C                  = ETX+ETC + (VTX+VTC)*DRHO (as EXC and VXC are calculated for RHOOLD)
+C                  EXC(RHO) = EXC(RHOOLD+DRHO) ~ EXC(RHOOLD) + Vxc(RHOOLD)*DRHO
+C                  = ETX+ETC + (VTX+VTC)*DRHO (as EXC and Vxc are calculated for RHOOLD)
                   RHOOLD = RHOTST
 C                 ... only reevaluate if new RHOTOT /hjaaj July 2003
 
@@ -1188,7 +1263,7 @@ C                 we can use ETX, ETC, VTX, VTC from last IPNT
                END IF
                EX   = EX + WGHT*XKSR(1,1)
                EC   = EC + WGHT*ZKSR(1,1)
-               VXC  = WGHT*(XKSR(2,1) + ZKSR(2,1))
+               Vxc  = WGHT*(XKSR(2,1) + ZKSR(2,1))
 
 C             ... SRHYBR (RHOTOT) contribution
 C              IF (RTEST) THEN
@@ -1197,13 +1272,13 @@ C              IF (RTEST) THEN
                      VXB   = -WGHT*VXB
                      EXSR  = EXSR + WGHT*XKSR(1,2)
                      ECSR  = ECSR + WGHT*ZKSR(1,2)
-                     VXC   = VXC - WGHT*(XKSR(2,2)+ZKSR(2,2))
+                     Vxc   = Vxc - WGHT*(XKSR(2,2)+ZKSR(2,2))
                      CALL SRDFTEXC(XKSR,ZKSR,RHOTOT,RHOT13,RHOTGRD,
      &                             RHOTLAP,RHOTGHG,CHIVAL,ERFEXP,
      &                            .FALSE.,VXB,ldebug,VLAMBDA)
                      EXTOT = EXTOT + WGHT*XKSR(1,2)
                      ECTOT = ECTOT + WGHT*ZKSR(1,2)
-                     VXCT  = WGHT*(XKSR(2,2)+ZKSR(2,2))
+                     VxcT  = WGHT*(XKSR(2,2)+ZKSR(2,2))
                      VXBT  = WGHT*VXB
                   ENDIF
                ENDIF
@@ -1220,25 +1295,25 @@ C               if (mod(IPNT,kpoint) .eq. 0) then
      &            'rhosr,rhosr13,rhosrgrd,rhosrlap,rhosrghg : ',
      &            rhosr,rhosr13,rhosrgrd,rhosrlap,rhosrghg
                   write (lupri,*) 'nskip1,nskip2',nskip1,nskip2
-                  write (lupri,*) 'excmat(1,1,1),gso(1) before: ',
-     &                             excmat(1,1,1),gso(1)
+                  write (lupri,*) 'Vxcmat(1,1,1),gso(1) before: ',
+     &                             Vxcmat(1,1,1),gso(1)
                end if
 #endif
 C              =====================================================
 C              Exchange-correlation contribution to Kohn-Sham matrix
 C              =====================================================
-C -hjaaj: implement screening>             IF (ABS(VXC) .GT. SCRTHR)
+C -hjaaj: implement screening>             IF (ABS(Vxc) .GT. SCRTHR)
 C  --- NOTE ! This uses FROMVX.
-!      WRITE(LUPRI,*) 'SRDFT1JT: IPNT=',IPNT,' VXC=',VXC !JT
+              !WRITE(LUPRI,*) 'SRDFT1JT: IPNT=',IPNT,' Vxc=',Vxc !JT
 
                VXB = 0.25d0*VXB ! 23-Apr-2018 hjaaj: new definition of VXB
-               CALL DFTKSM(EXCMAT,GSO(KSO0),GSO(KSO1),RHGSR,VXC,VXB,
+               CALL DFTKSM(VxcMAT,GSO(KSO0),GSO(KSO1),RHGSR,Vxc,VXB,
      &                     LDOGGA,.true.,DFTHRL,IPNT)
                IF (LSRHYBR) THEN
 C             ... SRHYBR (RHOTOT) contribution
                   VXBT = 0.25d0*VXBT ! 23-Apr-2018 hjaaj: new definition of VXBT
-                  CALL DFTKSM(EXCMAT(1,1,2),GSO(KSO0),GSO(KSO1),RHGT,
-     &                        VXCT,VXBT,LDOGGA,.true.,DFTHRL,IPNT)
+                  CALL DFTKSM(VxcMAT(1,1,2),GSO(KSO0),GSO(KSO1),RHGT,
+     &                        VxcT,VXBT,LDOGGA,.true.,DFTHRL,IPNT)
                END IF
 
                ENDIF
@@ -1251,13 +1326,13 @@ C              ======================
 C                    matrix 1 & 2 are DTAO and DVAO
 C                    matrix 3 & 4 are DXTAO and DXVAO
                      JDXAO = 4
-                     CALL SRDFTLTR(JWOPSY,DMAT(1,JDXAO),EXCMAT,
+                     CALL SRDFTLTR(JWOPSY,DMAT(1,JDXAO),VxcMAT,
      &                             WGHT, GSO(KSO0),GSO(KSO1),CHIVAL,
      &                             ERFEXP,.TRUE.,RHOSR,RHOSR13,
      &                             RHOSRGRD,RHOSRLAP, RHOSRGHG,RHGSR,
      &                             DMATGAOSR,VLAMBDA)
                      JDXAO = 3
-                     CALL SRDFTLTR(JWOPSY,DMAT(1,JDXAO),EXCMAT(1,1,2),
+                     CALL SRDFTLTR(JWOPSY,DMAT(1,JDXAO),VxcMAT(1,1,2),
      &                             WGHT, GSO(KSO0),GSO(KSO1),CHIVAL,
      &                             ERFEXP,.FALSE.,RHOTOT,RHOT13,RHOTGRD,
      &                             RHOTLAP,RHOTGHG,RHGT,
@@ -1266,7 +1341,7 @@ C                    matrix 3 & 4 are DXTAO and DXVAO
 C                    matrix 1 is DTAO
 C                    matrix 2 is DXTAO
                      JDXAO = 2
-                     CALL SRDFTLTR(JWOPSY,DMAT(1,JDXAO),EXCMAT,
+                     CALL SRDFTLTR(JWOPSY,DMAT(1,JDXAO),VxcMAT,
      &                             WGHT, GSO(KSO0),GSO(KSO1),CHIVAL,
      &                             ERFEXP,.TRUE.,RHOTOT,RHOT13,
      &                             RHOTGRD,RHOTLAP,RHOTGHG,RHGT,
@@ -1313,7 +1388,7 @@ C*****************************************************************************
       real*8   VLAMBDA
       LOGICAL ERFEXP(0:2),LSRLDA,ldebug
       DIMENSION XKSR(3,2), ZKSR(3,2), ZMU(3)
-C
+
       VB    = 0.0D0
       VL    = 0.0D0
       VXB   = 0.0D0
@@ -1468,7 +1543,7 @@ C SCALED
       END
 
 C*****************************************************************************
-      SUBROUTINE SRDFTLTR(KSYMOP,DTRMAT,EXCMAT,WGHT,GAO,GAO1,CHIVAL,
+      SUBROUTINE SRDFTLTR(KSYMOP,DTRMAT,VxcMAT,WGHT,GAO,GAO1,CHIVAL,
      &                    ERFEXP,LSRLDA,RHO,RHO13,RHOGRD,RHOLAP,RHOGHG,
      &                    RHG,DTGAO,VLAMBDA)
 C*****************************************************************************
@@ -1492,7 +1567,7 @@ C               RSFAC = (D3/(D4*PI))**THIRD
 #include "infinp.h"
 #include "dftcom.h"
       DIMENSION DTRMAT(NBAST,NBAST),GAO(NBAST),GAO1(NBAST,3),
-     &          EXCMAT(NBAST,NBAST),RHG(3),DTGAO(NBAST),
+     &          VxcMAT(NBAST,NBAST),RHG(3),DTGAO(NBAST),
      &          DTGTAO(NBAST),XKSR(3,3),ZKSR(3,3),ZMU(3),BT3(3),BV3(3)
       DIMENSION B3(3)
 
@@ -1752,14 +1827,14 @@ C        ***************************
                      GZ = GAO1(I,3)
                   END IF
                   DO J = 1, I
-                     EXCMAT(J,I) = EXCMAT(J,I)+FAC0*G0*GAO(J)
+                     VxcMAT(J,I) = VxcMAT(J,I)+FAC0*G0*GAO(J)
                      IF (DOGGA) THEN
                         AX = GX*GAO(J) + G0*GAO1(J,1)
                         AY = GY*GAO(J) + G0*GAO1(J,2)
                         AZ = GZ*GAO(J) + G0*GAO1(J,3)
                         AR = AX*RX + AY*RY + AZ*RZ
                         AB = AX*B3(1) + AY*B3(2) + AZ*B3(3) - AR*BR
-                        EXCMAT(J,I) = EXCMAT(J,I)+FACR*AR+FZ0*AB
+                        VxcMAT(J,I) = VxcMAT(J,I)+FACR*AR+FZ0*AB
                      END IF
                   END DO
                END DO
@@ -1779,7 +1854,7 @@ C        ***************************
                            GZ = GAO1(I,3)
                         END IF
                         DO J = JSTR, MIN(I,JEND)
-                           EXCMAT(J,I) = EXCMAT(J,I) + FAC0*G0*GAO(J)
+                           VxcMAT(J,I) = VxcMAT(J,I) + FAC0*G0*GAO(J)
                            IF (DOGGA) THEN
                               AX = GX*GAO(J) + G0*GAO1(J,1)
                               AY = GY*GAO(J) + G0*GAO1(J,2)
@@ -1787,7 +1862,7 @@ C        ***************************
                               AR = AX*RX + AY*RY + AZ*RZ
                               AB = AX*B3(1) + AY*B3(2) + AZ*B3(3) -
      &                             AR*BR
-                              EXCMAT(J,I) = EXCMAT(J,I)
+                              VxcMAT(J,I) = VxcMAT(J,I)
      &                                     + FACR*AR + FZ0*AB
                            END IF
                         END DO
@@ -1839,6 +1914,7 @@ C*****************************************************************************
       SAVE ISYMDM, IFCTYP
       DATA ISYMDM/1,1/, IFCTYP/999,999/
 
+#include "dummy.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inftap.h"
@@ -1917,11 +1993,12 @@ C     using total density matrix (stored in KDCAO)
 
       CALL DZERO(WRK(KFVAO),N2BASX)
 
-C     SRDFT(ND_SIM,EXCMAT,DMAT,ESRDFT(1:3),
-C           DOERG,DO_MOLGRAD,DOATR,TRIPLET,WORK,LWORK,IPRINT)
-      CALL SRDFT(1,WRK(KFVAO),WRK(KDCAO),ESRDFT,
-     &           .TRUE.,.FALSE.,.FALSE.,.FALSE.,
-     &           WRK(KFREE),LFREE,IPRFCK)
+      CALL SRDFT(1,WRK(KFVAO),WRK(KDCAO),ESRDFT,VDUMMY,
+     &           .TRUE.,.FALSE.,.FALSE.,.FALSE.,.FALSE.,
+     &           .FALSE., WRK(KFREE),LFREE,IPRFCK)
+C     SRDFT(ND_SIM,VxcMAT,DMAT,ESRDFT(1:3),HESDFT,
+C           DOERG,DO_MOLGRAD,DO_MOLHES,DOLND,DOATR,
+C           TRIPLET,WORK,LWORK,IPRINT)
       IF (IPRINT.GT.9) THEN
          WRITE(LUPRI,'(//5X,A//)')
      &   '----  Short-range Exchange-Correlation Fock-matrix ----'
@@ -2009,6 +2086,7 @@ C*****************************************************************************
       SAVE ISYMDM, IFCTYP
       DATA ISYMDM/1,1/, IFCTYP/999,999/
 
+#include "dummy.h"
 #include "maxorb.h"
 #include "priunit.h"
 #include "inftap.h"
@@ -2084,11 +2162,12 @@ C     using total density matrix (stored in KDCAO)
 
       CALL DZERO(WRK(KFVAO),N2BASX)
 
-C     SRDFT(ND_SIM,EXCMAT,DMAT,ESRDFT(1:3),
-C           DOERG,DO_MOLGRAD,DOATR,TRIPLET,WORK,LWORK,IPRINT)
-      CALL SRDFT(1,WRK(KFVAO),WRK(KDCAO),uEDFT,
-     &           .TRUE.,.FALSE.,.FALSE.,.FALSE.,
-     &           WRK(KFREE),LFREE,IPRFCK)
+      CALL SRDFT(1,WRK(KFVAO),WRK(KDCAO),uEDFT,VDUMMY,
+     &           .TRUE.,.FALSE.,.FALSE.,.FALSE.,.FALSE.,
+     &           .FALSE., WRK(KFREE),LFREE,IPRFCK)
+C     SRDFT(ND_SIM,VxcMAT,DMAT,ESRDFT(1:3),HESDFT,
+C           DOERG,DO_MOLGRAD,DO_MOLHES,DOLND,DOATR,
+C           TRIPLET,WORK,LWORK,IPRINT)
       IF (IPRINT.GT.9) THEN
          WRITE(LUPRI,'(//5X,A//)')
      &   '----  Short-range Exchange-Correlation Fock-matrix ----'
@@ -2151,11 +2230,13 @@ C     using total density matrix (stored in KDCAO)
 
       CALL DZERO(WRK(KFVAO),N2BASX)
 
-C     SRDFT(ND_SIM,EXCMAT,DMAT,ESRDFT(1:3),
-C           DOERG,DO_MOLGRAD,DOATR,TRIPLET,WORK,LWORK,IPRINT)
-      CALL SRDFT(1,WRK(KFVAO),WRK(KDCAO),uEDFT,
-     &           .TRUE.,.FALSE.,.FALSE.,.FALSE.,
-     &           WRK(KFREE),LFREE,IPRFCK)
+      CALL SRDFT(1,WRK(KFVAO),WRK(KDCAO),uEDFT,VDUMMY,
+     &           .TRUE.,.FALSE.,.FALSE.,.FALSE.,.FALSE.,
+     &           .FALSE., WRK(KFREE),LFREE,IPRFCK)
+C     SRDFT(ND_SIM,VxcMAT,DMAT,ESRDFT(1:3),HESDFT,
+C           DOERG,DO_MOLGRAD,DO_MOLHES,DOLND,DOATR,
+C           TRIPLET,WORK,LWORK,IPRINT)
+C     SRDFT(ND_SIM,VxcMAT,DMAT,ESRDFT(1:3),HESDFT,DOERG,DO_MOLGRAD,DO_MOLHES,DOLND,DOATR,WORK,LWORK,IPRINT)
       IF (IPRINT.GT.9) THEN
          WRITE(LUPRI,'(//5X,A//)')
      &   '----  Short-range Exchange-Correlation Fock-matrix ----'

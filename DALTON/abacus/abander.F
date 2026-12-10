@@ -156,6 +156,7 @@ C
  20      CONTINUE    ! .THRMID
             READ (LUCMD, *) XTHR
             THRMID = ABS(XTHR)
+            GOTO 100
  21      CONTINUE    ! .MINOUT
             MINOUT = .TRUE.
             GOTO 100
@@ -329,7 +330,7 @@ C
      &    CC3   .OR. CCP3  .OR. CCRT .OR. CCR3 .OR.
      &    CCR1A .OR. CCR1B .OR. CCT  .OR.
      &    (DOROSCF .AND. NSYM.gt.1 .AND. .NOT.DIRCAL) .OR.  ! high spin HF or DFT, with symmetry
-     &    DOHFSRDFT .OR. DOCISRDFT .OR. DOMCSRDFT .OR. DONEVPT .OR.
+     &    DOCISRDFT .OR. DONEVPT .OR.
      &    (DMP2.AND..NOT.MCSCF) .OR. ECP .OR. DKTRAN) THEN
          NAORDR = 0
       ELSE IF (CCD. OR. CCSD .OR. CCS .OR. CC2 .OR. MP2 .OR. CCPT .OR.  ! MP2 is MP2 from CC code
@@ -6499,7 +6500,7 @@ C
 C
 C     *** Reducing symmetry of frozen orbitals. ***
 C
-      CALL SDCEIP(NRHFFR,NRHFRB,WORD,'.FROINP')
+      CALL SDCEIP(NRHFFR,NRHFRB,WORD,'.FROIMP')
 C
 C     *** Print. ***
 C

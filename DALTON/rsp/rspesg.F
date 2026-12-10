@@ -127,7 +127,7 @@ C     printouts
 C     =========
 C
 
-       IF ( IPRRSP .GE. 4 ) THEN
+       IF ( IPRRSP .GE. 2 ) THEN
          CALL HEADER('Molecular gradient contributions (au)',-1)
          WRITE (LUPRI,'(A,I3,/)') 'For excited state number : ', IESG 
 

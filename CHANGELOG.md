@@ -40,6 +40,14 @@
     The optimization returns to NEO if the update stagnates.
   - \*UPDATE input section revised: .INVERSE (now default), .NEOHES, .MAX STEP, and new .BFGS (BFGS instead of SR1 update).
   - Works for MCSCF and MC-srDFT (also open-shell), with all embedding models (PCM, PElib, QM3, dielectric continuum).
+- srDFT molecular gradients for HF-srDFT and MC-srDFT with LDA, GGA, and meta-GGA short-range functionals,
+  including the contribution from the short-range two-electron integrals, also with MPI. Geometry optimization with srDFT.
+  (Frederik Kamper Jørgensen, Erik Kjellgren, H. J. Aa. Jensen)
+- HSROHF-srDFT: high-spin restricted open-shell HF-srDFT. (H. J. Aa. Jensen)
+- Open-shell MC-srDFT with the spin density in the short-range functionals. (Erik D. Hedegård and H. J. Aa. Jensen)
+- New keyword .SRPBEGWS in \*\*WAVE FUNCTIONS: short for .SRFUN with SRPBEGWS, the most used srDFT functional. (H. J. Aa. Jensen)
+- Manual: about 170 input keywords that were missing in the manual are now documented, and all short-range functionals
+  for .SRFUN are listed with the .SRFUN input syntax. (H. J. Aa. Jensen)
 
 ### Technical improvements
 - Performance improvement for CPP Magnetic Circular Dichroism and Magneto-Optical Rotatory Dispersion (.MCD under \*ABSORP): only the 6 Levi-Civita quadratic response functions per frequency contributing to the isotropic orientational average are now evaluated by default.
@@ -138,6 +146,14 @@
 - Fixed FNDLB2 label length (test failures on some machines).
 - Fixed threshold THRP in the old (non-FCKTRA) two-electron integral transformation: it was also used unscaled for the AO integrals and the
   half-transformed integrals, giving errors much larger than THRP with large MO coefficients (diffuse basis functions) for the final MO integrals, a H2CO t-aug-cc-pVTZ gave errors of the order of 1000\*THRP. (H. J. Aa. Jensen)
+- Fixed .SRLDA in \*\*WAVE FUNCTIONS: calculations stopped with ".SRFUN not specified". (H. J. Aa. Jensen)
+- Fixed numerical differentiation with frozen orbitals and reduced symmetry: the frozen orbitals from .FROIMP were not found
+  (searched for the misspelled .FROINP). (H. J. Aa. Jensen)
+- Fixed CC2 with embedding (PE, QM/MM, dielectric continuum) and finite fields: the [F,T2] term in the amplitude equations
+  and in the Jacobian was transformed with the T1-transformed instead of the MO coefficients, which affected CC2 energies,
+  excitation energies, response properties, and unrelaxed first-order properties (e.g. the dipole moment).
+  Fixed the total energy of coupled cluster calculations (also CCSD) with PE and with QM/MM (NYQMMM): the SCF embedding
+  energy and the embedding contribution from the singles amplitudes were mishandled. (Magnus Bukhave Johansen)
 
 ### Changed
 - Select FCKTRA for MO transformation by default if > 255 basis functions and parallel. (H. J. Aa. Jensen)
@@ -147,6 +163,8 @@
   and only one embedding model per calculation. (H. J. Aa. Jensen)
 - MP2 output: the full MP2 energy is no longer printed together with the frozen orbital MP2 energy by default, only for MP2 print level 2 or higher
   (.PRINT in \*MP2 INPUT, default is the general print level + 1). (H. J. Aa. Jensen)
+- Removed the obsolete srDFT functional names SRCPBEGWSC, SRXLDA\_C, SRCLDA\_S, and SRCLDA\_C;
+  use SRCPBEGWS, SRXLDA, SRCLDA (= SRCVWN5), and SRCPW92 instead. (H. J. Aa. Jensen)
 
 
 ## [2020.1] (2022-01-20)

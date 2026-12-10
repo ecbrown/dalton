@@ -143,7 +143,7 @@ C
          ENUE_2 = ENUE_2 + ENUE2_SYM
          IF (NCONF.GT.1 .AND. .NOT.ONLYFD .AND. IPRCAN .GT. 0) THEN
             WRITE(LUW4,3040) ISYM, OCCSUM, (OCC(JOCC1+I),I=1,NASHI)
-            WRITE(LUW4,3041) ENUE1_SYM, ENUE2_SYM
+            IF (NSYM .GT. 1) WRITE(LUW4,3041) ENUE1_SYM, ENUE2_SYM
          END IF
   300 CONTINUE
       WRITE(LUW4,3042) ENUE_1, ENUE_2
@@ -486,7 +486,7 @@ C
      *      ' density matrix is less than',THRCAN
       END IF
       IF (GETOCC .AND. .NOT.TRTONO) THEN
-C     ... orbitals are already NO's
+C     ... orbitals are already NOs
          DO I = 1,NASHT
             AOCC(I) = WRK(KDV-1+IROW(I+1))
          END DO

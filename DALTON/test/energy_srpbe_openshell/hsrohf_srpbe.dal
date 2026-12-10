@@ -1,0 +1,36 @@
+   energy_srpbe_hsrohf
+   -------------------
+   Molecule:         O2
+   Wave Functions:   HSROHF-srPBE + MP2-srPBE with open shell orbitals frozen
+   Test Purpose:     High spin ROHF and MP2 with with srDFT and open shell orbitals frozen
+
+**DALTON INPUT
+.RUN WAVE FUNCTION
+.DIRECT
+**WAVE FUNCTIONS
+.HFSRDFT
+.MP2SRDFT
+.MCSRDFT
+.SRPBEGWS
+.ERF
+ 0.4
+*SCF INPUT
+.DOUBLY OCCUPIED
+ 3 1 1 0 2 0 0 0
+.SINGLY OCCUPIED
+ 0 0 0 0 0 1 1 0
+*MP2 INPUT
+.PRINT
+ 5
+*CONFIGURATION INPUT
+.SYMMETRY
+ 4
+.SPIN MUL
+ 3
+.INACTIVE
+ 2 0 0 0 2 0 0 0
+.ELECTRONS
+ 8
+.CAS SPACE
+ 1 1 1 0 1 1 1 0
+**END OF DALTON INPUT

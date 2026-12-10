@@ -1380,6 +1380,7 @@ C
 C     ... place date in LAB123(2) and time in LAB123(3)
 C
       IF (IPRTRA .GE. 200) THEN
+      WRITE (LUPRI,*) 'TRAAB-INFO value of THRP:',THRP
       WRITE (LUPRI,1008)
  1008 FORMAT(/,' *** TRAAB-INFORMATION, two-electron molecular ',
      *   'integrals'/2X,'Int. no.',4X,'C',4X,'D',4X,'A',4X,'B',

@@ -213,12 +213,12 @@ C
       LWRK1   = LWORK   - KEND1
 
 *---------------------------------------------------------------------*
-*     call new A{O} x T^B transformtion routine... (not yet available)
+*     call new A{O} x T^B transformation routine... (not yet available)
 *---------------------------------------------------------------------*
 c     CALL ....
 
 *---------------------------------------------------------------------*
-*     call the finite difference impementation based on CC_XIETA:
+*     call the finite difference implementation based on CC_XIETA:
 *---------------------------------------------------------------------*
       CALL CC_FDAAMAT(LISTR,IDLSTR,WORK(KFDIFF1),WORK(KFDIFF2),
      &                LABEL,IRELAX,WORK(KEND1),LWRK1)

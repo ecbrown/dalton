@@ -1152,7 +1152,7 @@ C        ... if KZCONF .ne. NCREF, we need CREF in determinants
      &      WRK,KFREE,LFREE)
          CALL DZERO(WRK(KHSQTR),N2ASHX*N2ASHX)
       END IF
-      IADINT = -1
+      IADINT = -1 ! tell CISIGD that H2SOAC integrals are in memory
 C
 C
 C Obtain square packed combined two-electron integrals

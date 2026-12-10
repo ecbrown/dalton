@@ -175,7 +175,7 @@ C           -----------------------------------------------------
 
 C           ------------------------------------------------------
 C           .ANGMOM: calculate complete magnetic dipole transition 
-C                    vectors and if possible rotatory strenghts
+C                    vectors and if possible rotatory strengths
 C           Not yet implemented!!!!
 C           ------------------------------------------------------
 5           CONTINUE

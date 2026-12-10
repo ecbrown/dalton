@@ -10,7 +10,7 @@ test = TestRun(__file__, sys.argv)
 
 f = Filter()
 
-f.add(string = 'Nuclear repulsion energy :',
+f.add(string = '@  Nuclear repulsion energy :',
       rel_tolerance = 1.0e-10)
 
 f.add(from_string = 'Wave function specification',
@@ -29,7 +29,17 @@ f.add(string = 'Final MC-SRDFT energy:',
 #      num_lines = 16, ignore_order = True,
 #      abs_tolerance = 1.0e-5)
 
+g = Filter()
+g.add(string = '@  Nuclear repulsion energy',
+      rel_tolerance = 1.0e-10)
+g.add(re = 'Total HF-srDFT energy .*MACRO *5',
+      rel_tolerance = 1.0e-8)
+g.add(re = 'MP2 contribution',
+      rel_tolerance = 1.0e-8)
+g.add(string = 'Final MC-SRDFT energy:',
+      rel_tolerance = 1.0e-8)
 
 test.run(['energy_srpbe_openshell.dal'], ['H2O.mol'], f={'out': f})
+test.run(['hsrohf_srpbe.dal'], ['O2.mol'], f={'out': g})
 
 sys.exit(test.return_code)

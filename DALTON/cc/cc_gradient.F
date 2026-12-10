@@ -184,7 +184,7 @@ C
 *---------------------------------------------------------------------*
 * print gradient contributions (GRADNN is already printed by NUCREP)
 *---------------------------------------------------------------------*
-      IF (IPRINT .GT. 1) THEN
+      IF (IPRINT .GE. 2) THEN
          CALL HEADER('One-electron integral gradient',-1)
          CALL PRIGRD(GRADKE,WORK,WORK(MXCOOR*MXCOOR+1))
          CALL HEADER('Two-electron integral gradient',-1)

@@ -69,6 +69,7 @@ C     right-hand sides enter legacy callbacks with incomplete ingredients.
       END IF
       CALL QENTER('ABACTL')
       CALL TSTAMP(' ',LUPRI)
+      WRITE(LUPRI,'()') ! add blank line after date and time
       CALL GETTIM(TIMABA,WALABA)
       TSTART = TIMABA
 C
@@ -221,7 +222,7 @@ C
       CALL GETTIM(TIMDIP,TIMDUM)
       TIMDIP = TIMDIP - TIMSTR
       IF (LUDA1 .GT. 0) THEN
-         IF (DFTRUN .AND. MOLHES) THEN
+         IF ((SRDFTRUN .OR. DFTRUN) .AND. MOLHES) THEN
             CALL GPCLOSE(LUDA1,'KEEP')
          ELSE
             CALL GPCLOSE(LUDA1,'DELETE')
@@ -987,6 +988,7 @@ C
          END DO
       END IF
       FCKDDR = .TRUE.
+      IF (SRDFTRUN) FCKDDR = .FALSE. ! TODO DEBUG - FCKDDR not implemented yet for srDFT
       EXPFCK = .FALSE.
       ABASOP = .FALSE.
       CCPPA  = .FALSE.
@@ -1217,21 +1219,21 @@ C
   124    CONTINUE !        .NOHESS
             NOHESS = .TRUE.
          GO TO 100
-  125    CONTINUE
+  125    CONTINUE !        .WRTINT
             FCKDDR = .FALSE.
          GO TO 100
-  126    CONTINUE
+  126    CONTINUE !        .ECD
             ECD    = .TRUE.
             DOEXCI = .TRUE.
          GO TO 100
-  127    CONTINUE
+  127    CONTINUE !        .NODIFC
             NODIFC = .TRUE.
          GOTO 100
-  128    CONTINUE
+  128    CONTINUE !        .MOLGFA
             MOLGFA = .TRUE.
             MAGSUS = .TRUE.
          GOTO 100
-  129    CONTINUE
+  129    CONTINUE !        .SPIN-R
             SPINRO = .TRUE.
          GOTO 100
   130    CONTINUE ! .OR = .OR MVE = .OPTROT + mod. vel. OR
@@ -1239,7 +1241,7 @@ C
             OPTROT = .TRUE.
             ABALNR = .TRUE.
          GOTO 100
-  131    CONTINUE
+  131    CONTINUE !  .PHASEO
             READ (LUCMD,*) (ORIGIN(ICOOR), ICOOR = 1,3)
          GOTO 100
   132    CONTINUE!   .NOMASV

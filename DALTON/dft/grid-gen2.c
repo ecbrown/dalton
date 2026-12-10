@@ -507,8 +507,9 @@ void
 dftcartesianinput_(const char *line, integer line_len)
 {
 #define MAX_BYTES 222
-  integer inperr;
-  integer* inperrPtr = &inperr;
+//  hjaaj July 2026: commented inperr and inperrPtr; not used and thus causing "-Wunused-value" warning
+//  integer inperr;
+//  integer* inperrPtr = &inperr;
   char *endPtr, *p;
   char line2[MAX_BYTES];
 
@@ -537,8 +538,8 @@ dftcartesianinput_(const char *line, integer line_len)
 	q++;
       memcpy(paramBuf, p, q-p);
       paramBuf[q-p] = 0;
-      if(parseParam(paramBuf) != 0)
-	*inperrPtr++;
+//      if(parseParam(paramBuf) != 0)
+//	*inperrPtr++;
       p = q;
     }
 }

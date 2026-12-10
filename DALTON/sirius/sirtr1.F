@@ -21,7 +21,7 @@ C  /* Deck sirtr1 */
       SUBROUTINE SIRTR1(NCSIM1,NOSIM,CMO,
      &                  BCVECS,CREF,INDXCI,DTV,FTV,FTQ,
      &                  UBO,DV,PV,FC,FV,FXC,FXV,FXQ,EMYX,H2XAC,
-     &                  WRK,KFRSAV,LFRSAV, ORBLIN,ADDTR1)
+     &                  WRK,KFRSAV,LFRSAV, ORBLIN)
 C
 C 29-Nov-1989 Hans Jørgen Aa. Jensen
 C
@@ -31,9 +31,6 @@ C
 C PARAMETERS:
 C
 C   input : ORBLIN,NCSIM1,NOSIM,CMO (always needed)
-C           ADDTR1 true : Add FTV,FTQ,FXC,FXV,FXQ,H2XAC to previous
-C                         contents
-C                  false: Initialize matrices to zero
 C   if (.NOT.ORBLIN) then
 C     input : BCVECS,CREF,INDXCI
 C     output: DTV,FTV,FTQ
@@ -45,7 +42,7 @@ C     if (.NOT.ORBLIN) then
 C        output: EMYX,H2XAC
 C     endif
 C   endif
-C   scratch: WRK(KFRSAV:LFRSAV)
+C   scratch: WRK(KFRSAV:KFRSAV+LFRSAV)
 C
 C
 #include "implicit.h"
@@ -56,7 +53,7 @@ C
      &          FXC(N2ORBX,*), FXV(N2ORBX,*), FXQ(NASHT*NORBT,*),
      &          EMYX(*), H2XAC(NNASHX*NNASHX,*)
       DIMENSION WRK(LFRSAV)
-      LOGICAL   ADDTR1, ORBLIN
+      LOGICAL   ORBLIN
 C
 C *** local constants
 C
@@ -186,28 +183,20 @@ C
 C
 C     Initialization of output matrices
 C
-      IF (ADDTR1) THEN
-         IF (NASHT .GT. 1 .AND. MOSIM .GT. 0) THEN
-            CALL DSCAL((MOSIM*NNASHX*NNASHX),0.5D0,H2XAC,1)
-C           ... divide by two because H2XAC and its transposed
-C               are added in TR1H2M
-         END IF
-      ELSE
-         L_FTV = MCSIM*N2ORBX
-         L_FXV = NOSIM*N2ORBX
-         IF (DOMCSRDFT)
-     &      L_FTV = L_FTV + MCSIM*N2ORBX ! we also need "FTC" when MC-srDFT
-         IF (SRDFT_SPINDNS) THEN
-            L_FTV = L_FTV + MCSIM*N2ORBX ! for FTS
-            L_FXV = L_FXV + NOSIM*N2ORBX ! for FXS
-         END IF
-         CALL DZERO(FXC,NOSIM*N2ORBX)
-         CALL DZERO(FXV,L_FXV)
-         CALL DZERO(FXQ,(NOSIM*NASHT*NORBT))
-         CALL DZERO(H2XAC,(MOSIM*NNASHX*NNASHX))
-         CALL DZERO(FTV,L_FTV)
-         CALL DZERO(FTQ,(MCSIM*NASHT*NORBT))
+      L_FTV = MCSIM*N2ORBX
+      L_FXV = NOSIM*N2ORBX
+      IF (DOMCSRDFT)
+     &   L_FTV = L_FTV + MCSIM*N2ORBX ! we also need "FTC" when MC-srDFT
+      IF (SRDFT_SPINDNS) THEN
+         L_FTV = L_FTV + MCSIM*N2ORBX ! for FTS
+         L_FXV = L_FXV + NOSIM*N2ORBX ! for FXS
       END IF
+      CALL DZERO(FXC,NOSIM*N2ORBX)
+      CALL DZERO(FXV,L_FXV)
+      CALL DZERO(FXQ,(NOSIM*NASHT*NORBT))
+      CALL DZERO(H2XAC,(MOSIM*NNASHX*NNASHX))
+      CALL DZERO(FTV,L_FTV)
+      CALL DZERO(FTQ,(MCSIM*NASHT*NORBT))
 C
 C
 C ***  Calculate contributions from MO two-electron integrals
@@ -1026,13 +1015,13 @@ C            IFCTYP = 13 : singlet Fock matrix and DUNP symmetric
                ! in SIRFCK to calculate the right off-sets for adding DCs and DVs to Dtots
                ! when both types). /hjaaj Oct16
             END IF
-            AODRCT_tmp = AODRCT .OR. NOSIM .GT. 1
+            AODRCT_tmp = AODRCT .OR. NDXMAT .GT. 1
             ! ADDSRI works only for AO-direct Fock matrices if NOSIM .gt. 1
             ! /hjaaj 16-Oct-2016
             IF (NDXMAT .GT. 0)
      &      CALL SIRFCK(FXCAO,DXCAO,NDXMAT,ISYMDM,IFCTYP,
      &                  AODRCT_tmp,WRK(KFREE),LFREE)
-            AODRCT_tmp = AODRCT .OR. NCSIM .GT. 1
+            AODRCT_tmp = AODRCT .OR. NDTMAT .GT. 1
             ! ADDSRI works only for AO-direct Fock matrices if NCSIM .gt. 1
             ! /hjaaj 16-Oct-2016
             IF (NDTMAT .GT. 0)

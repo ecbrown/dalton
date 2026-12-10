@@ -476,7 +476,8 @@ C           ... total DMAT = DC when NASHT.eq.0 or CISRDFT
 C              ... put total DT = DC + DV into DSRAO
 C                  for Hartree SR term and HFXFAC*(exact exchange SR term)
                CALL DCOPY(NSR_DMAT*N2BASX,DMAT,1,WORK(KDSRAO),1)
-               CALL DAXPY(NSR_DMAT*N2BASX,D1,DMAT(1,NSR_DMAT+1),1,   ! DT = DC + DV
+               IF (.NOT. HSROHF) ! for HSROHF "DC" contains DC + DV and "DV" contains -DV
+     &         CALL DAXPY(NSR_DMAT*N2BASX,D1,DMAT(1,NSR_DMAT+1),1,   ! DT = DC + DV
      &                    WORK(KDSRAO),1)
                IF ( NFSRTYP .EQ. 2 ) THEN ! DO_SPINDNS .and. HFXFAC .ne. 0
                   KDS_SRAO = KDSRAO + NSR_DMAT*N2BASX
@@ -519,7 +520,9 @@ C
          IF (DOERG) THEN
             IF (NSR_DMAT .GT. 1)
      &         CALL QUIT('SIRFCK SRINTS ERROR: DOERG and NSR_DMAT>1')
-            EJSR = DP5*DDOT(N2BASX,DMAT,1,WORK(KFSRAO),1) ! Inactive part of EJsr+HFXFAC*EKsr (DMAT is DC)
+            ! Calculate inactive part of EJsr+HFXFAC*EKsr (DMAT is DC)
+            ! For HSROHF, DMAT = DT = DC + DV, so full EJsr+HFXFAC*EKsr
+            EJSR = DP5*DDOT(N2BASX,DMAT,1,WORK(KFSRAO),1)
             EKSR = D0
             IF (NFSRTYP .EQ. 1) THEN
                EKSR_S = D0
@@ -529,12 +532,17 @@ C
             ELSE
                CALL QUIT('NFSRTYP neither 1 nor 2')
             END IF
-            IF (NASHT.GT.0) THEN
-              EJKVSR = -DP5*DDOT(N2BASX,DMAT(1,2),1,WORK(KFSRAO),1) ! -0.5 * (DV * Fsr) correction for CI (see below)
+            ! Calculate EJKVsr =  -0.5 * (DV * Fsr) correction for CI (see below)
+            IF (HSROHF) THEN
+              ! for HSROHF: DMAT(,2) is -DV, so "+"
+              ! EJKVSR = +DP5*DDOT(N2BASX,DMAT(1,2),1,WORK(KFSRAO),1)
+              EJKVSR = 0.0D0 ! for HSROHF no CI part, thus nothing to correct
+            ELSE IF (NASHT.GT.0) THEN
+              EJKVSR = -DP5*DDOT(N2BASX,DMAT(1,2),1,WORK(KFSRAO),1)
+              EJSR = EJSR - EJKVSR ! Now total EJsr + HFXFAC*Eksr from DT=DC+DV
             ELSE
               EJKVSR =  D0
             END IF
-            EJSR = EJSR - EJKVSR ! Now total EJsr + HFXFAC*Eksr from DT=DC+DV
          END IF
 
          CALL DAXPY(NSR_DMAT*N2BASX,D1,WORK(KFSRAO),1,FMAT,1) ! adding short-range FT_sr = Jsr+HFXFAC*Ksr terms to FC_lr
@@ -644,13 +652,13 @@ C
                IF (IFC_Y .GT. 1) IFC_Y = IFC_Y - 2 ! only Coulomb
             END IF
             IFCTYP_local(1:NSR_DMAT) = IFC_X + IFC_Y
-            IF (NASHT.GT.0 .AND. (.NOT.DOCISRDFT))THEN
-C              ... get total DMAT = DC + DV if NASHT.gt.0
-C                  for Hartree SR term
-               DO I = 1,NSR_DMAT
-                  CALL DAXPY(N2BASX,D1,DMAT(1,NSR_DMAT+I),1,DMAT(1,I),1)
-C                 ... add DV(I) to DC(I)
-               END DO
+
+C           get total DMAT = DC + DV for Hartree SR term
+            IF (NASHT.GT.0 .AND. .NOT.DOCISRDFT
+     &                     .AND. .NOT.HSROHF) THEN ! for HSROHF "DC" already contains DC + DV and "DV" contains -DV
+               CALL DAXPY(NSR_DMAT*N2BASX,D1,DMAT(1,NSR_DMAT+1),1,
+     &                                       DMAT(1,1),1)
+C                 ... add DV() to DC()
             END IF
             IF (NSR_DMAT.GT.1) CALL QUIT(
      &        'ERROR, NOT IMPLEMENTED: NSR_DMAT>1 for ADDSRI & SIRFCK2')
@@ -669,9 +677,14 @@ C
      &         DMAT,NSR_DMAT,ISYMDM,IFCTYP_local,WORK(KLAST),LWRK)
             CALL DAXPY(N2BASX,D1,WORK(KFSRAO),1,FMAT,1) ! add FT_sr to FC_lr
             EJSR = DP5*DDOT(N2BASX,DMAT(1,1),1,WORK(KFSRAO),1) ! EJsr+HFXFAC*EKsr from DT=DC+DV
-            IF (NASHT.GT.0) THEN
+            ! Calculate EJKVsr =  -0.5 * (DV * Fsr) correction for CI (see below)
+            IF (HSROHF) THEN
+               EJKVSR = +DP5*
+     &            DDOT(N2BASX,DMAT(1,NSR_DMAT+1),1,WORK(KFSRAO),1)
+              ! for HSROHF: DMAT(,2) is -DV, so "+"
+            ELSE IF (NASHT.GT.0) THEN
                EJKVSR = -DP5*
-     &            DDOT(N2BASX,DMAT(1,NSR_DMAT+1),1,WORK(KFSRAO),1) ! -0.5 * (DV * Fsr) correction for CI (see below)
+     &            DDOT(N2BASX,DMAT(1,NSR_DMAT+1),1,WORK(KFSRAO),1)
             ELSE
                EJKVSR = D0
             END IF
@@ -749,215 +762,14 @@ C                 ... restore DC(I) = DTOT(I) -  DV(I)
 C
 C     ***************** ADD SR-DFT contribution if MCSCF-DFT or if HF-SRDFT
 C
+      IF (.NOT. SKIP_SRDFT) THEN
       IF (ADDSRI.AND.(DOHFSRDFT.OR.DOMCSRDFT).AND.(.NOT.PREHF)) THEN
-#if SIRFCK_DEBUG > 4
-         if (DOATR) then
-            n = ndmat+1 ! todo: find out how many extra dmat's
-         else
-            n = ndmat
-         end if
-         do i = 1,n
-            write(lupri,*) 'SIRFCK srdft: DMAT no.',i,' out of',ndmat+1
-            call output(DMAT(1,i),1,nbast,1,nbast,nbast,nbast,-1,lupri)
-         end do
-#endif
-         IF (LSRHYBR .AND. DO_SPINDNS) THEN
-            call quit('hybrid srDFT only for singlet MC-srDFT')
-         END IF
-         IF (DO_SPINDNS) THEN
-            NSRAO = 2
-            NDOFF = 3
-C           3 because DC, DV, DS or DXC, DXV, DXS
-         ELSE IF (NASHT.GT.0 .AND. (.NOT.DOCISRDFT))THEN
-C           ... get total DMAT = DC + DV if NASHT.gt.0
-C               for xc sr term
-            NSRAO = 1
-            NDOFF = 2
-C           2 because DC, DV or DXC, DXV
-         ELSE
-            NSRAO = 1
-            NDOFF = 1
-C           1 because DC or DXC
-         END IF
-         IF (LSRHYBR) NSRAO = NSRAO + 1
-C        ... one more EXCMAT from SRDFT when LSRHYBR
-         KSRAO = 1
-         KLAST = KSRAO + NSRAO*N2BASX
-         IF (DOERG .AND. NSR_DMAT .GT. 1) THEN
-            WRITE(LUPRI,*) 'SIRFCK.SRDFT only for one SRMAT when DOERG',
-     &         NSR_DMAT
-            CALL QUIT('SIRFCK.SRDFT only for one SRMAT when DOERG')
-         END IF
-         IF (LSRHYBR) THEN
-            IF (NDMAT .NE. 2) THEN
-               write(lupri,*) 'ERROR LSRHYBR: NDMAT.ne.2 but is ',NDMAT
-               CALL QUIT('NDMAT .ne. 2 for LSRHYBR')
-            END IF
-            NDOFF  = 2
-         END IF
-         LWRK  = LWORK - KLAST + 1
 
-         JDAO   = 0 ! initialize JD*AO to avoid compiler warnings
-         JDXAO  = 0
-         JDXSAO = 0
-         IF (DOATR) THEN
-            JDAO = NDMAT + 1
-C           ... DTOTAO is in DMAT(1,NDMAT+1) from TR1FCK or RSPOLI
-C           For SRHYBR we also need DVAO in DMAT(1,NDMAT+2) from TR1FCK.:
-            IF (LSRHYBR) THEN
-               JDXAO = JDAO + 2
-            ELSE
-               JDXAO = JDAO + 1
-            END IF
-            IF (DO_SPINDNS) THEN
-C              DT, DXT, DS, DXS
-               JDSAO  = JDXAO + 1
-               JDXSAO = JDSAO + 1
-            ELSE
-C              DT, DXT
-            END IF
-         END IF   ! IF (DOATR)
-C
-!
-! Manu november 2011: rewrote specific code for MCSCF-srDFT linear
-!                     response when we need to compute srxc Kernel
-!                     contributions for more than one root. In this case
-!                     DMAT looks like
-!
-!  DXCAO1 DXCAO2 ... DXVAO1 DXVAO2 ... DTCAO1 DTCAO2 ... DTVAO1 DTVAO2 ... DTOT
-!  <---------------> <---------------> <---------------> <--------------->
-!      NOSIM              NOSIM             NCSIM             NCSIM         1
-!
-!  where NOSIM > 1 or NCSIM > 1
-!
-! Note: spin polarization and LSRHYBR option are not considered. Should be done
-! later on ...
-!
-! NB! specific code for more than one root removed again April 2012 / hjaaj
-!
-!
-C            loop over NSRMAT output matrices (later do the loop inside SRDFT for
-C            efficiency!!!!!) /hjaaj June 2009
-C
-#if SIRFCK_DEBUG > 0
-           write(lupri,*) 'SIRFCK: nsr_dmat,doatr', nsr_dmat,doatr
-           write(lupri,*) 'JDXAO  = ', JDXAO
-           write(lupri,*) 'TRIPLET_local  = ', TRIPLET_local
-           write(lupri,*) 'IFCTYP  = ', IFCTYP(1:NSR_DMAT)
-#endif
-         DO JSRMAT = 1, NSR_DMAT
-          IF (DOATR) THEN
-#if SIRFCK_DEBUG > 4
-              write(lupri,*) 'DOATR true, jsrmat =',jsrmat
-              WRITE(LUPRI,*) 'DMAT(1,JSRMAT) = DCMAT(JSRMAT)'
-              call output(DMAT(1,JSRMAT),1,NBAST,1,NBAST,NBAST,
-     &                    NBAST,-1,lupri)
-           if (nasht.gt.0) then
-              WRITE(LUPRI,*) 'DMAT(1,JSRMAT+NSRMAT) = DVMAT(JSRMAT)'
-              call output(DMAT(1,JSRMAT+NSRMAT),1,NBAST,1,NBAST,NBAST,
-     &                NBAST,-1,lupri)
-           end if
-#endif
-C           we need the symmetric part of DXTOTAO in DMAT(1,JDXAO) for SRDFT :
-                    IF (NDOFF .EQ. 1) THEN
-C              closed shell SCF case
-                       CALL DGETSI(NBAST,DMAT(1,JSRMAT),DMAT(1,JDXAO))
-                    ELSE ! MC-srDFT
-                       CALL DCOPY(N2BASX,DMAT(1,JSRMAT),1,
-     &                            DMAT(1,JDXAO),1)
-                       CALL DAXPY(N2BASX,D1,DMAT(1,JSRMAT+NSR_DMAT),1,
-     &                              DMAT(1,JDXAO),1)
-C              ... DXTOTAO = DXCAO + DXVAO
-                       CALL DGETSI(NBAST,DMAT(1,JDXAO),DMAT(1,JDXAO))
-C              ... extract symmetric component (matrix is assumed
-C              symmetric in SRDFT, and it will in general not have any
-C              matrix symmetry e.g. when SIRFCK is called from RSPOLI)
-                       IF (DO_SPINDNS) THEN
-                          CALL DGETSI(NBAST,DMAT(1,JSRMAT+2*NSR_DMAT),
-     &                                DMAT(1,JDXSAO))
-C              ... extract symmetric component of DXSAO
-                       END IF
-                       IF (LSRHYBR) THEN
-                          CALL DGETSI(NBAST,DMAT(1,JSRMAT+1),
-     &                                DMAT(1,JDXAO+1))
-C                 ... copy symmetric part of DXVAO
-               END IF ! if (NDOFF.eq.1) then ... else ...
-            END IF
-          ELSE ! (.not. DOATR, i.e. DOERG)
-            JDAO = JSRMAT
-            IF (NDOFF.NE.1)
-     &      CALL DAXPY(N2BASX,D1,DMAT(1,JDAO+1),1,DMAT(1,JDAO),1)
-C           ... get total DMAT = DC + DV if NASHT .gt. 0
-C           ... spin DMAT: DS is expected in JDAO + 2
-          END IF
-#if SIRFCK_DEBUG > 0
-          WRITE(LUPRI,*) 'SIRFCK: calling SRDFT, DOERG,DOATR,NSRAO',
-     &             DOERG,DOATR,NSRAO  !JT
-#if SIRFCK_DEBUG > 1
-          WRITE(LUPRI,*) 'DT: DMAT(1,JDAO), JDAO =',JDAO
-          call output(DMAT(1,JDAO),1,NBAST,1,NBAST,NBAST,NBAST,-1,lupri)
-          IF (DOATR) THEN
-             WRITE(LUPRI,*) 'DXT: DMAT(1,JDAO+1), JDAO+1 =',JDAO+1
-             call output(DMAT(1,JDAO+1),1,NBAST,1,NBAST,NBAST,
-     &                NBAST,-1,lupri)
-          END IF
-#endif
-          WRITE(LUPRI,*) 'SIRFCK: DO_SPINDNS = ', DO_SPINDNS,
-     &                   'BEFORE SRDFT'
-          IF (DO_SPINDNS) THEN
-            WRITE(LUPRI,*) 'DS: DMAT(1,JDAO+2), JDAO+2 =',JDAO+2
-            call output(DMAT(1,JDAO+2),1,NBAST,1,NBAST,NBAST,NBAST,
-     &                      -1,lupri)
-            IF (DOATR) THEN
-               WRITE(LUPRI,*) 'DXS: DMAT(1,JDAO+3), JDAO+3 =',JDAO+3
-               call output(DMAT(1,JDAO+3),1,NBAST,1,NBAST,NBAST,
-     &                     NBAST,-1,lupri)
-            END IF
-          END IF
-#endif
-          CALL DZERO(WORK(KSRAO),NSRAO*N2BASX)
-          SRDFT_SPINDNS_SAVE = SRDFT_SPINDNS
-          SRDFT_SPINDNS = DO_SPINDNS
-          CALL SRDFT(1,WORK(KSRAO),DMAT(1,JDAO),ESRDFT,
-     &               DOERG,.FALSE.,DOATR,TRIPLET_local,
-     &               WORK(KLAST),LWRK,IPRSRDFT)
-C              SRDFT(NDMAT,EXCMAT,DMAT,ESRDFT,
-C                    DOERG,DO_MOLGRD,DOATR,TRIPLET,
-C                    WORK,LWORK,IPRINT)
-          SRDFT_SPINDNS = SRDFT_SPINDNS_SAVE
-C         IF (DOATR)
-C    &      ESRLTR = ESRLTR + DDOT(N2BASX,WORK(KSRAO),1,DMAT(1,JDAO),1)
-C           ... for MCSRDFT csf sigma-vectors : - 2 ESRLTR cref(i)
-C               NOT NEEDED because we project out CREF component in sigma vectors
-C
-#if SIRFCK_DEBUG > 2
-          write(lupri,*) 'EXCMAT before DAXPY'
-          call output(WORK(ksrao),1,10,1,10,nbast,nbast,1,lupri)
-          write(lupri,*) 'FMAT before DAXPY, jsrmat=', JSRMAT
-          call output(fmat(1,jsrmat),1,10,1,10,nbast,nbast,1,lupri)
-#endif
+         CALL SIRFCK_srdft(FMAT,DMAT,NDMAT, ECSRY,EVSRY,
+     &      DOATR, DO_SPINDNS, TRIPLET_local,
+     &      WORK,LWORK)
 
-                CALL DAXPY(N2BASX,D1,WORK(KSRAO),1,FMAT(1,JSRMAT),1) ! add VXsr/VTsr to FXCAO
-
-#if SIRFCK_DEBUG > 2
-         write(lupri,*) 'FMAT after DAXPY, jsrmat=', JSRMAT
-          call output(fmat(1,jsrmat),1,10,1,10,nbast,nbast,1,lupri)
-#endif
-                IF (DO_SPINDNS)
-     &             CALL DAXPY(N2BASX,1.0d0,WORK(KSRAO+N2BASX),1,
-     &                        FMAT(1,JSRMAT+2*NSR_DMAT),1)          !  add VXSsr/VTSsr to FXSAO
-
-                IF (LSRHYBR)
-     &             CALL DCOPY(N2BASX,WORK(KSRAO+N2BASX),1,
-     &                        FMAT(1,JSRMAT+1),1)
-C
-            END DO  ! JSRMAT = 1, NSR_DMAT
-C
-C
          IF (DOERG) THEN
-            IF (NDOFF.NE.1)
-     &         CALL DAXPY(N2BASX,-D1,DMAT(1,2),1,DMAT(1,1),1)
-C        ... restore DC = DTOT - DV
 !
 !        Short range energy contributions:
 !           EKSR_S =  0.5*Tr( Ksr(Ds) Ds ) * HFXFAC
@@ -967,34 +779,40 @@ C        ... restore DC = DTOT - DV
 !           EJSR   =  0.5*Tr( Jsr(Dtot) Dtot )
 !           EKSR   =  0.5*Tr( Ksr(Dtot) Dtot ) * HFXFAC
 !           (EJSR and EKSR are included in EMCSCF via modified FCAC and therefore not included in ESRDFTY)
-!           IF (iprsrdft .GT. 0) then
+            IF (iprsrdft .GE. 0) then
                WRITE (LUPRI,'(/A,F20.10)')
-     &            '   Ex-sr                          ',ESRDFT(2)
+     &            '   E(sr,x)                         ',ESRDFT(2)
                WRITE (LUPRI,'(A,F20.10)')
-     &            '   Ec-sr                          ',ESRDFT(3)
+     &            '   E(sr,c)                         ',ESRDFT(3)
                WRITE (LUPRI,'(A,F20.10)')
-     &            '   Ex-sr + Ec-sr                  ',ESRDFT(1)
+     &            '   E(sr,xc)                        ',ESRDFT(1)
                IF (EKSR .ne. 0.0D0) THEN
                   WRITE (LUPRI,'(A,F20.10)')
-     &            ' + EJsr = sr Coulomb energy       ',EJSR,
-     &            ' + EKsr = sr exchange energy      ',EKSR
+     &            ' + E(sr,J) = sr Coulomb energy     ',EJSR,
+     &            ' + E(sr,K) = sr exchange energy    ',EKSR
                ELSE IF (HFXFAC .eq. 0.0D0) THEN
                   WRITE (LUPRI,'(A,F20.10)')
-     &            ' + EJsr = sr Coulomb energy       ',EJSR
+     &            ' + E(sr,J) = sr Coulomb energy     ',EJSR
                ELSE
                   WRITE (LUPRI,'(A,F20.10)')
-     &            ' + EJKsr = sr Coulomb + exchange  ',EJSR
+     &            ' + E(sr,JK) = sr Coulomb + exchange',EJSR
                END IF
                IF (DO_SPINDNS .and. HFXFAC .ne. D0)
      &            WRITE (LUPRI,'(A,F20.10)')
-     &            ' + EKsr_S from spin density       ',EKSR_S
-               WRITE (LUPRI,'(A,F20.10/)')
-     &            ' = Total E(srDFT)                 ',
+     &            ' + E(sr,K_S) spin density exchange ',EKSR_S
+               IF (HFXFAC .ne. D0) THEN
+                  WRITE (LUPRI,'(A,F20.10/)')
+     &            ' = Total E(sr,xcHK)                ',
      &            ESRDFT(1)+EJSR+EKSR+EKSR_S
+               ELSE
+                  WRITE (LUPRI,'(A,F20.10/)')
+     &            ' = Total E(sr,xcH)                 ',
+     &            ESRDFT(1)+EJSR+EKSR+EKSR_S
+               ENDIF
                flush(lupri)
-!           end if
+            end if ! iprsrdft
             ESRDFT(1)  = ESRDFT(1) + EKSR_S
-            ESRDFTY = ESRDFT(1)
+            ESRDFTY    = ESRDFT(1)
             ESRDFT(1)  = ESRDFT(1) + EJSR + EKSR
             ! ESRDFT and ESRDFTY are returned in common block dfterg.h
 
@@ -1008,32 +826,35 @@ C        ... restore DC = DTOT - DV
 !           In CIGRAD we get the correct JKsr(DC)*DV contribution but
 !           also JKsr(DV) * DV, i.e. double counting, and we need to subtract half of it again
 !           (this correction is in EJKVsr)
-            ECSR = -DP5*DDOT(N2BASX,DMAT(1,1),1,WORK(KSRAO),1)
-            IF (NASHT.GT.0) THEN
-               EVSR = -DDOT(N2BASX,DMAT(1,2),1,WORK(KSRAO),1)
-            ELSE
-               EVSR = D0
-            END IF
-            ESRDFTY  = ESRDFTY + ECSR + EVSR + EJKVSR
+            IF (HSROHF) EVSRY = EVSRY / 2 ! because calculated as part of EMCMY and not in CIGRAD
+            ESRDFTY  = ESRDFTY + ECSRY + EVSRY + EJKVSR
 
-C           ECSR   = -0.5*Tr( Vxcsr Dc )
-C           EVSR   =     -Tr( Vxcsr Dv )
+C           ECSRY  = -0.5*Tr( Vxcsr Dc ) from SIRFCK_srdft
+C           EVSRY  =     -Tr( Vxcsr Dv ) from SIRFCK_srdft
 C           EJKVSR = -0.5*Tr( (Jsr+HFXFAC*Ksr) Dv)
 C           note: ECSR + EVSR + EJKVSR corrections are added
 C                 to get right energy contributions from MCSCF code.
 C
-!           IF (iprsrdft .GT. 0) then
-!
-            IF (DOMCSRDFT.OR.DOCISRDFT) THEN
+          IF (iprsrdft .ge. 0) then
+            IF (DOMCSRDFT .OR. DOCISRDFT) THEN
                WRITE (LUPRI,'(/A)')
      &         ' Corrections needed for correct CI energy evaluation:'
                WRITE (LUPRI,'(A,F20.10)')
-     &         ' - 0.5 Tr(Vxc-sr Dcore)           ',ECSR,
-     &         ' -     Tr(Vxc-sr Dval)            ',EVSR,
-     &         ' - 0.5 Tr( (Jsr+HFXFAC*Ksr) Dval )',EJKVSR
+     &         ' - 0.5 Tr(Vxc-sr Dcore)            ',ECSRY,
+     &         ' -     Tr(Vxc-sr Dval)             ',EVSRY, ! text not correct for HSROHF, but ...
+     &         ' - 0.5 Tr( (Jsr+HFXFAC*Ksr) Dval ) ',EJKVSR,
+     &         ' = Total correction for CI energy  ',ECSRY+EVSRY+EJKVSR
+            IF (EKSR_S .ne. 0.0d0) THEN
+               WRITE (LUPRI,'(A,F16.10)')
+     &         ' + E(xc,srK_S) = effective srdft energy',ESRDFTY
+            ELSE
+               WRITE (LUPRI,'(A,F19.10)')
+     &         ' + E(xc,sr) = effective srdft energy',ESRDFTY
+            END IF
                flush(lupri)
             END IF
-!           END IF
+          END IF ! iprsrdft .ge. 0
+
          END IF ! (DOERG)
          IF (IPRFCK .GT. 1) THEN
             CALL GETTIM(T2,W2)
@@ -1048,6 +869,7 @@ C
        end do
 #endif
       END IF ! (ADDSRI.AND.(DOHFSRDFT.OR.DOMCSRDFT).AND.(.NOT.PREHF))
+      END IF ! .not. SKIP_SRDFT
 C
       IF (NODDYDF) THEN
          IF (IFCTYP(1).NE.11) THEN
@@ -2929,4 +2751,6 @@ C     -------------
 
       RETURN
       END
+
+#define SIRFCK_DEBUG -1
 ! -- end of sirius/sirfck.F --

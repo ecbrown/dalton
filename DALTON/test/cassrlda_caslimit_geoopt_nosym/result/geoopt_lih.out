@@ -1,0 +1,2775 @@
+
+
+     ************************************************************************
+     *************** Dalton - An Electronic Structure Program ***************
+     ************************************************************************
+
+    This is output from DALTON release Dalton2019.alpha (2019)
+         ( Web site: http://daltonprogram.org )
+
+   ----------------------------------------------------------------------------
+
+    NOTE:
+     
+    Dalton is an experimental code for the evaluation of molecular
+    properties using (MC)SCF, DFT, CI, and CC wave functions.
+    The authors accept no responsibility for the performance of
+    the code or for the correctness of the results.
+     
+    The code (in whole or part) is provided under a licence and
+    is not to be reproduced for further distribution without
+    the written permission of the authors or their representatives.
+     
+    See the home page "http://daltonprogram.org" for further information.
+     
+    If results obtained with this code are published,
+    the appropriate citations would be both of:
+     
+       K. Aidas, C. Angeli, K. L. Bak, V. Bakken, R. Bast,
+       L. Boman, O. Christiansen, R. Cimiraglia, S. Coriani,
+       P. Dahle, E. K. Dalskov, U. Ekstroem,
+       T. Enevoldsen, J. J. Eriksen, P. Ettenhuber, B. Fernandez,
+       L. Ferrighi, H. Fliegl, L. Frediani, K. Hald, A. Halkier,
+       C. Haettig, H. Heiberg, T. Helgaker, A. C. Hennum,
+       H. Hettema, E. Hjertenaes, S. Hoest, I.-M. Hoeyvik,
+       M. F. Iozzi, B. Jansik, H. J. Aa. Jensen, D. Jonsson,
+       P. Joergensen, J. Kauczor, S. Kirpekar,
+       T. Kjaergaard, W. Klopper, S. Knecht, R. Kobayashi, H. Koch,
+       J. Kongsted, A. Krapp, K. Kristensen, A. Ligabue,
+       O. B. Lutnaes, J. I. Melo, K. V. Mikkelsen, R. H. Myhre,
+       C. Neiss, C. B. Nielsen, P. Norman, J. Olsen,
+       J. M. H. Olsen, A. Osted, M. J. Packer, F. Pawlowski,
+       T. B. Pedersen, P. F. Provasi, S. Reine, Z. Rinkevicius,
+       T. A. Ruden, K. Ruud, V. Rybkin, P. Salek, C. C. M. Samson,
+       A. Sanchez de Meras, T. Saue, S. P. A. Sauer,
+       B. Schimmelpfennig, K. Sneskov, A. H. Steindal,
+       K. O. Sylvester-Hvid, P. R. Taylor, A. M. Teale,
+       E. I. Tellgren, D. P. Tew, A. J. Thorvaldsen, L. Thoegersen,
+       O. Vahtras, M. A. Watson, D. J. D. Wilson, M. Ziolkowski
+       and H. Agren,
+       "The Dalton quantum chemistry program system",
+       WIREs Comput. Mol. Sci. 2014, 4:269–284 (doi: 10.1002/wcms.1172)
+     
+    and
+     
+       Dalton, a molecular electronic structure program,
+       Release Dalton2019.alpha (2019), see http://daltonprogram.org
+   ----------------------------------------------------------------------------
+
+    Authors in alphabetical order (major contribution(s) in parenthesis):
+
+  Kestutis Aidas,           Vilnius University,           Lithuania   (QM/MM)
+  Celestino Angeli,         University of Ferrara,        Italy       (NEVPT2)
+  Keld L. Bak,              UNI-C,                        Denmark     (AOSOPPA, non-adiabatic coupling, magnetic properties)
+  Vebjoern Bakken,          University of Oslo,           Norway      (DALTON; geometry optimizer, symmetry detection)
+  Radovan Bast,             UiT The Arctic U. of Norway,  Norway      (DALTON installation and execution frameworks)
+  Pablo Baudin,             University of Valencia,       Spain       (Cholesky excitation energies)
+  Linus Boman,              NTNU,                         Norway      (Cholesky decomposition and subsystems)
+  Ove Christiansen,         Aarhus University,            Denmark     (CC module)
+  Renzo Cimiraglia,         University of Ferrara,        Italy       (NEVPT2)
+  Sonia Coriani,            Technical Univ. of Denmark,   Denmark     (CC module, MCD in RESPONS)
+  Janusz Cukras,            University of Trieste,        Italy       (MChD in RESPONS)
+  Paal Dahle,               University of Oslo,           Norway      (Parallelization)
+  Erik K. Dalskov,          UNI-C,                        Denmark     (SOPPA)
+  Thomas Enevoldsen,        Univ. of Southern Denmark,    Denmark     (SOPPA)
+  Janus J. Eriksen,         Aarhus University,            Denmark     (Polarizable embedding model, TDA)
+  Rasmus Faber,             University of Copenhagen,     Denmark     (Vib.avg. NMR with SOPPA, parallel AO-SOPPA)
+  Tobias Fahleson,          KTH Stockholm,                Sweden      (Damped cubic response)
+  Berta Fernandez,          U. of Santiago de Compostela, Spain       (doublet spin, ESR in RESPONS)
+  Lara Ferrighi,            Aarhus University,            Denmark     (PCM Cubic response)
+  Heike Fliegl,             University of Oslo,           Norway      (CCSD(R12))
+  Luca Frediani,            UiT The Arctic U. of Norway,  Norway      (PCM)
+  Bin Gao,                  UiT The Arctic U. of Norway,  Norway      (Gen1Int library)
+  Christof Haettig,         Ruhr-University Bochum,       Germany     (CC module)
+  Kasper Hald,              Aarhus University,            Denmark     (CC module)
+  Asger Halkier,            Aarhus University,            Denmark     (CC module)
+  Frederik Beyer Hansen,    University of Copenhagen,     Denmark     (Parallel AO-SOPPA)
+  Erik D. Hedegaard,        Univ. of Southern Denmark,    Denmark     (Polarizable embedding model, QM/MM)
+  Hanne Heiberg,            University of Oslo,           Norway      (geometry analysis, selected one-electron integrals)
+  Trygve Helgaker,          University of Oslo,           Norway      (DALTON; ABACUS, ERI, DFT modules, London, and much more)
+  Alf Christian Hennum,     University of Oslo,           Norway      (Parity violation)
+  Hinne Hettema,            University of Auckland,       New Zealand (quadratic response in RESPONS; SIRIUS supersymmetry)
+  Eirik Hjertenaes,         NTNU,                         Norway      (Cholesky decomposition)
+  Pi A. B. Haase,           University of Copenhagen,     Denmark     (Triplet AO-SOPPA)
+  Maria Francesca Iozzi,    University of Oslo,           Norway      (RPA)
+  Christoph Jacob           TU Braunschweig               Germany     (Frozen density embedding model)
+  Brano Jansik              Technical Univ. of Ostrava    Czech Rep.  (DFT cubic response)
+  Hans Joergen Aa. Jensen,  Univ. of Southern Denmark,    Denmark     (DALTON; SIRIUS, RESPONS, ABACUS modules, London, and much more)
+  Dan Jonsson,              UiT The Arctic U. of Norway,  Norway      (cubic response in RESPONS module)
+  Poul Joergensen,          Aarhus University,            Denmark     (RESPONS, ABACUS, and CC modules)
+  Maciej Kaminski,          University of Warsaw,         Poland      (CPPh in RESPONS)
+  Joanna Kauczor,           Linkoeping University,        Sweden      (Complex polarization propagator (CPP) module)
+  Sheela Kirpekar,          Univ. of Southern Denmark,    Denmark     (Mass-velocity & Darwin integrals)
+  Wim Klopper,              KIT Karlsruhe,                Germany     (R12 code in CC, SIRIUS, and ABACUS modules)
+  Stefan Knecht,            ETH Zurich,                   Switzerland (Parallel CI and MCSCF)
+  Rika Kobayashi,           Australian National Univ.,    Australia   (DIIS in CC, London in MCSCF)
+  Henrik Koch,              NTNU,                         Norway      (CC module, Cholesky decomposition)
+  Jacob Kongsted,           Univ. of Southern Denmark,    Denmark     (Polarizable embedding model, QM/MM)
+  Andrea Ligabue,           University of Modena,         Italy       (CTOCD, AOSOPPA)
+  Nanna H. List             Univ. of Southern Denmark,    Denmark     (Polarizable embedding model)
+  Ola B. Lutnaes,           University of Oslo,           Norway      (DFT Hessian)
+  Juan I. Melo,             University of Buenos Aires,   Argentina   (LRESC, Relativistic Effects on NMR Shieldings)
+  Kurt V. Mikkelsen,        University of Copenhagen,     Denmark     (MC-SCRF and QM/MM)
+  Rolf H. Myhre,            NTNU,                         Norway      (Subsystems and CC3)
+  Christian Neiss,          Univ. Erlangen-Nuernberg,     Germany     (CCSD(R12))
+  Christian B. Nielsen,     University of Copenhagen,     Denmark     (QM/MM)
+  Patrick Norman,           KTH Stockholm,                Sweden      (Cubic response and complex frequency response in RESPONS)
+  Jeppe Olsen,              Aarhus University,            Denmark     (SIRIUS CI/density modules)
+  Jogvan Magnus H. Olsen,   Univ. of Southern Denmark,    Denmark     (Polarizable embedding model, QM/MM)
+  Anders Osted,             Copenhagen University,        Denmark     (QM/MM)
+  Martin J. Packer,         University of Sheffield,      UK          (SOPPA)
+  Filip Pawlowski,          Kazimierz Wielki University,  Poland      (CC3)
+  Morten N. Pedersen,       Univ. of Southern Denmark,    Denmark     (Polarizable embedding model)
+  Thomas B. Pedersen,       University of Oslo,           Norway      (Cholesky decomposition)
+  Patricio F. Provasi,      University of Northeastern,   Argentina   (Analysis of coupling constants in localized orbitals)
+  Zilvinas Rinkevicius,     KTH Stockholm,                Sweden      (open-shell DFT, ESR)
+  Elias Rudberg,            KTH Stockholm,                Sweden      (DFT grid and basis info)
+  Torgeir A. Ruden,         University of Oslo,           Norway      (Numerical derivatives in ABACUS)
+  Kenneth Ruud,             UiT The Arctic U. of Norway,  Norway      (DALTON; ABACUS magnetic properties and much more)
+  Pawel Salek,              KTH Stockholm,                Sweden      (DALTON; DFT code)
+  Claire C. M. Samson       University of Karlsruhe       Germany     (Boys localization, r12 integrals in ERI)
+  Alfredo Sanchez de Meras, University of Valencia,       Spain       (CC module, Cholesky decomposition)
+  Trond Saue,               Paul Sabatier University,     France      (direct Fock matrix construction)
+  Stephan P. A. Sauer,      University of Copenhagen,     Denmark     (SOPPA(CCSD), SOPPA prop., AOSOPPA, vibrational g-factors)
+  Andre S. P. Gomes,        CNRS/Universite de Lille,     France      (Frozen density embedding model)
+  Bernd Schimmelpfennig,    Forschungszentrum Karlsruhe,  Germany     (AMFI module)
+  Kristian Sneskov,         Aarhus University,            Denmark     (Polarizable embedding model, QM/MM)
+  Arnfinn H. Steindal,      UiT The Arctic U. of Norway,  Norway      (parallel QM/MM, Polarizable embedding model)
+  Casper Steinmann,         Univ. of Southern Denmark,    Denmark     (QFIT, Polarizable embedding model)
+  K. O. Sylvester-Hvid,     University of Copenhagen,     Denmark     (MC-SCRF)
+  Peter R. Taylor,          VLSCI/Univ. of Melbourne,     Australia   (Symmetry handling ABACUS, integral transformation)
+  Andrew M. Teale,          University of Nottingham,     England     (DFT-AC, DFT-D)
+  David P. Tew,             University of Bristol,        England     (CCSD(R12))
+  Olav Vahtras,             KTH Stockholm,                Sweden      (triplet response, spin-orbit, ESR, TDDFT, open-shell DFT)
+  Lucas Visscher,           Vrije Universiteit Amsterdam, Netherlands (Frozen density embedding model)
+  David J. Wilson,          La Trobe University,          Australia   (DFT Hessian and DFT magnetizabilities)
+  Hans Agren,               KTH Stockholm,                Sweden      (SIRIUS module, RESPONS, MC-SCRF solvation model)
+ --------------------------------------------------------------------------------
+
+     Date and time (Linux)  : Thu Jan 23 14:10:49 2020
+     Host name              : ADM-124261                              
+
+ * Work memory size             :    64000000 =  488.28 megabytes.
+
+ * Directories for basis set searches:
+   1) /mnt/c/Users/kjellgren/Documents/dal
+   2) /home/kjellgren/srdft-molgrad/build/basis
+
+
+Compilation information
+-----------------------
+
+ Who compiled             | kjellgren
+ Host                     | ADM-124261
+ System                   | Linux-4.4.0-18362-Microsoft
+ CMake generator          | Unix Makefiles
+ Processor                | x86_64
+ 64-bit integers          | OFF
+ MPI                      | OFF
+ Fortran compiler         | /usr/bin/gfortran
+ Fortran compiler version | GNU Fortran (Ubuntu 7.4.0-1ubuntu1~18.04.1) 7.4.0
+ C compiler               | /usr/bin/gcc
+ C compiler version       | gcc (Ubuntu 7.4.0-1ubuntu1~18.04.1) 7.4.0
+ C++ compiler             | /usr/bin/g++
+ C++ compiler version     | g++ (Ubuntu 7.4.0-1ubuntu1~18.04.1) 7.4.0
+ BLAS                     | /usr/lib/x86_64-linux-gnu/libblas.so
+ LAPACK                   | /usr/lib/x86_64-linux-gnu/liblapack.so
+ Static linking           | OFF
+ Last Git revision        | 81ba1379a0e86610b3eba527fdf67b73a417d85b
+ Git branch               | srdft-molgrad
+ Configuration time       | 2020-01-23 13:29:10.258201
+
+
+   Content of the .dal input file
+ ----------------------------------
+
+**DALTON INPUT
+.OPTIMIZE
+*MOLBAS
+.SYMTHR
+0.01
+**WAVE FUNCTIONS
+.HF
+.MP2
+.MCSCF
+*CONFIGURATION INPUT
+.INACTIVE
+1
+.CAS SPACE
+2
+.ELECTRONS
+2
+.SYMMETRY
+1
+**END OF DALTON INPUT
+
+
+   Content of the .mol file
+ ----------------------------
+
+BASIS
+STO-3G
+
+
+AtomTypes=2 Charge=0 Angstrom NoSymmetry
+Charge=3.0 Atoms=1
+Li   0.000000    0.000000   0.000000
+Charge=1.0 Atoms=1
+H    1.400000    0.000000   0.000000
+
+
+       *******************************************************************
+       *********** Output from DALTON general input processing ***********
+       *******************************************************************
+
+ --------------------------------------------------------------------------------
+   Overall default print level:    0
+   Print level for DALTON.STAT:    1
+
+    "Old" integral transformation used (limited to max 255 basis functions)
+ --------------------------------------------------------------------------------
+
+@ * Nuclear model: Point charge.
+
+
+ Changes of defaults for *MOLBAS
+ -------------------------------
+
+ Symmetry detection threshold:  1.00E-02
+
+
+
+ Chosen parameters for *OPTIMI :
+ -------------------------------
+
+ Default 1st order method will be used:   BFGS update.
+ Optimization will be performed in redundant internal coordinates (by default).
+ Model Hessian will be used as initial Hessian.
+ The model Hessian parameters of Roland Lindh will be used.
+
+
+ Trust region method will be used to control step (default).
+
+ Convergence threshold for gradient set to :      1.00D-04
+ Convergence threshold for energy set to   :      1.00D-06
+ Convergence threshold for step set to     :      1.00D-04
+ Number of convergence criteria set to     :   2
+
+
+              >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+              >>>>>>>>>> 1st Order Geometry Optimization >>>>>>>>>>
+              >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+
+
+ Reading .mol file to determine number of atoms for parallel runs.
+
+
+   ****************************************************************************
+   *************** Output of molecule and basis set information ***************
+   ****************************************************************************
+
+
+    The two title cards from your ".mol" input:
+    ------------------------------------------------------------------------
+ 1:                                                                         
+ 2:                                                                         
+    ------------------------------------------------------------------------
+
+  Coordinates are entered in Angstrom and converted to atomic units.
+          - Conversion factor : 1 bohr = 0.52917721 A
+
+  Atomic type no.    1
+  --------------------
+  Nuclear charge:   3.00000
+  Number of symmetry independent centers:    1
+  Number of basis sets to read;    2
+  Basis set file used for this atomic type with Z =   3 :
+     "/home/kjellgren/srdft-molgrad/build/basis/STO-3G"
+
+  Atomic type no.    2
+  --------------------
+  Nuclear charge:   1.00000
+  Number of symmetry independent centers:    1
+  Number of basis sets to read;    2
+  Basis set file used for this atomic type with Z =   1 :
+     "/home/kjellgren/srdft-molgrad/build/basis/STO-3G"
+
+
+                         SYMGRP: Point group information
+                         -------------------------------
+
+@    Point group: C1 
+
+
+                                 Isotopic Masses
+                                 ---------------
+
+                           Li          7.016005
+                           H           1.007825
+
+                       Total mass:     8.023830 amu
+                       Natural abundance:  92.486 %
+
+ Center-of-mass coordinates (a.u.):    0.332300    0.000000    0.000000
+ Center-of-mass coordinates (Angs):    0.175846    0.000000    0.000000
+
+
+  Atoms and basis sets
+  --------------------
+
+  Number of atom types :    2
+  Total number of atoms:    2
+
+  Basis set used is "STO-3G" from the basis set library.
+
+  label    atoms   charge   prim   cont     basis
+  ----------------------------------------------------------------------
+  Li          1    3.0000    15     5      [6s3p|2s1p]                                        
+  H           1    1.0000     3     1      [3s|1s]                                            
+  ----------------------------------------------------------------------
+  total:      2    4.0000    18     6
+  ----------------------------------------------------------------------
+
+  Threshold for neglecting AO integrals:  1.00D-12
+
+
+  Cartesian Coordinates (a.u.)
+  ----------------------------
+
+  Total number of coordinates:    6
+  Li      :     1  x   0.0000000000    2  y   0.0000000000    3  z   0.0000000000
+  H       :     4  x   2.6456165750    5  y   0.0000000000    6  z   0.0000000000
+
+
+   Interatomic separations (in Angstrom):
+   --------------------------------------
+
+            Li          H     
+            ------      ------
+ Li    :    0.000000
+ H     :    1.400000    0.000000
+
+
+  Max    interatomic separation is    1.4000 Angstrom (    2.6456 Bohr)
+  between atoms    2 and    1, "H     " and "Li    ".
+
+  Min HX interatomic separation is    1.4000 Angstrom (    2.6456 Bohr)
+
+
+  Bond distances (Angstrom):
+  --------------------------
+
+                  atom 1     atom 2       distance
+                  ------     ------       --------
+  bond distance:  H          Li           1.400000
+
+
+
+
+ Principal moments of inertia (u*A**2) and principal axes
+ --------------------------------------------------------
+
+   IA       0.000000          1.000000    0.000000    0.000000
+   IB       1.727227          0.000000    1.000000    0.000000
+   IC       1.727227          0.000000    0.000000    1.000000
+
+
+ Rotational constants
+ --------------------
+
+@    The molecule is linear.
+
+               B =       292595.62 MHz     (    9.759939 cm-1)
+
+
+@  Nuclear repulsion energy :    1.133951166000 Hartree
+
+
+                     .---------------------------------------.
+                     | Starting in Integral Section (HERMIT) |
+                     `---------------------------------------'
+
+
+
+ ***************************************************************************************
+ ****************** Output from **INTEGRALS input processing (HERMIT) ******************
+ ***************************************************************************************
+
+
+ - Using defaults, no **INTEGRALS input found
+
+ Default print level:        1
+
+ Calculation of one- and two-electron Hamiltonian integrals.
+
+ Center of mass  (bohr):      0.332299977030      0.000000000000      0.000000000000
+ Operator center (bohr):      0.000000000000      0.000000000000      0.000000000000
+ Gauge origin    (bohr):      0.000000000000      0.000000000000      0.000000000000
+ Dipole origin   (bohr):      0.000000000000      0.000000000000      0.000000000000
+
+
+     ************************************************************************
+     ************************** Output from HERINT **************************
+     ************************************************************************
+
+
+
+                      Nuclear contribution to dipole moments
+                      --------------------------------------
+
+                 au               Debye          C m (/(10**-30)
+
+      x      2.64561657         6.72448616        22.43047142
+      y      0.00000000         0.00000000         0.00000000
+      z      0.00000000         0.00000000         0.00000000
+
+
+
+ Threshold for neglecting two-electron integrals:  1.00D-12
+ HERMIT - Number of two-electron integrals written:          83 ( 35.9% )
+ HERMIT - Megabytes written:                              0.007
+
+  Total CPU  time used in HERMIT:   0.02 seconds
+  Total wall time used in HERMIT:   0.03 seconds
+
+
+                        .----------------------------------.
+                        | End of Integral Section (HERMIT) |
+                        `----------------------------------'
+
+
+
+                   .--------------------------------------------.
+                   | Starting in Wave Function Section (SIRIUS) |
+                   `--------------------------------------------'
+
+
+ *** Output from Huckel module :
+
+     Using EWMO model:          T
+     Using EHT  model:          F
+     Number of Huckel orbitals each symmetry:    6
+
+ EWMO - Energy Weighted Maximum Overlap - is a Huckel type method,
+        which normally is better than Extended Huckel Theory.
+ Reference: Linderberg and Ohrn, Propagators in Quantum Chemistry (Wiley, 1973)
+
+ Huckel EWMO eigenvalues for symmetry :  1
+           -2.489154      -0.580779      -0.166982      -0.130000      -0.130000
+           -0.067085
+
+ SETCI, core memory needed for CI:
+ LCINDX =          48
+ LACIMX =         126
+ LBCIMX =           0
+
+ Number of determinants:             4
+
+ Number of configurations:           3
+
+ Time used in SETCI :      0.03s
+
+ **********************************************************************
+ *SIRIUS* a direct, restricted step, second order MCSCF program       *
+ **********************************************************************
+
+ 
+     Date and time (Linux)  : Thu Jan 23 14:10:49 2020
+     Host name              : ADM-124261                              
+
+ Title lines from ".mol" input file:
+                                                                             
+                                                                             
+
+ Print level on unit LUPRI =   2 is   0
+ Print level on unit LUW4  =   2 is   5
+
+@    MC-SCF optimization.
+@              Type: complete active space calculation (CAS).
+
+@    This is a combination run starting with
+@              a restricted, closed shell Hartree-Fock calculation
+@              an MP2 calculation
+
+
+ Initial molecular orbitals are obtained according to
+ ".MOSTART EWMO  " input option
+
+     Wave function specification
+     ============================
+@    Wave function type        --- MC-SCF ---
+@    Number of closed shell electrons           2
+@    Number of electrons in active shells       2
+@    Total charge of the molecule               0
+
+@    Spin multiplicity and 2 M_S                1         0
+@    Total number of symmetries                 1 (point group: C1 )
+@    Reference state symmetry                   1 (irrep name : A  )
+
+     Orbital specifications
+     ======================
+@    Abelian symmetry species          All |    1
+@                                          |  A  
+                                       --- |  ---
+@    Inactive orbitals                   1 |    1
+@    Active orbitals                     2 |    2
+@    Secondary orbitals                  3 |    3
+@    Total number of orbitals            6 |    6
+@    Number of basis functions           6 |    6
+
+      -- Initial occupation of symmetries is determined from total charge (only one symmetry!)
+      -- Initial occupation of symmetries is :
+@    Occupied SCF orbitals               2 |    2
+
+     Optimization information
+     ========================
+@    Number of configurations                 3
+@    Number of orbital rotations             11
+     ------------------------------------------
+@    Total number of variables               14
+
+     Maximum number of macro iterations      25
+     Maximum number of micro iterations     600
+     Threshold for MCSCF gradient      1.00D-05
+     Number of initial trial vectors          1
+     Number of initial CI iterations          3
+     Number of simultaneous trial vectors     1
+
+@    This calculation converges to the lowest state for the specified symmetry and spin species.
+
+     Maximum number of NEO/NR iterations  24
+
+
+ ***********************************************
+ ***** DIIS acceleration of SCF iterations *****
+ ***********************************************
+
+ C1-DIIS algorithm; max error vectors =    7
+
+ Iter      Total energy        Error norm    Delta(E)  DIIS dim.
+ -----------------------------------------------------------------------------
+
+Calculating AOSUPINT
+     (Precalculated AO two-electron integrals are transformed to P-supermatrix elements.
+      Threshold for discarding integrals :  1.00D-12 )
+@  1    -7.82344375088        4.85092D-01   -7.82D+00    1
+      Virial theorem: -V/T =      1.946012
+@    MULPOP   Li      0.40; H      -0.40; 
+   1  Level shift: doubly occupied orbital energies shifted by -2.00D-01
+ -----------------------------------------------------------------------------
+@  2    -7.85791081143        1.28132D-01   -3.45D-02    2
+      Virial theorem: -V/T =      1.972907
+@    MULPOP   Li      0.09; H      -0.09; 
+   2  Level shift: doubly occupied orbital energies shifted by -1.00D-01
+ -----------------------------------------------------------------------------
+@  3    -7.86045476854        1.67922D-02   -2.54D-03    3
+      Virial theorem: -V/T =      1.979708
+@    MULPOP   Li     -0.00; H       0.00; 
+   3  Level shift: doubly occupied orbital energies shifted by -2.50D-02
+ -----------------------------------------------------------------------------
+@  4    -7.86053490518        2.43563D-03   -8.01D-05    4
+      Virial theorem: -V/T =      1.980567
+@    MULPOP   Li     -0.02; H       0.02; 
+ -----------------------------------------------------------------------------
+@  5    -7.86053866097        8.33740D-05   -3.76D-06    5
+      Virial theorem: -V/T =      1.980680
+@    MULPOP   Li     -0.01; H       0.01; 
+ -----------------------------------------------------------------------------
+@  6    -7.86053866240        3.23198D-06   -1.43D-09    6
+      Virial theorem: -V/T =      1.980681
+@    MULPOP   Li     -0.01; H       0.01; 
+ -----------------------------------------------------------------------------
+@  7    -7.86053866241        5.99243D-08   -1.54D-12    7
+
+@ *** DIIS converged in   7 iterations !
+@     Converged SCF energy, gradient:     -7.860538662406    5.99D-08
+    - total time used in SIRFCK :              0.00 seconds
+
+ --- Writing SIRIFC interface file
+
+ CPU and wall time for SCF :       0.016       0.104
+
+
+ ----- Output from SIRIUS MP2 module -----
+
+ Reference: H.J.Aa.Jensen, P.Jørgensen, H.Ågren, and J.Olsen,
+            J. Chem. Phys. 88, 3834 (1988); 89, 5354 (1988)
+
+ Checking that the closed shell orbitals are canonical Hartree-Fock orbitals
+
+    Number of electrons  :    4
+    Closed shell orbitals:    2
+
+ Generating Fock matrix
+
+ Hartree-Fock electronic energy:          -8.994489828406
+ Hartree-Fock total      energy:          -7.860538662406
+
+ Hartree-Fock orbital energies, symmetry 1 ( A  ),    2 occupied SCF orbitals
+
+        -2.34597365    -0.30119886     0.07949951     0.16327502     0.16327502
+         0.59691747
+
+    E(LUMO) :     0.07949951   (in symmetry 1)
+  - E(HOMO) :    -0.30119886   (in symmetry 1)
+  --------------------------
+    gap     :     0.38069837
+
+ 2-el. integral transformation level 5: Total CPU and WALL times (sec)       0.016       0.016
+
+ MP2 move   0.015214 electrons to unoccupied HF orbitals
+
+
+@   Hartree-Fock total energy   :            -7.8605386624
+@   + MP2 contribution          :            -0.0116731330
+@   = MP2 second order energy   :            -7.8722117954
+
+ Natural orbital occupation numbers, symmetry 1 (irrep A  )
+ Sum =     4.00000000; RHF =     4.00000000; Difference =     0.00000000
+
+         1.99992355     1.98500433     0.01224845     0.00143436     0.00143436
+        -0.00004504
+
+ Time used for MP2 natural orbitals :       0.016 CPU seconds,       0.018 wall seconds.
+
+ CPU and wall time for MP2 :       0.016       0.018
+
+
+        SIRIUS MCSCF optimization (SIROPT)
+ ================================================
+
+
+
+ ----- Output from SIRIUS CI module (CICTL) -----
+
+
+
+
+ 2-el. integral transformation level 0: Total CPU and WALL times (sec)       0.000       0.022
+
+ (CIST1) 3 lowest diagonal elements:
+
+ Element no. Config.no.    Active energy      Total energy
+
+         1 :          1     -1.1067265744     -7.8605114117
+         2 :          3     -0.6122689410     -7.3660537782
+         3 :          2     -0.0822081100     -6.8359929472
+
+
+ Convergence threshold for CI optimization :     0.00000500
+
+
+ The requested root number is now converged.
+
+
+ *** CI converged in  3 iterations.
+
+
+
+@ Final CI energies and residuals in symmetry 1 (irrep A  )
+@    1       -7.876734150335633       2.25D-16
+
+   --- OUTPUT FROM SIRCNO     Keyword = FD+NO 
+
+
+ Occupations of CAS natural orbitals:
+
+ Symmetry  1 ( irrep A   in C1  )
+
+   1.969301910   0.030698090
+
+
+ --- MACRO ITERATION  1 ---
+ --------------------------
+
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.000       0.022
+
+ Total MCSCF energy       :            -7.876734150335632  (MACRO    1)
+
+ - Nuclear repulsion      :             1.133951166000000
+ - Inactive energy        :            -7.887736003256974
+ - Active energy          :            -1.122949313078659
+
+ Norm of total gradient   :             0.009962429390
+ -    of CI gradient      :             0.000000000000
+ -    of orbital gradient :             0.009962429390
+      Virial theorem: -V/T =      1.980138
+@    MULPOP   Li     -0.01; H       0.01; 
+
+ Residual norm when dim(red L) =   6
+ NEO root     CSF        orbital          total
+    1     0.00000000     0.00028183     0.00028183 converged
+
+ (NEONEX) NEO vector is converged.
+
+   --- OUTPUT FROM SIRCNO     Keyword = FD+NO 
+
+
+ Occupations of CAS natural orbitals:
+
+ Symmetry  1 ( irrep A   in C1  )
+
+   1.966078761   0.033921239
+
+
+ --- MACRO ITERATION  2 ---
+ --------------------------
+
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.000       0.022
+
+ Total MCSCF energy       :            -7.876980702033352  (MACRO    2)
+
+ - Nuclear repulsion      :             1.133951166000000
+ - Inactive energy        :            -7.890704048089273
+ - Active energy          :            -1.120227819944080
+
+ Norm of total gradient   :             0.002809482122
+ -    of CI gradient      :             0.001731038008
+ -    of orbital gradient :             0.002212848212
+      Virial theorem: -V/T =      1.979277
+@    MULPOP   Li     -0.01; H       0.01; 
+
+ Residual norm when dim(red L) =   7
+ NEO root     CSF        orbital          total
+    1     0.00000000     0.00000070     0.00000070 converged
+
+ (NEONEX) NEO vector is converged.
+
+   --- OUTPUT FROM SIRCNO     Keyword = FD+NO 
+
+
+ Occupations of CAS natural orbitals:
+
+ Symmetry  1 ( irrep A   in C1  )
+
+   1.966273540   0.033726460
+
+
+ --- MACRO ITERATION  3 ---
+ --------------------------
+
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.000       0.039
+
+ Total MCSCF energy       :            -7.876983657381018  (MACRO    3)
+
+ - Nuclear repulsion      :             1.133951166000000
+ - Inactive energy        :            -7.890583262707898
+ - Active energy          :            -1.120351560673119
+
+ Norm of total gradient   :             0.000015518333
+ -    of CI gradient      :             0.000003252890
+ -    of orbital gradient :             0.000015173575
+      Virial theorem: -V/T =      1.979502
+@    MULPOP   Li     -0.01; H       0.01; 
+
+ Residual norm when dim(red L) =   4
+ NEO root     CSF        orbital          total
+    1     0.00000631     0.00000148     0.00000648 converged
+
+ (NEONEX) NEO vector is converged.
+
+   --- OUTPUT FROM SIRCNO     Keyword = FD+NO 
+
+
+ Occupations of CAS natural orbitals:
+
+ Symmetry  1 ( irrep A   in C1  )
+
+   1.966278776   0.033721224
+
+
+ --- MACRO ITERATION  4 ---
+ --------------------------
+
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.000       0.014
+
+ Total MCSCF energy       :            -7.876983657695020  (MACRO    4)
+
+ - Nuclear repulsion      :             1.133951166000000
+ - Inactive energy        :            -7.890582576706861
+ - Active energy          :            -1.120352246988159
+
+ Norm of total gradient   :             0.000006477540
+ -    of CI gradient      :             0.000006305553
+ -    of orbital gradient :             0.000001482741
+      Virial theorem: -V/T =      1.979504
+@    MULPOP   Li     -0.01; H       0.01; 
+
+ (SIRSTP) Energy difference;
+ actual, predicted and ratio:  -0.000000000314002  -0.000000000313975    1.000086
+ Close to convergence, ratio set to one.
+
+ *** Optimization control: MCSCF converged ***
+     Number of macro iterations used            4
+     Number of micro iterations used           13
+     Total number of CPU seconds used         0.03
+     Total WALL time used (seconds)           0.16
+
+ CPU and wall time for MCSCF :       0.031       0.169
+
+
+                     .----------------------------------------.
+                     | --- SIRIUS OPTIMIZATION STATISTICS --- |
+                     `----------------------------------------'
+
+
+ 
+     Date and time (Linux)  : Thu Jan 23 14:10:49 2020
+     Host name              : ADM-124261                              
+
+
+  ITER ITMIC     EMCSCF           GRDNRM        RATIO      STPLNG
+ ---------------------------------------------------------------------
+    1    5     -7.876734150336   0.0099624294  0.000000   0.1097562762
+    2    5     -7.876980702033   0.0028094821  0.937822   0.0078245781
+    3    3     -7.876983657381   0.0000155183  1.004863   0.0001157238
+    4    0     -7.876983657695   0.0000064775  1.000000   0.0000000000
+
+
+  ITER  INDGCM  GCIMAX      GCINRM     INDGOM  GOBMAX      GOBNRM      GRDNRM
+ ------------------------------------------------------------------------------
+    1      1   -0.000000    0.000000      6    0.008274    0.009962    0.009962
+    2      3    0.001724    0.001731      8   -0.001393    0.002213    0.002809
+    3      2   -0.000003    0.000003      8   -0.000010    0.000015    0.000016
+    4      3   -0.000005    0.000006      5   -0.000001    0.000001    0.000006
+
+
+  ITER ITMIC NCLIN NOLIN   TIMMAC    TIMITR    TIMMIC    TIMLIN    TIMMIC/ITMIC
+ ------------------------------------------------------------------------------
+
+    1     5     2     3      0.02      0.00      0.00      0.00      0.00
+    2     5     2     4      0.02      0.00      0.02      0.00      0.00
+    3     3     1     2      0.00      0.00      0.00      0.00      0.00
+    4     0     0     0      0.00      0.00      0.00      0.00
+
+
+ ITER         EMY                 EACTIV              EMCSCF
+
+    1     -7.887736003257     -1.122949313079     -7.876734150336
+    2     -7.890704048089     -1.120227819944     -7.876980702033
+    3     -7.890583262708     -1.120351560673     -7.876983657381
+    4     -7.890582576707     -1.120352246988     -7.876983657695
+
+
+ ITER         DEPRED              DEACT               RATIO
+
+    1      0.000000000000      0.000000000000      0.000000000000
+    2     -0.000262898195     -0.000246551698      0.937821949342
+    3     -0.000002941045     -0.000002955348      1.004863181083
+    4     -0.000000000314     -0.000000000314      1.000000000000
+
+
+ ITER    BETA           GAMMA             STPLNG              RTRUST
+
+    1      0.20000000  1.00000000      0.109756276200      0.700000000000
+    2      0.20000000  1.00000000      0.007824578067      0.700000000000
+    3      0.20000000  1.00000000      0.000115723779      0.700000000000
+    4      0.00000000  0.00000000      0.000000000000      0.700000000000
+
+
+ Reduced L root no.  1
+ ITER         EVAL              EVEC(1)           EVEC(2)           EVEC(3)
+ ----------------------------------------------------------------------------
+    1   -0.000021021726    0.999759158232   -0.021383686867   -0.002050913363
+    2   -0.000000235283    0.999998775522   -0.000121134941   -0.001543711399
+    3   -0.000000000025    0.999999999732   -0.000022921742   -0.000002414286
+    4    0.000000000000    0.000000000000    0.000000000000    0.000000000000
+
+
+                       .-----------------------------------.
+                       | --- Final results from SIRIUS --- |
+                       `-----------------------------------'
+
+
+@    Spin multiplicity:           1
+@    Spatial symmetry:            1 ( irrep  A   in C1  )
+@    Total charge of molecule:    0
+@    State number:                1
+
+@    Final MCSCF energy:           -7.876983657695                 
+@    Nuclear repulsion:             1.133951166000
+@    Electronic energy:            -9.010934823695
+
+@    Final gradient norm:           0.000006477540
+
+ 
+     Date and time (Linux)  : Thu Jan 23 14:10:49 2020
+     Host name              : ADM-124261                              
+
+ Occupancies of natural orbitals
+ -------------------------------
+
+ Symmetry 1  ( A  ) -- Total occupation in this symmetry is   4.000000000
+
+   2.000000000   1.966278776   0.033721224
+
+File label for MO orbitals:  23Jan20   (CNOORB)
+
+ (Only coefficients > 0.0100 are printed.)
+
+ Molecular orbitals for symmetry species 1  (A  )
+ ------------------------------------------------
+
+    Orbital         1        2        3        4        5        6
+   1 Li  :1s    -0.9918  -0.1846   0.1449  -0.0000  -0.0000   0.1522
+   2 Li  :1s    -0.0289   0.4548  -1.0634  -0.0000   0.0000  -0.3425
+   3 Li  :2px    0.0095   0.3305  -0.6422  -0.0000   0.0000   1.0309
+   4 Li  :2py   -0.0000  -0.0000   0.0000   0.2331   0.9725  -0.0000
+   5 Li  :2pz    0.0000  -0.0000   0.0000  -0.9725   0.2331  -0.0000
+   6 H   :1s    -0.0073   0.5434   1.2113   0.0000  -0.0000  -0.4620
+
+ Printout of CI-coefficients abs greater than 0.05000 for root  1
+ *** NOTE: this root is the reference state ***
+
+ Printout of coefficients in interval  3.1623E-01 to  1.0000E+00
+ ===============================================================
+
+  Coefficient of CSF no.         1 is      0.99153386    9.91533856E-01
+  Orbital          1
+  Spin coupling    2
+
+ Printout of coefficients in interval  1.0000E-01 to  3.1623E-01
+ ===============================================================
+
+  Coefficient of CSF no.         2 is     -0.12984842   -1.29848420E-01
+  Orbital          2
+  Spin coupling    2
+
+ Printout of coefficients in interval  5.0000E-02 to  1.0000E-01
+ ===============================================================
+   ( no coefficients )
+
+ Norm of printed CI vector ..      1.00000000
+
+ Magnitude of CI coefficients
+ ============================
+ ( Ranges are relative to norm of vector :  1.00E+00 )
+
+  10- 1 to 10- 0         2    0.10000000E+01      1.0000000000
+  Number of coefficients less than 10^-11 times norm is            1
+
+  Total CPU  time used in SIRIUS :   0.08 seconds
+  Total wall time used in SIRIUS :   0.35 seconds
+
+ 
+     Date and time (Linux)  : Thu Jan 23 14:10:49 2020
+     Host name              : ADM-124261                              
+
+
+                     .---------------------------------------.
+                     | End of Wave Function Section (SIRIUS) |
+                     `---------------------------------------'
+
+
+ NSETUP: MO transformation level too low or no MO integral file found.
+ NSETUP: generating MO 2-el. integral file. Transformation level: 3
+
+
+ TRACTL_1: Integral transformation abandoned, the required MO integrals are already available.
+
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.000       0.000
+
+ Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.016       0.001
+
+ Center of mass dipole origin  :    0.332300    0.000000    0.000000
+
+ Center of mass gauge origin   :    0.332300    0.000000    0.000000
+
+
+                 .------------------------------------------------.
+                 | Starting in Static Property Section (ABACUS) - |
+                 `------------------------------------------------'
+
+
+ 
+     Date and time (Linux)  : Thu Jan 23 14:10:49 2020
+     Host name              : ADM-124261                              
+
+
+   ***************************************************************************
+   ************************ FINAL RESULTS from ABACUS ************************
+   ***************************************************************************
+
+
+ 
+     Date and time (Linux)  : Thu Jan 23 14:10:49 2020
+     Host name              : ADM-124261                              
+
+
+                             Molecular geometry (au)
+                             -----------------------
+
+ Li         0.0000000000            0.0000000000            0.0000000000
+ H          2.6456165750            0.0000000000            0.0000000000
+
+
+
+
+
+                        Molecular wave function and energy
+                        ----------------------------------
+
+     Spatial symmetry   1 ( A   )
+     Spin multiplicity  1
+     2 * M_S            0
+     State number       1
+     Total charge       0
+
+     Total energy         -7.8769836577 au (Hartrees)
+                          -214.34362873 eV
+                            -20681.0174 kJ/mol
+                             -4942.8818 kcal/mol
+
+
+                   Scalar Breit-Pauli relativistic corrections
+                   -------------------------------------------
+
+     Darwin correction:                          0.0020735313 au
+     Mass-velocity correction:                  -0.0024611071 au
+
+     Total relativistic correction:             -0.0003875758 au ( 0.0049%)
+     Non-relativistic + relativistic energy:    -7.8773712335 au
+
+
+
+      (Note that these corrections are NOT included in the results below.)
+
+
+                             Molecular gradient (au)
+                             -----------------------
+
+ Li         0.0340632263           -0.0000000000           -0.0000000000
+ H         -0.0340632263            0.0000000000            0.0000000000
+
+
+
+
+
+                                  Dipole moment
+                                  -------------
+
+                 au               Debye          C m (/(10**-30)
+              1.846895           4.694340          15.658632
+
+
+                             Dipole moment components
+                             ------------------------
+
+                 au               Debye          C m (/(10**-30)
+
+      x     -1.84689548        -4.69433976       -15.65863195
+      y      0.00000000         0.00000000         0.00000000
+      z      0.00000000         0.00000000         0.00000000
+
+
+   Units:   1 a.u. =   2.54175 Debye 
+            1 a.u. =   8.47835 (10**-30) C m (SI)
+
+
+
+
+   Interatomic separations (in Angstrom):
+   --------------------------------------
+
+            Li          H     
+            ------      ------
+ Li    :    0.000000
+ H     :    1.400000    0.000000
+
+
+  Max    interatomic separation is    1.4000 Angstrom (    2.6456 Bohr)
+  between atoms    2 and    1, "H     " and "Li    ".
+
+  Min HX interatomic separation is    1.4000 Angstrom (    2.6456 Bohr)
+
+
+  Bond distances (Angstrom):
+  --------------------------
+
+                  atom 1     atom 2       distance
+                  ------     ------       --------
+  bond distance:  H          Li           1.400000
+
+
+  Total CPU  time used in ABACUS:   0.05 seconds
+  Total wall time used in ABACUS:   0.19 seconds
+
+
+                   .-------------------------------------------.
+                   | End of Static Property Section (ABACUS) - |
+                   `-------------------------------------------'
+
+
+Building simple model Hessian by Roland Lindh ...
+
+Initial model Hessian in internal coordinates has been calculated
+
+
+           :::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+           ::::::::::::::: Optimization Control Center :::::::::::::::
+           :::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+
+
+
+                                Next geometry (au)
+                                ------------------
+
+ Li        -0.1052236801            0.0000000000            0.0000000000
+ H          2.7508402551            0.0000000000            0.0000000000
+
+
+
+
+
+                             Optimization information
+                             ------------------------
+
+ Iteration number               :       0
+ End of optimization            :       F 
+ Energy at this geometry is     :      -7.876983657695
+ Norm of gradient               :       0.048172676594
+ Norm of step                   :       0.210447360160
+ Updated trust radius           :       0.500000000000
+ Total effective Hessian index  :       0
+
+
+
+
+ **************************************************************************************
+ ****************** Output of molecule and basis set info suppressed ******************
+ **************************************************************************************
+
+
+
+                     .---------------------------------------.
+                     | Starting in Integral Section (HERMIT) |
+                     `---------------------------------------'
+
+
+
+ ***************************************************************************************
+ ****************** Output from **INTEGRALS input processing (HERMIT) ******************
+ ***************************************************************************************
+
+
+ - Using defaults, no **INTEGRALS input found
+
+ Default print level:       -1
+
+ Calculation of one- and two-electron Hamiltonian integrals.
+
+ Center of mass  (bohr):      0.253509323416      0.000000000000      0.000000000000
+ Operator center (bohr):      0.000000000000      0.000000000000      0.000000000000
+ Gauge origin    (bohr):      0.000000000000      0.000000000000      0.000000000000
+ Dipole origin   (bohr):      0.000000000000      0.000000000000      0.000000000000
+
+
+                      Nuclear contribution to dipole moments
+                      --------------------------------------
+
+                 au               Debye          C m (/(10**-30)
+
+      x      2.43516921         6.18958236        20.64622440
+      y      0.00000000         0.00000000         0.00000000
+      z      0.00000000         0.00000000         0.00000000
+
+
+
+ Threshold for neglecting two-electron integrals:  1.00D-12
+ HERMIT - Number of two-electron integrals written:          83 ( 35.9% )
+ HERMIT - Megabytes written:                              0.007
+
+  Total CPU  time used in HERMIT:   0.06 seconds
+  Total wall time used in HERMIT:   0.07 seconds
+
+
+                        .----------------------------------.
+                        | End of Integral Section (HERMIT) |
+                        `----------------------------------'
+
+
+
+                   .--------------------------------------------.
+                   | Starting in Wave Function Section (SIRIUS) |
+                   `--------------------------------------------'
+
+* Read MO coefficients from SIRIUS.RST with label "NEWORB  " and header info: 23Jan20  (CNOORB)
+
+ **********************************************************************
+ *SIRIUS* a direct, restricted step, second order MCSCF program       *
+ **********************************************************************
+
+ (Wave function specification suppressed here, see output above for initial geometry.)
+
+
+        SIRIUS MCSCF optimization (SIROPT)
+ ================================================
+
+
+   --- OUTPUT FROM SIRCNO     Keyword = FD+NO 
+
+
+Calculating AOSUPINT
+     (Precalculated AO two-electron integrals are transformed to P-supermatrix elements.
+      Threshold for discarding integrals :  1.00D-12 )
+
+ Occupations of CAS natural orbitals:
+
+ Symmetry  1 ( irrep A   in C1  )
+
+   1.966278776   0.033721224
+
+
+ --- MACRO ITERATION  1 ---
+ --------------------------
+
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.000       0.015
+
+ Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.023
+
+ Total MCSCF energy       :            -7.881048265107598  (MACRO    1)
+
+ - Nuclear repulsion      :             1.050396653617524
+ - Inactive energy        :            -7.834810059591198
+ - Active energy          :            -1.096634859133924
+
+ Norm of total gradient   :             0.027414748686
+ -    of CI gradient      :             0.014464052116
+ -    of orbital gradient :             0.023288616144
+      Virial theorem: -V/T =      1.984314
+@    MULPOP   Li     -0.01; H       0.01; 
+
+ Residual norm when dim(red L) =   5
+ NEO root     CSF        orbital          total
+    1     0.00000000     0.00408152     0.00408152 converged
+
+ (NEONEX) NEO vector is converged.
+
+   --- OUTPUT FROM SIRCNO     Keyword = FD+NO 
+
+
+ Occupations of CAS natural orbitals:
+
+ Symmetry  1 ( irrep A   in C1  )
+
+   1.961501902   0.038498098
+
+
+ --- MACRO ITERATION  2 ---
+ --------------------------
+
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.000       0.018
+
+ Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.001
+
+ Total MCSCF energy       :            -7.881172204403619  (MACRO    2)
+
+ - Nuclear repulsion      :             1.050396653617524
+ - Inactive energy        :            -7.835040397507688
+ - Active energy          :            -1.096528460513455
+
+ Norm of total gradient   :             0.003741051387
+ -    of CI gradient      :             0.000194883119
+ -    of orbital gradient :             0.003735971902
+      Virial theorem: -V/T =      1.984531
+@    MULPOP   Li     -0.01; H       0.01; 
+
+ Residual norm when dim(red L) =   5
+ NEO root     CSF        orbital          total
+    1     0.00009583     0.00002624     0.00009935 converged
+
+ (NEONEX) NEO vector is converged.
+
+   --- OUTPUT FROM SIRCNO     Keyword = FD+NO 
+
+
+ Occupations of CAS natural orbitals:
+
+ Symmetry  1 ( irrep A   in C1  )
+
+   1.961358588   0.038641412
+
+
+ --- MACRO ITERATION  3 ---
+ --------------------------
+
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.000       0.061
+
+ Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.001
+
+ Total MCSCF energy       :            -7.881174568834330  (MACRO    3)
+
+ - Nuclear repulsion      :             1.050396653617524
+ - Inactive energy        :            -7.835026685182306
+ - Active energy          :            -1.096544537269547
+
+ Norm of total gradient   :             0.000091596357
+ -    of CI gradient      :             0.000088007385
+ -    of orbital gradient :             0.000025388831
+      Virial theorem: -V/T =      1.984301
+@    MULPOP   Li     -0.01; H       0.01; 
+
+ Residual norm when dim(red L) =   4
+ NEO root     CSF        orbital          total
+    1     0.00000414     0.00000758     0.00000864 converged
+
+ (NEONEX) NEO vector is converged.
+
+   --- OUTPUT FROM SIRCNO     Keyword = FD+NO 
+
+
+ Occupations of CAS natural orbitals:
+
+ Symmetry  1 ( irrep A   in C1  )
+
+   1.961331767   0.038668233
+
+
+ --- MACRO ITERATION  4 ---
+ --------------------------
+
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.000       0.013
+
+ Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.001
+
+ Total MCSCF energy       :            -7.881174571073622  (MACRO    4)
+
+ - Nuclear repulsion      :             1.050396653617524
+ - Inactive energy        :            -7.835026588731368
+ - Active energy          :            -1.096544635959778
+
+ Norm of total gradient   :             0.000008641424
+ -    of CI gradient      :             0.000004138964
+ -    of orbital gradient :             0.000007585722
+      Virial theorem: -V/T =      1.984298
+@    MULPOP   Li     -0.01; H       0.01; 
+
+ *** Optimization control: MCSCF converged ***
+     Number of macro iterations used            4
+     Number of micro iterations used            9
+     Total number of CPU seconds used         0.05
+     Total WALL time used (seconds)           0.18
+
+ CPU and wall time for MCSCF :       0.047       0.184
+
+
+                     .----------------------------------------.
+                     | --- SIRIUS OPTIMIZATION STATISTICS --- |
+                     `----------------------------------------'
+
+
+ 
+     Date and time (Linux)  : Thu Jan 23 14:10:50 2020
+     Host name              : ADM-124261                              
+
+
+  ITER ITMIC     EMCSCF           GRDNRM        RATIO      STPLNG
+ ---------------------------------------------------------------------
+    1    3     -7.881048265108   0.0274147487  0.000000   0.0207991263
+    2    4     -7.881172204404   0.0037410514  1.007331   0.0034754503
+    3    2     -7.881174568834   0.0000915964  1.001710   0.0000753228
+    4    0     -7.881174571074   0.0000086414  1.000021   0.0000000000
+
+
+  ITER  INDGCM  GCIMAX      GCINRM     INDGOM  GOBMAX      GOBNRM      GRDNRM
+ ------------------------------------------------------------------------------
+    1      2    0.014165    0.014464      2   -0.021778    0.023289    0.027415
+    2      2    0.000160    0.000195      2    0.003019    0.003736    0.003741
+    3      2    0.000084    0.000088      2    0.000024    0.000025    0.000092
+    4      3   -0.000004    0.000004      8    0.000005    0.000008    0.000009
+
+
+  ITER ITMIC NCLIN NOLIN   TIMMAC    TIMITR    TIMMIC    TIMLIN    TIMMIC/ITMIC
+ ------------------------------------------------------------------------------
+
+    1     3     2     2      0.02      0.00      0.02      0.00      0.01
+    2     4     1     3      0.00      0.00      0.00      0.00      0.00
+    3     2     1     2      0.02      0.00      0.02      0.02      0.01
+    4     0     0     0      0.00      0.00      0.00      0.00
+
+
+ ITER         EMY                 EACTIV              EMCSCF
+
+    1     -7.834810059591     -1.096634859134     -7.881048265108
+    2     -7.835040397508     -1.096528460513     -7.881172204404
+    3     -7.835026685182     -1.096544537270     -7.881174568834
+    4     -7.835026588731     -1.096544635960     -7.881174571074
+
+
+ ITER         DEPRED              DEACT               RATIO
+
+    1      0.000000000000      0.000000000000      0.000000000000
+    2     -0.000123037252     -0.000123939296      1.007331468050
+    3     -0.000002360396     -0.000002364431      1.001709545510
+    4     -0.000000002239     -0.000000002239      1.000020906655
+
+
+ ITER    BETA           GAMMA             STPLNG              RTRUST
+
+    1      0.20000000  1.00000000      0.020799126302      0.700000000000
+    2      0.20000000  1.00000000      0.003475450282      0.700000000000
+    3      0.20000000  1.00000000      0.000075322754      0.700000000000
+    4      0.00000000  0.00000000      0.000000000000      0.700000000000
+
+
+ Reduced L root no.  1
+ ITER         EVAL              EVEC(1)           EVEC(2)           EVEC(3)
+ ----------------------------------------------------------------------------
+    1   -0.000009842810    0.999991348039   -0.001982746607    0.002058634659
+    2   -0.000000188832    0.999999758425   -0.000390447507   -0.000180896610
+    3   -0.000000000179    0.999999999887   -0.000010133784    0.000010680496
+    4    0.000000000000    0.000000000000    0.000000000000    0.000000000000
+
+
+                       .-----------------------------------.
+                       | --- Final results from SIRIUS --- |
+                       `-----------------------------------'
+
+
+@    Spin multiplicity:           1
+@    Spatial symmetry:            1 ( irrep  A   in C1  )
+@    Total charge of molecule:    0
+@    State number:                1
+
+@    Final MCSCF energy:           -7.881174571074                 
+@    Nuclear repulsion:             1.050396653618
+@    Electronic energy:            -8.931571224691
+
+@    Final gradient norm:           0.000008641424
+
+ 
+     Date and time (Linux)  : Thu Jan 23 14:10:50 2020
+     Host name              : ADM-124261                              
+
+ Occupancies of natural orbitals
+ -------------------------------
+
+ Symmetry 1  ( A  ) -- Total occupation in this symmetry is   4.000000000
+
+   2.000000000   1.961331767   0.038668233
+
+  Total CPU  time used in SIRIUS :   0.05 seconds
+  Total wall time used in SIRIUS :   0.20 seconds
+
+ 
+     Date and time (Linux)  : Thu Jan 23 14:10:50 2020
+     Host name              : ADM-124261                              
+
+
+                     .---------------------------------------.
+                     | End of Wave Function Section (SIRIUS) |
+                     `---------------------------------------'
+
+ Trust radius increased due to good ratio.
+ Updated trust radius   0.50000
+
+ NSETUP: MO transformation level too low or no MO integral file found.
+ NSETUP: generating MO 2-el. integral file. Transformation level: 3
+
+
+ TRACTL_1: Integral transformation abandoned, the required MO integrals are already available.
+
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.000       0.000
+
+ DRCCTL abandoned: the required MO integrals in Dirac format
+ are already available on the MODRCINT file.
+
+ Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.006
+
+ Center of mass dipole origin  :    0.253509    0.000000    0.000000
+
+ Center of mass gauge origin   :    0.253509    0.000000    0.000000
+
+
+                 .------------------------------------------------.
+                 | Starting in Static Property Section (ABACUS) - |
+                 `------------------------------------------------'
+
+
+ 
+     Date and time (Linux)  : Thu Jan 23 14:10:50 2020
+     Host name              : ADM-124261                              
+
+
+   ***************************************************************************
+   ************************ FINAL RESULTS from ABACUS ************************
+   ***************************************************************************
+
+
+ 
+     Date and time (Linux)  : Thu Jan 23 14:10:50 2020
+     Host name              : ADM-124261                              
+  Total CPU  time used in ABACUS:   0.03 seconds
+  Total wall time used in ABACUS:   0.17 seconds
+
+
+                   .-------------------------------------------.
+                   | End of Static Property Section (ABACUS) - |
+                   `-------------------------------------------'
+
+
+
+           :::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+           ::::::::::::::: Optimization Control Center :::::::::::::::
+           :::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+
+
+
+                                Next geometry (au)
+                                ------------------
+
+ Li        -0.1340334830            0.0000000000            0.0000000000
+ H          2.7796500580            0.0000000000            0.0000000000
+
+
+
+
+
+                             Optimization information
+                             ------------------------
+
+ Iteration number               :       1
+ End of optimization            :       F 
+ Energy at this geometry is     :      -7.881174571074
+ Energy change from last geom.  :      -0.004190913379
+ Predicted change               :      -0.003584258025
+ Ratio, actual/predicted change :       1.169255491356
+ Norm of gradient               :       0.010354467318
+ Norm of step                   :       0.057619605860
+ Updated trust radius           :       0.500000000000
+ Total effective Hessian index  :       0
+
+
+
+
+ **************************************************************************************
+ ****************** Output of molecule and basis set info suppressed ******************
+ **************************************************************************************
+
+
+
+                     .---------------------------------------.
+                     | Starting in Integral Section (HERMIT) |
+                     `---------------------------------------'
+
+
+
+ ***************************************************************************************
+ ****************** Output from **INTEGRALS input processing (HERMIT) ******************
+ ***************************************************************************************
+
+
+ - Using defaults, no **INTEGRALS input found
+
+ Default print level:       -1
+
+ Calculation of one- and two-electron Hamiltonian integrals.
+
+ Center of mass  (bohr):      0.231936772431      0.000000000000      0.000000000000
+ Operator center (bohr):      0.000000000000      0.000000000000      0.000000000000
+ Gauge origin    (bohr):      0.000000000000      0.000000000000      0.000000000000
+ Dipole origin   (bohr):      0.000000000000      0.000000000000      0.000000000000
+
+
+                      Nuclear contribution to dipole moments
+                      --------------------------------------
+
+                 au               Debye          C m (/(10**-30)
+
+      x      2.37754961         6.04312794        20.15770503
+      y      0.00000000         0.00000000         0.00000000
+      z      0.00000000         0.00000000         0.00000000
+
+
+
+ Threshold for neglecting two-electron integrals:  1.00D-12
+ HERMIT - Number of two-electron integrals written:          83 ( 35.9% )
+ HERMIT - Megabytes written:                              0.007
+
+  Total CPU  time used in HERMIT:   0.03 seconds
+  Total wall time used in HERMIT:   0.07 seconds
+
+
+                        .----------------------------------.
+                        | End of Integral Section (HERMIT) |
+                        `----------------------------------'
+
+
+
+                   .--------------------------------------------.
+                   | Starting in Wave Function Section (SIRIUS) |
+                   `--------------------------------------------'
+
+* Read MO coefficients from SIRIUS.RST with label "NEWORB  " and header info: 23Jan20  (CNOORB)
+
+ **********************************************************************
+ *SIRIUS* a direct, restricted step, second order MCSCF program       *
+ **********************************************************************
+
+ (Wave function specification suppressed here, see output above for initial geometry.)
+
+
+        SIRIUS MCSCF optimization (SIROPT)
+ ================================================
+
+
+   --- OUTPUT FROM SIRCNO     Keyword = FD+NO 
+
+
+Calculating AOSUPINT
+     (Precalculated AO two-electron integrals are transformed to P-supermatrix elements.
+      Threshold for discarding integrals :  1.00D-12 )
+
+ Occupations of CAS natural orbitals:
+
+ Symmetry  1 ( irrep A   in C1  )
+
+   1.961331767   0.038668233
+
+
+ --- MACRO ITERATION  1 ---
+ --------------------------
+
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.000       0.016
+
+ Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.001
+
+ Total MCSCF energy       :            -7.881415681039484  (MACRO    1)
+
+ - Nuclear repulsion      :             1.029624514046865
+ - Inactive energy        :            -7.821167641383449
+ - Active energy          :            -1.089872553702900
+
+ Norm of total gradient   :             0.006960894489
+ -    of CI gradient      :             0.004641590222
+ -    of orbital gradient :             0.005187455282
+      Virial theorem: -V/T =      1.985347
+@    MULPOP   Li     -0.01; H       0.01; 
+
+ Residual norm when dim(red L) =   6
+ NEO root     CSF        orbital          total
+    1     0.00000000     0.00010022     0.00010022 converged
+
+ (NEONEX) NEO vector is converged.
+
+   --- OUTPUT FROM SIRCNO     Keyword = FD+NO 
+
+
+ Occupations of CAS natural orbitals:
+
+ Symmetry  1 ( irrep A   in C1  )
+
+   1.959663366   0.040336634
+
+
+ --- MACRO ITERATION  2 ---
+ --------------------------
+
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.016       0.018
+
+ Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.001
+
+ Total MCSCF energy       :            -7.881426018552025  (MACRO    2)
+
+ - Nuclear repulsion      :             1.029624514046865
+ - Inactive energy        :            -7.821200465389166
+ - Active energy          :            -1.089850067209724
+
+ Norm of total gradient   :             0.000100529532
+ -    of CI gradient      :             0.000019541181
+ -    of orbital gradient :             0.000098612013
+      Virial theorem: -V/T =      1.985271
+@    MULPOP   Li     -0.01; H       0.01; 
+
+ Residual norm when dim(red L) =   5
+ NEO root     CSF        orbital          total
+    1     0.00000782     0.00000043     0.00000783 converged
+
+ (NEONEX) NEO vector is converged.
+
+   --- OUTPUT FROM SIRCNO     Keyword = FD+NO 
+
+
+ Occupations of CAS natural orbitals:
+
+ Symmetry  1 ( irrep A   in C1  )
+
+   1.959652101   0.040347899
+
+
+ --- MACRO ITERATION  3 ---
+ --------------------------
+
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.000       0.014
+
+ Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.001
+
+ Total MCSCF energy       :            -7.881426020452810  (MACRO    3)
+
+ - Nuclear repulsion      :             1.029624514046865
+ - Inactive energy        :            -7.821200638291277
+ - Active energy          :            -1.089849896208398
+
+ Norm of total gradient   :             0.000007832139
+ -    of CI gradient      :             0.000007820524
+ -    of orbital gradient :             0.000000426388
+      Virial theorem: -V/T =      1.985268
+@    MULPOP   Li     -0.01; H       0.01; 
+
+ *** Optimization control: MCSCF converged ***
+     Number of macro iterations used            3
+     Number of micro iterations used            8
+     Total number of CPU seconds used         0.02
+     Total WALL time used (seconds)           0.09
+
+ CPU and wall time for MCSCF :       0.016       0.094
+
+
+                     .----------------------------------------.
+                     | --- SIRIUS OPTIMIZATION STATISTICS --- |
+                     `----------------------------------------'
+
+
+ 
+     Date and time (Linux)  : Thu Jan 23 14:10:50 2020
+     Host name              : ADM-124261                              
+
+
+  ITER ITMIC     EMCSCF           GRDNRM        RATIO      STPLNG
+ ---------------------------------------------------------------------
+    1    4     -7.881415681039   0.0069608945  0.000000   0.0063852803
+    2    4     -7.881426018552   0.0001005295  1.002229   0.0001909011
+    3    0     -7.881426020453   0.0000078321  0.999906   0.0000000000
+
+
+  ITER  INDGCM  GCIMAX      GCINRM     INDGOM  GOBMAX      GOBNRM      GRDNRM
+ ------------------------------------------------------------------------------
+    1      2    0.004591    0.004642      2   -0.004710    0.005187    0.006961
+    2      2    0.000019    0.000020      5    0.000093    0.000099    0.000101
+    3      3    0.000008    0.000008      5   -0.000000    0.000000    0.000008
+
+
+  ITER ITMIC NCLIN NOLIN   TIMMAC    TIMITR    TIMMIC    TIMLIN    TIMMIC/ITMIC
+ ------------------------------------------------------------------------------
+
+    1     4     2     3      0.00      0.00      0.00      0.00      0.00
+    2     4     1     3      0.02      0.02      0.00      0.00      0.00
+    3     0     0     0      0.00      0.00      0.00      0.00
+
+
+ ITER         EMY                 EACTIV              EMCSCF
+
+    1     -7.821167641383     -1.089872553703     -7.881415681039
+    2     -7.821200465389     -1.089850067210     -7.881426018552
+    3     -7.821200638291     -1.089849896208     -7.881426020453
+
+
+ ITER         DEPRED              DEACT               RATIO
+
+    1      0.000000000000      0.000000000000      0.000000000000
+    2     -0.000010314517     -0.000010337513      1.002229390175
+    3     -0.000000001901     -0.000000001901      0.999906360219
+
+
+ ITER    BETA           GAMMA             STPLNG              RTRUST
+
+    1      0.20000000  1.00000000      0.006385280276      0.700000000000
+    2      0.20000000  1.00000000      0.000190901090      0.700000000000
+    3      0.00000000  0.00000000      0.000000000000      0.700000000000
+
+
+ Reduced L root no.  1
+ ITER         EVAL              EVEC(1)           EVEC(2)           EVEC(3)
+ ----------------------------------------------------------------------------
+    1   -0.000000825160    0.999999184565   -0.000615929408    0.000693698403
+    2   -0.000000000152    0.999999999271   -0.000037418857   -0.000004049752
+    3    0.000000000000    0.000000000000    0.000000000000    0.000000000000
+
+
+                       .-----------------------------------.
+                       | --- Final results from SIRIUS --- |
+                       `-----------------------------------'
+
+
+@    Spin multiplicity:           1
+@    Spatial symmetry:            1 ( irrep  A   in C1  )
+@    Total charge of molecule:    0
+@    State number:                1
+
+@    Final MCSCF energy:           -7.881426020453                 
+@    Nuclear repulsion:             1.029624514047
+@    Electronic energy:            -8.911050534500
+
+@    Final gradient norm:           0.000007832139
+
+ 
+     Date and time (Linux)  : Thu Jan 23 14:10:50 2020
+     Host name              : ADM-124261                              
+
+ Occupancies of natural orbitals
+ -------------------------------
+
+ Symmetry 1  ( A  ) -- Total occupation in this symmetry is   4.000000000
+
+   2.000000000   1.959652101   0.040347899
+
+  Total CPU  time used in SIRIUS :   0.03 seconds
+  Total wall time used in SIRIUS :   0.20 seconds
+
+ 
+     Date and time (Linux)  : Thu Jan 23 14:10:50 2020
+     Host name              : ADM-124261                              
+
+
+                     .---------------------------------------.
+                     | End of Wave Function Section (SIRIUS) |
+                     `---------------------------------------'
+
+ Trust radius increased due to good ratio.
+ Updated trust radius   0.50000
+
+ NSETUP: MO transformation level too low or no MO integral file found.
+ NSETUP: generating MO 2-el. integral file. Transformation level: 3
+
+
+ TRACTL_1: Integral transformation abandoned, the required MO integrals are already available.
+
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.000       0.001
+
+ DRCCTL abandoned: the required MO integrals in Dirac format
+ are already available on the MODRCINT file.
+
+ Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.004
+
+ Center of mass dipole origin  :    0.231937    0.000000    0.000000
+
+ Center of mass gauge origin   :    0.231937    0.000000    0.000000
+
+
+                 .------------------------------------------------.
+                 | Starting in Static Property Section (ABACUS) - |
+                 `------------------------------------------------'
+
+
+ 
+     Date and time (Linux)  : Thu Jan 23 14:10:50 2020
+     Host name              : ADM-124261                              
+
+
+   ***************************************************************************
+   ************************ FINAL RESULTS from ABACUS ************************
+   ***************************************************************************
+
+
+ 
+     Date and time (Linux)  : Thu Jan 23 14:10:50 2020
+     Host name              : ADM-124261                              
+  Total CPU  time used in ABACUS:   0.05 seconds
+  Total wall time used in ABACUS:   0.24 seconds
+
+
+                   .-------------------------------------------.
+                   | End of Static Property Section (ABACUS) - |
+                   `-------------------------------------------'
+
+
+
+           :::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+           ::::::::::::::: Optimization Control Center :::::::::::::::
+           :::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+
+
+
+                                Next geometry (au)
+                                ------------------
+
+ Li        -0.1414592600            0.0000000000            0.0000000000
+ H          2.7870758350            0.0000000000            0.0000000000
+
+
+
+
+
+                             Optimization information
+                             ------------------------
+
+ Iteration number               :       2
+ End of optimization            :       F 
+ Energy at this geometry is     :      -7.881426020453
+ Energy change from last geom.  :      -0.000251449379
+ Predicted change               :      -0.000210937139
+ Ratio, actual/predicted change :       1.192058355903
+ Norm of gradient               :       0.002121946582
+ Norm of step                   :       0.014851553930
+ Updated trust radius           :       0.500000000000
+ Total effective Hessian index  :       0
+
+
+
+
+ **************************************************************************************
+ ****************** Output of molecule and basis set info suppressed ******************
+ **************************************************************************************
+
+
+
+                     .---------------------------------------.
+                     | Starting in Integral Section (HERMIT) |
+                     `---------------------------------------'
+
+
+
+ ***************************************************************************************
+ ****************** Output from **INTEGRALS input processing (HERMIT) ******************
+ ***************************************************************************************
+
+
+ - Using defaults, no **INTEGRALS input found
+
+ Default print level:       -1
+
+ Calculation of one- and two-electron Hamiltonian integrals.
+
+ Center of mass  (bohr):      0.226376409781      0.000000000000      0.000000000000
+ Operator center (bohr):      0.000000000000      0.000000000000      0.000000000000
+ Gauge origin    (bohr):      0.000000000000      0.000000000000      0.000000000000
+ Dipole origin   (bohr):      0.000000000000      0.000000000000      0.000000000000
+
+
+                      Nuclear contribution to dipole moments
+                      --------------------------------------
+
+                 au               Debye          C m (/(10**-30)
+
+      x      2.36269806         6.00537906        20.03178832
+      y      0.00000000         0.00000000         0.00000000
+      z      0.00000000         0.00000000         0.00000000
+
+
+
+ Threshold for neglecting two-electron integrals:  1.00D-12
+ HERMIT - Number of two-electron integrals written:          83 ( 35.9% )
+ HERMIT - Megabytes written:                              0.007
+
+  Total CPU  time used in HERMIT:   0.05 seconds
+  Total wall time used in HERMIT:   0.07 seconds
+
+
+                        .----------------------------------.
+                        | End of Integral Section (HERMIT) |
+                        `----------------------------------'
+
+
+
+                   .--------------------------------------------.
+                   | Starting in Wave Function Section (SIRIUS) |
+                   `--------------------------------------------'
+
+* Read MO coefficients from SIRIUS.RST with label "NEWORB  " and header info: 23Jan20  (CNOORB)
+
+ **********************************************************************
+ *SIRIUS* a direct, restricted step, second order MCSCF program       *
+ **********************************************************************
+
+ (Wave function specification suppressed here, see output above for initial geometry.)
+
+
+        SIRIUS MCSCF optimization (SIROPT)
+ ================================================
+
+
+   --- OUTPUT FROM SIRCNO     Keyword = FD+NO 
+
+
+Calculating AOSUPINT
+     (Precalculated AO two-electron integrals are transformed to P-supermatrix elements.
+      Threshold for discarding integrals :  1.00D-12 )
+
+ Occupations of CAS natural orbitals:
+
+ Symmetry  1 ( irrep A   in C1  )
+
+   1.959652101   0.040347899
+
+
+ --- MACRO ITERATION  1 ---
+ --------------------------
+
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.000       0.017
+
+ Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.001
+
+ Total MCSCF energy       :            -7.881437076873121  (MACRO    1)
+
+ - Nuclear repulsion      :             1.024402953265542
+ - Inactive energy        :            -7.817717316866961
+ - Active energy          :            -1.088122713271701
+
+ Norm of total gradient   :             0.001771696009
+ -    of CI gradient      :             0.001242549575
+ -    of orbital gradient :             0.001262924107
+      Virial theorem: -V/T =      1.985521
+@    MULPOP   Li     -0.01; H       0.01; 
+
+ Residual norm when dim(red L) =   7
+ NEO root     CSF        orbital          total
+    1     0.00000000     0.00000061     0.00000061 converged
+
+ (NEONEX) NEO vector is converged.
+
+   --- OUTPUT FROM SIRCNO     Keyword = FD+NO 
+
+
+ Occupations of CAS natural orbitals:
+
+ Symmetry  1 ( irrep A   in C1  )
+
+   1.959195208   0.040804792
+
+
+ --- MACRO ITERATION  2 ---
+ --------------------------
+
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.000       0.018
+
+ Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.001
+
+ Total MCSCF energy       :            -7.881437789247430  (MACRO    2)
+
+ - Nuclear repulsion      :             1.024402953265542
+ - Inactive energy        :            -7.817724653281550
+ - Active energy          :            -1.088116089231422
+
+ Norm of total gradient   :             0.000001696780
+ -    of CI gradient      :             0.000001450270
+ -    of orbital gradient :             0.000000880784
+      Virial theorem: -V/T =      1.985497
+@    MULPOP   Li     -0.01; H       0.01; 
+
+ *** Optimization control: MCSCF converged ***
+     Number of macro iterations used            2
+     Number of micro iterations used            5
+     Total number of CPU seconds used         0.00
+     Total WALL time used (seconds)           0.07
+
+ CPU and wall time for MCSCF :       0.000       0.075
+
+
+                     .----------------------------------------.
+                     | --- SIRIUS OPTIMIZATION STATISTICS --- |
+                     `----------------------------------------'
+
+
+ 
+     Date and time (Linux)  : Thu Jan 23 14:10:51 2020
+     Host name              : ADM-124261                              
+
+
+  ITER ITMIC     EMCSCF           GRDNRM        RATIO      STPLNG
+ ---------------------------------------------------------------------
+    1    5     -7.881437076873   0.0017716960  0.000000   0.0017170606
+    2    0     -7.881437789247   0.0000016968  1.000650   0.0000000000
+
+
+  ITER  INDGCM  GCIMAX      GCINRM     INDGOM  GOBMAX      GOBNRM      GRDNRM
+ ------------------------------------------------------------------------------
+    1      2    0.001229    0.001243      2   -0.001135    0.001263    0.001772
+    2      2    0.000001    0.000001      8   -0.000001    0.000001    0.000002
+
+
+  ITER ITMIC NCLIN NOLIN   TIMMAC    TIMITR    TIMMIC    TIMLIN    TIMMIC/ITMIC
+ ------------------------------------------------------------------------------
+
+    1     5     2     4      0.00      0.00      0.00      0.00      0.00
+    2     0     0     0      0.00      0.00      0.00      0.00
+
+
+ ITER         EMY                 EACTIV              EMCSCF
+
+    1     -7.817717316867     -1.088122713272     -7.881437076873
+    2     -7.817724653282     -1.088116089231     -7.881437789247
+
+
+ ITER         DEPRED              DEACT               RATIO
+
+    1      0.000000000000      0.000000000000      0.000000000000
+    2     -0.000000711911     -0.000000712374      1.000650193739
+
+
+ ITER    BETA           GAMMA             STPLNG              RTRUST
+
+    1      0.20000000  1.00000000      0.001717060638      0.700000000000
+    2      0.00000000  0.00000000      0.000000000000      0.700000000000
+
+
+ Reduced L root no.  1
+ ITER         EVAL              EVEC(1)           EVEC(2)           EVEC(3)
+ ----------------------------------------------------------------------------
+    1   -0.000000056953    0.999999941034   -0.000165075204    0.000194579497
+    2    0.000000000000    0.000000000000    0.000000000000    0.000000000000
+
+
+                       .-----------------------------------.
+                       | --- Final results from SIRIUS --- |
+                       `-----------------------------------'
+
+
+@    Spin multiplicity:           1
+@    Spatial symmetry:            1 ( irrep  A   in C1  )
+@    Total charge of molecule:    0
+@    State number:                1
+
+@    Final MCSCF energy:           -7.881437789247                 
+@    Nuclear repulsion:             1.024402953266
+@    Electronic energy:            -8.905840742513
+
+@    Final gradient norm:           0.000001696780
+
+ 
+     Date and time (Linux)  : Thu Jan 23 14:10:51 2020
+     Host name              : ADM-124261                              
+
+ Occupancies of natural orbitals
+ -------------------------------
+
+ Symmetry 1  ( A  ) -- Total occupation in this symmetry is   4.000000000
+
+   2.000000000   1.959195208   0.040804792
+
+  Total CPU  time used in SIRIUS :   0.00 seconds
+  Total wall time used in SIRIUS :   0.10 seconds
+
+ 
+     Date and time (Linux)  : Thu Jan 23 14:10:51 2020
+     Host name              : ADM-124261                              
+
+
+                     .---------------------------------------.
+                     | End of Wave Function Section (SIRIUS) |
+                     `---------------------------------------'
+
+ Trust radius increased due to good ratio.
+ Updated trust radius   0.50000
+
+ NSETUP: MO transformation level too low or no MO integral file found.
+ NSETUP: generating MO 2-el. integral file. Transformation level: 3
+
+
+ TRACTL_1: Integral transformation abandoned, the required MO integrals are already available.
+
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.000       0.000
+
+ DRCCTL abandoned: the required MO integrals in Dirac format
+ are already available on the MODRCINT file.
+
+ Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.004
+
+ Center of mass dipole origin  :    0.226376    0.000000    0.000000
+
+ Center of mass gauge origin   :    0.226376    0.000000    0.000000
+
+
+                 .------------------------------------------------.
+                 | Starting in Static Property Section (ABACUS) - |
+                 `------------------------------------------------'
+
+
+ 
+     Date and time (Linux)  : Thu Jan 23 14:10:51 2020
+     Host name              : ADM-124261                              
+
+
+   ***************************************************************************
+   ************************ FINAL RESULTS from ABACUS ************************
+   ***************************************************************************
+
+
+ 
+     Date and time (Linux)  : Thu Jan 23 14:10:51 2020
+     Host name              : ADM-124261                              
+  Total CPU  time used in ABACUS:   0.05 seconds
+  Total wall time used in ABACUS:   0.11 seconds
+
+
+                   .-------------------------------------------.
+                   | End of Static Property Section (ABACUS) - |
+                   `-------------------------------------------'
+
+
+
+           :::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+           ::::::::::::::: Optimization Control Center :::::::::::::::
+           :::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+
+
+
+                                Next geometry (au)
+                                ------------------
+
+ Li        -0.1419341429            0.0000000000            0.0000000000
+ H          2.7875507179            0.0000000000            0.0000000000
+
+
+
+
+
+                             Optimization information
+                             ------------------------
+
+ Iteration number               :       3
+ End of optimization            :       F 
+ Energy at this geometry is     :      -7.881437789247
+ Energy change from last geom.  :      -0.000011768795
+ Predicted change               :      -0.000011141954
+ Ratio, actual/predicted change :       1.056259514829
+ Norm of gradient               :       0.000127543294
+ Norm of step                   :       0.000949765841
+ Updated trust radius           :       0.500000000000
+ Total effective Hessian index  :       0
+
+
+
+
+ **************************************************************************************
+ ****************** Output of molecule and basis set info suppressed ******************
+ **************************************************************************************
+
+
+
+                     .---------------------------------------.
+                     | Starting in Integral Section (HERMIT) |
+                     `---------------------------------------'
+
+
+
+ ***************************************************************************************
+ ****************** Output from **INTEGRALS input processing (HERMIT) ******************
+ ***************************************************************************************
+
+
+ - Using defaults, no **INTEGRALS input found
+
+ Default print level:       -1
+
+ Calculation of one- and two-electron Hamiltonian integrals.
+
+ Center of mass  (bohr):      0.226020821232      0.000000000000      0.000000000000
+ Operator center (bohr):      0.000000000000      0.000000000000      0.000000000000
+ Gauge origin    (bohr):      0.000000000000      0.000000000000      0.000000000000
+ Dipole origin   (bohr):      0.000000000000      0.000000000000      0.000000000000
+
+
+                      Nuclear contribution to dipole moments
+                      --------------------------------------
+
+                 au               Debye          C m (/(10**-30)
+
+      x      2.36174829         6.00296499        20.02373587
+      y      0.00000000         0.00000000         0.00000000
+      z      0.00000000         0.00000000         0.00000000
+
+
+
+ Threshold for neglecting two-electron integrals:  1.00D-12
+ HERMIT - Number of two-electron integrals written:          83 ( 35.9% )
+ HERMIT - Megabytes written:                              0.007
+
+  Total CPU  time used in HERMIT:   0.05 seconds
+  Total wall time used in HERMIT:   0.12 seconds
+
+
+                        .----------------------------------.
+                        | End of Integral Section (HERMIT) |
+                        `----------------------------------'
+
+
+
+                   .--------------------------------------------.
+                   | Starting in Wave Function Section (SIRIUS) |
+                   `--------------------------------------------'
+
+* Read MO coefficients from SIRIUS.RST with label "NEWORB  " and header info: 23Jan20  (CNOORB)
+
+ **********************************************************************
+ *SIRIUS* a direct, restricted step, second order MCSCF program       *
+ **********************************************************************
+
+ (Wave function specification suppressed here, see output above for initial geometry.)
+
+
+        SIRIUS MCSCF optimization (SIROPT)
+ ================================================
+
+
+   --- OUTPUT FROM SIRCNO     Keyword = FD+NO 
+
+
+Calculating AOSUPINT
+     (Precalculated AO two-electron integrals are transformed to P-supermatrix elements.
+      Threshold for discarding integrals :  1.00D-12 )
+
+ Occupations of CAS natural orbitals:
+
+ Symmetry  1 ( irrep A   in C1  )
+
+   1.959195208   0.040804792
+
+
+ --- MACRO ITERATION  1 ---
+ --------------------------
+
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.016       0.019
+
+ Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.002
+
+ Total MCSCF energy       :            -7.881437829706449  (MACRO    1)
+
+ - Nuclear repulsion      :             1.024070832439357
+ - Inactive energy        :            -7.817503101382411
+ - Active energy          :            -1.088005560763394
+
+ Norm of total gradient   :             0.000114295377
+ -    of CI gradient      :             0.000081620157
+ -    of orbital gradient :             0.000080009894
+      Virial theorem: -V/T =      1.985513
+@    MULPOP   Li     -0.01; H       0.01; 
+
+ Residual norm when dim(red L) =   6
+ NEO root     CSF        orbital          total
+    1     0.00000000     0.00000193     0.00000193 converged
+
+ (NEONEX) NEO vector is converged.
+
+   --- OUTPUT FROM SIRCNO     Keyword = FD+NO 
+
+
+ Occupations of CAS natural orbitals:
+
+ Symmetry  1 ( irrep A   in C1  )
+
+   1.959164862   0.040835138
+
+
+ --- MACRO ITERATION  2 ---
+ --------------------------
+
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.016       0.022
+
+ Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.001
+
+ Total MCSCF energy       :            -7.881437832726275  (MACRO    2)
+
+ - Nuclear repulsion      :             1.024070832439357
+ - Inactive energy        :            -7.817503568109073
+ - Active energy          :            -1.088005097056558
+
+ Norm of total gradient   :             0.000001924079
+ -    of CI gradient      :             0.000000006968
+ -    of orbital gradient :             0.000001924066
+      Virial theorem: -V/T =      1.985511
+@    MULPOP   Li     -0.01; H       0.01; 
+
+ *** Optimization control: MCSCF converged ***
+     Number of macro iterations used            2
+     Number of micro iterations used            4
+     Total number of CPU seconds used         0.05
+     Total WALL time used (seconds)           0.08
+
+ CPU and wall time for MCSCF :       0.047       0.081
+
+
+                     .----------------------------------------.
+                     | --- SIRIUS OPTIMIZATION STATISTICS --- |
+                     `----------------------------------------'
+
+
+ 
+     Date and time (Linux)  : Thu Jan 23 14:10:51 2020
+     Host name              : ADM-124261                              
+
+
+  ITER ITMIC     EMCSCF           GRDNRM        RATIO      STPLNG
+ ---------------------------------------------------------------------
+    1    4     -7.881437829706   0.0001142954  0.000000   0.0001183434
+    2    0     -7.881437832726   0.0000019241  1.000047   0.0000000000
+
+
+  ITER  INDGCM  GCIMAX      GCINRM     INDGOM  GOBMAX      GOBNRM      GRDNRM
+ ------------------------------------------------------------------------------
+    1      2    0.000081    0.000082      2   -0.000072    0.000080    0.000114
+    2      2    0.000000    0.000000      5    0.000002    0.000002    0.000002
+
+
+  ITER ITMIC NCLIN NOLIN   TIMMAC    TIMITR    TIMMIC    TIMLIN    TIMMIC/ITMIC
+ ------------------------------------------------------------------------------
+
+    1     4     2     3      0.03      0.02      0.02      0.02      0.00
+    2     0     0     0      0.02      0.02      0.00      0.00
+
+
+ ITER         EMY                 EACTIV              EMCSCF
+
+    1     -7.817503101382     -1.088005560763     -7.881437829706
+    2     -7.817503568109     -1.088005097057     -7.881437832726
+
+
+ ITER         DEPRED              DEACT               RATIO
+
+    1      0.000000000000      0.000000000000      0.000000000000
+    2     -0.000000003020     -0.000000003020      1.000047378957
+
+
+ ITER    BETA           GAMMA             STPLNG              RTRUST
+
+    1      0.20000000  1.00000000      0.000118343414      0.700000000000
+    2      0.00000000  0.00000000      0.000000000000      0.700000000000
+
+
+ Reduced L root no.  1
+ ITER         EVAL              EVEC(1)           EVEC(2)           EVEC(3)
+ ----------------------------------------------------------------------------
+    1   -0.000000000242    0.999999999720   -0.000010890717    0.000014100055
+    2    0.000000000000    0.000000000000    0.000000000000    0.000000000000
+
+
+                       .-----------------------------------.
+                       | --- Final results from SIRIUS --- |
+                       `-----------------------------------'
+
+
+@    Spin multiplicity:           1
+@    Spatial symmetry:            1 ( irrep  A   in C1  )
+@    Total charge of molecule:    0
+@    State number:                1
+
+@    Final MCSCF energy:           -7.881437832726                 
+@    Nuclear repulsion:             1.024070832439
+@    Electronic energy:            -8.905508665166
+
+@    Final gradient norm:           0.000001924079
+
+ 
+     Date and time (Linux)  : Thu Jan 23 14:10:51 2020
+     Host name              : ADM-124261                              
+
+ Occupancies of natural orbitals
+ -------------------------------
+
+ Symmetry 1  ( A  ) -- Total occupation in this symmetry is   4.000000000
+
+   2.000000000   1.959164862   0.040835138
+
+  Total CPU  time used in SIRIUS :   0.05 seconds
+  Total wall time used in SIRIUS :   0.11 seconds
+
+ 
+     Date and time (Linux)  : Thu Jan 23 14:10:51 2020
+     Host name              : ADM-124261                              
+
+
+                     .---------------------------------------.
+                     | End of Wave Function Section (SIRIUS) |
+                     `---------------------------------------'
+
+ Trust radius squarely increased due to very good ratio.
+ Updated trust radius   0.50000
+
+ NSETUP: MO transformation level too low or no MO integral file found.
+ NSETUP: generating MO 2-el. integral file. Transformation level: 3
+
+
+ TRACTL_1: Integral transformation abandoned, the required MO integrals are already available.
+
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.000       0.000
+
+ DRCCTL abandoned: the required MO integrals in Dirac format
+ are already available on the MODRCINT file.
+
+ Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.005
+
+ Center of mass dipole origin  :    0.226021    0.000000    0.000000
+
+ Center of mass gauge origin   :    0.226021    0.000000    0.000000
+
+
+                 .------------------------------------------------.
+                 | Starting in Static Property Section (ABACUS) - |
+                 `------------------------------------------------'
+
+
+ 
+     Date and time (Linux)  : Thu Jan 23 14:10:51 2020
+     Host name              : ADM-124261                              
+
+
+   ***************************************************************************
+   ************************ FINAL RESULTS from ABACUS ************************
+   ***************************************************************************
+
+
+ 
+     Date and time (Linux)  : Thu Jan 23 14:10:51 2020
+     Host name              : ADM-124261                              
+  Total CPU  time used in ABACUS:   0.03 seconds
+  Total wall time used in ABACUS:   0.24 seconds
+
+
+                   .-------------------------------------------.
+                   | End of Static Property Section (ABACUS) - |
+                   `-------------------------------------------'
+
+
+
+            *********************************************************
+            *** Output from geometry convergence control (MINEND) ***
+            *********************************************************
+
+
+ Energy converged       yes 
+ Gradient converged     yes 
+ Step converged         yes 
+ Conditions fullfilled   3
+ Required conditions     2
+ Totally sym. index      0
+ Hessian index           0
+ End of optimization    yes 
+
+
+           :::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+           ::::::::::::::: Optimization Control Center :::::::::::::::
+           :::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+
+
+
+                               Final geometry (au)
+                               -------------------
+
+ Li        -0.1419341429            0.0000000000            0.0000000000
+ H          2.7875507179            0.0000000000            0.0000000000
+
+
+
+
+
+                             Optimization information
+                             ------------------------
+
+ Iteration number               :       4
+ End of optimization            :       T 
+ Energy at this geometry is     :      -7.881437832726
+ Energy change from last geom.  :      -0.000000043479
+ Predicted change               :      -0.000000042828
+ Ratio, actual/predicted change :       1.015193459848
+ Norm of gradient               :       0.000001779795
+ Norm of step                   :       0.000013441013
+ Updated trust radius           :       0.500000000000
+ Total effective Hessian index  :       0
+
+
+
+
+          <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+          <<<<<<<<<<<<<<<<<<<<  End of Optimization <<<<<<<<<<<<<<<<<<<<
+          <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+
+
+
+                              Final geometry (bohr)
+                              ---------------------
+
+ Li        -0.1419341429            0.0000000000            0.0000000000
+ H          2.7875507179            0.0000000000            0.0000000000
+
+
+
+
+
+                      Final geometry (xyz format; angstrom)
+                      -------------------------------------
+
+2
+
+Li      -0.0751083139            0.0000000000            0.0000000000
+H        1.4751083139            0.0000000000            0.0000000000
+
+
+
+@ Iter     Energy        Change       GradNorm  Index   StepLen    TrustRad #Rej
+@ ------------------------------------------------------------------------------
+@   0       -7.876984     0.000000     0.048173    0    0.210447*   0.500000   0 
+@   1       -7.881175    -0.004191     0.010354    0    0.057620*   0.500000   0 
+@   2       -7.881426    -0.000251     0.002122    0    0.014852*   0.500000   0 
+@   3       -7.881438    -0.000012     0.000128    0    0.000950*   0.500000   0 
+@   4       -7.881438    -0.000000     0.000002    0    0.000013*   0.500000   0 
+
+@  *) Newton step taken.
+
+
+   Interatomic separations (in Angstrom):
+   --------------------------------------
+
+            Li          H     
+            ------      ------
+ Li    :    0.000000
+ H     :    1.550217    0.000000
+
+
+  Max    interatomic separation is    1.5502 Angstrom (    2.9295 Bohr)
+  between atoms    2 and    1, "H     " and "Li    ".
+
+  Min HX interatomic separation is    1.5502 Angstrom (    2.9295 Bohr)
+
+
+  Bond distances (Angstrom):
+  --------------------------
+
+                  atom 1     atom 2       distance
+                  ------     ------       --------
+  bond distance:  H          Li           1.550217
+
+
+
+@ Geometry converged in  5 iterations!
+
+@ Energy at final geometry is       :      -7.881438 a.u.
+@ Energy change during optimization :      -0.004454 a.u.
+@                                            -11.694 kJ/mol
+
+
+ NSETUP: MO transformation level too low or no MO integral file found.
+ NSETUP: generating MO 2-el. integral file. Transformation level: 3
+
+
+ TRACTL_1: Integral transformation abandoned, the required MO integrals are already available.
+
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.000       0.000
+
+ DRCCTL abandoned: the required MO integrals in Dirac format
+ are already available on the MODRCINT file.
+
+ Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.001
+
+ Center of mass dipole origin  :    0.226021    0.000000    0.000000
+
+ Center of mass gauge origin   :    0.226021    0.000000    0.000000
+
+
+                 .------------------------------------------------.
+                 | Starting in Static Property Section (ABACUS) - |
+                 `------------------------------------------------'
+
+
+ 
+     Date and time (Linux)  : Thu Jan 23 14:10:51 2020
+     Host name              : ADM-124261                              
+
+
+   ***************************************************************************
+   ************************ FINAL RESULTS from ABACUS ************************
+   ***************************************************************************
+
+
+ 
+     Date and time (Linux)  : Thu Jan 23 14:10:52 2020
+     Host name              : ADM-124261                              
+
+
+                             Molecular geometry (au)
+                             -----------------------
+
+ Li        -0.1419341429            0.0000000000            0.0000000000
+ H          2.7875507179            0.0000000000            0.0000000000
+
+
+
+
+
+                        Molecular wave function and energy
+                        ----------------------------------
+
+     Spatial symmetry   1 ( A   )
+     Spin multiplicity  1
+     2 * M_S            0
+     State number       1
+     Total charge       0
+
+     Total energy         -7.8814378327 au (Hartrees)
+                          -214.46483299 eV
+                            -20692.7118 kJ/mol
+                             -4945.6768 kcal/mol
+
+
+                   Scalar Breit-Pauli relativistic corrections
+                   -------------------------------------------
+
+     Darwin correction:                          0.0020672472 au
+     Mass-velocity correction:                  -0.0024518590 au
+
+     Total relativistic correction:             -0.0003846118 au ( 0.0049%)
+     Non-relativistic + relativistic energy:    -7.8818224445 au
+
+
+
+      (Note that these corrections are NOT included in the results below.)
+
+
+                                  Dipole moment
+                                  -------------
+
+                 au               Debye          C m (/(10**-30)
+              1.840511           4.678112          15.604503
+
+
+                             Dipole moment components
+                             ------------------------
+
+                 au               Debye          C m (/(10**-30)
+
+      x     -1.84051114        -4.67811239       -15.60450327
+      y      0.00000000         0.00000000         0.00000000
+      z      0.00000000         0.00000000         0.00000000
+
+
+   Units:   1 a.u. =   2.54175 Debye 
+            1 a.u. =   8.47835 (10**-30) C m (SI)
+
+
+
+
+   Interatomic separations (in Angstrom):
+   --------------------------------------
+
+            Li          H     
+            ------      ------
+ Li    :    0.000000
+ H     :    1.550217    0.000000
+
+
+  Max    interatomic separation is    1.5502 Angstrom (    2.9295 Bohr)
+  between atoms    2 and    1, "H     " and "Li    ".
+
+  Min HX interatomic separation is    1.5502 Angstrom (    2.9295 Bohr)
+
+
+  Bond distances (Angstrom):
+  --------------------------
+
+                  atom 1     atom 2       distance
+                  ------     ------       --------
+  bond distance:  H          Li           1.550217
+
+
+  Total CPU  time used in ABACUS:   0.02 seconds
+  Total wall time used in ABACUS:   0.02 seconds
+
+
+                   .-------------------------------------------.
+                   | End of Static Property Section (ABACUS) - |
+                   `-------------------------------------------'
+
+  Total CPU  time used in DALTON:   0.97 seconds
+  Total wall time used in DALTON:   2.96 seconds
+
+ 
+     Date and time (Linux)  : Thu Jan 23 14:10:52 2020
+     Host name              : ADM-124261                              

@@ -18,7 +18,7 @@
 C
 !========================================================================
 !900216-hjaaj: abalr: exit if ingd true (not reimplemented yet)
-! -- abalr: set nload = 1 after resst if no trial vectors found
+! -- abalr: set nload_gd = 1 after resst if no trial vectors found
 ! (will make anrctl check if already converged without calling abalin)
 !========================================================================
 C  /* Deck abalr */
@@ -99,13 +99,15 @@ C
          CALL OUTPKB(FC,  NORB,NSYM,1,LUPRI)
       END IF
 C
+      NLOAD_GD = 0
       IF ( IPRLIN.GT.5 ) WRITE(LUPRI,'(/A,L8)')' LRSTNR:',LRSTNR
-      IF (LRSTNR) THEN
+      IF (LRSTNR) THEN ! restart of RESPON
          LRSTNR = ANRRST(NREDH, IBNDX, REDH)
          IF (LRSTNR) THEN
            IF (IPRINT .GE. 1) WRITE(LUPRI,'(/A,I4,A/)')
      *        ' Restart with',NREDH,' "old" trial vectors.'
-           NLOAD = 1
+           NLOAD_GD = 1 ! trick to tell anrctl
+           ! there already are trial vectors and solution vectors
          ELSE
             WRITE (LUPRI,'(/A)')
      *      ' Restart not possible for response vector calculation'
@@ -114,20 +116,19 @@ C
       END IF
       CALL GPOPEN(LUNR3,ABANR3,'UNKNOWN',' ',' ',IDUMMY,.FALSE.)
       CALL GPOPEN(LUNR5,ABANR5,'UNKNOWN',' ',' ',IDUMMY,.FALSE.)
-      IF (.NOT. LRSTNR) THEN
+      IF (.NOT. LRSTNR) THEN ! get initial trial vectors in RESST: "RESponse STart"
 C        IF (INGD) CALL DCOPY(NVARPT,WRK(KGD),1,WRK(KWRK1),1)
          NRSTV = NGDVEC(LSYMPT,1)
          CALL RESST(INGD,NRSTV,CREF,DIACI,DIAOR,IBNDX,WRK(KGD),LGD)
 C        CALL RESST(INGD,NRSTV,CREF,DIACI,DIAOR,IBNDX,WRK,LWRK)
-         NREDH = NRSTV
-         NLOAD = 0
-         IF (NREDH .EQ. 0) NLOAD = 1
-C        ... no start trial vectors found, skip abalin in anrctl
+         NREDH = NRSTV ! number of B trial vectors saved on LUNR3 in RESST
+         IF (NREDH .EQ. 0) NLOAD_GD = 1
+C        ... no start trial vectors found, trick skip abalin in anrctl
 C            and check if converged.
       END IF
       LNRDT = NGDVEC(LSYMPT,1)
       DO 100 ISIM = 1, LNRDT, NGD_SIM
-         NLOAD = NLOAD + 1
+         NLOAD_GD = NLOAD_GD + 1
          IRDC  = ISIM - 1
          NRDC  = MIN(NGD_SIM,(LNRDT - IRDC))
 C
@@ -154,22 +155,22 @@ C
             CALL OUTPUT(WRK(KGD),1,NVARPT,1,NRDC,NVARPT,NRDC,-1,LUPRI)
          END IF
 C 
-C In cases where many responses need not be solved (e.g. APT's)
+C In cases where many responses do not need to be solved (e.g. APT's)
 C a batch, as this causes the program to crash. K.Ruud Oct.-00 
 C
          IF (NRDC .EQ. 0) THEN
-            NLOAD = NLOAD - 1
+            NLOAD_GD = NLOAD_GD - 1
             GOTO 100
          END IF
 C
 C        Solve linear equations:
 C
-         CALL ANRCTL(LMAXVE,REDH,REDGD,NREDH,NRDC,NLOAD,
+         CALL ANRCTL(LMAXVE,REDH,REDGD,NREDH,NRDC,NLOAD_GD,
      &               OPTORB,SOLEQ,CMO,CREF,
      &               GORB,WRK(KDV),PV,FC,FV,FCAC,H2AC,
      &               DIACI,DIAOR,INDXCI,IBNDX,WRK(KKNR),WRK(KGD),
      &               WRK(KWRK1),LWRK1,MAXRED)
-C        CALL ANRCTL(MAXSIM,REDH,REDGD,NREDH,NGD,NLOAD,DOXKAP,
+C        CALL ANRCTL(MAXSIM,REDH,REDGD,NREDH,NGD,NLOAD_GD,DOXKAP,
 C    &               SOLEQ,CMO,CREF,GORB,DV,PV,FC,FV,FCAC,H2AC,
 C    &               DIACI,DIAOR,INDXCI,IBNDX,KNR,GD,WRK,LWRK,MAXRED)
 C

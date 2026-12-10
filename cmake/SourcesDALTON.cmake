@@ -928,16 +928,17 @@ endif()
 
 # srdft sources
     set(DALTON_srdft_SOURCES
+        DALTON/sirius/sirfck_srdft.F
         DALTON/srdft/dftaux_srdft.F
-        DALTON/srdft/dftdrv_srdft.F
         DALTON/srdft/dftfunjt.F
         DALTON/srdft/dftfun_srdft.F
+        DALTON/srdft/srdft_grid.F
         DALTON/srdft/sirmp2_srdft.F
         DALTON/srdft/sir_srdft.F
         DALTON/srdft/srdft.F
         DALTON/srdft/srdftjt.F
-        DALTON/srdft/srdft_grid.F
         DALTON/srdft/srdft_molgrad.F
+        DALTON/srdft/srdft_mag.F90
         DALTON/srdft/srdft_par.F
         DALTON/srdft/srdftfun.F
         DALTON/srdft/srfunctionals/LDA_ERF_exchange.F
@@ -945,12 +946,14 @@ endif()
         DALTON/srdft/srfunctionals/TPSS_ERFGWS_exchange.F
         DALTON/srdft/srfunctionals/PW92_ERF_correlation.F
         DALTON/srdft/srfunctionals/PBE_ERFGWS_correlation.F
-        DALTON/srdft/srfunctionals/TPSS_ERFGWS_correlation.F
+	DALTON/srdft/srdft_molhes.F
+	DALTON/srdft/srfunctionals/TPSS_ERFGWS_correlation.F
         DALTON/srdft/srfunctionals/PBE_nomu_correlation.F
         DALTON/srdft/srfunctionals/wPBE_exchange.F
         DALTON/srdft/srfunctionals/VWN5_ERF_correlation.F
         DALTON/srdft/srfunctionals/VWN5_nomu_correlation.F)
     set(DALTON_srdft_FREE_SOURCES
+        DALTON/srdft/srdftgrid_io.F90
         DALTON/sirius/sir_ensembledft.F90)
     set(DALTON_FIXED_FORTRAN_SOURCES
         ${DALTON_FIXED_FORTRAN_SOURCES}

@@ -19,10 +19,10 @@
 
 
 C*****************************************************************************
-      SUBROUTINE SRDFT1JT(ND_SIM,EXCMAT,DMAT,DOLND,XYZW,
-     &                  NBUF,GSO,DMATGAOSR,DOGGA,DOERG,
-     &                  DO_MOLGRAD,DOATR,TRIPLET,do_metagga,RESULTS,
-     &                  WORK,LWORK,IPRINT_in)
+      SUBROUTINE SRDFT1JT(ND_SIM,VxcMAT,DMAT,DOLND,XYZW,
+     &                  NBUF,GSO,DMATGAOSR,DOGGA,HESDFT,DOERG,
+     &                  DO_MOLGRAD,DO_MOLHES,DOATR,TRIPLET,do_metagga,
+     &                  RESULTS,WORK,LWORK,IPRINT_in)
 C*****************************************************************************
 C     Calculate DFT energy and potential contributions for
 C     SR-DFT hybrid methods
@@ -32,6 +32,7 @@ C
 C    Input: ND_SIM: number of input density matrices and output potential matrices
 C                  DOERG   true: energy and Vxc potential matrix
 C                  DO_MOLGRAD   true: molecular gradient
+C                  DO_MOLHES    true: molecular gradient and molecular Hessian
 C                  DOATR   true: electronic Hessian, non-linear Exc second derivative terms
 C                  TRIPLET true: triplet operators
 C                  DMAT(1) = charge density matrix
@@ -43,9 +44,19 @@ C            (if SRHYBR then different ordering of DMAT matrices)
 C            (Note that the order of DMATs also fits for gradient calculations, DOATR false:
 C             for energy and gradien calculations DMAT(2) will be the DVAO matrix needed
 C             for Coulomb and exchange Fock matrices and not needed for SRDFT.)
+C    If DO_MOLHES: VxcMAT() contains V1AO() needed for SRDFT_MOLHES
 C
-C                  EXCMAT(1) = charge density potential matrix
-C                  EXCMAT(2) = spin density potential matrix (SRDFT_SPINDNS)
+C    Output:
+C    If not DO_MOLGRAD and not DO_MOLHES:
+C                  VxcMAT(1) = charge density potential matrix
+C                  VxcMAT(2) = spin density potential matrix (SRDFT_SPINDNS)
+C                  ESRDFT(1) = srDFT energy
+C                  ESRDFT(2) = srDFT exchange energy
+C                  ESRDFT(3) = srDFT correlation energy
+C    If DO_MOLGRAD or DO_MOLHES:
+C                  gradft(:) in common block file energy.h
+C    If DO_MOLHES:
+C                  HESDFT    = static srDFT contribution to molecular Hessian
 C
 C     Created : 15-02-05, J. Toulouse
 C     Modified: 17-08-09, J. Toulouse, add spin density
@@ -59,45 +70,45 @@ C*****************************************************************************
       integer(mpi_integer_kind) :: ierr_mpi
 #endif
 
-! infpar.h : MYNUM, MASTER, NODTOT
+#include "mxcent.h"
 #include "maxorb.h"
+! infpar.h : MYNUM, MASTER, NODTOT
+! srdft_info.h : IATOM_GD
+#include "energy.h"
+#include "srdft_info.h"
 #include "gnrinf.h"
 #include "infpar.h"
 #include "infinp.h"
 #include "inforb.h"
 #include "infvar.h"
+#include "nuclei.h"
 #include "dftinf.h"
 #include "dftcom.h"
-      ! Need intention on many of the inputs for this subroutine!
-      real*8, parameter :: D0 = 0.0D0
-      real*8, parameter :: DP5 = 0.5D0
-      real*8, parameter :: D1 = 1.0D0
-      real*8, parameter :: D2 = 2.0D0
-      real*8, parameter :: THRELCTOT = 1.0D-7
-      real*8, parameter :: THRESRHO  = 1.0D-8
-
+      real*8, parameter :: D0 = 0.0D0, DP5 = 0.5D0, D1 = 1.0D0, 
+     &                     D2 = 2.0D0, THRELCTOT = 1.0D-7,
+     &                     THRESRHO  = 1.0D-8
       logical, intent(in) :: DOLND, DOGGA, DOERG, DO_MOLGRAD, DOATR,
-     &                       TRIPLET, do_metagga
+     &                       TRIPLET, do_metagga, DO_MOLHES
       integer, intent(in) :: ND_SIM, NBUF, IPRINT_in
-
+      integer, intent(inout) :: LWORK
+      real*8, intent(inout) :: WORK(LWORK), RESULTS(11), 
+     &                         VxcMAT(NBAST, NBAST, *), XYZW(NBUF,4),
+     &                         GSO(NBAST*NTYPSO),
+     &                         DMAT(N2BASX,*), DMATGAOSR(NBAST,2),
+     &                         HESDFT(MXCOOR,MXCOOR)
       logical :: FROMVX
-      real*8 :: EXCMAT(NBAST,NBAST,*), DMAT(N2BASX,*),
-     &          XYZW(NBUF,4), GSO(NBAST*NTYPSO),
-     &          DMATGAOSR(NBAST,2),
-     &          COR(3), RESULTS(11), WORK(LWORK)
-
       character(len=17) :: QUADNAME
-
-      integer :: LWORK, i, IPNT, IPNT_END,
+      integer, save :: NTOT_DFTGRID_save = -1
+      integer :: i, IPNT, IPNT_END,
      &           IPNT_ST, IPRINT, IPRINT_x, JDXSAO, JDXTAO, LDUMMY,
      &           LUQUAD, my_first_point, my_last_point, N_RS_GT_RT,
      &           NORDER, NPNT1, NPNTS, NPNTS_PER_NODE, NSKIP1,
      &           KSO1_gx, KSO1_gy, KSO1_gz
-      real*8 :: DELCTRN, EcInt, ELCTRN, ELCTRSKIP, ExInt,
+      real*8 :: COR(3), DELCTRN, EcInt, ELCTRN, ELCTRSKIP, ExInt,
      &          SPINDEN, THRELCTRN, THRINT, WGHT, WGHTC, WGHTX,
-     &          TAU_X, TAU_Y, TAU_Z
-
-      real*8 :: RHO(4), RHG(3,4), GRD2(6), tau(4), laplace(4)
+     &          TAU_X, TAU_Y, TAU_Z, RHO(4), RHG(3,4), GRD2(6), tau(4),
+     &          laplace(4), Ex, d1Ex(9), d2Ex(45), Ec, d1Ec(9), 
+     &          d2Ec(45), Exc, d1Exc(9), d2Exc(45)
 C     ... RHO(1) = rhoc = rho_a + rho_b
 C     ... RHO(2) = rhos = rho_a - rho_b
 C     ... RHO(3) = rhoa = rho_a
@@ -113,15 +124,11 @@ C     ... GRD2(4) = grdaa = RHG(:,3) . RHG(:,3)
 C     ... GRD2(5) = grdbb = RHG(:,4) . RHG(:,4)
 C     ... GRD2(6) = grdab = RHG(:,3) . RHG(:,4)
 
-!     these are not initialized to zero!
-      real*8 :: Ex,  d1Ex(9),  d2Ex(45)
-      ! d1Ex(1:5) =   d1Exdrhoc, d1Exdrhos, d1Exdgrdcc, d1Exdgrdss, d1Exdgrdcs
+C     The following are not initialized to zero!
+C     d1Ex(1:5)  =  d1Exdrhoc,  d1Exdrhos,  d1Exdgrdcc,  d1Exdgrdss,  d1Exdgrdcs
+C     d1Ec(1:5)  =  d1Ecdrhoc,  d1Ecdrhos,  d1Ecdgrdcc,  d1Ecdgrdss,  d1Ecdgrdcs
+C     d1Exc(1:5) =  d1Excdrhoc, d1Excdrhos, d1Excdgrdcc, d1Excdgrdss, d1Excdgrdcs
 
-      real*8 :: Ec,  d1Ec(9),  d2Ec(45)
-      ! d1Ec(1:5) =   d1Ecdrhoc, d1Ecdrhos, d1Ecdgrdcc, d1Ecdgrdss, d1Ecdgrdcs
-
-      real*8 :: Exc, d1Exc(9), d2Exc(45)
-      ! d1Exc(1:5) =  d1Excdrhoc, d1Excdrhos, d1Excdgrdcc, d1Excdgrdss, d1Excdgrdcs
 
 #if SRDFT_DEBUG > 10
       integer :: j, k
@@ -143,8 +150,9 @@ C     ... GRD2(6) = grdab = RHG(:,3) . RHG(:,4)
       WRITE(LUPRI,*) 'SRDFT1JT: LUPRI,IPRINT  =',LUPRI, IPRINT
       WRITE(LUPRI,*) 'SRDFT1JT: CHIVAL =',CHIVAL
       WRITE(LUPRI,*) 'SRDFT1JT: HFXFAC =',HFXFAC
-      WRITE(LUPRI,*) 'SRDFT1JT: DOERG,DOATR,DO_MOLGRAD,DOGGA,TRIPLET  ='
-     &   ,DOERG,DOATR,DO_MOLGRAD,DOGGA,TRIPLET
+      WRITE(LUPRI,*) 'SRDFT1JT: DOERG,DOATR,DO_MOLGRAD,DO_MOLHES,DOLND,'
+     &             //'DOGGA,TRIPLET  =',DOERG,DOATR,DO_MOLGRAD,
+     &                                  DO_MOLHES,DOLND,DOGGA,TRIPLET
       WRITE(LUPRI,*) 'SRDFT1JT: ERFEXP(0:2)=',ERFEXP(0:2)
       WRITE(LUPRI,*) 'SRDFT1JT: DOSRX_PBERI=',DOSRX_PBERI
       WRITE(LUPRI,*) 'SRDFT1JT: SRDFT_SPINDNS=',SRDFT_SPINDNS
@@ -170,26 +178,18 @@ C     ... GRD2(6) = grdab = RHG(:,3) . RHG(:,4)
 
 !     Is the requested calculation implemented ?
 
-      IF (ND_SIM .NE. 1) THEN
-         WRITE(LUPRI,*) 'SRDFT1: illegal ND_SIM ',ND_SIM
-         CALL QUIT('SRDFT1jt: illegal ND_SIM value')
+!     IF (ND_SIM .NE. 1) THEN
+!        WRITE(LUPRI,*) 'SRDFT1: illegal ND_SIM ',ND_SIM
+!        CALL QUIT('SRDFT1jt: illegal ND_SIM value')
+!     END IF
+      IF (DO_MOLGRAD .OR. DO_MOLHES) THEN
+        CALL DZERO(GRADFT, MXCOOR)
       END IF
-
-      IF (DO_MOLGRAD) THEN
-         CALL QUIT(
-     &  'SRDFT1JT: molecular gradient (DO_MOLGRAD) not implemented yet')
-      END IF
-
-      IF (DOLND) THEN
-         CALL QUIT(
-     &   'SRDFT1JT: London orbitals (DOLND) not implemented yet')
-      END IF
-
       IF (SRDFT_SPINDNS .AND. TRIPLET) THEN
-         CALL QUIT('SRDFT1JT: triplet only for closed shell')
+         CALL QUIT('ERROR in SRDFT1JT: triplet only for closed shell')
       END IF
       IF (DOERG .AND. TRIPLET) THEN
-         CALL QUIT('SRDFT1JT: triplet only for response')
+         CALL QUIT('ERROR in SRDFT1JT: triplet only for response')
       END IF
 
 C     Initializations -------------------------------------------------------
@@ -202,6 +202,8 @@ C     Initializations -------------------------------------------------------
       ! edh the arrays are also zeroed in SRDFTEXCJT
       d1Ex(:)  = 0.0d0
       d1Ec(:)  = 0.0d0
+      d2Ex(:)  = 0.0d0
+      d2Ec(:)  = 0.0d0
       !---------------
 
 !     (Integrated) exchange and correlation energies
@@ -295,6 +297,7 @@ C     Density
       CALL GETRHO_srdft(DMAT(1,1),GSO(KSO0),RHO(1),
      &       DMATGAOSR(1,1),THRINT,IPRINT_x)
 
+
 C     Contribution to electron number (N_alpha + N_beta)
       DELCTRN = WGHT*RHO(1)
 
@@ -347,11 +350,38 @@ C        Contribution to spin density (N_alpha - N_beta)
       end do
       if (rho(1) .gt. 1.d-10) then
          if ((rho(1) - abs(rho(2))) .le. 0.0d0) then
-            call quit('rho_c is less or equal to |rho_s|')
+            i = 0 ! or i = lupri
+            write(i,*) 'ERROR: rho_c is less or equal to |rho_s|'
+            write(i,*) '    rho_c, rho_s', RHO(1), RHO(2)
+            write(i,*) '    rho_a, rho_b', RHO(3), RHO(4)
+            write(i,*) '    ipnt, weight', ipnt, wght
+            write(i,'(A,3F15.10)') '    coordinates', COR(1:3)
+            if (rho(2) .lt. 0) then
+               rho(2) = -0.999999d0*rho(1)
+            else
+               rho(2) = +0.999999d0*rho(1)
+            end if
+            RHO(3) = 0.5d0 * ( RHO(1) + RHO(2) ) ! rho_a
+            RHO(4) = 0.5d0 * ( RHO(1) - RHO(2) ) ! rho_b
+            write(i,*) 'new rho_c, rho_s', RHO(1), RHO(2)
+            write(i,*) 'new rho_a, rho_b', RHO(3), RHO(4)
+            
+
+!           write(lupri,*) 'DMAT1'
+!           call output(dmat(1,1), 1, nbast, 1, nbast,nbast,
+!    &                              nbast, -1, lupri) 
+!           write(lupri,*) 'DMAT2'
+!           call output(dmat(1,2), 1, nbast, 1, nbast,nbast,
+!    &                              nbast, -1, lupri) 
+!           write(lupri,*) 'DMAT3'
+!           call output(dmat(1,3), 1, nbast, 1, nbast,nbast,
+!    &                              nbast, -1, lupri) 
+
+!!!debug    call quit('rho_c is less or equal to |rho_s|')
          end if
-         if ((rho(1) - abs(rho(2)) - 1.d-4*rho(1)) .le. 0.0d0 ) then
-            call quit('rho_c and rho_s are too close for finite diff.')
-         end if
+!        if ((rho(1) - abs(rho(2)) - 1.d-4*rho(1)) .le. 0.0d0 ) then
+!           call quit('rho_c and rho_s are too close for finite diff.')
+!        end if
       end if
 
 C     Gradients of densities
@@ -418,6 +448,7 @@ C
 C     Number of electrons
       ELCTRN = ELCTRN + DELCTRN
 
+
       IF (DOERG) THEN
 C
 C      Exchange and correlation energies and derivatives
@@ -451,28 +482,28 @@ C      Exchange-correlation contribution to Kohn-Sham matrix (charge and spin co
        FROMVX = .FALSE.
        if (domcsrdft .and. docisrdft) then  !  only true for start-CI  (cf. routine OPST)
        ! Ignore spin in start CI ...  FIXME TODO
-           CALL DFTKSM(EXCMAT,GSO(KSO0),GSO(KSO1),RHG(1,1),
+           CALL DFTKSM(VxcMAT,GSO(KSO0),GSO(KSO1),RHG(1,1),
      &                 d1Exc(1)  ,d1Exc(3)    ,DOGGA,FROMVX,DFTHRL)
 !                      d1Excdrhoc,d1Excdgrdcc,DOGGA,FROMVX,DFTHRL)
        else if (domcsrdft .and. .not. docisrdft) then
           if (do_metagga) then
              if (srdft_spindns) then
-               CALL DFTKSM_MGGA(EXCMAT, GSO(KSO0), GSO(KSO1), 0.0d0,
+               CALL DFTKSM_MGGA(VxcMAT, GSO(KSO0), GSO(KSO1), 0.0d0,
      &                             RHG, d1Exc, DFTHRL, .TRUE.)
              else
-               CALL DFTKSM_MGGA(EXCMAT, GSO(KSO0), GSO(KSO1), 0.0d0,
+               CALL DFTKSM_MGGA(VxcMAT, GSO(KSO0), GSO(KSO1), 0.0d0,
      &                             RHG, d1Exc, DFTHRL, .FALSE.)
              end if
           else if (dogga .and. srdft_spindns) then ! special treatment if gga + spin
-              CALL DFTKSMGGASPIN(EXCMAT,GSO(KSO0),GSO(KSO1),RHG,
+              CALL DFTKSMGGASPIN(VxcMAT,GSO(KSO0),GSO(KSO1),RHG,
      &             d1Exc,DFTHRL)
 !                  d1Exc = (d1Excdrhoc,d1Excdrhos, d1Excdgrdcc,d1Excdgrdss,d1Excdgrdcs)
           else                              ! GGA without spin density or LDA
-             CALL DFTKSM(EXCMAT,GSO(KSO0),GSO(KSO1),RHG(1,1),
+             CALL DFTKSM(VxcMAT,GSO(KSO0),GSO(KSO1),RHG(1,1),
      &                d1Exc(1)  ,d1Exc(3)    ,DOGGA,FROMVX,DFTHRL)
 !                     d1Excdrhoc,d1Excdgrdcc,DOGGA,FROMVX,DFTHRL)
              if (srdft_spindns .and. .not. dogga) then ! i.e. LDA with spin density
-                 CALL DFTKSM(EXCMAT(1,1,2),GSO(KSO0),GSO(KSO1),RHG(1,2),
+                 CALL DFTKSM(VxcMAT(1,1,2),GSO(KSO0),GSO(KSO1),RHG(1,2),
      &                 d1Exc(2)  ,0.0d0,DOGGA,FROMVX,DFTHRL)
 !    &                 d1Excdrhos,0.0d0,DOGGA,FROMVX,DFTHRL)
              end if
@@ -480,10 +511,10 @@ C      Exchange-correlation contribution to Kohn-Sham matrix (charge and spin co
        else ! if hfsrdft
           IF (srDFT_SPINDNS) CALL QUIT('no HFsrDFT with open shells')
           if (do_metagga) then
-             CALL DFTKSM_MGGA(EXCMAT, GSO(KSO0), GSO(KSO1), 0.0d0,
+             CALL DFTKSM_MGGA(VxcMAT, GSO(KSO0), GSO(KSO1), 0.0d0,
      &                            RHG, d1Exc, DFTHRL, .FALSE.)
           else
-             CALL DFTKSM(EXCMAT,GSO(KSO0),GSO(KSO1),RHG(1,1),
+             CALL DFTKSM(VxcMAT,GSO(KSO0),GSO(KSO1),RHG(1,1),
      &                d1Exc(1)  ,d1Exc(3)    ,DOGGA,FROMVX,DFTHRL)
 !                     d1Excdrhoc,d1Excdgrdcc,DOGGA,FROMVX,DFTHRL)
           end if
@@ -491,26 +522,62 @@ C      Exchange-correlation contribution to Kohn-Sham matrix (charge and spin co
 
       ENDIF  !DOERG
 
-C     Hessian transformation for second-order terms
+
+      if (do_molhes .or. do_molgrad) then
+         ! molecular gradient and Hessian or only molecular gradient
+         call SRDFTEXCJT(RHO,GRD2,tau,laplace,CHIVAL,2,ERFEXP,
+     &                 .false.,Ex,d1Ex,d2Ex,Ec,d1Ec,d2Ec,VLAMBDA)
+         d1Exc(1:9)  = WGHTX*d1Ex(1:9)  + WGHTC*d1Ec(1:9)
+         d2Exc(1:45) = WGHTX*d2Ex(1:45) + WGHTC*d2Ec(1:45)
+         IF (do_molhes .and. IATOM_GD .gt. 0) then
+            CALL SRDFT_GD(VxcMAT(1,1,4), d1Exc, d2Exc,     ! VxcMAT(:,:,4:9/15) contains FC_D and FDFT_D / + FS* versions
+     &                    GSO(KSO0), GSO(KSO1), GSO(KSO2),
+     &                    DMATGAOSR, DMAT(1,1), DMAT(1,3),
+     &                    VxcMAT(1,1,1))                   ! VxcMAT(:,:,1:3) contains QTAO
+!           CALL SRDFT_GD(V_MAT, d1E, d2E, GAO, GAO1, GAO2, GAO3,
+!    &                    DMATGAOSR, DMAT_C, DMAT_S, QTAO, DOGGA)
+         else if (do_molhes) then
+            call SRDFT_MOLHES(HESDFT,d1Exc, d2Exc,
+     &                     GSO(KSO0), GSO(KSO1), GSO(KSO2), GSO(KSO3),
+     &                     DMATGAOSR, DMAT(1,1), DMAT(1,3),
+     &                     VxcMAT, DOGGA) ! VxcMAT contains QTAO, see SRDFT_MOLHES_DRIVER
+
+         else if (do_molgrad) then
+            call SRDFT_MOLGRAD(d1Exc, GSO(KSO0), GSO(KSO1), GSO(KSO2),
+     &                      DMAT(1,1), DMAT(1,3), rhg(:,:), DOGGA,
+     &                      do_metagga)
+
+         end if
+      end if ! do_molhes + do_molgrad
+
+      if (dolnd) then
+            call SRDFTEXCJT(RHO,GRD2,tau,laplace,CHIVAL,1,ERFEXP,
+     &                 .false.,Ex,d1Ex,d2Ex,Ec,d1Ec,d2Ec,VLAMBDA)
+            d1Exc(1:9) = WGHTX*d1Ex(1:9) + WGHTC*d1Ec(1:9)
+            call SRDFT_LOND(d1Exc(:), CORX(IPNT), CORY(IPNT),CORZ(IPNT),
+     &                      GSO(KSO0), GSO(KSO1), GSO(KSOB), GSO(KSOB1),
+     &                      VXCMAT, DOGGA, DO_METAGGA, rhg(:,:))
+
+      end if !dolnd
       IF (DOATR) THEN
-C        Notation: "DT" for charge density, "DS" for spin density,
-C                  "DX*" for 1-index transformed or transition density
-C                  "AO" for in AO basis
-C        Three cases:
-         if (srdft_spindns) then  ! open-shell non-singlet reference
-         ! four input matrices: DTAO,  DXTAO, DSAO,  DXSAO
-         ! two output matrices: EXCMAT(:,:,1) = W2CAO, EXCMAT(:,:,2) = W2SAO
+         ! Notation: "DT" for charge density, "DS" for spin density,
+         !          "DX*" for 1-index transformed or transition density
+         !          "AO" for in AO basis
+         ! Three cases:
+         if (srdft_spindns) then ! open-shell non-singlet reference
+         ! four input matrices: DTAO, DXTAO, DSAO, DXSAO
+         ! two output matrices: VxcMAT(:,:,1) = W2CAO, VxcMAT(:,:,2) = W2SAO
             JDXTAO = 2
             JDXSAO = 4
-         else if (triplet) then !  singlet reference, triplet perturbation
+         else if (triplet) then ! singlet reference, triplet perturbation
          ! two input matrices: DTAO,  DXSAO
-         ! one output matrix : EXCMAT(:,:,1) = W2SAO
+         ! one output matrix : VxcMAT(:,:,1) = W2SAO
          ! Note that DMAT(1,2) = DXSAO when TRIPLET = .TRUE.
             JDXTAO = 2
             JDXSAO = 2
-         else                   !  singlet reference, singlet perturbation
+         else ! singlet reference, singlet perturbation
          ! two input matrices: DTAO,  DXTAO
-         ! one output matrix : EXCMAT(:,:,1) = W2CAO
+         ! one output matrix : VxcMAT(:,:,1) = W2CAO
             JDXTAO = 2
             JDXSAO = 2
          end if
@@ -520,8 +587,8 @@ C        Three cases:
        do k = 1,2
          do i = 1, nbast
            do j = 1, i - 1
-             if (abs(excmat(j,i,k)) > print_thr) then
-                write(lupri,*)'edh 0 k, j, i', k, i, j, excmat(j,i,k)
+             if (abs(Vxcmat(j,i,k)) > print_thr) then
+                write(lupri,*)'edh 0 k, j, i', k, i, j, Vxcmat(j,i,k)
              endif
            end do
          end do
@@ -529,11 +596,10 @@ C        Three cases:
 #endif
 
 ! SRDFTLTRJT: SR short-range DFT density functional theory LTR linear transformation JT Julien Toulouse
-        CALL SRDFTLTRJT(JWOPSY,DMAT(1,JDXTAO),DMAT(1,JDXSAO),EXCMAT,
+        CALL SRDFTLTRJT(JWOPSY,DMAT(1,JDXTAO),DMAT(1,JDXSAO),VxcMAT,
      &                 WGHTX,WGHTC,GSO(KSO0),GSO(KSO1),CHIVAL,VLAMBDA,
      &                 ERFEXP,RHO,RHG,GRD2,tau,laplace,DMATGAOSR,
      &                 DOGGA,do_metagga,TRIPLET,IPRINT_X)
-
       ENDIF ! DOATR
 
 #if SRDFT_DEBUG > 41
@@ -541,8 +607,8 @@ C        Three cases:
        do k = 1,2
          do i = 1, nbast
            do j = 1, i - 1
-             if (abs(excmat(j,i,k)) > print_thr) then
-                write(lupri,*)'edh 1 k, j, i', k, i, j, excmat(j,i,k)
+             if (abs(Vxcmat(j,i,k)) > print_thr) then
+                write(lupri,*)'edh 1 k, j, i', k, i, j, Vxcmat(j,i,k)
              endif
            end do
          end do
@@ -560,8 +626,8 @@ C Termination --------------------------------------------------------------
        do k = 1,2
          do i = 1, nbast
            do j = 1, i - 1
-             if (abs(excmat(j,i,k)) > print_thr) then
-                write(lupri,*)'edh 2 k, j, i', k, i, j, excmat(j,i,k)
+             if (abs(Vxcmat(j,i,k)) > print_thr) then
+                write(lupri,*)'edh 2 k, j, i', k, i, j, Vxcmat(j,i,k)
              endif
            end do
          end do
@@ -583,7 +649,7 @@ C Termination --------------------------------------------------------------
 
 C*****************************************************************************
       SUBROUTINE SRDFTEXCJT(RHO,GRD2,tau,laplace,CHIVAL,NORDER,ERFEXP,
-     &           triplet,Ex,d1Ex,d2Ex,Ec,d1Ec,d2Ec,VLAMBDA)
+     &                      triplet,Ex,d1Ex,d2Ex,Ec,d1Ec,d2Ec,VLAMBDA)
 c*****************************************************************************
 C    Driver for short-range DFT exchange and correlation
 C    energies and derivatives
@@ -598,14 +664,14 @@ C*****************************************************************************
 #include "priunit.h"
 #include "dftcom.h"
 
+      logical, intent(in) :: triplet
+      integer, intent(in) :: NORDER
       real*8, intent(in) :: rho(4), grd2(6), tau(4), laplace(4),
      &                      CHIVAL, VLAMBDA
 !     grd2(1:6) = (grdcc, grdss, grdcs, grdaa, grdbb, grdab)
-      integer, intent(in) :: NORDER
-      logical, intent(in) :: triplet
 
-      real*8, intent(out) :: Ex, d1Ex(9), d2Ex(45)
-      real*8, intent(out) :: Ec, d1Ec(9), d2Ec(45)
+      real*8, intent(out) :: Ex, d1Ex(9), d2Ex(45), 
+     &                       Ec, d1Ec(9), d2Ec(45)
 
 !     Maybe ERFEXP should be set correctly before calling the 
 !     subroutine, such that no input that is not an output is
@@ -618,9 +684,9 @@ C*****************************************************************************
 !     special_case = 1 : Requests a Hessian for triplet response based
 !                        on a singlet reference.
 !                  = 2 : No more special cases yet.
+      integer, save :: icall = 0
       integer :: special_case
       real*8 :: mu
-      integer, save :: icall = 0
 
 C     exchange functionals
       external ESRX_PBEHSEERF, ESRX_PBETCSERF, ESRX_PBERIERF
@@ -657,9 +723,7 @@ c  Exchange  ------------------------------------------------------------
          write (lupri,*)
      &   'WARNING srdftexcjt: erfexp true in call no. ',icall
          erfexp(1:2) = .false.
-!        CALL QUIT('erfgau not implemented in SRDFTEXCJT')
       END IF
-
 
 !     LDA exchange functional
       IF (DOSRX_LDA) THEN
@@ -678,7 +742,7 @@ c  Exchange  ------------------------------------------------------------
 !     short-range exchange PBE of GWS ! JT 11-08-09
       ELSE IF (DOSRX_PBEGWS) THEN
          call PBEX_GWS_ERF(rho, grd2, norder, chival,
-     &                      Ex, d1Ex, d2Ex)
+     &                     Ex, d1Ex, d2Ex)
 
 !     short-range exchange RI
       ELSE IF (DOSRX_PBERI) THEN ! added Manu 01-02-2006
@@ -688,7 +752,7 @@ c  Exchange  ------------------------------------------------------------
 !     TPSS exchange functional
       ELSE IF (DOSRX_TPSS) THEN
          call TPSSX_GWS_ERF(rho, grd2, tau, norder, chival,
-     &                       Ex, d1Ex, d2Ex)
+     &                      Ex, d1Ex, d2Ex)
 
 !     wPBE exchange functional
       ELSE IF (DOSRX_wPBE) THEN
@@ -704,9 +768,7 @@ C linear complement exchange PBE functional, Kamal SHARKAS 19-05-11
       ELSE IF (DOLAX_PBEGWS) THEN
          call ELAX_PBEGWS(rho,grd2,VLAMBDA,Ex)
          call DELA(ESRX_PBEGWSERF,rho,grd2,VLAMBDA,NORDER,d1Ex,d2Ex)
-
       ENDIF
-
 
 C  Correlation  ----------------------------------------------------------
 
@@ -809,7 +871,6 @@ C        mu_new = max(mu,CHIVAL)
 !     Short-range LDA functional with local CHIVAL parameter ! MNP 13-09-11
       ELSE IF(DOSRC_MULOE_GGA) THEN
         call DESR(ESRC_MULOE_GGA,rho,grd2,CHIVAL,NORDER,Ec,d1Ec,d2Ec)
-
       ENDIF
 
       RETURN
@@ -817,7 +878,7 @@ C        mu_new = max(mu,CHIVAL)
 
 
 C*****************************************************************************
-      SUBROUTINE SRDFTLTRJT(KSYMOP,DTXMAT,DSXMAT,EXCMAT,
+      SUBROUTINE SRDFTLTRJT(KSYMOP,DTXMAT,DSXMAT,VxcMAT,
      &                      WGHTX,WGHTC,GAO,GAO1,CHIVAL,VLAMBDA,
      &                      ERFEXP,RHO,RHG,GRD2,tau,laplace,DGAO,
      &                      DOGGA,do_metagga,TRIPLET,IPRINT_X)
@@ -837,35 +898,21 @@ C*****************************************************************************
 #include "inforb.h"
 #include "dftcom.h"
 
+      logical, intent(in) :: DOGGA, ERFEXP(0:2), TRIPLET, do_metagga
       integer, intent(in) :: KSYMOP, IPRINT_X
-      logical, intent(in) :: DOGGA,ERFEXP(0:2),TRIPLET, do_metagga
       real*8, intent(in) :: rho(4), RHG(3,4), GRD2(6), tau(4),
-     &                      laplace(4)
-      real*8, intent(in) :: CHIVAL,VLAMBDA
-      real*8, intent(in) :: DTXMAT(NBAST,NBAST),DSXMAT(NBAST,NBAST)
-      real*8, intent(in) :: GAO(NBAST),GAO1(NBAST,3), DGAO(NBAST,2)
-      real*8, intent(in) :: WGHTX,WGHTC
-      
-      real*8, intent(inout) :: EXCMAT(NBAST,NBAST,2)
-
+     &                      laplace(4), CHIVAL, VLAMBDA,
+     &                      DTXMAT(NBAST,NBAST), DSXMAT(NBAST,NBAST),
+     &                      GAO(NBAST), GAO1(NBAST,3), DGAO(NBAST,2),
+     &                      WGHTX, WGHTC
+      real*8, intent(inout) :: VxcMAT(NBAST,NBAST,2)
       integer, save :: n_call = 0
-
-!     local
-      integer :: I, J, ISYM, JSYM, JEND, JSTR, ISTR, IEND
-      integer :: NORDER, p, q
-
-      real*8 :: ddot
-
-      real*8 :: BR(4), B0(2), B3(3,2), BMAX, B4(2), B5(2)
-      real*8 :: AR(2), AB(2), AX, AY, AZ, RX(2), RY(2), RZ(2)
-
-      real*8 :: FAC0R, FAC0S, FACR, FACS, FAC_AR, FAC_RB, FAC_SB
-      real*8 :: FAC_RC, FAC_SC
-      real*8 :: G0, GX, GY, GZ, Xi
-
-!     X, C, and XC energies, and derivatives
-      real*8 :: Ex, Ec, d1Ex(9), d1Ec(9), d2Ex(45), d2Ec(45)
-      real*8 :: Exc, d1Exc(9), d2Exc(45)
+      integer :: I, J, ISYM, JSYM, JEND, JSTR, ISTR, IEND, NORDER, p, q
+      real*8 :: ddot, BR(4), B0(2), B3(3,2), BMAX, B4(2), B5(2) ,AR(2),
+     &          AB(2), AX, AY, AZ, RX(2), RY(2), RZ(2), FAC0R, FAC0S,
+     &          FACR, FACS, FAC_AR, FAC_RB, FAC_SB, FAC_RC, FAC_SC, G0,
+     &          GX, GY, GZ, Xi, Ex, Ec, d1Ex(9), d1Ec(9), d2Ex(45),
+     &          d2Ec(45), Exc, d1Exc(9), d2Exc(45)
 !     
 !     r = rho, g=gamma, t=tau, e=eta
 !     gamma = grad_rho . grad_rho
@@ -894,10 +941,10 @@ C*****************************************************************************
       END IF
 
       ! DGAO(1,1) = DTXMAT*GAO;
-      !  if (.not.triplet) DTXMAT is 1-index transformed or transition total (charge) density matrix
-      !  if (     triplet) DTXMAT is in fact 1-index transformed or transition spin (triplet) density matrix = DSXMAT
+      ! if (.not.triplet) DTXMAT is 1-index transformed or transition total (charge) density matrix
+      ! if (     triplet) DTXMAT is in fact 1-index transformed or transition spin (triplet) density matrix = DSXMAT
       if (triplet .and. .not.srdft_spindns) then
-         j = 2 ! triplet (spin)   terms in B0(2), B2(:,2)
+         j = 2 ! triplet (spin) terms in B0(2), B2(:,2)
       else
          j = 1 ! singlet (charge) terms in B0(1), B2(:,1)
       end if
@@ -943,7 +990,6 @@ C        B3(1:3,j) = B3(1:3,j) + GAO1(1:NBAST,1:3)'*DGAO((1:NBAST, 1)
 C           B3(2) = GAO1'*DGAO(1,2)
             CALL DGEMV('T',NBAST,3,1.0d0,GAO1,NBAST,
      &         DGAO(1,2),1,0.0d0,B3(1,2),1)
-
 C           DGAO(1,2) = DSXMAT'*GAO !!! HJAAJ: is this necessary ? We have D*XMAT symmetrized!
             CALL DGEMV('T',NBAST,NBAST,1.0d0,DSXMAT,NBAST,
      &         GAO,1,0.0d0,DGAO(1,2),1)
@@ -1004,18 +1050,18 @@ C Linear transformation -----------------------------------------------------
             ! AB(1) = AX*B3(1,1) + AY*B3(2,1) + AZ*B3(3,1) ! grad(chi_i chi_j) . grad(rhoc_b)
             ! AB(2) = AX*B3(1,2) + AY*B3(2,2) + AZ*B3(3,2) ! grad(chi_i chi_j) . grad(rhos_b)
             
-            ! FAC0R  = All terms in EXCMAT(1) multiplied with G0*GAO(J)
-            ! FACR   = All terms in EXCMAT(1) multiplied with AR(1)
-            ! FAC0S  = All terms in EXCMAT(2) multiplied with G0*GA0(J)
-            ! FACS   = All terms in EXCMAT(2) multiplied with AR(2)
-            ! FAC_AR = All terms multiplied with AR(2) for EXCMAT(1),
-            !                                and AR(1) for EXCMAT(2)
-            ! FAC_RB = All terms multiplied with G1*GAO1(J) in EXCMAT(1)
-            ! FAC_SB = All terms multiplied with G1*GAO1(J) in EXCMAT(2)
+            ! FAC0R  = All terms in VxcMAT(1) multiplied with G0*GAO(J)
+            ! FACR   = All terms in VxcMAT(1) multiplied with AR(1)
+            ! FAC0S  = All terms in VxcMAT(2) multiplied with G0*GA0(J)
+            ! FACS   = All terms in VxcMAT(2) multiplied with AR(2)
+            ! FAC_AR = All terms multiplied with AR(2) for VxcMAT(1),
+            !                                and AR(1) for VxcMAT(2)
+            ! FAC_RB = All terms multiplied with G1*GAO1(J) in VxcMAT(1)
+            ! FAC_SB = All terms multiplied with G1*GAO1(J) in VxcMAT(2)
             ! FAC_RC = All terms multiplied with G2*GAO(J) + G0*GAO2(J)
-            !                                    + 2*G1*GAO1(J) in EXCMAT(1)
+            !                                    + 2*G1*GAO1(J) in VxcMAT(1)
             ! FAC_SC = All terms multiplied with G2*GAO(J) + G0*GAO2(J)
-            !                                    + 2*G1*GAO1(J) in EXCMAT(2)
+            !                                    + 2*G1*GAO1(J) in VxcMAT(2)
             !              FAC_RC and FAC_SC, will be implemented later.
             !              all terms related to Laplacian rho, will be 
             !              implemented later. And is therefore commented
@@ -1189,8 +1235,8 @@ C Linear transformation -----------------------------------------------------
               write(lupri,*) 'hjaaj: FAC0R, FAC0S, FACR, FACS, FAC_AR',
      &                               FAC0R, FAC0S, FACR, FACS, FAC_AR
               write(lupri,*) 'debug: FAC_RB, FAC_SB',FAC_RB, FAC_SB
-              write(lupri,*) 'hjaaj: current EXCMAT left corner; before'
-              call output(excmat,1,5,1,5,nbast,nbast,1,lupri)
+              write(lupri,*) 'hjaaj: current VxcMAT left corner; before'
+              call output(Vxcmat,1,5,1,5,nbast,nbast,1,lupri)
 
               write(lupri,*) 'debug: d2Exc(23)*B4(2)', d2Exc(23)*B4(2)
               write(lupri,*) 'debug: d2Exc(26)*B4(2)', d2Exc(26)*B4(2)
@@ -1219,7 +1265,7 @@ C Linear transformation -----------------------------------------------------
                            AR(1) = AX*RX(1) + AY*RY(1) + AZ*RZ(1)
                            AB(2) = AX*B3(1,2) + AY*B3(2,2) + AZ*B3(3,2)
                            Xi = GX*GAO1(J,1)+GY*GAO1(J,2)+GZ*GAO1(J,3)
-                           EXCMAT(J,I,1) = EXCMAT(J,I,1) +
+                           VxcMAT(J,I,1) = VxcMAT(J,I,1) +
      &                         FAC0S*G0*GAO(J) + FAC_AR*AR(1) +
      &                         2.0d0*d1Exc(4)*AB(2) + FAC_SB*Xi*0.5d0
       !&                         + FAC_SC*??
@@ -1240,12 +1286,12 @@ C Linear transformation -----------------------------------------------------
                            AB(1) = AX*B3(1,1) + AY*B3(2,1) + AZ*B3(3,1)
                            AB(2) = AX*B3(1,2) + AY*B3(2,2) + AZ*B3(3,2)
                            Xi = GX*GAO1(J,1)+GY*GAO1(J,2)+GZ*GAO1(J,3)
-                           EXCMAT(J,I,1) = EXCMAT(J,I,1) +
+                           VxcMAT(J,I,1) = VxcMAT(J,I,1) +
      &                         FAC0R*G0*GAO(J) + FACR*AR(1) +
      &                         FAC_RB*Xi*0.5d0 + FAC_AR*AR(2) + 
      &                         2.0d0*d1Exc(3)*AB(1) + d1Exc(5)*AB(2)
       !&                         + FAC_RC*??
-                           EXCMAT(J,I,2) = EXCMAT(J,I,2) + 
+                           VxcMAT(J,I,2) = VxcMAT(J,I,2) + 
      &                         FAC0S*G0*GAO(J) + FACS*AR(2) +
      &                         FAC_SB*Xi*0.5d0 + FAC_AR*AR(1) +
      &                         2.0d0*d1Exc(4)*AB(2) + d1Exc(5)*AB(1)
@@ -1265,7 +1311,7 @@ C Linear transformation -----------------------------------------------------
                            AR(1) = AX*RX(1) + AY*RY(1) + AZ*RZ(1)
                            AB(1) = AX*B3(1,1) + AY*B3(2,1) + AZ*B3(3,1)
                            Xi = GX*GAO1(J,1)+GY*GAO1(J,2)+GZ*GAO1(J,3)
-                           EXCMAT(J,I,1) = EXCMAT(J,I,1) +
+                           VxcMAT(J,I,1) = VxcMAT(J,I,1) +
      &                         FAC0R*G0*GAO(J) + FACR*AR(1) 
      &                         + 2.0d0*d1Exc(3)*AB(1)
      &                         + FAC_RB*Xi*0.5d0
@@ -1286,8 +1332,8 @@ C Linear transformation -----------------------------------------------------
                            AZ = GZ*GAO(J) + G0*GAO1(J,3)
                            AB(2) = AX*B3(1,2) + AY*B3(2,2) + AZ*B3(3,2)
                            AR(1) = AX*RX(1) + AY*RY(1) + AZ*RZ(1)
-                           ! spin matrix W[b]2s in EXCMAT no. 1
-                           EXCMAT(J,I,1) = EXCMAT(J,I,1)+FAC0S*G0*GAO(J)
+                           ! spin matrix W[b]2s in VxcMAT no. 1
+                           VxcMAT(J,I,1) = VxcMAT(J,I,1)+FAC0S*G0*GAO(J)
      &                                     + 2.0d0*d1Exc(4)*AB(2) 
      &                                     + FAC_AR*AR(1)
                         END DO
@@ -1306,12 +1352,12 @@ C Linear transformation -----------------------------------------------------
                            AR(2) = AX*RX(2) + AY*RY(2) + AZ*RZ(2)
                            AB(1) = AX*B3(1,1) + AY*B3(2,1) + AZ*B3(3,1)
                            AB(2) = AX*B3(1,2) + AY*B3(2,2) + AZ*B3(3,2)
-                           ! charge matrix W[b]2c in EXCMAT no. 1
-                           ! spin   matrix W[b]2s in EXCMAT no. 2
-                           EXCMAT(J,I,1) = EXCMAT(J,I,1)+FAC0R*G0*GAO(J)
+                           ! charge matrix W[b]2c in VxcMAT no. 1
+                           ! spin   matrix W[b]2s in VxcMAT no. 2
+                           VxcMAT(J,I,1) = VxcMAT(J,I,1)+FAC0R*G0*GAO(J)
      &                       + d1Exc(5)*AB(2) + 2.0d0*d1Exc(3)*AB(1) 
      &                       + FACR*AR(1) + FAC_AR*AR(2)
-                           EXCMAT(J,I,2) = EXCMAT(J,I,2)+FAC0S*G0*GAO(J)
+                           VxcMAT(J,I,2) = VxcMAT(J,I,2)+FAC0S*G0*GAO(J)
      &                       + d1Exc(5)*AB(1) + 2.0d0*d1Exc(4)*AB(2) 
      &                       + FACS*AR(2) + FAC_AR*AR(1)
                         END DO
@@ -1328,8 +1374,8 @@ C Linear transformation -----------------------------------------------------
                            AZ = GZ*GAO(J) + G0*GAO1(J,3)
                            AR(1) = AX*RX(1) + AY*RY(1) + AZ*RZ(1)
                            AB(1) = AX*B3(1,1) + AY*B3(2,1) + AZ*B3(3,1)
-                           ! charge matrix W[b]2c in EXCMAT no. 1
-                           EXCMAT(J,I,1) = EXCMAT(J,I,1)+FAC0R*G0*GAO(J)
+                           ! charge matrix W[b]2c in VxcMAT no. 1
+                           VxcMAT(J,I,1) = VxcMAT(J,I,1)+FAC0R*G0*GAO(J)
      &                                   + FACR*AR(1) 
      &                                   + 2.0d0*d1Exc(3)*AB(1)
                         END DO
@@ -1340,22 +1386,22 @@ C Linear transformation -----------------------------------------------------
                      DO I = 1, NBAST
                         G0 = GAO(I)
                         DO J = 1, I
-                           EXCMAT(J,I,1) = EXCMAT(J,I,1)+FAC0S*G0*GAO(J)
+                           VxcMAT(J,I,1) = VxcMAT(J,I,1)+FAC0S*G0*GAO(J)
                         END DO
                      END DO
                   ELSE IF (SRDFT_SPINDNS) THEN
                      DO I = 1, NBAST
                         G0 = GAO(I)
                         DO J = 1, I
-                           EXCMAT(J,I,1) = EXCMAT(J,I,1)+FAC0R*G0*GAO(J)
-                           EXCMAT(J,I,2) = EXCMAT(J,I,2)+FAC0S*G0*GAO(J)
+                           VxcMAT(J,I,1) = VxcMAT(J,I,1)+FAC0R*G0*GAO(J)
+                           VxcMAT(J,I,2) = VxcMAT(J,I,2)+FAC0S*G0*GAO(J)
                         END DO
                      END DO
                   ELSE ! closed-shell LDA
                      DO I = 1, NBAST
                         G0 = GAO(I)
                         DO J = 1, I
-                           EXCMAT(J,I,1) = EXCMAT(J,I,1)+FAC0R*G0*GAO(J)
+                           VxcMAT(J,I,1) = VxcMAT(J,I,1)+FAC0R*G0*GAO(J)
                         END DO
                      END DO
                   END IF
@@ -1384,7 +1430,7 @@ C Linear transformation -----------------------------------------------------
                            AR(1) = AX*RX(1) + AY*RY(1) + AZ*RZ(1)
                            AB(2) = AX*B3(1,2) + AY*B3(2,2) + AZ*B3(3,2)
                            Xi = GX*GAO1(J,1)+GY*GAO1(J,2)+GZ*GAO1(J,3)
-                           EXCMAT(J,I,1) = EXCMAT(J,I,1) +
+                           VxcMAT(J,I,1) = VxcMAT(J,I,1) +
      &                         FAC0S*G0*GAO(J) + FAC_AR*AR(1) +
      &                         2.0d0*d1Exc(4)*AB(2) + FAC_SB*Xi*0.5d0
       !&                         + FAC_SC*??
@@ -1405,12 +1451,12 @@ C Linear transformation -----------------------------------------------------
                            AB(1) = AX*B3(1,1) + AY*B3(2,1) + AZ*B3(3,1)
                            AB(2) = AX*B3(1,2) + AY*B3(2,2) + AZ*B3(3,2)
                            Xi = GX*GAO1(J,1)+GY*GAO1(J,2)+GZ*GAO1(J,3)
-                           EXCMAT(J,I,1) = EXCMAT(J,I,1) +
+                           VxcMAT(J,I,1) = VxcMAT(J,I,1) +
      &                         FAC0R*G0*GAO(J) + FACR*AR(1) +
      &                         FAC_RB*Xi*0.5d0 + FAC_AR*AR(2) + 
      &                         2.0d0*d1Exc(3)*AB(1) + d1Exc(5)*AB(2)
       !&                         + FAC_RC*??
-                           EXCMAT(J,I,2) = EXCMAT(J,I,2) + 
+                           VxcMAT(J,I,2) = VxcMAT(J,I,2) + 
      &                         FAC0S*G0*GAO(J) + FACS*AR(2) +
      &                         FAC_SB*Xi*0.5d0 + FAC_AR*AR(1) +
      &                         2.0d0*d1Exc(4)*AB(2) + d1Exc(5)*AB(1)
@@ -1430,7 +1476,7 @@ C Linear transformation -----------------------------------------------------
                            AR(1) = AX*RX(1) + AY*RY(1) + AZ*RZ(1)
                            AB(1) = AX*B3(1,1) + AY*B3(2,1) + AZ*B3(3,1)
                            Xi = GX*GAO1(J,1)+GY*GAO1(J,2)+GZ*GAO1(J,3)
-                           EXCMAT(J,I,1) = EXCMAT(J,I,1) +
+                           VxcMAT(J,I,1) = VxcMAT(J,I,1) +
      &                         FAC0R*G0*GAO(J) + FACR*AR(1) 
      &                         + 2.0d0*d1Exc(3)*AB(1)
      &                         + FAC_RB*Xi*0.5d0
@@ -1451,8 +1497,8 @@ C Linear transformation -----------------------------------------------------
                            AZ = GZ*GAO(J) + G0*GAO1(J,3)
                            AB(2) = AX*B3(1,2) + AY*B3(2,2) + AZ*B3(3,2)
                            AR(1) = AX*RX(1) + AY*RY(1) + AZ*RZ(1)
-                           ! spin matrix W[b]2s in EXCMAT no. 1
-                           EXCMAT(J,I,1) = EXCMAT(J,I,1)+FAC0S*G0*GAO(J)
+                           ! spin matrix W[b]2s in VxcMAT no. 1
+                           VxcMAT(J,I,1) = VxcMAT(J,I,1)+FAC0S*G0*GAO(J)
      &                                     + 2.0d0*d1Exc(4)*AB(2) 
      &                                     + FAC_AR*AR(1)
                          END DO
@@ -1471,12 +1517,12 @@ C Linear transformation -----------------------------------------------------
                            AR(2) = AX*RX(2) + AY*RY(2) + AZ*RZ(2)
                            AB(1) = AX*B3(1,1) + AY*B3(2,1) + AZ*B3(3,1)
                            AB(2) = AX*B3(1,2) + AY*B3(2,2) + AZ*B3(3,2)
-                           ! charge matrix W[b]2c in EXCMAT no. 1
-                           ! spin   matrix W[b]2s in EXCMAT no. 2
-                           EXCMAT(J,I,1) = EXCMAT(J,I,1)+FAC0R*G0*GAO(J)
+                           ! charge matrix W[b]2c in VxcMAT no. 1
+                           ! spin   matrix W[b]2s in VxcMAT no. 2
+                           VxcMAT(J,I,1) = VxcMAT(J,I,1)+FAC0R*G0*GAO(J)
      &                       + d1Exc(5)*AB(2) + 2.0d0*d1Exc(3)*AB(1) 
      &                       + FACR*AR(1) + FAC_AR*AR(2)
-                           EXCMAT(J,I,2) = EXCMAT(J,I,2)+FAC0S*G0*GAO(J)
+                           VxcMAT(J,I,2) = VxcMAT(J,I,2)+FAC0S*G0*GAO(J)
      &                       + d1Exc(5)*AB(1) + 2.0d0*d1Exc(4)*AB(2) 
      &                       + FACS*AR(2) + FAC_AR*AR(1)
                          END DO
@@ -1493,8 +1539,8 @@ C Linear transformation -----------------------------------------------------
                            AZ = GZ*GAO(J) + G0*GAO1(J,3)
                            AR(1) = AX*RX(1) + AY*RY(1) + AZ*RZ(1)
                            AB(1) = AX*B3(1,1) + AY*B3(2,1) + AZ*B3(3,1)
-                           ! charge matrix W[b]2c in EXCMAT no. 1
-                           EXCMAT(J,I,1) = EXCMAT(J,I,1)+FAC0R*G0*GAO(J)
+                           ! charge matrix W[b]2c in VxcMAT no. 1
+                           VxcMAT(J,I,1) = VxcMAT(J,I,1)+FAC0R*G0*GAO(J)
      &                                     + FACR*AR(1) 
      &                                     + 2.0d0*d1Exc(3)*AB(1)
                          END DO
@@ -1505,22 +1551,22 @@ C Linear transformation -----------------------------------------------------
                        DO I = ISTR, IEND
                          G0 = GAO(I)
                          DO J = JSTR, MIN(I,JEND)
-                           EXCMAT(J,I,1) = EXCMAT(J,I,1)+FAC0S*G0*GAO(J)
+                           VxcMAT(J,I,1) = VxcMAT(J,I,1)+FAC0S*G0*GAO(J)
                          END DO
                        END DO
                      ELSE IF (SRDFT_SPINDNS) THEN
                        DO I = ISTR, IEND
                          G0 = GAO(I)
                          DO J = JSTR, MIN(I,JEND)
-                           EXCMAT(J,I,1) = EXCMAT(J,I,1)+FAC0R*G0*GAO(J)
-                           EXCMAT(J,I,2) = EXCMAT(J,I,2)+FAC0S*G0*GAO(J)
+                           VxcMAT(J,I,1) = VxcMAT(J,I,1)+FAC0R*G0*GAO(J)
+                           VxcMAT(J,I,2) = VxcMAT(J,I,2)+FAC0S*G0*GAO(J)
                          END DO
                        END DO
                      ELSE
                        DO I = ISTR, IEND
                          G0 = GAO(I)
                          DO J = JSTR, MIN(I,JEND)
-                           EXCMAT(J,I,1) = EXCMAT(J,I,1)+FAC0R*G0*GAO(J)
+                           VxcMAT(J,I,1) = VxcMAT(J,I,1)+FAC0R*G0*GAO(J)
                          END DO
                        END DO
                      END IF
@@ -1531,8 +1577,8 @@ C Linear transformation -----------------------------------------------------
       END IF   ! IF (BMAX.GT.DFTHRL) THEN
 #if SRDFT_DEBUG > 11
            if (modulo(n_call, 1000) .eq. 0) then
-         write(lupri,*) ':: current EXCMAT left corner - after'
-         call output(excmat,1,5,1,5,nbast,nbast,1,lupri)
+         write(lupri,*) ':: current VxcMAT left corner - after'
+         call output(Vxcmat,1,5,1,5,nbast,nbast,1,lupri)
            end if
 #endif
       RETURN

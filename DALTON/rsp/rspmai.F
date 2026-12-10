@@ -3029,21 +3029,24 @@ C
       LOGICAL, SAVE :: FIRST = .TRUE.
 
       IF (.NOT.DIRFCK) DIRFCK = DIRCAL
+
       IF (DOHFSRDFT .OR. DOMCSRDFT) THEN
+
       IF (.NOT.DIRFCK) THEN
-         WRITE(LUPRI,'(/A)')
-     &   'srDFT INFO: DIRFCK reset because it must be true in **RESPONS'
+         WRITE(LUPRI,'(/A)') 'srDFT INFO:'//
+     &      ' DIRFCK reset to true because it must be true in **RESPONS'
          DIRFCK = .TRUE.
-      END IF
       END IF
       IF (SRDFT_SPINDNS .AND. ISPIN .EQ. 1) THEN
       ! May2018: SRDFT_SPINDNS may be true for singlet reference and triplet response
       ! in current srDFT implementation (spin version of functionals is needed
       ! for triplet response).
-         WRITE(LUPRI,'(/A)')
-     &   'srDFT INFO: SRDFT_SPINDNS set to false for singlet reference.'
+         WRITE(LUPRI,'(/A)') '**RESPONS srDFT INFO:'//
+     &      ' SRDFT_SPINDNS set to false for singlet reference.'
          SRDFT_SPINDNS = .FALSE.
       END IF
+
+      END IF ! (DOHFSRDFT .OR. DOMCSRDFT)
 C
 C ****** Used unit names: ******
 C        (the file numbers are now assigned by GPOPEN)

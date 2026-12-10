@@ -21,9 +21,9 @@ C     ISYMTR        Symmetry
 C     DENSIJ        Occ.-occ. part of MP2 density
 C     LDENSIJ       Length of the occ.-occ. part of MP2 density
 C     DENSAB        Virt.-virt. part of MP2 density
-C     LDENSAB       Lenght of virt.-virt. part of MP2 density
+C     LDENSAB       Length of virt.-virt. part of MP2 density
 C     DENSAI        Virt.-occ. part of MP2 density
-C     LDENSAI       Lenght of virt.-occ. part of MP2 density
+C     LDENSAI       Length of virt.-occ. part of MP2 density
 C     T2AM          Array of the 1st order T2 amplitudes
 C     LT2AM         Length of the T2 amplitudes array
 C     T2SAM         Array of the 2nd order T2 amplitudes

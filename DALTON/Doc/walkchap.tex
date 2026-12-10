@@ -285,6 +285,26 @@ criteria of Baker\cite{Baker} (see the Reference Manual for
 details). This will normally give energies converged to within
 $1.0\cdot 10^{-6}$ Hartree.
 
+An alternative set of convergence criteria, intended for larger
+molecules, is selected with the keyword \Key{NATNRM} in the
+\Sec{OPTIMIZE} module. Convergence is then declared when all four of
+the following quantities are below their thresholds: the
+root-mean-square (RMS) element of the molecular gradient, the largest
+element of the molecular gradient, the RMS element of the step, and
+the largest element of the step. The threshold for the RMS gradient
+and RMS step is $1.0\cdot 10^{-5}$ a.u.\ by default, and the thresholds for
+the largest elements are 1.5 times the RMS thresholds. Together with
+\Key{NATNRM}, the RMS thresholds can be selected with one of the
+keywords
+\Key{VLOOSE} ($1.0\cdot 10^{-3}$),
+\Key{LOOSE} ($1.0\cdot 10^{-4}$),
+\Key{MEDIUM} ($1.0\cdot 10^{-5}$),
+\Key{TIGHT} ($1.0\cdot 10^{-6}$), or
+\Key{VTIGHT} ($1.0\cdot 10^{-7}$),
+which may not be combined with \Key{GRADIE} or \Key{STEP T}.
+Without \Key{NATNRM} these five keywords have no effect.
+\Key{NATNRM} is ignored if \Key{BAKER} is specified.
+
 In case of non-variational\index{non-variational wave functions}
 wave functions, where a numerical 
 gradient\index{molecular gradient!numerical} is used, the threshold for

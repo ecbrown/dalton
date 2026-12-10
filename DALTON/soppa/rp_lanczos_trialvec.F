@@ -28,7 +28,7 @@ C     LDENSIJ       Length of the occ.-occ. part of MP2 density
 C     DENSAB        Virt.-virt. part of MP2 density          
 C     LDENSAB       Length of virt.-virt. part of MP2 density                     
 C     DENSAI        Virt.-occ. part of MP2 density
-C     LDENSAI       Lenght of virt.-occ. part of MP2 density 
+C     LDENSAI       Length of virt.-occ. part of MP2 density 
 C                   
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC          
 C                   
@@ -43,7 +43,8 @@ C-----------------
 C    Parameters
 C-----------------
 C          
-      REAL(SOP_DP), PARAMETER :: ZERO = 0.0D+00, ONE = 1.0D+00, EPSI = 1.0D-8
+      REAL(SOP_DP), PARAMETER :: ZERO = 0.0D+00, ONE = 1.0D+00,
+     &   EPSI = 1.0D-8
 C
 C-----------------------------
 C    Formal (dummy) arguments
