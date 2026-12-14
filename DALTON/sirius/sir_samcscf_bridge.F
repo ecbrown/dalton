@@ -1757,3 +1757,25 @@ C     Gauge origin of the magnetic one-electron integrals (ANGMOM ...)
       GAGORG_OUT(3) = GAGORG(3)
       RETURN
       END
+C
+      SUBROUTINE SAMC_GET_WF_FLAGS(IS_DFT,IS_SRDFT,IS_MP2,IS_CC,
+     &                             IS_CI,IS_MC,N_ATOMS_O,HAS_AO1E)
+C     Query wave-function model flags and nuclear count for AIM WFX export
+#include "implicit.h"
+#include "mxcent.h"
+#include "maxorb.h"
+#include "infinp.h"
+#include "gnrinf.h"
+#include "nuclei.h"
+      LOGICAL IS_DFT, IS_SRDFT, IS_MP2, IS_CC, IS_CI, IS_MC, HAS_AO1E
+      INTEGER N_ATOMS_O
+      IS_DFT   = DODFT
+      IS_SRDFT = DOCISRDFT .OR. DOHFSRDFT .OR. DOMCSRDFT
+      IS_MP2   = DOMP2
+      IS_CC    = DOCCSD
+      IS_CI    = DOCI .OR. DOCINO
+      IS_MC    = DOMC
+      N_ATOMS_O = NUCDEP
+      INQUIRE(FILE='AOONEINT', EXIST=HAS_AO1E)
+      RETURN
+      END

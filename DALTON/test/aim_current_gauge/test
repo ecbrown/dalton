@@ -1,0 +1,102 @@
+#!/usr/bin/env python
+#    aim_current_gauge
+#    -----------------
+#    Molecules:        H2 (aug-cc-pVDZ), H2O (STO-3G, moved 1 bohr along x)
+#    Wave Function:    RHF; SA-MCSCF (one state, CAS(2e,2o))
+#    Test Purpose:     the induced current density of **AIM .CTOCD (one fixed
+#                      gauge origin) and the internal linear response behind
+#                      it (local additions in the ecbrown branch):
+#                      - H2 with B along the bond and the gauge origin 1 bohr
+#                        off the axis: J on the axis is 0 for any origin in a
+#                        complete basis; here 0.010 au (the diamagnetic part
+#                        alone is 0.130 au). It was 3.06 au: the RHF response
+#                        used the generalized Fock matrix (zero for virtual
+#                        orbitals) and the wrong sign of the Zeeman operator.
+#                      - the internal RPA polarizability of RHF equals the TDHF
+#                        polarizability of *LINEAR .DIPLEN (checked here)
+#                      - **PROPERTIES moves the gauge origin to the centre of
+#                        mass after the ANGMOM integrals were written: both parts
+#                        of J must still use one origin, so each run must give the
+#                        J of the matching run with a consistent origin
+
+import os
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+from runtest_dalton import Filter, TestRun
+
+test = TestRun(__file__, sys.argv)
+
+f_j = Filter()
+f_j.add(string = '@  gauge origin R_G =', abs_tolerance = 1.0e-6)
+f_j.add(string = 'J^(Bz)(x,y,z) =', abs_tolerance = 1.0e-6)
+
+f_a = Filter()
+f_a.add(from_string = '@  Internal RPA dipole polarizability alpha(omega) (au):',
+        num_lines = 3, abs_tolerance = 1.0e-6)
+f_a.add(string = 'J^(Bz)(x,y,z) =', abs_tolerance = 1.0e-6)
+
+f_tdhf = Filter()
+f_tdhf.add(re = r'@ -<< [XYZ]DIPLEN  ; [XYZ]DIPLEN  >> =', abs_tolerance = 1.0e-6)
+
+test.run(['h2_offaxis.dal'], ['H2_aug-cc-pVDZ.mol'], f={'out': f_a})
+test.run(['h2_tdhf_polar.dal'], ['H2_aug-cc-pVDZ.mol'], f={'out': f_tdhf})
+test.run(['rhf_props.dal', 'rhf_ref_com.dal', 'sa_props.dal', 'sa_ref_0.dal'],
+         ['H2O_x1_STO-3G.mol'], f={'out': f_j})
+
+
+def numbers_after(text, key):
+    out = []
+    for line in text.splitlines():
+        if key in line:
+            out.append([float(w) for w in line.split('=')[-1].split()[:3]])
+    return out
+
+
+def read(name):
+    with open(name, errors='replace') as f_out:
+        return f_out.read()
+
+
+if not test.skip_run:
+    sys.stdout.write('\ninternal RPA polarizability versus TDHF\n')
+    hlp = read('h2_offaxis_H2_aug-cc-pVDZ.out')
+    tdhf = read('h2_tdhf_polar_H2_aug-cc-pVDZ.out')
+    lines = hlp.splitlines()
+    alpha = None
+    for i, line in enumerate(lines):
+        if 'Internal RPA dipole polarizability alpha(omega)' in line:
+            alpha = [float(w) for w in lines[i + 2].split()[2:5]]
+    ref = {}
+    for line in tdhf.splitlines():
+        for c in 'XYZ':
+            if line.startswith('@ -<< %sDIPLEN  ; %sDIPLEN  >> =' % (c, c)):
+                ref[c] = float(line.split('=')[-1].replace('D', 'E'))
+    if alpha is None or len(ref) != 3:
+        sys.stderr.write('ERROR: polarizabilities not found\n')
+        test.return_code += 1
+    else:
+        diff = max(abs(a - ref[c]) for a, c in zip(alpha, 'XYZ'))
+        if diff > 1.0e-6:
+            sys.stderr.write('ERROR: internal RPA and TDHF polarizabilities differ by %.2e\n' % diff)
+            test.return_code += 1
+        else:
+            sys.stdout.write('passed (largest difference %.1e)\n' % diff)
+
+    sys.stdout.write('\none gauge origin for both parts of J after **PROPERTIES\n')
+    for moved, ref_run, note in (('rhf_props', 'rhf_ref_com', False), ('sa_props', 'sa_ref_0', True)):
+        a = read(moved + '_H2O_x1_STO-3G.out')
+        b = read(ref_run + '_H2O_x1_STO-3G.out')
+        ja = numbers_after(a, 'J^(Bz)(x,y,z) =')
+        jb = numbers_after(b, 'J^(Bz)(x,y,z) =')
+        bad = (len(ja) != 2 or len(jb) != 2 or
+               max(abs(x - y) for r1, r2 in zip(ja, jb) for x, y in zip(r1, r2)) > 1.0e-8)
+        if note and 'NOTE: .CTOCD: the magnetic response was computed with the gauge origin' not in a:
+            bad = True
+        if bad:
+            sys.stderr.write('ERROR: J of %s differs from that of %s\n' % (moved, ref_run))
+            test.return_code += 1
+        else:
+            sys.stdout.write('passed (%s = %s)\n' % (moved, ref_run))
+
+sys.exit(test.return_code)

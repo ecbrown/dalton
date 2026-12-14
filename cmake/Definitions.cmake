@@ -31,3 +31,7 @@ if(ENABLE_64BIT_INTEGERS)
     add_definitions(-DVAR_INT64)
 endif()
 
+if(ENABLE_AIM_WFX)
+    add_definitions(-DVAR_AIM_WFX)
+endif()
+

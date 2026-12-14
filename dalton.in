@@ -77,6 +77,10 @@ opt_nobackup=0
 opt_noarch=0
 opt_noappend=0
 optx=0
+opt_wfx=0
+case "${DALTON_EXPORT_WFX:-}" in
+  1|on|ON|true|TRUE|yes|YES) opt_wfx=1;;
+esac
 WRKDIR=`pwd`
 #
 # Define usage message
@@ -109,6 +113,7 @@ usage (){
         echo '                    with this option since by default scratch is wiped after calculation'
         echo ' -get "file1 ..." : get files back from DALTON_TMPDIR after calculation stops'
         echo ' -put "file1 ..." : put files to DALTON_TMPDIR before calculation starts'
+        echo ' -wfx             : export AIM-WFX-3.0 / PGA-WFX-2.0 file (<output>.wfx)'
         echo ' -omp num         : set the number of OpenMP threads. Note that Dalton is not OpenMP'
         echo '                    parallelized, however, this option can be used with e.g. threaded blas as MKL'
      if [ $mpi_enabled = "ON" ] ; then  # MPI parallel version
@@ -209,6 +214,7 @@ while [ -n "`echo $1 | grep '^-'`" ]; do
        -nb|-nmb ) NODE_WRKMEM=`expr $2 "*" 128000`; export NODE_WRKMEM; shift;;
        -ngb ) NODE_WRKMEM=`expr $2 \* 128000 \* 1024`; export NODE_WRKMEM; shift;;
        -v|--version ) echo "version: @DALTON_VERSION@"; exit 0;;
+       -wfx ) opt_wfx=1;;
        -x ) optx=1; gs=$2; ch=$3; shift;shift;;
         * ) echo "Unrecognized option: $1"; usage; exit 1;;
    esac
@@ -218,6 +224,9 @@ done
 #          OUTFIL and WRKDIR are read from environment inside dalton.x
 export OUTFIL
 export WRKDIR
+if [ $opt_wfx -eq 1 ]; then
+   export DALTON_EXPORT_WFX=1
+fi
 
 # always search for basis sets in job work directory
 # (before standard dalton basis library in INSTALL_BASDIR, appended below)
@@ -689,6 +698,32 @@ else
       echo "List of created files in $SCRATCHDIR :"
       ls -sltr
       exit 2
+   fi
+fi
+
+if [ -n "$OUTFIL" ]; then
+   OUTFIL_BASE="${OUTFIL%.*}"
+else
+   OUTFIL_BASE="$outnam"
+fi
+
+if [ $opt_wfx -eq 1 -a $dalton_exitcode -eq 0 ]; then
+   wfx_src=""
+   if [ -s "DALTON.wfx" ]; then
+      wfx_src="DALTON.wfx"
+   elif [ -s "DALTON.WFX" ]; then
+      wfx_src="DALTON.WFX"
+   else
+      for f in *.wfx *.WFX; do
+         if [ -s "$f" ]; then
+            wfx_src="$f"
+            break
+         fi
+      done
+   fi
+   if [ -n "$wfx_src" ]; then
+      backup -v "$WRKDIR/${OUTFIL_BASE}.wfx"
+      cp -p "$wfx_src" "$WRKDIR/${OUTFIL_BASE}.wfx"
    fi
 fi
 

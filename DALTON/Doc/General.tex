@@ -38,6 +38,15 @@ a print level of at least 2 is needed in the \Sec{PARALLEL} submodule.
 \begin{description}
 %\item[\Key{ABACUS}] Alternative keyword to \verb|.PROPERTIES|. Obsolete, do not use.
 
+\item[\Key{AIM}]
+\index{AIM}\index{WFX}\index{AIM-WFX-3.0}\index{PGA-WFX-2.0}
+Run the AIM analysis and expanded \verb|.wfx| export module \Sec{*AIM}
+(Section~\ref{sec:aimwfx})
+after the wave function, response, and property sections.
+The module is also activated, without this keyword, when \dalinp\ contains a line beginning with \verb|**AIM|
+or when \verb|DALTON_EXPORT_WFX=1| (or \verb|dalton -wfx|) is used.
+It is only called in single-point calculations, not together with \Key{OPTIMIZE} or \Key{WALK}.
+
 \item[\Key{2TRATYPE}]\verb| |\newline
 \verb|READ (LUCMD,*) FCKTRA_TYPE|
 
@@ -2164,3 +2173,268 @@ in Chapter~\ref{sec:abavib}, but appears in the \Sec{*NMDDRV} module
 if the molecular Hessian has been calculated numerically using the \Key{NMDDRV}
 keyword. We refer to Chapter~\ref{sec:abavib} for a list of available
 keywords.
+
+\section{AIM analysis and expanded WFX export: \Sec{*AIM}}\label{sec:aimwfx}
+\index{AIM}\index{WFX}\index{AIM-WFX-3.0}\index{PGA-WFX-2.0}
+\setlength{\emergencystretch}{3em}
+
+{\bf Note:} this module (source \verb|DALTON/aim/dalton_aim_wfx.F90|) is enabled by default
+(\verb|ENABLE_AIM_WFX=ON|).
+
+{\bf Purpose:}
+
+To write the wave function of one target state, together with additional state, response, and
+relativistic data, to an extended \verb|.wfx| file (format tags \verb|AIM-WFX-3.0| and \verb|PGA-WFX-2.0|),
+to locate $(3,-1)$ bond critical points (BCPs) of the electron density, to evaluate
+response and current-density quantities at the BCPs, and to integrate the density over
+AIM atomic basins.
+
+The module is activated by \Key{AIM} in \Sec{*DALTON}, by the presence of a
+\Sec{*AIM} input section, or automatically for non-invasive \verb|.wfx| export via
+\verb|dalton -wfx| (\verb|DALTON_EXPORT_WFX=1|). It is called after the wave function, response, and property
+sections of a single-point calculation (not with \Key{OPTIMIZE} or \Key{WALK}), and it runs on the
+MPI master process only. The input section is found by scanning \dalinp\ for a line that
+begins with \verb|**AIM| in column~1, and it ends at the next line that begins with \verb|*|.
+The test inputs place it after the \Sec{*WAVE FUNCTIONS} and \Sec{*RESPONSE} input, immediately
+before \verb|**END OF DALTON INPUT|; other placements have not been tested.
+Keywords are recognized by their first seven characters, and an unknown keyword stops the program with a list of the
+valid ones (test \verb|krsa_input_checks|; it used to be ignored after a warning). Example:
+
+\begin{inputex} \begin{verbatim}
+**AIM
+.WFXFILE
+h2o.wfx
+.NOBASINS
+**END OF DALTON INPUT
+\end{verbatim} \end{inputex}
+
+When compiled with optional direct in-memory \verb|libaim| support (\verb|ENABLE_AIM_DIRECT=ON|, off by default),
+direct in-memory AIM analysis can be enabled with \Key{DIRECT} (or \Key{IQA3D}) in the same section. It runs the linked
+ISO C17 engine on the selected density and does not require a \verb|.wfx| file. This is the tested disk-free HF form
+(the molecular and wave-function input is supplied as usual):
+
+\begin{inputex} \begin{verbatim}
+**AIM
+.NOWFX
+.DIRECT
+**END OF DALTON INPUT
+\end{verbatim} \end{inputex}
+
+\Key{DIRECT} and \Key{IQA3D} both enable critical-point localization, zero-flux basin integration, and 3D
+punctured-Maxwell IQA when the supplied density data determine a pair density. If they do not, topology and basin
+results are still reported and IQA is marked unavailable (status $-8$); the program does not infer a pair density
+from a fractional 1-RDM. \Key{NOIQA3D} keeps topology and basin analysis but suppresses the IQA terms. \Key{NOWFX}
+controls only disk output and can be used independently. The regression decks
+\verb|DALTON/test/aim_direct_asym/asym.dal| and
+\verb|DALTON/test/aim_direct_iqa3d/samc_nowfx.dal| show tested HF and SA-MCSCF inputs.
+
+{\bf Wave function and target state.}
+If \verb|SIRIFC| holds a \verb|KRGASSCF| record (from \Key{KRCASSCF}, \Key{KRGASSCF}, or \Key{KRRASSCF},
+Section~\ref{ref-geninp}), the two-component Kramers wave function is used; otherwise, if it holds a
+\verb|SAMCSCF| record (from \Key{SAMCSCF}, or from \Key{MCAVER} with more than one root), SA-MCSCF roots are
+available; otherwise the ordinary {\sir} HF or MCSCF wave function is used. With no explicit root target, the module
+analyzes the first state, or the weighted degenerate multiplet containing it when SA-MCSCF or Kramers root energies
+are degenerate. In a Kramers or SA-MCSCF calculation, \Key{SAENS} explicitly requests the full state-averaged
+ensemble and takes precedence over a root target. Otherwise, \Key{SAROOT} below takes precedence over the applicable
+\Key{KRTARG} (or deprecated \Key{KRROOT}) or \Key{SAROOT} from \Sec{*RESPONSE}; a target outside the available roots
+stops the program. Ordinary HF and MCSCF wave functions have only state~1.
+A warning is printed if the KR or SA-MCSCF wave function read from \verb|SIRIFC| is not converged.
+If the Z-vector analysis of \Key{KRRSP} or \Key{SAMCRSP} (Section~\ref{sec:rspgeninp}) has not already been done
+in \Sec{*RESPONSE}, the module runs it, and the Z-vector relaxed 1-RDM of the target state is then used for
+all real-space analyses (the unrelaxed 1-RDM where no relaxed one exists).
+For an ordinary HF or MCSCF wave function with \Key{EXTFIELD} or \Key{CTOCD} active, linear-response
+1-RDMs are computed by an internal orbital-only coupled-Fock (RPA) solver with the Hartree--Fock
+two-electron kernel (no exchange--correlation kernel, no CI response): electric-dipole perturbations
+\verb|EX|, \verb|EY|, \verb|EZ|, and with \Key{CTOCD} also angular-momentum perturbations \verb|BX|, \verb|BY|, \verb|BZ|,
+at the frequencies of \Key{SAFREQ} in \Sec{*RESPONSE}, else those of \Key{FREQUE} in \Sec{LINEAR}
+(default: $\omega = 0$ only); the output states this model and the number of frequencies, and prints the dipole
+polarizability of the model at each frequency. Its zeroth-order Fock matrix is the inactive plus active Fock matrix of
+{\sir}, so for RHF the polarizability is the TDHF (RPA) one of \Key{DIPLEN} in \Sec{LINEAR} (test \verb|aim_current_gauge|;
+before 29 November 2026 the generalized Fock matrix was used, which has no virtual-orbital energies, and the RHF
+polarizability was wrong, 10.42 instead of 6.53~au for $\alpha_{zz}$ of H$_2$/aug-cc-pVDZ). The program stops if
+\verb|SIRIFC| holds no wave function or no Fock matrices.
+No linear-response 1-RDMs are computed for a Kramers (KR or KU) wave function, so the \Key{EXTFIELD} and \Key{CTOCD}
+analyses are skipped for it, with a note in the output.
+
+{\bf Keywords:}
+
+\begin{description}
+\item[\Key{BASINS}]
+  Integrate the target-state density over the AIM atomic basins and print, for each nucleus $A$,
+  the population $N(\Omega_A)$, the charge $Q(\Omega_A)$, the $z$ component $M_{1z}(\Omega_A)$ of the
+  basin dipole, the integrated kinetic energy density $G(\Omega_A)$, and $G(\Omega_A) - K(\Omega_A)$
+  (evaluated as $\frac{1}{4}\int_{\Omega_A} \nabla^2\rho$), and finally $\sum_A N(\Omega_A)$ and $\sum_A Q(\Omega_A)$.
+  Each point of the atom-centred grids (\Key{GRID}) carries a Becke partition weight and is assigned to a nucleus
+  by RK2 steepest-ascent tracing along $\nabla\rho$ (step 0.12~bohr, at most 90 steps, capture radius
+  0.35~bohr; points not captured go to the nearest nucleus, and their number and the number of electrons they carry
+  are printed). Non-nuclear attractors are not detected.
+  Default: on.
+
+\item[\Key{BCP}]
+  Locate $(3,-1)$ bond critical points. For each pair of nuclei 0.2--6.5~bohr apart, a scan along the
+  internuclear axis is refined by Newton--Raphson steps (limited to 0.15~bohr) on the analytic density,
+  gradient, and Hessian. For each BCP the position, the distances to the two nuclei, $\rho$,
+  $\nabla^2\rho$, and the ellipticity are printed. Ring and cage critical points are not searched for.
+  At most 256 BCPs are stored; a warning gives the number of further ones found.
+  The \Key{EXTFIELD} and \Key{CTOCD} analyses are done at the BCPs found. Default: on.
+
+\item[\Key{CTOCD}]
+  Despite its name, this keyword does \emph{not} perform CTOCD (continuous transformation of the origin of the
+  current density): CTOCD is not implemented, and a warning saying so is printed when the input is read.
+  The keyword computes angular-momentum response 1-RDMs (\verb|BX|, \verb|BY|, \verb|BZ|; at every frequency with the
+  internal solver, at $\omega = 0$ only for an SA-MCSCF ensemble) and prints the induced current density
+  $\mathbf{J}^{(B_z)}$ at each BCP with \emph{one fixed gauge origin} $\mathbf{R}_G$: the paramagnetic part from the
+  $\omega = 0$ \verb|BZ| response 1-RDM plus the diamagnetic part
+  $-\frac{1}{2}\rho_0(\mathbf{r})\,\hat{\mathbf{z}}\times(\mathbf{r}-\mathbf{R}_G)$.
+  $\mathbf{R}_G$ is the gauge origin when the magnetic response is computed (\Key{GAUGEO} in \Sec{*INTEGRALS}, else the
+  coordinate origin). \Sec{*PROPERTIES}, which runs after \Sec{*RESPONSE} and before \Sec{*AIM}, moves it to the centre
+  of mass unless \Key{GAUGEO} or \Key{NOCMC} is given, so a response computed in \Sec{*RESPONSE} (\Key{SAMCRSP}) has the
+  origin from before that move, and one computed here by the internal solver has the moved origin. The \verb|ANGMOM|
+  integrals of the response are computed about it, and the diamagnetic part uses the same recorded $\mathbf{R}_G$, also
+  when the gauge origin has been moved since (a note then gives the new origin). $\mathbf{R}_G$ is printed below the
+  heading ``fixed gauge origin, not CTOCD''; the values depend on it (test \verb|aim_current_gauge| checks that a moved
+  origin gives the current of a run with that origin throughout). For an SA-MCSCF ensemble the response
+  1-RDM is that of the ensemble, so $\rho_0$ is the ensemble density. If no $\omega = 0$ \verb|BZ| response
+  1-RDM exists (Kramers wave function, or $\omega = 0$ not among the SA-MCSCF frequencies), a note says that no
+  current density is printed. Default: off.
+
+\item[\Key{EXTFIELD}]
+  For each BCP and each real (electric) response 1-RDM, print the first-order displacement of the
+  interatomic surface, $u_n^{(1)}(\omega) = -(\nabla\rho^{(1)}\cdot\mathbf{n})/\lambda_3$ at the BCP
+  ($\mathbf{n}$ and $\lambda_3$ are the bond-path eigenvector and eigenvalue of the density Hessian), and
+  $-(\nabla\rho^{(1)}\cdot\mathbf{n})/|\nabla\rho^{(0)}|$ at the point 0.25~bohr from the BCP along the
+  first Hessian eigenvector (tangent to the surface).
+  Default: on; there is no keyword to switch it off (\Key{NOBCP} suppresses it).
+
+\item[\Key{GRID}] \ \\
+  \verb|READ (LUCMD,*) AIM_NRAD, AIM_NLEB| \\
+  Basin integration grid: \verb|AIM_NRAD| Gauss--Chebyshev radial points per atom (points beyond
+  18~bohr are dropped) and the angular grid. Only two angular grids exist: \verb|AIM_NLEB| $\le 60$
+  gives the 50-point Lebedev grid, any larger value a 242-point ($11 \times 22$) Gauss--Legendre
+  product grid; a note is printed when \verb|AIM_NLEB| is not the number of points used. Both values must be at
+  least 1. Default: \verb|65 242|.
+
+\item[\Key{NOBASINS}] Switch off \Key{BASINS}.
+
+\item[\Key{NOBCP}] Switch off \Key{BCP}, and with it the \Key{EXTFIELD} and \Key{CTOCD} analyses.
+
+\item[\Key{NOWFX}] Do not write the \verb|.wfx| file.
+
+\item[\Key{DIRECT}] Run the optional linked in-memory \verb|libaim| analysis (requires \verb|ENABLE_AIM_DIRECT=ON|):
+locate critical points, integrate zero-flux atomic
+basins, and evaluate 3D punctured-Maxwell IQA when a pair density is available. This does not require writing a
+\verb|.wfx| file. Use \Key{NOWFX} to suppress disk export independently. See the disk-free example above.
+
+\item[\Key{NODIRECT}] Do not run the direct in-memory \verb|libaim| analysis.
+
+\item[\Key{IQA3D}] Enable direct in-memory AIM analysis and its 3D punctured-Maxwell IQA terms; equivalent to
+\Key{DIRECT}.
+
+\item[\Key{NOIQA3D}] Suppress IQA terms while retaining direct AIM topology and basin integration.
+
+\item[\Key{SAENS}] Use the full weighted SA-MCSCF or Kramers root ensemble for the direct in-memory AIM analysis.
+This overrides individual target-root selection.
+
+\item[\Key{SAROOT}] \ \\
+  \verb|READ (LUCMD,*) AIM_SAROOT| \\
+  Target state: root number in the SA-MCSCF ensemble (states numbered group by group in the order of the
+  \Key{SAMCSCF} input) or in the KR/KU-SA-GASSCF root list. Unless \Key{SAENS} is given, this overrides
+  \Key{SAROOT} and \Key{KRTARG} of \Sec{*RESPONSE}. A value outside the states of the wave function stops the
+  program (an ordinary HF or MCSCF wave function has only state 1). For the default target and ensemble selection,
+  see the preceding paragraph.
+
+\item[\Key{WFX}] Write the \verb|.wfx| file. Default: on.
+
+\item[\Key{WFXFILE}] \ \\
+  \verb|READ (LUCMD,'(A)') AIM_WFX_FILE| \\
+  Name of the \verb|.wfx| file, at most 512 characters; implies \Key{WFX}. Default: \verb|DALTON.wfx|.
+\end{description}
+
+{\bf The \verb|.wfx| file.}
+The file is written in the working directory of the \dalton\ executable, which is the scratch directory
+when the \verb|dalton| script is used. It is not included in the \verb|tar.gz| archive and is removed with
+the scratch directory, so retrieve it, for example, with \verb|dalton -get "DALTON.wfx" ...| (copied to the
+working directory as \verb|<output name>.DALTON.wfx|), or give an absolute path with \Key{WFXFILE}.
+All numbers are written five per line (format \verb|ES23.15E3| for reals, \verb|I10| for integers), and
+matrices are written row by row.
+
+The file begins with the sections of the standard \verb|.wfx| format, from \verb|<Title>| to
+\verb|<Virial Ratio (-V/T)>|, including \verb|<Model>| (\verb|RHF|, \verb|MCSCF|, \verb|SA-CASSCF|, \verb|KR-SA-GASSCF|,
+or \verb|KU-SA-GASSCF|). The primitives are unnormalized Cartesian Gaussians of types 1--35 ($s$ to $g$), obtained by
+unfolding the contracted (spherical or Cartesian, symmetry-adapted) basis functions. For wave functions without
+active orbitals (model \verb|RHF|) the molecular orbital section holds the occupied canonical orbitals; otherwise it holds the
+natural orbitals of the spin-summed target-state 1-RDM with non-zero occupation, in order of decreasing occupation, with
+orbital energies from the Fock matrix. All orbitals have spin type \verb|Alpha and Beta|; spin densities are only given in
+the extended sections. For a Kramers wave function the spin multiplicity is written as 1 (even) or 2 (odd number of
+electrons). The energy is that of the target state, without the interaction of the nuclear dipole moment with an
+external electric field, and the virial ratio is $-(E - T)/T$ with the kinetic energy $T$ (from the \verb|KINENERG|
+integrals) of the 1-RDM whose natural orbitals are written, the Z-vector relaxed target-state 1-RDM where there is one, so
+that the ratio follows from $E$ and the orbitals in the file (test \verb|krsa_input_checks|). Files written before
+29 November 2026 have a virial ratio of exactly 2 (no kinetic energy integrals were found), and for a relaxed 1-RDM
+files written earlier that day have the $T$ of the unrelaxed 1-RDM.
+
+The extended sections follow:
+
+\begin{description}
+\item[<PGA Extended WFX Version>] The line \verb|PGA-WFX-2.0 DALTON|.
+\item[<Extended MO Count>, <Extended MO Primitive Coefficients>] All molecular orbitals
+  of the reference orbital set, as primitive coefficients. The 1-RDMs below are matrices over these orbitals.
+\item[<External Electromagnetic Fields>] \ \\
+  $E_x$, $E_y$, $E_z$; $B_x$, $B_y$, $B_z$; and six field-gradient strengths
+  ($xx$, $xy$, $xz$, $yy$, $yz$, $zz$), taken from the \Key{FIELD TERM} input of \Sec{HAMILTONIAN} (labels \verb|XDIPLEN|\ldots,
+  \verb|XANGMOM|\ldots\ with $B = 2\times$ strength, \verb|XXTHETA|\ldots), plus \Key{BFIELD} for a Kramers wave function;
+  then the line \verb|FieldSignConvention: H_int = +r.E - Z*R.E|. The code reads the \verb|ANGMOM| labels, but
+  \Key{FIELD TERM} is documented for real symmetric operators only; whether such a field can be applied has not
+  been verified.
+\item[<State Ensemble Metadata>] The number of states, then for each state: index, $2S+1$, symmetry, weight,
+  energy, and a label (\verb|S|$n$, \verb|T|$n$, \verb|M|$m$\verb|_|$n$, \verb|KR|$n$, or \verb|KU|$n$).
+\item[<State Specific 1-RDMs>] \verb|<RDM Block>| entries: state index and type (\verb|CI_UNRELAXED|,
+  \verb|ZVEC_RELAXED|, or \verb|SPIN_DENSITY|), then the matrix; spin-summed for a Kramers wave function.
+\item[<Transition 1-RDMs>] SA-MCSCF only: \verb|<TDM Block>| entries with bra, ket, and $2S+1$.
+\item[<Spin Transition WE-1-RDMs>] SA-MCSCF only: \verb|<WETDM Block>| entries with bra, ket, and the two
+  multiplicities, holding the Wigner--Eckart reduced spin-transition 1-RDMs.
+\item[<State Interaction Matrix Elements>] One line per element: bra, ket, operator label, the $x$, $y$, $z$
+  values, and the norm (operators as listed under \Key{SAMCRSP} and \Key{KRRSP}).
+\item[<Active 2-RDMs>] SA-MCSCF only: the number of active orbitals, their indices, and one
+  \verb|<2RDM Block>| per state ($n_{\mathrm{act}}^4$ values, last index fastest); otherwise the count 0.
+\item[<Linear Response 1-RDMs>] \verb|<LR Block>| entries: perturbation (\verb|EX|\ldots, \verb|BX|\ldots),
+  $\omega$, damping (always 0), \verb|REAL| or \verb|IMAG|, then the matrix. A magnetic block $\mathbf{D}^{(B_k)}$ (\verb|IMAG|)
+  is the first-order 1-RDM in a uniform field $B_k$, $\mathbf{D}(\mathbf{B}) = \mathbf{D}_0 + iB_k\mathbf{D}^{(B_k)}$, for the
+  orbital Zeeman operator $\frac{1}{2}\mathbf{B}\cdot\hat{\mathbf{L}}$ about the gauge origin $\mathbf{R}_G$ of \Key{CTOCD}, which
+  the file does not record. Files written before 29 November 2026 hold $-2$ times this for an SA-MCSCF ensemble and,
+  for RHF, the response to $-\mathbf{B}$ with the wrong zeroth-order Fock matrix (see above).
+\item[{\normalfont\itshape Kramers wave functions only:}] \
+  \begin{itemize}
+  \item \verb|<Relativistic Hamiltonian>|: a label for the Hamiltonian used, and the speed of light. The label is
+    \verb|2C-BP1E| (one-electron Breit--Pauli spin--orbit integrals), \verb|2C-MNFSO| (mean-field integrals, \Key{MNFSO}),
+    or \verb|2C-SF| (\Key{SOSCAL} 0, spin-free), with \verb|DKH-| after \verb|2C-| when the scalar Hamiltonian is
+    Douglas--Kroll (\verb|2C-DKH-BP1E|, \verb|2C-DKH-MNFSO|, \verb|2C-DKH-SF|). A \Key{SOSCAL} $\lambda$ other than 0 or 1
+    is appended as \verb|-SOSCAL|$\lambda$ (\verb|2C-BP1E-SOSCAL0.5|); the label contains no blanks, so a reader that takes
+    the first word of the line as the label and the second as the speed of light still parses it. The label is also printed
+    in the output;
+  \item \verb|<Kramers Symmetry Mode>|: \verb|KR| or \verb|KU|;
+  \item \verb|<GAS Subspace Specification>| and \verb|<Kramers Spinor Count>|;
+  \item \verb|<Quaternion Kramers Spinor Basis>|: for each spinor the real and imaginary parts of the
+    $\alpha$ and $\beta$ primitive coefficients ($4N_{\mathrm{prim}}$ values);
+  \item \verb|<Kramers State Specific Spinor 1-RDMs>|: real parts, then imaginary parts;
+  \item \verb|<Kramers Transition Spinor 1-RDMs>|, only after \Key{KRRSP}.
+  \end{itemize}
+\end{description}
+The file ends with \verb|<End of WFX File>|.
+
+{\bf Limitations and checks.}
+At most 256 nuclei, 8192 Cartesian primitives, and angular momentum up to $g$; the program stops otherwise.
+It also stops if the molecular orbitals in the primitive basis deviate from orthonormality by more than
+$10^{-11}$ (output line \texttt{AIM WFX orthonormality}), and likewise for the two-component spinors
+(output line \texttt{AIM Spinor orthonorm.}).
+
+{\bf Not verified.}
+The test inputs (\verb|aim_wfx_extfield|, \verb|krgasscf_multispinor|, \verb|krrsp_zvec_odd_and_4gas|) check only the
+printed output. Test \verb|aim_current_gauge| compares the RHF polarizability of the internal solver with TDHF and checks
+that both parts of the current density use one gauge origin; the current densities themselves have not been compared
+with another program. Whether third-party \verb|.wfx| readers (for example AIMAll or Multiwfn) accept the files with the
+extended sections has not been tested, and the accuracy of the basin integrals has not been assessed beyond the printed
+sum (for H$_2$O/STO-3G with \verb|.GRID 35 50| the reference output, generated before the latest source changes,
+has $\sum_A N(\Omega_A) = 9.99914$ for 10 electrons).
+
+\setlength{\emergencystretch}{0pt}

@@ -1,0 +1,8 @@
+BASIS
+aug-cc-pVDZ
+H2 R = 1.4 Bohr along z, midpoint at the origin, no symmetry
+RHF current density on the bond axis (exact: 0 for any gauge origin)
+Atomtypes=1 Charge=0 Nosymmetry
+Charge=1.0 Atoms=2
+H1    0.000000000000    0.000000000000   -0.700000000000
+H2    0.000000000000    0.000000000000    0.700000000000

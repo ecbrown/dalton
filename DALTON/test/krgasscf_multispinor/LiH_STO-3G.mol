@@ -1,0 +1,9 @@
+BASIS
+STO-3G
+LiH R = 3.015 Bohr C1
+Variational 2c-BP1e KR-SA-CASSCF(2e,5o,14sp) + Z-vector + Spinor WFX test
+Atomtypes=2 Charge=0 Nosymmetry
+Charge=3.0 Atoms=1
+Li     0.000000000000     0.000000000000     0.000000000000
+Charge=1.0 Atoms=1
+H      0.000000000000     0.000000000000     3.015000000000

@@ -18,6 +18,8 @@ The following additions are provided on top of the upstream development version 
  \item Z-vector, state-interaction, and linear-response analysis of these wave functions with \Key{SAMCRSP},
   \Key{SAROOT}, \Key{SAFREQ}, \Key{KRRSP}, and \Key{KRTARG} (formerly \Key{KRROOT}, still accepted with a deprecation
   note) in \Sec{*RESPONSE} (Section~\ref{sec:rspgeninp}).
+ \item AIM analysis and expanded \verb|.wfx| export (\verb|AIM-WFX-3.0| / \verb|PGA-WFX-2.0|) with \Key{AIM} in
+  \Sec{*DALTON}, the \Sec{*AIM} module (Section~\ref{sec:aimwfx}), and \verb|dalton -wfx|.
  \item Input handling and solver improvements: a given \Key{MAX MACRO ITERATIONS} is used as
   it is; \Key{MNFSO} selects the mean-field spin--orbit integrals; SA-MCSCF linear response handles active orbitals
   spanning multiple irreps (test \verb|samcrsp_polar_symmetry|); and the KR-SA-GASSCF block-Davidson CI solver

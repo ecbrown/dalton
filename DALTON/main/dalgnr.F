@@ -663,6 +663,31 @@ C
       CALL QEXIT('ABACUS')
       RETURN
       END
+#ifdef VAR_AIM_WFX
+C  /* Deck exeaim */
+      SUBROUTINE EXEAIM(WORK, LMWORK, WRKDLM)
+      use dalton_aim_wfx, only: laim_run, laim_explicit, aim_drv
+#include "implicit.h"
+      DIMENSION WORK(0:LMWORK)
+#include "priunit.h"
+C
+      IF (.NOT. LAIM_RUN) RETURN
+      CALL QENTER('AIM')
+      IF (LAIM_EXPLICIT) THEN
+         CALL TITLER('Starting in AIM & Expanded WFX Section (AIM)',
+     &               ' ',200)
+      END IF
+      CALL BNDCHK(WORK(0), LMWORK+2, WRKDLM, 'ini AIM')
+      CALL AIM_DRV(WORK(1), LMWORK)
+      CALL BNDCHK(WORK(0), LMWORK+2, WRKDLM, 'AIM')
+      IF (LAIM_EXPLICIT) THEN
+         CALL TITLER('End of AIM & Expanded WFX Section (AIM)',' ',200)
+      END IF
+      CALL FLSHFO(LUPRI)
+      CALL QEXIT('AIM')
+      RETURN
+      END
+#endif
 C  /* Deck dalton_exedrv */
       SUBROUTINE DALTON_EXEDRV(LMWORK, WRKDLM)
 C
@@ -1171,6 +1196,9 @@ C
             END IF
             CALL EXEABA(WORK(0),LMWORK,WRKDLM)
          END IF
+#ifdef VAR_AIM_WFX
+         CALL EXEAIM(WORK(0),LMWORK,WRKDLM)
+#endif
       END IF
  87   CONTINUE
 
@@ -1254,6 +1282,10 @@ C
       use rsp_samcscf, only : samcrsp_reset_job
       use sir_krgasscf, only : krgasscf_reset_job
       use rsp_krgasscf, only : krrsp_reset_job
+#ifdef VAR_AIM_WFX
+      use dalton_aim_wfx, only : laim_run, laim_explicit, aim_reset_job,
+     &                           aim_scan_input, aim_check_env_export
+#endif
 
 #include "implicit.h"
 #include "dummy.h"
@@ -1281,7 +1313,7 @@ Cholesky
 #include "ccdeco.h"
 #include "center.h"
 C
-      PARAMETER (NDIR = 15, NTABLE = 37, D0 = 0.D0)
+      PARAMETER (NDIR = 15, NTABLE = 38, D0 = 0.D0)
 #if defined (VAR_VECTOR)
       PARAMETER (IVECDF = 128)
 #else
@@ -1312,7 +1344,7 @@ C
      &            '.RUN AL', '.NMDDRV', '.PARNMD', ! 30
      &            '.THRRED', '.DOUGLA', '.PEQM  ',
      &            '.QFIT  ', '.LSLIB ', '.FDE   ', ! 36
-     &            '.NOATMD'/
+     &            '.NOATMD', '.AIM   '/
 C
       CALL QENTER('DALTON_GNRLINP')
 C
@@ -1363,6 +1395,9 @@ C
       CALL SAMCRSP_RESET_JOB()
       CALL KRGASSCF_RESET_JOB()
       CALL KRRSP_RESET_JOB()
+#ifdef VAR_AIM_WFX
+      CALL AIM_RESET_JOB()
+#endif
 
 C     FCKTRA_TYPE and NEWTRA are in /INFTRA/ for practical reasons
 C     NEWTRA and NEWTRA_USEDRC are in /INFTRA/ for practical reasons
@@ -1520,7 +1555,7 @@ C
                GO TO (101,102,103,104,105,106,107,108,109,110,
      &                111,112,113,114,115,116,117,118,119,120,
      &                121,122,123,124,125,126,127,128,129,129,
-     &                131,132,133,134,135,136,137), I
+     &                131,132,133,134,135,136,137,138), I
             END IF
    99    CONTINUE
             IF (WORD .EQ. '.OPTION') THEN
@@ -1692,6 +1727,15 @@ C
       END IF
  137     CONTINUE  ! .NOATMD
             NOATMD = .TRUE.
+         GOTO 100
+ 138     CONTINUE  ! .AIM
+#ifdef VAR_AIM_WFX
+            LAIM_RUN = .TRUE.
+            LAIM_EXPLICIT = .TRUE.
+#else
+            WRITE(LUPRI,*) 'ERROR for .AIM: AIM WFX module not enabled.'
+            CALL QUIT('ERROR for .AIM: AIM WFX module not enabled.')
+#endif
          GOTO 100
 C
 C
@@ -2006,6 +2050,10 @@ c      IF (.NOT.((WORD.EQ.'**WAVE ').OR.(WORD.EQ.'**WAVEF')
 c     &                             .OR.(WORD.EQ.'**SIRIUS'))) GOTO 8100
 c      CALL NEWINP(INPERR,NUMRUN,IRDMO,IREST,NSYM,NORB)
 C
+#ifdef VAR_AIM_WFX
+      CALL AIM_SCAN_INPUT(LUCMD, LUPRI)
+      CALL AIM_CHECK_ENV_EXPORT()
+#endif
       CALL GPCLOSE(LUCMD,'KEEP')
       CALL QEXIT('DALTON_GNRLINP')
       RETURN

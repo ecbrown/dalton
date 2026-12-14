@@ -967,6 +967,12 @@ endif()
         ${DALTON_FREE_FORTRAN_SOURCES}
         ${DALTON_srdft_FREE_SOURCES})
 
+if(ENABLE_AIM_WFX)
+    set(DALTON_FREE_FORTRAN_SOURCES
+        ${DALTON_FREE_FORTRAN_SOURCES}
+        DALTON/aim/dalton_aim_wfx.F90)
+endif()
+
 # 14.Feb.2024 hjaaj: changed qfitlib from external module to included into Dalton source files
 if(ENABLE_QFITLIB)
     message("-- Enable qfitlib module")

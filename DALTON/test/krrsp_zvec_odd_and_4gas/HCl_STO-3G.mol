@@ -1,0 +1,9 @@
+BASIS
+STO-3G
+HCl R = 2.4086 Bohr C1
+4-GAS Cl 2p_(1/2,3/2) L_(2,3) core-hole KR-SA-GASSCF test
+Atomtypes=2 Charge=0 Nosymmetry
+Charge=17.0 Atoms=1
+Cl     0.000000000000     0.000000000000     0.000000000000
+Charge=1.0 Atoms=1
+H      0.000000000000     0.000000000000     2.408600000000

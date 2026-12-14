@@ -1,0 +1,7 @@
+BASIS
+STO-3G
+O2 R = 2.281 Bohr D2h, triplet ground state
+KR-SA-CASSCF with atomic mean-field spin-orbit integrals (.MNF-SO, .MNFSO)
+Atomtypes=1 Generators=3  X  Y  Z
+Charge=8.0 Atoms=1
+O      0.00000   0.00000   1.14050

@@ -50,6 +50,7 @@ option(ENABLE_BENCHMARK      "Enable benchmark test cases"                      
 option(ENABLE_PYTHON         "Enable Python driver script"                      OFF)
 option(ENABLE_LIBXC          "Enable libxc 7.x C backend"                       OFF)
 option(ENABLE_BUNDLED_LIBXC  "Build libxc from the bundled submodule"           ON)
+option(ENABLE_AIM_WFX        "Enable AIM-WFX-3.0 / PGA-WFX-2.0 wavefunction export (**AIM / -wfx)" ON)
 set(LIBXC_MAX_DERIVATIVE_ORDER 2 CACHE STRING "Maximum derivative order for bundled libxc (2, 3, or 4)")
 set_property(CACHE LIBXC_MAX_DERIVATIVE_ORDER PROPERTY STRINGS 2 3 4)
 

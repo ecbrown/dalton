@@ -600,6 +600,8 @@ These options include:
   Get files from \verb|DALTON_TMPDIR| after calculation stops.
 \item[-put "file1 file2 ..." \hfill] \hfill \\
   Put files to \verb|DALTON_TMPDIR| before calculation starts.
+\item[-wfx \hfill] \hfill \\
+  Export an \verb|AIM-WFX-3.0| / \verb|PGA-WFX-2.0| extended wavefunction file (\verb|<output>.wfx|) without editing the \dalinp\ input.
 \item[-mb mb \hfill] \hfill \\
   Change the default size of the work memory\index{work memory}
   \index{scratch memory} to \verb|mb| Megabytes (only integer \verb|mb| allowed).
@@ -646,6 +648,8 @@ variables:
 \begin{list}{--}{}
 \item[DALTON\_TMPDIR \hfill] \hfill \\
  Scratch directory.
+\item[DALTON\_EXPORT\_WFX \hfill] \hfill \\
+ Set to \verb|1| (or \verb|ON| / \verb|TRUE| / \verb|YES|) to enable non-invasive \verb|.wfx| export (equivalent to \verb|-wfx|).
 \item[DALTON\_USE\_GLOBAL\_SCRATCH \hfill] \hfill \\
  Use global scratch directory, do not copy any files to worker nodes.
 \item[DALTON\_NODELIST \hfill] \hfill \\
