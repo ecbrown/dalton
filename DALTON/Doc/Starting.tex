@@ -602,6 +602,8 @@ These options include:
   Put files to \verb|DALTON_TMPDIR| before calculation starts.
 \item[-wfx \hfill] \hfill \\
   Export an \verb|AIM-WFX-3.0| / \verb|PGA-WFX-2.0| extended wavefunction file (\verb|<output>.wfx|) without editing the \dalinp\ input.
+\item[-aimh5 \hfill] \hfill \\
+  Export a canonical 14-group \verb|AIM HDF5| (\verb|libver v110|) wavefunction container (\verb|<output>.aim.h5|) via \verb|tools/dalton_to_aimh5.py| (\verb|ENABLE_AIM_H5=ON|). Use \verb|-wfx -aimh5| to write both files.
 \item[-mb mb \hfill] \hfill \\
   Change the default size of the work memory\index{work memory}
   \index{scratch memory} to \verb|mb| Megabytes (only integer \verb|mb| allowed).
@@ -650,6 +652,8 @@ variables:
  Scratch directory.
 \item[DALTON\_EXPORT\_WFX \hfill] \hfill \\
  Set to \verb|1| (or \verb|ON| / \verb|TRUE| / \verb|YES|) to enable non-invasive \verb|.wfx| export (equivalent to \verb|-wfx|).
+\item[DALTON\_EXPORT\_AIMH5 \hfill] \hfill \\
+ Set to \verb|1| (or \verb|ON| / \verb|TRUE| / \verb|YES|) to enable non-invasive \verb|.aim.h5| export (equivalent to \verb|-aimh5|).
 \item[DALTON\_USE\_GLOBAL\_SCRATCH \hfill] \hfill \\
  Use global scratch directory, do not copy any files to worker nodes.
 \item[DALTON\_NODELIST \hfill] \hfill \\

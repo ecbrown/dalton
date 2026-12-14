@@ -2179,7 +2179,9 @@ keywords.
 \setlength{\emergencystretch}{3em}
 
 {\bf Note:} this module (source \verb|DALTON/aim/dalton_aim_wfx.F90|) is enabled by default
-(\verb|ENABLE_AIM_WFX=ON|).
+(\verb|ENABLE_AIM_WFX=ON|). Canonical 14-group \verb|AIM HDF5| (\verb|.aim.h5|, \verb|libver v110|) export via
+\verb|dalton -aimh5| (\verb|DALTON_EXPORT_AIMH5=1|) and \verb|tools/dalton_to_aimh5.py| is likewise enabled by default
+(\verb|ENABLE_AIM_H5=ON|). Use \verb|dalton -wfx -aimh5| to produce both \verb|<output>.wfx| and \verb|<output>.aim.h5|.
 
 {\bf Purpose:}
 

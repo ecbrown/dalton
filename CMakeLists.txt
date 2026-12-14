@@ -51,6 +51,7 @@ option(ENABLE_PYTHON         "Enable Python driver script"                      
 option(ENABLE_LIBXC          "Enable libxc 7.x C backend"                       OFF)
 option(ENABLE_BUNDLED_LIBXC  "Build libxc from the bundled submodule"           ON)
 option(ENABLE_AIM_WFX        "Enable AIM-WFX-3.0 / PGA-WFX-2.0 wavefunction export (**AIM / -wfx)" ON)
+option(ENABLE_AIM_H5         "Enable canonical AIM HDF5 (.aim.h5 / .h5, libver V110) wavefunction export" ON)
 set(LIBXC_MAX_DERIVATIVE_ORDER 2 CACHE STRING "Maximum derivative order for bundled libxc (2, 3, or 4)")
 set_property(CACHE LIBXC_MAX_DERIVATIVE_ORDER PROPERTY STRINGS 2 3 4)
 
@@ -165,6 +166,14 @@ execute_process(COMMAND cp -r ${CMAKE_SOURCE_DIR}/basis ${CMAKE_BINARY_DIR})
 execute_process(COMMAND mkdir -p ${CMAKE_BINARY_DIR}/test)
 execute_process(COMMAND cp ${CMAKE_SOURCE_DIR}/DALTON/test/runtest_v1.py        ${CMAKE_BINARY_DIR}/test)
 execute_process(COMMAND cp ${CMAKE_SOURCE_DIR}/DALTON/test/runtest_dalton.py ${CMAKE_BINARY_DIR}/test)
+
+if(ENABLE_AIM_H5)
+    configure_file(
+        ${CMAKE_SOURCE_DIR}/tools/dalton_to_aimh5.py
+        ${CMAKE_BINARY_DIR}/dalton_to_aimh5.py
+        COPYONLY
+    )
+endif()
 
 # copy Dalton manual to build/Doc
 execute_process(COMMAND mkdir -p ${CMAKE_BINARY_DIR}/Doc)

@@ -12,6 +12,7 @@
 ################################################################################
 
 mpi_enabled=@ENABLE_MPI@
+aim_h5_enabled=@ENABLE_AIM_H5@
 
 dalton="dalton"
 DALTON="DALTON"
@@ -81,6 +82,10 @@ opt_wfx=0
 case "${DALTON_EXPORT_WFX:-}" in
   1|on|ON|true|TRUE|yes|YES) opt_wfx=1;;
 esac
+opt_aimh5=0
+case "${DALTON_EXPORT_AIMH5:-}" in
+  1|on|ON|true|TRUE|yes|YES) opt_aimh5=1;;
+esac
 WRKDIR=`pwd`
 #
 # Define usage message
@@ -114,6 +119,7 @@ usage (){
         echo ' -get "file1 ..." : get files back from DALTON_TMPDIR after calculation stops'
         echo ' -put "file1 ..." : put files to DALTON_TMPDIR before calculation starts'
         echo ' -wfx             : export AIM-WFX-3.0 / PGA-WFX-2.0 file (<output>.wfx)'
+        echo ' -aimh5           : export canonical 14-group AIM HDF5 file (<output>.aim.h5)'
         echo ' -omp num         : set the number of OpenMP threads. Note that Dalton is not OpenMP'
         echo '                    parallelized, however, this option can be used with e.g. threaded blas as MKL'
      if [ $mpi_enabled = "ON" ] ; then  # MPI parallel version
@@ -215,6 +221,7 @@ while [ -n "`echo $1 | grep '^-'`" ]; do
        -ngb ) NODE_WRKMEM=`expr $2 \* 128000 \* 1024`; export NODE_WRKMEM; shift;;
        -v|--version ) echo "version: @DALTON_VERSION@"; exit 0;;
        -wfx ) opt_wfx=1;;
+       -aimh5 ) opt_aimh5=1;;
        -x ) optx=1; gs=$2; ch=$3; shift;shift;;
         * ) echo "Unrecognized option: $1"; usage; exit 1;;
    esac
@@ -224,8 +231,11 @@ done
 #          OUTFIL and WRKDIR are read from environment inside dalton.x
 export OUTFIL
 export WRKDIR
-if [ $opt_wfx -eq 1 ]; then
+if [ $opt_wfx -eq 1 -o $opt_aimh5 -eq 1 ]; then
    export DALTON_EXPORT_WFX=1
+fi
+if [ $opt_aimh5 -eq 1 ]; then
+   export DALTON_EXPORT_AIMH5=1
 fi
 
 # always search for basis sets in job work directory
@@ -707,7 +717,7 @@ else
    OUTFIL_BASE="$outnam"
 fi
 
-if [ $opt_wfx -eq 1 -a $dalton_exitcode -eq 0 ]; then
+if [ \( $opt_wfx -eq 1 -o $opt_aimh5 -eq 1 \) -a $dalton_exitcode -eq 0 ]; then
    wfx_src=""
    if [ -s "DALTON.wfx" ]; then
       wfx_src="DALTON.wfx"
@@ -722,8 +732,23 @@ if [ $opt_wfx -eq 1 -a $dalton_exitcode -eq 0 ]; then
       done
    fi
    if [ -n "$wfx_src" ]; then
-      backup -v "$WRKDIR/${OUTFIL_BASE}.wfx"
-      cp -p "$wfx_src" "$WRKDIR/${OUTFIL_BASE}.wfx"
+      if [ $opt_wfx -eq 1 ]; then
+         backup -v "$WRKDIR/${OUTFIL_BASE}.wfx"
+         cp -p "$wfx_src" "$WRKDIR/${OUTFIL_BASE}.wfx"
+      fi
+      if [ $opt_aimh5 -eq 1 -a "${aim_h5_enabled:-OFF}" = "ON" ]; then
+         aimh5_conv=""
+         if [ -r "$SCRIPT_DIR/dalton_to_aimh5.py" ]; then
+            aimh5_conv="$SCRIPT_DIR/dalton_to_aimh5.py"
+         elif [ -r "@CMAKE_SOURCE_DIR@/tools/dalton_to_aimh5.py" ]; then
+            aimh5_conv="@CMAKE_SOURCE_DIR@/tools/dalton_to_aimh5.py"
+         fi
+         if [ -n "$aimh5_conv" ]; then
+            backup -v "$WRKDIR/${OUTFIL_BASE}.aim.h5"
+            python3 "$aimh5_conv" --quiet --to-aimh5 "$wfx_src" --aimh5 "$WRKDIR/${OUTFIL_BASE}.aim.h5" || \
+               echo "WARNING: AIM HDF5 conversion failed for $wfx_src"
+         fi
+      fi
    fi
 fi
 
