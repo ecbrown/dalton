@@ -52,6 +52,7 @@ option(ENABLE_LIBXC          "Enable libxc 7.x C backend"                       
 option(ENABLE_BUNDLED_LIBXC  "Build libxc from the bundled submodule"           ON)
 option(ENABLE_AIM_WFX        "Enable AIM-WFX-3.0 / PGA-WFX-2.0 wavefunction export (**AIM / -wfx)" ON)
 option(ENABLE_AIM_H5         "Enable canonical AIM HDF5 (.aim.h5 / .h5, libver V110) wavefunction export" ON)
+option(ENABLE_AIM_DIRECT     "Build optional in-memory libaim 0.0.1 C17 bridge" OFF)
 set(LIBXC_MAX_DERIVATIVE_ORDER 2 CACHE STRING "Maximum derivative order for bundled libxc (2, 3, or 4)")
 set_property(CACHE LIBXC_MAX_DERIVATIVE_ORDER PROPERTY STRINGS 2 3 4)
 

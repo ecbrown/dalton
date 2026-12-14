@@ -83,6 +83,27 @@ if(ENABLE_LIBXC)
             COMPILE_FLAGS "-fno-finite-math-only")
     endif()
 endif()
+if(ENABLE_AIM_DIRECT)
+    find_package(HDF5 QUIET COMPONENTS C)
+    list(APPEND DALTON_C_SOURCES
+        DALTON/aim/aim.c
+        DALTON/aim/aim_host_basins.c
+        )
+    set(_AIM_C_FLAGS "-std=c17 -Werror=vla -O3 -ffp-contract=off -DAIM_FORCE_INTERNAL_MATHLIB=1")
+    if(HDF5_FOUND)
+        set(_AIM_C_FLAGS "${_AIM_C_FLAGS} -DAIM_HAVE_HDF5=1")
+        if(HDF5_C_INCLUDE_DIRS)
+            include_directories(${HDF5_C_INCLUDE_DIRS})
+        elseif(HDF5_INCLUDE_DIRS)
+            include_directories(${HDF5_INCLUDE_DIRS})
+        endif()
+    endif()
+    set_source_files_properties(
+        DALTON/aim/aim.c
+        DALTON/aim/aim_host_basins.c
+        PROPERTIES COMPILE_FLAGS "${_AIM_C_FLAGS}"
+        )
+endif()
 
 set(DALTON_FIXED_FORTRAN_SOURCES
     DALTON/main/dalgnr.F
@@ -966,6 +987,12 @@ endif()
     set(DALTON_FREE_FORTRAN_SOURCES
         ${DALTON_FREE_FORTRAN_SOURCES}
         ${DALTON_srdft_FREE_SOURCES})
+
+if(ENABLE_AIM_DIRECT)
+    set(DALTON_FREE_FORTRAN_SOURCES
+        ${DALTON_FREE_FORTRAN_SOURCES}
+        DALTON/aim/aim_dalton_bridge.F90)
+endif()
 
 if(ENABLE_AIM_WFX)
     set(DALTON_FREE_FORTRAN_SOURCES

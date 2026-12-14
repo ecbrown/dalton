@@ -35,3 +35,7 @@ if(ENABLE_AIM_WFX)
     add_definitions(-DVAR_AIM_WFX)
 endif()
 
+if(ENABLE_AIM_DIRECT)
+    add_definitions(-DVAR_AIM_DIRECT)
+endif()
+

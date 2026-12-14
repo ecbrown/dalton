@@ -713,6 +713,12 @@ if(ENABLE_AIM_WFX)
     add_dalton_runtest(krsa_input_checks             "dalton;runtest;mcscf;rsp;aim;short")
     add_dalton_runtest(aim_current_gauge             "dalton;runtest;aim;rsp;short")
 endif()
+if(ENABLE_AIM_DIRECT)
+    add_dalton_runtest(aim_direct_iqa3d              "dalton;runtest;aim;mcscf;rsp;short")
+    # the adaptive basin integration of libaim takes far longer than the CTest default of 1500 s
+    set_tests_properties(aim_direct_iqa3d PROPERTIES TIMEOUT 28800)
+    add_dalton_runtest(aim_direct_asym               "dalton;runtest;aim;short")
+endif()
 
 # Tests for correctness of srDFT calculations
     add_dalton_runtest(energy_srpbe0_mp2                    "dalton;srdft;runtest;energy;short;parallel;essential")

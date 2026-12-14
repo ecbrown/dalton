@@ -1,0 +1,8 @@
+BASIS
+STO-3G
+B2- anion (11e) stretched dissociation at R = 8.00 Bohr (STO-3G)
+D2h Abelian subgroups with B atoms along z at +/- 4.000 Bohr
+Atomtypes=1 Charge=-1
+Charge=5.0 Atoms=2
+B1     0.000000000000     0.000000000000    -4.000000000000
+B2     0.000000000000     0.000000000000     4.000000000000
