@@ -52,7 +52,7 @@ requires the keyword \Key{SOPPA(CCSD)}.
 %J. Oddershede, J. Chem. Phys., submitted.
 
 
-\subsection{General: \Sec{*RESPONSE}}
+\subsection{General: \Sec{*RESPONSE}}\label{sec:rspgeninp}
 
 General-purpose directives are given in the \Sec{*RESPONSE} section.
 
@@ -100,6 +100,37 @@ The requirements are the same as for \Key{HRPAD}.
 \item{\Key{INPTEST}}
 Input test. For debugging purposes only. The program stops after the
 input section.
+
+\item{\Key{KRROOT}}\\
+\verb|READ (LUCMD,*) KRROOT_TARG|\\
+Deprecated synonym of \Key{KRTARG}, kept so that old inputs still work; a note naming \Key{KRTARG} is printed.
+(Local addition in the \verb|ecbrown| branch. Only seven characters are significant, and in the wave function
+input the same word, \Key{KRROOTS}, sets the number of roots; see Section~\ref{ref-krgasinp}.)
+
+\item{\Key{KRRSP}}
+Z-vector and state-interaction analysis\index{KRRSP}\index{Z-vector!KR-SA-GASSCF} of the two-component
+KR/KU-SA-GASSCF wave function of \Key{KRCASSCF}, \Key{KRGASSCF}, or \Key{KRRASSCF}
+(local addition in the \verb|ecbrown| branch). The program stops if \verb|SIRIFC| holds no \verb|KRGASSCF| record.
+For every root $I$ the Z-vector equations are solved in the space of non-redundant orbital rotations with the
+CI-relaxed state-averaged orbital Hessian, by an SVD pseudo-inverse (LAPACK \verb|DGELSD|, relative threshold $10^{-10}$)
+that removes redundant rotations. This gives relaxed spinor 1-RDMs $\mathbf{D}^{(I,\mathrm{rel})}$; the $z$ components of
+the unrelaxed and relaxed dipole moments and $\langle L_z + g_e S_z\rangle$ are printed for each root.
+Matrix elements between all roots of the electric dipole (\verb|DIPLEN|), orbital angular momentum (\verb|ANGMOM|),
+spin ($\hat{\mathbf{S}}$, label \verb|SPIN_S|), and Zeeman ($\hat{\mathbf{L}} + g_e\hat{\mathbf{S}}$, label \verb|MAGZEEM|)
+operators and the transition spinor 1-RDMs are also computed, and all results are passed to \Sec{*AIM}.
+The same analysis is run when \Key{SAMCRSP} is given for a Kramers wave function. If no other response
+calculation is requested, the rest of the {\resp} module is skipped.
+A warning is printed if the wave function on \verb|SIRIFC| is not converged (orbital gradient norm above
+\Key{THRESH}), if the Z-vector residual of a root exceeds $10^{-6}$ relative to its orbital gradient, and if
+iterative CI resolvent solves (more than 700 determinants) end above a relative residual of $10^{-6}$.
+
+\item{\Key{KRTARG}}\\
+\verb|READ (LUCMD,*) KRROOT_TARG|\\
+Target root $I$ of the KR/KU-SA-GASSCF state average for \Key{KRRSP}: its Z-vector relaxed dipole moment
+is printed separately, and it is the default target state of \Sec{*AIM}. It must be one of the roots of the state
+average (the program stops otherwise). Implies \Key{KRRSP}. Default: 1.
+(Local addition in the \verb|ecbrown| branch; replaces \Key{KRROOT}, which was also the wave-function keyword
+for the number of roots.)
 
 \item{\Key{MAXPHP}}\\
 \verb|READ *, MAXPHP|\\
@@ -203,6 +234,66 @@ velocity integrals are available on the property integral file
 (calculated with \Sec{*HERMIT} options \Key{DIPLEN} and \Key{DIPVEL}).
 The calculated quantity gives a measure of the quality of the basis
 set\index{basis set!quality}.
+
+\item{\Key{SAFREQ}}\\
+\verb|READ (LUCMD,*) NFREQ_SA|\\
+\verb|READ (LUCMD,*) (FREQ_SA(I), I=1,NFREQ_SA)|\\
+Frequencies (atomic units) for the state-averaged linear response of \Key{SAMCRSP} and for the internal
+linear response of \Sec{*AIM}; \verb|NFREQ_SA| must be 1 to 32 (the program stops otherwise). Implies \Key{SAMCRSP}.
+Default: the frequencies of \Key{FREQUE} in \Sec{LINEAR}, that is, only $\omega = 0$ if none are given there.
+(Local addition in the \verb|ecbrown| branch.)
+
+\item{\Key{SAMCRSP}}
+Z-vector, state-interaction, and linear-response analysis\index{SAMCRSP}\index{Z-vector!SA-MCSCF}\index{state interaction!spin-orbit}
+of the state-averaged ensemble of \Key{SAMCSCF}, or of \Key{MCAVER} with more than one root, read from the
+\verb|SAMCSCF| record on \verb|SIRIFC| (local addition in the \verb|ecbrown| branch).
+For a Kramers wave function \Key{KRRSP} is run instead, and without a \verb|SAMCSCF| record only the internal
+orbital-only RPA linear response described for \Sec{*AIM} (Section~\ref{sec:aimwfx}) is computed. The analysis prints:
+\begin{itemize}
+\item for each state $K$: the orbital gradient norm, the Z-vector residual, the $z$ components of the unrelaxed and
+  relaxed dipole moments, and the trace of the relaxed 1-RDM $\mathbf{D}_{\mathrm{rel}}^{(K)}$, which adds to the unrelaxed
+  1-RDM an orbital Z-vector term (preconditioned conjugate gradients with the state-averaged orbital Hessian) and
+  CI-multiplier terms of the weighted states; spin densities are formed for states with $2S+1 > 1$;
+\item transition moments and oscillator strengths (length and velocity form) between states of equal spin,
+  and angular-momentum matrix elements (\verb|DIPLEN|, \verb|DIPVEL|, \verb|ANGMOM|);
+\item spin--orbit matrix elements between states with $|\Delta S| = 1$ and between states of equal spin $S \ge \frac{1}{2}$, from
+  Wigner--Eckart reduced spin-transition 1-RDMs with the one-electron integrals \verb|X/Y/Z1SPNORB|
+  (\verb|SPNORB_1E|) and with the effective-charge integrals \verb|X/Y/Z1SPNSCA| (\verb|SPNORB_EFF|, reported only, and
+  only if \verb|X1SPNSCA| is on \verb|AOPROPER|; otherwise a note says that none are reported),
+  and Fermi-contact (\verb|FERMICON_|$n$) and spin-dipolar (\verb|SPINDIPO_|$n$) matrix elements for each nucleus $n$
+  (for at most 128 symmetry-independent nuclei and 512 spin-dipolar operators; a warning is printed if some are left out);
+\item the eigenvalues of the spin--orbit plus spin-Zeeman matrix over all $\sum_K (2S_K+1)$ spin components. Only singlet--triplet
+  and triplet--triplet couplings (with the \verb|SPNORB_1E| values) are included (a note says so when the ensemble has states
+  of other multiplicities, which then enter uncoupled), and the field term is $B_z M_S$, with $B_z$ taken
+  from a \Key{FIELD TERM} field labelled \verb|ZANGMOM| (\Key{FIELD TERM} is documented for real symmetric operators only;
+  whether such a field can be applied has not been verified);
+\item the state-averaged dipole polarizability $\alpha_{\mathrm{SA}}(\omega)$ (orbital RPA plus CI response) at the frequencies of
+  \Key{SAFREQ}; the electric-dipole response 1-RDMs and the static magnetic-field response 1-RDMs are kept for \Sec{*AIM}.
+  The magnetic perturbation is the orbital Zeeman operator $\frac{1}{2}\mathbf{B}\cdot\hat{\mathbf{L}}$, with
+  $\hat{\mathbf{L}}$ about the gauge origin of this calculation (\Key{GAUGEO} in \Sec{*INTEGRALS}, else the coordinate origin;
+  \Sec{*PROPERTIES}, which may move it, runs later); its \verb|ANGMOM| integrals are computed here, and the origin is
+  recorded for \Key{CTOCD} in \Sec{*AIM}. (Before 29 November 2026 the perturbation was the \verb|ANGMOM| operator itself,
+  which gave $-2$ times this response.)
+\end{itemize}
+Warnings are printed if the SA-MCSCF wave function on \verb|SIRIFC| is not converged, if the Z-vector conjugate-gradient
+solution of a state ends with $\|Z_{\mathrm{res}}\|$ above $10^{-6}$ relative to its orbital gradient, and if iterative CI
+resolvent or CI response solves (more than 300 configurations) end above a relative residual of $10^{-6}$. A singular
+RPA matrix (a frequency at an excitation energy) stops the program instead of giving a zero response.
+When the active orbitals span more than one irrep, a perturbation can couple a state to CI vectors of another irrep:
+the CI part of the response then expands the state in determinants and projects its sigma vector onto the CSFs of
+the other irrep (it used to stop the program in \verb|CISIGD|). In test \verb|samcrsp_polar_symmetry| the polarizabilities
+of an SA-CASSCF ensemble of LiH in $C_{2v}$ (six symmetry and spin groups) and in $C_1$ (two groups) agree to all printed
+digits.
+Not verified: the test \verb|samcrsp_zvec_soc| compares printed values (energies, the relaxed dipole of the target state,
+spin--orbit levels, and polarizabilities) with reference output generated by this code before its latest source changes;
+none of these has been checked against independent results.
+
+\item{\Key{SAROOT}}\\
+\verb|READ (LUCMD,*) SAROOT_TARGET|\\
+Target state $K$ of the \Key{SAMCRSP} ensemble (states numbered group by group in the order of the \Key{SAMCSCF} input):
+its relaxed dipole moment is printed separately, and it is the default target state of \Sec{*AIM}.
+It must be at least 1 and at most the number of states of the ensemble (the program stops otherwise).
+Implies \Key{SAMCRSP}. (Local addition in the \verb|ecbrown| branch.)
 
 \item{\Key{SOPPA(CCSD)}}
 Requests the second order polarization propagator approximation with

@@ -1,0 +1,9 @@
+BASIS
+STO-3G
+LiH R = 3.015 Bohr, C2v symmetry
+SA-MCSCF response across irreps (5 singlets + 3 triplets, CAS(2e,5o))
+Atomtypes=2 Charge=0
+Charge=3.0 Atoms=1
+Li    0.000000000000    0.000000000000    0.000000000000
+Charge=1.0 Atoms=1
+H     0.000000000000    0.000000000000    3.015000000000

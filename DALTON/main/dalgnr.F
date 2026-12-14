@@ -1250,6 +1250,10 @@ C
      &                           pelib_ifc_input_reader
       use qfitlib_interface, only : qfitlib_ifc_input_reader
       use fde_mod, only : fde_input_init, fde_dalton_input
+      use sir_samcscf, only : samcscf_reset_job
+      use rsp_samcscf, only : samcrsp_reset_job
+      use sir_krgasscf, only : krgasscf_reset_job
+      use rsp_krgasscf, only : krrsp_reset_job
 
 #include "implicit.h"
 #include "dummy.h"
@@ -1355,6 +1359,10 @@ C
       WESTA  = .FALSE.
       QMNPMM = .FALSE.
       NOATMD = .FALSE.
+      CALL SAMCSCF_RESET_JOB()
+      CALL SAMCRSP_RESET_JOB()
+      CALL KRGASSCF_RESET_JOB()
+      CALL KRRSP_RESET_JOB()
 
 C     FCKTRA_TYPE and NEWTRA are in /INFTRA/ for practical reasons
 C     NEWTRA and NEWTRA_USEDRC are in /INFTRA/ for practical reasons

@@ -702,6 +702,10 @@ if (ENABLE_BENCHMARK)
 endif()
 
     add_dalton_runtest(cino                          "dalton;runtest;short;essential")
+    add_dalton_runtest(samcscf_multispin             "dalton;runtest;mcscf;short")
+    add_dalton_runtest(samcrsp_zvec_soc              "dalton;runtest;mcscf;rsp;short")
+    add_dalton_runtest(samcrsp_polar_symmetry        "dalton;runtest;mcscf;rsp;short")
+    add_dalton_runtest(krgasscf_davidson_restart     "dalton;runtest;mcscf;medium")
 
 # Tests for correctness of srDFT calculations
     add_dalton_runtest(energy_srpbe0_mp2                    "dalton;srdft;runtest;energy;short;parallel;essential")

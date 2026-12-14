@@ -100,10 +100,15 @@ not possible to combine {\it e.g.\/} non-relativistic wave-functions with the
 Douglas-Kroll spin-orbit integrals. 
 
 
-In the present implementation, the mean-field approach works only for basis sets 
-with a generalized contraction scheme such as the ANO basis sets, raf-r, or cc-pVXZ(-DK).
-For other types of basis sets, the program might work without a crash, but it
-will most likely provide erroneous results.  
+In the present implementation, the mean-field approach is designed for basis sets
+with a generalized contraction scheme such as the ANO basis sets, raf-r, or cc-pVXZ(-DK),
+whose leading contracted functions are the occupied atomic orbitals. For other basis sets
+(STO-3G, Pople sets, and some correlation-consistent sets such as Li in cc-pVDZ, whose 1s and
+2s contractions overlap by 0.15) these functions overlap; they are Gram--Schmidt
+orthonormalized, core first, before the mean field is formed (\verb|ecbrown| branch,
+29 November 2026; see \Key{MNF-SO} in the {\hermit} chapter), but the occupied valence
+orbital is then the inner valence contraction rather than the atomic SCF orbital, so the
+results are only approximate.
 
 
 

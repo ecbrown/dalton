@@ -167,6 +167,10 @@ C
 C******************************************
 C
       use pelib_interface, only: use_pelib
+      use sir_samcscf, only: lsamcscf, samcscf_finalize_input,
+     &                       samcscf_print_input
+      use sir_krgasscf, only: lkrgasscf, krgasscf_finalize_sirinp,
+     &                        krgasscf_print_input
 #include "implicit.h"
 #include "dummy.h"
 #include "priunit.h"
@@ -750,6 +754,8 @@ C
       INPERR = 0
       NUMRUN = 0
       CALL SIR_NEWINP(INPERR,NUMRUN,IRDMO,IREST,NSYM,NORB)
+C     ... also without a KR main keyword: rejects KR options given alone
+      CALL KRGASSCF_FINALIZE_SIRINP()
 
       IF (.NOT.DOSCF) MAXFCK = 0
       IF (.NOT.DOCI ) THEN
@@ -1599,6 +1605,10 @@ C
          IF (THQKVA .LE. D0) THQKVA = 0.8D0
       END IF
 
+      IF (LSAMCSCF) THEN
+         IF (LSYM .LT. 0) LSYM = 1
+      END IF
+
       IF (NSYM .EQ. 1 .AND. LSYM .LT. 0) LSYM = 1 ! if no symmetry, then do not require .SYMMETRY in input
 
       IF (LSYM .LT. 0) THEN
@@ -1627,6 +1637,11 @@ C
          END IF
       END IF
       ISPIN = MULTS
+      IF (MCTYPE .GT. 0) THEN
+         CALL SAMCSCF_FINALIZE_INPUT(NSYM,NACTEL,LSYM,MULTS,ISPIN,SPIN,
+     &      ISTATE,NROOTS,LROOTS,NMCAVER,IROOT,WEIGHT_MCAVER,
+     &      INPERR,LUPRI)
+      END IF
 C     .. ISPIN in infinp.h, MULTS in spinfo.h for CI module
 
 ! Feb.&Dec.21:
@@ -2058,6 +2073,7 @@ C******************************************
 C
       use lucita_cfg
       use lucita_orbital_spaces
+      use sir_krgasscf, only: krgasscf_read_section
 #include "implicit.h"
 C
 C -- local variables and constants
@@ -2075,9 +2091,9 @@ C
 C
       DATA TABMOD/'*END OF','*CONFIG','*OPTIMI','*CI INP','*ORBITA',   !  1: 5
      *            '*CI VEC','*STEP C','*POPULA','*TRANSF','*SCF IN',   !  6:10
-     *            '*UPDATE','*SOLVEN','*PRINT ','xxxxxxx','*HF INP',   ! 11:15
+     *            '*UPDATE','*SOLVEN','*PRINT ','*KRGASS','*HF INP',   ! 11:15
      *            '*MP2 IN','*HAMILT','*CC INP','*DFT IN','*NEVPT2',   ! 16:20
-     *            'xxxxxxx','*LUCITA','*STEX I','*CUBE  ','*CHOACT',   ! 21:25
+     *            '*SIRIUS','*LUCITA','*STEX I','*CUBE  ','*CHOACT',   ! 21:25
      *            '*APSG I','*ENSEMB'/
 C
 C
@@ -2149,7 +2165,7 @@ C      GO TO 1200
        GO TO 910
  2300  CALL PRIINP(WORD,INPERR,ALLOPT)  ! *PRINT
        GO TO 910
- 2400  CONTINUE
+ 2400  CALL KRGASSCF_READ_SECTION(WORD,LUCMD,LUPRI) ! *KRGASSCF
        GO TO 910
  2500  CALL SCFINP(WORD,INPERR,ALLOPT)  ! *SCF INPUT
        GO TO 910
@@ -2168,7 +2184,7 @@ C      GO TO 1200
        GO TO 910
  3000  CALL NEVPT2INP(WORD,INPERR,ALLOPT)
        GO TO 910
- 3100  CONTINUE
+ 3100  CALL KRGASSCF_READ_SECTION(WORD,LUCMD,LUPRI) ! *SIRIUS
        GO TO 910
  3200  lucita_input_provided = .true.    ! *LUCITA
 !      this is to keep backwards compatibility - lucita input is now
@@ -2241,11 +2257,12 @@ C  /* Deck sir_geninp */
 C
 C 1-Oct 1987 Hans Ågren
 C
+      use sir_krgasscf, only: lkrgasscf, krgasscf_read_keyword
 #include "implicit.h"
       PARAMETER (NTABLE = 43)
       CHARACTER WORD*7, WORD1*7, PROMPT*1, TABLE(NTABLE)*7,
      &          REWORD*20, TITLIN*1024, SR_FUNCS*80
-      LOGICAL ALLOPT
+      LOGICAL ALLOPT, KR_OK
       PARAMETER (NPDIM = 50)
       INTEGER NPATH(NPDIM)
       character(80) :: functional_line
@@ -2282,7 +2299,7 @@ C
      *            '.HF    ','.STOP  ','.PRINT ','.TITLE ','.MP2   ',  !  6:10
      *            '.NSYM  ','.CC ONL','.WESTA ','.INTERF','.BASIS ',  ! 11:15
      *            '.SCF   ','.DFT   ','.NEVPT2','.IFCSTA','.IT1STA',  ! 16:20
-     *            '.KSPT2 ','.GASCI ','.NOINTE','.SRPBEG','xXXXXXX',  ! 21:25
+     *            '.KSPT2 ','.GASCI ','.NOINTE','.SRPBEG','.KRCASS',  ! 21:25
      *            '.CISRDF','.HFSRDF','.MCSRDF','.SRLDA ','.SRFUN ',  ! 26:30
      *            '.SRHYBR','.COPFAC','.STEX  ','.APSG  ','.VIRTRU',  ! 31:35
      *            '.MULOFA','.DSFAC ','.PVALUE','.HFXFAC','.ERF   ',  ! 36:40
@@ -2318,6 +2335,15 @@ C
      &            CALL PRTAB(NTABLE,TABLE,WORD1//' input keywords',
      &                       LUPRI)
                IF (WORD .EQ. '.ALLOPT') ALLOPT = .TRUE.
+               GO TO 100
+            END IF
+            CALL KRGASSCF_READ_KEYWORD(WORD,LUCMD,LUPRI,KR_OK)
+            IF (KR_OK) THEN
+               IF (LKRGASSCF .AND. .NOT.DOMC) THEN
+                  DOMC    = .TRUE.
+                  FLAG(2) = .TRUE.
+                  NUMRUN  = NUMRUN + 1
+               END IF
                GO TO 100
             END IF
             WRITE (LUPRI,'(/4A/)') ' Keyword ',WORD,
@@ -2596,8 +2622,14 @@ C                        exchange and correlation (short for .SRFUN SRPBEGWS)
       SRFUN_set = .TRUE.
       GO TO 100
 
-C *** Option 25 not used
+C *** Option 25: .KRCASSCF
   125 CONTINUE
+         CALL KRGASSCF_READ_KEYWORD(WORD,LUCMD,LUPRI,KR_OK)
+         IF (.NOT.DOMC) THEN
+            DOMC    = .TRUE.
+            FLAG(2) = .TRUE.
+            NUMRUN  = NUMRUN + 1
+         END IF
       GO TO 100
 C
 C     ... .CISRDFT hybrid
@@ -3432,11 +3464,13 @@ C  /* Deck optinp */
 C
 C 1-Oct 1987 Hans Ågren
 C
+      use sir_samcscf, only: samcscf_read_input, samcscf_stage_mcaver
+      use sir_krgasscf, only: krgasscf_read_keyword
 #include "implicit.h"
-      PARAMETER (NTABLE = 41)
+      PARAMETER (NTABLE = 42)
       CHARACTER WORD*7, WORD1*7, PROMPT*1, TABLE(NTABLE)*7,
      *          REWORD*12
-      LOGICAL ALLOPT
+      LOGICAL ALLOPT, KR_OK
 C
 C Used from common:
 C
@@ -3465,7 +3499,7 @@ C
      *            '.TRACI ','.FOCKDI','.NOTRAC','.CI PHP','.NO ACT',
      *            '.DETERM','.NATONL','.FOCKON','.CI PRO','.SUPSYM',
      &            '.THRSSY','.MAXRL ','.1STORD','.MAX UP','.UPDATE',
-     &            '.NO UPD'/
+     &            '.NO UPD','.SAMCSC'/
 C
 C Internal flags
       IFNSIM = 0
@@ -3486,7 +3520,7 @@ C
      *                   111,112,113,114,115,116,117,118,119,120,
      *                   121,122,123,124,125,126,127,128,129,130,
      *                   131,132,133,134,135,136,137,138,139,140,
-     *                   141), II
+     *                   141,142), II
                END IF
             END DO
             IF (WORD .EQ. '.OPTION') THEN
@@ -3495,6 +3529,8 @@ C
      &                       LUPRI)
                GO TO 100
             END IF
+            CALL KRGASSCF_READ_KEYWORD(WORD,LUCMD,LUPRI,KR_OK)
+            IF (KR_OK) GO TO 100
             WRITE (LUPRI,'(/4A/)') ' Keyword ',WORD,
      *         ' not recognized for ',WORD1
          ELSE IF (PROMPT .EQ. '#' .OR. PROMPT .EQ. '!') THEN
@@ -3713,6 +3749,7 @@ C
             RATMIN = 0.60D0
             RATGOD = 0.80D0
          END IF
+         CALL SAMCSCF_STAGE_MCAVER(NMCAVER,IROOT,WEIGHT_MCAVER)
       GO TO 100
 C
 C *** Option 23 >SIMULT<  # of simultaneous roots
@@ -3810,6 +3847,15 @@ C                        in the local region (settings in *UPDATE)
 C
 C *** Option 41 >NO UPD< no switch to update in the local region
   141 FLAG(37) = .TRUE.
+      GO TO 100
+C
+C *** Option 42 >SAMCSC< Multi-symmetry and multi-spin State-Averaged MCSCF
+  142 CONTINUE
+         IF (ISTATE_SPECIFIED .NE. 0) THEN
+            CALL QUIT('OPTINP ERROR: conflicting .STATE/.MCAVER/.SAMCS')
+         END IF
+         ISTATE_SPECIFIED = 1
+         CALL SAMCSCF_READ_INPUT(LUCMD,LUPRI)
       GO TO 100
 C
  9000 CONTINUE
@@ -5335,6 +5381,10 @@ C
 C  CALLED FROM SIRRDI
 C
       use pelib_interface, only: use_pelib
+      use sir_samcscf, only: lsamcscf, samcscf_finalize_input,
+     &                       samcscf_print_input
+      use sir_krgasscf, only: lkrgasscf, krgasscf_finalize_sirinp,
+     &                        krgasscf_print_input
 #include "implicit.h"
 C
 C Used from common blocks:
@@ -5785,7 +5835,17 @@ C     ... get total charge
       IF (.NOT. (DOLUCITA .AND. NUMRUN.EQ.1) ) WRITE(IWUNIT,1002)
      &   TRIM(WFTYPE),NINEL,NACTEL,ICHARG,ISPIN,MS2,
      &   NSYM,GROUP,LSYM,REP(LSYM-1)
-      IF (ABS(ICHARG) .GT. 2) THEN
+      IF (LKRGASSCF .AND. DOMC) THEN
+C        ... the MC-SCF data above are the SIRIUS placeholder of the
+C            KR-SA-GASSCF run (1 active orbital and electron), not the
+C            wave function; the electron count was checked against the
+C            molecule in KRGASSCF_FINALIZE_SIRINP.
+         WRITE(IWUNIT,'(/A/A)')
+     &   '@    NOTE: for KR-SA-GASSCF the MC-SCF data above describe'//
+     &   ' an internal',
+     &   '@    placeholder; the wave function is given in the'//
+     &   ' KR-SA-GASSCF block below.'
+      ELSE IF (ABS(ICHARG) .GT. 2) THEN
          NWARN = NWARN + 1
          WRITE(LUPRI,'(//A,I0)') '@ WARNING: '//
      &      'input corresponds to a highly charged molecule: ',ICHARG
@@ -5983,7 +6043,11 @@ C
       IF (DOMC) THEN
          WRITE(IWUNIT,1600) MAXMAC,MAXMIC,THRMC,
      &                      LROOTS,MAXCIT,NROOTS
-         IF (ISTATE .GT. 1) THEN
+         IF (LKRGASSCF) THEN
+            CALL KRGASSCF_PRINT_INPUT(IWUNIT)
+         ELSE IF (LSAMCSCF) THEN
+            CALL SAMCSCF_PRINT_INPUT(IWUNIT)
+         ELSE IF (ISTATE .GT. 1) THEN
             IF (NMCAVER .EQ. 1) THEN
                WRITE(IWUNIT,'(/A,I4,A)')
      &         '@    This calculation converges to state no.',ISTATE,

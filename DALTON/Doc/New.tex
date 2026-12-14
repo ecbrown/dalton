@@ -5,6 +5,30 @@
 {\it See {\rm CHANGELOG.md} in the root directory of the Dalton distribution (available from \\ {\rm \url{https://gitlab.com/dalton/dalton}} for 
 added and correted basis sets, performance improvements, bugs fixed etc. }
 
+\section{State-averaged MCSCF, KR-SA-GASSCF, and AMFI additions}\label{sec:new-aim}
+
+The following additions are provided on top of the upstream development version \latestrelease:
+
+\begin{description}
+\setlength{\emergencystretch}{3em}
+ \item Multi-symmetry and multi-spin state-averaged MCSCF with \Key{SAMCSCF}; \Key{MCAVER} with more than one root
+  now uses the same optimizer (Section~\ref{ref-optinp}).
+ \item Two-component Kramers-restricted and Kramers-unrestricted state-averaged GASSCF with \Key{KRCASSCF},
+  \Key{KRGASSCF}, \Key{KRRASSCF} and the \Sec{KRGASSCF} input group (Sections~\ref{ref-geninp} and~\ref{ref-krgasinp}).
+ \item Z-vector, state-interaction, and linear-response analysis of these wave functions with \Key{SAMCRSP},
+  \Key{SAROOT}, \Key{SAFREQ}, \Key{KRRSP}, and \Key{KRTARG} (formerly \Key{KRROOT}, still accepted with a deprecation
+  note) in \Sec{*RESPONSE} (Section~\ref{sec:rspgeninp}).
+ \item Input handling and solver improvements: a given \Key{MAX MACRO ITERATIONS} is used as
+  it is; \Key{MNFSO} selects the mean-field spin--orbit integrals; SA-MCSCF linear response handles active orbitals
+  spanning multiple irreps (test \verb|samcrsp_polar_symmetry|); and the KR-SA-GASSCF block-Davidson CI solver
+  restarts when its subspace is full (test \verb|krgasscf_davidson_restart|).
+ \item AMFI Gram--Schmidt orthonormalizes the occupied atomic orbitals of its mean field, core first, instead of taking
+  the leading contracted functions as orthonormal (\Key{MNF-SO} in \Sec{*INTEGRALS}). The references of the tests
+  \verb|rsp_exsm| (H$_2$O/6-31G*) and \verb|rsp_mnf| (O$_2$/ano-1), and the reference outputs
+  \verb|trueresult/rsp_cpph.ref| (H$_2$O$_2$/3-21G) and \verb|trueresult/rsp_mnfphosph.ref| (C$_2$H$_4$/ano-1) were
+  regenerated.
+\end{description}
+
 \section{New features in Dalton2025}
 
 \begin{description}
