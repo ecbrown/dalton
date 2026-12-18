@@ -2418,7 +2418,7 @@ The extended sections follow:
 \item[<AIM RDM State Catalog>, <AIM RDM Basis Maps>, <AIM RDM Tensor Blocks>, <AIM RDM WFX Orbital Basis ID>] SA-MCSCF only:
   one state record for each root (weight, symmetry, multiplicity, energy, ensemble membership) and, for the ensemble
   average, one more record that is not a member; the target state is the only one marked selected. Each state links
-  to its unrelaxed 1-RDM as a generic tensor over the natural-orbital basis; the Z-vector relaxed and spin densities
+  to its unrelaxed 1-RDM as a generic tensor over the orbitals of \verb|<Extended MO Primitive Coefficients>| (the reference orbital set, not natural orbitals); the Z-vector relaxed and spin densities
   and the active 2-RDM are listed as metadata links, their data being in the legacy sections below. The library selects
   the intended state and keeps the active 2-RDM, so the pair density is available.
 \item[<State Ensemble Metadata>] The number of states, then for each state: index, $2S+1$, symmetry, weight,
@@ -2427,7 +2427,7 @@ The extended sections follow:
   \verb|ZVEC_RELAXED|), then the matrix; spin-summed for a Kramers wave function.
 \item[<Dalton State Specific Spin Densities>] SA-MCSCF only: \verb|<RDM Block>| entries of type \verb|SPIN_DENSITY|
   for the roots that are not singlets, in the layout of the previous section. They are kept apart because the library
-  rejects a type other than the two above in <State Specific 1-RDMs> when it selects a state explicitly.
+  rejects a type other than the two above in <State Specific 1-RDMs> when it selects a state explicitly. \verb|tools/dalton_to_aimh5.py| keeps them in \verb|/rdm/dalton_spin_density_1rdm|.
 \item[<Transition 1-RDMs>] SA-MCSCF only: \verb|<TDM Block>| entries with bra, ket, and $2S+1$.
 \item[<Spin Transition WE-1-RDMs>] SA-MCSCF only: \verb|<WETDM Block>| entries with bra, ket, and the two
   multiplicities, holding the Wigner--Eckart reduced spin-transition 1-RDMs.

@@ -401,6 +401,21 @@ def _parse_wfx_text(raw_text: str) -> Dict[str, Any]:
             mat = _parse_floats("\n".join(lines[1:])).reshape((dim, dim))
             ss1_blocks.append((st1 - 1, kind, mat))
 
+    # Spin densities of non-singlet SA roots: a Dalton extension section, kept out of <State Specific 1-RDMs>
+    spin_blocks: List[Tuple[int, str, np.ndarray]] = []
+    sp_s = _find_tag(raw_text, "Dalton State Specific Spin Densities")
+    if sp_s is not None:
+        dim = ext_mo_count if ext_mo_count > 0 else n_mo_occ
+        for blk in _find_all_tags(sp_s, "RDM Block"):
+            lines = blk.splitlines()
+            hdr = lines[0].split() if lines else []
+            st1 = int(hdr[0])
+            if st1 < 1:
+                raise ValueError(f"State ordinal in <RDM Block> must be >= 1, got {st1}")
+            kind = hdr[1] if len(hdr) > 1 else "SPIN_DENSITY"
+            mat = _parse_floats("\n".join(lines[1:])).reshape((dim, dim))
+            spin_blocks.append((st1 - 1, kind, mat))
+
     # Active 2-RDMs
     act2_n_act = 0
     act2_indices0 = np.zeros((0,), dtype=np.int32)
@@ -509,6 +524,7 @@ def _parse_wfx_text(raw_text: str) -> Dict[str, Any]:
         "pair_density_unavailable": 1 if _find_tag(raw_text, "AIM Pair Density Unavailable") is not None else 0,
         "no_exchange": 1 if _find_tag(raw_text, "AIM No Exchange") is not None else 0,
         "ss1_blocks": ss1_blocks,
+        "spin_blocks": spin_blocks,
         "act2_n_act": act2_n_act,
         "act2_indices0": act2_indices0,
         "act2_blocks": act2_blocks,
@@ -635,6 +651,14 @@ def _populate_mol_group(mol_root: h5py.Group, parsed: Dict[str, Any], compute_ov
         gss.create_dataset("state_index", data=np.asarray([b[0] for b in parsed["ss1_blocks"]], dtype=np.int32))
         _put_str_array(gss, "kind", [b[1] for b in parsed["ss1_blocks"]], width=32)
         gss.create_dataset("matrices", data=np.stack([b[2] for b in parsed["ss1_blocks"]], axis=0))
+
+    if parsed["spin_blocks"]:
+        gsp = gr.create_group("dalton_spin_density_1rdm")
+        _put_i32_scalar(gsp, "block_count", len(parsed["spin_blocks"]))
+        _put_i32_scalar(gsp, "dimension", int(parsed["spin_blocks"][0][2].shape[0]))
+        gsp.create_dataset("state_index", data=np.asarray([b[0] for b in parsed["spin_blocks"]], dtype=np.int32))
+        _put_str_array(gsp, "kind", [b[1] for b in parsed["spin_blocks"]], width=32)
+        gsp.create_dataset("matrices", data=np.stack([b[2] for b in parsed["spin_blocks"]], axis=0))
 
     if parsed["act2_n_act"] > 0 or parsed["act2_blocks"]:
         ga2 = gr.create_group("active_2rdm")
@@ -886,6 +910,19 @@ def _emit_wfx_from_mol_group(root: h5py.Group) -> str:
             out.append(_format_reals(mats[b], 5))
             out.append("</RDM Block>\n")
         out.append("</State Specific 1-RDMs>\n")
+
+    if "dalton_spin_density_1rdm" in gr:
+        gsp = gr["dalton_spin_density_1rdm"]
+        nsp = int(gsp["block_count"][()])
+        sp_idx = np.asarray(gsp["state_index"][:], dtype=np.int64)
+        sp_kinds = [_decode_h5_str(k) for k in gsp["kind"][:]]
+        sp_mats = np.asarray(gsp["matrices"][:], dtype=np.float64)
+        out.append("<Dalton State Specific Spin Densities>\n")
+        for b in range(nsp):
+            out.append(f"<RDM Block>\n {int(sp_idx[b] + idx_shift)} {sp_kinds[b]}\n")
+            out.append(_format_reals(sp_mats[b], 5))
+            out.append("</RDM Block>\n")
+        out.append("</Dalton State Specific Spin Densities>\n")
 
     if "active_2rdm" in gr:
         ga2 = gr["active_2rdm"]
