@@ -1318,7 +1318,9 @@ C
 C
       SUBROUTINE SAMC_BASIS_ARCHIVE_COUNTS(NREC_O,NPRIM_O)
 #include "implicit.h"
+#include "mxcent.h"
 #include "maxorb.h"
+#include "maxaqn.h"
 #include "shells.h"
 #include "symmet.h"
       INTEGER NREC_O,NPRIM_O
@@ -1345,7 +1347,10 @@ C
       SUBROUTINE SAMC_EXTRACT_BASIS_ARCHIVE(MAXREC,MAXPRM,CENTER_O,
      &   L_O,CART_O,GROUP_O,NORM_O,OFF_O,EXP_O,COEF_O)
 #include "implicit.h"
+#include "mxcent.h"
 #include "maxorb.h"
+#include "maxaqn.h"
+#include "aovec.h"
 #include "nuclei.h"
 #include "shells.h"
 #include "primit.h"
