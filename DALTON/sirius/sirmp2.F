@@ -652,6 +652,11 @@ C
          CALL OUTPUT(WRK(KDONE),1,NORBT,1,NORBT,NORBT,NORBT,-1,LUPRI)
       END IF
 C
+C     Record the MP2 total energy for the AIM export metadata (the exported
+C     state is the SCF reference, not the MP2 density)
+      IF (.NOT.(DODFT .OR. SRMP2_SRINTS .OR. ADDSRI .OR. MP2_SCALED
+     &          .OR. DCPT2))
+     &   CALL SAMC_SET_CORR_ENERGY('MP2       ',EMY,EMY+EMP2)
       IF (IPRMP2 .GE. 0) THEN
          IF (MP2_NO_OCCVIR) WRITE(LUPRI,'(/A)')
      &      '@   * Occ-virt block of MP2 density matrix ignored.'

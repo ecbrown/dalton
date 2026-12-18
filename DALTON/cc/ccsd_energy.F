@@ -1480,6 +1480,8 @@ C----------------------
 !-----------
 
       ECCGRS = EN2
+C     Record the correlated total energy for the AIM export metadata
+      CALL SAMC_SET_CORR_ENERGY(MOPRPC,ESCF,EN2)
 
       IF ( (.NOT.(CCSLV.OR.USE_PELIB()) .OR. (ICCSLIT.EQ.0))) THEN
          LABEL1 = 'ENERGY  '

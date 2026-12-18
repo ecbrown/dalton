@@ -1779,3 +1779,433 @@ C     Query wave-function model flags and nuclear count for AIM WFX export
       INQUIRE(FILE='AOONEINT', EXIST=HAS_AO1E)
       RETURN
       END
+C
+      SUBROUTINE SAMC_RESET_CORR_ENERGY()
+C     Forget the correlated total energies recorded by earlier jobs
+#include "implicit.h"
+      INTEGER MAXCRL
+      PARAMETER (MAXCRL = 8)
+      CHARACTER*10 CORLAB
+      REAL*8  CORREF, CORTOT
+      INTEGER NCORR
+      COMMON /SAMCRL/ CORLAB(MAXCRL)
+      COMMON /SAMCRD/ CORREF(MAXCRL), CORTOT(MAXCRL)
+      COMMON /SAMCRI/ NCORR
+      NCORR = 0
+      RETURN
+      END
+C
+      SUBROUTINE SAMC_SET_CORR_ENERGY(LABEL,EREF,ETOT)
+C     Called by the MP2 and coupled-cluster energy codes: the model label,
+C     the energy of the SCF reference and the correlated total energy.
+C     The exported state stays the SCF reference; the AIM export records
+C     these energies only as metadata.
+#include "implicit.h"
+      CHARACTER*(*) LABEL
+      REAL*8  EREF, ETOT
+      INTEGER MAXCRL
+      PARAMETER (MAXCRL = 8)
+      CHARACTER*10 CORLAB
+      REAL*8  CORREF, CORTOT
+      INTEGER NCORR, I
+      COMMON /SAMCRL/ CORLAB(MAXCRL)
+      COMMON /SAMCRD/ CORREF(MAXCRL), CORTOT(MAXCRL)
+      COMMON /SAMCRI/ NCORR
+      IF (NCORR .LT. 0 .OR. NCORR .GT. MAXCRL) NCORR = 0
+      DO I = 1, NCORR
+         IF (CORLAB(I) .EQ. LABEL) THEN
+            CORREF(I) = EREF
+            CORTOT(I) = ETOT
+            RETURN
+         END IF
+      END DO
+      IF (NCORR .GE. MAXCRL) RETURN
+      NCORR = NCORR + 1
+      CORLAB(NCORR) = LABEL
+      CORREF(NCORR) = EREF
+      CORTOT(NCORR) = ETOT
+      RETURN
+      END
+C
+      SUBROUTINE SAMC_GET_CORR_ENERGY(MAXN,N_O,LABELS,EREF_O,ETOT_O)
+C     Correlated total energies recorded in this job (see above)
+#include "implicit.h"
+      INTEGER MAXN, N_O
+      CHARACTER*10 LABELS(MAXN)
+      REAL*8  EREF_O(MAXN), ETOT_O(MAXN)
+      INTEGER MAXCRL
+      PARAMETER (MAXCRL = 8)
+      CHARACTER*10 CORLAB
+      REAL*8  CORREF, CORTOT
+      INTEGER NCORR, I
+      COMMON /SAMCRL/ CORLAB(MAXCRL)
+      COMMON /SAMCRD/ CORREF(MAXCRL), CORTOT(MAXCRL)
+      COMMON /SAMCRI/ NCORR
+      N_O = 0
+      IF (NCORR .LT. 1 .OR. NCORR .GT. MAXCRL) RETURN
+      DO I = 1, MIN(NCORR, MAXN)
+         N_O = N_O + 1
+         LABELS(N_O) = CORLAB(I)
+         EREF_O(N_O) = CORREF(I)
+         ETOT_O(N_O) = CORTOT(I)
+      END DO
+      RETURN
+      END
+C
+      SUBROUTINE SAMC_GET_NUC_MODEL(MAX_NUC,N_NUC_O,IGAUSS,GEXP_O,
+     &                              IECP_O,NCORE_O)
+C     Nuclear model and effective core potentials of the symmetry-
+C     expanded nuclei, in the order of SAMC_EXTRACT_PRIMITIVES:
+C       IGAUSS : 1 for a Gaussian nuclear charge distribution
+C       GEXP_O : its exponent (bohr**-2), zero for point nuclei
+C       IECP_O : 1 for atoms with an ECP, NCORE_O: core electrons removed
+#include "implicit.h"
+#include "mxcent.h"
+#include "maxorb.h"
+#include "maxaqn.h"
+#include "nuclei.h"
+#include "symmet.h"
+      INTEGER MAX_NUC, N_NUC_O, IGAUSS
+      REAL*8  GEXP_O(MAX_NUC)
+      INTEGER IECP_O(MAX_NUC), NCORE_O(MAX_NUC)
+      LOGICAL ISECP
+      IGAUSS = 0
+      IF (GAUNUC) IGAUSS = 1
+      IATOM = 0
+      DO ICENT = 1, NUCIND
+         DO IREP = 0, MAXREP
+            IF (IAND(ISTBNU(ICENT),IREP) .EQ. 0) THEN
+               IATOM = IATOM + 1
+               IF (IATOM .GT. MAX_NUC) CALL QUIT('AIM: MAX_NUC small')
+               GEXP_O(IATOM) = 0.0D0
+               IF (GAUNUC) GEXP_O(IATOM) = GNUEXP(ICENT)
+               IECP_O(IATOM) = 0
+               IF (ISECP(ICENT)) IECP_O(IATOM) = 1
+               NCORE_O(IATOM) = NINT(DBLE(IZATOM(ICENT)) -
+     &                               CHARGE(ICENT))
+            END IF
+         END DO
+      END DO
+      N_NUC_O = IATOM
+      RETURN
+      END
+C
+      SUBROUTINE SAMC_EXPAND_BLOCKED(NBAST_IN,PK,SQ)
+C     Square matrix from a symmetric matrix stored symmetry block by
+C     symmetry block, each block as a packed upper triangle (the layout of
+C     ONEHAMIL on AOONEINT and of the totally symmetric records on AOPROPER)
+#include "implicit.h"
+#include "maxorb.h"
+#include "inforb.h"
+      INTEGER NBAST_IN
+      REAL*8  PK(*), SQ(NBAST_IN,NBAST_IN)
+      CALL DZERO(SQ,NBAST_IN*NBAST_IN)
+      IOFF = 0
+      DO ISYM = 1, NSYM
+         DO J = 1, NBAS(ISYM)
+            DO I = 1, J
+               IOFF = IOFF + 1
+               SQ(IBAS(ISYM)+I,IBAS(ISYM)+J) = PK(IOFF)
+               SQ(IBAS(ISYM)+J,IBAS(ISYM)+I) = PK(IOFF)
+            END DO
+         END DO
+      END DO
+      RETURN
+      END
+C
+      SUBROUTINE SAMC_NATIVE_ENERGY_TERMS(CMO,DMO,NORBT_IN,NBAST_IN,
+     &                                    TERMS,IINFO,WRK,LFREE)
+C     Energy pieces of the exported state for the AIM host manifest
+C     <AIM Native Energy Terms>. DMO is the one-particle density matrix
+C     of the exported state in the MO basis (trace = electron count).
+C       TERMS(1) nuclear repulsion POTNUC
+C       TERMS(2) Tr(D KINENERG)  nonrelativistic kinetic energy
+C       TERMS(3) -Tr(D POTENERG) electron-nucleus attraction as integrated
+C       TERMS(4) Tr(D ONEHAMIL)  one-electron Hamiltonian as stored
+C       TERMS(5) Tr(D (SIRH1-ONEHAMIL)) finite-field coupling of electrons
+C       TERMS(6) EDFTY + ESRDFTY effective xc energies
+C       TERMS(7) ESOLT           environment (PCM/QM/MM/PE) energy slot
+C       TERMS(8) EDISP           DFT-D dispersion correction
+C       TERMS(9) HFXFAC
+C     IINFO(1) DKTRAN, (2) ECP atoms present, (3) Gaussian nuclei,
+C       (4) environment code: 0 none, 1 spherical cavity solvent, 2 PCM,
+C       3 PCMSolver, 4 QM3, 5 QMMM, 6 QM/MM/PCM, 7 QMNPMM, 8 PElib,
+C       (5) DFT-D active, (6) FDE embedding, (7) number of field terms,
+C       (8) 1 when KINENERG, POTENERG and ONEHAMIL were all available
+      use pelib_interface, only: use_pelib
+#include "implicit.h"
+#include "dummy.h"
+#include "priunit.h"
+#include "mxcent.h"
+#include "maxorb.h"
+#include "gnrinf.h"
+#include "infinp.h"
+#include "inforb.h"
+#include "infopt.h"
+#include "inftap.h"
+#include "nuclei.h"
+#include "ecpinf.h"
+#include "dfterg.h"
+#include "dftcom.h"
+#include "pcmdef.h"
+#include "pcm.h"
+#include "pcmlog.h"
+#include "qm3.h"
+      INTEGER NORBT_IN, NBAST_IN, LFREE
+      REAL*8  CMO(*), DMO(NORBT_IN,NORBT_IN), TERMS(*), WRK(LFREE)
+      INTEGER IINFO(*)
+      CHARACTER*8 RTNLBL(2)
+      LOGICAL FNDLB2, FNDLAB, FOUND_T, FOUND_V, ANTSYM
+      INTEGER KSYMP, NDERIV
+      REAL*8  EDISP, E_KIN, E_POT, E_H1, E_H1F
+      REAL*8, ALLOCATABLE :: PRPMO(:,:), H1PK(:), H1PK0(:),
+     &                       H1SQ(:,:), CSO(:,:), TMP(:,:), HMO(:,:)
+C
+      DO I = 1, 9
+         TERMS(I) = 0.0D0
+      END DO
+      DO I = 1, 8
+         IINFO(I) = 0
+      END DO
+C
+C     Property integrals on AOPROPER: kinetic and potential energy
+C
+      CALL SAMC_ENSURE_PROP_INTS(.FALSE.,.FALSE.,.TRUE.,WRK,LFREE)
+      IF (LUPROP .LE. 0) THEN
+         CALL GPOPEN(LUPROP,'AOPROPER','UNKNOWN',' ','UNFORMATTED',
+     &               IDUMMY,.FALSE.)
+      END IF
+      REWIND LUPROP
+      NEWPRP = .NOT. FNDLAB('EOFLABEL',LUPROP)
+      REWIND LUPROP
+      IF (.NOT.FNDLB2('POTENERG',RTNLBL,LUPROP)) THEN
+         CALL PR1INT('POTENER',WRK,LFREE,IDUMMY,IDUMMY,.FALSE.,
+     &               .FALSE.,0)
+      END IF
+      ALLOCATE(PRPMO(NORBT_IN,NORBT_IN))
+      CALL SAMC_GET_PRPMO('KINENERG',CMO,PRPMO,KSYMP,ANTSYM,FOUND_T,
+     &                    WRK,LFREE)
+      E_KIN = 0.0D0
+      IF (FOUND_T) E_KIN = DDOT(NORBT_IN*NORBT_IN,DMO,1,PRPMO,1)
+      CALL SAMC_GET_PRPMO('POTENERG',CMO,PRPMO,KSYMP,ANTSYM,FOUND_V,
+     &                    WRK,LFREE)
+      E_POT = 0.0D0
+      IF (FOUND_V) E_POT = -DDOT(NORBT_IN*NORBT_IN,DMO,1,PRPMO,1)
+      DEALLOCATE(PRPMO)
+C
+C     One-electron Hamiltonian as stored (ONEHAMIL) and as used by
+C     SIRIUS (SIRH1: with the finite-field terms)
+C
+      ALLOCATE(H1PK(NNBASX), H1PK0(NNBASX), H1SQ(NBAST_IN,NBAST_IN),
+     &         CSO(NBAST_IN,NORBT_IN), TMP(NBAST_IN,NORBT_IN),
+     &         HMO(NORBT_IN,NORBT_IN))
+      H1PK  = 0.0D0
+      H1PK0 = 0.0D0
+      CSO   = 0.0D0
+      DO ISYM = 1, NSYM
+         IF (NBAS(ISYM) .GT. 0 .AND. NORB(ISYM) .GT. 0) THEN
+            DO J = 1, NORB(ISYM)
+               DO I = 1, NBAS(ISYM)
+                  CSO(IBAS(ISYM) + I, IORB(ISYM) + J) =
+     &               CMO(ICMO(ISYM) + (J - 1)*NBAS(ISYM) + I)
+               END DO
+            END DO
+         END IF
+      END DO
+      CALL RDONEL('ONEHAMIL',.TRUE.,H1PK0,NNBASX)
+      CALL SIRH1(H1PK,WRK,LFREE)
+      E_H1  = 0.0D0
+      E_H1F = 0.0D0
+      CALL SAMC_EXPAND_BLOCKED(NBAST_IN,H1PK0,H1SQ)
+      CALL DGEMM('N','N',NBAST_IN,NORBT_IN,NBAST_IN,1.0D0,H1SQ,
+     &           NBAST_IN,CSO,NBAST_IN,0.0D0,TMP,NBAST_IN)
+      CALL DGEMM('T','N',NORBT_IN,NORBT_IN,NBAST_IN,1.0D0,CSO,
+     &           NBAST_IN,TMP,NBAST_IN,0.0D0,HMO,NORBT_IN)
+      E_H1 = DDOT(NORBT_IN*NORBT_IN,DMO,1,HMO,1)
+      CALL SAMC_EXPAND_BLOCKED(NBAST_IN,H1PK,H1SQ)
+      CALL DGEMM('N','N',NBAST_IN,NORBT_IN,NBAST_IN,1.0D0,H1SQ,
+     &           NBAST_IN,CSO,NBAST_IN,0.0D0,TMP,NBAST_IN)
+      CALL DGEMM('T','N',NORBT_IN,NORBT_IN,NBAST_IN,1.0D0,CSO,
+     &           NBAST_IN,TMP,NBAST_IN,0.0D0,HMO,NORBT_IN)
+      E_H1F = DDOT(NORBT_IN*NORBT_IN,DMO,1,HMO,1) - E_H1
+      DEALLOCATE(H1PK, H1PK0, H1SQ, CSO, TMP, HMO)
+C
+C     DFT-D dispersion correction: the same call as in SIRDIIS
+C
+      EDISP = 0.0D0
+      IF (DODFT .AND. DODFTD) THEN
+         NDERIV = 0
+         CALL DFT_D_DAL_IFC(EDISP,NDERIV,WRK,LFREE)
+         IINFO(5) = 1
+      END IF
+C
+      TERMS(1) = POTNUC
+      TERMS(2) = E_KIN
+      TERMS(3) = E_POT
+      TERMS(4) = E_H1
+      TERMS(5) = E_H1F
+      TERMS(6) = EDFTY + ESRDFTY
+      TERMS(7) = ESOLT
+      TERMS(8) = EDISP
+      TERMS(9) = HFXFAC
+      IF (DKTRAN) IINFO(1) = 1
+      IF (NTYECP .GT. 0) IINFO(2) = 1
+      IF (GAUNUC) IINFO(3) = 1
+      IF (DOFDE) IINFO(6) = 1
+      IINFO(7) = NFIELD
+      IF (FOUND_T .AND. FOUND_V) IINFO(8) = 1
+C
+C     Environment code, in the order SIRIUS prints its final results
+C
+      IINFO(4) = 0
+      IF (FLAG(16)) THEN
+         IINFO(4) = 1
+      ELSE IF (PCM .AND. (.NOT.MMPCM)) THEN
+         IINFO(4) = 2
+      ELSE IF (QM3 .AND. (.NOT.MMPCM)) THEN
+         IINFO(4) = 4
+      ELSE IF (QMMM) THEN
+         IINFO(4) = 5
+      ELSE IF (MMPCM) THEN
+         IINFO(4) = 6
+      ELSE IF (QMNPMM) THEN
+         IINFO(4) = 7
+      ELSE IF (USE_PELIB()) THEN
+         IINFO(4) = 8
+      END IF
+      RETURN
+      END
+C
+      SUBROUTINE SAMC_GET_DFT_FLAGS(IS_DFT,IS_SRDFT)
+C     Kohn-Sham and short-range DFT flags of the job
+#include "implicit.h"
+#include "mxcent.h"
+#include "maxorb.h"
+#include "infinp.h"
+#include "gnrinf.h"
+      LOGICAL IS_DFT, IS_SRDFT
+      IS_DFT   = DODFT
+      IS_SRDFT = DOCISRDFT .OR. DOHFSRDFT .OR. DOMCSRDFT
+      RETURN
+      END
+C
+      SUBROUTINE SAMC_PROP_LAST_MO(LABEL,CMO,NORBT_IN,NBAST_IN,PMO,
+     &                             FOUND,WRK,LFREE)
+C     MO-basis matrix of the LAST totally symmetric AOPROPER record with
+C     this label. Records with a repeated label are appended to AOPROPER
+C     and the usual reader returns the first one.
+#include "implicit.h"
+#include "dummy.h"
+#include "priunit.h"
+#include "mxcent.h"
+#include "maxorb.h"
+#include "inforb.h"
+#include "inftap.h"
+      INTEGER NORBT_IN, NBAST_IN, LFREE
+      CHARACTER*8 LABEL, RTNLBL(2)
+      LOGICAL FNDLB2, FOUND
+      REAL*8  CMO(*), PMO(NORBT_IN,NORBT_IN), WRK(LFREE)
+      REAL*8, ALLOCATABLE :: BUF(:), SAVEB(:), SQ(:,:),
+     &                       CSO(:,:), TMP(:,:)
+C
+      CALL DZERO(PMO,NORBT_IN*NORBT_IN)
+      FOUND = .FALSE.
+      IF (LUPROP .LE. 0) THEN
+         CALL GPOPEN(LUPROP,'AOPROPER','UNKNOWN',' ','UNFORMATTED',
+     &               IDUMMY,.FALSE.)
+      END IF
+      ALLOCATE(BUF(NNBASX), SAVEB(NNBASX))
+      REWIND LUPROP
+   10 CONTINUE
+      IF (FNDLB2(LABEL,RTNLBL,LUPROP)) THEN
+         IF (RTNLBL(2) .EQ. 'SYMMETRI') THEN
+            CALL READT(LUPROP,NNBASX,BUF)
+            CALL DCOPY(NNBASX,BUF,1,SAVEB,1)
+            FOUND = .TRUE.
+            GO TO 10
+         END IF
+      END IF
+      CALL GPCLOSE(LUPROP,'KEEP')
+      IF (FOUND) THEN
+         ALLOCATE(SQ(NBAST_IN,NBAST_IN),
+     &            CSO(NBAST_IN,NORBT_IN), TMP(NBAST_IN,NORBT_IN))
+         CALL SAMC_EXPAND_BLOCKED(NBAST_IN,SAVEB,SQ)
+         CSO = 0.0D0
+         DO ISYM = 1, NSYM
+            IF (NBAS(ISYM) .GT. 0 .AND. NORB(ISYM) .GT. 0) THEN
+               DO J = 1, NORB(ISYM)
+                  DO I = 1, NBAS(ISYM)
+                     CSO(IBAS(ISYM) + I, IORB(ISYM) + J) =
+     &                  CMO(ICMO(ISYM) + (J - 1)*NBAS(ISYM) + I)
+                  END DO
+               END DO
+            END IF
+         END DO
+         CALL DGEMM('N','N',NBAST_IN,NORBT_IN,NBAST_IN,1.0D0,SQ,
+     &              NBAST_IN,CSO,NBAST_IN,0.0D0,TMP,NBAST_IN)
+         CALL DGEMM('T','N',NORBT_IN,NORBT_IN,NBAST_IN,1.0D0,CSO,
+     &              NBAST_IN,TMP,NBAST_IN,0.0D0,PMO,NORBT_IN)
+         DEALLOCATE(SQ, CSO, TMP)
+      END IF
+      DEALLOCATE(BUF, SAVEB)
+      RETURN
+      END
+C
+      SUBROUTINE SAMC_FINITE_NUCLEUS_TERM(CMO,DMO,NORBT_IN,NBAST_IN,
+     &                                    E_FIN,WRK,LFREE)
+C     Tr(D (V_Gaussian-nuclei - V_point-nuclei)) of the electron-nucleus
+C     attraction energy: the nuclear attraction
+C     integrals POTENERG (the positive operator) evaluated with the Gaussian nuclear charge
+C     distribution of the job minus the same integrals for point nuclei
+C     (GNUEXP set to zero while they are computed, then restored).
+#include "implicit.h"
+#include "dummy.h"
+#include "priunit.h"
+#include "mxcent.h"
+#include "maxorb.h"
+#include "maxaqn.h"
+#include "gnrinf.h"
+#include "inforb.h"
+#include "inftap.h"
+#include "nuclei.h"
+      INTEGER NORBT_IN, NBAST_IN, LFREE
+      REAL*8  CMO(*), DMO(NORBT_IN,NORBT_IN), E_FIN, WRK(LFREE)
+      REAL*8  GSAVE(MXCENT)
+      LOGICAL FOUND_G, FOUND_P, FNDLAB, ANTSYM
+      INTEGER KSYMP
+      REAL*8, ALLOCATABLE :: VG(:,:), VP(:,:)
+      E_FIN = 0.0D0
+      IF (.NOT. GAUNUC) RETURN
+      ALLOCATE(VG(NORBT_IN,NORBT_IN), VP(NORBT_IN,NORBT_IN))
+C     Gaussian-nucleus integrals: the first POTENERG record on the file
+      CALL SAMC_GET_PRPMO('POTENERG',CMO,VG,KSYMP,ANTSYM,FOUND_G,
+     &                    WRK,LFREE)
+      IF (.NOT. FOUND_G) THEN
+         DEALLOCATE(VG, VP)
+         RETURN
+      END IF
+C     point-nucleus integrals appended as a second POTENERG record
+      DO I = 1, MXCENT
+         GSAVE(I) = GNUEXP(I)
+         GNUEXP(I) = 0.0D0
+      END DO
+      IF (LUPROP .LE. 0) THEN
+         CALL GPOPEN(LUPROP,'AOPROPER','UNKNOWN',' ','UNFORMATTED',
+     &               IDUMMY,.FALSE.)
+      END IF
+      REWIND LUPROP
+      NEWPRP = .NOT. FNDLAB('EOFLABEL',LUPROP)
+      REWIND LUPROP
+      CALL PR1INT('POTENER',WRK,LFREE,IDUMMY,IDUMMY,.FALSE.,.FALSE.,0)
+      DO I = 1, MXCENT
+         GNUEXP(I) = GSAVE(I)
+      END DO
+      CALL SAMC_PROP_LAST_MO('POTENERG',CMO,NORBT_IN,NBAST_IN,VP,
+     &                       FOUND_P,WRK,LFREE)
+      IF (FOUND_P) THEN
+         E_FIN = -(DDOT(NORBT_IN*NORBT_IN,DMO,1,VG,1) -
+     &             DDOT(NORBT_IN*NORBT_IN,DMO,1,VP,1))
+      END IF
+      DEALLOCATE(VG, VP)
+      RETURN
+      END
