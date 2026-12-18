@@ -1103,7 +1103,7 @@ contains
     integer, intent(in) :: iu, n
     real(8), intent(in) :: arr(n)
     integer :: i
-    write(iu, '(5(1X,ES23.15E3))') (arr(i), i = 1, n)
+    write(iu, '(5(1X,ES24.16E3))') (arr(i), i = 1, n)
   end subroutine write_wfx_reals
 
   subroutine write_wfx_ints(iu, n, arr)
@@ -2450,7 +2450,7 @@ contains
       write(iu_wfx, '(A)') '</Number of Perturbations>'
 
       write(iu_wfx, '(A)') '<Net Charge>'
-      write(iu_wfx, '(1X,ES23.15E3)') net_chg
+      write(iu_wfx, '(1X,ES24.16E3)') net_chg
       write(iu_wfx, '(A)') '</Net Charge>'
 
       write(iu_wfx, '(A)') '<Number of Electrons>'
@@ -2495,7 +2495,7 @@ contains
 
       write(iu_wfx, '(A)') '<Nuclear Cartesian Coordinates>'
       do i = 1, n_nuc
-        write(iu_wfx, '(3(1X,ES23.15E3))') nuc_xyz(1, i), nuc_xyz(2, i), nuc_xyz(3, i)
+        write(iu_wfx, '(3(1X,ES24.16E3))') nuc_xyz(1, i), nuc_xyz(2, i), nuc_xyz(3, i)
       end do
       write(iu_wfx, '(A)') '</Nuclear Cartesian Coordinates>'
 
@@ -2545,11 +2545,11 @@ contains
       write(iu_wfx, '(A)') '</Molecular Orbital Primitive Coefficients>'
 
       write(iu_wfx, '(A)') '<Energy = T + Vne + Vee + Vnn>'
-      write(iu_wfx, '(1X,ES23.15E3)') e_tot_ref
+      write(iu_wfx, '(1X,ES24.16E3)') e_tot_ref
       write(iu_wfx, '(A)') '</Energy = T + Vne + Vee + Vnn>'
 
       write(iu_wfx, '(A)') '<Virial Ratio (-V/T)>'
-      write(iu_wfx, '(1X,ES23.15E3)') virial_ref
+      write(iu_wfx, '(1X,ES24.16E3)') virial_ref
       write(iu_wfx, '(A)') '</Virial Ratio (-V/T)>'
 
       !-----------------------------------------------------------------------
@@ -2605,18 +2605,18 @@ contains
       ! AIM-WFX-3.0 block: static E then B, numbers only. The gauge origin of the magnetic
       ! field, the field-gradient components and the sign convention have their own tags.
       write(iu_wfx, '(A)') '<External Electromagnetic Fields>'
-      write(iu_wfx, '(3(1X,ES23.15E3))') e_ext(1), e_ext(2), e_ext(3)
-      write(iu_wfx, '(3(1X,ES23.15E3))') b_ext(1), b_ext(2), b_ext(3)
+      write(iu_wfx, '(3(1X,ES24.16E3))') e_ext(1), e_ext(2), e_ext(3)
+      write(iu_wfx, '(3(1X,ES24.16E3))') b_ext(1), b_ext(2), b_ext(3)
       write(iu_wfx, '(A)') '</External Electromagnetic Fields>'
       if (maxval(abs(b_ext)) > 0.0d0) then
         call samc_get_gagorg(r_gauge_wfx)
         write(iu_wfx, '(A)') '<Field Gauge Origin>'
-        write(iu_wfx, '(3(1X,ES23.15E3))') r_gauge_wfx(1), r_gauge_wfx(2), r_gauge_wfx(3)
+        write(iu_wfx, '(3(1X,ES24.16E3))') r_gauge_wfx(1), r_gauge_wfx(2), r_gauge_wfx(3)
         write(iu_wfx, '(A)') '</Field Gauge Origin>'
       end if
       if (maxval(abs(efg_ext)) > 0.0d0) then
         write(iu_wfx, '(A)') '<AIM External Field Gradient>'
-        write(iu_wfx, '(6(1X,ES23.15E3))') efg_ext(1), efg_ext(2), efg_ext(3), &
+        write(iu_wfx, '(6(1X,ES24.16E3))') efg_ext(1), efg_ext(2), efg_ext(3), &
                                            efg_ext(4), efg_ext(5), efg_ext(6)
         write(iu_wfx, '(A)') '</AIM External Field Gradient>'
       end if
@@ -2668,7 +2668,7 @@ contains
           else
             write(st_label, '(A,I0)') 'KR', i
           end if
-          write(iu_wfx, '(1X,I6,1X,I6,1X,I6,1X,ES23.15E3,1X,ES23.15E3,2X,A)') &
+          write(iu_wfx, '(1X,I6,1X,I6,1X,I6,1X,ES24.16E3,1X,ES24.16E3,2X,A)') &
             i, mult_ref, 1, kr_weights(i), &
             kr_state_etot(i) - dot_product(dipnuc, e_ext), trim(st_label)
         end do
@@ -2682,13 +2682,13 @@ contains
           else
             write(st_label, '(A,I0,A,I0)') 'M', sa_state_spin(i), '_', sa_state_root(i)
           end if
-          write(iu_wfx, '(1X,I6,1X,I6,1X,I6,1X,ES23.15E3,1X,ES23.15E3,2X,A)') &
+          write(iu_wfx, '(1X,I6,1X,I6,1X,I6,1X,ES24.16E3,1X,ES24.16E3,2X,A)') &
             i, sa_state_spin(i), sa_state_sym(i), sa_state_w(i), &
             sa_state_etot(i) - dot_product(dipnuc, e_ext), trim(st_label)
         end do
       else
         write(iu_wfx, '(1X,I10)') 1
-        write(iu_wfx, '(1X,I6,1X,I6,1X,I6,1X,ES23.15E3,1X,ES23.15E3,2X,A)') &
+        write(iu_wfx, '(1X,I6,1X,I6,1X,I6,1X,ES24.16E3,1X,ES24.16E3,2X,A)') &
           1, mult_ref, max(1, lsym_std), 1.0d0, e_tot_ref, 'S1'
       end if
       write(iu_wfx, '(A)') '</State Ensemble Metadata>'
@@ -2930,14 +2930,14 @@ contains
       write(iu_wfx, '(A)') '<State Interaction Matrix Elements>'
       if (is_kr_mode .and. krrsp_ready .and. krrsp_nsime > 0) then
         do i = 1, krrsp_nsime
-          write(iu_wfx, '(1X,I6,1X,I6,2X,A20,4(1X,ES23.15E3))') &
+          write(iu_wfx, '(1X,I6,1X,I6,2X,A20,4(1X,ES24.16E3))') &
             krrsp_sime_bra(i), krrsp_sime_ket(i), krrsp_sime_op(i), &
             krrsp_sime_val(1, i), krrsp_sime_val(2, i), &
             krrsp_sime_val(3, i), krrsp_sime_val(4, i)
         end do
       else if (rsp_samc_ready .and. rsp_nsime > 0) then
         do i = 1, rsp_nsime
-          write(iu_wfx, '(1X,I6,1X,I6,2X,A20,4(1X,ES23.15E3))') &
+          write(iu_wfx, '(1X,I6,1X,I6,2X,A20,4(1X,ES24.16E3))') &
             rsp_sime_bra(i), rsp_sime_ket(i), rsp_sime_op(i), &
             rsp_sime_val(1, i), rsp_sime_val(2, i), &
             rsp_sime_val(3, i), rsp_sime_val(4, i)
@@ -3092,7 +3092,7 @@ contains
       if (rsp_lr_ready .and. rsp_nlr > 0) then
         do i = 1, rsp_nlr
           write(iu_wfx, '(A)') '<LR Block>'
-          write(iu_wfx, '(1X,A8,2(1X,ES23.15E3),2X,A8)') &
+          write(iu_wfx, '(1X,A8,2(1X,ES24.16E3),2X,A8)') &
             rsp_lr_pert(i), rsp_lr_omega(i), rsp_lr_gamma(i), rsp_lr_part(i)
           k = 0
           do p_i = 1, norbt
@@ -3114,7 +3114,7 @@ contains
         ! label of the Hamiltonian actually used: 2C-[DKH-]BP1E, 2C-[DKH-]MNFSO,
         ! or 2C-[DKH-]SF for .SOSCAL 0 (DKH- only with .DOUGLAS-KROLL)
         write(iu_wfx, '(A)') '<Relativistic Hamiltonian>'
-        write(iu_wfx, '(1X,A,2X,ES23.15E3)') trim(kr_hamiltonian_label()), kr_c_au
+        write(iu_wfx, '(1X,A,2X,ES24.16E3)') trim(kr_hamiltonian_label()), kr_c_au
         write(iu_wfx, '(A)') '</Relativistic Hamiltonian>'
 
         write(iu_wfx, '(A)') '<Kramers Symmetry Mode>'

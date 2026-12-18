@@ -2361,8 +2361,8 @@ The file is written in the working directory of the \dalton\ executable, which i
 when the \verb|dalton| script is used. It is not included in the \verb|tar.gz| archive and is removed with
 the scratch directory, so retrieve it, for example, with \verb|dalton -get "DALTON.wfx" ...| (copied to the
 working directory as \verb|<output name>.DALTON.wfx|), or give an absolute path with \Key{WFXFILE}.
-All numbers are written five per line (format \verb|ES23.15E3| for reals, \verb|I10| for integers), and
-matrices are written row by row.
+All numbers are written five per line (format \verb|ES24.16E3| for reals, 17 significant digits, so a real reads back to the
+same double; \verb|I10| for integers), and matrices are written row by row.
 
 The file begins with the sections of the standard \verb|.wfx| format, from \verb|<Title>| to
 \verb|<Virial Ratio (-V/T)>|, including \verb|<Model>| (\verb|RHF|, \verb|ROHF|, \verb|DFT|, \verb|HF-srDFT|, \verb|MCSCF|, \verb|SA-CASSCF|,

@@ -230,7 +230,7 @@ contains
       write(iu, '(A)') ' GAUSSIAN'
       write(iu, '(A)') '</Nuclear Charge Distribution>'
       write(iu, '(A)') '<Nuclear Gaussian Exponents>'
-      write(iu, '(5(1X,ES23.15E3))') (gexp(i), i = 1, n_nuc)
+      write(iu, '(5(1X,ES24.16E3))') (gexp(i), i = 1, n_nuc)
       write(iu, '(A)') '</Nuclear Gaussian Exponents>'
     end if
 
@@ -259,7 +259,7 @@ contains
     else
       write(iu, '(A)') ' XC NONE'
     end if
-    write(iu, '(A,ES23.15E3)') ' HF_EXCHANGE_FRACTION ', op%hfx
+    write(iu, '(A,ES24.16E3)') ' HF_EXCHANGE_FRACTION ', op%hfx
     write(iu, '(A)') '</AIM Native Environment>'
   end subroutine aim_write_operator_record
 
@@ -415,7 +415,7 @@ contains
     write(iu, '(A)') '</AIM RDM Function Count>'
     write(iu, '(A)') '<AIM RDM Coefficients Real>'
     do p = 1, n_prim
-      write(iu, '(5(1X,ES23.15E3))') (c_prim(p, q), q = 1, norbt)
+      write(iu, '(5(1X,ES24.16E3))') (c_prim(p, q), q = 1, norbt)
     end do
     write(iu, '(A)') '</AIM RDM Coefficients Real>'
     write(iu, '(A)') '</AIM RDM Basis Map>'
@@ -455,22 +455,22 @@ contains
       end if
       call int_tag('AIM RDM Has Trace', 1)
       write(iu, '(A)') '<AIM RDM Trace>'
-      write(iu, '(1X,ES23.15E3,1X,ES23.15E3)') tr_val, 0.0d0
+      write(iu, '(1X,ES24.16E3,1X,ES24.16E3)') tr_val, 0.0d0
       write(iu, '(A)') '</AIM RDM Trace>'
       call int_tag('AIM RDM Has Expected Trace', 1)
       write(iu, '(A)') '<AIM RDM Expected Trace>'
-      write(iu, '(1X,ES23.15E3,1X,ES23.15E3)') dble(n_elec), 0.0d0
+      write(iu, '(1X,ES24.16E3,1X,ES24.16E3)') dble(n_elec), 0.0d0
       write(iu, '(A)') '</AIM RDM Expected Trace>'
       call real_tag('AIM RDM Trace Tolerance', 1.0d-8)
       call int_tag('AIM RDM Trace Verified', merge(1, 0, abs(tr_val - dble(n_elec)) <= 1.0d-8))
       write(iu, '(A)') '<AIM RDM Real Values>'
       if (i <= n_states) then
         do p = 1, norbt
-          write(iu, '(5(1X,ES23.15E3))') (dmo_roots(p, q, i), q = 1, norbt)
+          write(iu, '(5(1X,ES24.16E3))') (dmo_roots(p, q, i), q = 1, norbt)
         end do
       else
         do p = 1, norbt
-          write(iu, '(5(1X,ES23.15E3))') (d_ens(p, q), q = 1, norbt)
+          write(iu, '(5(1X,ES24.16E3))') (d_ens(p, q), q = 1, norbt)
         end do
       end if
       write(iu, '(A)') '</AIM RDM Real Values>'
@@ -503,7 +503,7 @@ contains
       character(len=*), intent(in) :: tag
       real(8), intent(in) :: v
       write(iu, '(A)') '<' // tag // '>'
-      write(iu, '(1X,ES23.15E3)') v
+      write(iu, '(1X,ES24.16E3)') v
       write(iu, '(A)') '</' // tag // '>'
     end subroutine real_tag
     subroutine link_block(rid, rank, kind, ordinal, storage)
