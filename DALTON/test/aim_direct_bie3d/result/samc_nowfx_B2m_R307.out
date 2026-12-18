@@ -27,26 +27,26 @@
      
        K. Aidas, C. Angeli, K. L. Bak, V. Bakken,
        R. Bast, L. Boman, O. Christiansen, R. Cimiraglia,
-       S. Coriani, P. Dahle, E. K. Dalskov, U. Ekstroem,
-       T. Enevoldsen, J. J. Eriksen, P. Ettenhuber, B. Fernandez,
+       S. Coriani, P. Dahle, E. K. Dalskov, U. Ekström,
+       T. Enevoldsen, J. J. Eriksen, P. Ettenhuber, B. Fernández,
        L. Ferrighi, H. Fliegl, L. Frediani, K. Hald, A. Halkier,
-       C. Haettig, H. Heiberg, T. Helgaker, A. C. Hennum,
-       H. Hettema, E. Hjertenaes, S. Hoest, I.-M. Hoeyvik,
-       M. F. Iozzi, B. Jansik, H. J. Aa. Jensen, D. Jonsson,
-       P. Joergensen, J. Kauczor, S. Kirpekar,
-       T. Kjaergaard, W. Klopper, S. Knecht, R. Kobayashi, H. Koch,
+       C. Hättig, H. Heiberg, T. Helgaker, A. C. Hennum,
+       H. Hettema, E. Hjertenæs, S. Høst, I.-M. Høyvik,
+       M. F. Iozzi, B. Jansík, H. J. Aa. Jensen, D. Jonsson,
+       P. Jørgensen, J. Kauczor, S. Kirpekar,
+       T. Kjærgaard, W. Klopper, S. Knecht, R. Kobayashi, H. Koch,
        J. Kongsted, A. Krapp, K. Kristensen, A. Ligabue,
-       O. B. Lutnaes, J. I. Melo, K. V. Mikkelsen, R. H. Myhre,
+       O. B. Lutnæs, J. I. Melo, K. V. Mikkelsen, R. H. Myhre,
        C. Neiss, C. B. Nielsen, P. Norman, J. Olsen,
        J. M. H. Olsen, A. Osted, M. J. Packer, F. Pawlowski,
        T. B. Pedersen, P. F. Provasi, S. Reine, Z. Rinkevicius,
-       T. A. Ruden, K. Ruud, V. Rybkin, P. Salek, C. C. M. Samson,
-       A. Sanchez de Meras, T. Saue, S. P. A. Sauer,
-       B. Schimmelpfennig, K. Sneskov, A. H. Steindal,
-       K. O. Sylvester-Hvid, P. R. Taylor, A. M. Teale,
-       E. I. Tellgren, D. P. Tew, A. J. Thorvaldsen, L. Thoegersen,
-       O. Vahtras, M. A. Watson, D. J. D. Wilson, M. Ziolkowski
-       and H. Agren,
+       T. A. Ruden, K. Ruud, V. V. Rybkin, P. Sałek,
+       C. C. M. Samson, A. Sánchez de Merás, T. Saue,
+       S. P. A. Sauer, B. Schimmelpfennig, K. Sneskov,
+       A. H. Steindal, K. O. Sylvester-Hvid, P. R. Taylor,
+       A. M. Teale, E. I. Tellgren, D. P. Tew, A. J. Thorvaldsen,
+       L. Thøgersen, O. Vahtras, M. A. Watson, D. J. D. Wilson,
+       M. Ziolkowski and H. Ågren,
        "The Dalton quantum chemistry program system",
        WIREs Comput. Mol. Sci. 2014, 4:269-284 (doi: 10.1002/wcms.1172)
      
@@ -158,14 +158,14 @@
   Hans Agren,                  KTH Stockholm,             Sweden      (SIRIUS module, RESPONS, MC-SCRF solvation)
  --------------------------------------------------------------------------------
 
-     Date and time (Linux)  : Fri Dec  4 20:55:32 2026
+     Date and time (Linux)  : Fri Dec 18 10:34:15 2026
      Host name              : omarchy                                 
 
  * Work memory size             :  2048000000 = 15.259 gigabytes.
 
  * Directories for basis set searches:
-   1) /home/ecbrown/src/dalton/build_ecbrown/test/aim_direct_iqa3d
-   2) /home/ecbrown/src/dalton/build_ecbrown/basis
+   1) /home/ecbrown/src/dalton/build_aim002/test/aim_direct_bie3d
+   2) /home/ecbrown/src/dalton/build_aim002/basis
 
 
 Compilation information
@@ -173,7 +173,7 @@ Compilation information
 
  Who compiled             | ecbrown
  Host                     | omarchy
- System                   | Linux-7.2.15-1-omarchy
+ System                   | Linux-7.3.6-11-omarchy
  CMake generator          | Unix Makefiles
  Processor                | x86_64
  64-bit integers          | OFF
@@ -184,10 +184,12 @@ Compilation information
  C compiler version       | gcc (GCC) 16.2.1 20260810
  C++ compiler             | /usr/bin/mpicxx
  C++ compiler version     | unknown
+ BLAS                     | /usr/lib/libopenblas.so
+ LAPACK                   | /usr/lib/libopenblas.so;-lm;-ldl
  Static linking           | OFF
- Last Git revision        | d7402df1725da12cd3ff41469bd019fb498aa3bd
- Git branch               | ecbrown
- Configuration time       | 2026-12-04 20:43:58.920159
+ Last Git revision        | 3e78fe3ee7aee630b68c303c648aedc5b65da14a
+ Git branch               | aim
+ Configuration time       | 2026-12-18 10:14:21.436137
 
  * Sequential calculation.
 
@@ -229,7 +231,7 @@ Compilation information
 **RESPONSE
 .SAMCRSP
 **AIM
-.WFX
+.NOWFX
 .DIRECT
 .QTHREADS
  2
@@ -281,7 +283,7 @@ B2     0.000000000000     0.000000000000     1.535000000000
   Number of symmetry independent centers:    2
   Number of basis sets to read;    2
   Basis set file used for this atomic type with Z =   5 :
-     "/home/ecbrown/src/dalton/build_ecbrown/basis/cc-pVDZ"
+     "/home/ecbrown/src/dalton/build_aim002/basis/cc-pVDZ"
 
 
                       SYMADD: Addition of symmetry requested
@@ -365,8 +367,8 @@ B2     5 :      0.00000000     0.00000000     1.53500000  Isotope  1
                        Total mass:    22.018610 amu
                        Natural abundance:  64.160 %
 
- Center-of-mass coordinates (a.u.):    0.000000    0.000000    0.000000
- Center-of-mass coordinates (Angs):    0.000000    0.000000    0.000000
+ Center-of-mass coordinates (a.u.):    0.000000    0.000000   -0.000000
+ Center-of-mass coordinates (Angs):    0.000000    0.000000   -0.000000
 
 
   Atoms and basis sets
@@ -566,10 +568,10 @@ B2     5 :      0.00000000     0.00000000     1.53500000  Isotope  1
 
  Calculation of one- and two-electron Hamiltonian integrals.
 
- Center of mass  (bohr):      0.000000000000      0.000000000000      0.000000000000
+ Center of mass  (bohr):      0.000000000000      0.000000000000     -0.000000000000
  Operator center (bohr):      0.000000000000      0.000000000000      0.000000000000
- Gauge origin    (bohr):      0.000000000000      0.000000000000      0.000000000000
- Dipole origin   (bohr):      0.000000000000      0.000000000000      0.000000000000
+ Gauge origin    (bohr):      0.000000000000      0.000000000000     -0.000000000000
+ Dipole origin   (bohr):      0.000000000000      0.000000000000     -0.000000000000
 
 Calculation of 2-electron integrals are postponed until they are needed.
 
@@ -586,8 +588,8 @@ Calculation of 2-electron integrals are postponed until they are needed.
                     All dipole components are zero by symmetry
 
 
-  Total CPU  time used in HERMIT:   0.01 seconds
-  Total wall time used in HERMIT:   0.01 seconds
+  Total CPU  time used in HERMIT:   0.00 seconds
+  Total wall time used in HERMIT:   0.00 seconds
 
 
                         .----------------------------------.
@@ -632,7 +634,7 @@ Calculation of 2-electron integrals are postponed until they are needed.
  **********************************************************************
 
  
-     Date and time (Linux)  : Fri Dec  4 20:55:32 2026
+     Date and time (Linux)  : Fri Dec 18 10:34:15 2026
      Host name              : omarchy                                 
 
  Title lines from ".mol" input file:
@@ -765,7 +767,7 @@ Calculating AOSUPINT
       Virial theorem: -V/T =      1.995956
 @    MULPOP   B2  _1 -1.00; B2  _2 -1.00; 
  -----------------------------------------------------------------------------
-@  9    -48.8381003823        2.44816D-06   -3.08D-11    8
+@  9    -48.8381003823        2.44815D-06   -3.08D-11    8
 
 @ *** DIIS converged in   9 iterations !
 @     Converged SCF energy, gradient:    -48.838100382288    2.45D-06
@@ -831,7 +833,7 @@ Calculating AOSUPINT
 --------------------------------------------------------------------------------
 
 
- CPU and wall time for SCF :       0.020       0.027
+ CPU and wall time for SCF :       0.006       0.006
 
 
  ====================================================================
@@ -839,15 +841,15 @@ Calculating AOSUPINT
    Groups:   2   Total roots:   2   Orbital rotations:    36   Threshold:  1.00D-10
  ====================================================================
 
- 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.003       0.003
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.002       0.002
 
- Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.001
+ Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.000
 
  --- SA-MCSCF Macro   1 :  E_SA =      -49.146882115944   ||g_orb^SA|| =  2.89650D-01
      State  1 (sym= 2 B3u, 2S+1= 2, w=  0.50000) :  E =    -49.146882115944
      State  2 (sym= 3 B2u, 2S+1= 2, w=  0.50000) :  E =    -49.146882115944
 
- 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.003       0.005
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.002       0.002
 
  Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.001
 
@@ -855,7 +857,7 @@ Calculating AOSUPINT
      State  1 (sym= 2 B3u, 2S+1= 2, w=  0.50000) :  E =    -49.194195619200
      State  2 (sym= 3 B2u, 2S+1= 2, w=  0.50000) :  E =    -49.194195619200
 
- 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.003       0.005
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.002       0.003
 
  Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.001
 
@@ -863,15 +865,15 @@ Calculating AOSUPINT
      State  1 (sym= 2 B3u, 2S+1= 2, w=  0.50000) :  E =    -49.213781711642
      State  2 (sym= 3 B2u, 2S+1= 2, w=  0.50000) :  E =    -49.213781711642
 
- 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.003       0.003
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.001       0.002
 
- Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.003
+ Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.000
 
  --- SA-MCSCF Macro   4 :  E_SA =      -49.217523957739   ||g_orb^SA|| =  2.51308D-02
      State  1 (sym= 2 B3u, 2S+1= 2, w=  0.50000) :  E =    -49.217523957739
      State  2 (sym= 3 B2u, 2S+1= 2, w=  0.50000) :  E =    -49.217523957739
 
- 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.003       0.004
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.001       0.001
 
  Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.001
 
@@ -879,17 +881,17 @@ Calculating AOSUPINT
      State  1 (sym= 2 B3u, 2S+1= 2, w=  0.50000) :  E =    -49.217910225026
      State  2 (sym= 3 B2u, 2S+1= 2, w=  0.50000) :  E =    -49.217910225026
 
- 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.003       0.003
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.002       0.003
 
- Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.002
+ Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.001
 
  --- SA-MCSCF Macro   6 :  E_SA =      -49.217910944259   ||g_orb^SA|| =  2.00236D-06
      State  1 (sym= 2 B3u, 2S+1= 2, w=  0.50000) :  E =    -49.217910944259
      State  2 (sym= 3 B2u, 2S+1= 2, w=  0.50000) :  E =    -49.217910944259
 
- 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.003       0.003
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.001       0.002
 
- Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.001
+ Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.000
 
  --- SA-MCSCF Macro   7 :  E_SA =      -49.217910944263   ||g_orb^SA|| =  1.88218D-09
      State  1 (sym= 2 B3u, 2S+1= 2, w=  0.50000) :  E =    -49.217910944263
@@ -899,7 +901,7 @@ Calculating AOSUPINT
 
  Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.000
 
- --- SA-MCSCF Macro   8 :  E_SA =      -49.217910944263   ||g_orb^SA|| =  1.95346D-12
+ --- SA-MCSCF Macro   8 :  E_SA =      -49.217910944263   ||g_orb^SA|| =  1.95141D-12
      State  1 (sym= 2 B3u, 2S+1= 2, w=  0.50000) :  E =    -49.217910944263
      State  2 (sym= 3 B2u, 2S+1= 2, w=  0.50000) :  E =    -49.217910944263
 
@@ -910,7 +912,7 @@ Calculating AOSUPINT
  ====================================================================
 @  SA-MCSCF converged in   8 macro iterations (   64 Hessian-vector products).
 @  Final State-Averaged MCSCF energy :      -49.217910944263
-@  Final SA orbital gradient norm    :    1.95953726D-12
+@  Final SA orbital gradient norm    :    1.95089368D-12
 
 @  State   Group   Sym   Irrep   2S+1     Weight        Total Energy (au)      Excitation (eV)
 @    1       1     2     B3u      2   0.500000        -49.217910944263        0.000000
@@ -1024,7 +1026,7 @@ Calculating AOSUPINT
 --------------------------------------------------------------------------------
 
 
- CPU and wall time for MCSCF :       3.809       4.398
+ CPU and wall time for MCSCF :       1.988       2.001
 
 
                      .----------------------------------------.
@@ -1033,7 +1035,7 @@ Calculating AOSUPINT
 
 
  
-     Date and time (Linux)  : Fri Dec  4 20:55:37 2026
+     Date and time (Linux)  : Fri Dec 18 10:34:17 2026
      Host name              : omarchy                                 
 
  INFO: No statistics found on SIRIUS.ITINFO file.
@@ -1058,7 +1060,7 @@ Calculating AOSUPINT
 @    Final gradient norm:           0.000000000002
 
  
-     Date and time (Linux)  : Fri Dec  4 20:55:37 2026
+     Date and time (Linux)  : Fri Dec 18 10:34:17 2026
      Host name              : omarchy                                 
 
  Occupancies of natural orbitals
@@ -1134,7 +1136,7 @@ B2  _2 3d1+    0.0000    0.0000    0.0000    0.0000    0.0037    0.0000    0.000
 
       End of orbital population output
 
-File label for MO orbitals:   4Dec26   (SAMC)  
+File label for MO orbitals:  18Dec26   (SAMC)  
 
  (Only coefficients > 0.0100 are printed.)
 
@@ -1143,12 +1145,12 @@ File label for MO orbitals:   4Dec26   (SAMC)
 
     Orbital         1        2        3        4        5        6        7
    1 B2  :1s     0.7074   0.0182  -0.0253   0.0650  -0.4395  -0.0000   0.4231
-   2 B2  :1s    -0.0032  -0.6096  -0.2982   0.1708  -2.2197  -0.0000   1.6701
+   2 B2  :1s    -0.0032  -0.6096  -0.2982   0.1708  -2.2197   0.0000   1.6701
    3 B2  :1s    -0.0003   0.0994  -0.0764   0.0921   2.2424   0.0000  -1.3510
-   4 B2  :2pz    0.0021   0.2503  -0.7021  -0.8642  -0.1857  -0.0000  -0.4975
-   5 B2  :2pz   -0.0009  -0.0902   0.0658   1.4151   0.1036   0.0000   0.8127
+   4 B2  :2pz    0.0021   0.2503  -0.7021  -0.8642  -0.1857   0.0000  -0.4975
+   5 B2  :2pz   -0.0009  -0.0902   0.0658   1.4151   0.1036  -0.0000   0.8127
    6 B2  :3d0   -0.0000  -0.0152  -0.0096   0.0146  -0.0963  -0.0000  -0.8816
-   7 B2  :3d2+  -0.0000  -0.0000   0.0000  -0.0000   0.0000  -0.6459   0.0000
+   7 B2  :3d2+  -0.0000  -0.0000  -0.0000  -0.0000   0.0000  -0.6459   0.0000
 
  Molecular orbitals for symmetry species 2  (B3u)
  ------------------------------------------------
@@ -1176,13 +1178,13 @@ File label for MO orbitals:   4Dec26   (SAMC)
  ------------------------------------------------
 
     Orbital         1        2        3        4        5        6        7
-   1 B2  :1s     0.7082   0.0031  -0.1851  -0.1276   0.6626  -0.0000   0.1849
-   2 B2  :1s     0.0029  -0.5796  -1.3473  -0.3110   2.9327  -0.0000   0.9385
-   3 B2  :1s    -0.0101   0.0661   0.1195   4.3268  -7.5983   0.0000   2.4507
-   4 B2  :2pz   -0.0017  -0.2921   0.9868   0.6107   0.4920  -0.0000  -1.8577
-   5 B2  :2pz    0.0031  -0.1103   0.0998  -2.9718   2.1562  -0.0000  -0.4664
-   6 B2  :3d0    0.0001   0.0014   0.1015   0.3188  -0.0644   0.0000   1.2208
-   7 B2  :3d2+   0.0000   0.0000   0.0000  -0.0000  -0.0000  -0.7899   0.0000
+   1 B2  :1s     0.7082   0.0031  -0.1851   0.1276   0.6626  -0.0000   0.1849
+   2 B2  :1s     0.0029  -0.5796  -1.3473   0.3110   2.9327  -0.0000   0.9385
+   3 B2  :1s    -0.0101   0.0661   0.1195  -4.3268  -7.5983   0.0000   2.4507
+   4 B2  :2pz   -0.0017  -0.2921   0.9868  -0.6107   0.4920   0.0000  -1.8577
+   5 B2  :2pz    0.0031  -0.1103   0.0998   2.9718   2.1562  -0.0000  -0.4664
+   6 B2  :3d0    0.0001   0.0014   0.1015  -0.3188  -0.0644   0.0000   1.2208
+   7 B2  :3d2+  -0.0000   0.0000  -0.0000   0.0000   0.0000   0.7899  -0.0000
 
  Molecular orbitals for symmetry species 6  (B2g)
  ------------------------------------------------
@@ -1353,11 +1355,11 @@ POPANA: Occupation of active orbitals:
                Total dipole moment (a.u.)  =   0.000000
                Total dipole moment (Debye) =   0.000000
 
-  Total CPU  time used in SIRIUS :   3.83 seconds
-  Total wall time used in SIRIUS :   4.43 seconds
+  Total CPU  time used in SIRIUS :   2.00 seconds
+  Total wall time used in SIRIUS :   2.01 seconds
 
  
-     Date and time (Linux)  : Fri Dec  4 20:55:37 2026
+     Date and time (Linux)  : Fri Dec 18 10:34:17 2026
      Host name              : omarchy                                 
 
 
@@ -1391,9 +1393,9 @@ POPANA: Occupation of active orbitals:
 
 
 
- MCSCF energy         :      -49.217910944263089
+ MCSCF energy         :      -49.217910944263096
  -- inactive part     :      -49.181906019200149
- --   active part     :       -8.179327400632971
+ --   active part     :       -8.179327400632978
  -- nuclear repulsion :        8.143322475570033
 
 
@@ -1433,9 +1435,9 @@ Calculating AOSUPINT
      (Precalculated AO two-electron integrals are transformed to P-supermatrix elements.
       Threshold for discarding integrals :  1.00D-12 )
 
-@    1     2    2.9071D-02    6.0505D-14     0.0000000000     0.0000000000   11.00000000
-@    2     2    2.9071D-02    7.2470D-14     0.0000000000     0.0000000000   11.00000000
-@  Z-Vector ensemble consistency max|sum_K w_K D_rel^(K) - D_SA| =   8.85724D-13
+@    1     2    2.9071D-02    5.9957D-14     0.0000000000     0.0000000000   11.00000000
+@    2     2    2.9071D-02    5.9906D-14     0.0000000000     0.0000000000   11.00000000
+@  Z-Vector ensemble consistency max|sum_K w_K D_rel^(K) - D_SA| =   8.82780D-13
 
 @  Same-Spin State-Interaction Transition Moments (au) & Oscillator Strengths:
 @   Bra  Ket  2S+1     dE (au)        |mu_IJ|        f_len          f_vel
@@ -1455,8 +1457,8 @@ Calculating AOSUPINT
 @    omega (au)      alpha_xx        alpha_yy        alpha_zz       alpha_iso
 @     0.000000      3.30547381      3.30547381    107.20669301     37.93921354
 
-  Total CPU  time used in RESPONSE:   1.72 seconds
-  Total wall time used in RESPONSE:   1.74 seconds
+  Total CPU  time used in RESPONSE:   0.79 seconds
+  Total wall time used in RESPONSE:   0.79 seconds
 
 
                    .-------------------------------------------.
@@ -1465,22 +1467,20 @@ Calculating AOSUPINT
 
 
 
-                 .------------------------------------------------.
-                 | Starting in AIM & Expanded WFX Section (AIM) |
-                 `------------------------------------------------'
+                  .----------------------------------------------.
+                  | Starting in AIM & Expanded WFX Section (AIM) |
+                  `----------------------------------------------'
 
 
 
  ====================================================================
-   DALTON Native External-Field AIM & PGA-WFX-2.0 Exporter (**AIM)
+   DALTON Native External-Field AIM & AIM-WFX-3.0 Exporter (**AIM)
  ====================================================================
 
 @  AIM Primitive Unfolding: N_nuc =   2   N_prim(Cartesian) =   54   N_MO =  28
 @  AIM SO overlap check    max|T^T S_raw T - S_HERMIT| =   2.66454D-15
-@  AIM WFX orthonormality  max|<phi_p|phi_q> - delta_pq| =   1.09246D-13
+@  AIM WFX orthonormality  max|<phi_p|phi_q> - delta_pq| =   1.12355D-13
 @  AIM Target State    : gauge-invariant ensemble average over  2 SA-MCSCF states
-
-@  PGA-WFX-2.0 file written to: DALTON.wfx
 
 @  AIM (3,-1) Bond Critical Points Found:  1:
 @  BCP  Pair       r_b (x, y, z) [Bohr]             r_A      r_B       rho(r_b)     lap_rho(r_b)   ellip
@@ -1488,43 +1488,42 @@ Calculating AOSUPINT
 
 @  Dynamic IAS Wall-Breathing u_n^(1)(omega) = -(grad_rho^(1).n)/|grad_rho^(0)|:
 @  BCP  Pert   omega (au)     u_n,BCP^(1) = -d_n rho^(1)/lam_3     u_n,IAS-ring^(1)
-@   1  EX      0.000000               -0.0000000000             -100.8821723601
-@   1  EY      0.000000               -0.0000000000               -0.0000000000
-@   1  EZ      0.000000               18.3837956405               -0.0000000000
+@   1  EX      0.000000               -0.0000000000                0.0000000000
+@   1  EY      0.000000               -0.0000000000             -100.8821723601
+@   1  EZ      0.000000               18.3837956405                0.0000000000
 
  --------------------------------------------------------------------
-@  AIM In-Memory C17 Engine (linalg_tier= 0, grid= 36x 36x 72, threads= 2)
-@  AIM Raw-Prim Orthonorm. max|C S C^T - I| =   9.32687D-14   Disk-Free(.NOWFX) =F
+@  AIM In-Memory C17 Engine (linalg_tier= 2, adaptive quadrature, threads= 2)
+@  AIM Raw-Prim Orthonorm. max|C S C^T - I| =   7.97140D-14   Disk-Free(.NOWFX) =T
 @  AIM Active 2-RDM Cumulant: N_inact =   2   N_act =   8   Tr(P2_act) =   42.0000000000
 @  AIM Topology (n, b, r, c) =   2   1   0   0   Euler (n-b+r-c) =  1
-@  AIM (3,-1) BCP r_b =   0.000000   0.000000  -0.000000  rho =   0.11872992  lap =  -0.14866458  ellip =  0.000D+00  r_K =  4.02D-11
+@  AIM (3,-1) BCP r_b =   0.000000   0.000000   0.000000  rho =   0.11872992  lap =  -0.14866458  ellip =  2.220D-16  r_K =  4.02D-11
 
-@  AIM Atomic Basins & 3D Punctured-Maxwell IQA Decomposition (au):
-@  Atom       N(Omega_A)        Q(Omega_A)       M_1z(Omega_A)      G(Omega_A)        L(Omega_A)       V_IQA(Omega_A)     E_IQA(Omega_A)
-@  1 B2        5.4999996758     -0.4999996758     -0.5057726981     24.6259504646     -0.0000000054    -49.2348771508    -24.6089266862
-@  2 B2        5.4999996758     -0.4999996758      0.5057726981     24.6259504646     -0.0000000054    -49.2348771508    -24.6089266862
-@  AIM Sum_A N(Omega_A)  =   10.999999351672   N_elec =   11   dN =  -6.48328D-07
-@  AIM Sum_A Q(Omega_A)  =   -0.999999351672   Sum_A L =  -1.08334D-08   max|L| =   5.41672D-09
-@  AIM Sum_A G(Omega_A)  =   49.251900929198   Sum_A V_IQA(Omega_A) =  -98.469754301670
-@  AIM Sum_A E_IQA(A)    =  -49.217853372472   E_ref(Dalton) =  -49.217910944263   dE_IQA =   5.75718D-05
+@  AIM Atomic Basins & 3D Punctured-Maxwell Basin Interaction Energies (au):
+@  Atom       N(Omega_A)        Q(Omega_A)       M_1z(Omega_A)      G(Omega_A)        L(Omega_A)       V_BIE(Omega_A)     E_BIE(Omega_A)
+@  1 B2        5.5000000007     -0.5000000007     -0.5057721994     24.6259505772     -0.0000000001    -49.2348778940    -24.6089273168
+@  2 B2        5.5000000007     -0.5000000007      0.5057721994     24.6259505772     -0.0000000001    -49.2348778940    -24.6089273168
+@  AIM Sum_A N(Omega_A)  =   11.000000001461   N_elec =   11   dN =   1.46080D-09
+@  AIM Sum_A Q(Omega_A)  =   -1.000000001461   Sum_A L =  -1.08827D-10   max|L| =   5.44134D-11
+@  AIM Sum_A G(Omega_A)  =   49.251901154323   Sum_A V_BIE(Omega_A) =  -98.469755787960
+@  AIM Sum_A E_BIE(A)    =  -49.217854633637   E_ref(Dalton) =  -49.217910944263   dE_BIE =   5.63106D-05
 @  AIM Basin Convergence (tol_N = 5.0D-05 e, tol_E = 3.0D-04 Ha, max. 400000 rays/atom):
 @  Atom  Conv   AngErr N    AngErr E    RadErr N    RadErr L    RadErr E   BadPanels      Rays
-@   1  T    4.56D-07    6.94D-05    3.51D-07    1.39D-06    8.55D-07           0      5130
-@   2  T    4.56D-07    6.94D-05    3.51D-07    1.39D-06    8.55D-07           0      5130
+@   1  T    6.17D-07    6.92D-05    3.51D-07    1.39D-06    8.55D-07           0      5340
+@   2  T    6.17D-07    6.92D-05    3.51D-07    1.39D-06    8.55D-07           0      5340
 @  AIM: all atomic basins met the angular tolerances
-@  AIM In-Memory vs WFX  : fmt = AIM-WFX-3.0   max|dN| =   0.00000D+00   max|dE_IQA| =   3.55271D-15
  --------------------------------------------------------------------
  ====================================================================
 
 
 
-                   .-------------------------------------------.
-                   | End of AIM & Expanded WFX Section (AIM) |
-                   `-------------------------------------------'
+                    .-----------------------------------------.
+                    | End of AIM & Expanded WFX Section (AIM) |
+                    `-----------------------------------------'
 
-  Total CPU  time used in DALTON: 17 minutes 10 seconds
-  Total wall time used in DALTON: 12 minutes 25 seconds
+  Total CPU  time used in DALTON:  3 minutes 27 seconds
+  Total wall time used in DALTON:  1 minute  46 seconds
 
  
-     Date and time (Linux)  : Fri Dec  4 21:07:57 2026
+     Date and time (Linux)  : Fri Dec 18 10:36:01 2026
      Host name              : omarchy                                 

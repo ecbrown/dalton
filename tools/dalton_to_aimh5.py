@@ -644,7 +644,7 @@ def _populate_mol_group(mol_root: h5py.Group, parsed: Dict[str, Any], compute_ov
     _put_str_scalar(gaim, "status", "pending")
     _put_i32_scalar(gaim, "has_topology", 0)
     _put_i32_scalar(gaim, "has_basins", 0)
-    _put_i32_scalar(gaim, "has_iqa", 0)
+    _put_i32_scalar(gaim, "has_bie", 0)
 
     # 11. metadata
     gmeta = groups["metadata"]
@@ -896,7 +896,8 @@ def read_aim_results(path: str) -> Dict[str, Any]:
                 "status": _decode_h5_str(gaim["status"][()]) if "status" in gaim else "unknown",
                 "has_topology": int(gaim["has_topology"][()]) if "has_topology" in gaim else 0,
                 "has_basins": int(gaim["has_basins"][()]) if "has_basins" in gaim else 0,
-                "has_iqa": int(gaim["has_iqa"][()]) if "has_iqa" in gaim else 0,
+                "has_bie": (int(gaim["has_bie"][()]) if "has_bie" in gaim
+                            else (int(gaim["has_iqa"][()]) if "has_iqa" in gaim else 0)),
             }
             for k in gaim.keys():
                 obj = gaim[k]

@@ -84,12 +84,14 @@ if(ENABLE_LIBXC)
     endif()
 endif()
 if(ENABLE_AIM_DIRECT)
+    find_package(BLAS REQUIRED)
+    find_package(LAPACK REQUIRED)
     find_package(HDF5 QUIET COMPONENTS C)
     list(APPEND DALTON_C_SOURCES
         DALTON/aim/aim.c
         DALTON/aim/aim_host_basins.c
         )
-    set(_AIM_C_FLAGS "-std=c17 -Werror=vla -O3 -ffp-contract=off -DAIM_FORCE_INTERNAL_MATHLIB=1")
+    set(_AIM_C_FLAGS "-std=c17 -Wall -Wextra -Werror=vla -Werror -O3 -ffp-contract=off -DAIM_HAVE_SYSTEM_BLAS_LAPACK=1")
     if(HDF5_FOUND)
         set(_AIM_C_FLAGS "${_AIM_C_FLAGS} -DAIM_HAVE_HDF5=1")
         if(HDF5_C_INCLUDE_DIRS)

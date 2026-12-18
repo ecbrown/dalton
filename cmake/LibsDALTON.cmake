@@ -51,7 +51,7 @@ endif()
 
 if(ENABLE_AIM_DIRECT)
     find_package(Threads REQUIRED)
-    target_link_libraries(dalton Threads::Threads m)
+    target_link_libraries(dalton Threads::Threads ${BLAS_LIBRARIES} ${LAPACK_LIBRARIES} m)
     if(HDF5_FOUND)
         if(TARGET HDF5::HDF5)
             target_link_libraries(dalton HDF5::HDF5)

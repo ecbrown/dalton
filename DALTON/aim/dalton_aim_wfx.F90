@@ -30,7 +30,7 @@ module dalton_aim_wfx
   logical, public :: laim_extfield = .true.
   logical, public :: laim_ctocd    = .false.
   logical, public :: laim_direct   = .false.
-  logical, public :: laim_iqa3d    = .true.
+  logical, public :: laim_bie3d    = .true.
   logical, public :: laim_saens    = .false.
   logical         :: laim_basins_explicit = .false.
   integer, public :: aim_saroot    = 0
@@ -75,7 +75,7 @@ contains
     laim_extfield = .true.
     laim_ctocd    = .false.
     laim_direct   = .false.
-    laim_iqa3d    = .true.
+    laim_bie3d    = .true.
     laim_saens    = .false.
     laim_basins_explicit = .false.
     aim_saroot    = 0
@@ -158,18 +158,18 @@ contains
             call quit('**AIM .DIRECT requires ENABLE_AIM_DIRECT=ON')
 #endif
             laim_direct = .true.
-            laim_iqa3d  = .true.
+            laim_bie3d  = .true.
           case ('.NODIRE')
             laim_direct = .false.
-          case ('.IQA3D ')
+          case ('.IQA3D ', '.BIE3D ')
 #ifndef VAR_AIM_DIRECT
-            write(lupri, '(/A)') ' **AIM ERROR: .IQA3D requires ENABLE_AIM_DIRECT=ON.'
-            call quit('**AIM .IQA3D requires ENABLE_AIM_DIRECT=ON')
+            write(lupri, '(/A)') ' **AIM ERROR: .IQA3D (.BIE3D) requires ENABLE_AIM_DIRECT=ON.'
+            call quit('**AIM .IQA3D/.BIE3D requires ENABLE_AIM_DIRECT=ON')
 #endif
             laim_direct = .true.
-            laim_iqa3d  = .true.
-          case ('.NOIQA3')
-            laim_iqa3d = .false.
+            laim_bie3d  = .true.
+          case ('.NOIQA3', '.NOBIE3')
+            laim_bie3d = .false.
           case ('.SAENS ', '.ENSEMB')
             laim_saens = .true.
           case ('.QGRID ')
@@ -181,6 +181,8 @@ contains
             end if
           case ('.QTHREA')
             read(lucmd, *) aim_nthreads
+            write(lupri, '(/A)') ' **AIM .QGRID: accepted for input compatibility; the library''s' // &
+              ' adaptive quadrature does not use a fixed grid.'
             if (aim_nthreads < 1) then
               write(lupri, '(/A,I8)') ' **AIM .QTHREA ERROR: nthreads must be >= 1, got', &
                 aim_nthreads
@@ -225,7 +227,7 @@ contains
             ! leave the run to continue with defaults
             write(lupri, '(/3A/A/A/A)') ' **AIM ERROR: keyword "', trim(adjustl(line)), &
               '" is not recognized.', &
-              ' Valid keywords: .WFX .NOWFX .WFXFILE .DIRECT .NODIRECT .IQA3D .NOIQA3D', &
+              ' Valid keywords: .WFX .NOWFX .WFXFILE .DIRECT .NODIRECT .IQA3D .NOIQA3D .BIE3D .NOBIE3D', &
               '                 .SAENS .QGRID .QTHREADS .BCP .NOBCP .BASINS .NOBASINS', &
               '                 .EXTFIELD .CTOCD .SAROOT .GRID'
             call quit('**AIM: keyword not recognized')
@@ -1150,7 +1152,7 @@ contains
   !---------------------------------------------------------------------------
   ! Project 2-component Kramers occupied (inactive + active) spinor 2-RDM
   ! onto the real spatial reference MO basis c_prim(:, 1:norbt) for exact
-  ! correlated 2-RDM cumulant 3D punctured-Maxwell IQA & AIM-WFX-3.0 export.
+  ! correlated 2-RDM cumulant 3D punctured-Maxwell basin interaction energies (BIE) & AIM-WFX-3.0 export.
   !---------------------------------------------------------------------------
   subroutine kr_spinor_rdm2_to_scalar(norbt, d_scal_ref, rdm1_sp_act, rdm2_sp_act, &
                                       n_act_out, act_idx_out, p2_act_out)
@@ -1295,11 +1297,11 @@ contains
 
 #ifdef VAR_AIM_DIRECT
   !---------------------------------------------------------------------------
-  ! Execute ISO C17 AIM topology + zero-flux basin + 3D punctured-Maxwell IQA
+  ! Execute ISO C17 AIM topology + zero-flux basin + 3D punctured-Maxwell basin interaction energies (BIE)
   ! directly in memory via aim_wfn_create_raw_prims + aim_wfn_set_active_2rdm
   ! (even when .NOWFX is active; optionally cross-checks DALTON.wfx roundtrip).
   !---------------------------------------------------------------------------
-  subroutine run_inmemory_aim_iqa(norbt, c_prim, d_target, n_elec, e_tot_ref, &
+  subroutine run_inmemory_aim_bie(norbt, c_prim, d_target, n_elec, e_tot_ref, &
                                   has_2rdm, n_inact_q, inact_idx_1b, &
                                   n_act_q, act_idx_1b, p2_chem_4d, lupri)
     integer, intent(in) :: norbt, n_elec, n_inact_q, n_act_q, lupri
@@ -1310,7 +1312,7 @@ contains
                                       max(1, n_act_q), max(1, n_act_q))
 
     type(c_ptr) :: ctx, wfn_mem, wfn_wfx, inact_ptr
-    integer(c_int32_t) :: rep_c, st_c, rc_c, do_iqa_c, n_cps_c, nbrc_c(4), euler_c
+    integer(c_int32_t) :: rep_c, st_c, rc_c, do_bie_c, n_cps_c, nbrc_c(4), euler_c
     integer(c_int32_t) :: fmt_wfx_c, rep_wfx_c, st_wfx_c
     real(c_double)     :: oerr_c, oerr_wfx_c, summary_c(4), summary_wfx_c(4)
     real(c_double),     allocatable         :: report_c(:,:), report_wfx_c(:,:)
@@ -1326,8 +1328,8 @@ contains
     type(aim_cp_t),          allocatable    :: cps_mem(:)
 
     integer :: i, j, k, l, idx
-    real(8) :: sum_n, sum_q, sum_g, sum_v_iqa, sum_e_iqa, ellip_cp
-    real(8) :: max_dn_wfx, max_deiqa_wfx, tr_p2
+    real(8) :: sum_n, sum_q, sum_g, sum_v_bie, sum_e_bie, ellip_cp
+    real(8) :: max_dn_wfx, max_debie_wfx, tr_p2
     character(len=20) :: fmt_label
 
     allocate(z_c(n_nuc), xyz_c(3 * n_nuc), pcent0_c(n_prim), ptype_c(n_prim), &
@@ -1427,10 +1429,9 @@ contains
 
     write(lupri, '(/A)') &
       ' --------------------------------------------------------------------'
-    write(lupri, '(A,I2,A,I3,A,I3,A,I3,A,I2,A)') &
+    write(lupri, '(A,I2,A,I2,A)') &
       '@  AIM In-Memory C17 Engine (linalg_tier=', aim_linalg_tier(), &
-      ', grid=', aim_ntheta, 'x', aim_nphi, 'x', aim_direct_nrad, &
-      ', threads=', aim_nthreads, ')'
+      ', adaptive quadrature, threads=', aim_nthreads, ')'
     write(lupri, '(A,1P,D14.5,A,L1)') &
       '@  AIM Raw-Prim Orthonorm. max|C S C^T - I| =', oerr_c, &
       '   Disk-Free(.NOWFX) =', (.not. laim_wfx)
@@ -1467,19 +1468,18 @@ contains
       end do
     end if
 
-    do_iqa_c = merge(1_c_int32_t, 0_c_int32_t, laim_iqa3d)
+    do_bie_c = merge(1_c_int32_t, 0_c_int32_t, laim_bie3d)
     ! every atom is integrated by itself (no symmetry reuse), to tol_E = 3e-4 hartree,
     ! keeping each basin's convergence report
     allocate(report_c(9, n_nuc))
     rc_c = aim_host_integrate_basins( &
-             ctx, wfn_mem, z_c, xyz_c, int(aim_ntheta, c_int32_t), &
-             int(aim_nphi, c_int32_t), int(aim_direct_nrad, c_int32_t), &
-             do_iqa_c, AIM_SYM_MAXIMAL, 1_c_int32_t, atoms_mem, n_unique_c, &
+             ctx, wfn_mem, z_c, xyz_c, &
+             do_bie_c, AIM_SYM_MAXIMAL, 1_c_int32_t, atoms_mem, n_unique_c, &
              c_null_ptr, summary_c, report_c, n_unconv_c)
     rc_basin_c = rc_c
     if (rc_c == AIM_ERR_UNSUPPORTED) then
-      write(lupri, '(/A)') '@  AIM WARNING: IQA not available (status -8): the data do not determine the'
-      write(lupri, '(A)')  '@  pair density (e.g. fractional occupations without an active 2-RDM); V_IQA, E_IQA are NaN'
+      write(lupri, '(/A)') '@  AIM WARNING: BIE not available (status -8): the data do not determine the'
+      write(lupri, '(A)')  '@  pair density (e.g. fractional occupations without an active 2-RDM); V_BIE, E_BIE are NaN'
     else if (rc_c /= AIM_OK) then
       call aim_wfn_destroy(wfn_mem)
       call aim_ctx_destroy(ctx)
@@ -1488,17 +1488,17 @@ contains
       call quit('**AIM .DIRECT: basin integration failed')
     end if
 
-    if (laim_iqa3d) then
+    if (laim_bie3d) then
       write(lupri, '(/A)') &
-        '@  AIM Atomic Basins & 3D Punctured-Maxwell IQA Decomposition (au):'
+        '@  AIM Atomic Basins & 3D Punctured-Maxwell Basin Interaction Energies (au):'
       write(lupri, '(A)') &
         '@  Atom       N(Omega_A)        Q(Omega_A)       M_1z(Omega_A)      G(Omega_A)' // &
-        '        L(Omega_A)       V_IQA(Omega_A)     E_IQA(Omega_A)'
+        '        L(Omega_A)       V_BIE(Omega_A)     E_BIE(Omega_A)'
       do i = 1, n_nuc
         write(lupri, '(A,I3,1X,A4,7F18.10)') &
           '@', i, nuc_nam(i)(1:4), atoms_mem(i)%N, atoms_mem(i)%q, &
           atoms_mem(i)%dipole(3), atoms_mem(i)%G, atoms_mem(i)%L, &
-          atoms_mem(i)%V_IQA, atoms_mem(i)%E_IQA
+          atoms_mem(i)%V_BIE, atoms_mem(i)%E_BIE
       end do
     else
       write(lupri, '(/A)') &
@@ -1516,8 +1516,8 @@ contains
     sum_n     = sum(atoms_mem(1:n_nuc)%N)
     sum_q     = sum(atoms_mem(1:n_nuc)%q)
     sum_g     = sum(atoms_mem(1:n_nuc)%G)
-    sum_v_iqa = sum(atoms_mem(1:n_nuc)%V_IQA)
-    sum_e_iqa = sum(atoms_mem(1:n_nuc)%E_IQA)
+    sum_v_bie = sum(atoms_mem(1:n_nuc)%V_BIE)
+    sum_e_bie = sum(atoms_mem(1:n_nuc)%E_BIE)
 
     write(lupri, '(A,F18.12,A,I5,A,1P,D14.5)') &
       '@  AIM Sum_A N(Omega_A)  =', sum_n, '   N_elec =', n_elec, &
@@ -1525,13 +1525,13 @@ contains
     write(lupri, '(A,F18.12,A,1P,D14.5,A,D14.5)') &
       '@  AIM Sum_A Q(Omega_A)  =', sum_q, &
       '   Sum_A L =', summary_c(2), '   max|L| =', summary_c(4)
-    if (laim_iqa3d) then
+    if (laim_bie3d) then
       write(lupri, '(A,F18.12,A,F18.12)') &
         '@  AIM Sum_A G(Omega_A)  =', sum_g, &
-        '   Sum_A V_IQA(Omega_A) =', sum_v_iqa
+        '   Sum_A V_BIE(Omega_A) =', sum_v_bie
       write(lupri, '(A,F18.12,A,F18.12,A,1P,D14.5)') &
-        '@  AIM Sum_A E_IQA(A)    =', sum_e_iqa, &
-        '   E_ref(Dalton) =', e_tot_ref, '   dE_IQA =', sum_e_iqa - e_tot_ref
+        '@  AIM Sum_A E_BIE(A)    =', sum_e_bie, &
+        '   E_ref(Dalton) =', e_tot_ref, '   dE_BIE =', sum_e_bie - e_tot_ref
     end if
 
     write(lupri, '(A)') &
@@ -1563,9 +1563,8 @@ contains
       if (c_associated(wfn_wfx) .and. st_wfx_c == AIM_OK) then
         allocate(report_wfx_c(9, n_nuc))
         rc_c = aim_host_integrate_basins( &
-                 ctx, wfn_wfx, z_c, xyz_c, int(aim_ntheta, c_int32_t), &
-                 int(aim_nphi, c_int32_t), int(aim_direct_nrad, c_int32_t), &
-                 do_iqa_c, AIM_SYM_MAXIMAL, 1_c_int32_t, atoms_wfx, n_unique_c, &
+                 ctx, wfn_wfx, z_c, xyz_c, &
+                 do_bie_c, AIM_SYM_MAXIMAL, 1_c_int32_t, atoms_wfx, n_unique_c, &
                  c_null_ptr, summary_wfx_c, report_wfx_c, n_unconv_wfx_c)
         if (rc_c /= AIM_OK .and. rc_c /= AIM_ERR_UNSUPPORTED) then
           write(lupri, '(A,I6)') '@  AIM WARNING: basin integration of the WFX re-read failed, status =', rc_c
@@ -1583,15 +1582,15 @@ contains
             fmt_label = 'WFX-1.0'
           end if
           max_dn_wfx    = maxval(abs(atoms_mem(1:n_nuc)%N     - atoms_wfx(1:n_nuc)%N))
-          max_deiqa_wfx = maxval(abs(atoms_mem(1:n_nuc)%E_IQA - atoms_wfx(1:n_nuc)%E_IQA))
+          max_debie_wfx = maxval(abs(atoms_mem(1:n_nuc)%E_BIE - atoms_wfx(1:n_nuc)%E_BIE))
           if (rc_c == AIM_OK .and. rc_basin_c == AIM_OK) then
             write(lupri, '(A,A,A,1P,D14.5,A,D14.5)') &
               '@  AIM In-Memory vs WFX  : fmt = ', trim(fmt_label), &
-              '   max|dN| =', max_dn_wfx, '   max|dE_IQA| =', max_deiqa_wfx
+              '   max|dN| =', max_dn_wfx, '   max|dE_BIE| =', max_debie_wfx
           else
             write(lupri, '(A,A,A,1P,D14.5,A,I4,A,I4)') &
               '@  AIM In-Memory vs WFX  : fmt = ', trim(fmt_label), '   max|dN| =', max_dn_wfx, &
-              '   dE_IQA not available; status in memory =', rc_basin_c, ', file =', rc_c
+              '   dE_BIE not available; status in memory =', rc_basin_c, ', file =', rc_c
           end if
         end if
         call aim_wfn_destroy(wfn_wfx)
@@ -1608,7 +1607,7 @@ contains
     call aim_ctx_destroy(ctx)
     deallocate(z_c, xyz_c, pcent0_c, ptype_c, plmn_c, exp_c, occ_ext_c, &
                c_prim_c, rdm1_mo_c, atoms_mem, cps_mem, report_c)
-  end subroutine run_inmemory_aim_iqa
+  end subroutine run_inmemory_aim_bie
 #endif
 
   !---------------------------------------------------------------------------
@@ -3128,7 +3127,7 @@ contains
       if (.not. allocated(p2_aim)) then
         allocate(p2_aim(1, 1, 1, 1)); p2_aim = 0.0d0
       end if
-      call run_inmemory_aim_iqa(norbt, c_prim, d_target, n_elec, e_tot_ref, &
+      call run_inmemory_aim_bie(norbt, c_prim, d_target, n_elec, e_tot_ref, &
                                 has_aim_2rdm, n_inact_q, inact_idx_q, &
                                 n_act_q, act_idx_q, p2_aim, lupri)
     end if

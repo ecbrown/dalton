@@ -3,7 +3,7 @@
 !  Copyright (C) The Dalton Authors (see AUTHORS file for details).
 !
 !  ISO_C_BINDING Fortran interface to the amalgamated ISO C17 AIM library
-!  (DALTON/aim/aim.h + DALTON/aim/aim.c, libaim 0.0.1, AIM-WFX-3.0 standard).
+!  (DALTON/aim/aim.h + DALTON/aim/aim.c, libaim 0.0.2 hosted bundle, AIM-WFX-3.0 standard).
 !
 module aim_dalton_bridge
   use, intrinsic :: iso_c_binding
@@ -62,7 +62,7 @@ module aim_dalton_bridge
     integer(c_int32_t) :: local_test_passed
   end type aim_cp_t
 
-  ! Per-atom basin & 3D punctured-Maxwell IQA result (mirrors struct aim_atom_result in aim.h)
+  ! Per-atom basin & 3D punctured-Maxwell BIE result (mirrors struct aim_atom_result in aim.h)
   type, bind(C), public :: aim_atom_result_t
     integer(c_int32_t) :: atom_index
     real(c_double)     :: nuclear_charge
@@ -74,9 +74,9 @@ module aim_dalton_bridge
     real(c_double)     :: G
     real(c_double)     :: K
     real(c_double)     :: L
-    real(c_double)     :: E_virial
-    real(c_double)     :: V_IQA
-    real(c_double)     :: E_IQA
+    real(c_double)     :: reserved_energy
+    real(c_double)     :: V_BIE
+    real(c_double)     :: E_BIE
     real(c_double)     :: dV_surf
     real(c_double)     :: lambda_loc
   end type aim_atom_result_t
@@ -189,12 +189,12 @@ module aim_dalton_bridge
       integer(c_int32_t) :: n_found
     end function aim_find_critical_points
 
-    function aim_integrate_basins(ctx, wfn, n_theta, n_phi, n_rad, &
-        compute_iqa, atoms_out, delta_pair_out, summary_out) &
+    function aim_integrate_basins(ctx, wfn, &
+        compute_bie, atoms_out, delta_pair_out, summary_out) &
         bind(C, name='aim_integrate_basins') result(rc)
       import :: c_ptr, c_int32_t, c_double, aim_atom_result_t
       type(c_ptr),             value       :: ctx, wfn
-      integer(c_int32_t),      value       :: n_theta, n_phi, n_rad, compute_iqa
+      integer(c_int32_t),      value       :: compute_bie
       type(aim_atom_result_t), intent(out) :: atoms_out(*)
       type(c_ptr),             value       :: delta_pair_out
       real(c_double),          intent(out) :: summary_out(4)
@@ -202,13 +202,13 @@ module aim_dalton_bridge
     end function aim_integrate_basins
 
     function aim_host_integrate_basins( &
-         ctx, wfn, atomic_Z, atom_xyz, n_theta, n_phi, n_rad, compute_iqa, sym_mode, unfold_full_orbit, &
+         ctx, wfn, atomic_Z, atom_xyz, compute_bie, sym_mode, unfold_full_orbit, &
          atoms_out, n_unique_computed_out, delta_pair_out, summary_out, report_out9, n_unconverged_atoms_out) &
          bind(C, name='aim_host_integrate_basins') result(rc)
       import :: c_ptr, c_int32_t, c_double, aim_atom_result_t
       type(c_ptr), value :: ctx, wfn
       real(c_double), intent(in) :: atomic_Z(*), atom_xyz(*)
-      integer(c_int32_t), value :: n_theta, n_phi, n_rad, compute_iqa, sym_mode, unfold_full_orbit
+      integer(c_int32_t), value :: compute_bie, sym_mode, unfold_full_orbit
       type(aim_atom_result_t), intent(out) :: atoms_out(*)
       integer(c_int32_t), intent(out) :: n_unique_computed_out
       type(c_ptr), value :: delta_pair_out

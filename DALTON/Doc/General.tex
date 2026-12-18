@@ -2211,7 +2211,7 @@ h2o.wfx
 \end{verbatim} \end{inputex}
 
 When compiled with optional direct in-memory \verb|libaim| support (\verb|ENABLE_AIM_DIRECT=ON|, off by default),
-direct in-memory AIM analysis can be enabled with \Key{DIRECT} (or \Key{IQA3D}) in the same section. It runs the linked
+direct in-memory AIM analysis can be enabled with \Key{DIRECT} (or \Key{IQA3D}, \Key{BIE3D}) in the same section. It runs the linked
 ISO C17 engine on the selected density and does not require a \verb|.wfx| file. This is the tested disk-free HF form
 (the molecular and wave-function input is supplied as usual):
 
@@ -2222,13 +2222,13 @@ ISO C17 engine on the selected density and does not require a \verb|.wfx| file. 
 **END OF DALTON INPUT
 \end{verbatim} \end{inputex}
 
-\Key{DIRECT} and \Key{IQA3D} both enable critical-point localization, zero-flux basin integration, and 3D
-punctured-Maxwell IQA when the supplied density data determine a pair density. If they do not, topology and basin
-results are still reported and IQA is marked unavailable (status $-8$); the program does not infer a pair density
-from a fractional 1-RDM. \Key{NOIQA3D} keeps topology and basin analysis but suppresses the IQA terms. \Key{NOWFX}
+\Key{DIRECT}, \Key{IQA3D} and \Key{BIE3D} all enable critical-point localization, zero-flux basin integration, and 3D
+punctured-Maxwell basin interaction energies (BIE) when the supplied density data determine a pair density. If they do not,
+topology and basin results are still reported and the BIE terms are marked unavailable (status $-8$); the program does not infer
+a pair density from a fractional 1-RDM. \Key{NOIQA3D} (or \Key{NOBIE3D}) keeps topology and basin analysis but suppresses the BIE terms. \Key{NOWFX}
 controls only disk output and can be used independently. The regression decks
 \verb|DALTON/test/aim_direct_asym/asym.dal| and
-\verb|DALTON/test/aim_direct_iqa3d/samc_nowfx.dal| show tested HF and SA-MCSCF inputs.
+\verb|DALTON/test/aim_direct_bie3d/samc_nowfx.dal| show tested HF and SA-MCSCF inputs.
 
 {\bf Wave function and target state.}
 If \verb|SIRIFC| holds a \verb|KRGASSCF| record (from \Key{KRCASSCF}, \Key{KRGASSCF}, or \Key{KRRASSCF},
@@ -2324,15 +2324,19 @@ analyses are skipped for it, with a note in the output.
 
 \item[\Key{DIRECT}] Run the optional linked in-memory \verb|libaim| analysis (requires \verb|ENABLE_AIM_DIRECT=ON|):
 locate critical points, integrate zero-flux atomic
-basins, and evaluate 3D punctured-Maxwell IQA when a pair density is available. This does not require writing a
+basins, and evaluate 3D punctured-Maxwell basin interaction energies (BIE) when a pair density is available. This does not require writing a
 \verb|.wfx| file. Use \Key{NOWFX} to suppress disk export independently. See the disk-free example above.
 
 \item[\Key{NODIRECT}] Do not run the direct in-memory \verb|libaim| analysis.
 
-\item[\Key{IQA3D}] Enable direct in-memory AIM analysis and its 3D punctured-Maxwell IQA terms; equivalent to
-\Key{DIRECT}.
+\item[\Key{IQA3D}] Enable direct in-memory AIM analysis and its 3D punctured-Maxwell basin interaction energies (BIE);
+equivalent to \Key{DIRECT}. The input word keeps its historical spelling; \Key{BIE3D} is the same switch.
 
-\item[\Key{NOIQA3D}] Suppress IQA terms while retaining direct AIM topology and basin integration.
+\item[\Key{BIE3D}] Same as \Key{IQA3D}.
+
+\item[\Key{NOIQA3D}] Suppress the BIE terms while retaining direct AIM topology and basin integration.
+
+\item[\Key{NOBIE3D}] Same as \Key{NOIQA3D}.
 
 \item[\Key{SAENS}] Use the full weighted SA-MCSCF or Kramers root ensemble for the direct in-memory AIM analysis.
 This overrides individual target-root selection.

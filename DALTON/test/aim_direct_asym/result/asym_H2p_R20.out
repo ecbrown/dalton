@@ -27,26 +27,26 @@
      
        K. Aidas, C. Angeli, K. L. Bak, V. Bakken,
        R. Bast, L. Boman, O. Christiansen, R. Cimiraglia,
-       S. Coriani, P. Dahle, E. K. Dalskov, U. Ekstroem,
-       T. Enevoldsen, J. J. Eriksen, P. Ettenhuber, B. Fernandez,
+       S. Coriani, P. Dahle, E. K. Dalskov, U. Ekström,
+       T. Enevoldsen, J. J. Eriksen, P. Ettenhuber, B. Fernández,
        L. Ferrighi, H. Fliegl, L. Frediani, K. Hald, A. Halkier,
-       C. Haettig, H. Heiberg, T. Helgaker, A. C. Hennum,
-       H. Hettema, E. Hjertenaes, S. Hoest, I.-M. Hoeyvik,
-       M. F. Iozzi, B. Jansik, H. J. Aa. Jensen, D. Jonsson,
-       P. Joergensen, J. Kauczor, S. Kirpekar,
-       T. Kjaergaard, W. Klopper, S. Knecht, R. Kobayashi, H. Koch,
+       C. Hättig, H. Heiberg, T. Helgaker, A. C. Hennum,
+       H. Hettema, E. Hjertenæs, S. Høst, I.-M. Høyvik,
+       M. F. Iozzi, B. Jansík, H. J. Aa. Jensen, D. Jonsson,
+       P. Jørgensen, J. Kauczor, S. Kirpekar,
+       T. Kjærgaard, W. Klopper, S. Knecht, R. Kobayashi, H. Koch,
        J. Kongsted, A. Krapp, K. Kristensen, A. Ligabue,
-       O. B. Lutnaes, J. I. Melo, K. V. Mikkelsen, R. H. Myhre,
+       O. B. Lutnæs, J. I. Melo, K. V. Mikkelsen, R. H. Myhre,
        C. Neiss, C. B. Nielsen, P. Norman, J. Olsen,
        J. M. H. Olsen, A. Osted, M. J. Packer, F. Pawlowski,
        T. B. Pedersen, P. F. Provasi, S. Reine, Z. Rinkevicius,
-       T. A. Ruden, K. Ruud, V. Rybkin, P. Salek, C. C. M. Samson,
-       A. Sanchez de Meras, T. Saue, S. P. A. Sauer,
-       B. Schimmelpfennig, K. Sneskov, A. H. Steindal,
-       K. O. Sylvester-Hvid, P. R. Taylor, A. M. Teale,
-       E. I. Tellgren, D. P. Tew, A. J. Thorvaldsen, L. Thoegersen,
-       O. Vahtras, M. A. Watson, D. J. D. Wilson, M. Ziolkowski
-       and H. Agren,
+       T. A. Ruden, K. Ruud, V. V. Rybkin, P. Sałek,
+       C. C. M. Samson, A. Sánchez de Merás, T. Saue,
+       S. P. A. Sauer, B. Schimmelpfennig, K. Sneskov,
+       A. H. Steindal, K. O. Sylvester-Hvid, P. R. Taylor,
+       A. M. Teale, E. I. Tellgren, D. P. Tew, A. J. Thorvaldsen,
+       L. Thøgersen, O. Vahtras, M. A. Watson, D. J. D. Wilson,
+       M. Ziolkowski and H. Ågren,
        "The Dalton quantum chemistry program system",
        WIREs Comput. Mol. Sci. 2014, 4:269-284 (doi: 10.1002/wcms.1172)
      
@@ -158,14 +158,14 @@
   Hans Agren,                  KTH Stockholm,             Sweden      (SIRIUS module, RESPONS, MC-SCRF solvation)
  --------------------------------------------------------------------------------
 
-     Date and time (Linux)  : Fri Dec  4 20:50:51 2026
+     Date and time (Linux)  : Fri Dec 18 10:30:18 2026
      Host name              : omarchy                                 
 
  * Work memory size             :  2048000000 = 15.259 gigabytes.
 
  * Directories for basis set searches:
-   1) /home/ecbrown/.cache/aim-sync17/asym/dalton
-   2) /home/ecbrown/src/dalton/build_ecbrown/basis
+   1) /home/ecbrown/src/dalton/build_aim002/test/aim_direct_asym
+   2) /home/ecbrown/src/dalton/build_aim002/basis
 
 
 Compilation information
@@ -173,7 +173,7 @@ Compilation information
 
  Who compiled             | ecbrown
  Host                     | omarchy
- System                   | Linux-7.2.15-1-omarchy
+ System                   | Linux-7.3.6-11-omarchy
  CMake generator          | Unix Makefiles
  Processor                | x86_64
  64-bit integers          | OFF
@@ -184,10 +184,12 @@ Compilation information
  C compiler version       | gcc (GCC) 16.2.1 20260810
  C++ compiler             | /usr/bin/mpicxx
  C++ compiler version     | unknown
+ BLAS                     | /usr/lib/libopenblas.so
+ LAPACK                   | /usr/lib/libopenblas.so;-lm;-ldl
  Static linking           | OFF
- Last Git revision        | d7402df1725da12cd3ff41469bd019fb498aa3bd
- Git branch               | ecbrown
- Configuration time       | 2026-12-04 20:43:58.920159
+ Last Git revision        | 3e78fe3ee7aee630b68c303c648aedc5b65da14a
+ Git branch               | aim
+ Configuration time       | 2026-12-18 10:14:21.436137
 
  * Sequential calculation.
 
@@ -260,7 +262,7 @@ H2     0.000000000000     0.000000000000    10.000000000000
   Number of basis sets to read;    2
   The basis set is "STO-3G" from the basis set library.
   Basis set file used for this atomic type with Z =   1 :
-     "/home/ecbrown/src/dalton/build_ecbrown/basis/STO-3G"
+     "/home/ecbrown/src/dalton/build_aim002/basis/STO-3G"
 
   Atomic type no.    2
   --------------------
@@ -269,7 +271,7 @@ H2     0.000000000000     0.000000000000    10.000000000000
   Number of basis sets to read;    2
   The basis set is "6-31G" from the basis set library.
   Basis set file used for this atomic type with Z =   1 :
-     "/home/ecbrown/src/dalton/build_ecbrown/basis/6-31G"
+     "/home/ecbrown/src/dalton/build_aim002/basis/6-31G"
 
   Info about the basis set file: your basis has no documentation.
   Basis set: 6-31G                                                                           
@@ -290,8 +292,8 @@ H2     0.000000000000     0.000000000000    10.000000000000
                        Total mass:     2.015650 amu
                        Natural abundance:  99.970 %
 
- Center-of-mass coordinates (a.u.):    0.000000    0.000000    0.000000
- Center-of-mass coordinates (Angs):    0.000000    0.000000    0.000000
+ Center-of-mass coordinates (a.u.):    0.000000    0.000000   -0.000000
+ Center-of-mass coordinates (Angs):    0.000000    0.000000   -0.000000
 
 
   Atoms and basis sets
@@ -388,7 +390,7 @@ H2     0.000000000000     0.000000000000    10.000000000000
 
  Calculation of one- and two-electron Hamiltonian integrals.
 
- Center of mass  (bohr):      0.000000000000      0.000000000000      0.000000000000
+ Center of mass  (bohr):      0.000000000000      0.000000000000     -0.000000000000
  Operator center (bohr):      0.000000000000      0.000000000000      0.000000000000
  Gauge origin    (bohr):      0.000000000000      0.000000000000      0.000000000000
  Dipole origin   (bohr):      0.000000000000      0.000000000000      0.000000000000
@@ -445,7 +447,7 @@ Calculation of 2-electron integrals are postponed until they are needed.
  **********************************************************************
 
  
-     Date and time (Linux)  : Fri Dec  4 20:50:51 2026
+     Date and time (Linux)  : Fri Dec 18 10:30:18 2026
      Host name              : omarchy                                 
 
  Title lines from ".mol" input file:
@@ -659,7 +661,7 @@ Calculation of 2-electron integrals are postponed until they are needed.
   26  Level shift: doubly occupied orbital energies shifted by -1.00D-01
                and singly occupied orbital energies shifted by -5.00D-02
  -----------------------------------------------------------------------------
-@ 27   -0.498232910729        1.96585D-07   -5.09D-13    2
+@ 27   -0.498232910729        1.96585D-07   -5.08D-13    2
       Virial theorem: -V/T =      1.977183
 @    MULPOP   H1      1.00; H2      0.00; 
   27  Level shift: doubly occupied orbital energies shifted by -1.00D-01
@@ -671,7 +673,7 @@ Calculation of 2-electron integrals are postponed until they are needed.
   28  Level shift: doubly occupied orbital energies shifted by -1.00D-01
                and singly occupied orbital energies shifted by -5.00D-02
  -----------------------------------------------------------------------------
-@ 29   -0.498232910729        7.37167D-08   -7.14D-14    2
+@ 29   -0.498232910729        7.37167D-08   -7.16D-14    2
       Virial theorem: -V/T =      1.977183
 @    MULPOP   H1      1.00; H2      0.00; 
   29  Level shift: doubly occupied orbital energies shifted by -1.00D-01
@@ -689,7 +691,7 @@ Calculation of 2-electron integrals are postponed until they are needed.
   31  Level shift: doubly occupied orbital energies shifted by -1.00D-01
                and singly occupied orbital energies shifted by -5.00D-02
  -----------------------------------------------------------------------------
-@ 32   -0.498232910729        1.69274D-08   -3.77D-15    2
+@ 32   -0.498232910729        1.69274D-08   -3.66D-15    2
       Virial theorem: -V/T =      1.977183
 @    MULPOP   H1      1.00; H2      0.00; 
   32  Level shift: doubly occupied orbital energies shifted by -1.00D-01
@@ -707,13 +709,13 @@ Calculation of 2-electron integrals are postponed until they are needed.
   34  Level shift: doubly occupied orbital energies shifted by -1.00D-01
                and singly occupied orbital energies shifted by -5.00D-02
  -----------------------------------------------------------------------------
-@ 35   -0.498232910729        3.88701D-09   -2.22D-16    2
+@ 35   -0.498232910729        3.88701D-09   -1.11D-16    2
       Virial theorem: -V/T =      1.977183
 @    MULPOP   H1      1.00; H2      0.00; 
   35  Level shift: doubly occupied orbital energies shifted by -1.00D-01
                and singly occupied orbital energies shifted by -5.00D-02
  -----------------------------------------------------------------------------
-@ 36   -0.498232910729        2.38026D-09    2.22D-16    2
+@ 36   -0.498232910729        2.38026D-09   -1.11D-16    2
       Virial theorem: -V/T =      1.977183
 @    MULPOP   H1      1.00; H2      0.00; 
   36  Level shift: doubly occupied orbital energies shifted by -1.00D-01
@@ -725,7 +727,7 @@ Calculation of 2-electron integrals are postponed until they are needed.
   37  Level shift: doubly occupied orbital energies shifted by -1.00D-01
                and singly occupied orbital energies shifted by -5.00D-02
  -----------------------------------------------------------------------------
-@ 38   -0.498232910729        8.92575D-10   -1.11D-16    2
+@ 38   -0.498232910729        8.92575D-10    2.22D-16    2
       Virial theorem: -V/T =      1.977183
 @    MULPOP   H1      1.00; H2      0.00; 
   38  Level shift: doubly occupied orbital energies shifted by -1.00D-01
@@ -737,7 +739,7 @@ Calculation of 2-electron integrals are postponed until they are needed.
   39  Level shift: doubly occupied orbital energies shifted by -1.00D-01
                and singly occupied orbital energies shifted by -5.00D-02
  -----------------------------------------------------------------------------
-@ 40   -0.498232910729        3.34728D-10    1.11D-16    2
+@ 40   -0.498232910729        3.34728D-10    0.00D+00    2
       Virial theorem: -V/T =      1.977183
 @    MULPOP   H1      1.00; H2      0.00; 
   40  Level shift: doubly occupied orbital energies shifted by -1.00D-01
@@ -799,7 +801,7 @@ and E(SOMO) :    -0.54823291 au (symmetry 1)
 Sorry, EKT is not implemented for High-spin restricted open-shell SCF yet
 
 
- CPU and wall time for SCF :       0.008       0.012
+ CPU and wall time for SCF :       0.002       0.003
 
 
                        .-----------------------------------.
@@ -818,7 +820,7 @@ Sorry, EKT is not implemented for High-spin restricted open-shell SCF yet
 @    Final gradient norm:           0.000000000077
 
  
-     Date and time (Linux)  : Fri Dec  4 20:50:51 2026
+     Date and time (Linux)  : Fri Dec 18 10:30:18 2026
      Host name              : omarchy                                 
 
 
@@ -832,7 +834,7 @@ H2     1s      1.0000
 
       End of orbital population output
 
-File label for MO orbitals:   4Dec26   FOCKDIIS
+File label for MO orbitals:  18Dec26   FOCKDIIS
 
  (Only coefficients > 0.0100 are printed.)
 
@@ -899,11 +901,11 @@ POPANA: Occupation of active orbitals:
                Total dipole moment (a.u.)  =  10.000000
                Total dipole moment (Debye) =  25.415000
 
-  Total CPU  time used in SIRIUS :   0.01 seconds
-  Total wall time used in SIRIUS :   0.01 seconds
+  Total CPU  time used in SIRIUS :   0.00 seconds
+  Total wall time used in SIRIUS :   0.00 seconds
 
  
-     Date and time (Linux)  : Fri Dec  4 20:50:51 2026
+     Date and time (Linux)  : Fri Dec 18 10:30:18 2026
      Host name              : omarchy                                 
 
 
@@ -913,14 +915,14 @@ POPANA: Occupation of active orbitals:
 
 
 
-                 .------------------------------------------------.
-                 | Starting in AIM & Expanded WFX Section (AIM) |
-                 `------------------------------------------------'
+                  .----------------------------------------------.
+                  | Starting in AIM & Expanded WFX Section (AIM) |
+                  `----------------------------------------------'
 
 
 
  ====================================================================
-   DALTON Native External-Field AIM & PGA-WFX-2.0 Exporter (**AIM)
+   DALTON Native External-Field AIM & AIM-WFX-3.0 Exporter (**AIM)
  ====================================================================
 
 @  Internal linear response at  1 frequencies: orbital-only
@@ -952,35 +954,35 @@ POPANA: Occupation of active orbitals:
 @  AIM (3,-1) Bond Critical Points Found:  0:
 
  --------------------------------------------------------------------
-@  AIM In-Memory C17 Engine (linalg_tier= 0, grid= 36x 36x 72, threads= 2)
+@  AIM In-Memory C17 Engine (linalg_tier= 2, adaptive quadrature, threads= 2)
 @  AIM Raw-Prim Orthonorm. max|C S C^T - I| =   2.39049D-15   Disk-Free(.NOWFX) =T
 @  AIM Topology (n, b, r, c) =   1   0   0   0   Euler (n-b+r-c) =  1
 
-@  AIM Atomic Basins & 3D Punctured-Maxwell IQA Decomposition (au):
-@  Atom       N(Omega_A)        Q(Omega_A)       M_1z(Omega_A)      G(Omega_A)        L(Omega_A)       V_IQA(Omega_A)     E_IQA(Omega_A)
-@  1 H1        0.0000000000      1.0000000000     -0.0000000000      0.0000000000     -0.0000000000     -0.0250000011     -0.0250000011
-@  2 H2        1.0000000000     -0.0000000000      0.0000000000      0.5098666919     -0.0000000001     -0.9830996037     -0.4732329118
-@  AIM Sum_A N(Omega_A)  =    1.000000000025   N_elec =    1   dN =   2.46139D-11
-@  AIM Sum_A Q(Omega_A)  =    0.999999999975   Sum_A L =  -5.12344D-11   max|L| =   5.12321D-11
-@  AIM Sum_A G(Omega_A)  =    0.509866691864   Sum_A V_IQA(Omega_A) =   -1.008099604777
-@  AIM Sum_A E_IQA(A)    =   -0.498232912913   E_ref(Dalton) =   -0.498232910729   dE_IQA =  -2.18379D-09
+@  AIM Atomic Basins & 3D Punctured-Maxwell Basin Interaction Energies (au):
+@  Atom       N(Omega_A)        Q(Omega_A)       M_1z(Omega_A)      G(Omega_A)        L(Omega_A)       V_BIE(Omega_A)     E_BIE(Omega_A)
+@  1 H1        0.0000000000      1.0000000000     -0.0000000000      0.0000000000     -0.0000000000     -0.0169796320     -0.0169796320
+@  2 H2        1.0000000000      0.0000000000     -0.0000000000      0.5098666918      0.0000000000     -0.9910731722     -0.4812064804
+@  AIM Sum_A N(Omega_A)  =    1.000000000000   N_elec =    1   dN =  -4.38760D-13
+@  AIM Sum_A Q(Omega_A)  =    1.000000000000   Sum_A L =   9.63341D-13   max|L| =   9.63341D-13
+@  AIM Sum_A G(Omega_A)  =    0.509866691832   Sum_A V_BIE(Omega_A) =   -1.008052804215
+@  AIM Sum_A E_BIE(A)    =   -0.498186112383   E_ref(Dalton) =   -0.498232910729   dE_BIE =   4.67983D-05
 @  AIM Basin Convergence (tol_N = 5.0D-05 e, tol_E = 3.0D-04 Ha, max. 400000 rays/atom):
 @  Atom  Conv   AngErr N    AngErr E    RadErr N    RadErr L    RadErr E   BadPanels      Rays
-@   1  T    5.63D-19    4.56D-09    3.83D-19    3.22D-18    6.09D-07           0      2550
-@   2  T    1.75D-11    4.60D-09    3.36D-08    9.42D-07    5.52D-08           0      2550
+@   1  T    4.80D-29    4.62D-05    1.34D-24    1.99D-23    2.90D-07           0      1620
+@   2  T    4.28D-13    1.35D-04    2.60D-08    9.08D-07    3.62D-08           0      2520
 @  AIM: all atomic basins met the angular tolerances
  --------------------------------------------------------------------
  ====================================================================
 
 
 
-                   .-------------------------------------------.
-                   | End of AIM & Expanded WFX Section (AIM) |
-                   `-------------------------------------------'
+                    .-----------------------------------------.
+                    | End of AIM & Expanded WFX Section (AIM) |
+                    `-----------------------------------------'
 
-  Total CPU  time used in DALTON:   8.41 seconds
-  Total wall time used in DALTON:  10.71 seconds
+  Total CPU  time used in DALTON:  13.87 seconds
+  Total wall time used in DALTON:   6.97 seconds
 
  
-     Date and time (Linux)  : Fri Dec  4 20:51:02 2026
+     Date and time (Linux)  : Fri Dec 18 10:30:25 2026
      Host name              : omarchy                                 

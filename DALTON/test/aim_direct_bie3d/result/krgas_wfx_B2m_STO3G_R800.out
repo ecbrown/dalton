@@ -27,26 +27,26 @@
      
        K. Aidas, C. Angeli, K. L. Bak, V. Bakken,
        R. Bast, L. Boman, O. Christiansen, R. Cimiraglia,
-       S. Coriani, P. Dahle, E. K. Dalskov, U. Ekstroem,
-       T. Enevoldsen, J. J. Eriksen, P. Ettenhuber, B. Fernandez,
+       S. Coriani, P. Dahle, E. K. Dalskov, U. Ekström,
+       T. Enevoldsen, J. J. Eriksen, P. Ettenhuber, B. Fernández,
        L. Ferrighi, H. Fliegl, L. Frediani, K. Hald, A. Halkier,
-       C. Haettig, H. Heiberg, T. Helgaker, A. C. Hennum,
-       H. Hettema, E. Hjertenaes, S. Hoest, I.-M. Hoeyvik,
-       M. F. Iozzi, B. Jansik, H. J. Aa. Jensen, D. Jonsson,
-       P. Joergensen, J. Kauczor, S. Kirpekar,
-       T. Kjaergaard, W. Klopper, S. Knecht, R. Kobayashi, H. Koch,
+       C. Hättig, H. Heiberg, T. Helgaker, A. C. Hennum,
+       H. Hettema, E. Hjertenæs, S. Høst, I.-M. Høyvik,
+       M. F. Iozzi, B. Jansík, H. J. Aa. Jensen, D. Jonsson,
+       P. Jørgensen, J. Kauczor, S. Kirpekar,
+       T. Kjærgaard, W. Klopper, S. Knecht, R. Kobayashi, H. Koch,
        J. Kongsted, A. Krapp, K. Kristensen, A. Ligabue,
-       O. B. Lutnaes, J. I. Melo, K. V. Mikkelsen, R. H. Myhre,
+       O. B. Lutnæs, J. I. Melo, K. V. Mikkelsen, R. H. Myhre,
        C. Neiss, C. B. Nielsen, P. Norman, J. Olsen,
        J. M. H. Olsen, A. Osted, M. J. Packer, F. Pawlowski,
        T. B. Pedersen, P. F. Provasi, S. Reine, Z. Rinkevicius,
-       T. A. Ruden, K. Ruud, V. Rybkin, P. Salek, C. C. M. Samson,
-       A. Sanchez de Meras, T. Saue, S. P. A. Sauer,
-       B. Schimmelpfennig, K. Sneskov, A. H. Steindal,
-       K. O. Sylvester-Hvid, P. R. Taylor, A. M. Teale,
-       E. I. Tellgren, D. P. Tew, A. J. Thorvaldsen, L. Thoegersen,
-       O. Vahtras, M. A. Watson, D. J. D. Wilson, M. Ziolkowski
-       and H. Agren,
+       T. A. Ruden, K. Ruud, V. V. Rybkin, P. Sałek,
+       C. C. M. Samson, A. Sánchez de Merás, T. Saue,
+       S. P. A. Sauer, B. Schimmelpfennig, K. Sneskov,
+       A. H. Steindal, K. O. Sylvester-Hvid, P. R. Taylor,
+       A. M. Teale, E. I. Tellgren, D. P. Tew, A. J. Thorvaldsen,
+       L. Thøgersen, O. Vahtras, M. A. Watson, D. J. D. Wilson,
+       M. Ziolkowski and H. Ågren,
        "The Dalton quantum chemistry program system",
        WIREs Comput. Mol. Sci. 2014, 4:269-284 (doi: 10.1002/wcms.1172)
      
@@ -158,14 +158,14 @@
   Hans Agren,                  KTH Stockholm,             Sweden      (SIRIUS module, RESPONS, MC-SCRF solvation)
  --------------------------------------------------------------------------------
 
-     Date and time (Linux)  : Fri Dec  4 21:16:58 2026
+     Date and time (Linux)  : Fri Dec 18 10:45:43 2026
      Host name              : omarchy                                 
 
  * Work memory size             :  2048000000 = 15.259 gigabytes.
 
  * Directories for basis set searches:
-   1) /home/ecbrown/src/dalton/build_ecbrown/test/aim_direct_iqa3d
-   2) /home/ecbrown/src/dalton/build_ecbrown/basis
+   1) /home/ecbrown/src/dalton/build_aim002/test/aim_direct_bie3d
+   2) /home/ecbrown/src/dalton/build_aim002/basis
 
 
 Compilation information
@@ -173,7 +173,7 @@ Compilation information
 
  Who compiled             | ecbrown
  Host                     | omarchy
- System                   | Linux-7.2.15-1-omarchy
+ System                   | Linux-7.3.6-11-omarchy
  CMake generator          | Unix Makefiles
  Processor                | x86_64
  64-bit integers          | OFF
@@ -184,10 +184,12 @@ Compilation information
  C compiler version       | gcc (GCC) 16.2.1 20260810
  C++ compiler             | /usr/bin/mpicxx
  C++ compiler version     | unknown
+ BLAS                     | /usr/lib/libopenblas.so
+ LAPACK                   | /usr/lib/libopenblas.so;-lm;-ldl
  Static linking           | OFF
- Last Git revision        | d7402df1725da12cd3ff41469bd019fb498aa3bd
- Git branch               | ecbrown
- Configuration time       | 2026-12-04 20:43:58.920159
+ Last Git revision        | 3e78fe3ee7aee630b68c303c648aedc5b65da14a
+ Git branch               | aim
+ Configuration time       | 2026-12-18 10:14:21.436137
 
  * Sequential calculation.
 
@@ -270,7 +272,7 @@ B2     0.000000000000     0.000000000000     4.000000000000
   Number of symmetry independent centers:    2
   Number of basis sets to read;    2
   Basis set file used for this atomic type with Z =   5 :
-     "/home/ecbrown/src/dalton/build_ecbrown/basis/STO-3G"
+     "/home/ecbrown/src/dalton/build_aim002/basis/STO-3G"
 
 
                       SYMADD: Addition of symmetry requested
@@ -599,7 +601,7 @@ Calculation of 2-electron integrals are postponed until they are needed.
  **********************************************************************
 
  
-     Date and time (Linux)  : Fri Dec  4 21:16:58 2026
+     Date and time (Linux)  : Fri Dec 18 10:45:43 2026
      Host name              : omarchy                                 
 
  Title lines from ".mol" input file:
@@ -789,7 +791,7 @@ Calculating AOSUPINT
 --------------------------------------------------------------------------------
 
 
- CPU and wall time for SCF :       0.004       0.006
+ CPU and wall time for SCF :       0.004       0.004
 
 
  SO integrals use charges:
@@ -815,16 +817,16 @@ Calculating AOSUPINT
 
  --- KR-GASSCF Macro   2 :  E_SA =      -48.016315016860   ||g_orb^SA|| =  3.76343D-06
 
- --- KR-GASSCF Macro   3 :  E_SA =      -48.016315016867   ||g_orb^SA|| =  7.25701D-12
+ --- KR-GASSCF Macro   3 :  E_SA =      -48.016315016867   ||g_orb^SA|| =  7.25706D-12
 
  ====================================================================
 @  KR-SA-GASSCF converged in   3 macro iterations (   118 Hessian-vector products).
 @  Final KR-SA-GASSCF energy         :      -48.016315016867
-@  Final KR orbital gradient norm    :    7.25701323D-12
+@  Final KR orbital gradient norm    :    7.25706465D-12
 
 @  Root    Weight          Total Energy (au)       dE (cm^-1)       <L_z>        <S_z>        <J_z>
-@    1   0.500000         -48.016315016867          0.0000    -0.000027    -0.499945    -0.499972
-@    2   0.500000         -48.016315016867          0.0000     0.000027     0.499945     0.499972
+@    1   0.500000         -48.016315016867          0.0000    -0.000027    -0.499507    -0.499534
+@    2   0.500000         -48.016315016867          0.0000     0.000027     0.499507     0.499534
  ====================================================================
 
 
@@ -870,7 +872,7 @@ Calculating AOSUPINT
 --------------------------------------------------------------------------------
 
 
- CPU and wall time for MCSCF :       3.972       4.672
+ CPU and wall time for MCSCF :       1.789       1.792
 
 
                        .------------------------------------.
@@ -930,11 +932,11 @@ POPANA: Occupation of active orbitals:
                Total dipole moment (a.u.)  =   0.000000
                Total dipole moment (Debye) =   0.000000
 
-  Total CPU  time used in SIRIUS :   3.98 seconds
-  Total wall time used in SIRIUS :   4.68 seconds
+  Total CPU  time used in SIRIUS :   1.79 seconds
+  Total wall time used in SIRIUS :   1.80 seconds
 
  
-     Date and time (Linux)  : Fri Dec  4 21:17:02 2026
+     Date and time (Linux)  : Fri Dec 18 10:45:45 2026
      Host name              : omarchy                                 
 
 
@@ -975,19 +977,19 @@ POPANA: Occupation of active orbitals:
 
 @  Coupled Quaternion Z-Vector Relaxed Permanent Dipoles & Zeeman Moments (au):
 @  Root   ||g_orb^(I)||   ||Z_res||    mu_z(unrel)      mu_z(Z-vec)     <Lz+ge*Sz>     Tr(D_rel)
-@    1    7.2577D-12    1.5193D-19    -0.0000000000    -0.0000000000    -1.00107612   11.00000000
-@    2    7.2565D-12    6.5811D-20    -0.0000000000    -0.0000000000     1.00107612   11.00000000
-@  Quaternion Z-Vector ensemble check max|sum_I w_I D_rel^(I) - D_SA| =   2.88457D-12
+@    1    7.2572D-12    2.4891D-20    -0.0000000000    -0.0000000000    -1.00019944   11.00000000
+@    2    7.2568D-12    1.7562D-20    -0.0000000000    -0.0000000000     1.00019944   11.00000000
+@  Quaternion Z-Vector ensemble check max|sum_I w_I D_rel^(I) - D_SA| =   2.88105D-12
 @  Target root (.KRTARG) =  1 Z-vec relaxed dipole (x,y,z) =    0.0000000000    0.0000000000   -0.0000000000
 
 @  Spinor State-to-State Electric Dipole & Magnetic Zeeman Transitions (au):
 @   Bra  Ket     dE (au)        |mu_IJ|         f_osc        |<I|L+ge*S|J>|
-@    1    2    0.00000000   1.814022D-13   1.558778D-40   2.811701D+00
+@    1    2    0.00000000   1.029745D-13   0.000000D+00   2.810783D+00
  ====================================================================
 
 
-  Total CPU  time used in RESPONSE:   3.60 seconds
-  Total wall time used in RESPONSE:   3.61 seconds
+  Total CPU  time used in RESPONSE:   1.63 seconds
+  Total wall time used in RESPONSE:   1.63 seconds
 
 
                    .-------------------------------------------.
@@ -996,60 +998,60 @@ POPANA: Occupation of active orbitals:
 
 
 
-                 .------------------------------------------------.
-                 | Starting in AIM & Expanded WFX Section (AIM) |
-                 `------------------------------------------------'
+                  .----------------------------------------------.
+                  | Starting in AIM & Expanded WFX Section (AIM) |
+                  `----------------------------------------------'
 
 
 
  ====================================================================
-   DALTON Native External-Field AIM & PGA-WFX-2.0 Exporter (**AIM)
+   DALTON Native External-Field AIM & AIM-WFX-3.0 Exporter (**AIM)
  ====================================================================
 
 @  AIM Primitive Unfolding: N_nuc =   2   N_prim(Cartesian) =   30   N_MO =  10
-@  AIM SO overlap check    max|T^T S_raw T - S_HERMIT| =   1.33227D-15
-@  AIM WFX orthonormality  max|<phi_p|phi_q> - delta_pq| =   1.11022D-15
-@  AIM Spinor orthonorm.   max|<psi_p|psi_q> - delta_pq| =   5.21805D-15
+@  AIM SO overlap check    max|T^T S_raw T - S_HERMIT| =   8.88178D-16
+@  AIM WFX orthonormality  max|<phi_p|phi_q> - delta_pq| =   8.88178D-16
+@  AIM Spinor orthonorm.   max|<psi_p|psi_q> - delta_pq| =   3.33067D-15
 @  AIM Target State    : gauge-invariant ensemble average over  2 KR-SA-GASSCF roots
 
-@  PGA-WFX-2.0 file written to: DALTON.wfx
+@  AIM-WFX-3.0 / PGA-WFX-2.0 file written to: DALTON.wfx
 @  <Relativistic Hamiltonian> label   : 2C-BP1E
 
 @  AIM (3,-1) Bond Critical Points Found:  0:
 
  --------------------------------------------------------------------
-@  AIM In-Memory C17 Engine (linalg_tier= 0, grid= 36x 36x 72, threads= 2)
-@  AIM Raw-Prim Orthonorm. max|C S C^T - I| =   1.33227D-15   Disk-Free(.NOWFX) =F
+@  AIM In-Memory C17 Engine (linalg_tier= 2, adaptive quadrature, threads= 2)
+@  AIM Raw-Prim Orthonorm. max|C S C^T - I| =   9.99201D-16   Disk-Free(.NOWFX) =F
 @  AIM Active 2-RDM Cumulant: N_inact =   0   N_act =  10   Tr(P2_act) =  110.0000000000
 @  AIM Topology (n, b, r, c) =   2   1   0   0   Euler (n-b+r-c) =  1
-@  AIM (3,-1) BCP r_b =   0.000000   0.000000  -0.000000  rho =   0.00086681  lap =   0.00224750  ellip =  2.220D-15  r_K =  6.93D-12
+@  AIM (3,-1) BCP r_b =   0.000000   0.000000   0.000000  rho =   0.00086681  lap =   0.00224750  ellip =  1.998D-15  r_K =  6.93D-12
 
-@  AIM Atomic Basins & 3D Punctured-Maxwell IQA Decomposition (au):
-@  Atom       N(Omega_A)        Q(Omega_A)       M_1z(Omega_A)      G(Omega_A)        L(Omega_A)       V_IQA(Omega_A)     E_IQA(Omega_A)
-@  1 B2        5.5000000065     -0.5000000065     -0.0670428720     25.8547756712     -0.0000000058    -49.8629287899    -24.0081531187
-@  2 B2        5.5000000065     -0.5000000065      0.0670428720     25.8547756712     -0.0000000058    -49.8629287899    -24.0081531187
-@  AIM Sum_A N(Omega_A)  =   11.000000013025   N_elec =   11   dN =   1.30248D-08
-@  AIM Sum_A Q(Omega_A)  =   -1.000000013025   Sum_A L =  -1.16316D-08   max|L| =   5.81580D-09
-@  AIM Sum_A G(Omega_A)  =   51.709551342405   Sum_A V_IQA(Omega_A) =  -99.725857579783
-@  AIM Sum_A E_IQA(A)    =  -48.016306237378   E_ref(Dalton) =  -48.016315016867   dE_IQA =   8.77949D-06
+@  AIM Atomic Basins & 3D Punctured-Maxwell Basin Interaction Energies (au):
+@  Atom       N(Omega_A)        Q(Omega_A)       M_1z(Omega_A)      G(Omega_A)        L(Omega_A)       V_BIE(Omega_A)     E_BIE(Omega_A)
+@  1 B2        5.5000000000     -0.5000000000     -0.0670428980     25.8547756679     -0.0000000000    -49.8629287340    -24.0081530660
+@  2 B2        5.5000000000     -0.5000000000      0.0670428980     25.8547756679     -0.0000000000    -49.8629287340    -24.0081530660
+@  AIM Sum_A N(Omega_A)  =   11.000000000002   N_elec =   11   dN =   1.79412D-12
+@  AIM Sum_A Q(Omega_A)  =   -1.000000000002   Sum_A L =  -2.01581D-11   max|L| =   1.00790D-11
+@  AIM Sum_A G(Omega_A)  =   51.709551335867   Sum_A V_BIE(Omega_A) =  -99.725857467964
+@  AIM Sum_A E_BIE(A)    =  -48.016306132097   E_ref(Dalton) =  -48.016315016867   dE_BIE =   8.88477D-06
 @  AIM Basin Convergence (tol_N = 5.0D-05 e, tol_E = 3.0D-04 Ha, max. 400000 rays/atom):
 @  Atom  Conv   AngErr N    AngErr E    RadErr N    RadErr L    RadErr E   BadPanels      Rays
-@   1  T    1.05D-09    9.62D-08    2.08D-08    8.19D-07    2.11D-07           0      3330
-@   2  T    1.05D-09    9.62D-08    2.08D-08    8.19D-07    2.11D-07           0      3330
+@   1  T    1.09D-09    8.08D-10    2.08D-08    8.19D-07    2.11D-07           0      3540
+@   2  T    1.09D-09    8.08D-10    2.08D-08    8.19D-07    2.11D-07           0      3540
 @  AIM: all atomic basins met the angular tolerances
-@  AIM In-Memory vs WFX  : fmt = AIM-WFX-3.0   max|dN| =   2.71783D-13   dE_IQA not available; status in memory =   0, file =  -8
+@  AIM In-Memory vs WFX  : fmt = AIM-WFX-3.0   max|dN| =   2.71783D-13   dE_BIE not available; status in memory =   0, file =  -8
  --------------------------------------------------------------------
  ====================================================================
 
 
 
-                   .-------------------------------------------.
-                   | End of AIM & Expanded WFX Section (AIM) |
-                   `-------------------------------------------'
+                    .-----------------------------------------.
+                    | End of AIM & Expanded WFX Section (AIM) |
+                    `-----------------------------------------'
 
-  Total CPU  time used in DALTON:  2 minutes 20 seconds
-  Total wall time used in DALTON:  1 minute  45 seconds
+  Total CPU  time used in DALTON:  1 minute  35 seconds
+  Total wall time used in DALTON:  49.62 seconds
 
  
-     Date and time (Linux)  : Fri Dec  4 21:18:42 2026
+     Date and time (Linux)  : Fri Dec 18 10:46:33 2026
      Host name              : omarchy                                 
