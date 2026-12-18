@@ -2157,6 +2157,14 @@ contains
         end if
         e_tot_ref = e_tot_ref + ens_w(i) * (sa_state_etot(i) - dot_product(dipnuc, e_ext))
       end do
+      ! The ensemble over all roots with the weights of the state average is stationary for the SA energy, so by the
+      ! Hellmann-Feynman theorem its Z-vector relaxed density is the unrelaxed one. Use the unrelaxed numbers: they are
+      ! also what the exported 1-RDM block and the catalog tensor hold, so the in-memory and the file analyses read the
+      ! same density bit for bit (the response solver leaves ~1e-14 that adaptive quadrature turns into ~1e-11).
+      if (use_ens_avg .and. sum(sa_state_w(1:sa_nstates)) > 1.0d-14) then
+        if (all(abs(ens_w(1:sa_nstates) - sa_state_w(1:sa_nstates) / sum(sa_state_w(1:sa_nstates))) <= 1.0d-12)) &
+          d_target = d_unrel_k
+      end if
       if (use_ens_avg) then
         write(lupri, '(A,I3,A)') &
           '@  AIM Target State    : gauge-invariant ensemble average over', &
