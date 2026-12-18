@@ -743,7 +743,27 @@ if [ \( $opt_wfx -eq 1 -o $opt_aimh5 -eq 1 \) -a $dalton_exitcode -eq 0 ]; then
          elif [ -r "@CMAKE_SOURCE_DIR@/tools/dalton_to_aimh5.py" ]; then
             aimh5_conv="@CMAKE_SOURCE_DIR@/tools/dalton_to_aimh5.py"
          fi
-         if [ -n "$aimh5_conv" ]; then
+         # The canonical writer is the aim command line (it carries the structured state catalog, so a state-averaged
+         # export loads with its pair density); AIM_EXE names it, otherwise an `aim` found on PATH that identifies as
+         # an HDF5-enabled aim is used. tools/dalton_to_aimh5.py is the fallback when no such aim is available.
+         aimh5_done=0
+         aim_cli_exe="${AIM_EXE:-}"
+         if [ -z "$aim_cli_exe" ]; then
+            aim_cli_exe=`command -v aim 2>/dev/null`
+            if [ -n "$aim_cli_exe" ] && ! "$aim_cli_exe" --version 2>/dev/null | grep -q '^aim [0-9].*hdf5=1'; then
+               aim_cli_exe=""
+            fi
+         fi
+         if [ -n "$aim_cli_exe" -a -x "$aim_cli_exe" ]; then
+            backup -v "$WRKDIR/${OUTFIL_BASE}.aim.h5"
+            if "$aim_cli_exe" convert "$wfx_src" "$WRKDIR/${OUTFIL_BASE}.aim.h5" > /dev/null 2>&1; then
+               aimh5_done=1
+            else
+               rm -f "$WRKDIR/${OUTFIL_BASE}.aim.h5"
+               echo "WARNING: $aim_cli_exe convert failed for $wfx_src; using tools/dalton_to_aimh5.py"
+            fi
+         fi
+         if [ $aimh5_done -eq 0 -a -n "$aimh5_conv" ]; then
             backup -v "$WRKDIR/${OUTFIL_BASE}.aim.h5"
             python3 "$aimh5_conv" --quiet --to-aimh5 "$wfx_src" --aimh5 "$WRKDIR/${OUTFIL_BASE}.aim.h5" || \
                echo "WARNING: AIM HDF5 conversion failed for $wfx_src"

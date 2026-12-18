@@ -81,6 +81,38 @@ def _parse_floats(block: str) -> np.ndarray:
     return np.asarray([float(tok) for tok in tokens], dtype=np.float64)
 
 
+def _parse_floats_numeric(block: str) -> np.ndarray:
+    """Numbers of a block, skipping any token that is not one (older files carried prose in it)."""
+    vals: List[float] = []
+    for tok in block.replace("D", "E").replace("d", "e").split():
+        try:
+            vals.append(float(tok))
+        except ValueError:
+            continue
+    return np.asarray(vals, dtype=np.float64)
+
+
+def _parse_native_terms(block: Optional[str]) -> Optional[Dict[str, Any]]:
+    """<AIM Native Energy Terms>: STATE, IDENTITY, then 'name value' lines."""
+    if block is None:
+        return None
+    state, identity, names, vals = "", "", [], []
+    for ln in block.splitlines():
+        parts = ln.split(None, 1)
+        if len(parts) < 2:
+            continue
+        if parts[0] == "STATE":
+            state = parts[1].strip()
+        elif parts[0] == "IDENTITY":
+            identity = parts[1].strip()
+        else:
+            names.append(parts[0])
+            vals.append(float(parts[1].split()[0].replace("D", "E")))
+    if not names:
+        return None
+    return {"state": state, "identity": identity, "names": names, "values": np.asarray(vals, dtype=np.float64)}
+
+
 def _parse_ints(block: str) -> np.ndarray:
     tokens = block.split()
     if not tokens:
@@ -397,7 +429,7 @@ def _parse_wfx_text(raw_text: str) -> Dict[str, Any]:
     bfield = np.zeros((3,), dtype=np.float64)
     emf_s = _find_tag(raw_text, "External Electromagnetic Fields")
     if emf_s is not None:
-        vals = _parse_floats(emf_s)
+        vals = _parse_floats_numeric(emf_s)
         if vals.size >= 6:
             efield = vals[:3]
             bfield = vals[3:6]
@@ -467,6 +499,13 @@ def _parse_wfx_text(raw_text: str) -> Dict[str, Any]:
         "e_tot": float(_parse_floats(e_tot_s)[0]) if e_tot_s is not None else None,
         "virial": float(_parse_floats(vir_s)[0]) if vir_s is not None else None,
         "c_au": float(_parse_floats(c_au_s)[0]) if c_au_s is not None else 137.035999084,
+        "native_terms": _parse_native_terms(_find_tag(raw_text, "AIM Native Energy Terms")),
+        "native_operator_txt": _find_tag(raw_text, "AIM One-Electron Operator"),
+        "native_environment_txt": _find_tag(raw_text, "AIM Native Environment"),
+        "correlated_metadata_txt": _find_tag(raw_text, "AIM Correlated Energy Metadata"),
+        "field_sign_convention": _find_tag(raw_text, "AIM External Field Sign Convention"),
+        "field_gradient": (_parse_floats_numeric(_find_tag(raw_text, "AIM External Field Gradient"))
+                           if _find_tag(raw_text, "AIM External Field Gradient") is not None else None),
         "pair_density_unavailable": 1 if _find_tag(raw_text, "AIM Pair Density Unavailable") is not None else 0,
         "no_exchange": 1 if _find_tag(raw_text, "AIM No Exchange") is not None else 0,
         "ss1_blocks": ss1_blocks,
@@ -543,6 +582,22 @@ def _populate_mol_group(mol_root: h5py.Group, parsed: Dict[str, Any], compute_ov
         _put_str_scalar(gs, "relativistic_hamiltonian", parsed["rel_ham"])
     if parsed["ksm"]:
         _put_str_scalar(gs, "kramers_symmetry_mode", parsed["ksm"])
+    # Native energy decomposition (same datasets as the DIRAC export): /system/native_energy_terms
+    nt = parsed["native_terms"]
+    if nt is not None:
+        gnt = gs.create_group("native_energy_terms")
+        _put_str_scalar(gnt, "state", nt["state"])
+        _put_str_scalar(gnt, "identity", nt["identity"])
+        gnt.create_dataset("names", data=np.array([n.encode() for n in nt["names"]], dtype="S32"))
+        gnt.create_dataset("values_hartree", data=nt["values"])
+    if parsed["native_operator_txt"] is not None:
+        _put_str_scalar(gs, "native_one_electron_operator", parsed["native_operator_txt"].strip())
+    if parsed["native_environment_txt"] is not None:
+        _put_str_scalar(gs, "native_environment", parsed["native_environment_txt"].strip())
+    if parsed["correlated_metadata_txt"] is not None:
+        _put_str_scalar(gs, "correlated_energy_metadata", parsed["correlated_metadata_txt"].strip())
+    if parsed["field_sign_convention"] is not None:
+        _put_str_scalar(gs, "external_field_sign_convention", parsed["field_sign_convention"].strip())
 
     # 3. basis -> /basis/electronic_scalar/unrolled_primitives
     gb = groups["basis"]
