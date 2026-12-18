@@ -1316,6 +1316,147 @@ C
       RETURN
       END
 C
+      SUBROUTINE SAMC_BASIS_ARCHIVE_COUNTS(NREC_O,NPRIM_O)
+#include "implicit.h"
+#include "maxorb.h"
+#include "shells.h"
+#include "symmet.h"
+      INTEGER NREC_O,NPRIM_O
+C
+C     Count orbital-shell records and their primitive capacity after the
+C     same symmetry expansion used by SAMC_EXTRACT_PRIMITIVES.
+C
+      NREC_O  = 0
+      NPRIM_O = 0
+      NSHELL_ORB = KMAX
+      IF (NLRGSH .GT. 0 .AND. NLRGSH .LT. KMAX) NSHELL_ORB = NLRGSH
+      DO ISHELL = 1,NSHELL_ORB
+         IF (NUCO(ISHELL) .LE. 0) CYCLE
+         DO ISYMOP = 0,MAXOPR
+            IF (IAND(ISYMOP,ISTBAO(ISHELL)) .EQ. 0) THEN
+               NREC_O  = NREC_O  + 1
+               NPRIM_O = NPRIM_O + NUCO(ISHELL)
+            END IF
+         END DO
+      END DO
+      RETURN
+      END
+C
+      SUBROUTINE SAMC_EXTRACT_BASIS_ARCHIVE(MAXREC,MAXPRM,CENTER_O,
+     &   L_O,CART_O,GROUP_O,NORM_O,OFF_O,EXP_O,COEF_O)
+#include "implicit.h"
+#include "maxorb.h"
+#include "nuclei.h"
+#include "shells.h"
+#include "primit.h"
+#include "symmet.h"
+      INTEGER MAXREC,MAXPRM,CENTER_O(MAXREC),L_O(MAXREC)
+      INTEGER CART_O(MAXREC),GROUP_O(MAXREC),NORM_O(MAXREC)
+      INTEGER OFF_O(MAXREC+1)
+      REAL*8 EXP_O(MAXPRM),COEF_O(MAXPRM)
+      INTEGER, ALLOCATABLE :: SRC_BLOCK(:),SRC_MBSID(:)
+      LOGICAL, ALLOCATABLE :: SRC_SEG(:)
+      INTEGER NREC,NPRIM,NGROUP,NSHELL_ORB,ISHELL,ISYMOP,JATOM
+      INTEGER IPRIM,IPRIM_KEEP,NZCOEF,NPREC,PREV,K,ISAME
+      INTEGER NATIVE_L,NATIVE_CART
+      REAL*8 CCF
+      LOGICAL SAME_EXP
+C
+C     PRICCF stores normalized coefficients (CPRIM), including primitive
+C     radial normalization. Preserve verbatim and mark normalized.
+C     Group only non-segmented contractions from same NBCH and center.
+C
+      ALLOCATE(SRC_BLOCK(MAXREC),SRC_MBSID(MAXREC),SRC_SEG(MAXREC))
+      NREC  = 0
+      NPRIM = 0
+      NGROUP = 0
+      OFF_O(1) = 0
+      NSHELL_ORB = KMAX
+      IF (NLRGSH .GT. 0 .AND. NLRGSH .LT. KMAX) NSHELL_ORB = NLRGSH
+      DO ISHELL = 1,NSHELL_ORB
+         NPREC = NUCO(ISHELL)
+         IF (NPREC .LE. 0) CYCLE
+         NATIVE_L = NHKT(ISHELL) - 1
+         NATIVE_CART = 1
+         IF (SPHR(ISHELL)) NATIVE_CART = 0
+         DO ISYMOP = 0,MAXOPR
+            IF (IAND(ISYMOP,ISTBAO(ISHELL)) .NE. 0) CYCLE
+            JATOM = NUCNUM(NCENT(ISHELL),ISYMOP+1)
+            NPREC = NUCO(ISHELL)
+            NZCOEF = 0
+            IPRIM_KEEP = 0
+            DO IPRIM = 1,NPREC
+               CCF = PRICCF(JSTRT(ISHELL)+IPRIM,NUMCF(ISHELL))
+               IF (CCF .NE. 0.0D0) THEN
+                  NZCOEF = NZCOEF + 1
+                  IPRIM_KEEP = IPRIM
+               END IF
+            END DO
+            IF (NZCOEF .EQ. 1) NPREC = 1
+            IF (NREC .GE. MAXREC .OR. NPRIM+NPREC .GT. MAXPRM) THEN
+               CALL QUIT('AIM WFX: shell archive overflow')
+            END IF
+            NREC = NREC + 1
+            CENTER_O(NREC) = JATOM
+            L_O(NREC) = NATIVE_L
+            CART_O(NREC) = NATIVE_CART
+            NORM_O(NREC) = 1
+            IF (NUCO(ISHELL) .EQ. 1 .AND.
+     &          ABS(PRIEXP(JSTRT(ISHELL)+1)) .LE. 1.0D-10)
+     &         NORM_O(NREC) = 0
+            OFF_O(NREC) = NPRIM
+            IF (NZCOEF .EQ. 1) THEN
+               IPRIM = IPRIM_KEEP
+               NPRIM = NPRIM + 1
+               EXP_O(NPRIM) = PRIEXP(JSTRT(ISHELL)+IPRIM)
+               COEF_O(NPRIM) = PRICCF(JSTRT(ISHELL)+IPRIM,
+     &                                NUMCF(ISHELL))
+            ELSE
+               DO IPRIM = 1,NUCO(ISHELL)
+                  NPRIM = NPRIM + 1
+                  EXP_O(NPRIM) = PRIEXP(JSTRT(ISHELL)+IPRIM)
+                  COEF_O(NPRIM) = PRICCF(JSTRT(ISHELL)+IPRIM,
+     &                                   NUMCF(ISHELL))
+               END DO
+            END IF
+            OFF_O(NREC+1) = NPRIM
+            SRC_BLOCK(NREC) = NBCH(ISHELL)
+            SRC_MBSID(NREC) = MBSID(ISHELL)
+            SRC_SEG(NREC) = SEGM(ISHELL)
+            ISAME = 0
+            IF (.NOT. SEGM(ISHELL)) THEN
+               DO PREV = 1,NREC-1
+                  IF (SRC_SEG(PREV) .OR.
+     &                SRC_BLOCK(PREV) .NE. NBCH(ISHELL) .OR.
+     &                SRC_MBSID(PREV) .NE. MBSID(ISHELL) .OR.
+     &                CENTER_O(PREV) .NE. JATOM .OR.
+     &                L_O(PREV) .NE. NATIVE_L .OR.
+     &                CART_O(PREV) .NE. NATIVE_CART .OR.
+     &                NORM_O(PREV) .NE. NORM_O(NREC) .OR.
+     &                OFF_O(PREV+1)-OFF_O(PREV) .NE. NPREC) CYCLE
+                  SAME_EXP = .TRUE.
+                  DO K = 1,NPREC
+                     IF (EXP_O(OFF_O(PREV)+K) .NE.
+     &                   EXP_O(OFF_O(NREC)+K)) SAME_EXP = .FALSE.
+                  END DO
+                  IF (SAME_EXP) THEN
+                     ISAME = GROUP_O(PREV) + 1
+                     EXIT
+                  END IF
+               END DO
+            END IF
+            IF (ISAME .GT. 0) THEN
+               GROUP_O(NREC) = ISAME - 1
+            ELSE
+               GROUP_O(NREC) = NGROUP
+               NGROUP = NGROUP + 1
+            END IF
+         END DO
+      END DO
+      DEALLOCATE(SRC_BLOCK,SRC_MBSID,SRC_SEG)
+      RETURN
+      END
+C
       SUBROUTINE SAMC_FINALIZE_KR_SIRINP(LUPRI_OUT,NELEC_OUT,KRCORE_IN,
      &                                   MAXMAC_DEF_OUT)
 #include "implicit.h"

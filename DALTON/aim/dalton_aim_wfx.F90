@@ -1633,7 +1633,9 @@ contains
     integer :: nfld, i, j, k, isym, p_i, q_j, iu_wfx, ios, info
     integer :: k_target, n_elec, n_alpha, n_beta, mult_ref, n_pert, n_no_occ
     integer :: n_act_orb, n2_sp, n_inact_q, n_act_q, n_ens_deg, n_atoms_chk, target_ord
-    logical :: use_ens_avg, has_aim_2rdm, has_sirifc, has_ao1e, emit_pair_unavail
+    integer :: n_basis_shells, n_basis_primitives, n_k2rdm
+    logical :: use_ens_avg, has_aim_2rdm, has_kr_state_2rdm, has_kr_pair_data
+    logical :: has_sirifc, has_ao1e, emit_pair_unavail
     logical :: is_dft_wf, is_srdft_wf, is_mp2_wf, is_cc_wf, is_ci_wf, is_mc_wf
     real(8) :: efld(32), dipnuc(3), e_ext(3), b_ext(3), efg_ext(6), w_sum
     character(len=8) :: lfld(32)
@@ -1652,11 +1654,15 @@ contains
     logical,   allocatable :: sa_spin_arr(:)
 
     real(8), allocatable :: cmo_use(:), dv_std(:), fock_std(:)
+    integer, allocatable :: basis_shell_center(:), basis_shell_l(:), basis_shell_cart(:)
+    integer, allocatable :: basis_shell_group(:), basis_shell_norm(:), basis_shell_offsets(:)
+    real(8), allocatable :: basis_shell_exponents(:), basis_shell_coefficients(:)
     real(8), allocatable :: t_prim_so(:,:), s_so(:,:), c_so(:,:), c_prim(:,:)
     real(8), allocatable :: s_raw(:,:), s_chk(:,:), s_mo(:,:), d_kr_tmp(:,:)
     real(8), allocatable :: d_target(:,:), d_unrel_k(:,:), f_mo(:,:), kin_mo(:,:)
     real(8), allocatable :: u_no(:,:), occ_no(:), eps_no(:), c_no(:,:), work_ev(:)
     real(8), allocatable :: row_buf(:), sp_qbuf(:), sp_rdm_buf(:)
+    real(8), allocatable :: k2rdm_re(:), k2rdm_im(:)
     real(8), allocatable :: ens_w(:), p2_aim(:,:,:,:)
     complex(8), allocatable :: c_sp_alpha(:,:), c_sp_beta(:,:), s_sp_chk(:,:), s_raw_z(:,:), tmp_sp(:,:)
     complex(8), allocatable :: kr_rdm1_use(:,:), kr_rdm2_use(:,:,:,:)
@@ -1773,6 +1779,26 @@ contains
                                  n_nuc, nuc_z, nuc_chg, nuc_xyz, nuc_nam, &
                                  n_prim, prim_cent, prim_lmn, prim_exp, &
                                  nbast, t_prim_so, s_so)
+
+    ! Retain the native contracted Gaussian shell scheme beside, and without
+    ! changing, the canonical primitive unfolding written to ordinary WFX tags.
+    n_basis_shells = 0
+    n_basis_primitives = 0
+    if (laim_wfx) then
+      call samc_basis_archive_counts(n_basis_shells, n_basis_primitives)
+      if (n_basis_shells > 0 .and. n_basis_primitives > 0) then
+        allocate(basis_shell_center(n_basis_shells), basis_shell_l(n_basis_shells), &
+                 basis_shell_cart(n_basis_shells), basis_shell_group(n_basis_shells), &
+                 basis_shell_norm(n_basis_shells), basis_shell_offsets(n_basis_shells + 1), &
+                 basis_shell_exponents(n_basis_primitives), &
+                 basis_shell_coefficients(n_basis_primitives))
+        call samc_extract_basis_archive(n_basis_shells, n_basis_primitives, &
+                                        basis_shell_center, basis_shell_l, basis_shell_cart, &
+                                        basis_shell_group, basis_shell_norm, basis_shell_offsets, &
+                                        basis_shell_exponents, basis_shell_coefficients)
+        n_basis_primitives = basis_shell_offsets(n_basis_shells + 1)
+      end if
+    end if
 
     do k = 1, n_prim
       prim_type(k) = lmn_to_wfx_type(prim_lmn(1, k), prim_lmn(2, k), prim_lmn(3, k))
@@ -1941,6 +1967,8 @@ contains
 
     use_ens_avg    = .false.
     has_aim_2rdm   = .false.
+    has_kr_state_2rdm = .false.
+    has_kr_pair_data = .false.
     n_inact_q      = 0
     n_act_q        = 0
 
@@ -2039,7 +2067,38 @@ contains
       call kr_spinor_rdm2_to_scalar(norbt, d_target, kr_rdm1_use, kr_rdm2_use, &
                                     n_act_q, act_idx_q, p2_aim)
       has_aim_2rdm = (n_act_q > 0)
-      deallocate(ens_w, kr_rdm1_use, kr_rdm2_use)
+      if (kr_nroots > 0 .and. kr_nact_sp > 0 .and. kr_nspinor > 0 .and. &
+          kr_ninact >= 0 .and. kr_mact >= 0 .and. &
+          kr_nact_sp == 2 * kr_mact .and. &
+          kr_ninact + kr_mact <= kr_norbt .and. &
+          2 * kr_ninact + kr_nact_sp <= kr_nspinor .and. &
+          kr_nspinor == 2 * kr_norbt) then
+        if (allocated(kr_dspinor_unrel) .and. allocated(kr_rdm1_act) .and. &
+            allocated(kr_rdm2_act)) then
+          has_kr_state_2rdm = size(kr_dspinor_unrel, 1) == kr_nspinor .and. &
+            size(kr_dspinor_unrel, 2) == kr_nspinor .and. &
+            size(kr_dspinor_unrel, 3) == kr_nroots .and. &
+            size(kr_rdm1_act, 1) == kr_nact_sp .and. &
+            size(kr_rdm1_act, 2) == kr_nact_sp .and. &
+            size(kr_rdm1_act, 3) == kr_nroots .and. &
+            size(kr_rdm2_act, 1) == kr_nact_sp .and. &
+            size(kr_rdm2_act, 2) == kr_nact_sp .and. &
+            size(kr_rdm2_act, 3) == kr_nact_sp .and. &
+            size(kr_rdm2_act, 4) == kr_nact_sp .and. &
+            size(kr_rdm2_act, 5) == kr_nroots
+        end if
+      end if
+      if (has_kr_state_2rdm) then
+        has_kr_pair_data = .true.
+      else if (kr_nroots > 0 .and. kr_nact_sp == 0 .and. kr_nactel == 0 .and. &
+               kr_ninact >= 0 .and. 2 * kr_ninact == kr_nelec_tot .and. &
+               kr_nspinor == 2 * kr_norbt .and. kr_nspinor > 0) then
+        if (allocated(kr_dspinor_unrel)) then
+          has_kr_pair_data = size(kr_dspinor_unrel, 1) == kr_nspinor .and. &
+            size(kr_dspinor_unrel, 2) == kr_nspinor .and. &
+            size(kr_dspinor_unrel, 3) == kr_nroots
+        end if
+      end if
     else if (is_sa_mode) then
       ! target: **AIM .SAROOT, else .SAROOT of **RESPONSE (checked against the
       ! ensemble in SAMCRSP_DRV), else degenerate multiplet / state 1
@@ -2496,6 +2555,32 @@ contains
       write(iu_wfx, '(A)') ' PGA-WFX-2.0 DALTON'
       write(iu_wfx, '(A)') '</PGA Extended WFX Version>'
 
+      if (n_basis_shells > 0 .and. n_basis_primitives > 0) then
+        write(iu_wfx, '(A)') '<AIM Basis Shell Record Count>'
+        write(iu_wfx, '(1X,I10)') n_basis_shells
+        write(iu_wfx, '(A)') '</AIM Basis Shell Record Count>'
+
+        write(iu_wfx, '(A)') '<AIM Basis Shell Records>'
+        do i = 1, n_basis_shells
+          write(iu_wfx, '(6(1X,I10))') basis_shell_center(i), basis_shell_l(i), &
+            basis_shell_cart(i), basis_shell_group(i), basis_shell_norm(i), &
+            basis_shell_offsets(i + 1) - basis_shell_offsets(i)
+        end do
+        write(iu_wfx, '(A)') '</AIM Basis Shell Records>'
+
+        write(iu_wfx, '(A)') '<AIM Basis Shell Primitive Offsets>'
+        call write_wfx_ints(iu_wfx, n_basis_shells + 1, basis_shell_offsets)
+        write(iu_wfx, '(A)') '</AIM Basis Shell Primitive Offsets>'
+
+        write(iu_wfx, '(A)') '<AIM Basis Shell Primitive Exponents>'
+        call write_wfx_reals(iu_wfx, n_basis_primitives, basis_shell_exponents)
+        write(iu_wfx, '(A)') '</AIM Basis Shell Primitive Exponents>'
+
+        write(iu_wfx, '(A)') '<AIM Basis Shell Contraction Coefficients>'
+        call write_wfx_reals(iu_wfx, n_basis_primitives, basis_shell_coefficients)
+        write(iu_wfx, '(A)') '</AIM Basis Shell Contraction Coefficients>'
+      end if
+
       write(iu_wfx, '(A)') '<Extended MO Count>'
       write(iu_wfx, '(1X,I10)') norbt
       write(iu_wfx, '(A)') '</Extended MO Count>'
@@ -2918,30 +3003,79 @@ contains
           call write_wfx_reals(iu_wfx, sa_nasht**4, row_buf)
           write(iu_wfx, '(A)') '</2RDM Block>'
         end do
-      else if (is_kr_mode .and. has_aim_2rdm .and. n_act_q > 0 .and. n_act_q <= 36) then
-        write(iu_wfx, '(1X,I10)') n_act_q
-        call write_wfx_ints(iu_wfx, n_act_q, act_idx_q(1:n_act_q))
-        deallocate(row_buf)
-        allocate(row_buf(n_act_q**4))
-        write(iu_wfx, '(A)') '<2RDM Block>'
-        write(iu_wfx, '(1X,I6)') target_ord
-        k = 0
-        do p_i = 1, n_act_q
-          do q_j = 1, n_act_q
-            do isym = 1, n_act_q
-              do j = 1, n_act_q
-                k = k + 1
-                row_buf(k) = p2_aim(p_i, q_j, isym, j)
-              end do
-            end do
-          end do
-        end do
-        call write_wfx_reals(iu_wfx, n_act_q**4, row_buf)
-        write(iu_wfx, '(A)') '</2RDM Block>'
+      else if (is_kr_mode) then
+        ! The scalar-projected tensor is not the relativistic pair density.
+        write(iu_wfx, '(1X,I10)') 0
       else
         write(iu_wfx, '(1X,I10)') 0
       end if
       write(iu_wfx, '(A)') '</Active 2-RDMs>'
+
+      if (is_kr_mode .and. has_kr_state_2rdm) then
+        n_k2rdm = kr_nact_sp**4
+        allocate(k2rdm_re(n_k2rdm), k2rdm_im(n_k2rdm))
+        write(iu_wfx, '(A)') '<Kramers State Specific Active 2-RDMs>'
+        write(iu_wfx, '(1X,I10,1X,I10,1X,I10)') &
+          kr_nroots, kr_nact_sp, kr_nspinor
+        write(iu_wfx, '(A)') '<Active Spinor Map>'
+        ! One-based full-spinor indices; active spinors follow the inactive core.
+        write(iu_wfx, '(5(1X,I10))') &
+          (2 * kr_ninact + j, j = 1, kr_nact_sp)
+        write(iu_wfx, '(A)') '</Active Spinor Map>'
+        ! i matches the KR/KU state catalog and CI_UNRELAXED spinor 1-RDM.
+        do i = 1, kr_nroots
+          write(iu_wfx, '(A)') '<K2RDM Block>'
+          write(iu_wfx, '(1X,I6,2X,A,2X,I6)') i, 'CI_UNRELAXED', kr_nact_sp
+          ! Preserve WFX p,q,r,s order for chemists' gamma(t,u,v,w),
+          ! with w fastest, and use the matching root ordinal.
+          k = 0
+          do p_i = 1, kr_nact_sp
+            do q_j = 1, kr_nact_sp
+              do isym = 1, kr_nact_sp
+                do j = 1, kr_nact_sp
+                  k = k + 1
+                  k2rdm_re(k) = dble(kr_rdm2_act(p_i, q_j, isym, j, i))
+                  k2rdm_im(k) = aimag(kr_rdm2_act(p_i, q_j, isym, j, i))
+                end do
+              end do
+            end do
+          end do
+          write(iu_wfx, '(A)') '<Real Part>'
+          call write_wfx_reals(iu_wfx, n_k2rdm, k2rdm_re)
+          write(iu_wfx, '(A)') '</Real Part>'
+          write(iu_wfx, '(A)') '<Imag Part>'
+          call write_wfx_reals(iu_wfx, n_k2rdm, k2rdm_im)
+          write(iu_wfx, '(A)') '</Imag Part>'
+          write(iu_wfx, '(A)') '</K2RDM Block>'
+        end do
+        if (use_ens_avg) then
+          ! Synthetic ensemble ordinal matches the ensemble 1-RDM block.
+          write(iu_wfx, '(A)') '<K2RDM Block>'
+          write(iu_wfx, '(1X,I6,2X,A,2X,I6)') &
+            target_ord, 'CI_UNRELAXED', kr_nact_sp
+          k = 0
+          do p_i = 1, kr_nact_sp
+            do q_j = 1, kr_nact_sp
+              do isym = 1, kr_nact_sp
+                do j = 1, kr_nact_sp
+                  k = k + 1
+                  k2rdm_re(k) = dble(kr_rdm2_use(p_i, q_j, isym, j))
+                  k2rdm_im(k) = aimag(kr_rdm2_use(p_i, q_j, isym, j))
+                end do
+              end do
+            end do
+          end do
+          write(iu_wfx, '(A)') '<Real Part>'
+          call write_wfx_reals(iu_wfx, n_k2rdm, k2rdm_re)
+          write(iu_wfx, '(A)') '</Real Part>'
+          write(iu_wfx, '(A)') '<Imag Part>'
+          call write_wfx_reals(iu_wfx, n_k2rdm, k2rdm_im)
+          write(iu_wfx, '(A)') '</Imag Part>'
+          write(iu_wfx, '(A)') '</K2RDM Block>'
+        end if
+        write(iu_wfx, '(A)') '</Kramers State Specific Active 2-RDMs>'
+        deallocate(k2rdm_re, k2rdm_im)
+      end if
 
       deallocate(row_buf)
       allocate(row_buf(norbt * norbt))
@@ -3014,8 +3148,8 @@ contains
         allocate(sp_rdm_buf(2 * n2_sp))
         write(iu_wfx, '(A)') '<Kramers State Specific Spinor 1-RDMs>'
         do i = 1, kr_nroots
-          write(iu_wfx, '(A)') '<Spinor RDM Block>'
-          write(iu_wfx, '(1X,I6,2X,A)') i, 'CI_UNRELAXED'
+          write(iu_wfx, '(A)') '<KRDM Block>'
+          write(iu_wfx, '(1X,I6,2X,A,2X,I6)') i, 'CI_UNRELAXED', kr_nspinor
           k = 0
           do p_i = 1, kr_nspinor
             do q_j = 1, kr_nspinor
@@ -3024,13 +3158,44 @@ contains
               sp_rdm_buf(n2_sp + k) = aimag(kr_dspinor_unrel(p_i, q_j, i))
             end do
           end do
-          call write_wfx_reals(iu_wfx, 2 * n2_sp, sp_rdm_buf)
-          write(iu_wfx, '(A)') '</Spinor RDM Block>'
+          write(iu_wfx, '(A)') '<Real Part>'
+          call write_wfx_reals(iu_wfx, n2_sp, sp_rdm_buf(1:n2_sp))
+          write(iu_wfx, '(A)') '</Real Part>'
+          write(iu_wfx, '(A)') '<Imag Part>'
+          call write_wfx_reals(iu_wfx, n2_sp, sp_rdm_buf(n2_sp+1:2*n2_sp))
+          write(iu_wfx, '(A)') '</Imag Part>'
+          write(iu_wfx, '(A)') '</KRDM Block>'
         end do
+        if (use_ens_avg) then
+          sp_rdm_buf = 0.0d0
+          do i = 1, kr_nroots
+            if (ens_w(i) <= 1.0d-15) cycle
+            k = 0
+            do p_i = 1, kr_nspinor
+              do q_j = 1, kr_nspinor
+                k = k + 1
+                sp_rdm_buf(k) = sp_rdm_buf(k) + &
+                  ens_w(i) * dble(kr_dspinor_unrel(p_i, q_j, i))
+                sp_rdm_buf(n2_sp + k) = sp_rdm_buf(n2_sp + k) + &
+                  ens_w(i) * aimag(kr_dspinor_unrel(p_i, q_j, i))
+              end do
+            end do
+          end do
+          write(iu_wfx, '(A)') '<KRDM Block>'
+          write(iu_wfx, '(1X,I6,2X,A,2X,I6)') &
+            target_ord, 'CI_UNRELAXED', kr_nspinor
+          write(iu_wfx, '(A)') '<Real Part>'
+          call write_wfx_reals(iu_wfx, n2_sp, sp_rdm_buf(1:n2_sp))
+          write(iu_wfx, '(A)') '</Real Part>'
+          write(iu_wfx, '(A)') '<Imag Part>'
+          call write_wfx_reals(iu_wfx, n2_sp, sp_rdm_buf(n2_sp+1:2*n2_sp))
+          write(iu_wfx, '(A)') '</Imag Part>'
+          write(iu_wfx, '(A)') '</KRDM Block>'
+        end if
         if (krrsp_ready .and. allocated(krrsp_dspinor_rel)) then
           do i = 1, kr_nroots
-            write(iu_wfx, '(A)') '<Spinor RDM Block>'
-            write(iu_wfx, '(1X,I6,2X,A)') i, 'ZVEC_RELAXED'
+            write(iu_wfx, '(A)') '<KRDM Block>'
+            write(iu_wfx, '(1X,I6,2X,A,2X,I6)') i, 'ZVEC_RELAXED', kr_nspinor
             k = 0
             do p_i = 1, kr_nspinor
               do q_j = 1, kr_nspinor
@@ -3039,9 +3204,40 @@ contains
                 sp_rdm_buf(n2_sp + k) = aimag(krrsp_dspinor_rel(p_i, q_j, i))
               end do
             end do
-            call write_wfx_reals(iu_wfx, 2 * n2_sp, sp_rdm_buf)
-            write(iu_wfx, '(A)') '</Spinor RDM Block>'
+            write(iu_wfx, '(A)') '<Real Part>'
+            call write_wfx_reals(iu_wfx, n2_sp, sp_rdm_buf(1:n2_sp))
+            write(iu_wfx, '(A)') '</Real Part>'
+            write(iu_wfx, '(A)') '<Imag Part>'
+            call write_wfx_reals(iu_wfx, n2_sp, sp_rdm_buf(n2_sp+1:2*n2_sp))
+            write(iu_wfx, '(A)') '</Imag Part>'
+            write(iu_wfx, '(A)') '</KRDM Block>'
           end do
+          if (use_ens_avg) then
+            sp_rdm_buf = 0.0d0
+            do i = 1, kr_nroots
+              if (ens_w(i) <= 1.0d-15) cycle
+              k = 0
+              do p_i = 1, kr_nspinor
+                do q_j = 1, kr_nspinor
+                  k = k + 1
+                  sp_rdm_buf(k) = sp_rdm_buf(k) + &
+                    ens_w(i) * dble(krrsp_dspinor_rel(p_i, q_j, i))
+                  sp_rdm_buf(n2_sp + k) = sp_rdm_buf(n2_sp + k) + &
+                    ens_w(i) * aimag(krrsp_dspinor_rel(p_i, q_j, i))
+                end do
+              end do
+            end do
+            write(iu_wfx, '(A)') '<KRDM Block>'
+            write(iu_wfx, '(1X,I6,2X,A,2X,I6)') &
+              target_ord, 'ZVEC_RELAXED', kr_nspinor
+            write(iu_wfx, '(A)') '<Real Part>'
+            call write_wfx_reals(iu_wfx, n2_sp, sp_rdm_buf(1:n2_sp))
+            write(iu_wfx, '(A)') '</Real Part>'
+            write(iu_wfx, '(A)') '<Imag Part>'
+            call write_wfx_reals(iu_wfx, n2_sp, sp_rdm_buf(n2_sp+1:2*n2_sp))
+            write(iu_wfx, '(A)') '</Imag Part>'
+            write(iu_wfx, '(A)') '</KRDM Block>'
+          end if
         end if
         write(iu_wfx, '(A)') '</Kramers State Specific Spinor 1-RDMs>'
 
@@ -3067,7 +3263,7 @@ contains
       end if
 
       emit_pair_unavail = (n_elec > 1) .and. ( &
-        (is_kr_mode .and. (index(kr_hamiltonian_label(), '-SF') == 0 .or. .not. has_aim_2rdm)) .or. &
+        (is_kr_mode .and. .not. has_kr_pair_data) .or. &
         (is_sa_mode .and. sa_nasht > 0 .and. .not. has_aim_2rdm) .or. &
         (.not. is_kr_mode .and. .not. is_sa_mode .and. &
          (is_dft_wf .or. is_srdft_wf .or. is_ci_wf .or. (is_mc_wf .and. nasht > 0))))
@@ -3088,6 +3284,15 @@ contains
       end if
       deallocate(row_buf)
     end if
+
+    if (allocated(basis_shell_center)) then
+      deallocate(basis_shell_center, basis_shell_l, basis_shell_cart, basis_shell_group, &
+                 basis_shell_norm, basis_shell_offsets, basis_shell_exponents, &
+                 basis_shell_coefficients)
+    end if
+    if (allocated(ens_w)) deallocate(ens_w)
+    if (allocated(kr_rdm1_use)) deallocate(kr_rdm1_use)
+    if (allocated(kr_rdm2_use)) deallocate(kr_rdm2_use)
 
     !-------------------------------------------------------------------------
     ! 5. Real-Space AIM (3,-1) BCPs, IAS Wall-Breathing & CTOCD / Basins
