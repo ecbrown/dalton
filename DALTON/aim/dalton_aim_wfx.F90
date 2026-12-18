@@ -14,6 +14,7 @@ module dalton_aim_wfx
   use rsp_samcscf
   use sir_krgasscf
   use rsp_krgasscf
+  use dalton_aim_terms
   implicit none
   private
 
@@ -86,6 +87,7 @@ contains
     aim_direct_nrad = 72
     aim_nthreads  = 6
     aim_wfx_file  = 'DALTON.wfx'
+    call samc_reset_corr_energy()
   end subroutine aim_reset_job
 
   subroutine aim_check_env_export()
@@ -179,10 +181,10 @@ contains
                 aim_ntheta, aim_nphi, aim_direct_nrad
               call quit('**AIM .QGRID: invalid grid')
             end if
-          case ('.QTHREA')
-            read(lucmd, *) aim_nthreads
             write(lupri, '(/A)') ' **AIM .QGRID: accepted for input compatibility; the library''s' // &
               ' adaptive quadrature does not use a fixed grid.'
+          case ('.QTHREA')
+            read(lucmd, *) aim_nthreads
             if (aim_nthreads < 1) then
               write(lupri, '(/A,I8)') ' **AIM .QTHREA ERROR: nthreads must be >= 1, got', &
                 aim_nthreads
@@ -1638,6 +1640,16 @@ contains
     character(len=16) :: st_label, wfx_model
     real(8) :: max_so_err, max_mo_err, max_sp_err, net_chg, e_tot_ref, t_kin_ref, virial_ref
     real(8) :: ddot
+    type(aim_native_terms_t) :: nterms
+    type(aim_operator_t)     :: nop
+    real(8) :: gexp_nuc(MAX_NUC_AIM), r_gauge_wfx(3), e_scf_ref
+    integer :: iecp_nuc(MAX_NUC_AIM), ncore_nuc(MAX_NUC_AIM), igauss_nuc, n_nuc_model
+    character(len=32) :: terms_state
+    integer,   allocatable :: sa_mult_arr(:), sa_root_arr(:)
+    character(len=3),  allocatable :: sa_irrep_arr(:)
+    character(len=16), allocatable :: sa_lab_arr(:)
+    real(8),   allocatable :: sa_en_arr(:)
+    logical,   allocatable :: sa_spin_arr(:)
 
     real(8), allocatable :: cmo_use(:), dv_std(:), fock_std(:)
     real(8), allocatable :: t_prim_so(:,:), s_so(:,:), c_so(:,:), c_prim(:,:)
@@ -2174,10 +2186,6 @@ contains
         end if
       else if (is_dft_wf) then
         wfx_model = 'DFT'
-      else if (is_cc_wf) then
-        wfx_model = 'CCSD'
-      else if (is_mp2_wf) then
-        wfx_model = 'MP2'
       else if (is_ci_wf) then
         wfx_model = 'CI'
       else if (is_mc_wf) then
@@ -2239,6 +2247,47 @@ contains
       call quit('AIM WFX: zero kinetic energy, no virial ratio')
     end if
     virial_ref = -(e_tot_ref - t_kin_ref) / t_kin_ref
+
+    ! Energy-term manifest of the exported state, from its unrelaxed expectation density
+    e_scf_ref = e_tot_ref
+    nterms%valid = .false.
+    nop%valid = .false.
+    if (laim_wfx) then
+      if (is_kr_mode) then
+        if (use_ens_avg) then
+          terms_state = 'KR-SA-GASSCF-ENSEMBLE'
+        else
+          write(terms_state, '(A,I0)') 'KR-SA-GASSCF-ROOT-', k_target
+        end if
+        nterms%state = terms_state
+        nterms%identity = 'total = nuclear_repulsion + kr_electronic_2c (2c spin-orbit Hamiltonian ' // &
+                          trim(kr_hamiltonian_label()) // ')'
+        nterms%n = 3
+        nterms%name(1) = 'total'
+        nterms%val(1)  = e_tot_ref
+        nterms%name(2) = 'nuclear_repulsion'
+        nterms%val(2)  = potnuc
+        nterms%name(3) = 'kr_electronic_2c'
+        nterms%val(3)  = e_tot_ref - potnuc
+        nterms%valid = .true.
+      else
+        if (is_sa_mode) then
+          if (use_ens_avg) then
+            terms_state = 'SA-MCSCF-ENSEMBLE'
+          else
+            write(terms_state, '(A,I0)') 'SA-MCSCF-ROOT-', k_target
+          end if
+        else if (is_ci_wf) then
+          terms_state = 'CI'
+        else if (is_mc_wf .and. nasht > 0) then
+          terms_state = 'MCSCF'
+        else
+          terms_state = 'SCF'
+        end if
+        call aim_build_native_terms(norbt, nbast, cmo_use, d_unrel_k, e_tot_ref, dipnuc, e_ext, nfld, &
+                                    wrk, lfree, terms_state, nterms, nop)
+      end if
+    end if
 
     !-------------------------------------------------------------------------
     ! 3. Build Natural Orbitals for Core AIMAll <Molecular Orbital ...> Block
@@ -2460,13 +2509,60 @@ contains
       end do
       write(iu_wfx, '(A)') '</Extended MO Primitive Coefficients>'
 
+      ! AIM-WFX-3.0 block: static E then B, numbers only. The gauge origin of the magnetic
+      ! field, the field-gradient components and the sign convention have their own tags.
       write(iu_wfx, '(A)') '<External Electromagnetic Fields>'
       write(iu_wfx, '(3(1X,ES23.15E3))') e_ext(1), e_ext(2), e_ext(3)
       write(iu_wfx, '(3(1X,ES23.15E3))') b_ext(1), b_ext(2), b_ext(3)
-      write(iu_wfx, '(6(1X,ES23.15E3))') efg_ext(1), efg_ext(2), efg_ext(3), &
-                                         efg_ext(4), efg_ext(5), efg_ext(6)
-      write(iu_wfx, '(A)') ' FieldSignConvention: H_int = +r.E - Z*R.E'
       write(iu_wfx, '(A)') '</External Electromagnetic Fields>'
+      if (maxval(abs(b_ext)) > 0.0d0) then
+        call samc_get_gagorg(r_gauge_wfx)
+        write(iu_wfx, '(A)') '<Field Gauge Origin>'
+        write(iu_wfx, '(3(1X,ES23.15E3))') r_gauge_wfx(1), r_gauge_wfx(2), r_gauge_wfx(3)
+        write(iu_wfx, '(A)') '</Field Gauge Origin>'
+      end if
+      if (maxval(abs(efg_ext)) > 0.0d0) then
+        write(iu_wfx, '(A)') '<AIM External Field Gradient>'
+        write(iu_wfx, '(6(1X,ES23.15E3))') efg_ext(1), efg_ext(2), efg_ext(3), &
+                                           efg_ext(4), efg_ext(5), efg_ext(6)
+        write(iu_wfx, '(A)') '</AIM External Field Gradient>'
+      end if
+      write(iu_wfx, '(A)') '<AIM External Field Sign Convention>'
+      write(iu_wfx, '(A)') ' H_int = +r.E - Z*R.E'
+      write(iu_wfx, '(A)') '</AIM External Field Sign Convention>'
+
+      ! Native energy decomposition, operator record and correlated-method metadata
+      call aim_write_native_terms(iu_wfx, nterms)
+      call samc_get_nuc_model(MAX_NUC_AIM, n_nuc_model, igauss_nuc, gexp_nuc, iecp_nuc, ncore_nuc)
+      if (nop%valid) call aim_write_operator_record(iu_wfx, nop, n_nuc, gexp_nuc, iecp_nuc, ncore_nuc, nuc_chg)
+      if (.not. is_kr_mode .and. .not. is_sa_mode) &
+        call aim_write_corr_metadata(iu_wfx, is_mp2_wf, is_cc_wf, e_scf_ref)
+      if (is_sa_mode .and. n_elec > 0) then
+        allocate(sa_mult_arr(sa_nstates), sa_root_arr(sa_nstates), sa_irrep_arr(sa_nstates), &
+                 sa_lab_arr(sa_nstates), sa_en_arr(sa_nstates), sa_spin_arr(sa_nstates))
+        do i = 1, sa_nstates
+          sa_mult_arr(i)  = sa_state_spin(i)
+          sa_root_arr(i)  = sa_state_root(i)
+          sa_irrep_arr(i) = rep(sa_state_sym(i) - 1)
+          if (sa_state_spin(i) == 1) then
+            write(sa_lab_arr(i), '(A,I0,2A)') 'S', sa_state_root(i), '_', trim(adjustl(sa_irrep_arr(i)))
+          else if (sa_state_spin(i) == 3) then
+            write(sa_lab_arr(i), '(A,I0,2A)') 'T', sa_state_root(i), '_', trim(adjustl(sa_irrep_arr(i)))
+          else
+            write(sa_lab_arr(i), '(A,I0,A,I0,2A)') 'M', sa_state_spin(i), '_', sa_state_root(i), '_', &
+              trim(adjustl(sa_irrep_arr(i)))
+          end if
+          sa_en_arr(i) = sa_state_etot(i) - dot_product(dipnuc, e_ext)
+          sa_spin_arr(i) = .false.
+          if (rsp_samc_ready .and. allocated(rsp_has_spin)) sa_spin_arr(i) = rsp_has_spin(i)
+        end do
+        call aim_write_sa_catalog(iu_wfx, n_prim, norbt, c_prim, sa_nstates, sa_mult_arr, sa_irrep_arr, &
+               sa_root_arr, sa_state_w(1:sa_nstates), sa_en_arr, sa_lab_arr, &
+               sa_dmo_unrel(:, :, 1:sa_nstates), d_unrel_k, e_tot_ref, n_elec, use_ens_avg, k_target, &
+               sa_grdnrm <= thrmc, (rsp_samc_ready .and. allocated(rsp_dmo_rel)), sa_spin_arr, &
+               has_aim_2rdm, sa_nstates + 1)
+        deallocate(sa_mult_arr, sa_root_arr, sa_irrep_arr, sa_lab_arr, sa_en_arr, sa_spin_arr)
+      end if
 
       allocate(row_buf(norbt * norbt))
 
@@ -2629,22 +2725,6 @@ contains
             call write_wfx_reals(iu_wfx, norbt * norbt, row_buf)
             write(iu_wfx, '(A)') '</RDM Block>'
           end if
-
-          if (rsp_samc_ready .and. allocated(rsp_has_spin)) then
-            if (rsp_has_spin(k_target)) then
-              write(iu_wfx, '(A)') '<RDM Block>'
-              write(iu_wfx, '(1X,I6,2X,A)') k_target, 'SPIN_DENSITY'
-              k = 0
-              do p_i = 1, norbt
-                do q_j = 1, norbt
-                  k = k + 1
-                  row_buf(k) = rsp_dmo_spin(p_i, q_j, k_target)
-                end do
-              end do
-              call write_wfx_reals(iu_wfx, norbt * norbt, row_buf)
-              write(iu_wfx, '(A)') '</RDM Block>'
-            end if
-          end if
         end if
         do i = 1, sa_nstates
           if (.not. use_ens_avg .and. k_target > 1 .and. i == k_target) cycle
@@ -2675,23 +2755,6 @@ contains
             call write_wfx_reals(iu_wfx, norbt * norbt, row_buf)
             write(iu_wfx, '(A)') '</RDM Block>'
           end if
-
-          ! Spin density 1-RDM for non-singlet states
-          if (rsp_samc_ready .and. allocated(rsp_has_spin)) then
-            if (rsp_has_spin(i)) then
-              write(iu_wfx, '(A)') '<RDM Block>'
-              write(iu_wfx, '(1X,I6,2X,A)') i, 'SPIN_DENSITY'
-              k = 0
-              do p_i = 1, norbt
-                do q_j = 1, norbt
-                  k = k + 1
-                  row_buf(k) = rsp_dmo_spin(p_i, q_j, i)
-                end do
-              end do
-              call write_wfx_reals(iu_wfx, norbt * norbt, row_buf)
-              write(iu_wfx, '(A)') '</RDM Block>'
-            end if
-          end if
         end do
       else
         write(iu_wfx, '(A)') '<RDM Block>'
@@ -2707,6 +2770,30 @@ contains
         write(iu_wfx, '(A)') '</RDM Block>'
       end if
       write(iu_wfx, '(A)') '</State Specific 1-RDMs>'
+
+      ! Spin densities of non-singlet SA roots.  They are a Dalton extension: AIM's explicit state selection
+      ! accepts only CI_UNRELAXED and ZVEC_RELAXED kinds inside <State Specific 1-RDMs>, so the spin densities
+      ! live in their own section (same <RDM Block> layout, state ordinal as in the catalog).
+      if (is_sa_mode .and. rsp_samc_ready .and. allocated(rsp_has_spin)) then
+        if (any(rsp_has_spin(1:sa_nstates))) then
+          write(iu_wfx, '(A)') '<Dalton State Specific Spin Densities>'
+          do i = 1, sa_nstates
+            if (.not. rsp_has_spin(i)) cycle
+            write(iu_wfx, '(A)') '<RDM Block>'
+            write(iu_wfx, '(1X,I6,2X,A)') i, 'SPIN_DENSITY'
+            k = 0
+            do p_i = 1, norbt
+              do q_j = 1, norbt
+                k = k + 1
+                row_buf(k) = rsp_dmo_spin(p_i, q_j, i)
+              end do
+            end do
+            call write_wfx_reals(iu_wfx, norbt * norbt, row_buf)
+            write(iu_wfx, '(A)') '</RDM Block>'
+          end do
+          write(iu_wfx, '(A)') '</Dalton State Specific Spin Densities>'
+        end if
+      end if
 
       write(iu_wfx, '(A)') '<Transition 1-RDMs>'
       if (rsp_samc_ready .and. rsp_ntdm > 0) then
@@ -2983,8 +3070,7 @@ contains
         (is_kr_mode .and. (index(kr_hamiltonian_label(), '-SF') == 0 .or. .not. has_aim_2rdm)) .or. &
         (is_sa_mode .and. sa_nasht > 0 .and. .not. has_aim_2rdm) .or. &
         (.not. is_kr_mode .and. .not. is_sa_mode .and. &
-         (is_dft_wf .or. is_srdft_wf .or. is_mp2_wf .or. is_cc_wf .or. &
-          is_ci_wf .or. (is_mc_wf .and. nasht > 0))))
+         (is_dft_wf .or. is_srdft_wf .or. is_ci_wf .or. (is_mc_wf .and. nasht > 0))))
       if (emit_pair_unavail) then
         write(iu_wfx, '(A)') '<AIM Pair Density Unavailable>'
         write(iu_wfx, '(A)') ' 1'

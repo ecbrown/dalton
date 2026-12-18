@@ -999,6 +999,7 @@ endif()
 if(ENABLE_AIM_WFX)
     set(DALTON_FREE_FORTRAN_SOURCES
         ${DALTON_FREE_FORTRAN_SOURCES}
+        DALTON/aim/dalton_aim_terms.F90
         DALTON/aim/dalton_aim_wfx.F90)
 endif()
 
