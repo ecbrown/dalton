@@ -158,7 +158,7 @@
   Hans Agren,                  KTH Stockholm,             Sweden      (SIRIUS module, RESPONS, MC-SCRF solvation)
  --------------------------------------------------------------------------------
 
-     Date and time (Linux)  : Fri Dec 18 10:30:18 2026
+     Date and time (Linux)  : Fri Dec 18 12:46:30 2026
      Host name              : omarchy                                 
 
  * Work memory size             :  2048000000 = 15.259 gigabytes.
@@ -187,9 +187,9 @@ Compilation information
  BLAS                     | /usr/lib/libopenblas.so
  LAPACK                   | /usr/lib/libopenblas.so;-lm;-ldl
  Static linking           | OFF
- Last Git revision        | 3e78fe3ee7aee630b68c303c648aedc5b65da14a
+ Last Git revision        | d6d7be398de27a11cfa9f159f02694ed915d56e4
  Git branch               | aim
- Configuration time       | 2026-12-18 10:14:21.436137
+ Configuration time       | 2026-12-18 12:10:08.242626
 
  * Sequential calculation.
 
@@ -447,7 +447,7 @@ Calculation of 2-electron integrals are postponed until they are needed.
  **********************************************************************
 
  
-     Date and time (Linux)  : Fri Dec 18 10:30:18 2026
+     Date and time (Linux)  : Fri Dec 18 12:46:30 2026
      Host name              : omarchy                                 
 
  Title lines from ".mol" input file:
@@ -801,7 +801,7 @@ and E(SOMO) :    -0.54823291 au (symmetry 1)
 Sorry, EKT is not implemented for High-spin restricted open-shell SCF yet
 
 
- CPU and wall time for SCF :       0.002       0.003
+ CPU and wall time for SCF :       0.010       0.029
 
 
                        .-----------------------------------.
@@ -820,7 +820,7 @@ Sorry, EKT is not implemented for High-spin restricted open-shell SCF yet
 @    Final gradient norm:           0.000000000077
 
  
-     Date and time (Linux)  : Fri Dec 18 10:30:18 2026
+     Date and time (Linux)  : Fri Dec 18 12:46:30 2026
      Host name              : omarchy                                 
 
 
@@ -901,11 +901,11 @@ POPANA: Occupation of active orbitals:
                Total dipole moment (a.u.)  =  10.000000
                Total dipole moment (Debye) =  25.415000
 
-  Total CPU  time used in SIRIUS :   0.00 seconds
-  Total wall time used in SIRIUS :   0.00 seconds
+  Total CPU  time used in SIRIUS :   0.01 seconds
+  Total wall time used in SIRIUS :   0.03 seconds
 
  
-     Date and time (Linux)  : Fri Dec 18 10:30:18 2026
+     Date and time (Linux)  : Fri Dec 18 12:46:30 2026
      Host name              : omarchy                                 
 
 
@@ -980,9 +980,9 @@ POPANA: Occupation of active orbitals:
                     | End of AIM & Expanded WFX Section (AIM) |
                     `-----------------------------------------'
 
-  Total CPU  time used in DALTON:  13.87 seconds
-  Total wall time used in DALTON:   6.97 seconds
+  Total CPU  time used in DALTON:  31.24 seconds
+  Total wall time used in DALTON:  1 minute  26 seconds
 
  
-     Date and time (Linux)  : Fri Dec 18 10:30:25 2026
+     Date and time (Linux)  : Fri Dec 18 12:47:57 2026
      Host name              : omarchy                                 

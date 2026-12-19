@@ -158,7 +158,7 @@
   Hans Agren,                  KTH Stockholm,             Sweden      (SIRIUS module, RESPONS, MC-SCRF solvation)
  --------------------------------------------------------------------------------
 
-     Date and time (Linux)  : Fri Dec 18 10:41:43 2026
+     Date and time (Linux)  : Fri Dec 18 13:16:30 2026
      Host name              : omarchy                                 
 
  * Work memory size             :  2048000000 = 15.259 gigabytes.
@@ -187,9 +187,9 @@ Compilation information
  BLAS                     | /usr/lib/libopenblas.so
  LAPACK                   | /usr/lib/libopenblas.so;-lm;-ldl
  Static linking           | OFF
- Last Git revision        | 3e78fe3ee7aee630b68c303c648aedc5b65da14a
+ Last Git revision        | d6d7be398de27a11cfa9f159f02694ed915d56e4
  Git branch               | aim
- Configuration time       | 2026-12-18 10:14:21.436137
+ Configuration time       | 2026-12-18 12:10:08.242626
 
  * Sequential calculation.
 
@@ -633,7 +633,7 @@ Calculation of 2-electron integrals are postponed until they are needed.
  **********************************************************************
 
  
-     Date and time (Linux)  : Fri Dec 18 10:41:43 2026
+     Date and time (Linux)  : Fri Dec 18 13:16:30 2026
      Host name              : omarchy                                 
 
  Title lines from ".mol" input file:
@@ -828,7 +828,7 @@ Calculating AOSUPINT
 --------------------------------------------------------------------------------
 
 
- CPU and wall time for SCF :       0.006       0.007
+ CPU and wall time for SCF :       0.006       0.006
 
 
  ====================================================================
@@ -860,15 +860,15 @@ Calculating AOSUPINT
      State  1 (sym= 2 B3u, 2S+1= 2, w=  0.50000) :  E =    -49.062371565570
      State  2 (sym= 3 B2u, 2S+1= 2, w=  0.50000) :  E =    -49.062371565570
 
- 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.003       0.003
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.001       0.002
 
- Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.001
+ Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.000
 
  --- SA-MCSCF Macro   4 :  E_SA =      -49.062540766092   ||g_orb^SA|| =  6.53796D-04
      State  1 (sym= 2 B3u, 2S+1= 2, w=  0.50000) :  E =    -49.062540766092
      State  2 (sym= 3 B2u, 2S+1= 2, w=  0.50000) :  E =    -49.062540766092
 
- 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.002       0.002
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.001       0.002
 
  Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.000
 
@@ -1013,7 +1013,7 @@ Calculating AOSUPINT
 --------------------------------------------------------------------------------
 
 
- CPU and wall time for MCSCF :       2.002       2.009
+ CPU and wall time for MCSCF :       1.734       1.741
 
 
                      .----------------------------------------.
@@ -1022,7 +1022,7 @@ Calculating AOSUPINT
 
 
  
-     Date and time (Linux)  : Fri Dec 18 10:41:45 2026
+     Date and time (Linux)  : Fri Dec 18 13:16:32 2026
      Host name              : omarchy                                 
 
  INFO: No statistics found on SIRIUS.ITINFO file.
@@ -1047,7 +1047,7 @@ Calculating AOSUPINT
 @    Final gradient norm:           0.000000000000
 
  
-     Date and time (Linux)  : Fri Dec 18 10:41:45 2026
+     Date and time (Linux)  : Fri Dec 18 13:16:32 2026
      Host name              : omarchy                                 
 
  Occupancies of natural orbitals
@@ -1339,11 +1339,11 @@ POPANA: Occupation of active orbitals:
                Total dipole moment (a.u.)  =   0.000000
                Total dipole moment (Debye) =   0.000000
 
-  Total CPU  time used in SIRIUS :   2.01 seconds
-  Total wall time used in SIRIUS :   2.02 seconds
+  Total CPU  time used in SIRIUS :   1.74 seconds
+  Total wall time used in SIRIUS :   1.75 seconds
 
  
-     Date and time (Linux)  : Fri Dec 18 10:41:45 2026
+     Date and time (Linux)  : Fri Dec 18 13:16:32 2026
      Host name              : omarchy                                 
 
 
@@ -1441,8 +1441,8 @@ Calculating AOSUPINT
 @    omega (au)      alpha_xx        alpha_yy        alpha_zz       alpha_iso
 @     0.000000     51.32507873     51.32507873   3724.87550973   1275.84188906
 
-  Total CPU  time used in RESPONSE:   0.93 seconds
-  Total wall time used in RESPONSE:   0.94 seconds
+  Total CPU  time used in RESPONSE:   0.95 seconds
+  Total wall time used in RESPONSE:   0.95 seconds
 
 
                    .-------------------------------------------.
@@ -1472,25 +1472,25 @@ Calculating AOSUPINT
 
  --------------------------------------------------------------------
 @  AIM In-Memory C17 Engine (linalg_tier= 2, adaptive quadrature, threads= 2)
-@  AIM Raw-Prim Orthonorm. max|C S C^T - I| =   5.32907D-15   Disk-Free(.NOWFX) =F
+@  AIM Raw-Prim Orthonorm. max|C S C^T - I| =   5.10703D-15   Disk-Free(.NOWFX) =F
 @  AIM Active 2-RDM Cumulant: N_inact =   2   N_act =   8   Tr(P2_act) =   42.0000000000
 @  AIM Topology (n, b, r, c) =   2   1   0   0   Euler (n-b+r-c) =  1
-@  AIM (3,-1) BCP r_b =   0.000000   0.000000   0.000000  rho =   0.00109900  lap =   0.00324441  ellip =  3.355D-13  r_K =  7.58D-11
+@  AIM (3,-1) BCP r_b =   0.000000   0.000000   0.000000  rho =   0.00109900  lap =   0.00324441  ellip =  1.539D-13  r_K =  7.58D-11
 
 @  AIM Atomic Basins & 3D Punctured-Maxwell Basin Interaction Energies (au):
 @  Atom       N(Omega_A)        Q(Omega_A)       M_1z(Omega_A)      G(Omega_A)        L(Omega_A)       V_BIE(Omega_A)     E_BIE(Omega_A)
-@  1 B2        5.5000000002     -0.5000000002     -0.0576067676     24.5723049294     -0.0000000002    -49.1035754054    -24.5312704760
-@  2 B2        5.5000000002     -0.5000000002      0.0576067676     24.5723049294     -0.0000000002    -49.1035754054    -24.5312704760
-@  AIM Sum_A N(Omega_A)  =   11.000000000398   N_elec =   11   dN =   3.98430D-10
-@  AIM Sum_A Q(Omega_A)  =   -1.000000000398   Sum_A L =  -3.06663D-10   max|L| =   1.53332D-10
-@  AIM Sum_A G(Omega_A)  =   49.144609858786   Sum_A V_BIE(Omega_A) =  -98.207150810716
-@  AIM Sum_A E_BIE(A)    =  -49.062540951931   E_ref(Dalton) =  -49.062540950084   dE_BIE =  -1.84676D-09
+@  1 B2        5.5000000002     -0.5000000002     -0.0576067676     24.5723049294     -0.0000000002    -49.1035754052    -24.5312704758
+@  2 B2        5.5000000002     -0.5000000002      0.0576067676     24.5723049294     -0.0000000002    -49.1035754052    -24.5312704758
+@  AIM Sum_A N(Omega_A)  =   11.000000000360   N_elec =   11   dN =   3.60124D-10
+@  AIM Sum_A Q(Omega_A)  =   -1.000000000360   Sum_A L =  -3.19282D-10   max|L| =   1.59641D-10
+@  AIM Sum_A G(Omega_A)  =   49.144609858797   Sum_A V_BIE(Omega_A) =  -98.207150810448
+@  AIM Sum_A E_BIE(A)    =  -49.062540951651   E_ref(Dalton) =  -49.062540950084   dE_BIE =  -1.56749D-09
 @  AIM Basin Convergence (tol_N = 5.0D-05 e, tol_E = 3.0D-04 Ha, max. 400000 rays/atom):
 @  Atom  Conv   AngErr N    AngErr E    RadErr N    RadErr L    RadErr E   BadPanels      Rays
 @   1  T    3.81D-07    1.41D-07    2.90D-07    1.37D-06    9.33D-07           0      3540
 @   2  T    3.81D-07    1.41D-07    2.90D-07    1.37D-06    9.33D-07           0      3540
 @  AIM: all atomic basins met the angular tolerances
-@  AIM In-Memory vs WFX  : fmt = AIM-WFX-3.0   max|dN| =   7.90834D-12   max|dE_BIE| =   6.65210D-11
+@  AIM In-Memory vs WFX  : fmt = AIM-WFX-3.0   max|dN| =   0.00000D+00   max|dE_BIE| =   0.00000D+00
  --------------------------------------------------------------------
  ====================================================================
 
@@ -1500,9 +1500,9 @@ Calculating AOSUPINT
                     | End of AIM & Expanded WFX Section (AIM) |
                     `-----------------------------------------'
 
-  Total CPU  time used in DALTON:  7 minutes 32 seconds
-  Total wall time used in DALTON:  3 minutes 59 seconds
+  Total CPU  time used in DALTON:  3 minutes 59 seconds
+  Total wall time used in DALTON:  2 minutes  4 seconds
 
  
-     Date and time (Linux)  : Fri Dec 18 10:45:42 2026
+     Date and time (Linux)  : Fri Dec 18 13:18:34 2026
      Host name              : omarchy                                 

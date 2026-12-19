@@ -158,7 +158,7 @@
   Hans Agren,                  KTH Stockholm,             Sweden      (SIRIUS module, RESPONS, MC-SCRF solvation)
  --------------------------------------------------------------------------------
 
-     Date and time (Linux)  : Fri Dec 18 10:34:15 2026
+     Date and time (Linux)  : Fri Dec 18 12:52:51 2026
      Host name              : omarchy                                 
 
  * Work memory size             :  2048000000 = 15.259 gigabytes.
@@ -187,9 +187,9 @@ Compilation information
  BLAS                     | /usr/lib/libopenblas.so
  LAPACK                   | /usr/lib/libopenblas.so;-lm;-ldl
  Static linking           | OFF
- Last Git revision        | 3e78fe3ee7aee630b68c303c648aedc5b65da14a
+ Last Git revision        | d6d7be398de27a11cfa9f159f02694ed915d56e4
  Git branch               | aim
- Configuration time       | 2026-12-18 10:14:21.436137
+ Configuration time       | 2026-12-18 12:10:08.242626
 
  * Sequential calculation.
 
@@ -588,8 +588,8 @@ Calculation of 2-electron integrals are postponed until they are needed.
                     All dipole components are zero by symmetry
 
 
-  Total CPU  time used in HERMIT:   0.00 seconds
-  Total wall time used in HERMIT:   0.00 seconds
+  Total CPU  time used in HERMIT:   0.01 seconds
+  Total wall time used in HERMIT:   0.02 seconds
 
 
                         .----------------------------------.
@@ -634,7 +634,7 @@ Calculation of 2-electron integrals are postponed until they are needed.
  **********************************************************************
 
  
-     Date and time (Linux)  : Fri Dec 18 10:34:15 2026
+     Date and time (Linux)  : Fri Dec 18 12:52:51 2026
      Host name              : omarchy                                 
 
  Title lines from ".mol" input file:
@@ -833,7 +833,7 @@ Calculating AOSUPINT
 --------------------------------------------------------------------------------
 
 
- CPU and wall time for SCF :       0.006       0.006
+ CPU and wall time for SCF :       0.019       0.037
 
 
  ====================================================================
@@ -841,15 +841,15 @@ Calculating AOSUPINT
    Groups:   2   Total roots:   2   Orbital rotations:    36   Threshold:  1.00D-10
  ====================================================================
 
- 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.002       0.002
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.005       0.012
 
- Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.000
+ Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.001       0.000
 
  --- SA-MCSCF Macro   1 :  E_SA =      -49.146882115944   ||g_orb^SA|| =  2.89650D-01
      State  1 (sym= 2 B3u, 2S+1= 2, w=  0.50000) :  E =    -49.146882115944
      State  2 (sym= 3 B2u, 2S+1= 2, w=  0.50000) :  E =    -49.146882115944
 
- 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.002       0.002
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.003       0.004
 
  Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.001
 
@@ -857,23 +857,23 @@ Calculating AOSUPINT
      State  1 (sym= 2 B3u, 2S+1= 2, w=  0.50000) :  E =    -49.194195619200
      State  2 (sym= 3 B2u, 2S+1= 2, w=  0.50000) :  E =    -49.194195619200
 
- 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.002       0.003
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.004       0.005
 
- Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.001
+ Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.000
 
  --- SA-MCSCF Macro   3 :  E_SA =      -49.213781711642   ||g_orb^SA|| =  2.52737D-02
      State  1 (sym= 2 B3u, 2S+1= 2, w=  0.50000) :  E =    -49.213781711642
      State  2 (sym= 3 B2u, 2S+1= 2, w=  0.50000) :  E =    -49.213781711642
 
- 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.001       0.002
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.004       0.058
 
- Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.000
+ Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.001       0.005
 
  --- SA-MCSCF Macro   4 :  E_SA =      -49.217523957739   ||g_orb^SA|| =  2.51308D-02
      State  1 (sym= 2 B3u, 2S+1= 2, w=  0.50000) :  E =    -49.217523957739
      State  2 (sym= 3 B2u, 2S+1= 2, w=  0.50000) :  E =    -49.217523957739
 
- 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.001       0.001
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.003       0.011
 
  Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.001
 
@@ -881,33 +881,33 @@ Calculating AOSUPINT
      State  1 (sym= 2 B3u, 2S+1= 2, w=  0.50000) :  E =    -49.217910225026
      State  2 (sym= 3 B2u, 2S+1= 2, w=  0.50000) :  E =    -49.217910225026
 
- 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.002       0.003
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.003       0.019
 
- Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.001
+ Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.001       0.028
 
  --- SA-MCSCF Macro   6 :  E_SA =      -49.217910944259   ||g_orb^SA|| =  2.00236D-06
      State  1 (sym= 2 B3u, 2S+1= 2, w=  0.50000) :  E =    -49.217910944259
      State  2 (sym= 3 B2u, 2S+1= 2, w=  0.50000) :  E =    -49.217910944259
 
- 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.001       0.002
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.004       0.034
 
- Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.000
+ Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.001       0.008
 
  --- SA-MCSCF Macro   7 :  E_SA =      -49.217910944263   ||g_orb^SA|| =  1.88218D-09
      State  1 (sym= 2 B3u, 2S+1= 2, w=  0.50000) :  E =    -49.217910944263
      State  2 (sym= 3 B2u, 2S+1= 2, w=  0.50000) :  E =    -49.217910944263
 
- 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.002       0.002
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.003       0.016
 
- Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.000
+ Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.001       0.003
 
  --- SA-MCSCF Macro   8 :  E_SA =      -49.217910944263   ||g_orb^SA|| =  1.95141D-12
      State  1 (sym= 2 B3u, 2S+1= 2, w=  0.50000) :  E =    -49.217910944263
      State  2 (sym= 3 B2u, 2S+1= 2, w=  0.50000) :  E =    -49.217910944263
 
- 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.002       0.002
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.004       0.083
 
- Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.000       0.001
+ Sorting integrals to Dirac format: Total CPU and WALL times (sec)       0.001       0.011
 
  ====================================================================
 @  SA-MCSCF converged in   8 macro iterations (   64 Hessian-vector products).
@@ -1026,7 +1026,7 @@ Calculating AOSUPINT
 --------------------------------------------------------------------------------
 
 
- CPU and wall time for MCSCF :       1.988       2.001
+ CPU and wall time for MCSCF :       4.624      36.209
 
 
                      .----------------------------------------.
@@ -1035,7 +1035,7 @@ Calculating AOSUPINT
 
 
  
-     Date and time (Linux)  : Fri Dec 18 10:34:17 2026
+     Date and time (Linux)  : Fri Dec 18 12:53:27 2026
      Host name              : omarchy                                 
 
  INFO: No statistics found on SIRIUS.ITINFO file.
@@ -1060,7 +1060,7 @@ Calculating AOSUPINT
 @    Final gradient norm:           0.000000000002
 
  
-     Date and time (Linux)  : Fri Dec 18 10:34:17 2026
+     Date and time (Linux)  : Fri Dec 18 12:53:27 2026
      Host name              : omarchy                                 
 
  Occupancies of natural orbitals
@@ -1355,11 +1355,11 @@ POPANA: Occupation of active orbitals:
                Total dipole moment (a.u.)  =   0.000000
                Total dipole moment (Debye) =   0.000000
 
-  Total CPU  time used in SIRIUS :   2.00 seconds
-  Total wall time used in SIRIUS :   2.01 seconds
+  Total CPU  time used in SIRIUS :   4.65 seconds
+  Total wall time used in SIRIUS :  36.25 seconds
 
  
-     Date and time (Linux)  : Fri Dec 18 10:34:17 2026
+     Date and time (Linux)  : Fri Dec 18 12:53:27 2026
      Host name              : omarchy                                 
 
 
@@ -1406,7 +1406,7 @@ POPANA: Occupation of active orbitals:
 
  TRACTL_1: Integral transformation abandoned, the required MO integrals are already available.
 
- 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.000       0.000
+ 2-el. integral transformation level 3: Total CPU and WALL times (sec)       0.000       0.001
 
  DRCCTL abandoned: the required MO integrals in Dirac format
  are already available on the MODRCINT file.
@@ -1457,8 +1457,8 @@ Calculating AOSUPINT
 @    omega (au)      alpha_xx        alpha_yy        alpha_zz       alpha_iso
 @     0.000000      3.30547381      3.30547381    107.20669301     37.93921354
 
-  Total CPU  time used in RESPONSE:   0.79 seconds
-  Total wall time used in RESPONSE:   0.79 seconds
+  Total CPU  time used in RESPONSE:   2.27 seconds
+  Total wall time used in RESPONSE:  14.96 seconds
 
 
                    .-------------------------------------------.
@@ -1489,24 +1489,24 @@ Calculating AOSUPINT
 @  Dynamic IAS Wall-Breathing u_n^(1)(omega) = -(grad_rho^(1).n)/|grad_rho^(0)|:
 @  BCP  Pert   omega (au)     u_n,BCP^(1) = -d_n rho^(1)/lam_3     u_n,IAS-ring^(1)
 @   1  EX      0.000000               -0.0000000000                0.0000000000
-@   1  EY      0.000000               -0.0000000000             -100.8821723601
+@   1  EY      0.000000               -0.0000000000             -100.8821723602
 @   1  EZ      0.000000               18.3837956405                0.0000000000
 
  --------------------------------------------------------------------
 @  AIM In-Memory C17 Engine (linalg_tier= 2, adaptive quadrature, threads= 2)
-@  AIM Raw-Prim Orthonorm. max|C S C^T - I| =   7.97140D-14   Disk-Free(.NOWFX) =T
+@  AIM Raw-Prim Orthonorm. max|C S C^T - I| =   9.32587D-14   Disk-Free(.NOWFX) =T
 @  AIM Active 2-RDM Cumulant: N_inact =   2   N_act =   8   Tr(P2_act) =   42.0000000000
 @  AIM Topology (n, b, r, c) =   2   1   0   0   Euler (n-b+r-c) =  1
-@  AIM (3,-1) BCP r_b =   0.000000   0.000000   0.000000  rho =   0.11872992  lap =  -0.14866458  ellip =  2.220D-16  r_K =  4.02D-11
+@  AIM (3,-1) BCP r_b =   0.000000   0.000000   0.000000  rho =   0.11872992  lap =  -0.14866458  ellip =  2.442D-15  r_K =  4.02D-11
 
 @  AIM Atomic Basins & 3D Punctured-Maxwell Basin Interaction Energies (au):
 @  Atom       N(Omega_A)        Q(Omega_A)       M_1z(Omega_A)      G(Omega_A)        L(Omega_A)       V_BIE(Omega_A)     E_BIE(Omega_A)
 @  1 B2        5.5000000007     -0.5000000007     -0.5057721994     24.6259505772     -0.0000000001    -49.2348778940    -24.6089273168
 @  2 B2        5.5000000007     -0.5000000007      0.5057721994     24.6259505772     -0.0000000001    -49.2348778940    -24.6089273168
 @  AIM Sum_A N(Omega_A)  =   11.000000001461   N_elec =   11   dN =   1.46080D-09
-@  AIM Sum_A Q(Omega_A)  =   -1.000000001461   Sum_A L =  -1.08827D-10   max|L| =   5.44134D-11
-@  AIM Sum_A G(Omega_A)  =   49.251901154323   Sum_A V_BIE(Omega_A) =  -98.469755787960
-@  AIM Sum_A E_BIE(A)    =  -49.217854633637   E_ref(Dalton) =  -49.217910944263   dE_BIE =   5.63106D-05
+@  AIM Sum_A Q(Omega_A)  =   -1.000000001461   Sum_A L =  -1.08834D-10   max|L| =   5.44169D-11
+@  AIM Sum_A G(Omega_A)  =   49.251901154322   Sum_A V_BIE(Omega_A) =  -98.469755787960
+@  AIM Sum_A E_BIE(A)    =  -49.217854633638   E_ref(Dalton) =  -49.217910944263   dE_BIE =   5.63106D-05
 @  AIM Basin Convergence (tol_N = 5.0D-05 e, tol_E = 3.0D-04 Ha, max. 400000 rays/atom):
 @  Atom  Conv   AngErr N    AngErr E    RadErr N    RadErr L    RadErr E   BadPanels      Rays
 @   1  T    6.17D-07    6.92D-05    3.51D-07    1.39D-06    8.55D-07           0      5340
@@ -1521,9 +1521,9 @@ Calculating AOSUPINT
                     | End of AIM & Expanded WFX Section (AIM) |
                     `-----------------------------------------'
 
-  Total CPU  time used in DALTON:  3 minutes 27 seconds
-  Total wall time used in DALTON:  1 minute  46 seconds
+  Total CPU  time used in DALTON:  5 minutes 53 seconds
+  Total wall time used in DALTON:  9 minutes 38 seconds
 
  
-     Date and time (Linux)  : Fri Dec 18 10:36:01 2026
+     Date and time (Linux)  : Fri Dec 18 13:02:29 2026
      Host name              : omarchy                                 
