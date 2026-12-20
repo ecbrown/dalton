@@ -119,7 +119,7 @@ usage (){
         echo ' -get "file1 ..." : get files back from DALTON_TMPDIR after calculation stops'
         echo ' -put "file1 ..." : put files to DALTON_TMPDIR before calculation starts'
         echo ' -wfx             : export AIM-WFX-3.0 / PGA-WFX-2.0 file (<output>.wfx)'
-        echo ' -aimh5           : export canonical 14-group AIM HDF5 file (<output>.aim.h5)'
+        echo ' -aimh5           : export canonical 14-group AIM HDF5 file (<output>.aimh5)'
         echo ' -omp num         : set the number of OpenMP threads. Note that Dalton is not OpenMP'
         echo '                    parallelized, however, this option can be used with e.g. threaded blas as MKL'
      if [ $mpi_enabled = "ON" ] ; then  # MPI parallel version
@@ -755,17 +755,17 @@ if [ \( $opt_wfx -eq 1 -o $opt_aimh5 -eq 1 \) -a $dalton_exitcode -eq 0 ]; then
             fi
          fi
          if [ -n "$aim_cli_exe" -a -x "$aim_cli_exe" ]; then
-            backup -v "$WRKDIR/${OUTFIL_BASE}.aim.h5"
-            if "$aim_cli_exe" convert "$wfx_src" "$WRKDIR/${OUTFIL_BASE}.aim.h5" > /dev/null 2>&1; then
+            backup -v "$WRKDIR/${OUTFIL_BASE}.aimh5"
+            if "$aim_cli_exe" convert "$wfx_src" "$WRKDIR/${OUTFIL_BASE}.aimh5" > /dev/null 2>&1; then
                aimh5_done=1
             else
-               rm -f "$WRKDIR/${OUTFIL_BASE}.aim.h5"
+               rm -f "$WRKDIR/${OUTFIL_BASE}.aimh5"
                echo "WARNING: $aim_cli_exe convert failed for $wfx_src; using tools/dalton_to_aimh5.py"
             fi
          fi
          if [ $aimh5_done -eq 0 -a -n "$aimh5_conv" ]; then
-            backup -v "$WRKDIR/${OUTFIL_BASE}.aim.h5"
-            python3 "$aimh5_conv" --quiet --to-aimh5 "$wfx_src" --aimh5 "$WRKDIR/${OUTFIL_BASE}.aim.h5" || \
+            backup -v "$WRKDIR/${OUTFIL_BASE}.aimh5"
+            python3 "$aimh5_conv" --quiet --to-aimh5 "$wfx_src" --aimh5 "$WRKDIR/${OUTFIL_BASE}.aimh5" || \
                echo "WARNING: AIM HDF5 conversion failed for $wfx_src"
          fi
       fi

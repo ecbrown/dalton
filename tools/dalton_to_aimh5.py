@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Canonical 14-group AIM HDF5 (.aim.h5 / .h5, libver v110) converter for DALTON AIM-WFX-3.0 / PGA-WFX-2.0."""
+"""Canonical 14-group AIM HDF5 (.aimh5 / .h5, libver v110) converter for DALTON AIM-WFX-3.0 / PGA-WFX-2.0."""
 
 from __future__ import annotations
 
@@ -960,7 +960,7 @@ def _emit_wfx_from_mol_group(root: h5py.Group) -> str:
 
 
 def export_aimh5_to_wfx(aimh5_path: str, wfx_path: str, molecule: Optional[str] = None) -> str:
-    """Export canonical AIM HDF5 (.aim.h5 / .h5) back to AIM-WFX-3.0 / PGA-WFX-2.0 text."""
+    """Export canonical AIM HDF5 (.aimh5 / .h5) back to AIM-WFX-3.0 / PGA-WFX-2.0 text."""
     with h5py.File(aimh5_path, "r") as hf:
         if "molecules" in hf:
             gmols = hf["molecules"]
@@ -979,8 +979,8 @@ def export_aimh5_to_wfx(aimh5_path: str, wfx_path: str, molecule: Optional[str] 
 
 
 def read_aim_results(path: str) -> Dict[str, Any]:
-    """Read `<AIM ...>` result blocks from an augmented `.out.wfx` or `.aim.h5` file."""
-    if path.endswith((".h5", ".aim.h5")):
+    """Read `<AIM ...>` result blocks from an augmented `.out.wfx` or AIM-H5 file."""
+    if path.endswith((".h5", ".aimh5", ".aim.h5")):
         with h5py.File(path, "r") as hf:
             root = hf["molecules"][next(iter(hf["molecules"].keys()))] if "molecules" in hf else hf
             gaim = root["aim"]
@@ -1045,13 +1045,13 @@ def verify_aimh5_against_wfx(aimh5_path: str, wfx_path: str, tol: float = 1e-11)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description="Convert DALTON AIM-WFX-3.0/PGA-WFX-2.0 <-> canonical 14-group AIM HDF5 (.aim.h5)")
-    parser.add_argument("inputs", nargs="*", help="Optional positional <in.wfx> <out.aim.h5>")
-    parser.add_argument("--to-aimh5", metavar="WFX", help="Input .wfx file to convert to .aim.h5")
-    parser.add_argument("--aimh5", metavar="H5", help="Output/input .aim.h5 file")
-    parser.add_argument("--to-wfx", metavar="H5", help="Input .aim.h5 file to export to .wfx")
+    parser = argparse.ArgumentParser(description="Convert DALTON AIM-WFX-3.0/PGA-WFX-2.0 <-> canonical 14-group AIM HDF5 (.aimh5)")
+    parser.add_argument("inputs", nargs="*", help="Optional positional <in.wfx> <out.aimh5>")
+    parser.add_argument("--to-aimh5", metavar="WFX", help="Input .wfx file to convert to .aimh5")
+    parser.add_argument("--aimh5", metavar="H5", help="Output/input .aimh5 or legacy .aim.h5 file")
+    parser.add_argument("--to-wfx", metavar="H5", help="Input .aimh5 or legacy .aim.h5 file to export to .wfx")
     parser.add_argument("--wfx", metavar="WFX", help="Output/reference .wfx file")
-    parser.add_argument("--verify", nargs=2, metavar=("H5", "WFX"), help="Verify .aim.h5 parity against .wfx")
+    parser.add_argument("--verify", nargs=2, metavar=("H5", "WFX"), help="Verify AIM-H5 parity against .wfx")
     parser.add_argument("--molecule", default=None, help="Molecule slug when exporting from multi-molecule bundle")
     parser.add_argument("--no-overlap", action="store_true", help="Skip computing raw GTO overlap matrix")
     parser.add_argument("-q", "--quiet", action="store_true", help="Suppress informational output")
@@ -1073,10 +1073,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     in_wfx = args.to_aimh5 or (args.inputs[0] if len(args.inputs) >= 1 else None)
     out_h5 = args.aimh5 or (args.inputs[1] if len(args.inputs) >= 2 else None)
     if not in_wfx:
-        parser.error("Provide --to-aimh5 <wfx>, --to-wfx <h5>, --verify <h5> <wfx>, or positional <in.wfx> <out.aim.h5>")
+        parser.error("Provide --to-aimh5 <wfx>, --to-wfx <h5>, --verify <h5> <wfx>, or positional <in.wfx> <out.aimh5>")
     if not out_h5:
         base, _ = os.path.splitext(in_wfx)
-        out_h5 = base + ".aim.h5"
+        out_h5 = base + ".aimh5"
 
     write_aimh5_from_wfx(in_wfx, out_h5, compute_overlap=not args.no_overlap)
     if not args.quiet:
