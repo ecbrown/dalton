@@ -714,7 +714,7 @@ if(ENABLE_AIM_WFX)
     add_dalton_runtest(aim_current_gauge             "dalton;runtest;aim;rsp;short")
 endif()
 if(ENABLE_AIM_DIRECT)
-    add_dalton_runtest(aim_direct_bie3d              "dalton;runtest;aim;mcscf;rsp;short")
+    add_dalton_runtest(aim_direct_bie3d              "dalton;runtest;aim;mcscf;rsp;verylong")
     # the adaptive basin integration of libaim takes far longer than the CTest default of 1500 s
     set_tests_properties(aim_direct_bie3d PROPERTIES TIMEOUT 28800)
     add_dalton_runtest(aim_direct_asym               "dalton;runtest;aim;short")
