@@ -56,6 +56,13 @@ _KEITH_LXYZ: List[Tuple[int, int, int]] = [
 _TAG_RE_CACHE: Dict[str, re.Pattern[str]] = {}
 
 
+ELEMENT_SYMBOLS = (
+    "H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr "
+    "Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg "
+    "Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og"
+).split()
+
+
 def _tag_pattern(tag: str) -> re.Pattern[str]:
     pat = _TAG_RE_CACHE.get(tag)
     if pat is None:
@@ -850,6 +857,9 @@ def _emit_wfx_from_mol_group(root: h5py.Group) -> str:
         out.append(f"<Electronic Spin Multiplicity>\n {int(gs['multiplicity'][()])}\n</Electronic Spin Multiplicity>\n")
     out.append(f"<Model>\n {model}\n</Model>\n")
 
+    z_int = [int(round(v)) for v in at_num]
+    if all(1 <= z <= len(ELEMENT_SYMBOLS) for z in z_int):  # critic2 and Multiwfn require the names
+        out.append("<Nuclear Names>\n" + "".join(f" {ELEMENT_SYMBOLS[z - 1]}{a + 1}\n" for a, z in enumerate(z_int)) + "</Nuclear Names>\n")
     out.append("<Atomic Numbers>\n" + "\n".join(f" {int(round(v))}" for v in at_num) + "\n</Atomic Numbers>\n")
     out.append("<Nuclear Charges>\n" + _format_reals(z_chg, 1) + "</Nuclear Charges>\n")
     out.append("<Nuclear Cartesian Coordinates>\n")
