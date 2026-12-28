@@ -1476,8 +1476,7 @@ C
 C  Purpose:
 C     Search for MOLECULE labels on file LU
 C
-      CHARACTER*(*) SRCLBL, RTNLBL(2)
-      CHARACTER*8 B(4), STAR8
+      CHARACTER*8 SRCLBL, RTNLBL(2), B(4), STAR8
       PARAMETER (STAR8 = '********')
 C
       IRDERR = 0
@@ -1529,8 +1528,7 @@ C
 C  5-Aug-1986 hjaaj
 C  (as FNDLAB, but returns two middle labels in RTNLBL(2))
 C
-      CHARACTER*(*) SRCLBL, RTNLBL(2)
-      CHARACTER*8 B(4), STAR8
+      CHARACTER*8 SRCLBL, RTNLBL(2), B(4), STAR8
       PARAMETER (STAR8 = '********')
       IRDERR = 0
     1 READ (LU,END=3,ERR=6) B
@@ -1600,8 +1598,7 @@ C  3-Nov-1986 hjaaj
 C  (find and return next MOLECULE label on LU,
 C   NXTLAB false if no label found)
 C
-      CHARACTER*(*) SRCLBL, RTNLBL(2)
-      CHARACTER*8 B(4), STAR8
+      CHARACTER*8 SRCLBL, RTNLBL(2), B(4), STAR8
       PARAMETER ( STAR8 = '********' )
       IRDERR = 0
     1 READ(LU,END=3,ERR=6) B

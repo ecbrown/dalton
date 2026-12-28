@@ -1038,7 +1038,7 @@ C        ... the kinetic energy integrals are labelled KINENERG
       END IF
       IF (DO_HFC) THEN
          REWIND LUPROP
-         IF (.NOT.FNDLB2('FERMI C',RTNLBL,LUPROP)) THEN
+         IF (.NOT.FNDLB2('FERMI C ',RTNLBL,LUPROP)) THEN
             CALL PR1INT('FERMI C',WRK,LFREE,IDUMMY,IDUMMY,.FALSE.,
      &                  .FALSE.,0)
          END IF
