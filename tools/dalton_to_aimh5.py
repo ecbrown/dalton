@@ -522,7 +522,8 @@ def _parse_wfx_text(raw_text: str) -> Dict[str, Any]:
         "virial": float(_parse_floats(vir_s)[0]) if vir_s is not None else None,
         "c_au": float(_parse_floats(c_au_s)[0]) if c_au_s is not None else 137.035999084,
         "native_terms": _parse_native_terms(_find_tag(raw_text, "AIM Native Energy Terms")),
-        "native_operator_txt": _find_tag(raw_text, "AIM One-Electron Operator"),
+        "native_operator_txt": (_find_tag(raw_text, "Dalton One-Electron Operator")
+                                or _find_tag(raw_text, "AIM One-Electron Operator")),
         "native_environment_txt": _find_tag(raw_text, "AIM Native Environment"),
         "correlated_metadata_txt": _find_tag(raw_text, "AIM Correlated Energy Metadata"),
         "field_sign_convention": _find_tag(raw_text, "AIM External Field Sign Convention"),

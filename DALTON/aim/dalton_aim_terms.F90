@@ -6,7 +6,7 @@
 !  AIM-WFX-3.0 export helpers of the Dalton **AIM module:
 !    - <AIM Native Energy Terms>: the complete term-by-term decomposition of the
 !      reported total energy of the exported state (same tag and names as DIRAC),
-!    - <AIM One-Electron Operator> and <AIM Native Environment>: the operator the
+!    - <Dalton One-Electron Operator> and <AIM Native Environment>: the operator the
 !      SCF/MCSCF actually used (nonrelativistic or DKH kinetic energy, nuclear
 !      model, ECP, finite field, solvent/embedding, dispersion),
 !    - <AIM Correlated Energy Metadata>: correlated total energies of MP2/CC runs,
@@ -197,7 +197,10 @@ contains
     character(len=24) :: env_txt
     integer :: i, n_ecp, n_core
 
-    write(iu, '(A)') '<AIM One-Electron Operator>'
+    ! Dalton's own tag: aim's <AIM One-Electron Operator> (aim CONVENTIONS.md 4.11.15)
+    ! is defined for X2C operators only, and aim refuses any other content.  aim learns
+    ! of a scalar DKH or ECP operator from the <Model> label instead.
+    write(iu, '(A)') '<Dalton One-Electron Operator>'
     if (op%dkh) then
       write(iu, '(A)') ' KINETIC DKH'
       write(iu, '(A)') ' DKH_ORDER 2'
@@ -223,7 +226,7 @@ contains
       write(iu, '(A)') ' ECP NONE'
     end if
     write(iu, '(A,I0)') ' EXTERNAL_FIELD_OPERATORS ', op%n_field
-    write(iu, '(A)') '</AIM One-Electron Operator>'
+    write(iu, '(A)') '</Dalton One-Electron Operator>'
 
     if (op%gauss) then
       write(iu, '(A)') '<Nuclear Charge Distribution>'
@@ -376,7 +379,8 @@ contains
       call int_tag('AIM State Solved', 1)
       call int_tag('AIM State Converged', merge(1, 0, converged))
       call int_tag('AIM State Selected', merge(1, 0, i == sel))
-      call text_tag('AIM State Data Status', 'rank-1 tensor; rank-2 in legacy Active 2-RDMs (active orbitals); spin density in Dalton section')
+      call text_tag('AIM State Data Status', &
+        'rank-1 tensor; rank-2 in legacy Active 2-RDMs (active orbitals); spin density in Dalton section')
       ! rank-one expectation density as a generic tensor record
       call link_block(rec_id, 1, 'CI_UNRELAXED', merge(ensemble_ord, i, i > n_states), 'RDM_BLOCK')
       if (has_zvec) call link_block(-1, 1, 'ZVEC_RELAXED', merge(ensemble_ord, i, i > n_states), 'METADATA_ONLY')

@@ -1514,6 +1514,16 @@ contains
           atoms_mem(i)%dipole(3), atoms_mem(i)%G, atoms_mem(i)%K, atoms_mem(i)%L
       end do
     end if
+    ! a nucleus without an attractor of its own has a row, but no basin (aim_atom_result.host_basin)
+    do i = 1, n_nuc
+      if (atoms_mem(i)%host_basin > 0) then
+        write(lupri, '(A,I3,1X,A4,A,I3)') '@  AIM NOTE: atom', i, nuc_nam(i)(1:4), &
+          ' has no basin of its own: its nucleus lies in the basin of atom', atoms_mem(i)%host_basin
+      else if (atoms_mem(i)%host_basin < 0) then
+        write(lupri, '(A,I3,1X,A4,A)') '@  AIM NOTE: atom', i, nuc_nam(i)(1:4), &
+          ' could not be assigned to a basin; its row keeps its nuclear terms'
+      end if
+    end do
 
     sum_n     = sum(atoms_mem(1:n_nuc)%N)
     sum_q     = sum(atoms_mem(1:n_nuc)%q)
@@ -1639,7 +1649,8 @@ contains
     logical :: is_dft_wf, is_srdft_wf, is_mp2_wf, is_cc_wf, is_ci_wf, is_mc_wf
     real(8) :: efld(32), dipnuc(3), e_ext(3), b_ext(3), efg_ext(6), w_sum
     character(len=8) :: lfld(32)
-    character(len=16) :: st_label, wfx_model
+    character(len=16) :: st_label
+    character(len=32) :: wfx_model
     real(8) :: max_so_err, max_mo_err, max_sp_err, net_chg, e_tot_ref, t_kin_ref, virial_ref
     real(8) :: ddot
     type(aim_native_terms_t) :: nterms
@@ -2469,6 +2480,11 @@ contains
       write(iu_wfx, '(1X,I10)') mult_ref
       write(iu_wfx, '(A)') '</Electronic Spin Multiplicity>'
 
+      ! aim recognises a scalar DKH or ECP operator by these words of <Model>
+      if (nop%valid) then
+        if (nop%ecp) wfx_model = 'ECP-' // wfx_model
+        if (nop%dkh) wfx_model = 'DKH2-' // wfx_model
+      end if
       write(iu_wfx, '(A)') '<Model>'
       write(iu_wfx, '(1X,A)') trim(wfx_model)
       write(iu_wfx, '(A)') '</Model>'

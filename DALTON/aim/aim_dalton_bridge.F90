@@ -3,7 +3,7 @@
 !  Copyright (C) The Dalton Authors (see AUTHORS file for details).
 !
 !  ISO_C_BINDING Fortran interface to the amalgamated ISO C17 AIM library
-!  (DALTON/aim/aim.h + DALTON/aim/aim.c, libaim 0.0.2 hosted bundle, AIM-WFX-3.0 standard).
+!  (DALTON/aim/aim.h + DALTON/aim/aim.c, libaim 1.2.0 hosted bundle, AIM-WFX-3.0 standard).
 !
 module aim_dalton_bridge
   use, intrinsic :: iso_c_binding
@@ -79,6 +79,7 @@ module aim_dalton_bridge
     real(c_double)     :: E_BIE
     real(c_double)     :: dV_surf
     real(c_double)     :: lambda_loc
+    integer(c_int32_t) :: host_basin   ! 0: a basin; h > 0: a nucleus inside the basin of atom h
   end type aim_atom_result_t
 
   interface

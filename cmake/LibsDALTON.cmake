@@ -51,7 +51,11 @@ endif()
 
 if(ENABLE_AIM_DIRECT)
     find_package(Threads REQUIRED)
-    target_link_libraries(dalton Threads::Threads ${BLAS_LIBRARIES} ${LAPACK_LIBRARIES} m)
+    target_link_libraries(dalton Threads::Threads m)
+    # The libraries found for AIM in an LP64 build; an ILP64 build takes Dalton's own (EXTERNAL_LIBS) only.
+    if(NOT ENABLE_64BIT_INTEGERS)
+        target_link_libraries(dalton ${BLAS_LIBRARIES} ${LAPACK_LIBRARIES})
+    endif()
     if(HDF5_FOUND)
         if(TARGET HDF5::HDF5)
             target_link_libraries(dalton HDF5::HDF5)

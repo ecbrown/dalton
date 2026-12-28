@@ -84,14 +84,27 @@ if(ENABLE_LIBXC)
     endif()
 endif()
 if(ENABLE_AIM_DIRECT)
-    find_package(BLAS REQUIRED)
-    find_package(LAPACK REQUIRED)
+    # AIM calls BLAS/LAPACK with the integer width of this build. An ILP64 build takes no second library here:
+    # an LP64 one would stand ahead of Dalton's own on the link line.
+    if(NOT ENABLE_64BIT_INTEGERS)
+        find_package(BLAS REQUIRED)
+        find_package(LAPACK REQUIRED)
+    endif()
     find_package(HDF5 QUIET COMPONENTS C)
     list(APPEND DALTON_C_SOURCES
         DALTON/aim/aim.c
         DALTON/aim/aim_host_basins.c
         )
-    set(_AIM_C_FLAGS "-std=c17 -Wall -Wextra -Werror=vla -Werror -O3 -ffp-contract=off -DAIM_HAVE_SYSTEM_BLAS_LAPACK=1")
+    # The release flags of Dalton enable fast math; aim.h refuses to compile without IEEE arithmetic.
+    set(_AIM_C_FLAGS "-std=c17 -Werror=vla -Werror -O3 -ffp-contract=off -fno-fast-math")
+    if(NOT (ENABLE_64BIT_INTEGERS AND (ENABLE_BUILTIN_BLAS OR ENABLE_BUILTIN_LAPACK)))
+        set(_AIM_C_FLAGS "${_AIM_C_FLAGS} -DAIM_HAVE_SYSTEM_BLAS_LAPACK=1")
+    endif()
+    if(ENABLE_64BIT_INTEGERS)
+        set(_AIM_C_FLAGS "${_AIM_C_FLAGS} -DAIM_BLAS_ILP64=1")
+    else()
+        set(_AIM_C_FLAGS "${_AIM_C_FLAGS} -DAIM_BLAS_LP64=1")
+    endif()
     if(HDF5_FOUND)
         set(_AIM_C_FLAGS "${_AIM_C_FLAGS} -DAIM_HAVE_HDF5=1")
         if(HDF5_C_INCLUDE_DIRS)
@@ -100,11 +113,14 @@ if(ENABLE_AIM_DIRECT)
             include_directories(${HDF5_INCLUDE_DIRS})
         endif()
     endif()
-    set_source_files_properties(
-        DALTON/aim/aim.c
-        DALTON/aim/aim_host_basins.c
-        PROPERTIES COMPILE_FLAGS "${_AIM_C_FLAGS}"
-        )
+    # The bundle is one generated file; the host-owned adapter also gets the common warnings.
+    set(_AIM_BUNDLE_FLAGS "${_AIM_C_FLAGS}")
+    if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
+        # Dalton's own flags turn on -Wall; GCC then sees a "%s" of a possibly null element symbol in the bundle.
+        set(_AIM_BUNDLE_FLAGS "${_AIM_BUNDLE_FLAGS} -Wno-error=format-overflow")
+    endif()
+    set_source_files_properties(DALTON/aim/aim.c PROPERTIES COMPILE_FLAGS "${_AIM_BUNDLE_FLAGS}")
+    set_source_files_properties(DALTON/aim/aim_host_basins.c PROPERTIES COMPILE_FLAGS "-Wall -Wextra ${_AIM_C_FLAGS}")
 endif()
 
 set(DALTON_FIXED_FORTRAN_SOURCES
