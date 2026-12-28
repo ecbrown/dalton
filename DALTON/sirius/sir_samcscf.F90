@@ -845,7 +845,8 @@ contains
                                   sa_grp_indxci(1, igrp), wrk, lfree)
 
         if (sa_nnashx > 0 .and. sa_state_w(ist) > 0.0d0) then
-          sa_dv_avg = sa_dv_avg + sa_state_w(ist) * sa_dv_state(:, ist)
+          ! sa_dv_avg holds at least 4 elements and a column of sa_dv_state only sa_nnashx of them
+          sa_dv_avg(1:sa_nnashx) = sa_dv_avg(1:sa_nnashx) + sa_state_w(ist) * sa_dv_state(1:sa_nnashx, ist)
           sa_pv_avg = sa_pv_avg + sa_state_w(ist) * sa_pv_state(:, :, ist)
         end if
       end do
