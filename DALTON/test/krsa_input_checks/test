@@ -22,7 +22,7 @@
 #                        unrelaxed density
 #                      - input that used to be ignored or overridden silently now stops
 #                        the program with an error (each run in expected_errors must stop
-#                        with the given "@ Reason:" text, otherwise the test fails)
+#                        with the given "Reason:" text, otherwise the test fails)
 
 import math
 import os
@@ -38,7 +38,9 @@ test = TestRun(__file__, sys.argv)
 
 
 def run_expecting_error(inp, mol, reason):
-    """Run inp/mol and require that Dalton stops with '@ Reason: <reason>'.
+    """Run inp/mol and require that Dalton stops with 'Reason: <reason>'.
+
+    An MPI build prints the line as '@ Reason: ...', a serial build without the '@'.
 
     The dalton script writes the reason to the output file, not to stderr,
     so runtest's accepted_errors cannot be used here.  The scratch directory
@@ -62,10 +64,10 @@ def run_expecting_error(inp, mol, reason):
             text = f_out.read()
     except IOError:
         text = ''
-    if ('@ Reason: ' + reason) in text:
+    if ('Reason: ' + reason) in text:
         sys.stdout.write('passed (stopped with the expected error)\n')
     else:
-        sys.stderr.write('ERROR: %s did not stop with "@ Reason: %s"\n' % (out, reason))
+        sys.stderr.write('ERROR: %s did not stop with "Reason: %s"\n' % (out, reason))
         test.return_code += 1
 
 def kr_filter(with_aim):
