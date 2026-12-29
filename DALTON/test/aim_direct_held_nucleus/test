@@ -2,7 +2,8 @@
 #    aim_direct_held_nucleus
 #    -----------------------
 #    Molecules:        HeH+ (STO-3G, 1.5 bohr) and HF (STO-3G), both atom orders; Li2 (cc-pVTZ);
-#                      H2+ with the protons 20 bohr apart, STO-3G on H1 and 6-31G on H2
+#                      H2+ with the protons 20 bohr apart, STO-3G on H1 and 6-31G on H2; H2O,
+#                      HF, NaH and HCl with a pseudopotential on the heavy atom
 #    Wave Function:    RHF; ROHF for H2+ (one electron, on H2)
 #    Test Purpose:     both atomic tables of a build with libaim, that of **AIM .DIRECT and
 #                      the basin table (grid.dal, on Li2), give one basin to every nucleus:
@@ -13,6 +14,17 @@
 #                      basin is integrated: no table, and with .BASINS no grid table either.
 #                      The refusal names the atom, the nearest maximum and the distance, or
 #                      the maximum at no nucleus.
+#                      A nucleus whose core electrons an ECP replaced needs no maximum of its
+#                      own: only the valence density lacks it, and the maxima of its shell
+#                      (within min(2.2, 0.48 d) bohr, d to the nearest other nucleus) belong
+#                      to it. H2O with an ECP on O gets its tables, the shell maxima 0.36 bohr
+#                      from O; that of **AIM .DIRECT has no interaction energies, which would
+#                      miss the pseudopotential's operator. HF with an ECP on F is refused for
+#                      the all-electron H.
+#                      The valence density must still have the molecule's basins: NaH with an
+#                      ECP on Na is refused because Na has no shell on the line to H (both
+#                      tables), and HCl with an ECP on Cl because its basin surfaces are not
+#                      zero-flux (|L(Omega)| above 1e-4 hartree).
 
 import os
 import sys
@@ -36,6 +48,23 @@ test.run(['both.dal'], ['heh.mol'], f={'out': held})
 test.run(['direct.dal'], ['li2.mol'], f={'out': maximum})
 test.run(['grid.dal'], ['li2.mol'], f={'out': maximum})
 
+table = Filter()
+table.add(from_string = '@  Atom    N(Omega_A)', num_lines = 5, abs_tolerance = 1.0e-5)
+# L of surfaces that are not zero-flux depends more on the quadrature than the values of a table
+flux = Filter()
+flux.add(from_string = '@  AIM REFUSED', num_lines = 4, abs_tolerance = 1.0e-4)
+
+# the table of the library, without interaction energies
+library = Filter()
+library.add(from_string = '@  Atom       N(Omega_A)', num_lines = 4, abs_tolerance = 1.0e-5)
+
+test.run(['grid.dal'], ['h2o_ecp.mol'], f={'out': table})
+test.run(['direct.dal'], ['h2o_ecp.mol'], f={'out': library})
+test.run(['grid.dal'], ['hf_ecp.mol'], f={'out': held})
+test.run(['direct.dal'], ['nah_ecp.mol'], f={'out': held})
+test.run(['grid.dal'], ['nah_ecp.mol'], f={'out': held})
+test.run(['grid_h1.dal'], ['hcl_ecp.mol'], f={'out': flux})
+
 
 def check(condition, message):
     if not condition:
@@ -57,5 +86,38 @@ if not test.skip_run:
         if name.endswith('_li2.out'):
             check('belongs to no nucleus' in text and 'gives such a maximum a basin of its own' in text,
                   '%s: the maximum at no nucleus is not named' % name)
+
+    def output(name):
+        with open(name, errors='replace') as fh:
+            return fh.read()
+
+    text = output('grid_h2o_ecp.out')
+    check('AIM Zero-Flux Atomic Basin Properties' in text and '@  AIM REFUSED' not in text,
+          'H2O with an ECP got no atomic table')
+    check('@  AIM O (centre 1): shallowest shell depth' in text, 'H2O with an ECP: the shell depth is not stated')
+    text = output('direct_h2o_ecp.out')
+    check('@  AIM Atomic Basin Properties (au):' in text and '@  AIM REFUSED' not in text,
+          'H2O with an ECP: no table of the library')
+    check('@  AIM No basin interaction energies: at least one atom has a pseudopotential' in text
+          and '@  AIM Kinetic integrals and L(Omega) are those of the valence density.' in text
+          and 'E_BIE' not in text and 'V_BIE' not in text,
+          'H2O with an ECP: interaction energies were printed')
+    text = output('grid_hf_ecp.out')
+    check('AIM Zero-Flux Atomic Basin Properties' not in text and '@  AIM Atom H ' in text,
+          'HF with an ECP on F: the refusal does not name the hydrogen')
+    check('@  AIM Atom F (centre 1) at' not in text, 'HF with an ECP on F: F is named as lacking a maximum')
+    for name in ('direct_nah_ecp.out', 'grid_nah_ecp.out'):
+        text = output(name)
+        check('@  Atom       N(Omega_A)' not in text and 'AIM Zero-Flux Atomic Basin Properties' not in text,
+              '%s: a table was printed' % name)
+        check("the valence density alone does not have the molecule's basins" in text
+              and '@  AIM Na (centre 1): no density maximum on the line to H (centre 2)' in text,
+              '%s: not refused by the shell test' % name)
+        check('belongs to no nucleus' not in text and 'no density maximum of its own' not in text,
+              '%s: refused for another reason' % name)
+    text = output('grid_h1_hcl_ecp.out')
+    check('AIM Zero-Flux Atomic Basin Properties' not in text, 'HCl with an ECP got an atomic table')
+    check('the basin surfaces are not zero-flux surfaces of the density' in text
+          and '@  AIM Cl (centre 1): L(Omega) =' in text, 'HCl with an ECP is not refused by the L test')
 
 sys.exit(test.return_code)

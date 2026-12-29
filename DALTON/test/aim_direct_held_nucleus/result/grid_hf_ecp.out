@@ -1,0 +1,68 @@
+@    Point group: C1 
+@    The molecule is linear.
+@  Nuclear repulsion energy :    4.039238315061 Hartree
+@    Restricted, closed shell Hartree-Fock calculation.
+@    Wave function type        --- HF ---
+@    Number of closed shell electrons           8
+@    Number of electrons in active shells       0
+@    Total charge of the molecule               0
+@    Spin multiplicity and 2 M_S                1         0
+@    Total number of symmetries                 1 (point group: C1 )
+@    Reference state symmetry                   1 (irrep name : A  )
+@    Abelian symmetry species          All |    1
+@                                          |  A  
+@    Occupied SCF orbitals               4 |    4
+@    Secondary orbitals                  5 |    5
+@    Total number of orbitals            9 |    9
+@    Number of basis functions           9 |    9
+@    Number of configurations                 1
+@    Number of orbital rotations             20
+@    Total number of variables               21
+@  1    -24.4772203156        7.10723D-01   -2.45D+01    1
+@    MULPOP   F      -0.44; H       0.44; 
+@  2    -24.5057631332        1.80127D-01   -2.85D-02    2
+@    MULPOP   F      -0.40; H       0.40; 
+@  3    -24.5077025090        4.97264D-02   -1.94D-03    3
+@    MULPOP   F      -0.40; H       0.40; 
+@  4    -24.5078299911        9.16151D-03   -1.27D-04    4
+@    MULPOP   F      -0.39; H       0.39; 
+@  5    -24.5078353628        1.01243D-03   -5.37D-06    5
+@    MULPOP   F      -0.39; H       0.39; 
+@  6    -24.5078354724        1.41828D-04   -1.10D-07    6
+@    MULPOP   F      -0.39; H       0.39; 
+@  7    -24.5078354733        4.35678D-06   -9.16D-10    7
+@    MULPOP   F      -0.39; H       0.39; 
+@  8    -24.5078354733        1.41306D-07   -7.67D-13    8
+@    MULPOP   F      -0.39; H       0.39; 
+@  9    -24.5078354733        5.80924D-09    0.00D+00    8
+@    MULPOP   F      -0.39; H       0.39; 
+@ 10    -24.5078354733        4.12617D-10    7.11D-15    8
+@    MULPOP   F      -0.39; H       0.39; 
+@ 11    -24.5078354733        1.40233D-11    1.42D-14    8
+@ *** DIIS converged in  11 iterations !
+@     Converged SCF energy, gradient:    -24.507835473338    1.40D-11
+@ Summary of HF-SCF KT ionization potentials [eV]:
+@ Symmetry 1 (A  ) :    43.759      20.204      17.588      17.588
+@    Spin multiplicity:           1
+@    Spatial symmetry:            1 ( irrep  A   in C1  )
+@    Total charge of molecule:    0
+@    Final HF energy:             -24.507835473338                 
+@    Nuclear repulsion:             4.039238315061
+@    Electronic energy:           -28.547073788399
+@    Final gradient norm:           0.000000000014
+@    MULPOP   F      -0.39; H       0.39; 
+@  Internal linear response at  1 frequencies: orbital-only
+@  coupled-Fock RPA with the Hartree-Fock kernel (no XC kernel, no CI response).
+@  Internal RPA dipole polarizability alpha(omega) (au):
+@    omega (au)      alpha_xx        alpha_yy        alpha_zz       alpha_iso
+@     0.000000      0.32560105      0.32560105      3.73990028      1.46370080
+@  AIM Primitive Unfolding: N_nuc =   2   N_prim(Cartesian) =   19   N_MO =   9
+@  AIM SO overlap check    max|T^T S_raw T - S_HERMIT| =   1.22125D-15
+@  AIM WFX orthonormality  max|<phi_p|phi_q> - delta_pq| =   2.05391D-15
+@  AIM (3,-1) Bond Critical Points Found:  0:
+@  AIM Atom F (centre 1): 2 core electrons are replaced by a pseudopotential; the valence density needs no maximum at this nucleus.
+@  AIM F (centre 1): shallowest shell depth 5.56, toward H (centre 2) (maximum over the minimum behind it).
+@  AIM REFUSED (status -101): no atomic basins for this wavefunction.
+@  AIM Atom H (centre 2) at (    0.000000    0.000000    1.733000) bohr has no density maximum of its own.
+@  AIM No atomic table is given.
+@  AIM `aim run` on a WFX export (without .NOWFX) reports the multinuclear basin.

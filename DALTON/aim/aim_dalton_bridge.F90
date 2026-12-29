@@ -218,13 +218,26 @@ module aim_dalton_bridge
       integer(c_int32_t) :: rc
     end function aim_host_integrate_basins
 
+    ! replaced cores whose shell is missing toward another nucleus (aim_host_basins.c)
+    function aim_host_check_shells( &
+         ctx, wfn, natom, atomic_number, atomic_Z, core_replaced, atom_xyz, shell_out) &
+         bind(C, name='aim_host_check_shells') result(n_failing)
+      import :: c_ptr, c_int32_t, c_double
+      type(c_ptr), value :: ctx, wfn
+      integer(c_int32_t), value :: natom
+      integer(c_int32_t), intent(in) :: atomic_number(*), core_replaced(*)
+      real(c_double), intent(in) :: atomic_Z(*), atom_xyz(*)
+      real(c_double), intent(out) :: shell_out(4, *)
+      integer(c_int32_t) :: n_failing
+    end function aim_host_check_shells
+
     ! nuclei without a density maximum of their own, and maxima at no nucleus (aim_host_basins.c)
     function aim_host_check_maxima( &
-         natom, atomic_number, atomic_Z, atom_xyz, n_cps, cps, nucleus_gap_out, &
+         natom, atomic_number, atomic_Z, core_replaced, atom_xyz, n_cps, cps, nucleus_gap_out, &
          max_extra, extra_out, n_extra_out) bind(C, name='aim_host_check_maxima') result(n_missing)
       import :: c_int32_t, c_double, aim_cp_t
       integer(c_int32_t), value :: natom, n_cps, max_extra
-      integer(c_int32_t), intent(in) :: atomic_number(*)
+      integer(c_int32_t), intent(in) :: atomic_number(*), core_replaced(*)
       real(c_double), intent(in) :: atomic_Z(*), atom_xyz(*)
       type(aim_cp_t), intent(in) :: cps(*)
       real(c_double), intent(out) :: nucleus_gap_out(4, *), extra_out(4, *)
@@ -248,6 +261,7 @@ module aim_dalton_bridge
   public :: aim_integrate_basins
   public :: aim_host_integrate_basins
   public :: aim_host_check_maxima
+  public :: aim_host_check_shells
 
 contains
 

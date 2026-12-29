@@ -1,0 +1,8 @@
+ATOMBASIS
+HF, Stuttgart ECP on F (two core electrons), STO-3G on H, 1.733 bohr
+the all-electron hydrogen has no density maximum of its own
+Atomtypes=2 Charge=0 Nosymmetry
+Charge=9.0 Atoms=1 Basis=ecp-sdd-DZ ECP=ecp-sdd-DZ
+F  0.000000000000 0.000000000000 0.000000000000
+Charge=1.0 Atoms=1 Basis=STO-3G
+H  0.000000000000 0.000000000000 1.733000000000

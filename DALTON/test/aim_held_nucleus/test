@@ -3,7 +3,8 @@
 #    ----------------
 #    Molecules:        HeH+ (STO-3G, 1.5 bohr) and HF (STO-3G), both atom orders; HF (6-31G),
 #                      alone, with a ghost hydrogen 5 bohr away and with a point charge; Li2
-#                      (cc-pVTZ) with a ghost hydrogen at the bond midpoint
+#                      (cc-pVTZ) with a ghost hydrogen at the bond midpoint; H2O with a
+#                      pseudopotential on O
 #    Wave Function:    RHF
 #    Test Purpose:     the **AIM basin table gives one basin to every nucleus, so it needs a
 #                      density maximum of its own within 0.3 bohr for every nucleus and no
@@ -18,6 +19,9 @@
 #                      The density of Li2 has a maximum at its bond midpoint, at no nucleus;
 #                      the ghost there brings it to the notice of a build without the
 #                      critical-point search, and the table is refused.
+#                      A core replaced by an ECP is tested against the valence density with
+#                      libaim: a build without it gives H2O with an ECP on O no table and
+#                      says so; a build with it gives the table.
 
 import os
 import re
@@ -47,6 +51,8 @@ test.run(['grid.dal'], refusals, f={'out': refused})
 test.run(['grid.dal'], ['fh_631.mol'], f={'out': table})
 test.run(['grid.dal'], ['ghost_fh.mol', 'pc_fh.mol'], f={'out': three_centres})
 test.run(['grid.dal'], ['li2_ghost.mol'], f={'out': maximum})
+# no reference: the two builds differ, and the checks below say what each prints
+test.run(['grid.dal'], ['h2o_ecp.mol'])
 
 
 def output(name):
@@ -72,6 +78,16 @@ if not test.skip_run:
         text = output(name)
         check('AIM Zero-Flux Atomic Basin Properties' not in text, '%s: an atomic table was printed' % name)
         check('@  AIM Atom H ' in text, '%s: the refusal does not name the hydrogen' % name)
+    text = output('grid_h2o_ecp.out')
+    if 'without libaim' in text:
+        check('AIM Zero-Flux Atomic Basin Properties' not in text and '@  AIM REFUSED' in text,
+              'H2O with an ECP got a table without libaim')
+    else:
+        check('AIM Zero-Flux Atomic Basin Properties' in text and '@  AIM REFUSED' not in text,
+              'H2O with an ECP got no atomic table')
+        check('@  AIM O (centre 1): shallowest shell depth' in text, 'H2O with an ECP: the shell depth is not stated')
+    check('@  AIM Atom O (centre 1): 2 core electrons are replaced by a pseudopotential' in text,
+          'H2O with an ECP: the replaced core is not stated')
     text = output('grid_li2_ghost.out')
     check('AIM Zero-Flux Atomic Basin Properties' not in text, 'Li2: an atomic table was printed')
     check('belongs to no nucleus' in text and 'which is no nucleus.' in text,

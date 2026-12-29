@@ -16,6 +16,20 @@
  * CONVENTIONS.md, K3); aim_host_check_maxima says which nuclei have none and
  * which maxima belong to no nucleus, and the host asks before it integrates.
  *
+ * A centre whose core electrons the program replaced (core_replaced > 0, a pseudopotential) needs no density maximum
+ * of its own: the full density always has a maximum at such a nucleus, only the valence density handed to the library
+ * lacks it. Maxima within min(2.2, 0.48 d) bohr of it, d the distance to the nearest other nucleus, are its own shell
+ * and belong to no other centre. All-electron nuclei keep their rules and are matched first. The library's integration
+ * gives the core region to its atom.
+ *
+ * That holds only while the valence density has the molecule's basins, which two tests ask where a core was replaced.
+ * Before anything is integrated, aim_host_check_shells asks for the shell of each such nucleus A: the density on the
+ * line from A toward every other nucleus B must have a local maximum within min(2.2, 0.48 d) bohr of A, d = |A - B|
+ * (a maximum at A counts). After the integration, the host refuses a basin with |L(Omega)| above 1e-4 hartree, whose
+ * surfaces are not zero-flux surfaces of the density. Known limits of the shell test: it searches only the lines, and a
+ * shell can be open beside them (the iodine valence shell of HI is open out to 40 degrees from the bond); the maximum
+ * has no size threshold.
+ *
  * SPDX-License-Identifier: MIT
  */
 #include <math.h>
@@ -30,20 +44,23 @@
 #define HOST_MAX_RAYS 400000
 
 #define HOST_NUCLEUS_RADIUS 0.3 /* bohr */
+#define HOST_SHELL_RADIUS 2.2   /* bohr, the shell of maxima around a replaced core: at most this far, */
+#define HOST_SHELL_FRACTION 0.48 /* and at most this fraction of the distance to the nearest other nucleus */
+#define HOST_LINE_STEP 0.002     /* bohr */
 
 static double host_distance(const double *a, const double *b)
 {
     return sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]) + (a[2] - b[2]) * (a[2] - b[2]));
 }
 
-/* The number of nuclei without a maximum of their own, or AIM_ERR_NOMEM. A nucleus is a centre with atomic_number > 0
+/* The number of all-electron nuclei without a maximum of their own, or AIM_ERR_NOMEM. A nucleus is a centre with atomic_number > 0
  * and a positive charge; ghost centres are none. The maxima are the (3,-3) points of the critical-point search; nuclei
  * and maxima are matched one to one, nearest pair first, and owned[i] is set for a maximum that a nucleus owns.
  * gap_out[4a] is -1 for a centre that needs nothing, else the distance to the nearest listed maximum (-2 when none is
  * listed), followed by its position. */
 static int32_t host_nuclei_without_maximum(
-    int32_t nat, const int32_t *atomic_number, const double *atomic_Z, const double *atom_xyz,
-    int32_t n_cps, const aim_cp *cps, double *gap_out, int32_t *owned)
+    int32_t nat, const int32_t *atomic_number, const double *atomic_Z, const int32_t *core_replaced,
+    const double *atom_xyz, int32_t n_cps, const aim_cp *cps, double *gap_out, int32_t *owned)
 {
     int32_t *owns = (int32_t *)calloc((size_t)nat, sizeof(*owns));
     if (!owns) return AIM_ERR_NOMEM;
@@ -51,7 +68,7 @@ static int32_t host_nuclei_without_maximum(
         double best = HOST_NUCLEUS_RADIUS;
         int32_t best_a = -1, best_i = -1;
         for (int32_t a = 0; a < nat; ++a) {
-            if (owns[a] || atomic_number[a] <= 0 || !(atomic_Z[a] > 0.0)) continue;
+            if (owns[a] || atomic_number[a] <= 0 || !(atomic_Z[a] > 0.0) || core_replaced[a] > 0) continue;
             for (int32_t i = 0; i < n_cps; ++i) {
                 if (owned[i] || cps[i].type != AIM_CP_ATTRACTOR) continue;
                 double d = host_distance(cps[i].xyz, &atom_xyz[3 * a]);
@@ -67,7 +84,7 @@ static int32_t host_nuclei_without_maximum(
         double *gap = &gap_out[4 * a];
         gap[0] = -1.0;
         gap[1] = gap[2] = gap[3] = 0.0;
-        if (owns[a] || atomic_number[a] <= 0 || !(atomic_Z[a] > 0.0)) continue;
+        if (owns[a] || atomic_number[a] <= 0 || !(atomic_Z[a] > 0.0) || core_replaced[a] > 0) continue;
         ++missing;
         gap[0] = -2.0;
         for (int32_t i = 0; i < n_cps; ++i) {
@@ -83,10 +100,140 @@ static int32_t host_nuclei_without_maximum(
     return missing;
 }
 
+/* Whether xyz lies in the shell of maxima of a nucleus whose core was replaced. */
+static int host_in_replaced_core_shell(
+    int32_t nat, const int32_t *atomic_number, const double *atomic_Z, const int32_t *core_replaced,
+    const double *atom_xyz, const double *xyz)
+{
+    for (int32_t a = 0; a < nat; ++a) {
+        if (core_replaced[a] <= 0 || atomic_number[a] <= 0 || !(atomic_Z[a] > 0.0)) continue;
+        double radius = HOST_SHELL_RADIUS;
+        for (int32_t b = 0; b < nat; ++b) {
+            if (b == a || atomic_number[b] <= 0 || !(atomic_Z[b] > 0.0)) continue;
+            double r = HOST_SHELL_FRACTION * host_distance(&atom_xyz[3 * a], &atom_xyz[3 * b]);
+            if (r < radius) radius = r;
+        }
+        if (host_distance(xyz, &atom_xyz[3 * a]) <= radius) return 1;
+    }
+    return 0;
+}
+
+/* The densities at s = HOST_LINE_STEP (first + j), j < m, on the line from a toward b. */
+static int32_t host_line_density(
+    aim_ctx *ctx, const aim_wfn *wfn, const double *a, const double *b, int32_t first, int32_t m, double *rho)
+{
+    double d = host_distance(a, b);
+    double *xyz = (double *)malloc(3u * (size_t)m * sizeof(*xyz));
+    if (!xyz) return AIM_ERR_NOMEM;
+    for (int32_t j = 0; j < m; ++j)
+        for (int q = 0; q < 3; ++q) xyz[3 * j + q] = a[q] + HOST_LINE_STEP * (first + j) * (b[q] - a[q]) / d;
+    int32_t rc = aim_eval_density_batch(ctx, wfn, m, xyz, 0, 0, rho, NULL, NULL, NULL, NULL, NULL);
+    free(xyz);
+    return rc;
+}
+
+/* 1 if the density on the line from a toward b has a local maximum within reach of a, 0 if not, or a library error.
+ * depth_out is the density at the outermost such maximum over the density at the first minimum behind it toward b. */
+static int32_t host_shell_toward(
+    aim_ctx *ctx, const aim_wfn *wfn, const double *a, const double *b, double reach, double *depth_out)
+{
+    /* the samples start just behind the nucleus, so that a maximum at it is interior */
+    int32_t first = -6, m = (int32_t)ceil(reach / HOST_LINE_STEP) + 2 - first, top = -1, rc;
+    double d = host_distance(a, b);
+    double *rho = (double *)malloc((size_t)m * sizeof(*rho));
+    if (!rho) return AIM_ERR_NOMEM;
+    rc = host_line_density(ctx, wfn, a, b, first, m, rho);
+    if (rc != AIM_OK) goto done;
+    for (int32_t j = 1; j < m - 1; ++j) {
+        double s = HOST_LINE_STEP * (first + j);
+        if (s >= -0.01 && s <= reach && rho[j] > rho[j - 1] && rho[j] >= rho[j + 1]) top = j;
+    }
+    if (top < 0) goto done;
+    for (int32_t j = top;;) {
+        while (j + 1 < m && rho[j + 1] <= rho[j]) ++j;
+        if (j + 1 < m || HOST_LINE_STEP * (first + m - 1) >= d) { /* the minimum behind it, or b */
+            *depth_out = rho[j] > 0.0 ? rho[top] / rho[j] : HUGE_VAL;
+            break;
+        }
+        double *more = (double *)realloc(rho, (size_t)(m + 500) * sizeof(*rho));
+        if (!more) { rc = AIM_ERR_NOMEM; goto done; }
+        rho = more;
+        rc = host_line_density(ctx, wfn, a, b, first + m, 500, rho + m);
+        if (rc != AIM_OK) goto done;
+        m += 500;
+    }
+done:
+    free(rho);
+    return rc != AIM_OK ? rc : top >= 0;
+}
+
+/* The number of nuclei with a replaced core whose shell is missing toward some other nucleus, or a library error. */
+static int32_t host_cores_without_shell(
+    aim_ctx *ctx, const aim_wfn *wfn, int32_t nat, const int32_t *atomic_number, const double *atomic_Z,
+    const int32_t *core_replaced, const double *atom_xyz, double *shell_out)
+{
+    int32_t failing = 0;
+    for (int32_t a = 0; a < nat; ++a) {
+        double *shell = &shell_out[4 * a];
+        shell[0] = shell[1] = shell[2] = shell[3] = 0.0;
+        if (core_replaced[a] <= 0 || atomic_number[a] <= 0 || !(atomic_Z[a] > 0.0)) continue;
+        for (int32_t b = 0; b < nat; ++b) {
+            if (b == a || atomic_number[b] <= 0 || !(atomic_Z[b] > 0.0)) continue;
+            double reach = fmin(HOST_SHELL_RADIUS,
+                                HOST_SHELL_FRACTION * host_distance(&atom_xyz[3 * a], &atom_xyz[3 * b]));
+            double depth = 0.0;
+            int32_t has = host_shell_toward(ctx, wfn, &atom_xyz[3 * a], &atom_xyz[3 * b], reach, &depth);
+            if (has < 0) return has;
+            if (!has) {
+                shell[0] = b + 1;
+                shell[1] = reach;
+                ++failing;
+                break;
+            }
+            if (shell[2] < 0.5 || depth < shell[3]) {
+                shell[2] = b + 1;
+                shell[3] = depth;
+            }
+        }
+    }
+    return failing;
+}
+
+/* The number of nuclei with a replaced core whose shell is missing toward some other nucleus, or a library error.
+ * shell_out holds four numbers for each nucleus: the first partner without a shell (1-based, 0 for none) and the
+ * radius, then the partner of its shallowest shell and that shell's depth, the density at its maximum over the density
+ * at the first minimum behind it toward that partner (a diagnostic, no limit). */
+AIM_API int32_t aim_host_check_shells(
+    aim_ctx *ctx,
+    const aim_wfn *wfn,
+    int32_t natom,
+    const int32_t *atomic_number,   /* [natom], 0 for a ghost centre or a centre without basis functions */
+    const double *atomic_Z,         /* [natom] */
+    const int32_t *core_replaced,   /* [natom] */
+    const double *atom_xyz,         /* [3 * natom] */
+    double *shell_out);             /* [4 * natom] */
+
+int32_t aim_host_check_shells(
+    aim_ctx *ctx,
+    const aim_wfn *wfn,
+    int32_t natom,
+    const int32_t *atomic_number,
+    const double *atomic_Z,
+    const int32_t *core_replaced,
+    const double *atom_xyz,
+    double *shell_out)
+{
+    if (!wfn || natom <= 0 || !atomic_number || !atomic_Z || !core_replaced || !atom_xyz || !shell_out) {
+        return AIM_ERR_ARG;
+    }
+    return host_cores_without_shell(ctx, wfn, natom, atomic_number, atomic_Z, core_replaced, atom_xyz, shell_out);
+}
+
 AIM_API int32_t aim_host_check_maxima(
     int32_t natom,
     const int32_t *atomic_number,   /* [natom], 0 for a ghost centre or a centre without basis functions */
     const double *atomic_Z,         /* [natom] */
+    const int32_t *core_replaced,   /* [natom], core electrons the program replaced by a pseudopotential */
     const double *atom_xyz,         /* [3 * natom] */
     int32_t n_cps,                  /* what aim_find_critical_points returned */
     const aim_cp *cps,              /* [n_cps], its list */
@@ -95,13 +242,14 @@ AIM_API int32_t aim_host_check_maxima(
     double *extra_out,              /* [4 * max_extra], maxima that belong to no nucleus: position and density */
     int32_t *n_extra_out);
 
-/* Returns the number of nuclei without a maximum of their own (see above), a failed search's n_cps, or AIM_ERR_NOMEM.
- * *n_extra_out counts the listed maxima that no nucleus owns; extra_out holds position and density of the first
- * max_extra of them. */
+/* Returns the number of all-electron nuclei without a maximum of their own (see above), a failed search's n_cps, or
+ * AIM_ERR_NOMEM. *n_extra_out counts the listed maxima that no nucleus owns and that lie in no shell of a replaced
+ * core; extra_out holds position and density of the first max_extra of them. */
 int32_t aim_host_check_maxima(
     int32_t natom,
     const int32_t *atomic_number,
     const double *atomic_Z,
+    const int32_t *core_replaced,
     const double *atom_xyz,
     int32_t n_cps,
     const aim_cp *cps,
@@ -110,7 +258,8 @@ int32_t aim_host_check_maxima(
     double *extra_out,
     int32_t *n_extra_out)
 {
-    if (natom <= 0 || !atomic_number || !atomic_Z || !atom_xyz || (n_cps > 0 && !cps) || !nucleus_gap_out ||
+    if (natom <= 0 || !atomic_number || !atomic_Z || !core_replaced || !atom_xyz || (n_cps > 0 && !cps) ||
+        !nucleus_gap_out ||
         max_extra < 0 || (max_extra > 0 && !extra_out) || !n_extra_out) {
         return AIM_ERR_ARG;
     }
@@ -118,10 +267,11 @@ int32_t aim_host_check_maxima(
     if (n_cps < 0) return n_cps;
     int32_t *owned = (int32_t *)calloc((size_t)n_cps + 1u, sizeof(*owned));
     if (!owned) return AIM_ERR_NOMEM;
-    int32_t missing = host_nuclei_without_maximum(natom, atomic_number, atomic_Z, atom_xyz, n_cps, cps,
+    int32_t missing = host_nuclei_without_maximum(natom, atomic_number, atomic_Z, core_replaced, atom_xyz, n_cps, cps,
                                                   nucleus_gap_out, owned);
     for (int32_t i = 0; missing >= 0 && i < n_cps; ++i) {
-        if (owned[i] || cps[i].type != AIM_CP_ATTRACTOR) continue;
+        if (owned[i] || cps[i].type != AIM_CP_ATTRACTOR ||
+            host_in_replaced_core_shell(natom, atomic_number, atomic_Z, core_replaced, atom_xyz, cps[i].xyz)) continue;
         if (*n_extra_out < max_extra) {
             memcpy(&extra_out[4 * *n_extra_out], cps[i].xyz, 3u * sizeof(double));
             extra_out[4 * *n_extra_out + 3] = cps[i].rho;

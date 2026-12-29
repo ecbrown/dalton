@@ -1,0 +1,9 @@
+ATOMBASIS
+H2O, Stuttgart ECP on O (two core electrons), 6-31G* on H
+the density maxima of the O shell lie 0.36 bohr from the nucleus
+Atomtypes=2 Charge=0 Nosymmetry
+Charge=8.0 Atoms=1 Basis=ecp-sdd-DZ ECP=ecp-sdd-DZ
+O  0.000000000000  0.0000000000 -0.1161156955
+Charge=1.0 Atoms=2 Basis=6-31G*
+H  0.000000000000  1.3457079896  0.9214202268
+H  0.000000000000 -1.3457079896  0.9214202268

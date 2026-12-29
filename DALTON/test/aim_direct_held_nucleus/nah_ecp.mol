@@ -1,0 +1,8 @@
+ATOMBASIS
+NaH, LANL2DZ ECP on Na (ten core electrons), 3.6 bohr
+the valence density has no shell on the line from Na to H
+Atomtypes=2 Charge=0 Nosymmetry
+Charge=11.0 Atoms=1 Basis=lanl2dz_ecp ECP=lanl2dz_ecp
+Na 0.000000000000  0.0000000000  0.0000000000
+Charge=1.0 Atoms=1 Basis=lanl2dz_ecp
+H  0.000000000000  0.0000000000  3.6000000000
