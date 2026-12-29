@@ -159,21 +159,21 @@
  --------------------------------------------------------------------------------
 
      Date and time (Linux)  : Sun Nov 29 17:17:10 2026
-     Host name              : omarchy                                 
+     Host name              : localhost                               
 
  * Work memory size             :   256000000 =  1.907 gigabytes.
 
  * Directories for basis set searches:
-   1) /home/ecbrown/src/dalton/DALTON/test/krsa_input_checks
-   2) /home/ecbrown/src/dalton/build_ecbrown/basis
+   1) /path/to/scratch/krsa_input_checks
+   2) /path/to/build/basis
 
 
 Compilation information
 -----------------------
 
  Who compiled             | ecbrown
- Host                     | omarchy
- System                   | Linux-7.2.15-1-omarchy
+ Host                     | localhost
+ System                   | Linux
  CMake generator          | Unix Makefiles
  Processor                | x86_64
  64-bit integers          | OFF
@@ -258,7 +258,7 @@ O      0.00000   0.00000   1.14050
   Number of symmetry independent centers:    1
   Number of basis sets to read;    2
   Basis set file used for this atomic type with Z =   8 :
-     "/home/ecbrown/src/dalton/build_ecbrown/basis/STO-3G"
+     "/path/to/build/basis/STO-3G"
 
 
                          SYMGRP: Point group information
@@ -582,7 +582,7 @@ SO-integrals are calculated for  O: [He]2s^2 2p^4
 
  
      Date and time (Linux)  : Sun Nov 29 17:17:10 2026
-     Host name              : omarchy                                 
+     Host name              : localhost                               
 
  Title lines from ".mol" input file:
      O2 R = 2.281 Bohr D2h, triplet ground state
@@ -878,7 +878,7 @@ POPANA: Occupation of active orbitals:
 
  
      Date and time (Linux)  : Sun Nov 29 17:17:13 2026
-     Host name              : omarchy                                 
+     Host name              : localhost                               
 
 
                      .---------------------------------------.
@@ -890,4 +890,4 @@ POPANA: Occupation of active orbitals:
 
  
      Date and time (Linux)  : Sun Nov 29 17:17:13 2026
-     Host name              : omarchy                                 
+     Host name              : localhost                               

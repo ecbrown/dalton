@@ -159,21 +159,21 @@
  --------------------------------------------------------------------------------
 
      Date and time (Linux)  : Sun Nov 29 17:51:23 2026
-     Host name              : omarchy                                 
+     Host name              : localhost                               
 
  * Work memory size             :   524288000 =  3.906 gigabytes.
 
  * Directories for basis set searches:
-   1) /home/ecbrown/src/dalton/DALTON/test/2026-11-29T17_52-testjob-pid-520492
-   2) /home/ecbrown/src/dalton/build_ecbrown/basis
+   1) /path/to/scratch/testjob
+   2) /path/to/build/basis
 
 
 Compilation information
 -----------------------
 
  Who compiled             | ecbrown
- Host                     | omarchy
- System                   | Linux-7.2.15-1-omarchy
+ Host                     | localhost
+ System                   | Linux
  CMake generator          | Unix Makefiles
  Processor                | x86_64
  64-bit integers          | OFF
@@ -278,7 +278,7 @@ H             0.000000       1.745462       2.342716
   Number of basis sets to read;    2
   The basis set is "ano-1 3 2 0 0" from the basis set library.
   Basis set file used for this atomic type with Z =   6 :
-     "/home/ecbrown/src/dalton/build_ecbrown/basis/ano-1"
+     "/path/to/build/basis/ano-1"
 
   Atomic type no.    2
   --------------------
@@ -287,7 +287,7 @@ H             0.000000       1.745462       2.342716
   Number of basis sets to read;    2
   The basis set is "ano-1 2 1 0 0" from the basis set library.
   Basis set file used for this atomic type with Z =   1 :
-     "/home/ecbrown/src/dalton/build_ecbrown/basis/ano-1"
+     "/path/to/build/basis/ano-1"
 
 
                          SYMGRP: Point group information
@@ -2673,7 +2673,7 @@ SO-integrals are calculated for  H: no mean-field
 
  
      Date and time (Linux)  : Sun Nov 29 17:51:23 2026
-     Host name              : omarchy                                 
+     Host name              : localhost                               
 
  Title lines from ".mol" input file:
      AMFI spin-orbit and phosphorescence
@@ -3675,7 +3675,7 @@ Occupation numbers of the active natural orbitals:
 
  
      Date and time (Linux)  : Sun Nov 29 17:51:53 2026
-     Host name              : omarchy                                 
+     Host name              : localhost                               
 
 
   ITER ITMIC     EMCSCF           GRDNRM        RATIO      STPLNG
@@ -3756,7 +3756,7 @@ Occupation numbers of the active natural orbitals:
 
  
      Date and time (Linux)  : Sun Nov 29 17:51:53 2026
-     Host name              : omarchy                                 
+     Host name              : localhost                               
 
  Occupancies of natural orbitals
  -------------------------------
@@ -4075,7 +4075,7 @@ POPANA: Occupation of active orbitals:
 
  
      Date and time (Linux)  : Sun Nov 29 17:51:53 2026
-     Host name              : omarchy                                 
+     Host name              : localhost                               
 
 
                      .---------------------------------------.
@@ -5052,4 +5052,4 @@ POPANA: Occupation of active orbitals:
 
  
      Date and time (Linux)  : Sun Nov 29 17:52:33 2026
-     Host name              : omarchy                                 
+     Host name              : localhost                               

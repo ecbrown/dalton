@@ -159,21 +159,21 @@
  --------------------------------------------------------------------------------
 
      Date and time (Linux)  : Sun Nov 29 17:23:51 2026
-     Host name              : omarchy                                 
+     Host name              : localhost                               
 
  * Work memory size             :   256000000 =  1.907 gigabytes.
 
  * Directories for basis set searches:
-   1) /home/ecbrown/src/dalton/DALTON/test/rsp_exsm
-   2) /home/ecbrown/src/dalton/build_ecbrown/basis
+   1) /path/to/scratch/rsp_exsm
+   2) /path/to/build/basis
 
 
 Compilation information
 -----------------------
 
  Who compiled             | ecbrown
- Host                     | omarchy
- System                   | Linux-7.2.15-1-omarchy
+ Host                     | localhost
+ System                   | Linux
  CMake generator          | Unix Makefiles
  Processor                | x86_64
  64-bit integers          | OFF
@@ -268,7 +268,7 @@ Charge=8.0 Atoms=1
   Number of symmetry independent centers:    2
   Number of basis sets to read;    2
   Basis set file used for this atomic type with Z =   1 :
-     "/home/ecbrown/src/dalton/build_ecbrown/basis/6-31G*"
+     "/path/to/build/basis/6-31G*"
 
   Info about the basis set file: your basis has no documentation.
   Basis set: 6-31G*                                                                          
@@ -279,7 +279,7 @@ Charge=8.0 Atoms=1
   Number of symmetry independent centers:    1
   Number of basis sets to read;    2
   Basis set file used for this atomic type with Z =   8 :
-     "/home/ecbrown/src/dalton/build_ecbrown/basis/6-31G*"
+     "/path/to/build/basis/6-31G*"
 
   Info about the basis set file: your basis has no documentation.
   Basis set: 6-31G*                                                                          
@@ -491,7 +491,7 @@ SO-integrals are calculated for  O: [He]2s^2 2p^4
 
  
      Date and time (Linux)  : Sun Nov 29 17:23:51 2026
-     Host name              : omarchy                                 
+     Host name              : localhost                               
 
  Title lines from ".mol" input file:
      una mierda
@@ -675,7 +675,7 @@ SO-integrals are calculated for  O: [He]2s^2 2p^4
 
  
      Date and time (Linux)  : Sun Nov 29 17:23:53 2026
-     Host name              : omarchy                                 
+     Host name              : localhost                               
 
 
       MO gross populations of atomic GTO shells >5.00D-03
@@ -812,7 +812,7 @@ POPANA: Occupation of active orbitals:
 
  
      Date and time (Linux)  : Sun Nov 29 17:23:53 2026
-     Host name              : omarchy                                 
+     Host name              : localhost                               
 
 
                      .---------------------------------------.
@@ -1114,4 +1114,4 @@ RSPORT:    1 out of    4 new trial vectors linear dependent
 
  
      Date and time (Linux)  : Sun Nov 29 17:24:00 2026
-     Host name              : omarchy                                 
+     Host name              : localhost                               

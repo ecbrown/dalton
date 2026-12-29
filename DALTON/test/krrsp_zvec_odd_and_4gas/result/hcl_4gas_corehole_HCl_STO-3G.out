@@ -159,21 +159,21 @@
  --------------------------------------------------------------------------------
 
      Date and time (Linux)  : Sun Nov 29 14:51:30 2026
-     Host name              : omarchy                                 
+     Host name              : localhost                               
 
  * Work memory size             :   256000000 =  1.907 gigabytes.
 
  * Directories for basis set searches:
-   1) /tmp/claude-1000/-run-media-ecbrown-wd20t-ecbrown-Google-Drive-Documents-Mathematics-Geometric-Algebra/9352ef40-5261-4623-96db-afc15dbcc8b6/scratchpad/fork-dalton2/forktests_after/krrsp_zvec_odd_and_4gas
-   2) /tmp/claude-1000/-run-media-ecbrown-wd20t-ecbrown-Google-Drive-Documents-Mathematics-Geometric-Algebra/9352ef40-5261-4623-96db-afc15dbcc8b6/scratchpad/fork-dalton2/bin_new/basis
+   1) /path/to/scratch/krrsp_zvec_odd_and_4gas
+   2) /path/to/build/basis
 
 
 Compilation information
 -----------------------
 
  Who compiled             | ecbrown
- Host                     | omarchy
- System                   | Linux-7.2.15-1-omarchy
+ Host                     | localhost
+ System                   | Linux
  CMake generator          | Unix Makefiles
  Processor                | x86_64
  64-bit integers          | OFF
@@ -265,7 +265,7 @@ H      0.000000000000     0.000000000000     2.408600000000
   Number of symmetry independent centers:    1
   Number of basis sets to read;    2
   Basis set file used for this atomic type with Z =  17 :
-     "/tmp/claude-1000/-run-media-ecbrown-wd20t-ecbrown-Google-Drive-Documents-Mathematics-Geometric-Algebra/9352ef40-5261-4623-96db-afc15dbcc8b6/scratchpad/fork-dalton2/bin_new/basis/STO-3G"
+     "/path/to/build/basis/STO-3G"
 
   Atomic type no.    2
   --------------------
@@ -273,7 +273,7 @@ H      0.000000000000     0.000000000000     2.408600000000
   Number of symmetry independent centers:    1
   Number of basis sets to read;    2
   Basis set file used for this atomic type with Z =   1 :
-     "/tmp/claude-1000/-run-media-ecbrown-wd20t-ecbrown-Google-Drive-Documents-Mathematics-Geometric-Algebra/9352ef40-5261-4623-96db-afc15dbcc8b6/scratchpad/fork-dalton2/bin_new/basis/STO-3G"
+     "/path/to/build/basis/STO-3G"
 
 
                          SYMGRP: Point group information
@@ -457,7 +457,7 @@ HUCDRV: reduced number of huckel orbitals in sym 1 from 15 to 10
 
  
      Date and time (Linux)  : Sun Nov 29 14:51:30 2026
-     Host name              : omarchy                                 
+     Host name              : localhost                               
 
  Title lines from ".mol" input file:
      HCl R = 2.4086 Bohr C1
@@ -776,7 +776,7 @@ POPANA: Occupation of active orbitals:
 
  
      Date and time (Linux)  : Sun Nov 29 14:52:50 2026
-     Host name              : omarchy                                 
+     Host name              : localhost                               
 
 
                      .---------------------------------------.
@@ -941,4 +941,4 @@ POPANA: Occupation of active orbitals:
 
  
      Date and time (Linux)  : Sun Nov 29 14:53:04 2026
-     Host name              : omarchy                                 
+     Host name              : localhost                               

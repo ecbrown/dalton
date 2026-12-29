@@ -159,21 +159,21 @@
  --------------------------------------------------------------------------------
 
      Date and time (Linux)  : Fri Dec 18 13:06:06 2026
-     Host name              : omarchy                                 
+     Host name              : localhost                               
 
  * Work memory size             :  2048000000 = 15.259 gigabytes.
 
  * Directories for basis set searches:
-   1) /home/ecbrown/src/dalton/build_aim002/test/aim_direct_bie3d
-   2) /home/ecbrown/src/dalton/build_aim002/basis
+   1) /path/to/build/test/aim_direct_bie3d
+   2) /path/to/build/basis
 
 
 Compilation information
 -----------------------
 
  Who compiled             | ecbrown
- Host                     | omarchy
- System                   | Linux-7.3.6-11-omarchy
+ Host                     | localhost
+ System                   | Linux
  CMake generator          | Unix Makefiles
  Processor                | x86_64
  64-bit integers          | OFF
@@ -283,7 +283,7 @@ B2     0.000000000000     0.000000000000     1.535000000000
   Number of symmetry independent centers:    2
   Number of basis sets to read;    2
   Basis set file used for this atomic type with Z =   5 :
-     "/home/ecbrown/src/dalton/build_aim002/basis/cc-pVDZ"
+     "/path/to/build/basis/cc-pVDZ"
 
 
                       SYMADD: Addition of symmetry requested
@@ -635,7 +635,7 @@ Calculation of 2-electron integrals are postponed until they are needed.
 
  
      Date and time (Linux)  : Fri Dec 18 13:06:06 2026
-     Host name              : omarchy                                 
+     Host name              : localhost                               
 
  Title lines from ".mol" input file:
      B2- anion (11e, 2Pi_u) at equilibrium R = 3.07 Bohr
@@ -1036,7 +1036,7 @@ Calculating AOSUPINT
 
  
      Date and time (Linux)  : Fri Dec 18 13:06:12 2026
-     Host name              : omarchy                                 
+     Host name              : localhost                               
 
  INFO: No statistics found on SIRIUS.ITINFO file.
 
@@ -1061,7 +1061,7 @@ Calculating AOSUPINT
 
  
      Date and time (Linux)  : Fri Dec 18 13:06:12 2026
-     Host name              : omarchy                                 
+     Host name              : localhost                               
 
  Occupancies of natural orbitals
  -------------------------------
@@ -1360,7 +1360,7 @@ POPANA: Occupation of active orbitals:
 
  
      Date and time (Linux)  : Fri Dec 18 13:06:12 2026
-     Host name              : omarchy                                 
+     Host name              : localhost                               
 
 
                      .---------------------------------------.
@@ -1529,4 +1529,4 @@ Calculating AOSUPINT
 
  
      Date and time (Linux)  : Fri Dec 18 13:16:29 2026
-     Host name              : omarchy                                 
+     Host name              : localhost                               

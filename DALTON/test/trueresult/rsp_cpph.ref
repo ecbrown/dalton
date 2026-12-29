@@ -159,21 +159,21 @@
  --------------------------------------------------------------------------------
 
      Date and time (Linux)  : Sun Nov 29 17:26:23 2026
-     Host name              : omarchy                                 
+     Host name              : localhost                               
 
  * Work memory size             :   524288000 =  3.906 gigabytes.
 
  * Directories for basis set searches:
-   1) /home/ecbrown/src/dalton/DALTON/test/2026-11-29T17_27-testjob-pid-485670
-   2) /home/ecbrown/src/dalton/build_ecbrown/basis
+   1) /path/to/scratch/testjob
+   2) /path/to/build/basis
 
 
 Compilation information
 -----------------------
 
  Who compiled             | ecbrown
- Host                     | omarchy
- System                   | Linux-7.2.15-1-omarchy
+ Host                     | localhost
+ System                   | Linux
  CMake generator          | Unix Makefiles
  Processor                | x86_64
  64-bit integers          | OFF
@@ -268,7 +268,7 @@ H  -1.6852310000     1.4904930000     0.9327822420
   Number of symmetry independent centers:    2
   Number of basis sets to read;    2
   Basis set file used for this atomic type with Z =   8 :
-     "/home/ecbrown/src/dalton/build_ecbrown/basis/3-21G"
+     "/path/to/build/basis/3-21G"
 
   Atomic type no.    2
   --------------------
@@ -276,7 +276,7 @@ H  -1.6852310000     1.4904930000     0.9327822420
   Number of symmetry independent centers:    2
   Number of basis sets to read;    2
   Basis set file used for this atomic type with Z =   1 :
-     "/home/ecbrown/src/dalton/build_ecbrown/basis/3-21G"
+     "/path/to/build/basis/3-21G"
 
 
                          SYMGRP: Point group information
@@ -496,7 +496,7 @@ SO-integrals are calculated for  H: no mean-field
 
  
      Date and time (Linux)  : Sun Nov 29 17:26:23 2026
-     Host name              : omarchy                                 
+     Host name              : localhost                               
 
  Title lines from ".mol" input file:
      Hydrogen Peroxide. Optimized geometry
@@ -699,7 +699,7 @@ SO-integrals are calculated for  H: no mean-field
 
  
      Date and time (Linux)  : Sun Nov 29 17:26:30 2026
-     Host name              : omarchy                                 
+     Host name              : localhost                               
 
 
       MO gross populations of atomic GTO shells >5.00D-03
@@ -868,7 +868,7 @@ POPANA: Occupation of active orbitals:
 
  
      Date and time (Linux)  : Sun Nov 29 17:26:30 2026
-     Host name              : omarchy                                 
+     Host name              : localhost                               
 
 
                      .---------------------------------------.
@@ -3248,4 +3248,4 @@ POPANA: Occupation of active orbitals:
 
  
      Date and time (Linux)  : Sun Nov 29 17:27:44 2026
-     Host name              : omarchy                                 
+     Host name              : localhost                               

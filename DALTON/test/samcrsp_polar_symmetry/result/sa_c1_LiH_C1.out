@@ -159,21 +159,21 @@
  --------------------------------------------------------------------------------
 
      Date and time (Linux)  : Sun Nov 29 14:49:05 2026
-     Host name              : omarchy                                 
+     Host name              : localhost                               
 
  * Work memory size             :   256000000 =  1.907 gigabytes.
 
  * Directories for basis set searches:
-   1) /tmp/claude-1000/-run-media-ecbrown-wd20t-ecbrown-Google-Drive-Documents-Mathematics-Geometric-Algebra/9352ef40-5261-4623-96db-afc15dbcc8b6/scratchpad/fork-dalton2/refgen/direct/samcrsp_polar_symmetry
-   2) /tmp/claude-1000/-run-media-ecbrown-wd20t-ecbrown-Google-Drive-Documents-Mathematics-Geometric-Algebra/9352ef40-5261-4623-96db-afc15dbcc8b6/scratchpad/fork-dalton2/bin_new/basis
+   1) /path/to/scratch/samcrsp_polar_symmetry
+   2) /path/to/build/basis
 
 
 Compilation information
 -----------------------
 
  Who compiled             | ecbrown
- Host                     | omarchy
- System                   | Linux-7.2.15-1-omarchy
+ Host                     | localhost
+ System                   | Linux
  CMake generator          | Unix Makefiles
  Processor                | x86_64
  64-bit integers          | OFF
@@ -281,7 +281,7 @@ H     0.000000000000    0.000000000000    3.015000000000
   Number of symmetry independent centers:    1
   Number of basis sets to read;    2
   Basis set file used for this atomic type with Z =   3 :
-     "/tmp/claude-1000/-run-media-ecbrown-wd20t-ecbrown-Google-Drive-Documents-Mathematics-Geometric-Algebra/9352ef40-5261-4623-96db-afc15dbcc8b6/scratchpad/fork-dalton2/bin_new/basis/STO-3G"
+     "/path/to/build/basis/STO-3G"
 
   Atomic type no.    2
   --------------------
@@ -289,7 +289,7 @@ H     0.000000000000    0.000000000000    3.015000000000
   Number of symmetry independent centers:    1
   Number of basis sets to read;    2
   Basis set file used for this atomic type with Z =   1 :
-     "/tmp/claude-1000/-run-media-ecbrown-wd20t-ecbrown-Google-Drive-Documents-Mathematics-Geometric-Algebra/9352ef40-5261-4623-96db-afc15dbcc8b6/scratchpad/fork-dalton2/bin_new/basis/STO-3G"
+     "/path/to/build/basis/STO-3G"
 
 
                          SYMGRP: Point group information
@@ -469,7 +469,7 @@ Calculation of 2-electron integrals are postponed until they are needed.
 
  
      Date and time (Linux)  : Sun Nov 29 14:49:05 2026
-     Host name              : omarchy                                 
+     Host name              : localhost                               
 
  Title lines from ".mol" input file:
      LiH R = 3.015 Bohr, no symmetry
@@ -768,7 +768,7 @@ Calculating AOSUPINT
 
  
      Date and time (Linux)  : Sun Nov 29 14:49:05 2026
-     Host name              : omarchy                                 
+     Host name              : localhost                               
 
  INFO: No statistics found on SIRIUS.ITINFO file.
 
@@ -793,7 +793,7 @@ Calculating AOSUPINT
 
  
      Date and time (Linux)  : Sun Nov 29 14:49:05 2026
-     Host name              : omarchy                                 
+     Host name              : localhost                               
 
  Occupancies of natural orbitals
  -------------------------------
@@ -952,7 +952,7 @@ POPANA: Occupation of active orbitals:
 
  
      Date and time (Linux)  : Sun Nov 29 14:49:05 2026
-     Host name              : omarchy                                 
+     Host name              : localhost                               
 
 
                      .---------------------------------------.
@@ -1111,4 +1111,4 @@ Calculating AOSUPINT
 
  
      Date and time (Linux)  : Sun Nov 29 14:49:05 2026
-     Host name              : omarchy                                 
+     Host name              : localhost                               
