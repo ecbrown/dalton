@@ -1,0 +1,24 @@
+@  Internal linear response at  1 frequencies: orbital-only
+@  coupled-Fock RPA with the Hartree-Fock kernel (no XC kernel, no CI response).
+@  Internal RPA dipole polarizability alpha(omega) (au):
+@    omega (au)      alpha_xx        alpha_yy        alpha_zz       alpha_iso
+@     0.000000      0.64681524      0.64681524      3.49972440      1.59778496
+@  AIM Primitive Unfolding: N_nuc =   3   N_prim(Cartesian) =   26   N_MO =  11
+@  AIM SO overlap check    max|T^T S_raw T - S_HERMIT| =   7.77156D-16
+@  AIM WFX orthonormality  max|<phi_p|phi_q> - delta_pq| =   3.66374D-15
+@  AIM (3,-1) Bond Critical Points Found:  1:
+@  BCP  Pair       r_b (x, y, z) [Bohr]             r_A      r_B       rho(r_b)     lap_rho(r_b)   ellip
+@   1   1- 2  -0.000000   0.000000   1.414831  1.41483  0.31817    0.34275988   -1.98446657   0.0000
+@  Dynamic IAS Wall-Breathing u_n^(1)(omega) = -(grad_rho^(1).n)/|grad_rho^(0)|:
+@  BCP  Pert   omega (au)     u_n,BCP^(1) = -d_n rho^(1)/lam_3     u_n,IAS-ring^(1)
+@   1  EX      0.000000                0.0000000000                0.0003863862
+@   1  EY      0.000000               -0.0000000000               -0.0107072304
+@   1  EZ      0.000000                0.7101918341                0.3129204536
+@  AIM Zero-Flux Atomic Basin Properties (N_rad= 65, N_leb=242):
+@  Atom    N(Omega_A)      Q(Omega_A)      M_1z(Omega_A)    G(Omega_A)     G(A)-K(A)
+@  1 F        9.67372563    -0.67372563    -0.05903057    99.73585177     0.00015438
+@  2 H        0.32627860     0.67372140    -0.11521483     0.32188180     0.00084131
+@  3 X       point charge, no basin
+@  Sum_A N(Omega_A) =     10.00000423   Sum_A Q(Omega_A) =     -0.00000423
+@  NOTE:     220 of   37048 grid points were not captured by a nucleus along the gradient path
+@        and were assigned to the nearest nucleus (they carry    0.00000000 electrons).

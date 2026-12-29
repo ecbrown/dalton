@@ -217,6 +217,20 @@ module aim_dalton_bridge
       integer(c_int32_t), intent(out) :: n_unconverged_atoms_out
       integer(c_int32_t) :: rc
     end function aim_host_integrate_basins
+
+    ! nuclei without a density maximum of their own, and maxima at no nucleus (aim_host_basins.c)
+    function aim_host_check_maxima( &
+         natom, atomic_number, atomic_Z, atom_xyz, n_cps, cps, nucleus_gap_out, &
+         max_extra, extra_out, n_extra_out) bind(C, name='aim_host_check_maxima') result(n_missing)
+      import :: c_int32_t, c_double, aim_cp_t
+      integer(c_int32_t), value :: natom, n_cps, max_extra
+      integer(c_int32_t), intent(in) :: atomic_number(*)
+      real(c_double), intent(in) :: atomic_Z(*), atom_xyz(*)
+      type(aim_cp_t), intent(in) :: cps(*)
+      real(c_double), intent(out) :: nucleus_gap_out(4, *), extra_out(4, *)
+      integer(c_int32_t), intent(out) :: n_extra_out
+      integer(c_int32_t) :: n_missing
+    end function aim_host_check_maxima
   end interface
 
   public :: aim_linalg_tier
@@ -233,6 +247,7 @@ module aim_dalton_bridge
   public :: aim_find_critical_points
   public :: aim_integrate_basins
   public :: aim_host_integrate_basins
+  public :: aim_host_check_maxima
 
 contains
 

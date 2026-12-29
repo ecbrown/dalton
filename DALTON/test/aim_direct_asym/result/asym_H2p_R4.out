@@ -1,0 +1,26 @@
+@  Internal linear response at  1 frequencies: orbital-only
+@  coupled-Fock RPA with the Hartree-Fock kernel (no XC kernel, no CI response).
+@  Internal RPA dipole polarizability alpha(omega) (au):
+@    omega (au)      alpha_xx        alpha_yy        alpha_zz       alpha_iso
+@     0.000000     -0.00000000     -0.00000000     -8.95506802     -2.98502267
+@  AIM Primitive Unfolding: N_nuc =   2   N_prim(Cartesian) =    7   N_MO =   3
+@  AIM SO overlap check    max|T^T S_raw T - S_HERMIT| =   2.22045D-16
+@  AIM WFX orthonormality  max|<phi_p|phi_q> - delta_pq| =   3.33067D-16
+@  AIM (3,-1) Bond Critical Points Found:  0:
+@  AIM In-Memory C17 Engine (linalg_tier= 2, adaptive quadrature, threads= 2)
+@  AIM Raw-Prim Orthonorm. max|C S C^T - I| =   4.44089D-16   Disk-Free(.NOWFX) =T
+@  AIM Topology (n, b, r, c) =   2   1   0   0   Euler (n-b+r-c) =  1
+@  AIM (3,-1) BCP r_b =   0.000000   0.000000  -1.440198  rho =   0.00001236  lap =   0.00002947  ellip =  0.000D+00  r_K =  1.88D-08
+@  AIM Atomic Basins & 3D Punctured-Maxwell Basin Interaction Energies (au):
+@  Atom       N(Omega_A)        Q(Omega_A)       M_1z(Omega_A)      G(Omega_A)        L(Omega_A)       V_BIE(Omega_A)     E_BIE(Omega_A)
+@  1 H1        0.0023633536      0.9976366464     -0.0000261451      0.0017381882     -0.0000000000     -0.0439814761     -0.0422432879
+@  2 H2        0.9976366464      0.0023633536      0.0009025730      0.5082571048     -0.0000000000     -0.9643780178     -0.4561209130
+@  AIM Sum_A N(Omega_A)  =    1.000000000006   N_elec =    1   dN =   5.54179D-12
+@  AIM Sum_A Q(Omega_A)  =    0.999999999994   Sum_A L =  -3.68034D-12   max|L| =   3.54605D-12
+@  AIM Sum_A G(Omega_A)  =    0.509995292952   Sum_A V_BIE(Omega_A) =   -1.008359493884
+@  AIM Sum_A E_BIE(A)    =   -0.498364200932   E_ref(Dalton) =   -0.498307129011   dE_BIE =  -5.70719D-05
+@  AIM Basin Convergence (tol_N = 5.0D-05 e, tol_E = 3.0D-04 Ha, max. 400000 rays/atom):
+@  Atom  Conv   AngErr N    AngErr E    RadErr N    RadErr L    RadErr E   BadPanels      Rays
+@   1  T    4.28D-11    5.02D-06    2.11D-09    3.14D-08    1.71D-08           0      2520
+@   2  T    2.40D-08    1.02D-04    2.10D-08    8.89D-07    2.67D-08           0      3420
+@  AIM: all atomic basins met the angular tolerances

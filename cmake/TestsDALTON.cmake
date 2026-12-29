@@ -708,6 +708,7 @@ endif()
     add_dalton_runtest(krgasscf_davidson_restart     "dalton;runtest;mcscf;medium")
 if(ENABLE_AIM_WFX)
     add_dalton_runtest(aim_wfx_extfield              "dalton;runtest;aim;short")
+    add_dalton_runtest(aim_held_nucleus              "dalton;runtest;aim;short")
     add_dalton_runtest(krgasscf_multispinor          "dalton;runtest;mcscf;short")
     add_dalton_runtest(krrsp_zvec_odd_and_4gas       "dalton;runtest;mcscf;rsp;aim;short")
     add_dalton_runtest(krsa_input_checks             "dalton;runtest;mcscf;rsp;aim;short")
@@ -718,6 +719,7 @@ if(ENABLE_AIM_DIRECT)
     # the adaptive basin integration of libaim takes far longer than the CTest default of 1500 s
     set_tests_properties(aim_direct_bie3d PROPERTIES TIMEOUT 28800)
     add_dalton_runtest(aim_direct_asym               "dalton;runtest;aim;short")
+    add_dalton_runtest(aim_direct_held_nucleus       "dalton;runtest;aim;short")
 endif()
 
 # Tests for correctness of srDFT calculations

@@ -1,0 +1,25 @@
+@  Internal linear response at  1 frequencies: orbital-only
+@  coupled-Fock RPA with the Hartree-Fock kernel (no XC kernel, no CI response).
+@  Internal RPA dipole polarizability alpha(omega) (au):
+@    omega (au)      alpha_xx        alpha_yy        alpha_zz       alpha_iso
+@     0.000000    174.40813027    174.40813027    247.53985382    198.78537145
+@  AIM Primitive Unfolding: N_nuc =   3   N_prim(Cartesian) =  103   N_MO =  65
+@  AIM SO overlap check    max|T^T S_raw T - S_HERMIT| =   1.22125D-15
+@  AIM WFX orthonormality  max|<phi_p|phi_q> - delta_pq| =   2.26930D-13
+@  AIM (3,-1) Bond Critical Points Found:  2:
+@  BCP  Pair       r_b (x, y, z) [Bohr]             r_A      r_B       rho(r_b)     lap_rho(r_b)   ellip
+@   1   1- 2   0.000000  -0.000000   1.770256  1.77026  3.27974    0.01296817    0.00849521   0.0000
+@   2   2- 3   0.000000   0.000000   3.279744  1.77026  0.75474    0.01296817    0.00849521   0.0000
+@  Dynamic IAS Wall-Breathing u_n^(1)(omega) = -(grad_rho^(1).n)/|grad_rho^(0)|:
+@  BCP  Pert   omega (au)     u_n,BCP^(1) = -d_n rho^(1)/lam_3     u_n,IAS-ring^(1)
+@   1  EX      0.000000               -0.0000000000              -92.7639594861
+@   1  EY      0.000000               -0.0000000000              -15.8258103329
+@   1  EZ      0.000000               -1.3701382783                8.1104662382
+@   2  EX      0.000000                0.0000000000              -92.4705038438
+@   2  EY      0.000000                0.0000000000              -17.4589338482
+@   2  EZ      0.000000                1.3701382782               -8.1104662386
+@  AIM REFUSED (status -101): no atomic basins for this wavefunction.
+@  AIM A density maximum at (    0.000000   -0.000000    2.525000) bohr, rho =  1.38907E-02, belongs to no nucleus.
+@  AIM It lies at the centre H (3), which is no nucleus.
+@  AIM No atomic table is given.
+@  AIM `aim run` on a WFX export (without .NOWFX) gives such a maximum a basin of its own.

@@ -12,6 +12,10 @@
  * converge; *n_unconverged_atoms_out counts them), or AIM_ERR_UNSUPPORTED when
  * compute_bie is asked of a wavefunction without a pair density.
  *
+ * Every nucleus needs a density maximum of its own within 0.3 bohr (AIM
+ * CONVENTIONS.md, K3); aim_host_check_maxima says which nuclei have none and
+ * which maxima belong to no nucleus, and the host asks before it integrates.
+ *
  * SPDX-License-Identifier: MIT
  */
 #include <math.h>
@@ -24,6 +28,109 @@
 #define HOST_TOL_N    5e-5 /* electrons per atom */
 #define HOST_TOL_E    3e-4 /* hartree per atom */
 #define HOST_MAX_RAYS 400000
+
+#define HOST_NUCLEUS_RADIUS 0.3 /* bohr */
+
+static double host_distance(const double *a, const double *b)
+{
+    return sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]) + (a[2] - b[2]) * (a[2] - b[2]));
+}
+
+/* The number of nuclei without a maximum of their own, or AIM_ERR_NOMEM. A nucleus is a centre with atomic_number > 0
+ * and a positive charge; ghost centres are none. The maxima are the (3,-3) points of the critical-point search; nuclei
+ * and maxima are matched one to one, nearest pair first, and owned[i] is set for a maximum that a nucleus owns.
+ * gap_out[4a] is -1 for a centre that needs nothing, else the distance to the nearest listed maximum (-2 when none is
+ * listed), followed by its position. */
+static int32_t host_nuclei_without_maximum(
+    int32_t nat, const int32_t *atomic_number, const double *atomic_Z, const double *atom_xyz,
+    int32_t n_cps, const aim_cp *cps, double *gap_out, int32_t *owned)
+{
+    int32_t *owns = (int32_t *)calloc((size_t)nat, sizeof(*owns));
+    if (!owns) return AIM_ERR_NOMEM;
+    for (;;) {
+        double best = HOST_NUCLEUS_RADIUS;
+        int32_t best_a = -1, best_i = -1;
+        for (int32_t a = 0; a < nat; ++a) {
+            if (owns[a] || atomic_number[a] <= 0 || !(atomic_Z[a] > 0.0)) continue;
+            for (int32_t i = 0; i < n_cps; ++i) {
+                if (owned[i] || cps[i].type != AIM_CP_ATTRACTOR) continue;
+                double d = host_distance(cps[i].xyz, &atom_xyz[3 * a]);
+                if (d <= best) { best = d; best_a = a; best_i = i; }
+            }
+        }
+        if (best_a < 0) break;
+        owns[best_a] = 1;
+        owned[best_i] = 1;
+    }
+    int32_t missing = 0;
+    for (int32_t a = 0; a < nat; ++a) {
+        double *gap = &gap_out[4 * a];
+        gap[0] = -1.0;
+        gap[1] = gap[2] = gap[3] = 0.0;
+        if (owns[a] || atomic_number[a] <= 0 || !(atomic_Z[a] > 0.0)) continue;
+        ++missing;
+        gap[0] = -2.0;
+        for (int32_t i = 0; i < n_cps; ++i) {
+            if (cps[i].type != AIM_CP_ATTRACTOR) continue;
+            double d = host_distance(cps[i].xyz, &atom_xyz[3 * a]);
+            if (gap[0] < 0.0 || d < gap[0]) {
+                gap[0] = d;
+                memcpy(&gap[1], cps[i].xyz, 3u * sizeof(double));
+            }
+        }
+    }
+    free(owns);
+    return missing;
+}
+
+AIM_API int32_t aim_host_check_maxima(
+    int32_t natom,
+    const int32_t *atomic_number,   /* [natom], 0 for a ghost centre or a centre without basis functions */
+    const double *atomic_Z,         /* [natom] */
+    const double *atom_xyz,         /* [3 * natom] */
+    int32_t n_cps,                  /* what aim_find_critical_points returned */
+    const aim_cp *cps,              /* [n_cps], its list */
+    double *nucleus_gap_out,        /* [4 * natom] */
+    int32_t max_extra,
+    double *extra_out,              /* [4 * max_extra], maxima that belong to no nucleus: position and density */
+    int32_t *n_extra_out);
+
+/* Returns the number of nuclei without a maximum of their own (see above), a failed search's n_cps, or AIM_ERR_NOMEM.
+ * *n_extra_out counts the listed maxima that no nucleus owns; extra_out holds position and density of the first
+ * max_extra of them. */
+int32_t aim_host_check_maxima(
+    int32_t natom,
+    const int32_t *atomic_number,
+    const double *atomic_Z,
+    const double *atom_xyz,
+    int32_t n_cps,
+    const aim_cp *cps,
+    double *nucleus_gap_out,
+    int32_t max_extra,
+    double *extra_out,
+    int32_t *n_extra_out)
+{
+    if (natom <= 0 || !atomic_number || !atomic_Z || !atom_xyz || (n_cps > 0 && !cps) || !nucleus_gap_out ||
+        max_extra < 0 || (max_extra > 0 && !extra_out) || !n_extra_out) {
+        return AIM_ERR_ARG;
+    }
+    *n_extra_out = 0;
+    if (n_cps < 0) return n_cps;
+    int32_t *owned = (int32_t *)calloc((size_t)n_cps + 1u, sizeof(*owned));
+    if (!owned) return AIM_ERR_NOMEM;
+    int32_t missing = host_nuclei_without_maximum(natom, atomic_number, atomic_Z, atom_xyz, n_cps, cps,
+                                                  nucleus_gap_out, owned);
+    for (int32_t i = 0; missing >= 0 && i < n_cps; ++i) {
+        if (owned[i] || cps[i].type != AIM_CP_ATTRACTOR) continue;
+        if (*n_extra_out < max_extra) {
+            memcpy(&extra_out[4 * *n_extra_out], cps[i].xyz, 3u * sizeof(double));
+            extra_out[4 * *n_extra_out + 3] = cps[i].rho;
+        }
+        ++*n_extra_out;
+    }
+    free(owned);
+    return missing;
+}
 
 AIM_API int32_t aim_host_integrate_basins(
     aim_ctx *ctx,

@@ -1,0 +1,61 @@
+#!/usr/bin/env python
+#    aim_direct_held_nucleus
+#    -----------------------
+#    Molecules:        HeH+ (STO-3G, 1.5 bohr) and HF (STO-3G), both atom orders; Li2 (cc-pVTZ);
+#                      H2+ with the protons 20 bohr apart, STO-3G on H1 and 6-31G on H2
+#    Wave Function:    RHF; ROHF for H2+ (one electron, on H2)
+#    Test Purpose:     both atomic tables of a build with libaim, that of **AIM .DIRECT and
+#                      the basin table (grid.dal, on Li2), give one basin to every nucleus:
+#                      each nucleus needs a density maximum of its own within 0.3 bohr, and no
+#                      maximum may belong to no nucleus. In HeH+ and in HF/STO-3G the hydrogen
+#                      has none, nor has the bare proton of H2+ at 20 bohr; Li2 has a maximum
+#                      at its bond midpoint. The critical-point search decides before any
+#                      basin is integrated: no table, and with .BASINS no grid table either.
+#                      The refusal names the atom, the nearest maximum and the distance, or
+#                      the maximum at no nucleus.
+
+import os
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+from runtest_dalton import Filter, TestRun
+
+test = TestRun(__file__, sys.argv)
+
+held = Filter()
+held.add(from_string = '@  AIM REFUSED', num_lines = 3, abs_tolerance = 1.0e-5)
+
+maximum = Filter()
+# status, then position and density of the maximum at no nucleus
+maximum.add(from_string = '@  AIM REFUSED', num_lines = 2, abs_tolerance = 1.0e-4)
+
+held_nuclei = ['heh.mol', 'hhe.mol', 'fh_sto.mol', 'hf_sto.mol']
+test.run(['direct.dal'], held_nuclei, f={'out': held})
+test.run(['open.dal'], ['H2p_R20.mol'], f={'out': held})
+test.run(['both.dal'], ['heh.mol'], f={'out': held})
+test.run(['direct.dal'], ['li2.mol'], f={'out': maximum})
+test.run(['grid.dal'], ['li2.mol'], f={'out': maximum})
+
+
+def check(condition, message):
+    if not condition:
+        sys.stderr.write('ERROR: %s\n' % message)
+        test.return_code += 1
+
+
+if not test.skip_run:
+    os.chdir(test.work_dir)
+    names = ['direct_%s.out' % os.path.splitext(mol)[0] for mol in held_nuclei + ['li2.mol']]
+    for name in names + ['both_heh.out', 'open_H2p_R20.out', 'grid_li2.out']:
+        with open(name, errors='replace') as fh:
+            text = fh.read()
+        check('@  AIM No atomic table is given.' in text, '%s: not refused' % name)
+        check('@  Atom       N(Omega_A)' not in text, '%s: the table of the library was printed' % name)
+        check('AIM Zero-Flux Atomic Basin Properties' not in text, '%s: a grid table was printed' % name)
+        if name.startswith('both'):
+            check('@  AIM No grid basin table either' in text, '%s: .BASINS is not answered' % name)
+        if name.endswith('_li2.out'):
+            check('belongs to no nucleus' in text and 'gives such a maximum a basin of its own' in text,
+                  '%s: the maximum at no nucleus is not named' % name)
+
+sys.exit(test.return_code)

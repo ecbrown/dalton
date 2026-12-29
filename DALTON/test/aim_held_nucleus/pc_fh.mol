@@ -1,0 +1,10 @@
+ATOMBASIS
+HF 6-31G, 1.733 bohr, with a point charge of 0.5 four bohr from F
+a point charge is no nucleus
+Atomtypes=3 Charge=0 Nosymmetry
+Charge=9.0 Atoms=1 Basis=6-31G
+F  0.000000000000 0.000000000000 0.000000000000
+Charge=1.0 Atoms=1 Basis=6-31G
+H  0.000000000000 0.000000000000 1.733000000000
+Charge=0.5 Atoms=1 Basis=pointcharge
+X  0.000000000000 0.000000000000 -4.000000000000

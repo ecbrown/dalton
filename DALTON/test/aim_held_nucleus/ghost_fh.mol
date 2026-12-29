@@ -1,0 +1,10 @@
+ATOMBASIS
+HF 6-31G, 1.733 bohr, with a ghost hydrogen 5 bohr away listed first
+a ghost centre is no nucleus
+Atomtypes=3 Charge=0 Nosymmetry
+Charge=1.0 Atoms=1 Basis=6-31G Ghost
+H  0.000000000000 0.000000000000 -5.000000000000
+Charge=9.0 Atoms=1 Basis=6-31G
+F  0.000000000000 0.000000000000 0.000000000000
+Charge=1.0 Atoms=1 Basis=6-31G
+H  0.000000000000 0.000000000000 1.733000000000

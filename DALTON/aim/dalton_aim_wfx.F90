@@ -21,6 +21,10 @@ module dalton_aim_wfx
   integer, parameter :: MAX_NUC_AIM  = 256
   integer, parameter :: MAX_PRIM_AIM = 8192
   integer, parameter :: MAX_BCP_AIM  = 256
+  ! maxima at no nucleus named in a refusal
+  integer, parameter :: MAX_EXTRA_AIM = 16
+  ! status of a refused atomic table (outside the status codes of libaim)
+  integer, parameter :: AIM_STATUS_REFUSED = -101
 
   logical, public :: laim_run      = .false.
   logical, public :: laim_explicit = .false.
@@ -54,6 +58,9 @@ module dalton_aim_wfx
   real(8) :: nuc_chg(MAX_NUC_AIM) = 0.0d0
   real(8) :: nuc_xyz(3, MAX_NUC_AIM) = 0.0d0
   character(len=6) :: nuc_nam(MAX_NUC_AIM)
+  ! A nucleus is a centre with a positive charge and basis functions: ghost
+  ! centres and point charges are none, and have no basin
+  logical :: nuc_is_nucleus(MAX_NUC_AIM) = .false.
   integer :: prim_cent(MAX_PRIM_AIM) = 0
   integer :: prim_lmn(3, MAX_PRIM_AIM) = 0
   integer :: prim_type(MAX_PRIM_AIM) = 0
@@ -87,6 +94,7 @@ contains
     aim_direct_nrad = 72
     aim_nthreads  = 6
     aim_wfx_file  = 'DALTON.wfx'
+    nuc_is_nucleus = .false.
     call samc_reset_corr_energy()
   end subroutine aim_reset_job
 
@@ -902,6 +910,323 @@ contains
   end subroutine leb_oh5
 
   !---------------------------------------------------------------------------
+  ! The rule of the atomic tables: every nucleus needs a density maximum of its
+  ! own within 0.3 bohr (AIM CONVENTIONS.md, K3), and no maximum may belong to
+  ! no nucleus. Both routes give one basin per nucleus, so neither can hold the
+  ! electrons of such a maximum. gap(1,i) is -1 for a centre that needs nothing,
+  ! else the distance to the nearest maximum (-2 when none is known), followed
+  ! by its position; extra(:,j) is position and density of a maximum at no
+  ! nucleus
+  !---------------------------------------------------------------------------
+  subroutine aim_print_refusal(lupri, n_missing, gap, n_extra, extra)
+    integer, intent(in) :: lupri, n_missing, n_extra
+    real(8), intent(in) :: gap(4, n_nuc), extra(4, MAX_EXTRA_AIM)
+    integer :: i, j
+    character(len=40) :: pointer_text
+
+    write(lupri, '(/A,I0,A)') '@  AIM REFUSED (status ', AIM_STATUS_REFUSED, &
+      '): no atomic basins for this wavefunction.'
+    do i = 1, n_nuc
+      if (gap(1, i) < -1.5d0) then
+        write(lupri, '(A,A,A,I0,A,3F12.6,A)') '@  AIM Atom ', trim(nuc_nam(i)), ' (centre ', i, ') at (', &
+          nuc_xyz(:, i), ') bohr has no density maximum of its own.'
+      else if (gap(1, i) >= 0.0d0) then
+        write(lupri, '(A,A,A,I0,A,3F12.6,A)') '@  AIM Atom ', trim(nuc_nam(i)), ' (centre ', i, ') at (', &
+          nuc_xyz(:, i), ') bohr has no density maximum of its own in this wavefunction.'
+        write(lupri, '(A,3F12.6,A,F12.6,A)') '@  AIM The nearest maximum is at (', gap(2:4, i), ') bohr, ', &
+          gap(1, i), ' bohr away; an atom needs one of its own within 0.3 bohr.'
+      end if
+    end do
+    do j = 1, min(n_extra, MAX_EXTRA_AIM)
+      write(lupri, '(A,3F12.6,A,ES13.5,A)') '@  AIM A density maximum at (', extra(1:3, j), &
+        ') bohr, rho =', extra(4, j), ', belongs to no nucleus.'
+      do i = 1, n_nuc
+        if (.not. nuc_is_nucleus(i) .and. norm2(extra(1:3, j) - nuc_xyz(:, i)) <= 0.3d0) then
+          write(lupri, '(A,A,A,I0,A)') '@  AIM It lies at the centre ', trim(nuc_nam(i)), ' (', i, &
+            '), which is no nucleus.'
+        end if
+      end do
+    end do
+    if (n_extra > MAX_EXTRA_AIM) write(lupri, '(A,I0,A)') '@  AIM ... and ', n_extra - MAX_EXTRA_AIM, &
+      ' more maxima at no nucleus.'
+    pointer_text = 'on the exported WFX file'
+    if (.not. laim_wfx) pointer_text = 'on a WFX export (without .NOWFX)'
+    write(lupri, '(A)') '@  AIM No atomic table is given.'
+    if (n_missing > 0) write(lupri, '(A,A,A)') '@  AIM `aim run` ', trim(pointer_text), &
+      ' reports the multinuclear basin.'
+    if (n_extra > 0) write(lupri, '(A,A,A)') '@  AIM `aim run` ', trim(pointer_text), &
+      ' gives such a maximum a basin of its own.'
+  end subroutine aim_print_refusal
+
+  ! dr = -H^(-1) g where H is negative definite (Sylvester's criterion on -H)
+  subroutine aim_newton_step(g, h, dr, negdef)
+    real(8), intent(in)  :: g(3), h(3, 3)
+    real(8), intent(out) :: dr(3)
+    logical, intent(out) :: negdef
+    real(8) :: a(3, 3), c11, c12, c13, c22, c23, c33, det
+
+    a = -h
+    c11 = a(2,2)*a(3,3) - a(2,3)*a(2,3)
+    c12 = a(1,3)*a(2,3) - a(1,2)*a(3,3)
+    c13 = a(1,2)*a(2,3) - a(1,3)*a(2,2)
+    c22 = a(1,1)*a(3,3) - a(1,3)*a(1,3)
+    c23 = a(1,2)*a(1,3) - a(1,1)*a(2,3)
+    c33 = a(1,1)*a(2,2) - a(1,2)*a(1,2)
+    det = a(1,1)*c11 + a(1,2)*c12 + a(1,3)*c13
+    negdef = a(1,1) > 0.0d0 .and. c33 > 0.0d0 .and. det > 0.0d0
+    dr = 0.0d0
+    if (negdef) dr = [c11*g(1) + c12*g(2) + c13*g(3), &
+                      c12*g(1) + c22*g(2) + c23*g(3), &
+                      c13*g(1) + c23*g(2) + c33*g(3)] / det
+  end subroutine aim_newton_step
+
+  !---------------------------------------------------------------------------
+  ! Where steepest ascent of the density leads from r_start. is_max: a maximum
+  ! (Hessian negative definite, Newton step below 1d-4 bohr) of at least 1d-10,
+  ! the density floor of the critical-point search of libaim
+  !---------------------------------------------------------------------------
+  subroutine aim_ascend(r_start, norbt, c_prim, d_sym, r_top, rho_top, is_max)
+    real(8), intent(in)  :: r_start(3), c_prim(n_prim, norbt), d_sym(norbt, norbt)
+    integer, intent(in)  :: norbt
+    real(8), intent(out) :: r_top(3), rho_top
+    logical, intent(out) :: is_max
+
+    integer :: it, ib
+    real(8) :: r(3), r_new(3), rho, rho_new, g(3), h(3, 3), g_new(3), h_new(3, 3)
+    real(8) :: lap, gk, kk, dr(3), trust
+    logical :: negdef
+
+    r = r_start
+    call eval_rho_jet(r, norbt, c_prim, d_sym, .true., rho, g, h, lap, gk, kk)
+    trust = 0.1d0
+    do it = 1, 2000
+      call aim_newton_step(g, h, dr, negdef)
+      if (negdef) then
+        if (norm2(dr) < 1.0d-8) exit
+      else
+        if (norm2(g) <= 0.0d0) exit
+        dr = trust * g / norm2(g)
+      end if
+      if (norm2(dr) > trust) dr = dr * (trust / norm2(dr))
+      ! shorten the step until it goes uphill
+      do ib = 1, 50
+        r_new = r + dr
+        call eval_rho_jet(r_new, norbt, c_prim, d_sym, .true., rho_new, g_new, h_new, lap, gk, kk)
+        if (rho_new > rho) exit
+        dr = 0.5d0 * dr
+      end do
+      if (.not. rho_new > rho) exit
+      trust = min(0.2d0, 2.0d0 * norm2(dr))
+      r = r_new
+      rho = rho_new
+      g = g_new
+      h = h_new
+    end do
+    r_top = r
+    rho_top = rho
+    call aim_newton_step(g, h, dr, negdef)
+    is_max = negdef .and. norm2(dr) < 1.0d-4 .and. rho >= 1.0d-10
+  end subroutine aim_ascend
+
+  !---------------------------------------------------------------------------
+  ! The rule without the critical-point search: ascent from every nucleus and
+  ! from every ghost centre finds their maxima. A maximum at no nucleus that no
+  ! such ascent reaches is not seen
+  !---------------------------------------------------------------------------
+  subroutine aim_ascent_maxima(norbt, c_prim, d_sym, n_missing, gap, n_extra, extra)
+    real(8), intent(in)  :: c_prim(n_prim, norbt), d_sym(norbt, norbt)
+    integer, intent(in)  :: norbt
+    integer, intent(out) :: n_missing, n_extra
+    real(8), intent(out) :: gap(4, n_nuc), extra(4, MAX_EXTRA_AIM)
+
+    real(8) :: top(4, n_nuc), r(3), rho, d, best
+    logical :: is_max, owns(n_nuc), owned(n_nuc)
+    integer :: i, j, n_top, best_a, best_j
+
+    n_top = 0
+    do i = 1, n_nuc
+      if (.not. nuc_is_nucleus(i) .and. nuc_chg(i) /= 0.0d0) cycle
+      call aim_ascend(nuc_xyz(:, i), norbt, c_prim, d_sym, r, rho, is_max)
+      if (.not. is_max) cycle
+      do j = 1, n_top
+        if (norm2(top(1:3, j) - r) < 1.0d-3) exit
+      end do
+      if (j <= n_top) cycle
+      n_top = n_top + 1
+      top(1:3, n_top) = r
+      top(4, n_top) = rho
+    end do
+
+    ! nuclei and maxima one to one, nearest pair first
+    owns = .false.
+    owned = .false.
+    do
+      best = 0.3d0
+      best_a = 0
+      best_j = 0
+      do i = 1, n_nuc
+        if (owns(i) .or. .not. nuc_is_nucleus(i)) cycle
+        do j = 1, n_top
+          if (owned(j)) cycle
+          d = norm2(top(1:3, j) - nuc_xyz(:, i))
+          if (d <= best) then
+            best = d
+            best_a = i
+            best_j = j
+          end if
+        end do
+      end do
+      if (best_a == 0) exit
+      owns(best_a) = .true.
+      owned(best_j) = .true.
+    end do
+
+    n_missing = 0
+    do i = 1, n_nuc
+      gap(:, i) = [-1.0d0, 0.0d0, 0.0d0, 0.0d0]
+      if (owns(i) .or. .not. nuc_is_nucleus(i)) cycle
+      n_missing = n_missing + 1
+      gap(1, i) = -2.0d0
+      do j = 1, n_top
+        d = norm2(top(1:3, j) - nuc_xyz(:, i))
+        if (gap(1, i) < 0.0d0 .or. d < gap(1, i)) gap(:, i) = [d, top(1:3, j)]
+      end do
+    end do
+    n_extra = 0
+    do j = 1, n_top
+      if (owned(j)) cycle
+      n_extra = n_extra + 1
+      if (n_extra <= MAX_EXTRA_AIM) extra(:, n_extra) = top(:, j)
+    end do
+  end subroutine aim_ascent_maxima
+
+#ifdef VAR_AIM_DIRECT
+  ! The primitive basis, density and nuclear frame as a libaim wavefunction
+  subroutine aim_build_raw_wfn(norbt, c_prim, d_target, wfn, oerr_c, st_c)
+    integer, intent(in) :: norbt
+    real(8), intent(in) :: c_prim(n_prim, norbt), d_target(norbt, norbt)
+    type(c_ptr), intent(out) :: wfn
+    real(c_double), intent(out) :: oerr_c
+    integer(c_int32_t), intent(out) :: st_c
+
+    integer(c_int32_t) :: rep_c
+    real(c_double), allocatable :: z_c(:), xyz_c(:), exp_c(:), occ_ext_c(:)
+    integer(c_int32_t), allocatable :: pcent0_c(:)
+    integer(c_int32_t), allocatable, target :: ptype_c(:), plmn_c(:)
+    real(c_double), allocatable, target :: c_prim_c(:), rdm1_mo_c(:)
+    integer :: i, j
+
+    allocate(z_c(n_nuc), xyz_c(3 * n_nuc), pcent0_c(n_prim), ptype_c(n_prim), &
+             plmn_c(3 * n_prim), exp_c(n_prim), occ_ext_c(norbt), &
+             c_prim_c(norbt * n_prim), rdm1_mo_c(norbt * norbt))
+    do i = 1, n_nuc
+      z_c(i) = nuc_chg(i)
+      xyz_c(3*(i - 1) + 1) = nuc_xyz(1, i)
+      xyz_c(3*(i - 1) + 2) = nuc_xyz(2, i)
+      xyz_c(3*(i - 1) + 3) = nuc_xyz(3, i)
+    end do
+    do i = 1, n_prim
+      pcent0_c(i) = int(prim_cent(i) - 1, c_int32_t)
+      ptype_c(i)  = int(prim_type(i), c_int32_t)
+      plmn_c(3*(i - 1) + 1) = int(prim_lmn(1, i), c_int32_t)
+      plmn_c(3*(i - 1) + 2) = int(prim_lmn(2, i), c_int32_t)
+      plmn_c(3*(i - 1) + 3) = int(prim_lmn(3, i), c_int32_t)
+      exp_c(i) = prim_exp(i)
+    end do
+    do i = 1, norbt
+      occ_ext_c(i) = d_target(i, i)
+      do j = 1, n_prim
+        c_prim_c((i - 1) * n_prim + j) = c_prim(j, i)
+      end do
+      do j = 1, norbt
+        rdm1_mo_c((i - 1) * norbt + j) = d_target(i, j)
+      end do
+    end do
+    wfn = aim_wfn_create_raw_prims( &
+            int(n_nuc, c_int32_t), z_c, xyz_c, &
+            int(n_prim, c_int32_t), pcent0_c, &
+            c_loc(ptype_c(1)), c_loc(plmn_c(1)), exp_c, &
+            int(norbt, c_int32_t), occ_ext_c, c_prim_c, &
+            c_loc(rdm1_mo_c(1)), 1_c_int32_t, &
+            oerr_c, rep_c, st_c)
+    deallocate(z_c, xyz_c, pcent0_c, ptype_c, plmn_c, exp_c, occ_ext_c, c_prim_c, rdm1_mo_c)
+  end subroutine aim_build_raw_wfn
+
+  ! The rule applied to the maxima that the critical-point search lists
+  subroutine aim_search_maxima(n_cps, cps, n_missing, gap, n_extra, extra)
+    integer(c_int32_t), intent(in) :: n_cps
+    type(aim_cp_t), intent(in) :: cps(*)
+    integer, intent(out) :: n_missing, n_extra
+    real(8), intent(out) :: gap(4, n_nuc), extra(4, MAX_EXTRA_AIM)
+
+    integer(c_int32_t) :: anum_c(n_nuc), rc_c, n_extra_c
+    real(c_double) :: z_c(n_nuc), xyz_c(3 * n_nuc), gap_c(4, n_nuc), extra_c(4, MAX_EXTRA_AIM)
+    integer :: i
+
+    do i = 1, n_nuc
+      anum_c(i) = 0_c_int32_t
+      if (nuc_is_nucleus(i)) anum_c(i) = int(max(1, nuc_z(i)), c_int32_t)
+      z_c(i) = nuc_chg(i)
+      xyz_c(3*i - 2:3*i) = nuc_xyz(1:3, i)
+    end do
+    rc_c = aim_host_check_maxima(int(n_nuc, c_int32_t), anum_c, z_c, xyz_c, n_cps, cps, gap_c, &
+                                 int(MAX_EXTRA_AIM, c_int32_t), extra_c, n_extra_c)
+    if (rc_c < 0) then
+      call quit('**AIM: the check of the density maxima failed')
+    end if
+    n_missing = int(rc_c)
+    n_extra = int(n_extra_c)
+    gap(:, 1:n_nuc) = gap_c(:, 1:n_nuc)
+    extra = extra_c
+  end subroutine aim_search_maxima
+#endif
+
+  !---------------------------------------------------------------------------
+  ! The rule for a run of the grid route alone (the .DIRECT route applies it
+  ! itself): by the critical-point search where libaim is linked, else by
+  ! ascent. Silent when the table can be given
+  !---------------------------------------------------------------------------
+  subroutine aim_grid_verdict(norbt, c_prim, d_sym, lupri, refused)
+    integer, intent(in)  :: norbt, lupri
+    real(8), intent(in)  :: c_prim(n_prim, norbt), d_sym(norbt, norbt)
+    logical, intent(out) :: refused
+
+    integer :: n_missing, n_extra
+    real(8) :: gap(4, n_nuc), extra(4, MAX_EXTRA_AIM)
+    logical :: searched
+#ifdef VAR_AIM_DIRECT
+    type(c_ptr) :: ctx, wfn
+    real(c_double) :: oerr_c
+    integer(c_int32_t) :: st_c, n_cps_c, nbrc_c(4), euler_c
+    type(aim_cp_t), allocatable :: cps(:)
+#endif
+
+    searched = .false.
+#ifdef VAR_AIM_DIRECT
+    ctx = aim_ctx_create(AIM_EXEC_OSTHREAD, int(aim_nthreads, c_int32_t))
+    if (c_associated(ctx)) then
+      call aim_build_raw_wfn(norbt, c_prim, d_sym, wfn, oerr_c, st_c)
+      if (c_associated(wfn) .and. st_c == AIM_OK) then
+        allocate(cps(max(256, 32 * n_nuc + 64)))
+        n_cps_c = aim_find_critical_points(ctx, wfn, int(size(cps), c_int32_t), cps, nbrc_c, euler_c)
+        if (n_cps_c >= 0) then
+          call aim_search_maxima(n_cps_c, cps, n_missing, gap, n_extra, extra)
+          searched = .true.
+        end if
+        deallocate(cps)
+      end if
+      if (c_associated(wfn)) call aim_wfn_destroy(wfn)
+      call aim_ctx_destroy(ctx)
+    end if
+#endif
+    if (.not. searched) then
+      call aim_ascent_maxima(norbt, c_prim, d_sym, n_missing, gap, n_extra, extra)
+    end if
+    refused = n_missing > 0 .or. n_extra > 0
+    if (refused) call aim_print_refusal(lupri, n_missing, gap, n_extra, extra)
+  end subroutine aim_grid_verdict
+
+  !---------------------------------------------------------------------------
   ! Assign 3D point r_in to its AIM nuclear attractor via RK2 steepest ascent
   !---------------------------------------------------------------------------
   integer function trace_aim_attractor(r_in, norbt, c_prim, d_sym) result(iattr)
@@ -917,13 +1242,14 @@ contains
     d_min = 1.0d99
     nearest_a = 1
     do ia = 1, n_nuc
+      if (.not. nuc_is_nucleus(ia)) cycle
       d_cur = sqrt(sum((r_in - nuc_xyz(:, ia))**2))
       if (d_cur < d_min) then
         d_min = d_cur
         nearest_a = ia
       end if
     end do
-    if (d_min <= 0.35d0 .or. n_nuc == 1) then
+    if (d_min <= 0.35d0 .or. count(nuc_is_nucleus(1:n_nuc)) == 1) then
       iattr = nearest_a
       return
     end if
@@ -932,6 +1258,7 @@ contains
     dt    = 0.12d0
     do step = 1, 90
       do ia = 1, n_nuc
+        if (.not. nuc_is_nucleus(ia)) cycle
         if (sum((r_cur - nuc_xyz(:, ia))**2) <= 0.1225d0) then
           iattr = ia
           return
@@ -954,8 +1281,9 @@ contains
     ! closest nucleus at termination and flag it, so the caller can report it
     aim_trace_fallback = .true.
     d_min = 1.0d99
-    iattr = 1
+    iattr = nearest_a
     do ia = 1, n_nuc
+      if (.not. nuc_is_nucleus(ia)) cycle
       d_cur = sum((r_cur - nuc_xyz(:, ia))**2)
       if (d_cur < d_min) then
         d_min = d_cur
@@ -1074,7 +1402,8 @@ contains
     end do
 
     do ic = 1, n_nuc
-      q_net(ic) = nuc_chg(ic) - n_pop(ic)
+      q_net(ic) = 0.0d0
+      if (nuc_is_nucleus(ic)) q_net(ic) = nuc_chg(ic) - n_pop(ic)
     end do
 
     write(lupri, '(/A,I3,A,I3,A)') &
@@ -1083,9 +1412,15 @@ contains
     write(lupri, '(A)') &
       '@  Atom    N(Omega_A)      Q(Omega_A)      M_1z(Omega_A)    G(Omega_A)     G(A)-K(A)'
     do ic = 1, n_nuc
-      write(lupri, '(A,I3,1X,A4,5F15.8)') &
-        '@', ic, nuc_nam(ic)(1:4), n_pop(ic), q_net(ic), &
-        dip_basin(3, ic), g_basin(ic), gk_diff(ic)
+      if (nuc_is_nucleus(ic)) then
+        write(lupri, '(A,I3,1X,A4,5F15.8)') &
+          '@', ic, nuc_nam(ic)(1:4), n_pop(ic), q_net(ic), &
+          dip_basin(3, ic), g_basin(ic), gk_diff(ic)
+      else if (nuc_chg(ic) == 0.0d0) then
+        write(lupri, '(A,I3,1X,A4,A)') '@', ic, nuc_nam(ic)(1:4), '    ghost, no basin'
+      else
+        write(lupri, '(A,I3,1X,A4,A)') '@', ic, nuc_nam(ic)(1:4), '    point charge, no basin'
+      end if
     end do
     write(lupri, '(A,F16.8,A,F16.8)') &
       '@  Sum_A N(Omega_A) =', sum(n_pop), '   Sum_A Q(Omega_A) =', sum(q_net)
@@ -1305,8 +1640,9 @@ contains
   !---------------------------------------------------------------------------
   subroutine run_inmemory_aim_bie(norbt, c_prim, d_target, n_elec, e_tot_ref, &
                                   has_2rdm, n_inact_q, inact_idx_1b, &
-                                  n_act_q, act_idx_1b, p2_chem_4d, lupri)
+                                  n_act_q, act_idx_1b, p2_chem_4d, lupri, refused)
     integer, intent(in) :: norbt, n_elec, n_inact_q, n_act_q, lupri
+    logical, intent(out) :: refused
     real(8), intent(in) :: c_prim(n_prim, norbt), d_target(norbt, norbt), e_tot_ref
     logical, intent(in) :: has_2rdm
     integer, intent(in) :: inact_idx_1b(max(1, n_inact_q)), act_idx_1b(max(1, n_act_q))
@@ -1314,17 +1650,17 @@ contains
                                       max(1, n_act_q), max(1, n_act_q))
 
     type(c_ptr) :: ctx, wfn_mem, wfn_wfx, inact_ptr
-    integer(c_int32_t) :: rep_c, st_c, rc_c, do_bie_c, n_cps_c, nbrc_c(4), euler_c
+    integer(c_int32_t) :: st_c, rc_c, do_bie_c, n_cps_c, nbrc_c(4), euler_c
+    integer :: n_missing, n_extra
+    real(8) :: gap(4, n_nuc), extra(4, MAX_EXTRA_AIM)
     integer(c_int32_t) :: fmt_wfx_c, rep_wfx_c, st_wfx_c
     real(c_double)     :: oerr_c, oerr_wfx_c, summary_c(4), summary_wfx_c(4)
     real(c_double),     allocatable         :: report_c(:,:), report_wfx_c(:,:)
     integer(c_int32_t) :: n_unique_c, n_unconv_c, n_unconv_wfx_c, rc_basin_c
 
-    real(c_double),     allocatable         :: z_c(:), xyz_c(:), exp_c(:), occ_ext_c(:)
-    integer(c_int32_t), allocatable         :: pcent0_c(:)
-    integer(c_int32_t), allocatable, target :: ptype_c(:), plmn_c(:)
+    real(c_double),     allocatable         :: z_c(:), xyz_c(:)
     integer(c_int32_t), allocatable, target :: inact0_c(:), act0_c(:)
-    real(c_double),     allocatable, target :: c_prim_c(:), rdm1_mo_c(:)
+    real(c_double),     allocatable, target :: c_prim_c(:)
     real(c_double),     allocatable, target :: d1_act_c(:), p2_act_c(:)
     type(aim_atom_result_t), allocatable    :: atoms_mem(:), atoms_wfx(:)
     type(aim_cp_t),          allocatable    :: cps_mem(:)
@@ -1334,10 +1670,9 @@ contains
     real(8) :: max_dn_wfx, max_debie_wfx, tr_p2
     character(len=20) :: fmt_label
 
-    allocate(z_c(n_nuc), xyz_c(3 * n_nuc), pcent0_c(n_prim), ptype_c(n_prim), &
-             plmn_c(3 * n_prim), exp_c(n_prim), occ_ext_c(norbt), &
-             c_prim_c(norbt * n_prim), rdm1_mo_c(norbt * norbt), &
-             atoms_mem(n_nuc), cps_mem(256))
+    refused = .false.
+    allocate(z_c(n_nuc), xyz_c(3 * n_nuc), c_prim_c(norbt * n_prim), &
+             atoms_mem(n_nuc), cps_mem(max(256, 32 * n_nuc + 64)))
 
     do i = 1, n_nuc
       z_c(i) = nuc_chg(i)
@@ -1346,22 +1681,10 @@ contains
       xyz_c(3*(i - 1) + 3) = nuc_xyz(3, i)
     end do
 
-    do i = 1, n_prim
-      pcent0_c(i) = int(prim_cent(i) - 1, c_int32_t)
-      ptype_c(i)  = int(prim_type(i), c_int32_t)
-      plmn_c(3*(i - 1) + 1) = int(prim_lmn(1, i), c_int32_t)
-      plmn_c(3*(i - 1) + 2) = int(prim_lmn(2, i), c_int32_t)
-      plmn_c(3*(i - 1) + 3) = int(prim_lmn(3, i), c_int32_t)
-      exp_c(i) = prim_exp(i)
-    end do
-
+    ! the active 2-RDM is given with the orbitals in this order
     do i = 1, norbt
-      occ_ext_c(i) = d_target(i, i)
       do j = 1, n_prim
         c_prim_c((i - 1) * n_prim + j) = c_prim(j, i)
-      end do
-      do j = 1, norbt
-        rdm1_mo_c((i - 1) * norbt + j) = d_target(i, j)
       end do
     end do
 
@@ -1370,13 +1693,7 @@ contains
       call quit('**AIM .DIRECT: aim_ctx_create failed')
     end if
 
-    wfn_mem = aim_wfn_create_raw_prims( &
-                int(n_nuc, c_int32_t), z_c, xyz_c, &
-                int(n_prim, c_int32_t), pcent0_c, &
-                c_loc(ptype_c(1)), c_loc(plmn_c(1)), exp_c, &
-                int(norbt, c_int32_t), occ_ext_c, c_prim_c, &
-                c_loc(rdm1_mo_c(1)), 1_c_int32_t, &
-                oerr_c, rep_c, st_c)
+    call aim_build_raw_wfn(norbt, c_prim, d_target, wfn_mem, oerr_c, st_c)
     if (.not. c_associated(wfn_mem) .or. st_c /= AIM_OK) then
       call aim_ctx_destroy(ctx)
       write(lupri, '(/A,I6,A,1P,D14.5)') &
@@ -1443,7 +1760,7 @@ contains
         '   N_act =', n_act_q, '   Tr(P2_act) =', tr_p2
     end if
 
-    n_cps_c = aim_find_critical_points(ctx, wfn_mem, 256_c_int32_t, cps_mem, nbrc_c, euler_c)
+    n_cps_c = aim_find_critical_points(ctx, wfn_mem, int(size(cps_mem), c_int32_t), cps_mem, nbrc_c, euler_c)
     if (n_cps_c < 0) then
       write(lupri, '(A,I6)') '@  AIM WARNING: critical-point search failed, status =', n_cps_c
     else if (euler_c /= 1) then
@@ -1468,6 +1785,25 @@ contains
             '  ellip =', ellip_cp, '  r_K =', cps_mem(i)%krawczyk_radius
         end if
       end do
+    end if
+
+    ! the verdict, before any integration
+    if (n_cps_c < 0) then
+      write(lupri, '(/A,I0,A)') '@  AIM REFUSED (status ', AIM_STATUS_REFUSED, &
+        '): no atomic basins: the maxima cannot be verified without the critical-point search.'
+      refused = .true.
+    else
+      call aim_search_maxima(n_cps_c, cps_mem, n_missing, gap, n_extra, extra)
+      refused = n_missing > 0 .or. n_extra > 0
+      if (refused) call aim_print_refusal(lupri, n_missing, gap, n_extra, extra)
+    end if
+    if (refused) then
+      write(lupri, '(A)') &
+        ' --------------------------------------------------------------------'
+      call aim_wfn_destroy(wfn_mem)
+      call aim_ctx_destroy(ctx)
+      deallocate(z_c, xyz_c, c_prim_c, atoms_mem, cps_mem)
+      return
     end if
 
     do_bie_c = merge(1_c_int32_t, 0_c_int32_t, laim_bie3d)
@@ -1617,8 +1953,7 @@ contains
 
     call aim_wfn_destroy(wfn_mem)
     call aim_ctx_destroy(ctx)
-    deallocate(z_c, xyz_c, pcent0_c, ptype_c, plmn_c, exp_c, occ_ext_c, &
-               c_prim_c, rdm1_mo_c, atoms_mem, cps_mem, report_c)
+    deallocate(z_c, xyz_c, c_prim_c, atoms_mem, cps_mem, report_c)
   end subroutine run_inmemory_aim_bie
 #endif
 
@@ -1690,6 +2025,7 @@ contains
     real(8) :: rho1_bcp, g1_bcp(3), rho1_ias, g1_ias(3), n_ias(3)
     real(8) :: un_bcp, un_ias, j_ctocd(3), r_gauge(3), r_now(3)
     logical :: found_bz
+    logical :: tables_checked, tables_refused
     real(8), allocatable :: d1_sym(:,:), d_rho0(:,:)
     real(8), allocatable :: n_pop(:), q_net(:), dip_basin(:,:), g_basin(:), k_basin(:), gk_diff(:)
 
@@ -1790,6 +2126,9 @@ contains
                                  n_nuc, nuc_z, nuc_chg, nuc_xyz, nuc_nam, &
                                  n_prim, prim_cent, prim_lmn, prim_exp, &
                                  nbast, t_prim_so, s_so)
+    do i = 1, n_nuc
+      nuc_is_nucleus(i) = nuc_chg(i) > 0.0d0 .and. any(prim_cent(1:n_prim) == i)
+    end do
 
     ! Retain the native contracted Gaussian shell scheme beside, and without
     ! changing, the canonical primitive unfolding written to ordinary WFX tags.
@@ -3431,6 +3770,8 @@ contains
       end if
     end if
 
+    tables_checked = .false.
+    tables_refused = .false.
 #ifdef VAR_AIM_DIRECT
     if (laim_direct) then
       if (.not. allocated(inact_idx_q)) then
@@ -3444,16 +3785,24 @@ contains
       end if
       call run_inmemory_aim_bie(norbt, c_prim, d_target, n_elec, e_tot_ref, &
                                 has_aim_2rdm, n_inact_q, inact_idx_q, &
-                                n_act_q, act_idx_q, p2_aim, lupri)
+                                n_act_q, act_idx_q, p2_aim, lupri, tables_refused)
+      tables_checked = .true.
     end if
 #endif
 
     if (laim_basins .and. (.not. laim_direct .or. laim_basins_explicit)) then
-      allocate(n_pop(n_nuc), q_net(n_nuc), dip_basin(3, n_nuc), &
-               g_basin(n_nuc), k_basin(n_nuc), gk_diff(n_nuc))
-      call integrate_aim_basins(norbt, c_prim, d_target, n_pop, q_net, &
-                                dip_basin, g_basin, k_basin, gk_diff, lupri)
-      deallocate(n_pop, q_net, dip_basin, g_basin, k_basin, gk_diff)
+      if (.not. tables_checked) then
+        call aim_grid_verdict(norbt, c_prim, d_target, lupri, tables_refused)
+      else if (tables_refused) then
+        write(lupri, '(/A)') '@  AIM No grid basin table either (see the refusal above).'
+      end if
+      if (.not. tables_refused) then
+        allocate(n_pop(n_nuc), q_net(n_nuc), dip_basin(3, n_nuc), &
+                 g_basin(n_nuc), k_basin(n_nuc), gk_diff(n_nuc))
+        call integrate_aim_basins(norbt, c_prim, d_target, n_pop, q_net, &
+                                  dip_basin, g_basin, k_basin, gk_diff, lupri)
+        deallocate(n_pop, q_net, dip_basin, g_basin, k_basin, gk_diff)
+      end if
     end if
 
     if (laim_explicit) then

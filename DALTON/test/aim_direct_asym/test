@@ -1,17 +1,15 @@
 #!/usr/bin/env python
 #    aim_direct_asym
 #    --------------
-#    Molecule:         H2+ with the protons 20 bohr apart, STO-3G on H1 and 6-31G on H2
-#    Wave Function:    ROHF (one electron, on H2)
-#    Test Purpose:     the nuclear frame is inversion symmetric and the density near the
-#                      centroid is zero, but the density is not symmetric. The in-memory
-#                      AIM analysis (**AIM .DIRECT) must integrate both atoms; copying one
-#                      to the other by symmetry would give N = 1 on each and two electrons.
+#    Molecule:         H2+ with the protons 4 Angstrom apart, STO-3G on H1 and 6-31G on H2
+#    Wave Function:    ROHF (one electron, most of it on H2)
+#    Test Purpose:     the nuclear frame is inversion symmetric, but the density is not. Both
+#                      protons have a density maximum of their own. The in-memory AIM analysis
+#                      (**AIM .DIRECT) must integrate both atoms; copying one to the other by
+#                      symmetry would give the same population on each and not one electron.
 #                      Compared: N, Q, G and L(Omega) of both atoms, their sums and Dalton's
-#                      energy. V_BIE and E_BIE of an atom next to a noise-only density maximum
-#                      (the bare proton) depend on rounding noise (known limit in the libaim
-#                      1.7.1 release notes); the total BIE energy differs from Dalton's by
-#                      more than the 1e-6 tolerance and is not compared.
+#                      energy. At 20 bohr the proton has no maximum of its own, and the
+#                      analysis refuses (aim_direct_held_nucleus).
 
 import os
 import sys
@@ -30,18 +28,18 @@ f.add(from_string = '@  AIM Sum_A G(Omega_A)', num_lines = 1, mask = [1], abs_to
 # Dalton's energy (not the sum of E_BIE)
 f.add(from_string = '@  AIM Sum_A E_BIE(A)', num_lines = 1, mask = [2], abs_tolerance = 1.0e-6)
 
-test.run(['asym.dal'], ['H2p_R20.mol'], f={'out': f})
+test.run(['asym.dal'], ['H2p_R4.mol'], f={'out': f})
 
 if not test.skip_run:
-    with open('asym_H2p_R20.out', errors='replace') as fh:
+    with open('asym_H2p_R4.out', errors='replace') as fh:
         lines = fh.read().splitlines()
     pops = []
     for i, line in enumerate(lines):
         if '@  Atom       N(Omega_A)' in line:
             pops = [float(lines[i + k].split()[3].replace('D', 'E')) for k in (1, 2)]
             break
-    if len(pops) != 2 or abs(pops[0]) > 1.0e-6 or abs(pops[1] - 1.0) > 1.0e-6:
-        sys.stderr.write('ERROR: expected N = 0 and 1, found %s\n' % pops)
+    if len(pops) != 2 or abs(pops[0] - pops[1]) < 0.5 or abs(pops[0] + pops[1] - 1.0) > 1.0e-6:
+        sys.stderr.write('ERROR: expected two different populations of one electron, found %s\n' % pops)
         test.return_code += 1
 
 sys.exit(test.return_code)

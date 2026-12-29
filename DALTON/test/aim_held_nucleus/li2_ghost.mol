@@ -1,0 +1,9 @@
+ATOMBASIS
+Li2, 5.05 bohr, RHF/cc-pVTZ, with a ghost hydrogen at the bond midpoint
+the maximum there belongs to no nucleus
+Atomtypes=2 Charge=0 Nosymmetry
+Charge=3.0 Atoms=2 Basis=cc-pVTZ
+Li 0.000000000000 0.000000000000 0.000000000000
+Li 0.000000000000 0.000000000000 5.050000000000
+Charge=1.0 Atoms=1 Basis=cc-pVDZ Ghost
+H  0.000000000000 0.000000000000 2.525000000000

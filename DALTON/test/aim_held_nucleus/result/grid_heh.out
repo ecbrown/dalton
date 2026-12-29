@@ -1,0 +1,14 @@
+@  Internal linear response at  1 frequencies: orbital-only
+@  coupled-Fock RPA with the Hartree-Fock kernel (no XC kernel, no CI response).
+@  Internal RPA dipole polarizability alpha(omega) (au):
+@    omega (au)      alpha_xx        alpha_yy        alpha_zz       alpha_iso
+@     0.000000     -0.00000000     -0.00000000      1.28897113      0.42965704
+@  AIM Primitive Unfolding: N_nuc =   2   N_prim(Cartesian) =    6   N_MO =   2
+@  AIM SO overlap check    max|T^T S_raw T - S_HERMIT| =   2.22045D-16
+@  AIM WFX orthonormality  max|<phi_p|phi_q> - delta_pq| =   4.44089D-16
+@  AIM (3,-1) Bond Critical Points Found:  0:
+@  AIM REFUSED (status -101): no atomic basins for this wavefunction.
+@  AIM Atom H (centre 2) at (    0.000000    0.000000    1.500000) bohr has no density maximum of its own in this wavefunction.
+@  AIM The nearest maximum is at (    0.000000    0.000000    0.005305) bohr,     1.494695 bohr away; an atom needs one of its own within 0.3 bohr.
+@  AIM No atomic table is given.
+@  AIM `aim run` on a WFX export (without .NOWFX) reports the multinuclear basin.

@@ -1,6 +1,6 @@
 ATOMBASIS
-H2+ with the protons 20 bohr apart and unequal basis sets: the electron is on one of them
-asymmetric electron density on a symmetric nuclear frame
+H2+ with the protons 20 bohr apart and unequal basis sets: the electron is on H2
+the bare proton H1 has no density maximum of its own
 Atomtypes=2 Charge=1 NoSymmetry
 Charge=1.0 Atoms=1 Basis=STO-3G
 H1     0.000000000000     0.000000000000   -10.000000000000

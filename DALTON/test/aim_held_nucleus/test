@@ -1,0 +1,93 @@
+#!/usr/bin/env python
+#    aim_held_nucleus
+#    ----------------
+#    Molecules:        HeH+ (STO-3G, 1.5 bohr) and HF (STO-3G), both atom orders; HF (6-31G),
+#                      alone, with a ghost hydrogen 5 bohr away and with a point charge; Li2
+#                      (cc-pVTZ) with a ghost hydrogen at the bond midpoint
+#    Wave Function:    RHF
+#    Test Purpose:     the **AIM basin table gives one basin to every nucleus, so it needs a
+#                      density maximum of its own within 0.3 bohr for every nucleus and no
+#                      maximum at no nucleus. In HeH+ and in HF/STO-3G the hydrogen has none:
+#                      no table is given, and the refusal names the atom, the nearest maximum
+#                      and the distance. A ghost centre or a point charge is no nucleus and
+#                      has no basin: its row says so and its grid points belong to the basins
+#                      of the nuclei.
+#                      The ghost leaves F and H where they were (the difference, 3e-4 electron,
+#                      is what the functions of the ghost do to the density). The grid route
+#                      itself is good to about 3e-3 electron on HF at its default grid.
+#                      The density of Li2 has a maximum at its bond midpoint, at no nucleus;
+#                      the ghost there brings it to the notice of a build without the
+#                      critical-point search, and the table is refused.
+
+import os
+import re
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+from runtest_dalton import Filter, TestRun
+
+test = TestRun(__file__, sys.argv)
+
+refused = Filter()
+# the refusal: status, the atom without a maximum, the nearest maximum and the distance
+refused.add(from_string = '@  AIM REFUSED', num_lines = 3, abs_tolerance = 1.0e-5)
+
+table = Filter()
+table.add(from_string = '@  Atom    N(Omega_A)', num_lines = 4, abs_tolerance = 1.0e-5)
+
+three_centres = Filter()
+three_centres.add(from_string = '@  Atom    N(Omega_A)', num_lines = 5, abs_tolerance = 1.0e-5)
+
+maximum = Filter()
+# status, the position and density of the maximum at no nucleus, the ghost it lies at
+maximum.add(from_string = '@  AIM REFUSED', num_lines = 3, abs_tolerance = 1.0e-4)
+
+refusals = ['heh.mol', 'hhe.mol', 'fh_sto.mol', 'hf_sto.mol']
+test.run(['grid.dal'], refusals, f={'out': refused})
+test.run(['grid.dal'], ['fh_631.mol'], f={'out': table})
+test.run(['grid.dal'], ['ghost_fh.mol', 'pc_fh.mol'], f={'out': three_centres})
+test.run(['grid.dal'], ['li2_ghost.mol'], f={'out': maximum})
+
+
+def output(name):
+    with open(name, errors='replace') as fh:
+        return fh.read()
+
+
+def populations(text):
+    rows = re.findall(r'^@\s+\d+\s+(\S+)\s+(\d+\.\d+)\s', text, flags=re.M)
+    return dict((label, float(value)) for label, value in rows)
+
+
+def check(condition, message):
+    if not condition:
+        sys.stderr.write('ERROR: %s\n' % message)
+        test.return_code += 1
+
+
+if not test.skip_run:
+    os.chdir(test.work_dir)
+    for mol in refusals:
+        name = 'grid_%s.out' % os.path.splitext(mol)[0]
+        text = output(name)
+        check('AIM Zero-Flux Atomic Basin Properties' not in text, '%s: an atomic table was printed' % name)
+        check('@  AIM Atom H ' in text, '%s: the refusal does not name the hydrogen' % name)
+    text = output('grid_li2_ghost.out')
+    check('AIM Zero-Flux Atomic Basin Properties' not in text, 'Li2: an atomic table was printed')
+    check('belongs to no nucleus' in text and 'which is no nucleus.' in text,
+          'Li2: the maximum at the ghost is not named')
+    plain = output('grid_fh_631.out')
+    ghosted = output('grid_ghost_fh.out')
+    charged = output('grid_pc_fh.out')
+    check('AIM REFUSED' not in plain + ghosted + charged, 'HF/6-31G was refused')
+    check(re.search(r'^@\s+3\s+\S+\s+point charge, no basin', charged, flags=re.M) is not None,
+          'the row of the point charge does not say "point charge, no basin"')
+    check(re.search(r'^@\s+1\s+\S+\s+ghost, no basin', ghosted, flags=re.M) is not None,
+          'the row of the ghost does not say "ghost, no basin"')
+    a = populations(plain)
+    b = populations(ghosted)
+    for atom in ('F', 'H'):
+        check(atom in a and atom in b and abs(a[atom] - b[atom]) < 1.0e-3,
+              'the ghost changes N(%s): %s without, %s with' % (atom, a.get(atom), b.get(atom)))
+
+sys.exit(test.return_code)

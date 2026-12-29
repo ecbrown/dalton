@@ -1,0 +1,25 @@
+@  Internal linear response at  1 frequencies: orbital-only
+@  coupled-Fock RPA with the Hartree-Fock kernel (no XC kernel, no CI response).
+@  Internal RPA dipole polarizability alpha(omega) (au):
+@    omega (au)      alpha_xx        alpha_yy        alpha_zz       alpha_iso
+@     0.000000    174.84965560    174.84965560    247.89292379    199.19741166
+@  AIM Primitive Unfolding: N_nuc =   2   N_prim(Cartesian) =   96   N_MO =  60
+@  AIM SO overlap check    max|T^T S_raw T - S_HERMIT| =   1.22125D-15
+@  AIM WFX orthonormality  max|<phi_p|phi_q> - delta_pq| =   3.21299D-13
+@  AIM (3,-1) Bond Critical Points Found:  1:
+@  BCP  Pair       r_b (x, y, z) [Bohr]             r_A      r_B       rho(r_b)     lap_rho(r_b)   ellip
+@   1   1- 2   0.000000  -0.000000   3.281903  3.28190  1.76810    0.01289846    0.00929110   0.0000
+@  Dynamic IAS Wall-Breathing u_n^(1)(omega) = -(grad_rho^(1).n)/|grad_rho^(0)|:
+@  BCP  Pert   omega (au)     u_n,BCP^(1) = -d_n rho^(1)/lam_3     u_n,IAS-ring^(1)
+@   1  EX      0.000000               -0.0000000000              -94.6537087831
+@   1  EY      0.000000                0.0000000000               -4.2639012574
+@   1  EZ      0.000000               -1.4020073087               -7.1598244733
+@  AIM In-Memory C17 Engine (linalg_tier= 2, adaptive quadrature, threads= 2)
+@  AIM Raw-Prim Orthonorm. max|C S C^T - I| =   2.99982D-13   Disk-Free(.NOWFX) =T
+@  AIM Topology (n, b, r, c) =   3   2   0   0   Euler (n-b+r-c) =  1
+@  AIM (3,-1) BCP r_b =  -0.000000  -0.000000   1.768097  rho =   0.01289846  lap =   0.00929110  ellip =  2.220D-16  r_K =  1.07D-07
+@  AIM (3,-1) BCP r_b =   0.000000  -0.000000   3.281903  rho =   0.01289846  lap =   0.00929110  ellip =  2.220D-16  r_K =  1.07D-07
+@  AIM REFUSED (status -101): no atomic basins for this wavefunction.
+@  AIM A density maximum at (    0.000000   -0.000000    2.525000) bohr, rho =  1.38347E-02, belongs to no nucleus.
+@  AIM No atomic table is given.
+@  AIM `aim run` on a WFX export (without .NOWFX) gives such a maximum a basin of its own.
