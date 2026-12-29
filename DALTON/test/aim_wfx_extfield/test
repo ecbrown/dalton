@@ -4,9 +4,12 @@
 #    Molecule:         H2O (C2v)
 #    Wave Function:    RHF / STO-3G + **AIM (.WFX, .BCP, .BASINS, .EXTFIELD, .CTOCD)
 #    Test Purpose:     Verify PGA-WFX-2.0 primitive unfolding, BCPs, IAS breathing & basins;
-#                      .CTOCD gives the current density with a fixed gauge origin (no CTOCD)
+#                      .CTOCD gives the current density with a fixed gauge origin (no CTOCD).
+#                      The atomic table is libaim's: a build without ENABLE_AIM_DIRECT prints
+#                      none and says so.
 
 import os
+import re
 import sys
 
 sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
@@ -25,9 +28,32 @@ f.add(from_string = '@  AIM (3,-1) Bond Critical Points Found:',
 f.add(from_string = '@  Induced current density J^(B_z)(r) at the BCPs, fixed gauge origin',
       num_lines = 4,
       abs_tolerance = 1.0e-6)
-f.add(string = '@  Sum_A N(Omega_A) =',
-      abs_tolerance = 1.0e-3)
 
 test.run(['aim_wfx_extfield.dal'], ['H2O_STO-3G.mol'], f={'out': f})
+
+
+def atom_table(path):
+    """N(Omega) of every row of the atomic table and their sum, or None without a table"""
+    with open(path, errors='replace') as fh:
+        text = fh.read()
+    match = re.search(r'^@  Atom       N\(Omega_A\).*\n((?:@.*\n)*?)@  AIM Sum_A N\(Omega_A\)\s+=\s+(\S+)',
+                      text, flags=re.M)
+    if match is None:
+        return None
+    return [float(line.split()[3]) for line in match.group(1).splitlines()] + [float(match.group(2))]
+
+
+if not test.skip_run:
+    os.chdir(test.work_dir)
+    out = 'aim_wfx_extfield_H2O_STO-3G.out'
+    with open(out, errors='replace') as fh:
+        no_table = '@  AIM No atomic table: this build has no in-process analysis' in fh.read()
+    if not no_table:
+        found = atom_table(out)
+        wanted = atom_table(os.path.join('result', out))
+        if found is None or wanted is None or len(found) != len(wanted) or \
+                max(abs(x - y) for x, y in zip(found, wanted)) > 1.0e-3:
+            sys.stderr.write('ERROR: atomic table %s, expected %s\n' % (found, wanted))
+            test.return_code += 1
 
 sys.exit(test.return_code)

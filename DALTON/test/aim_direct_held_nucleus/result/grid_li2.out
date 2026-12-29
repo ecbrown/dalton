@@ -2,19 +2,32 @@
 @  coupled-Fock RPA with the Hartree-Fock kernel (no XC kernel, no CI response).
 @  Internal RPA dipole polarizability alpha(omega) (au):
 @    omega (au)      alpha_xx        alpha_yy        alpha_zz       alpha_iso
-@     0.000000    174.84965560    174.84965560    247.89292379    199.19741166
-@  AIM Primitive Unfolding: N_nuc =   2   N_prim(Cartesian) =   96   N_MO =  60
-@  AIM SO overlap check    max|T^T S_raw T - S_HERMIT| =   1.22125D-15
-@  AIM WFX orthonormality  max|<phi_p|phi_q> - delta_pq| =   3.21299D-13
+@     0.000000     79.02861927     79.02861927    154.34406822    104.13376892
+@  AIM Primitive Unfolding: N_nuc =   2   N_prim(Cartesian) =   30   N_MO =  10
+@  AIM SO overlap check    max|T^T S_raw T - S_HERMIT| =   6.66134D-16
+@  AIM WFX orthonormality  max|<phi_p|phi_q> - delta_pq| =   2.22045D-15
 @  AIM (3,-1) Bond Critical Points Found:  1:
 @  BCP  Pair       r_b (x, y, z) [Bohr]             r_A      r_B       rho(r_b)     lap_rho(r_b)   ellip
-@   1   1- 2   0.000000  -0.000000   3.281903  3.28190  1.76810    0.01289846    0.00929110   0.0000
+@   1   1- 2  -0.000000  -0.000000   1.793567  1.79357  3.25643    0.01672013    0.00008477   0.0000
 @  Dynamic IAS Wall-Breathing u_n^(1)(omega) = -(grad_rho^(1).n)/|grad_rho^(0)|:
 @  BCP  Pert   omega (au)     u_n,BCP^(1) = -d_n rho^(1)/lam_3     u_n,IAS-ring^(1)
-@   1  EX      0.000000               -0.0000000000              -94.6537087831
-@   1  EY      0.000000                0.0000000000               -4.2639012574
-@   1  EZ      0.000000               -1.4020073087               -7.1598244733
-@  AIM REFUSED (status -101): no atomic basins for this wavefunction.
-@  AIM A density maximum at (    0.000000   -0.000000    2.525000) bohr, rho =  1.38347E-02, belongs to no nucleus.
-@  AIM No atomic table is given.
-@  AIM `aim run` on a WFX export (without .NOWFX) gives such a maximum a basin of its own.
+@   1  EX      0.000000                0.0000000000             -131.6964843415
+@   1  EY      0.000000                0.0000000000              -26.6668630912
+@   1  EZ      0.000000               -4.8343927120               11.7450016545
+@  AIM In-Memory C17 Engine (linalg_tier= 2, adaptive quadrature, threads= 2)
+@  AIM Raw-Prim Orthonorm. max|C S C^T - I| =   2.22045D-15   Disk-Free(.NOWFX) =T
+@  AIM Topology (n, b, r, c) =   3   2   0   0   Euler (n-b+r-c) =  1
+@  AIM Atomic Basin Properties (au):
+@  Atom       N(Omega_A)        Q(Omega_A)       M_1z(Omega_A)      G(Omega_A)        K(Omega_A)        L(Omega_A)
+@  1 Li        2.6399514935      0.3600485065      0.1236845229      7.3752304544      7.3752304533     -0.0000000011
+@  2 Li        2.6399514935      0.3600485065     -0.1236845229      7.3752304544      7.3752304533     -0.0000000011
+@  - NNA       0.7200970513     -0.7200970513      0.0000000000      0.0643346025      0.0643346025     -0.0000000000
+@  AIM NNA  1 at (    0.000000   -0.000000    2.525000) bohr, rho =  1.72910E-02: a density maximum at no nucleus, with a basin of its own.
+@  AIM Sum_A N(Omega_A)  =    6.000000038211   N_elec =    6   dN =   3.82107D-08
+@  AIM Sum_A Q(Omega_A)  =   -0.000000038211   Sum_A L =  -2.26399D-09   max|L| =   1.11895D-09
+@  AIM Basin Convergence (tol_N = 5.0D-05 e, max. 400000 rays/basin):
+@  Atom  Conv   AngErr N    RadErr N    RadErr L   BadPanels      Rays
+@   1  T    8.55D-06    2.34D-09    3.90D-07           0       196
+@   2  T    8.55D-06    2.34D-09    3.90D-07           0         0
+@ NNA1 T    2.52D-09    1.77D-18    2.75D-18           0      1568
+@  AIM: all atomic basins met the tolerances

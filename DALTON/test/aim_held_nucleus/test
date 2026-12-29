@@ -6,22 +6,18 @@
 #                      (cc-pVTZ) with a ghost hydrogen at the bond midpoint; H2O with a
 #                      pseudopotential on O
 #    Wave Function:    RHF
-#    Test Purpose:     the **AIM basin table gives one basin to every nucleus, so it needs a
-#                      density maximum of its own within 0.3 bohr for every nucleus and no
-#                      maximum at no nucleus. In HeH+ and in HF/STO-3G the hydrogen has none:
-#                      no table is given, and the refusal names the atom, the nearest maximum
-#                      and the distance. A ghost centre or a point charge is no nucleus and
-#                      has no basin: its row says so and its grid points belong to the basins
-#                      of the nuclei.
-#                      The ghost leaves F and H where they were (the difference, 3e-4 electron,
-#                      is what the functions of the ghost do to the density). The grid route
-#                      itself is good to about 3e-3 electron on HF at its default grid.
-#                      The density of Li2 has a maximum at its bond midpoint, at no nucleus;
-#                      the ghost there brings it to the notice of a build without the
-#                      critical-point search, and the table is refused.
-#                      A core replaced by an ECP is tested against the valence density with
-#                      libaim: a build without it gives H2O with an ECP on O no table and
-#                      says so; a build with it gives the table.
+#    Test Purpose:     the atomic table of **AIM (libaim, without .DIRECT) has one basin for
+#                      every density maximum and needs a maximum within 0.3 bohr of every
+#                      nucleus. In HeH+ and in HF/STO-3G the hydrogen has none: no table is
+#                      given, and the refusal names the atom, the nearest maximum and the
+#                      distance. A ghost centre or a point charge is no nucleus and has no
+#                      basin: its row says so. The ghost leaves F and H where they were (the
+#                      difference, 2e-4 electron, is what the functions of the ghost do to the
+#                      density).
+#                      The density of Li2 has a maximum at its bond midpoint, at no nucleus:
+#                      it has a basin of its own in the table, also with a ghost at that point.
+#                      A nucleus whose core an ECP replaced needs no maximum of its own, and
+#                      there is one basin per nucleus: H2O with an ECP on O.
 
 import os
 import re
@@ -37,22 +33,22 @@ refused = Filter()
 refused.add(from_string = '@  AIM REFUSED', num_lines = 3, abs_tolerance = 1.0e-5)
 
 table = Filter()
-table.add(from_string = '@  Atom    N(Omega_A)', num_lines = 4, abs_tolerance = 1.0e-5)
+table.add(from_string = '@  Atom       N(Omega_A)', num_lines = 4, abs_tolerance = 1.0e-5)
 
 three_centres = Filter()
-three_centres.add(from_string = '@  Atom    N(Omega_A)', num_lines = 5, abs_tolerance = 1.0e-5)
+three_centres.add(from_string = '@  Atom       N(Omega_A)', num_lines = 5, abs_tolerance = 1.0e-5)
 
 maximum = Filter()
-# status, the position and density of the maximum at no nucleus, the ghost it lies at
-maximum.add(from_string = '@  AIM REFUSED', num_lines = 3, abs_tolerance = 1.0e-4)
+# the atoms, the ghost and the maximum at no nucleus; its position, density and the ghost it lies at; the sum
+maximum.add(from_string = '@  Atom       N(Omega_A)', num_lines = 7, abs_tolerance = 1.0e-4)
+maximum.add(from_string = '@  AIM Sum_A N(Omega_A)', num_lines = 1, abs_tolerance = 1.0e-4)
 
 refusals = ['heh.mol', 'hhe.mol', 'fh_sto.mol', 'hf_sto.mol']
 test.run(['grid.dal'], refusals, f={'out': refused})
 test.run(['grid.dal'], ['fh_631.mol'], f={'out': table})
 test.run(['grid.dal'], ['ghost_fh.mol', 'pc_fh.mol'], f={'out': three_centres})
 test.run(['grid.dal'], ['li2_ghost.mol'], f={'out': maximum})
-# no reference: the two builds differ, and the checks below say what each prints
-test.run(['grid.dal'], ['h2o_ecp.mol'])
+test.run(['grid.dal'], ['h2o_ecp.mol'], f={'out': table})
 
 
 def output(name):
@@ -76,22 +72,23 @@ if not test.skip_run:
     for mol in refusals:
         name = 'grid_%s.out' % os.path.splitext(mol)[0]
         text = output(name)
-        check('AIM Zero-Flux Atomic Basin Properties' not in text, '%s: an atomic table was printed' % name)
+        check('@  Atom       N(Omega_A)' not in text, '%s: an atomic table was printed' % name)
         check('@  AIM Atom H ' in text, '%s: the refusal does not name the hydrogen' % name)
     text = output('grid_h2o_ecp.out')
-    if 'without libaim' in text:
-        check('AIM Zero-Flux Atomic Basin Properties' not in text and '@  AIM REFUSED' in text,
-              'H2O with an ECP got a table without libaim')
-    else:
-        check('AIM Zero-Flux Atomic Basin Properties' in text and '@  AIM REFUSED' not in text,
-              'H2O with an ECP got no atomic table')
-        check('@  AIM O (centre 1): shallowest shell depth' in text, 'H2O with an ECP: the shell depth is not stated')
+    check('@  Atom       N(Omega_A)' in text and '@  AIM REFUSED' not in text,
+          'H2O with an ECP got no atomic table')
+    check('@  AIM O (centre 1): shallowest shell depth' in text, 'H2O with an ECP: the shell depth is not stated')
     check('@  AIM Atom O (centre 1): 2 core electrons are replaced by a pseudopotential' in text,
           'H2O with an ECP: the replaced core is not stated')
+    check(re.search(r'^@\s+-\s+NNA\s', text, flags=re.M) is None, 'H2O with an ECP: a shell maximum has its own row')
+    check('@  AIM No basin interaction energies: at least one atom has a pseudopotential' in text
+          and '@  AIM Kinetic integrals and L(Omega) are those of the valence density.' in text
+          and 'E_BIE' not in text and 'V_BIE' not in text,
+          'H2O with an ECP: interaction energies were printed')
     text = output('grid_li2_ghost.out')
-    check('AIM Zero-Flux Atomic Basin Properties' not in text, 'Li2: an atomic table was printed')
-    check('belongs to no nucleus' in text and 'which is no nucleus.' in text,
-          'Li2: the maximum at the ghost is not named')
+    check('AIM REFUSED' not in text, 'Li2 with a ghost was refused')
+    check(re.search(r'^@\s+-\s+NNA\s', text, flags=re.M) is not None and 'which is no nucleus.' in text,
+          'Li2: the maximum at the ghost has no row of its own')
     plain = output('grid_fh_631.out')
     ghosted = output('grid_ghost_fh.out')
     charged = output('grid_pc_fh.out')
@@ -105,5 +102,8 @@ if not test.skip_run:
     for atom in ('F', 'H'):
         check(atom in a and atom in b and abs(a[atom] - b[atom]) < 1.0e-3,
               'the ghost changes N(%s): %s without, %s with' % (atom, a.get(atom), b.get(atom)))
+    for name, pops in (('fh_631', a), ('ghost_fh', b)):
+        check(abs(pops.get('F', 0.0) + pops.get('H', 0.0) - 10.0) < 1.0e-4,
+              '%s: F and H do not hold the ten electrons' % name)
 
 sys.exit(test.return_code)

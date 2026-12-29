@@ -18,8 +18,22 @@
 @   2  EX      0.000000                0.0000000000              -92.4705038438
 @   2  EY      0.000000                0.0000000000              -17.4589338482
 @   2  EZ      0.000000                1.3701382782               -8.1104662386
-@  AIM REFUSED (status -101): no atomic basins for this wavefunction.
-@  AIM A density maximum at (    0.000000   -0.000000    2.525000) bohr, rho =  1.38907E-02, belongs to no nucleus.
+@  AIM In-Memory C17 Engine (linalg_tier= 2, adaptive quadrature, threads= 2)
+@  AIM Raw-Prim Orthonorm. max|C S C^T - I| =   2.30260D-13   Disk-Free(.NOWFX) =T
+@  AIM Topology (n, b, r, c) =   3   2   0   0   Euler (n-b+r-c) =  1
+@  AIM Atomic Basin Properties (au):
+@  Atom       N(Omega_A)        Q(Omega_A)       M_1z(Omega_A)      G(Omega_A)        K(Omega_A)        L(Omega_A)
+@  1 Li        2.3681342423      0.6318657577      0.3901782934      7.3949164457      7.3949164454     -0.0000000002
+@  2 Li        2.3681342423      0.6318657577     -0.3901782934      7.3949164457      7.3949164454     -0.0000000002
+@  3 H       ghost, no basin
+@  - NNA       1.2637315383     -1.2637315383      0.0000000000      0.0987819920      0.0987819931      0.0000000011
+@  AIM NNA  1 at (    0.000000   -0.000000    2.525000) bohr, rho =  1.38907E-02: a density maximum at no nucleus, with a basin of its own.
 @  AIM It lies at the centre H (3), which is no nucleus.
-@  AIM No atomic table is given.
-@  AIM `aim run` on a WFX export (without .NOWFX) gives such a maximum a basin of its own.
+@  AIM Sum_A N(Omega_A)  =    6.000000022861   N_elec =    6   dN =   2.28606D-08
+@  AIM Sum_A Q(Omega_A)  =   -0.000000022861   Sum_A L =   6.09552D-10   max|L| =   1.07679D-09
+@  AIM Basin Convergence (tol_N = 5.0D-05 e, max. 400000 rays/basin):
+@  Atom  Conv   AngErr N    RadErr N    RadErr L   BadPanels      Rays
+@   1  T    1.86D-07    2.95D-09    2.40D-07           0       588
+@   2  T    1.86D-07    2.95D-09    2.40D-07           0         0
+@ NNA1 T    4.73D-07    4.22D-17    2.41D-15           0      1568
+@  AIM: all atomic basins met the tolerances

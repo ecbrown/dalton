@@ -2,24 +2,36 @@
 @  coupled-Fock RPA with the Hartree-Fock kernel (no XC kernel, no CI response).
 @  Internal RPA dipole polarizability alpha(omega) (au):
 @    omega (au)      alpha_xx        alpha_yy        alpha_zz       alpha_iso
-@     0.000000    174.84965560    174.84965560    247.89292379    199.19741166
-@  AIM Primitive Unfolding: N_nuc =   2   N_prim(Cartesian) =   96   N_MO =  60
-@  AIM SO overlap check    max|T^T S_raw T - S_HERMIT| =   1.22125D-15
-@  AIM WFX orthonormality  max|<phi_p|phi_q> - delta_pq| =   3.21299D-13
+@     0.000000     79.02861927     79.02861927    154.34406822    104.13376892
+@  AIM Primitive Unfolding: N_nuc =   2   N_prim(Cartesian) =   30   N_MO =  10
+@  AIM SO overlap check    max|T^T S_raw T - S_HERMIT| =   6.66134D-16
+@  AIM WFX orthonormality  max|<phi_p|phi_q> - delta_pq| =   2.22045D-15
 @  AIM (3,-1) Bond Critical Points Found:  1:
 @  BCP  Pair       r_b (x, y, z) [Bohr]             r_A      r_B       rho(r_b)     lap_rho(r_b)   ellip
-@   1   1- 2   0.000000  -0.000000   3.281903  3.28190  1.76810    0.01289846    0.00929110   0.0000
+@   1   1- 2  -0.000000  -0.000000   1.793567  1.79357  3.25643    0.01672013    0.00008477   0.0000
 @  Dynamic IAS Wall-Breathing u_n^(1)(omega) = -(grad_rho^(1).n)/|grad_rho^(0)|:
 @  BCP  Pert   omega (au)     u_n,BCP^(1) = -d_n rho^(1)/lam_3     u_n,IAS-ring^(1)
-@   1  EX      0.000000               -0.0000000000              -94.6537087831
-@   1  EY      0.000000                0.0000000000               -4.2639012574
-@   1  EZ      0.000000               -1.4020073087               -7.1598244733
+@   1  EX      0.000000                0.0000000000             -131.6964843415
+@   1  EY      0.000000                0.0000000000              -26.6668630912
+@   1  EZ      0.000000               -4.8343927120               11.7450016545
 @  AIM In-Memory C17 Engine (linalg_tier= 2, adaptive quadrature, threads= 2)
-@  AIM Raw-Prim Orthonorm. max|C S C^T - I| =   2.99982D-13   Disk-Free(.NOWFX) =T
+@  AIM Raw-Prim Orthonorm. max|C S C^T - I| =   2.22045D-15   Disk-Free(.NOWFX) =T
 @  AIM Topology (n, b, r, c) =   3   2   0   0   Euler (n-b+r-c) =  1
-@  AIM (3,-1) BCP r_b =  -0.000000  -0.000000   1.768097  rho =   0.01289846  lap =   0.00929110  ellip =  2.220D-16  r_K =  1.07D-07
-@  AIM (3,-1) BCP r_b =   0.000000  -0.000000   3.281903  rho =   0.01289846  lap =   0.00929110  ellip =  2.220D-16  r_K =  1.07D-07
-@  AIM REFUSED (status -101): no atomic basins for this wavefunction.
-@  AIM A density maximum at (    0.000000   -0.000000    2.525000) bohr, rho =  1.38347E-02, belongs to no nucleus.
-@  AIM No atomic table is given.
-@  AIM `aim run` on a WFX export (without .NOWFX) gives such a maximum a basin of its own.
+@  AIM (3,-1) BCP r_b =  -0.000000  -0.000000   1.793567  rho =   0.01672013  lap =   0.00008477  ellip =  0.000D+00  r_K =  1.09D-07
+@  AIM (3,-1) BCP r_b =   0.000000  -0.000000   3.256433  rho =   0.01672013  lap =   0.00008477  ellip =  0.000D+00  r_K =  1.09D-07
+@  AIM Atomic Basins & 3D Punctured-Maxwell Basin Interaction Energies (au):
+@  Atom       N(Omega_A)        Q(Omega_A)       M_1z(Omega_A)      G(Omega_A)        L(Omega_A)       V_BIE(Omega_A)     E_BIE(Omega_A)
+@  1 Li        2.6399514807      0.3600485193      0.1236845283      7.3752304518     -0.0000000001    -14.0713921301     -6.6961616782
+@  2 Li        2.6399514807      0.3600485193     -0.1236845283      7.3752304518     -0.0000000001    -14.0713921301     -6.6961616782
+@  - NNA       0.7200970587     -0.7200970587     -0.0000000000      0.0643346007      0.0000000070     -1.3106940919     -1.2463594912
+@  AIM NNA  1 at (    0.000000   -0.000000    2.525000) bohr, rho =  1.72910E-02: a density maximum at no nucleus, with a basin of its own.
+@  AIM Sum_A N(Omega_A)  =    6.000000020026   N_elec =    6   dN =   2.00261D-08
+@  AIM Sum_A Q(Omega_A)  =   -0.000000020026   Sum_A L =   6.89790D-09   max|L| =   7.01775D-09
+@  AIM Sum_A G(Omega_A)  =   14.814795504385   Sum_A V_BIE(Omega_A) =  -29.453478351967
+@  AIM Sum_A E_BIE(A)    =  -14.638682847582   E_ref(Dalton) =  -14.638723925117   dE_BIE =   4.10775D-05
+@  AIM Basin Convergence (tol_N = 5.0D-05 e, tol_E = 3.0D-04 Ha, max. 400000 rays/basin):
+@  Atom  Conv   AngErr N    AngErr E    RadErr N    RadErr L    RadErr E   BadPanels      Rays
+@   1  T    1.87D-07    9.23D-05    4.29D-08    5.62D-07    2.70D-07           0      2670
+@   2  T    1.87D-07    9.23D-05    4.29D-08    5.62D-07    2.70D-07           0         0
+@ NNA1 T    2.07D-05    8.78D-05    1.95D-08    2.50D-08    1.43D-08           0      6360
+@  AIM: all atomic basins met the tolerances

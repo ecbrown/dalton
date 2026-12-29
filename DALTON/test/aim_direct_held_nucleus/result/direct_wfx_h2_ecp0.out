@@ -1,0 +1,34 @@
+@  Internal linear response at  1 frequencies: orbital-only
+@  coupled-Fock RPA with the Hartree-Fock kernel (no XC kernel, no CI response).
+@  Internal RPA dipole polarizability alpha(omega) (au):
+@    omega (au)      alpha_xx        alpha_yy        alpha_zz       alpha_iso
+@     0.000000     -0.00000000     -0.00000000      2.99506250      0.99835417
+@  AIM Primitive Unfolding: N_nuc =   2   N_prim(Cartesian) =    6   N_MO =   2
+@  AIM SO overlap check    max|T^T S_raw T - S_HERMIT| =   1.11022D-16
+@  AIM WFX orthonormality  max|<phi_p|phi_q> - delta_pq| =   1.11022D-16
+@  AIM-WFX-3.0 / PGA-WFX-2.0 file written to: DALTON.wfx
+@  AIM (3,-1) Bond Critical Points Found:  1:
+@  BCP  Pair       r_b (x, y, z) [Bohr]             r_A      r_B       rho(r_b)     lap_rho(r_b)   ellip
+@   1   1- 2   0.000000   0.000000   0.600951  0.60095  0.79905    0.24943660   -0.92592868   0.0000
+@  Dynamic IAS Wall-Breathing u_n^(1)(omega) = -(grad_rho^(1).n)/|grad_rho^(0)|:
+@  BCP  Pert   omega (au)     u_n,BCP^(1) = -d_n rho^(1)/lam_3     u_n,IAS-ring^(1)
+@   1  EX      0.000000               -0.0000000000               -0.0000000000
+@   1  EY      0.000000               -0.0000000000               -0.0000000000
+@   1  EZ      0.000000                1.2186197087               -0.6185289662
+@  AIM In-Memory C17 Engine (linalg_tier= 2, adaptive quadrature, threads= 2)
+@  AIM Raw-Prim Orthonorm. max|C S C^T - I| =   1.94184D-16   Disk-Free(.NOWFX) =F
+@  AIM Topology (n, b, r, c) =   2   1   0   0   Euler (n-b+r-c) =  1
+@  AIM (3,-1) BCP r_b =   0.000000   0.000000   0.600951  rho =   0.24943660  lap =  -0.92592868  ellip =  0.000D+00  r_K =  3.52D-08
+@  AIM Atomic Basin Properties (au):
+@  Atom       N(Omega_A)        Q(Omega_A)       M_1z(Omega_A)      G(Omega_A)        K(Omega_A)        L(Omega_A)
+@  1 H         0.7455414378      0.2544585622      0.1414752208      0.4446141376      0.4446141266     -0.0000000109
+@  2 H         1.2544585730     -0.2544585730     -0.0484601408      0.7658681899      0.7658681587     -0.0000000312
+@  AIM Sum_A N(Omega_A)  =    2.000000010806   N_elec =    2   dN =   1.08057D-08
+@  AIM Sum_A Q(Omega_A)  =   -0.000000010806   Sum_A L =  -4.21882D-08   max|L| =   3.12474D-08
+@  AIM No basin interaction energies: at least one atom has a pseudopotential, whose one-electron operator is not partitioned.
+@  AIM Basin Convergence (tol_N = 5.0D-05 e, max. 400000 rays/basin):
+@  Atom  Conv   AngErr N    RadErr N    RadErr L   BadPanels      Rays
+@   1  T    7.88D-07    1.09D-17    3.91D-16           0      1372
+@   2  T    1.98D-06    7.06D-15    2.25D-13           0       588
+@  AIM: all atomic basins met the tolerances
+@  AIM In-Memory vs WFX  : fmt = AIM-WFX-3.0   max|dN| =   0.00000D+00

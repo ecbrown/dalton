@@ -2188,8 +2188,8 @@ keywords.
 To write the wave function of one target state, together with additional state, response, and
 relativistic data, to an extended \verb|.wfx| file (format tags \verb|AIM-WFX-3.0| and \verb|PGA-WFX-2.0|),
 to locate $(3,-1)$ bond critical points (BCPs) of the electron density, to evaluate
-response and current-density quantities at the BCPs, and to integrate the density over
-AIM atomic basins.
+response and current-density quantities at the BCPs, and, in a build with \verb|ENABLE_AIM_DIRECT=ON|, to
+integrate the density over its AIM atomic basins.
 
 The module is activated by \Key{AIM} in \Sec{*DALTON}, by the presence of a
 \Sec{*AIM} input section, or automatically for non-invasive \verb|.wfx| export via
@@ -2210,10 +2210,17 @@ h2o.wfx
 **END OF DALTON INPUT
 \end{verbatim} \end{inputex}
 
-When compiled with optional direct in-memory \verb|libaim| support (\verb|ENABLE_AIM_DIRECT=ON|, off by default),
-direct in-memory AIM analysis can be enabled with \Key{DIRECT} (or \Key{IQA3D}, \Key{BIE3D}) in the same section. It runs the linked
-ISO C17 engine on the selected density and does not require a \verb|.wfx| file. This is the tested disk-free HF form
-(the molecular and wave-function input is supplied as usual):
+The atomic basins come from \verb|libaim|, linked into \dalton\ by \verb|ENABLE_AIM_DIRECT=ON| (off by default). In
+such a build every \Sec{*AIM} run analyses the selected density in memory (no \verb|.wfx| file is needed), locates its
+critical points and prints the atomic table of the library (\Key{BASINS}, default on): one zero-flux basin for every
+density maximum, with the library's own convergence estimates. \Key{NOBASINS} leaves the table out, \Key{NODIRECT} the
+whole in-process analysis. A build without \verb|ENABLE_AIM_DIRECT| prints no atomic table and says so; \verb|aim run|
+on the exported \verb|.wfx| file gives the basins.
+
+\Key{DIRECT} (or \Key{IQA3D}, \Key{BIE3D}) adds the 3D punctured-Maxwell basin interaction energies (BIE) when the
+supplied density data determine a pair density, the list of bond points of the library, and a comparison of the table
+with a re-read of the \verb|.wfx| file. This is the tested disk-free HF form (the molecular and wave-function input is
+supplied as usual):
 
 \begin{inputex} \begin{verbatim}
 **AIM
@@ -2222,12 +2229,10 @@ ISO C17 engine on the selected density and does not require a \verb|.wfx| file. 
 **END OF DALTON INPUT
 \end{verbatim} \end{inputex}
 
-\Key{DIRECT}, \Key{IQA3D} and \Key{BIE3D} all enable critical-point localization, zero-flux basin integration, and 3D
-punctured-Maxwell basin interaction energies (BIE) when the supplied density data determine a pair density. If they do not,
-topology and basin results are still reported and the BIE terms are marked unavailable (status $-8$); the program does not infer
-a pair density from a fractional 1-RDM. \Key{NOIQA3D} (or \Key{NOBIE3D}) keeps topology and basin analysis but suppresses the BIE terms. \Key{NOWFX}
-controls only disk output and can be used independently. The regression decks
-\verb|DALTON/test/aim_direct_asym/asym.dal| and
+If the data do not determine a pair density, topology and basin results are still reported and the BIE terms are marked
+unavailable (status $-8$); the program does not infer a pair density from a fractional 1-RDM. \Key{NOIQA3D} (or
+\Key{NOBIE3D}) keeps topology and basin analysis but suppresses the BIE terms. \Key{NOWFX} controls only disk output and
+can be used independently. The regression decks \verb|DALTON/test/aim_direct_asym/asym.dal| and
 \verb|DALTON/test/aim_direct_bie3d/samc_nowfx.dal| show tested HF and SA-MCSCF inputs.
 
 {\bf Wave function and target state.}
@@ -2262,15 +2267,29 @@ analyses are skipped for it, with a note in the output.
 
 \begin{description}
 \item[\Key{BASINS}]
-  Integrate the target-state density over the AIM atomic basins and print, for each nucleus $A$,
-  the population $N(\Omega_A)$, the charge $Q(\Omega_A)$, the $z$ component $M_{1z}(\Omega_A)$ of the
-  basin dipole, the integrated kinetic energy density $G(\Omega_A)$, and $G(\Omega_A) - K(\Omega_A)$
-  (evaluated as $\frac{1}{4}\int_{\Omega_A} \nabla^2\rho$), and finally $\sum_A N(\Omega_A)$ and $\sum_A Q(\Omega_A)$.
-  Each point of the atom-centred grids (\Key{GRID}) carries a Becke partition weight and is assigned to a nucleus
-  by RK2 steepest-ascent tracing along $\nabla\rho$ (step 0.12~bohr, at most 90 steps, capture radius
-  0.35~bohr; points not captured go to the nearest nucleus, and their number and the number of electrons they carry
-  are printed). Non-nuclear attractors are not detected.
-  Default: on.
+  Print the atomic table of \verb|libaim| (requires \verb|ENABLE_AIM_DIRECT=ON|). Every nucleus that has all its
+  electrons needs a density maximum of its own within 0.3~bohr; where one has none, as the proton of HeH$^+$, the
+  program refuses the table and names the atom, the nearest maximum and the distance. A centre without a positive charge
+  (ghost) or without basis functions (point charge) is no nucleus and has no basin. Without a replaced core every
+  density maximum has one basin, also a maximum at no nucleus (\verb|NNA|, as between the atoms of Li$_2$);
+  \verb|libaim|~1.2.0 drops some very weak maxima, and such a maximum is named in a note.
+
+  A nucleus whose core electrons a pseudopotential replaced needs no maximum of its own, since only the valence density
+  lacks it: the maxima of its shell, within $\min(2.2, 0.48\,d)$~bohr of it ($d$ the distance to the nearest other
+  nucleus), belong to it, and the library then integrates one basin per nucleus. The table is refused where a replaced
+  core has no maximum of its shell on the line to another nucleus, where a basin has $|L(\Omega)| > 10^{-4}$~hartree,
+  and where a density maximum outside the shells belongs to no nucleus. Kinetic integrals and $L(\Omega)$ are then
+  those of the valence density. Beside any pseudopotential, also one that replaces no electron, no basin interaction
+  energies are given: its one-electron operator is not in the basin partition.
+
+  For each basin the population $N(\Omega)$, the charge
+  $Q(\Omega)$, the $z$ component $M_{1z}(\Omega)$ of the dipole about the nucleus (the maximum for \verb|NNA|), the
+  kinetic energy integrals $G(\Omega)$ and $K(\Omega)$ and $L(\Omega) = K(\Omega) - G(\Omega)$ are printed (with
+  \Key{DIRECT}: $G$, $L$, $V_{\mathrm{BIE}}$ and $E_{\mathrm{BIE}}$), then the sums and a convergence table with the
+  angular and radial error estimates of every basin. The basins are followed in natural-flow coordinates to 5$\cdot
+  10^{-5}$ electron, with rays where that integration does not converge; the BIE are integrated on rays to
+  $3\cdot10^{-4}$~hartree. With a replaced core the per-nucleus basins are integrated on rays. A basin that misses its
+  tolerance is reported by a warning. Default: on.
 
 \item[\Key{BCP}]
   Locate $(3,-1)$ bond critical points. For each pair of nuclei 0.2--6.5~bohr apart, a scan along the
@@ -2310,24 +2329,27 @@ analyses are skipped for it, with a note in the output.
 
 \item[\Key{GRID}] \ \\
   \verb|READ (LUCMD,*) AIM_NRAD, AIM_NLEB| \\
-  Basin integration grid: \verb|AIM_NRAD| Gauss--Chebyshev radial points per atom (points beyond
-  18~bohr are dropped) and the angular grid. Only two angular grids exist: \verb|AIM_NLEB| $\le 60$
-  gives the 50-point Lebedev grid, any larger value a 242-point ($11 \times 22$) Gauss--Legendre
-  product grid; a note is printed when \verb|AIM_NLEB| is not the number of points used. Both values must be at
-  least 1. Default: \verb|65 242|.
+  Accepted for input compatibility and without effect (both values must be at least 1): it set the grid of an atomic
+  table that \dalton\ computed itself, which is not computed any more.
 
-\item[\Key{NOBASINS}] Switch off \Key{BASINS}.
+\item[\Key{NOBASINS}] Switch off \Key{BASINS}. \Key{DIRECT} prints its table regardless.
 
 \item[\Key{NOBCP}] Switch off \Key{BCP}, and with it the \Key{EXTFIELD} and \Key{CTOCD} analyses.
 
 \item[\Key{NOWFX}] Do not write the \verb|.wfx| file.
 
-\item[\Key{DIRECT}] Run the optional linked in-memory \verb|libaim| analysis (requires \verb|ENABLE_AIM_DIRECT=ON|):
-locate critical points, integrate zero-flux atomic
-basins, and evaluate 3D punctured-Maxwell basin interaction energies (BIE) when a pair density is available. This does not require writing a
-\verb|.wfx| file. Use \Key{NOWFX} to suppress disk export independently. See the disk-free example above.
+\item[\Key{QTHREADS}] \ \\
+  \verb|READ (LUCMD,*) AIM_NTHREADS| \\
+  Number of threads of the in-process \verb|libaim| analysis; the environment variable \verb|OMP_NUM_THREADS| is not
+  read. Default: 6.
 
-\item[\Key{NODIRECT}] Do not run the direct in-memory \verb|libaim| analysis.
+\item[\Key{DIRECT}] The in-process analysis (requires \verb|ENABLE_AIM_DIRECT=ON|) with 3D punctured-Maxwell basin
+interaction energies (BIE) when a pair density is available and no atom has a pseudopotential, the bond points of the library and a comparison with a
+re-read of the \verb|.wfx| file (where that file holds no pair density, both are integrated without the interaction
+energies for the comparison). This does not require writing a \verb|.wfx| file. Use \Key{NOWFX} to suppress disk
+export independently. See the disk-free example above.
+
+\item[\Key{NODIRECT}] No in-process \verb|libaim| analysis, and so no atomic table.
 
 \item[\Key{IQA3D}] Enable direct in-memory AIM analysis and its 3D punctured-Maxwell basin interaction energies (BIE);
 equivalent to \Key{DIRECT}. The input word keeps its historical spelling; \Key{BIE3D} is the same switch.
@@ -2405,12 +2427,16 @@ The extended sections follow:
   \verb|pcm|, \verb|qmmm| and \verb|pe_total| (the polarizable-embedding energy; its electronic part is not available from
   the library). \verb|total| equals the energy of the exported state. A Kramers file carries \verb|total|,
   \verb|nuclear_repulsion| and the whole electronic term \verb|kr_electronic_2c| only.
-\item[<AIM One-Electron Operator>, <AIM Native Environment>] The one-electron operator Dalton used (\verb|KINETIC|
+\item[<Dalton One-Electron Operator>, <AIM Native Environment>] The one-electron operator Dalton used (\verb|KINETIC|
   \verb|NONRELATIVISTIC| or \verb|DKH| with \verb|DKH_ORDER|, \verb|NUCLEAR_MODEL| \verb|POINT| or \verb|GAUSSIAN|, the
   pseudopotential atoms and core electrons, the number of external-field operators) and the environment and functional
   (\verb|ENVIRONMENT|, \verb|DISPERSION|, \verb|XC|, \verb|HF_EXCHANGE_FRACTION|). A Gaussian nucleus adds
   \verb|<Nuclear Charge Distribution>| and \verb|<Nuclear Gaussian Exponents>|. These records are Dalton extensions that the
   library does not interpret; they let a reader see which operator the energy terms belong to.
+\item[<AIM Potential Family>, <AIM Pair Density Unavailable>] With a pseudopotential, one line per centre
+  (\verb|index name family potential Z charge|, family \verb|ECP|, \verb|ALL| or \verb|GHOST|) and, for more than one
+  electron, the declaration that the file gives no pair density: \verb|libaim| then computes no basin interaction
+  energies from the file.
 \item[<AIM Correlated Energy Metadata>] Written for MP2 and coupled-cluster runs. The density in the file is
   always the SCF density (\verb|STATE_DENSITY SCF_REFERENCE|, \verb|CORRELATED_DENSITY_EXPORTED 0|); the correlated total
   and correlation energies of a method that ran in the same job are recorded here as separate numbers and are not the
@@ -2471,8 +2497,7 @@ The test inputs (\verb|aim_wfx_extfield|, \verb|krgasscf_multispinor|, \verb|krr
 printed output. Test \verb|aim_current_gauge| compares the RHF polarizability of the internal solver with TDHF and checks
 that both parts of the current density use one gauge origin; the current densities themselves have not been compared
 with another program. Whether third-party \verb|.wfx| readers (for example AIMAll or Multiwfn) accept the files with the
-extended sections has not been tested, and the accuracy of the basin integrals has not been assessed beyond the printed
-sum (for H$_2$O/STO-3G with \verb|.GRID 35 50| the reference output, generated before the latest source changes,
-has $\sum_A N(\Omega_A) = 9.99914$ for 10 electrons).
+extended sections has not been tested. The accuracy of the basin integrals is what the library's error estimates in
+the convergence table say.
 
 \setlength{\emergencystretch}{0pt}

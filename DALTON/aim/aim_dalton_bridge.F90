@@ -41,6 +41,9 @@ module aim_dalton_bridge
   integer(c_int32_t), parameter, public :: AIM_ERR_UNSUPPORTED = -8_c_int32_t
   integer(c_int32_t), parameter, public :: AIM_ERR_PRECISION   = -9_c_int32_t
 
+  ! aim.h enum aim_density_basins_flag: the rays gave the basins of a flow integration that did not converge
+  integer(c_int32_t), parameter, public :: AIM_DBAS_FLOW_FALLBACK = 32_c_int32_t
+
   ! Critical-point types (aim.h enum aim_cp_type)
   integer(c_int32_t), parameter, public :: AIM_CP_DEGENERATE = 0_c_int32_t
   integer(c_int32_t), parameter, public :: AIM_CP_ATTRACTOR  = 1_c_int32_t
@@ -202,6 +205,23 @@ module aim_dalton_bridge
       integer(c_int32_t) :: rc
     end function aim_integrate_basins
 
+    ! one basin for every density maximum, matched to the nuclei (aim_host_basins.c)
+    function aim_host_density_basins( &
+         ctx, wfn, natom, atomic_number, atom_xyz, compute_bie, max_rows, rows_out, row_atom_out, &
+         report_out9, n_rows_out, summary_out3, status_flags_out, n_unconverged_out) &
+         bind(C, name='aim_host_density_basins') result(rc)
+      import :: c_ptr, c_int32_t, c_double, aim_atom_result_t
+      type(c_ptr), value :: ctx, wfn
+      integer(c_int32_t), value :: natom, compute_bie, max_rows
+      integer(c_int32_t), intent(in) :: atomic_number(*)
+      real(c_double), intent(in) :: atom_xyz(*)
+      type(aim_atom_result_t), intent(out) :: rows_out(*)
+      integer(c_int32_t), intent(out) :: row_atom_out(*), n_rows_out, status_flags_out, n_unconverged_out
+      real(c_double), intent(out) :: report_out9(9, *), summary_out3(3)
+      integer(c_int32_t) :: rc
+    end function aim_host_density_basins
+
+    ! one basin per nucleus, for a molecule with a replaced core (aim_host_basins.c)
     function aim_host_integrate_basins( &
          ctx, wfn, atomic_Z, atom_xyz, compute_bie, sym_mode, unfold_full_orbit, &
          atoms_out, n_unique_computed_out, delta_pair_out, summary_out, report_out9, n_unconverged_atoms_out) &
@@ -259,6 +279,7 @@ module aim_dalton_bridge
   public :: aim_wfn_destroy
   public :: aim_find_critical_points
   public :: aim_integrate_basins
+  public :: aim_host_density_basins
   public :: aim_host_integrate_basins
   public :: aim_host_check_maxima
   public :: aim_host_check_shells

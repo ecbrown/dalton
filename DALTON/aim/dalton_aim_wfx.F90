@@ -2,8 +2,8 @@
 !  Dalton, a molecular electronic structure program
 !  Copyright (C) The Dalton Authors (see AUTHORS file for details).
 !
-!  Native Fortran External-Field AIM Topology / Basin Integrator &
-!  AIM-WFX-3.0 / PGA-WFX-2.0 Expanded .wfx Writer (**AIM).
+!  External-field AIM topology analysis, the atomic basins of libaim and the
+!  AIM-WFX-3.0 / PGA-WFX-2.0 expanded .wfx writer (**AIM).
 !
 module dalton_aim_wfx
   use, intrinsic :: iso_c_binding
@@ -15,7 +15,7 @@ module dalton_aim_wfx
   use sir_krgasscf
   use rsp_krgasscf
   use dalton_aim_terms
-  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
   implicit none
   private
 
@@ -39,19 +39,13 @@ module dalton_aim_wfx
   logical, public :: laim_direct   = .false.
   logical, public :: laim_bie3d    = .true.
   logical, public :: laim_saens    = .false.
-  logical         :: laim_basins_explicit = .false.
+  logical         :: laim_nodirect = .false.
   integer, public :: aim_saroot    = 0
-  integer, public :: aim_nrad      = 65
-  integer, public :: aim_nleb      = 242   ! the grid used for any request > 60
   integer, public :: aim_ntheta    = 36
   integer, public :: aim_nphi      = 36
   integer, public :: aim_direct_nrad = 72
   integer, public :: aim_nthreads  = 6
   character(len=512), public :: aim_wfx_file = 'DALTON.wfx'
-
-  ! Set by trace_aim_attractor when the gradient path was not captured by a
-  ! nucleus and the point was assigned to the nearest nucleus instead
-  logical :: aim_trace_fallback = .false.
 
   ! Extracted primitive basis & nuclear data
   integer :: n_nuc  = 0
@@ -63,9 +57,11 @@ module dalton_aim_wfx
   ! A nucleus is a centre with a positive charge and basis functions: ghost
   ! centres and point charges are none, and have no basin
   logical :: nuc_is_nucleus(MAX_NUC_AIM) = .false.
-  ! Core electrons that an ECP replaced on the nucleus; the valence density
-  ! then needs no maximum there
+  ! Core electrons that an ECP replaced on the nucleus (the valence density
+  ! then needs no maximum there), and whether the centre has an ECP at all:
+  ! its operator is not in the basin partition, whatever it replaces
   integer :: nuc_ncore(MAX_NUC_AIM) = 0
+  logical :: nuc_has_ecp(MAX_NUC_AIM) = .false.
   integer :: prim_cent(MAX_PRIM_AIM) = 0
   integer :: prim_lmn(3, MAX_PRIM_AIM) = 0
   integer :: prim_type(MAX_PRIM_AIM) = 0
@@ -90,10 +86,8 @@ contains
     laim_direct   = .false.
     laim_bie3d    = .true.
     laim_saens    = .false.
-    laim_basins_explicit = .false.
+    laim_nodirect = .false.
     aim_saroot    = 0
-    aim_nrad      = 65
-    aim_nleb      = 242
     aim_ntheta    = 36
     aim_nphi      = 36
     aim_direct_nrad = 72
@@ -101,6 +95,7 @@ contains
     aim_wfx_file  = 'DALTON.wfx'
     nuc_is_nucleus = .false.
     nuc_ncore = 0
+    nuc_has_ecp = .false.
     call samc_reset_corr_energy()
   end subroutine aim_reset_job
 
@@ -140,7 +135,7 @@ contains
     integer, intent(in) :: lucmd, lupri
     character(len=80)   :: line
     character(len=7)    :: word
-    integer             :: ios
+    integer             :: ios, grid_nrad, grid_nang
 
     rewind(lucmd, iostat=ios)
     do
@@ -175,8 +170,10 @@ contains
 #endif
             laim_direct = .true.
             laim_bie3d  = .true.
+            laim_nodirect = .false.
           case ('.NODIRE')
             laim_direct = .false.
+            laim_nodirect = .true.
           case ('.IQA3D ', '.BIE3D ')
 #ifndef VAR_AIM_DIRECT
             write(lupri, '(/A)') ' **AIM ERROR: .IQA3D (.BIE3D) requires ENABLE_AIM_DIRECT=ON.'
@@ -184,6 +181,7 @@ contains
 #endif
             laim_direct = .true.
             laim_bie3d  = .true.
+            laim_nodirect = .false.
           case ('.NOIQA3', '.NOBIE3')
             laim_bie3d = .false.
           case ('.SAENS ', '.ENSEMB')
@@ -210,10 +208,8 @@ contains
             laim_bcp = .false.
           case ('.BASINS')
             laim_basins = .true.
-            laim_basins_explicit = .true.
           case ('.NOBASI')
             laim_basins = .false.
-            laim_basins_explicit = .false.
           case ('.EXTFIE')
             laim_extfield = .true.
           case ('.CTOCD ')
@@ -232,12 +228,14 @@ contains
               call quit('**AIM .SAROOT: invalid target state')
             end if
           case ('.GRID  ')
-            read(lucmd, *) aim_nrad, aim_nleb
-            if (aim_nrad < 1 .or. aim_nleb < 1) then
+            read(lucmd, *) grid_nrad, grid_nang
+            if (grid_nrad < 1 .or. grid_nang < 1) then
               write(lupri, '(/A,2I8)') ' **AIM .GRID ERROR: N_rad and N_ang must be >= 1, got', &
-                aim_nrad, aim_nleb
+                grid_nrad, grid_nang
               call quit('**AIM .GRID: invalid grid')
             end if
+            write(lupri, '(/A)') ' **AIM .GRID: accepted for input compatibility and without effect;' // &
+              ' the grid basin table is not computed any more.'
           case default
             ! like any other input section: a misspelled keyword must not
             ! leave the run to continue with defaults
@@ -770,165 +768,17 @@ contains
   end subroutine find_all_bcps
 
   !---------------------------------------------------------------------------
-  ! Build exact 50-point O_h Lebedev or 144-point Spherical Gauss-Legendre grid
-  !---------------------------------------------------------------------------
-  subroutine build_lebedev_grid(nleb_req, nleb_out, xyz_leb, w_leb)
-    integer, intent(in)  :: nleb_req
-    integer, intent(out) :: nleb_out
-    real(8), intent(out) :: xyz_leb(3, 256), w_leb(256)
-
-    integer :: idx, ith, iph, nth, nph, it
-    real(8), parameter :: pi_val = 3.14159265358979323846d0
-    real(8) :: x, p0, p1, p2, dp, w_th, sin_th, phi, w_ph
-
-    idx = 0
-    xyz_leb = 0.0d0
-    w_leb   = 0.0d0
-
-    if (nleb_req <= 60) then
-      ! Exact 50-point O_h Lebedev rule (order 11, exact to 16 digits)
-      call leb_oh1(0.0126984126984127d0, idx, xyz_leb, w_leb)
-      call leb_oh2(0.0225749559082892d0, idx, xyz_leb, w_leb)
-      call leb_oh3(0.0210937500000000d0, idx, xyz_leb, w_leb)
-      call leb_oh4(0.3015113445777636d0, 0.0201733355379189d0, idx, xyz_leb, w_leb)
-      nleb_out = idx
-      w_leb(1:nleb_out) = w_leb(1:nleb_out) * (4.0d0 * pi_val) / sum(w_leb(1:nleb_out))
-    else
-      ! Exact Spherical Gauss-Legendre x Fourier quadrature (11 x 22 = 242 points, L=21)
-      nth = 11
-      nph = 22
-      w_ph = 2.0d0 * pi_val / dble(nph)
-      do ith = 1, nth
-        x = cos(pi_val * (dble(ith) - 0.25d0) / (dble(nth) + 0.5d0))
-        do it = 1, 12
-          p0 = 1.0d0
-          p1 = x
-          do iph = 2, nth
-            p2 = (dble(2*iph - 1) * x * p1 - dble(iph - 1) * p0) / dble(iph)
-            p0 = p1
-            p1 = p2
-          end do
-          dp = dble(nth) * (x * p1 - p0) / (x * x - 1.0d0)
-          x  = x - p1 / dp
-        end do
-        w_th   = 2.0d0 / ((1.0d0 - x * x) * dp * dp)
-        sin_th = sqrt(max(0.0d0, 1.0d0 - x * x))
-        do iph = 1, nph
-          phi = (dble(iph) - 0.5d0) * w_ph
-          idx = idx + 1
-          xyz_leb(1, idx) = sin_th * cos(phi)
-          xyz_leb(2, idx) = sin_th * sin(phi)
-          xyz_leb(3, idx) = x
-          w_leb(idx)      = w_th * w_ph
-        end do
-      end do
-      nleb_out = idx
-    end if
-  end subroutine build_lebedev_grid
-
-  subroutine leb_oh1(w, idx, xyz, wt)
-    real(8), intent(in)    :: w
-    integer, intent(inout) :: idx
-    real(8), intent(inout) :: xyz(3, *), wt(*)
-    integer :: s
-    do s = -1, 1, 2
-      idx = idx + 1; xyz(:, idx) = (/ dble(s), 0.0d0, 0.0d0 /); wt(idx) = w
-      idx = idx + 1; xyz(:, idx) = (/ 0.0d0, dble(s), 0.0d0 /); wt(idx) = w
-      idx = idx + 1; xyz(:, idx) = (/ 0.0d0, 0.0d0, dble(s) /); wt(idx) = w
-    end do
-  end subroutine leb_oh1
-
-  subroutine leb_oh2(w, idx, xyz, wt)
-    real(8), intent(in)    :: w
-    integer, intent(inout) :: idx
-    real(8), intent(inout) :: xyz(3, *), wt(*)
-    real(8) :: c
-    integer :: s1, s2
-    c = 1.0d0 / sqrt(2.0d0)
-    do s1 = -1, 1, 2
-      do s2 = -1, 1, 2
-        idx = idx + 1; xyz(:, idx) = (/ dble(s1)*c, dble(s2)*c, 0.0d0 /); wt(idx) = w
-        idx = idx + 1; xyz(:, idx) = (/ dble(s1)*c, 0.0d0, dble(s2)*c /); wt(idx) = w
-        idx = idx + 1; xyz(:, idx) = (/ 0.0d0, dble(s1)*c, dble(s2)*c /); wt(idx) = w
-      end do
-    end do
-  end subroutine leb_oh2
-
-  subroutine leb_oh3(w, idx, xyz, wt)
-    real(8), intent(in)    :: w
-    integer, intent(inout) :: idx
-    real(8), intent(inout) :: xyz(3, *), wt(*)
-    real(8) :: c
-    integer :: s1, s2, s3
-    c = 1.0d0 / sqrt(3.0d0)
-    do s1 = -1, 1, 2
-      do s2 = -1, 1, 2
-        do s3 = -1, 1, 2
-          idx = idx + 1
-          xyz(:, idx) = (/ dble(s1)*c, dble(s2)*c, dble(s3)*c /)
-          wt(idx) = w
-        end do
-      end do
-    end do
-  end subroutine leb_oh3
-
-  subroutine leb_oh4(a, w, idx, xyz, wt)
-    real(8), intent(in)    :: a, w
-    integer, intent(inout) :: idx
-    real(8), intent(inout) :: xyz(3, *), wt(*)
-    real(8) :: b
-    integer :: s1, s2, s3
-    b = sqrt(max(0.0d0, 1.0d0 - 2.0d0 * a * a))
-    do s1 = -1, 1, 2
-      do s2 = -1, 1, 2
-        do s3 = -1, 1, 2
-          idx = idx + 1; xyz(:, idx) = (/ dble(s1)*a, dble(s2)*a, dble(s3)*b /); wt(idx) = w
-          idx = idx + 1; xyz(:, idx) = (/ dble(s1)*a, dble(s2)*b, dble(s3)*a /); wt(idx) = w
-          idx = idx + 1; xyz(:, idx) = (/ dble(s1)*b, dble(s2)*a, dble(s3)*a /); wt(idx) = w
-        end do
-      end do
-    end do
-  end subroutine leb_oh4
-
-  subroutine leb_oh5(a, b, w, idx, xyz, wt)
-    real(8), intent(in)    :: a, b, w
-    integer, intent(inout) :: idx
-    real(8), intent(inout) :: xyz(3, *), wt(*)
-    real(8) :: c
-    integer :: s1, s2
-    c = sqrt(max(0.0d0, 1.0d0 - a*a - b*b))
-    ! 24-point class with one coordinate zero? Use (a, b, 0) 24-pt O_h orbit!
-    b_unused: block
-      real(8) :: u, v
-      u = a
-      v = sqrt(max(0.0d0, 1.0d0 - u*u))
-      do s1 = -1, 1, 2
-        do s2 = -1, 1, 2
-          idx = idx + 1; xyz(:, idx) = (/ dble(s1)*u, dble(s2)*v, 0.0d0 /); wt(idx) = w
-          idx = idx + 1; xyz(:, idx) = (/ dble(s1)*v, dble(s2)*u, 0.0d0 /); wt(idx) = w
-          idx = idx + 1; xyz(:, idx) = (/ dble(s1)*u, 0.0d0, dble(s2)*v /); wt(idx) = w
-          idx = idx + 1; xyz(:, idx) = (/ dble(s1)*v, 0.0d0, dble(s2)*u /); wt(idx) = w
-          idx = idx + 1; xyz(:, idx) = (/ 0.0d0, dble(s1)*u, dble(s2)*v /); wt(idx) = w
-          idx = idx + 1; xyz(:, idx) = (/ 0.0d0, dble(s1)*v, dble(s2)*u /); wt(idx) = w
-        end do
-      end do
-    end block b_unused
-  end subroutine leb_oh5
-
-  !---------------------------------------------------------------------------
-  ! The rule of the atomic tables: every nucleus needs a density maximum of its
-  ! own within 0.3 bohr (AIM CONVENTIONS.md, K3), and no maximum may belong to
-  ! no nucleus. Both routes give one basin per nucleus, so neither can hold the
-  ! electrons of such a maximum. gap(1,i) is -1 for a centre that needs nothing,
-  ! else the distance to the nearest maximum (-2 when none is known), followed
-  ! by its position; extra(:,j) is position and density of a maximum at no
-  ! nucleus
+  ! The rule of the atomic table: every nucleus needs a density maximum of its
+  ! own within 0.3 bohr (AIM CONVENTIONS.md, K3). A maximum at no nucleus gets
+  ! a basin of its own and is only named here. gap(1,i) is -1 for a centre that
+  ! needs nothing, else the distance to the nearest maximum (-2 when none is
+  ! known), followed by its position; extra(:,j) is position and density of a
+  ! maximum at no nucleus
   !---------------------------------------------------------------------------
   subroutine aim_print_refusal(lupri, n_missing, gap, n_extra, extra)
     integer, intent(in) :: lupri, n_missing, n_extra
     real(8), intent(in) :: gap(4, n_nuc), extra(4, MAX_EXTRA_AIM)
     integer :: i, j
-    character(len=40) :: pointer_text
 
     write(lupri, '(/A,I0,A)') '@  AIM REFUSED (status ', AIM_STATUS_REFUSED, &
       '): no atomic basins for this wavefunction.'
@@ -955,180 +805,28 @@ contains
     end do
     if (n_extra > MAX_EXTRA_AIM) write(lupri, '(A,I0,A)') '@  AIM ... and ', n_extra - MAX_EXTRA_AIM, &
       ' more maxima at no nucleus.'
-    pointer_text = 'on the exported WFX file'
-    if (.not. laim_wfx) pointer_text = 'on a WFX export (without .NOWFX)'
     write(lupri, '(A)') '@  AIM No atomic table is given.'
-    if (n_missing > 0) write(lupri, '(A,A,A)') '@  AIM `aim run` ', trim(pointer_text), &
+    if (n_missing > 0) write(lupri, '(A,A,A)') '@  AIM `aim run` ', trim(aim_run_target()), &
       ' reports the multinuclear basin.'
-    if (n_extra > 0) write(lupri, '(A,A,A)') '@  AIM `aim run` ', trim(pointer_text), &
-      ' gives such a maximum a basin of its own.'
+    if (n_extra > 0) write(lupri, '(A/A)') &
+      '@  AIM libaim 1.2.0''s `aim run` gives a maximum at no nucleus a basin of its own,', &
+      '@  AIM except for some very weak ones.'
   end subroutine aim_print_refusal
 
-  ! dr = -H^(-1) g where H is negative definite (Sylvester's criterion on -H)
-  subroutine aim_newton_step(g, h, dr, negdef)
-    real(8), intent(in)  :: g(3), h(3, 3)
-    real(8), intent(out) :: dr(3)
-    logical, intent(out) :: negdef
-    real(8) :: a(3, 3), c11, c12, c13, c22, c23, c33, det
+  ! where `aim run` finds this wavefunction
+  function aim_run_target() result(text)
+    character(len=40) :: text
 
-    a = -h
-    c11 = a(2,2)*a(3,3) - a(2,3)*a(2,3)
-    c12 = a(1,3)*a(2,3) - a(1,2)*a(3,3)
-    c13 = a(1,2)*a(2,3) - a(1,3)*a(2,2)
-    c22 = a(1,1)*a(3,3) - a(1,3)*a(1,3)
-    c23 = a(1,2)*a(1,3) - a(1,1)*a(2,3)
-    c33 = a(1,1)*a(2,2) - a(1,2)*a(1,2)
-    det = a(1,1)*c11 + a(1,2)*c12 + a(1,3)*c13
-    negdef = a(1,1) > 0.0d0 .and. c33 > 0.0d0 .and. det > 0.0d0
-    dr = 0.0d0
-    if (negdef) dr = [c11*g(1) + c12*g(2) + c13*g(3), &
-                      c12*g(1) + c22*g(2) + c23*g(3), &
-                      c13*g(1) + c23*g(2) + c33*g(3)] / det
-  end subroutine aim_newton_step
-
-  !---------------------------------------------------------------------------
-  ! Where steepest ascent of the density leads from r_start. is_max: a maximum
-  ! (Hessian negative definite, Newton step below 1d-4 bohr) of at least 1d-10,
-  ! the density floor of the critical-point search of libaim
-  !---------------------------------------------------------------------------
-  subroutine aim_ascend(r_start, norbt, c_prim, d_sym, r_top, rho_top, is_max)
-    real(8), intent(in)  :: r_start(3), c_prim(n_prim, norbt), d_sym(norbt, norbt)
-    integer, intent(in)  :: norbt
-    real(8), intent(out) :: r_top(3), rho_top
-    logical, intent(out) :: is_max
-
-    integer :: it, ib
-    real(8) :: r(3), r_new(3), rho, rho_new, g(3), h(3, 3), g_new(3), h_new(3, 3)
-    real(8) :: lap, gk, kk, dr(3), trust
-    logical :: negdef
-
-    r = r_start
-    call eval_rho_jet(r, norbt, c_prim, d_sym, .true., rho, g, h, lap, gk, kk)
-    trust = 0.1d0
-    do it = 1, 2000
-      call aim_newton_step(g, h, dr, negdef)
-      if (negdef) then
-        if (norm2(dr) < 1.0d-8) exit
-      else
-        if (norm2(g) <= 0.0d0) exit
-        dr = trust * g / norm2(g)
-      end if
-      if (norm2(dr) > trust) dr = dr * (trust / norm2(dr))
-      ! shorten the step until it goes uphill
-      do ib = 1, 50
-        r_new = r + dr
-        call eval_rho_jet(r_new, norbt, c_prim, d_sym, .true., rho_new, g_new, h_new, lap, gk, kk)
-        if (rho_new > rho) exit
-        dr = 0.5d0 * dr
-      end do
-      if (.not. rho_new > rho) exit
-      trust = min(0.2d0, 2.0d0 * norm2(dr))
-      r = r_new
-      rho = rho_new
-      g = g_new
-      h = h_new
-    end do
-    r_top = r
-    rho_top = rho
-    call aim_newton_step(g, h, dr, negdef)
-    is_max = negdef .and. norm2(dr) < 1.0d-4 .and. rho >= 1.0d-10
-  end subroutine aim_ascend
-
-  !---------------------------------------------------------------------------
-  ! The rule without the critical-point search: ascent from every nucleus and
-  ! from every ghost centre finds their maxima. A maximum at no nucleus that no
-  ! such ascent reaches is not seen
-  !---------------------------------------------------------------------------
-  subroutine aim_ascent_maxima(norbt, c_prim, d_sym, n_missing, gap, n_extra, extra)
-    real(8), intent(in)  :: c_prim(n_prim, norbt), d_sym(norbt, norbt)
-    integer, intent(in)  :: norbt
-    integer, intent(out) :: n_missing, n_extra
-    real(8), intent(out) :: gap(4, n_nuc), extra(4, MAX_EXTRA_AIM)
-
-    real(8) :: top(4, n_nuc), r(3), rho, d, best
-    logical :: is_max, owns(n_nuc), owned(n_nuc)
-    integer :: i, j, n_top, best_a, best_j
-
-    n_top = 0
-    do i = 1, n_nuc
-      if (.not. nuc_is_nucleus(i) .and. nuc_chg(i) /= 0.0d0) cycle
-      call aim_ascend(nuc_xyz(:, i), norbt, c_prim, d_sym, r, rho, is_max)
-      if (.not. is_max) cycle
-      do j = 1, n_top
-        if (norm2(top(1:3, j) - r) < 1.0d-3) exit
-      end do
-      if (j <= n_top) cycle
-      n_top = n_top + 1
-      top(1:3, n_top) = r
-      top(4, n_top) = rho
-    end do
-
-    ! nuclei and maxima one to one, nearest pair first
-    owns = .false.
-    owned = .false.
-    do
-      best = 0.3d0
-      best_a = 0
-      best_j = 0
-      do i = 1, n_nuc
-        if (owns(i) .or. .not. nuc_is_nucleus(i) .or. nuc_ncore(i) > 0) cycle
-        do j = 1, n_top
-          if (owned(j)) cycle
-          d = norm2(top(1:3, j) - nuc_xyz(:, i))
-          if (d <= best) then
-            best = d
-            best_a = i
-            best_j = j
-          end if
-        end do
-      end do
-      if (best_a == 0) exit
-      owns(best_a) = .true.
-      owned(best_j) = .true.
-    end do
-
-    n_missing = 0
-    do i = 1, n_nuc
-      gap(:, i) = [-1.0d0, 0.0d0, 0.0d0, 0.0d0]
-      if (owns(i) .or. .not. nuc_is_nucleus(i) .or. nuc_ncore(i) > 0) cycle
-      n_missing = n_missing + 1
-      gap(1, i) = -2.0d0
-      do j = 1, n_top
-        d = norm2(top(1:3, j) - nuc_xyz(:, i))
-        if (gap(1, i) < 0.0d0 .or. d < gap(1, i)) gap(:, i) = [d, top(1:3, j)]
-      end do
-    end do
-    n_extra = 0
-    do j = 1, n_top
-      if (owned(j) .or. in_replaced_core_shell(top(1:3, j))) cycle
-      n_extra = n_extra + 1
-      if (n_extra <= MAX_EXTRA_AIM) extra(:, n_extra) = top(:, j)
-    end do
-  end subroutine aim_ascent_maxima
-
-  ! Whether r lies within min(2.2, 0.48 d) bohr of a nucleus whose core was
-  ! replaced, d the distance to the nearest other nucleus
-  logical function in_replaced_core_shell(r) result(inside)
-    real(8), intent(in) :: r(3)
-    real(8) :: radius
-    integer :: a, b
-
-    inside = .false.
-    do a = 1, n_nuc
-      if (nuc_ncore(a) <= 0 .or. .not. nuc_is_nucleus(a)) cycle
-      radius = 2.2d0
-      do b = 1, n_nuc
-        if (b /= a .and. nuc_is_nucleus(b)) radius = min(radius, 0.48d0 * norm2(nuc_xyz(:, a) - nuc_xyz(:, b)))
-      end do
-      if (norm2(r - nuc_xyz(:, a)) <= radius) inside = .true.
-    end do
-  end function in_replaced_core_shell
+    text = 'on the exported WFX file'
+    if (.not. laim_wfx) text = 'on a WFX export (without .NOWFX)'
+  end function aim_run_target
 
 #ifdef VAR_AIM_DIRECT
   ! The primitive basis, density and nuclear frame as a libaim wavefunction
-  subroutine aim_build_raw_wfn(norbt, c_prim, d_target, wfn, oerr_c, st_c)
+  subroutine aim_build_raw_wfn(norbt, c_prim, d_target, all_charges, wfn, oerr_c, st_c)
     integer, intent(in) :: norbt
     real(8), intent(in) :: c_prim(n_prim, norbt), d_target(norbt, norbt)
+    logical, intent(in) :: all_charges   ! else a centre that is no nucleus has charge 0
     type(c_ptr), intent(out) :: wfn
     real(c_double), intent(out) :: oerr_c
     integer(c_int32_t), intent(out) :: st_c
@@ -1145,6 +843,7 @@ contains
              c_prim_c(norbt * n_prim), rdm1_mo_c(norbt * norbt))
     do i = 1, n_nuc
       z_c(i) = nuc_chg(i)
+      if (.not. all_charges .and. .not. nuc_is_nucleus(i)) z_c(i) = 0.0d0
       xyz_c(3*(i - 1) + 1) = nuc_xyz(1, i)
       xyz_c(3*(i - 1) + 2) = nuc_xyz(2, i)
       xyz_c(3*(i - 1) + 3) = nuc_xyz(3, i)
@@ -1204,14 +903,7 @@ contains
     gap(:, 1:n_nuc) = gap_c(:, 1:n_nuc)
     extra = extra_c
   end subroutine aim_search_maxima
-#endif
 
-  ! Whether the program replaced a core on some nucleus
-  logical function aim_cores_replaced()
-    aim_cores_replaced = any(nuc_ncore(1:n_nuc) > 0 .and. nuc_is_nucleus(1:n_nuc))
-  end function aim_cores_replaced
-
-#ifdef VAR_AIM_DIRECT
   ! The shell test of the replaced cores (aim_host_basins.c), before anything
   ! is integrated: true when a shell is missing, with the refusal written; else
   ! the shallowest shell of each replaced core is printed
@@ -1280,308 +972,50 @@ contains
     write(lupri, '(A)') '@  AIM Use an all-electron calculation (AIM-III).'
   end function aim_flux_refused
 
-  ! The same for the grid route, whose table has no L: the library's basins of
-  ! this density tell, and a sentence when they did not converge
-  logical function aim_library_flux_refused(ctx, wfn, lupri) result(refused)
+  ! One basin per nucleus, for a molecule with a replaced core: the rows of
+  ! libaim in the order of the centres. A centre that is no nucleus keeps a row
+  ! only if its basin holds electrons
+  integer(c_int32_t) function aim_rows_by_nucleus(ctx, wfn, rows, row_atom, report, summary, n_unconv) result(rc)
     type(c_ptr), intent(in) :: ctx, wfn
-    integer, intent(in) :: lupri
+    type(aim_atom_result_t), intent(out) :: rows(n_nuc)
+    integer(c_int32_t), intent(out) :: row_atom(n_nuc), n_unconv
+    real(c_double), intent(out) :: report(9, n_nuc), summary(3)
 
-    type(aim_atom_result_t), allocatable :: atoms(:)
-    real(c_double), allocatable :: report_c(:, :)
-    real(c_double) :: z_c(n_nuc), xyz_c(3 * n_nuc), summary_c(4)
-    integer(c_int32_t) :: rc_c, n_unique_c, n_unconv_c
+    real(c_double) :: z_c(n_nuc), xyz_c(3 * n_nuc), summary4(4)
+    integer(c_int32_t) :: n_unique
     integer :: i
 
     do i = 1, n_nuc
       z_c(i) = nuc_chg(i)
       xyz_c(3*i - 2:3*i) = nuc_xyz(1:3, i)
     end do
-    allocate(atoms(n_nuc), report_c(9, n_nuc))
-    rc_c = aim_host_integrate_basins(ctx, wfn, z_c, xyz_c, 0_c_int32_t, AIM_SYM_MAXIMAL, 1_c_int32_t, atoms, &
-                                     n_unique_c, c_null_ptr, summary_c, report_c, n_unconv_c)
-    if (rc_c /= AIM_OK) call quit('**AIM: the basin integration for the zero-flux test failed')
-    refused = aim_flux_refused(atoms, lupri)
-    if (.not. refused .and. n_unconv_c > 0) call aim_print_unverified(lupri)
-    deallocate(atoms, report_c)
-  end function aim_library_flux_refused
+    rc = aim_host_integrate_basins(ctx, wfn, z_c, xyz_c, 0_c_int32_t, AIM_SYM_MAXIMAL, 1_c_int32_t, rows, &
+                                   n_unique, c_null_ptr, summary4, report, n_unconv)
+    summary = [summary4(1), summary4(2), summary4(4)]
+    do i = 1, n_nuc
+      row_atom(i) = int(i, c_int32_t)
+      if (.not. nuc_is_nucleus(i)) row_atom(i) = merge(0_c_int32_t, -1_c_int32_t, abs(rows(i)%N) > 1.0d-6)
+      rows(i)%V_BIE = ieee_value(1.0d0, ieee_quiet_nan)
+      rows(i)%E_BIE = ieee_value(1.0d0, ieee_quiet_nan)
+    end do
+  end function aim_rows_by_nucleus
 #endif
+
+  ! Whether the program replaced a core on some nucleus, and whether some
+  ! centre has a pseudopotential at all
+  logical function aim_cores_replaced()
+    aim_cores_replaced = any(nuc_ncore(1:n_nuc) > 0 .and. nuc_is_nucleus(1:n_nuc))
+  end function aim_cores_replaced
+
+  logical function aim_has_pseudopotential()
+    aim_has_pseudopotential = any(nuc_has_ecp(1:n_nuc))
+  end function aim_has_pseudopotential
 
   subroutine aim_print_unverified(lupri)
     integer, intent(in) :: lupri
     write(lupri, '(/A)') '@  AIM The library could not verify the region around a replaced core; compare the sum&
       & of N with the number of electrons.'
   end subroutine aim_print_unverified
-
-  !---------------------------------------------------------------------------
-  ! The rule for a run of the grid route alone (the .DIRECT route applies it
-  ! itself): by the critical-point search where libaim is linked, else by
-  ! ascent. Silent when the table can be given
-  !---------------------------------------------------------------------------
-  subroutine aim_grid_verdict(norbt, c_prim, d_sym, lupri, refused)
-    integer, intent(in)  :: norbt, lupri
-    real(8), intent(in)  :: c_prim(n_prim, norbt), d_sym(norbt, norbt)
-    logical, intent(out) :: refused
-
-    integer :: n_missing, n_extra
-    real(8) :: gap(4, n_nuc), extra(4, MAX_EXTRA_AIM)
-    logical :: searched
-#ifdef VAR_AIM_DIRECT
-    type(c_ptr) :: ctx, wfn
-    real(c_double) :: oerr_c
-    integer(c_int32_t) :: st_c, n_cps_c, nbrc_c(4), euler_c
-    type(aim_cp_t), allocatable :: cps(:)
-#endif
-
-    searched = .false.
-    refused = .false.
-#ifdef VAR_AIM_DIRECT
-    ctx = aim_ctx_create(AIM_EXEC_OSTHREAD, int(aim_nthreads, c_int32_t))
-    if (c_associated(ctx)) then
-      call aim_build_raw_wfn(norbt, c_prim, d_sym, wfn, oerr_c, st_c)
-      if (c_associated(wfn) .and. st_c == AIM_OK) then
-        if (aim_cores_replaced()) refused = aim_shell_refused(ctx, wfn, lupri)
-        if (.not. refused) then
-          allocate(cps(max(256, 32 * n_nuc + 64)))
-          n_cps_c = aim_find_critical_points(ctx, wfn, int(size(cps), c_int32_t), cps, nbrc_c, euler_c)
-          if (n_cps_c >= 0) then
-            call aim_search_maxima(n_cps_c, cps, n_missing, gap, n_extra, extra)
-            searched = .true.
-            refused = n_missing > 0 .or. n_extra > 0
-            if (refused) call aim_print_refusal(lupri, n_missing, gap, n_extra, extra)
-            if (.not. refused .and. aim_cores_replaced()) refused = aim_library_flux_refused(ctx, wfn, lupri)
-          end if
-          deallocate(cps)
-        end if
-      end if
-      if (c_associated(wfn)) call aim_wfn_destroy(wfn)
-      call aim_ctx_destroy(ctx)
-    end if
-#endif
-    if (searched .or. refused) return
-    if (aim_cores_replaced()) then
-      ! without the library neither the shells nor the surfaces can be tested
-      refused = .true.
-      write(lupri, '(/A,I0,A)') '@  AIM REFUSED (status ', AIM_STATUS_REFUSED, &
-        '): no atomic basins for this wavefunction.'
-#ifdef VAR_AIM_DIRECT
-      write(lupri, '(A)') '@  AIM No atomic table: a core is replaced by a pseudopotential, and libaim could not&
-        & check the valence density for the molecule''s basins.'
-#else
-      write(lupri, '(A)') '@  AIM No atomic table: a core is replaced by a pseudopotential, and without libaim&
-        & (ENABLE_AIM_DIRECT) the valence density cannot be checked for the molecule''s basins.'
-      write(lupri, '(A)') '@  AIM Use an all-electron calculation (AIM-III).'
-#endif
-      return
-    end if
-    call aim_ascent_maxima(norbt, c_prim, d_sym, n_missing, gap, n_extra, extra)
-    refused = n_missing > 0 .or. n_extra > 0
-    if (refused) call aim_print_refusal(lupri, n_missing, gap, n_extra, extra)
-  end subroutine aim_grid_verdict
-
-  !---------------------------------------------------------------------------
-  ! Assign 3D point r_in to its AIM nuclear attractor via RK2 steepest ascent
-  !---------------------------------------------------------------------------
-  integer function trace_aim_attractor(r_in, norbt, c_prim, d_sym) result(iattr)
-    real(8), intent(in) :: r_in(3), c_prim(n_prim, norbt), d_sym(norbt, norbt)
-    integer, intent(in) :: norbt
-
-    integer :: ia, step, nearest_a
-    real(8) :: r_cur(3), r_mid(3), rho, grho(3), h_dum(3, 3), lap, gk, kk
-    real(8) :: gnorm, dt, d_cur, d_min
-
-    aim_trace_fallback = .false.
-    ! Fast check if already inside inner nuclear trust sphere (0.35 Bohr)
-    d_min = 1.0d99
-    nearest_a = 1
-    do ia = 1, n_nuc
-      if (.not. nuc_is_nucleus(ia)) cycle
-      d_cur = sqrt(sum((r_in - nuc_xyz(:, ia))**2))
-      if (d_cur < d_min) then
-        d_min = d_cur
-        nearest_a = ia
-      end if
-    end do
-    if (d_min <= 0.35d0 .or. count(nuc_is_nucleus(1:n_nuc)) == 1) then
-      iattr = nearest_a
-      return
-    end if
-
-    r_cur = r_in
-    dt    = 0.12d0
-    do step = 1, 90
-      do ia = 1, n_nuc
-        if (.not. nuc_is_nucleus(ia)) cycle
-        if (sum((r_cur - nuc_xyz(:, ia))**2) <= 0.1225d0) then
-          iattr = ia
-          return
-        end if
-      end do
-      call eval_rho_jet(r_cur, norbt, c_prim, d_sym, .false., &
-                        rho, grho, h_dum, lap, gk, kk)
-      gnorm = sqrt(sum(grho * grho))
-      if (abs(rho) < 1.0d-12 .or. gnorm < 1.0d-12) exit
-
-      r_mid = r_cur + 0.5d0 * dt * (grho / gnorm)
-      call eval_rho_jet(r_mid, norbt, c_prim, d_sym, .false., &
-                        rho, grho, h_dum, lap, gk, kk)
-      gnorm = sqrt(sum(grho * grho))
-      if (gnorm < 1.0d-12) exit
-      r_cur = r_cur + dt * (grho / gnorm)
-    end do
-
-    ! Not captured (90 steps used, or rho or grad rho vanished): assign to the
-    ! closest nucleus at termination and flag it, so the caller can report it
-    aim_trace_fallback = .true.
-    d_min = 1.0d99
-    iattr = nearest_a
-    do ia = 1, n_nuc
-      if (.not. nuc_is_nucleus(ia)) cycle
-      d_cur = sum((r_cur - nuc_xyz(:, ia))**2)
-      if (d_cur < d_min) then
-        d_min = d_cur
-        iattr = ia
-      end if
-    end do
-  end function trace_aim_attractor
-
-  !---------------------------------------------------------------------------
-  ! Becke multicenter partition weight w_ic(r_pt)
-  !---------------------------------------------------------------------------
-  pure real(8) function becke_weight(ic, r_pt) result(w_ic)
-    integer, intent(in) :: ic
-    real(8), intent(in) :: r_pt(3)
-    integer :: ia, ib
-    real(8) :: p_atom(MAX_NUC_AIM), ra, rb, rab, mu, s_val
-
-    if (n_nuc == 1) then
-      w_ic = 1.0d0
-      return
-    end if
-
-    p_atom(1:n_nuc) = 1.0d0
-    do ia = 1, n_nuc
-      ra = sqrt(sum((r_pt - nuc_xyz(:, ia))**2))
-      do ib = ia + 1, n_nuc
-        rb  = sqrt(sum((r_pt - nuc_xyz(:, ib))**2))
-        rab = sqrt(sum((nuc_xyz(:, ia) - nuc_xyz(:, ib))**2))
-        if (rab < 1.0d-10) cycle
-        mu = (ra - rb) / rab
-        ! 3-iter Becke polynomial f(x) = 1.5 x - 0.5 x^3
-        mu = 1.5d0 * mu - 0.5d0 * mu*mu*mu
-        mu = 1.5d0 * mu - 0.5d0 * mu*mu*mu
-        mu = 1.5d0 * mu - 0.5d0 * mu*mu*mu
-        s_val = 0.5d0 * (1.0d0 - mu)
-        p_atom(ia) = p_atom(ia) * s_val
-        p_atom(ib) = p_atom(ib) * (1.0d0 - s_val)
-      end do
-    end do
-    w_ic = p_atom(ic) / max(sum(p_atom(1:n_nuc)), 1.0d-30)
-  end function becke_weight
-
-  !---------------------------------------------------------------------------
-  ! Integrate AIM Zero-Flux Atomic Basins Omega_A (A = 1..n_nuc)
-  !---------------------------------------------------------------------------
-  subroutine integrate_aim_basins(norbt, c_prim, d_sym, n_pop, q_net, &
-                                    dip_basin, g_basin, k_basin, gk_diff, lupri)
-    integer, intent(in)  :: norbt, lupri
-    real(8), intent(in)  :: c_prim(n_prim, norbt), d_sym(norbt, norbt)
-    real(8), intent(out) :: n_pop(n_nuc), q_net(n_nuc), dip_basin(3, n_nuc)
-    real(8), intent(out) :: g_basin(n_nuc), k_basin(n_nuc), gk_diff(n_nuc)
-
-    integer :: nleb, ic, irad, ileb, iattr, n_pts, n_fb
-    real(8), parameter :: pi_val = 3.14159265358979323846d0
-    real(8) :: xyz_leb(3, 256), w_leb(256), pop_fb
-    real(8) :: rm, x_cheb, r_val, dr_dx, dx_w, w_rad, w_b, w_tot
-    real(8) :: r_pt(3), rho, grho(3), hrho(3, 3), lap, gk, kk
-
-    n_pop     = 0.0d0
-    q_net     = 0.0d0
-    dip_basin = 0.0d0
-    g_basin   = 0.0d0
-    k_basin   = 0.0d0
-    gk_diff   = 0.0d0
-    n_pts     = 0
-    n_fb      = 0
-    pop_fb    = 0.0d0
-
-    call build_lebedev_grid(aim_nleb, nleb, xyz_leb, w_leb)
-    if (nleb /= aim_nleb) then
-      ! only two angular grids exist; the requested size is not used
-      write(lupri, '(/A,I6,A,I4,A/A)') '@  NOTE: .GRID angular size', aim_nleb, &
-        ' replaced by the', nleb, '-point angular grid', &
-        '@        (only the 50-point Lebedev grid (N_ang <= 60) and the 242-point product grid exist).'
-    end if
-
-    do ic = 1, n_nuc
-      if (nuc_z(ic) <= 1) then
-        rm = 0.85d0
-      else
-        rm = 0.90d0 / sqrt(dble(nuc_z(ic)))
-      end if
-
-      do irad = 1, aim_nrad
-        ! Gauss-Chebyshev 2nd-kind radial grid on (-1, 1) -> (0, inf)
-        x_cheb = cos(dble(irad) * pi_val / dble(aim_nrad + 1))
-        dx_w   = (pi_val / dble(aim_nrad + 1)) * sin(dble(irad) * pi_val / dble(aim_nrad + 1))
-        r_val  = rm * (1.0d0 + x_cheb) / max(1.0d0 - x_cheb, 1.0d-14)
-        if (r_val > 18.0d0) cycle
-        dr_dx  = 2.0d0 * rm / max((1.0d0 - x_cheb)**2, 1.0d-28)
-        w_rad  = r_val * r_val * dr_dx * dx_w
-
-        do ileb = 1, nleb
-          r_pt = nuc_xyz(:, ic) + r_val * xyz_leb(:, ileb)
-          w_b  = becke_weight(ic, r_pt)
-          if (w_b < 1.0d-10) cycle
-          w_tot = w_rad * w_leb(ileb) * w_b
-
-          call eval_rho_jet(r_pt, norbt, c_prim, d_sym, .true., &
-                            rho, grho, hrho, lap, gk, kk)
-          if (abs(rho) * w_tot < 1.0d-13) cycle
-
-          iattr = trace_aim_attractor(r_pt, norbt, c_prim, d_sym)
-          n_pts = n_pts + 1
-          if (aim_trace_fallback) then
-            n_fb   = n_fb + 1
-            pop_fb = pop_fb + w_tot * rho
-          end if
-          n_pop(iattr)        = n_pop(iattr) + w_tot * rho
-          dip_basin(:, iattr) = dip_basin(:, iattr) - w_tot * rho * (r_pt - nuc_xyz(:, iattr))
-          g_basin(iattr)      = g_basin(iattr) + w_tot * gk
-          k_basin(iattr)      = k_basin(iattr) + w_tot * kk
-          gk_diff(iattr)      = gk_diff(iattr) + 0.25d0 * w_tot * lap
-        end do
-      end do
-    end do
-
-    do ic = 1, n_nuc
-      q_net(ic) = 0.0d0
-      if (nuc_is_nucleus(ic)) q_net(ic) = nuc_chg(ic) - n_pop(ic)
-    end do
-
-    write(lupri, '(/A,I3,A,I3,A)') &
-      '@  AIM Zero-Flux Atomic Basin Properties (N_rad=', aim_nrad, &
-      ', N_leb=', nleb, '):'
-    write(lupri, '(A)') &
-      '@  Atom    N(Omega_A)      Q(Omega_A)      M_1z(Omega_A)    G(Omega_A)     G(A)-K(A)'
-    do ic = 1, n_nuc
-      if (nuc_is_nucleus(ic)) then
-        write(lupri, '(A,I3,1X,A4,5F15.8)') &
-          '@', ic, nuc_nam(ic)(1:4), n_pop(ic), q_net(ic), &
-          dip_basin(3, ic), g_basin(ic), gk_diff(ic)
-      else if (nuc_chg(ic) == 0.0d0) then
-        write(lupri, '(A,I3,1X,A4,A)') '@', ic, nuc_nam(ic)(1:4), '    ghost, no basin'
-      else
-        write(lupri, '(A,I3,1X,A4,A)') '@', ic, nuc_nam(ic)(1:4), '    point charge, no basin'
-      end if
-    end do
-    write(lupri, '(A,F16.8,A,F16.8)') &
-      '@  Sum_A N(Omega_A) =', sum(n_pop), '   Sum_A Q(Omega_A) =', sum(q_net)
-    if (n_fb > 0) then
-      write(lupri, '(A,I8,A,I8,A/A,F14.8,A)') '@  NOTE:', n_fb, ' of', n_pts, &
-        ' grid points were not captured by a nucleus along the gradient path', &
-        '@        and were assigned to the nearest nucleus (they carry', pop_fb, ' electrons).'
-    end if
-  end subroutine integrate_aim_basins
 
   !---------------------------------------------------------------------------
   ! Helper to write formatted arrays in 5-per-line WFX scientific notation
@@ -1786,15 +1220,16 @@ contains
 
 #ifdef VAR_AIM_DIRECT
   !---------------------------------------------------------------------------
-  ! Execute ISO C17 AIM topology + zero-flux basin + 3D punctured-Maxwell basin interaction energies (BIE)
-  ! directly in memory via aim_wfn_create_raw_prims + aim_wfn_set_active_2rdm
-  ! (even when .NOWFX is active; optionally cross-checks DALTON.wfx roundtrip).
+  ! The atomic table of libaim, computed in memory (also under .NOWFX): the
+  ! critical points, then one zero-flux basin for every density maximum
+  ! (aim_host_density_basins), with 3D punctured-Maxwell basin interaction
+  ! energies (BIE) under .DIRECT/.BIE3D, which also compare the table with a
+  ! re-read of the .wfx file.
   !---------------------------------------------------------------------------
   subroutine run_inmemory_aim_bie(norbt, c_prim, d_target, n_elec, e_tot_ref, &
                                   has_2rdm, n_inact_q, inact_idx_1b, &
-                                  n_act_q, act_idx_1b, p2_chem_4d, lupri, refused)
+                                  n_act_q, act_idx_1b, p2_chem_4d, lupri)
     integer, intent(in) :: norbt, n_elec, n_inact_q, n_act_q, lupri
-    logical, intent(out) :: refused
     real(8), intent(in) :: c_prim(n_prim, norbt), d_target(norbt, norbt), e_tot_ref
     logical, intent(in) :: has_2rdm
     integer, intent(in) :: inact_idx_1b(max(1, n_inact_q)), act_idx_1b(max(1, n_act_q))
@@ -1802,36 +1237,42 @@ contains
                                       max(1, n_act_q), max(1, n_act_q))
 
     type(c_ptr) :: ctx, wfn_mem, wfn_wfx, inact_ptr
-    integer(c_int32_t) :: st_c, rc_c, do_bie_c, n_cps_c, nbrc_c(4), euler_c
+    integer(c_int32_t) :: st_c, rc_c, rc_basin_c, do_bie_c, n_cps_c, nbrc_c(4), euler_c
+    integer(c_int32_t) :: fmt_wfx_c, rep_wfx_c, st_wfx_c
+    integer(c_int32_t) :: max_rows_c, n_rows_c, n_rows_wfx_c, flags_c, flags_wfx_c
+    integer(c_int32_t) :: n_unconv_c, n_unconv_wfx_c, rc_cmp_c
     integer :: n_missing, n_extra
     real(8) :: gap(4, n_nuc), extra(4, MAX_EXTRA_AIM)
-    integer(c_int32_t) :: fmt_wfx_c, rep_wfx_c, st_wfx_c
-    real(c_double)     :: oerr_c, oerr_wfx_c, summary_c(4), summary_wfx_c(4)
-    real(c_double),     allocatable         :: report_c(:,:), report_wfx_c(:,:)
-    integer(c_int32_t) :: n_unique_c, n_unconv_c, n_unconv_wfx_c, rc_basin_c
-    logical :: with_bie
+    real(c_double) :: oerr_c, oerr_wfx_c, summary_c(3), summary_wfx_c(3)
 
-    real(c_double),     allocatable         :: z_c(:), xyz_c(:)
+    real(c_double),     allocatable         :: report_c(:,:), report_wfx_c(:,:), xyz_c(:)
+    integer(c_int32_t), allocatable         :: anum_c(:), row_atom_c(:), row_atom_wfx_c(:)
     integer(c_int32_t), allocatable, target :: inact0_c(:), act0_c(:)
     real(c_double),     allocatable, target :: c_prim_c(:)
     real(c_double),     allocatable, target :: d1_act_c(:), p2_act_c(:)
-    type(aim_atom_result_t), allocatable    :: atoms_mem(:), atoms_wfx(:)
+    type(aim_atom_result_t), allocatable    :: rows(:), rows_wfx(:)
     type(aim_cp_t),          allocatable    :: cps_mem(:)
 
-    integer :: i, j, k, l, idx
-    real(8) :: sum_n, sum_q, sum_g, sum_v_bie, sum_e_bie, ellip_cp
+    integer :: i, j, k, l, r, s, idx
+    logical :: do_bie, matched_all, by_nucleus, refused
+    real(8) :: sum_n, sum_q, sum_g, sum_v_bie, sum_e_bie, ellip_cp, rho_max
     real(8) :: max_dn_wfx, max_debie_wfx, tr_p2
     character(len=20) :: fmt_label
+    character(len=6) :: label
 
-    refused = .false.
-    allocate(z_c(n_nuc), xyz_c(3 * n_nuc), c_prim_c(norbt * n_prim), &
-             atoms_mem(n_nuc), cps_mem(max(256, 32 * n_nuc + 64)))
+    ! With a replaced core the library has one basin per nucleus (aim_host_basins.c). No interaction energies beside
+    ! a pseudopotential, whatever it replaces: its one-electron operator is not in the basin partition (HF with an ECP
+    ! on F: their sum is 1.4 hartree below the total energy)
+    by_nucleus = aim_cores_replaced()
+    do_bie = laim_direct .and. laim_bie3d .and. .not. aim_has_pseudopotential()
+    do_bie_c = merge(1_c_int32_t, 0_c_int32_t, do_bie)
+    allocate(anum_c(n_nuc), xyz_c(3 * n_nuc), c_prim_c(norbt * n_prim), &
+             cps_mem(max(256, 32 * n_nuc + 64)))
 
     do i = 1, n_nuc
-      z_c(i) = nuc_chg(i)
-      xyz_c(3*(i - 1) + 1) = nuc_xyz(1, i)
-      xyz_c(3*(i - 1) + 2) = nuc_xyz(2, i)
-      xyz_c(3*(i - 1) + 3) = nuc_xyz(3, i)
+      anum_c(i) = 0_c_int32_t
+      if (nuc_is_nucleus(i)) anum_c(i) = int(max(1, nuc_z(i)), c_int32_t)
+      xyz_c(3*i - 2:3*i) = nuc_xyz(1:3, i)
     end do
 
     ! the active 2-RDM is given with the orbitals in this order
@@ -1843,20 +1284,21 @@ contains
 
     ctx = aim_ctx_create(AIM_EXEC_OSTHREAD, int(aim_nthreads, c_int32_t))
     if (.not. c_associated(ctx)) then
-      call quit('**AIM .DIRECT: aim_ctx_create failed')
+      call aim_no_table(lupri, 'aim_ctx_create failed', 0_c_int32_t)
+      return
     end if
 
-    call aim_build_raw_wfn(norbt, c_prim, d_target, wfn_mem, oerr_c, st_c)
+    ! The interaction energies need every charge as a source of the potential; without them a point charge is no
+    ! nucleus for the library either.
+    call aim_build_raw_wfn(norbt, c_prim, d_target, do_bie, wfn_mem, oerr_c, st_c)
     if (.not. c_associated(wfn_mem) .or. st_c /= AIM_OK) then
       call aim_ctx_destroy(ctx)
-      write(lupri, '(/A,I6,A,1P,D14.5)') &
-        ' **AIM .DIRECT ERROR: aim_wfn_create_raw_prims failed, status =', &
-        st_c, ' ortho_err =', oerr_c
-      call quit('**AIM .DIRECT: aim_wfn_create_raw_prims failed')
+      call aim_no_table(lupri, 'aim_wfn_create_raw_prims failed', st_c)
+      return
     end if
 
     tr_p2 = 0.0d0
-    if (has_2rdm .and. n_act_q > 0) then
+    if (do_bie .and. has_2rdm .and. n_act_q > 0) then
       allocate(inact0_c(max(1, n_inact_q)), act0_c(n_act_q), &
                d1_act_c(n_act_q * n_act_q), p2_act_c(n_act_q**4))
       do i = 1, n_inact_q
@@ -1893,9 +1335,8 @@ contains
       if (rc_c /= AIM_OK) then
         call aim_wfn_destroy(wfn_mem)
         call aim_ctx_destroy(ctx)
-        write(lupri, '(/A,I6)') &
-          ' **AIM .DIRECT ERROR: aim_wfn_set_active_2rdm failed, status =', rc_c
-        call quit('**AIM .DIRECT: aim_wfn_set_active_2rdm failed')
+        call aim_no_table(lupri, 'aim_wfn_set_active_2rdm failed', rc_c)
+        return
       end if
     end if
 
@@ -1907,7 +1348,7 @@ contains
     write(lupri, '(A,1P,D14.5,A,L1)') &
       '@  AIM Raw-Prim Orthonorm. max|C S C^T - I| =', oerr_c, &
       '   Disk-Free(.NOWFX) =', (.not. laim_wfx)
-    if (has_2rdm .and. n_act_q > 0) then
+    if (do_bie .and. has_2rdm .and. n_act_q > 0) then
       write(lupri, '(A,I4,A,I4,A,F16.10)') &
         '@  AIM Active 2-RDM Cumulant: N_inact =', n_inact_q, &
         '   N_act =', n_act_q, '   Tr(P2_act) =', tr_p2
@@ -1924,8 +1365,9 @@ contains
         '@  AIM Topology (n, b, r, c) =', &
         nbrc_c(1), nbrc_c(2), nbrc_c(3), nbrc_c(4), &
         '   Euler (n-b+r-c) =', euler_c
+      ! the BCP section above lists the bond points of a run without .DIRECT
       do i = 1, n_cps_c
-        if (cps_mem(i)%cp_type == AIM_CP_BOND) then
+        if (laim_direct .and. cps_mem(i)%cp_type == AIM_CP_BOND) then
           if (abs(cps_mem(i)%hess_eig(2)) > 1.0d-14) then
             ellip_cp = abs(cps_mem(i)%hess_eig(1) / cps_mem(i)%hess_eig(2) - 1.0d0)
           else
@@ -1941,14 +1383,17 @@ contains
     end if
 
     ! the verdict, before any integration: the shells of replaced cores first
-    if (aim_cores_replaced()) refused = aim_shell_refused(ctx, wfn_mem, lupri)
+    n_extra = 0
+    refused = .false.
+    if (by_nucleus) refused = aim_shell_refused(ctx, wfn_mem, lupri)
     if (.not. refused .and. n_cps_c < 0) then
       write(lupri, '(/A,I0,A)') '@  AIM REFUSED (status ', AIM_STATUS_REFUSED, &
         '): no atomic basins: the maxima cannot be verified without the critical-point search.'
       refused = .true.
     else if (.not. refused) then
+      ! one basin per nucleus cannot hold the electrons of a maximum at no nucleus
       call aim_search_maxima(n_cps_c, cps_mem, n_missing, gap, n_extra, extra)
-      refused = n_missing > 0 .or. n_extra > 0
+      refused = n_missing > 0 .or. (by_nucleus .and. n_extra > 0)
       if (refused) call aim_print_refusal(lupri, n_missing, gap, n_extra, extra)
     end if
     if (refused) then
@@ -1956,93 +1401,140 @@ contains
         ' --------------------------------------------------------------------'
       call aim_wfn_destroy(wfn_mem)
       call aim_ctx_destroy(ctx)
-      deallocate(z_c, xyz_c, c_prim_c, atoms_mem, cps_mem)
       return
     end if
 
-    ! with a replaced core no interaction energies: the pseudopotential's one-electron operator is not in the
-    ! partition, and they would miss it (HF with an ECP on F: their sum is 1.4 hartree below the total energy)
-    with_bie = laim_bie3d .and. .not. aim_cores_replaced()
-    do_bie_c = merge(1_c_int32_t, 0_c_int32_t, with_bie)
-    ! every atom is integrated by itself (no symmetry reuse), to tol_E = 3e-4 hartree,
-    ! keeping each basin's convergence report
-    allocate(report_c(9, n_nuc))
-    rc_c = aim_host_integrate_basins( &
-             ctx, wfn_mem, z_c, xyz_c, &
-             do_bie_c, AIM_SYM_MAXIMAL, 1_c_int32_t, atoms_mem, n_unique_c, &
-             c_null_ptr, summary_c, report_c, n_unconv_c)
+    ! one row for every maximum, and for every point charge inside the basin of another row; with a replaced core one
+    ! row for every centre
+    if (by_nucleus) then
+      max_rows_c = int(n_nuc, c_int32_t)
+      allocate(rows(max_rows_c), row_atom_c(max_rows_c), report_c(9, max_rows_c))
+      rc_c = aim_rows_by_nucleus(ctx, wfn_mem, rows, row_atom_c, report_c, summary_c, n_unconv_c)
+      n_rows_c = max_rows_c
+      flags_c = 0_c_int32_t
+    else
+      max_rows_c = int(n_nuc + n_extra + 16, c_int32_t)
+      allocate(rows(max_rows_c), row_atom_c(max_rows_c), report_c(9, max_rows_c))
+      rc_c = aim_host_density_basins( &
+               ctx, wfn_mem, int(n_nuc, c_int32_t), anum_c, xyz_c, do_bie_c, max_rows_c, &
+               rows, row_atom_c, report_c, n_rows_c, summary_c, flags_c, n_unconv_c)
+    end if
     rc_basin_c = rc_c
+    if (rc_c == AIM_STATUS_REFUSED) then
+      write(lupri, '(/A,I0,A)') '@  AIM REFUSED (status ', AIM_STATUS_REFUSED, &
+        '): the basin integration gave no basin to a nucleus; no atomic table is given.'
+      write(lupri, '(A)') &
+        ' --------------------------------------------------------------------'
+      call aim_wfn_destroy(wfn_mem)
+      call aim_ctx_destroy(ctx)
+      return
+    else if (rc_c /= AIM_OK .and. rc_c /= AIM_ERR_CONVERGE .and. rc_c /= AIM_ERR_UNSUPPORTED) then
+      call aim_wfn_destroy(wfn_mem)
+      call aim_ctx_destroy(ctx)
+      call aim_no_table(lupri, 'basin integration failed', rc_c)
+      return
+    end if
     if (rc_c == AIM_ERR_UNSUPPORTED) then
       write(lupri, '(/A)') '@  AIM WARNING: BIE not available (status -8): the data do not determine the'
       write(lupri, '(A)')  '@  pair density (e.g. fractional occupations without an active 2-RDM); V_BIE, E_BIE are NaN'
-    else if (rc_c /= AIM_OK) then
-      call aim_wfn_destroy(wfn_mem)
-      call aim_ctx_destroy(ctx)
-      write(lupri, '(/A,I6)') &
-        ' **AIM .DIRECT ERROR: basin integration failed, status =', rc_c
-      call quit('**AIM .DIRECT: basin integration failed')
     end if
-
-    if (aim_cores_replaced()) then
-      if (aim_flux_refused(atoms_mem, lupri)) then
-        refused = .true.
+    if (by_nucleus) then
+      if (aim_flux_refused(rows, lupri)) then
         write(lupri, '(A)') &
           ' --------------------------------------------------------------------'
         call aim_wfn_destroy(wfn_mem)
         call aim_ctx_destroy(ctx)
-        deallocate(z_c, xyz_c, c_prim_c, atoms_mem, cps_mem, report_c)
         return
       end if
     end if
 
-    if (with_bie) then
+    if (do_bie) then
       write(lupri, '(/A)') &
         '@  AIM Atomic Basins & 3D Punctured-Maxwell Basin Interaction Energies (au):'
       write(lupri, '(A)') &
         '@  Atom       N(Omega_A)        Q(Omega_A)       M_1z(Omega_A)      G(Omega_A)' // &
         '        L(Omega_A)       V_BIE(Omega_A)     E_BIE(Omega_A)'
-      do i = 1, n_nuc
-        write(lupri, '(A,I3,1X,A4,7F18.10)') &
-          '@', i, nuc_nam(i)(1:4), atoms_mem(i)%N, atoms_mem(i)%q, &
-          atoms_mem(i)%dipole(3), atoms_mem(i)%G, atoms_mem(i)%L, &
-          atoms_mem(i)%V_BIE, atoms_mem(i)%E_BIE
-      end do
     else
       write(lupri, '(/A)') &
         '@  AIM Atomic Basin Properties (au):'
       write(lupri, '(A)') &
         '@  Atom       N(Omega_A)        Q(Omega_A)       M_1z(Omega_A)      G(Omega_A)' // &
         '        K(Omega_A)        L(Omega_A)'
-      do i = 1, n_nuc
-        write(lupri, '(A,I3,1X,A4,6F18.10)') &
-          '@', i, nuc_nam(i)(1:4), atoms_mem(i)%N, atoms_mem(i)%q, &
-          atoms_mem(i)%dipole(3), atoms_mem(i)%G, atoms_mem(i)%K, atoms_mem(i)%L
-      end do
     end if
-    ! a nucleus without an attractor of its own has a row, but no basin (aim_atom_result.host_basin)
+    sum_q = 0.0d0
     do i = 1, n_nuc
-      if (atoms_mem(i)%host_basin > 0) then
-        write(lupri, '(A,I3,1X,A4,A,I3)') '@  AIM NOTE: atom', i, nuc_nam(i)(1:4), &
-          ' has no basin of its own: its nucleus lies in the basin of atom', atoms_mem(i)%host_basin
-      else if (atoms_mem(i)%host_basin < 0) then
-        write(lupri, '(A,I3,1X,A4,A)') '@  AIM NOTE: atom', i, nuc_nam(i)(1:4), &
-          ' could not be assigned to a basin; its row keeps its nuclear terms'
+      r = aim_row_of(i, n_rows_c, row_atom_c)
+      if (nuc_is_nucleus(i)) then
+        ! aim_host_density_basins gives every nucleus its row
+        call aim_print_row(lupri, do_bie, i, nuc_nam(i)(1:4), rows(r), nuc_chg(i) - rows(r)%N)
+        sum_q = sum_q + (nuc_chg(i) - rows(r)%N)
+      else if (nuc_chg(i) == 0.0d0) then
+        write(lupri, '(A,I3,1X,A4,A)') '@', i, nuc_nam(i)(1:4), '    ghost, no basin'
+      else
+        write(lupri, '(A,I3,1X,A4,A)') '@', i, nuc_nam(i)(1:4), '    point charge, no basin'
+      end if
+    end do
+    k = 0
+    do r = 1, n_rows_c
+      if (row_atom_c(r) /= 0 .and. row_atom_c(r) /= -2) cycle
+      k = k + 1
+      call aim_print_row(lupri, do_bie, 0, 'NNA ', rows(r), -rows(r)%N)
+      sum_q = sum_q - rows(r)%N
+    end do
+
+    ! the maxima at no nucleus, and those that the integration gave no row
+    k = 0
+    do r = 1, n_rows_c
+      if (row_atom_c(r) == -2) then
+        write(lupri, '(A,3F12.6,A)') '@  AIM The row NNA at (', rows(r)%center, &
+          ') bohr is a centre that no basin could be shown to contain.'
+      end if
+      if (row_atom_c(r) /= 0) cycle
+      k = k + 1
+      rho_max = -1.0d0
+      do j = 1, min(n_extra, MAX_EXTRA_AIM)
+        if (norm2(extra(1:3, j) - rows(r)%center) <= 0.3d0) rho_max = extra(4, j)
+      end do
+      write(lupri, '(A,I3,A,3F12.6,A,ES13.5,A)') '@  AIM NNA', k, ' at (', rows(r)%center, &
+        ') bohr, rho =', rho_max, ': a density maximum at no nucleus, with a basin of its own.'
+      do i = 1, n_nuc
+        if (.not. nuc_is_nucleus(i) .and. norm2(rows(r)%center - nuc_xyz(:, i)) <= 0.3d0) then
+          write(lupri, '(A,A,A,I0,A)') '@  AIM It lies at the centre ', trim(nuc_nam(i)), ' (', i, &
+            '), which is no nucleus.'
+        end if
+      end do
+    end do
+    do j = 1, min(n_extra, MAX_EXTRA_AIM)
+      matched_all = .false.
+      do r = 1, n_rows_c
+        if (row_atom_c(r) == 0 .and. norm2(extra(1:3, j) - rows(r)%center) <= 0.3d0) matched_all = .true.
+      end do
+      if (.not. matched_all) then
+        write(lupri, '(A,3F12.6,A,ES13.5,A)') '@  AIM NOTE: the density maximum at (', extra(1:3, j), &
+          ') bohr, rho =', extra(4, j), ', belongs to no nucleus and has no row here;'
+        write(lupri, '(A)') '@        libaim 1.2.0 gave it no basin: the density around it is counted in the other basins.'
       end if
     end do
 
-    sum_n     = sum(atoms_mem(1:n_nuc)%N)
-    sum_q     = sum(atoms_mem(1:n_nuc)%q)
-    sum_g     = sum(atoms_mem(1:n_nuc)%G)
-    sum_v_bie = sum(atoms_mem(1:n_nuc)%V_BIE)
-    sum_e_bie = sum(atoms_mem(1:n_nuc)%E_BIE)
+    sum_n     = 0.0d0
+    sum_g     = 0.0d0
+    sum_v_bie = 0.0d0
+    sum_e_bie = 0.0d0
+    do r = 1, n_rows_c
+      if (row_atom_c(r) == -1) cycle
+      sum_n     = sum_n + rows(r)%N
+      sum_g     = sum_g + rows(r)%G
+      sum_v_bie = sum_v_bie + rows(r)%V_BIE
+      sum_e_bie = sum_e_bie + rows(r)%E_BIE
+    end do
 
     write(lupri, '(A,F18.12,A,I5,A,1P,D14.5)') &
       '@  AIM Sum_A N(Omega_A)  =', sum_n, '   N_elec =', n_elec, &
       '   dN =', sum_n - dble(n_elec)
     write(lupri, '(A,F18.12,A,1P,D14.5,A,D14.5)') &
       '@  AIM Sum_A Q(Omega_A)  =', sum_q, &
-      '   Sum_A L =', summary_c(2), '   max|L| =', summary_c(4)
-    if (with_bie) then
+      '   Sum_A L =', summary_c(2), '   max|L| =', summary_c(3)
+    if (do_bie) then
       write(lupri, '(A,F18.12,A,F18.12)') &
         '@  AIM Sum_A G(Omega_A)  =', sum_g, &
         '   Sum_A V_BIE(Omega_A) =', sum_v_bie
@@ -2051,61 +1543,81 @@ contains
         '   E_ref(Dalton) =', e_tot_ref, '   dE_BIE =', sum_e_bie - e_tot_ref
     end if
 
-    if (aim_cores_replaced()) then
+    if (aim_has_pseudopotential()) then
       write(lupri, '(A)') '@  AIM No basin interaction energies: at least one atom has a pseudopotential, whose&
         & one-electron operator is not partitioned.'
-      write(lupri, '(A)') '@  AIM Kinetic integrals and L(Omega) are those of the valence density.'
-      write(lupri, '(A)') '@  AIM Basin Convergence (tol_N = 5.0D-05 e, max. 400000 rays/atom):'
+    end if
+    if (by_nucleus) write(lupri, '(A)') '@  AIM Kinetic integrals and L(Omega) are those of the valence density.'
+
+    ! the library's own error estimates, row by row
+    if (do_bie) then
+      write(lupri, '(A)') &
+        '@  AIM Basin Convergence (tol_N = 5.0D-05 e, tol_E = 3.0D-04 Ha, max. 400000 rays/basin):'
+      write(lupri, '(A)') &
+        '@  Atom  Conv   AngErr N    AngErr E    RadErr N    RadErr L    RadErr E   BadPanels      Rays'
     else
       write(lupri, '(A)') &
-        '@  AIM Basin Convergence (tol_N = 5.0D-05 e, tol_E = 3.0D-04 Ha, max. 400000 rays/atom):'
+        '@  AIM Basin Convergence (tol_N = 5.0D-05 e, max. 400000 rays/basin):'
+      write(lupri, '(A)') &
+        '@  Atom  Conv   AngErr N    RadErr N    RadErr L   BadPanels      Rays'
     end if
-    write(lupri, '(A)') &
-      '@  Atom  Conv   AngErr N    AngErr E    RadErr N    RadErr L    RadErr E   BadPanels      Rays'
     do i = 1, n_nuc
-      if (aim_cores_replaced()) then
-        write(lupri, '(A,I4,1X,L2,1P,D12.2,A12,2D12.2,A12,I12,I10)') &
-          '@', i, report_c(9, i) > 0.5d0, report_c(4, i), '           -', &
-          report_c(1, i), report_c(2, i), '           -', &
-          nint(report_c(8, i)), nint(report_c(6, i))
-      else
-        write(lupri, '(A,I4,1X,L2,1P,5D12.2,I12,I10)') &
-          '@', i, report_c(9, i) > 0.5d0, report_c(4, i), report_c(5, i), &
-          report_c(1, i), report_c(2, i), report_c(3, i), &
-          nint(report_c(8, i)), nint(report_c(6, i))
-      end if
+      r = aim_row_of(i, n_rows_c, row_atom_c)
+      if (r == 0 .or. .not. nuc_is_nucleus(i)) cycle
+      write(label, '(I4)') i
+      call aim_print_convergence(lupri, do_bie, label(1:5), report_c(:, r))
     end do
-    if (sum(report_c(8, 1:n_nuc)) > 0.5d0) then
-      write(lupri, '(A,I0,A)') '@  AIM NOTE: ', nint(sum(report_c(8, 1:n_nuc))), &
+    k = 0
+    do r = 1, n_rows_c
+      if (row_atom_c(r) /= 0 .and. row_atom_c(r) /= -2) cycle
+      k = k + 1
+      write(label, '(A,I0)') ' NNA', k
+      call aim_print_convergence(lupri, do_bie, label(1:5), report_c(:, r))
+    end do
+    j = 0
+    do r = 1, n_rows_c
+      if (row_atom_c(r) /= -1) j = j + nint(report_c(8, r))
+    end do
+    if (j > 0) then
+      write(lupri, '(A,I0,A)') '@  AIM NOTE: ', j, &
         ' radial panels (or rays with over 16 segments) were accepted unconverged'
+    end if
+    if (iand(flags_c, AIM_DBAS_FLOW_FALLBACK) /= 0) then
+      write(lupri, '(A)') '@  AIM NOTE: the natural-flow integration did not converge; the basins are from rays.'
     end if
     if (n_unconv_c > 0) then
       write(lupri, '(A,I0,A)') '@  AIM WARNING: ', n_unconv_c, &
         ' atomic basins did NOT converge; their values and the sums are outside tolerance'
-      if (aim_cores_replaced()) call aim_print_unverified(lupri)
+      if (by_nucleus) call aim_print_unverified(lupri)
+    else if (rc_basin_c == AIM_ERR_CONVERGE) then
+      write(lupri, '(A,I0,A)') '@  AIM WARNING: libaim reports these basins as not converged (flags ', flags_c, ')'
     else
-      write(lupri, '(A)') '@  AIM: all atomic basins met the angular tolerances'
+      write(lupri, '(A)') '@  AIM: all atomic basins met the tolerances'
     end if
 
-    ! If .WFX also wrote aim_wfx_file, verify exact in-memory vs disk AIM-WFX-3.0 parity
-    if (laim_wfx) then
-      allocate(atoms_wfx(n_nuc))
+    ! .DIRECT with .WFX: the table of the file must be the table of the memory
+    if (laim_direct .and. laim_wfx) then
       wfn_wfx = aim_load_file_f(trim(aim_wfx_file), fmt_wfx_c, oerr_wfx_c, &
                                 rep_wfx_c, st_wfx_c)
       if (c_associated(wfn_wfx) .and. st_wfx_c == AIM_OK) then
-        allocate(report_wfx_c(9, n_nuc))
-        rc_c = aim_host_integrate_basins( &
-                 ctx, wfn_wfx, z_c, xyz_c, &
-                 do_bie_c, AIM_SYM_MAXIMAL, 1_c_int32_t, atoms_wfx, n_unique_c, &
-                 c_null_ptr, summary_wfx_c, report_wfx_c, n_unconv_wfx_c)
-        if (rc_c /= AIM_OK .and. rc_c /= AIM_ERR_UNSUPPORTED) then
-          write(lupri, '(A,I6)') '@  AIM WARNING: basin integration of the WFX re-read failed, status =', rc_c
-        else if (n_unconv_wfx_c > 0) then
-          write(lupri, '(A,I0,A)') '@  AIM WARNING: ', n_unconv_wfx_c, &
-            ' atomic basins of the WFX re-read did NOT converge'
+        allocate(rows_wfx(max_rows_c), row_atom_wfx_c(max_rows_c), report_wfx_c(9, max_rows_c))
+        if (by_nucleus) then
+          rc_c = aim_rows_by_nucleus(ctx, wfn_wfx, rows_wfx, row_atom_wfx_c, report_wfx_c, summary_wfx_c, &
+                                     n_unconv_wfx_c)
+          n_rows_wfx_c = max_rows_c
+        else
+          rc_c = aim_host_density_basins( &
+                   ctx, wfn_wfx, int(n_nuc, c_int32_t), anum_c, xyz_c, do_bie_c, max_rows_c, &
+                   rows_wfx, row_atom_wfx_c, report_wfx_c, n_rows_wfx_c, summary_wfx_c, flags_wfx_c, &
+                   n_unconv_wfx_c)
         end if
-        deallocate(report_wfx_c)
-        if (rc_c == AIM_OK .or. rc_c == AIM_ERR_UNSUPPORTED) then
+        if (rc_c /= AIM_OK .and. rc_c /= AIM_ERR_CONVERGE .and. rc_c /= AIM_ERR_UNSUPPORTED) then
+          write(lupri, '(A,I6)') '@  AIM WARNING: basin integration of the WFX re-read failed, status =', rc_c
+        else
+          if (n_unconv_wfx_c > 0) then
+            write(lupri, '(A,I0,A)') '@  AIM WARNING: ', n_unconv_wfx_c, &
+              ' atomic basins of the WFX re-read did NOT converge'
+          end if
           if (fmt_wfx_c == AIM_FMT_AIM_WFX_3) then
             fmt_label = 'AIM-WFX-3.0'
           else if (fmt_wfx_c == AIM_FMT_PGA_WFX_2_0) then
@@ -2113,12 +1625,42 @@ contains
           else
             fmt_label = 'WFX-1.0'
           end if
-          max_dn_wfx    = maxval(abs(atoms_mem(1:n_nuc)%N     - atoms_wfx(1:n_nuc)%N))
-          max_debie_wfx = maxval(abs(atoms_mem(1:n_nuc)%E_BIE - atoms_wfx(1:n_nuc)%E_BIE))
-          if (aim_cores_replaced()) then
+          ! A file without a pair density gives no interaction energies, and the library then integrates it by its other
+          ! route.  The table is printed: integrate the data in memory once more as the file was integrated, so that the
+          ! line below compares the two wavefunctions and not the two routes.
+          if (do_bie .and. rc_c == AIM_ERR_UNSUPPORTED .and. rc_basin_c /= AIM_ERR_UNSUPPORTED) then
+            rc_cmp_c = aim_host_density_basins( &
+                         ctx, wfn_mem, int(n_nuc, c_int32_t), anum_c, xyz_c, 0_c_int32_t, max_rows_c, &
+                         rows, row_atom_c, report_c, n_rows_c, summary_c, flags_c, n_unconv_c)
+            if (rc_cmp_c /= AIM_OK .and. rc_cmp_c /= AIM_ERR_CONVERGE) &
+              call quit('**AIM .DIRECT: the integration for the comparison with the WFX file failed')
+            write(lupri, '(A,A)') '@  AIM The WFX file has no pair density: the next line compares the memory and the', &
+              ' file, both without interaction energies.'
+          end if
+          max_dn_wfx = 0.0d0
+          max_debie_wfx = 0.0d0
+          matched_all = n_rows_wfx_c == n_rows_c
+          do r = 1, n_rows_c
+            if (row_atom_c(r) == -1) cycle
+            s = 0
+            do j = 1, n_rows_wfx_c
+              if (row_atom_wfx_c(j) == row_atom_c(r) .and. &
+                  norm2(rows_wfx(j)%center - rows(r)%center) <= 1.0d-3) s = j
+            end do
+            if (s == 0) then
+              matched_all = .false.
+              cycle
+            end if
+            max_dn_wfx = max(max_dn_wfx, abs(rows(r)%N - rows_wfx(s)%N))
+            max_debie_wfx = max(max_debie_wfx, abs(rows(r)%E_BIE - rows_wfx(s)%E_BIE))
+          end do
+          if (.not. matched_all) then
+            write(lupri, '(A)') '@  AIM WARNING: the WFX re-read gives other basins than the data in memory'
+          end if
+          if (aim_has_pseudopotential()) then
             write(lupri, '(A,A,A,1P,D14.5)') &
               '@  AIM In-Memory vs WFX  : fmt = ', trim(fmt_label), '   max|dN| =', max_dn_wfx
-          else if (rc_c == AIM_OK .and. rc_basin_c == AIM_OK) then
+          else if (do_bie .and. rc_c /= AIM_ERR_UNSUPPORTED .and. rc_basin_c /= AIM_ERR_UNSUPPORTED) then
             write(lupri, '(A,A,A,1P,D14.5,A,D14.5)') &
               '@  AIM In-Memory vs WFX  : fmt = ', trim(fmt_label), &
               '   max|dN| =', max_dn_wfx, '   max|dE_BIE| =', max_debie_wfx
@@ -2128,20 +1670,76 @@ contains
               '   dE_BIE not available; status in memory =', rc_basin_c, ', file =', rc_c
           end if
         end if
+        deallocate(rows_wfx, row_atom_wfx_c, report_wfx_c)
         call aim_wfn_destroy(wfn_wfx)
       else
         write(lupri, '(A,I6)') '@  AIM WARNING: the WFX file could not be re-read by libaim, status =', st_wfx_c
         if (c_associated(wfn_wfx)) call aim_wfn_destroy(wfn_wfx)
       end if
-      deallocate(atoms_wfx)
     end if
     write(lupri, '(A)') &
       ' --------------------------------------------------------------------'
 
     call aim_wfn_destroy(wfn_mem)
     call aim_ctx_destroy(ctx)
-    deallocate(z_c, xyz_c, c_prim_c, atoms_mem, cps_mem, report_c)
   end subroutine run_inmemory_aim_bie
+
+  ! No atomic table because libaim failed: an error under .DIRECT, which asks for it, a warning otherwise
+  subroutine aim_no_table(lupri, what, status)
+    integer, intent(in) :: lupri
+    character(len=*), intent(in) :: what
+    integer(c_int32_t), intent(in) :: status
+
+    write(lupri, '(/A,A,A,I6)') '@  AIM WARNING: no atomic table: ', what, ', status =', status
+    if (laim_direct) call quit('**AIM .DIRECT: the in-memory analysis failed')
+  end subroutine aim_no_table
+
+  ! the row of centre i, 0 when it has none
+  integer function aim_row_of(i, n_rows, row_atom) result(row)
+    integer, intent(in) :: i
+    integer(c_int32_t), intent(in) :: n_rows, row_atom(*)
+    integer :: r
+
+    row = 0
+    do r = 1, n_rows
+      if (row_atom(r) == i) row = r
+    end do
+  end function aim_row_of
+
+  ! one row of the atomic table; index 0 is a row of no nucleus
+  subroutine aim_print_row(lupri, do_bie, i, name, row, q)
+    integer, intent(in) :: lupri, i
+    logical, intent(in) :: do_bie
+    character(len=4), intent(in) :: name
+    type(aim_atom_result_t), intent(in) :: row
+    real(8), intent(in) :: q
+    character(len=3) :: number
+
+    number = '  -'
+    if (i > 0) write(number, '(I3)') i
+    if (do_bie) then
+      write(lupri, '(A,A3,1X,A4,7F18.10)') '@', number, name, row%N, q, row%dipole(3), row%G, row%L, &
+        row%V_BIE, row%E_BIE
+    else
+      write(lupri, '(A,A3,1X,A4,6F18.10)') '@', number, name, row%N, q, row%dipole(3), row%G, row%K, row%L
+    end if
+  end subroutine aim_print_row
+
+  ! one row of the convergence table: aim_basin_report, as aim_host_density_basins unpacks it
+  subroutine aim_print_convergence(lupri, do_bie, label, report)
+    integer, intent(in) :: lupri
+    logical, intent(in) :: do_bie
+    character(len=*), intent(in) :: label
+    real(c_double), intent(in) :: report(9)
+
+    if (do_bie) then
+      write(lupri, '(A,A5,L2,1P,5D12.2,I12,I10)') '@', label, report(9) > 0.5d0, report(4), report(5), &
+        report(1), report(2), report(3), nint(report(8)), nint(report(6))
+    else
+      write(lupri, '(A,A5,L2,1P,3D12.2,I12,I10)') '@', label, report(9) > 0.5d0, report(4), &
+        report(1), report(2), nint(report(8)), nint(report(6))
+    end if
+  end subroutine aim_print_convergence
 #endif
 
   !---------------------------------------------------------------------------
@@ -2168,6 +1766,7 @@ contains
     integer :: n_basis_shells, n_basis_primitives, n_k2rdm
     logical :: use_ens_avg, has_aim_2rdm, has_kr_state_2rdm, has_kr_pair_data
     logical :: has_sirifc, has_ao1e, emit_pair_unavail
+    character(len=5) :: family
     logical :: is_dft_wf, is_srdft_wf, is_mp2_wf, is_cc_wf, is_ci_wf, is_mc_wf
     real(8) :: efld(32), dipnuc(3), e_ext(3), b_ext(3), efg_ext(6), w_sum
     character(len=8) :: lfld(32)
@@ -2212,9 +1811,7 @@ contains
     real(8) :: rho1_bcp, g1_bcp(3), rho1_ias, g1_ias(3), n_ias(3)
     real(8) :: un_bcp, un_ias, j_ctocd(3), r_gauge(3), r_now(3)
     logical :: found_bz
-    logical :: tables_checked, tables_refused
     real(8), allocatable :: d1_sym(:,:), d_rho0(:,:)
-    real(8), allocatable :: n_pop(:), q_net(:), dip_basin(:,:), g_basin(:), k_basin(:), gk_diff(:)
 
     call samc_get_mpi_info(myrank_mpi, nprocs_mpi)
     if (myrank_mpi /= 0) return
@@ -2318,8 +1915,9 @@ contains
     end do
     call samc_get_nuc_model(MAX_NUC_AIM, n_nuc_model, igauss_nuc, gexp_nuc, iecp_nuc, ncore_nuc)
     do i = 1, n_nuc
+      nuc_has_ecp(i) = iecp_nuc(i) == 1
       nuc_ncore(i) = 0
-      if (iecp_nuc(i) == 1) nuc_ncore(i) = max(0, ncore_nuc(i))
+      if (nuc_has_ecp(i)) nuc_ncore(i) = max(0, ncore_nuc(i))
     end do
 
     ! Retain the native contracted Gaussian shell scheme beside, and without
@@ -3817,7 +3415,22 @@ contains
         deallocate(sp_rdm_buf)
       end if
 
+      ! A pseudopotential is part of the state, also one that replaces no electron and so leaves the nuclear charges those
+      ! of the elements: a reader must not compute basin interaction energies without its one-electron operator
+      if (aim_has_pseudopotential()) then
+        write(iu_wfx, '(A)') '<AIM Potential Family>'
+        do i = 1, n_nuc
+          family = 'ALL'
+          if (nuc_has_ecp(i)) family = 'ECP'
+          if (.not. nuc_is_nucleus(i) .and. nuc_chg(i) == 0.0d0) family = 'GHOST'
+          write(iu_wfx, '(1X,I0,1X,A,2(1X,A),1X,I0,1X,F10.4)') i, trim(adjustl(nuc_nam(i))), trim(family), trim(family), &
+            nuc_z(i), nuc_chg(i)
+        end do
+        write(iu_wfx, '(A)') '</AIM Potential Family>'
+      end if
+
       emit_pair_unavail = (n_elec > 1) .and. ( &
+        aim_has_pseudopotential() .or. &
         (is_kr_mode .and. .not. has_kr_pair_data) .or. &
         (is_sa_mode .and. sa_nasht > 0 .and. .not. has_aim_2rdm) .or. &
         (.not. is_kr_mode .and. .not. is_sa_mode .and. &
@@ -3962,47 +3575,34 @@ contains
       end if
     end if
 
-    if (laim_direct .or. laim_basins) then
-      do i = 1, n_nuc
-        if (nuc_ncore(i) <= 0 .or. .not. nuc_is_nucleus(i)) cycle
-        write(lupri, '(/3A,I0,A,I0,A)') '@  AIM Atom ', trim(nuc_nam(i)), ' (centre ', i, '): ', nuc_ncore(i), &
-          ' core electrons are replaced by a pseudopotential; the valence density needs no maximum at this nucleus.'
-      end do
-    end if
-
-    tables_checked = .false.
-    tables_refused = .false.
+    if (laim_basins .or. laim_direct) then
 #ifdef VAR_AIM_DIRECT
-    if (laim_direct) then
-      if (.not. allocated(inact_idx_q)) then
-        allocate(inact_idx_q(1)); inact_idx_q = 1
+      if (laim_nodirect) then
+        write(lupri, '(/A)') '@  AIM No atomic table: .NODIRECT leaves out the in-process analysis.'
+        write(lupri, '(A,A,A)') '@  AIM `aim run` ', trim(aim_run_target()), ' gives the atomic basins.'
+      else
+        if (.not. allocated(inact_idx_q)) then
+          allocate(inact_idx_q(1)); inact_idx_q = 1
+        end if
+        if (.not. allocated(act_idx_q)) then
+          allocate(act_idx_q(1)); act_idx_q = 1
+        end if
+        if (.not. allocated(p2_aim)) then
+          allocate(p2_aim(1, 1, 1, 1)); p2_aim = 0.0d0
+        end if
+        do i = 1, n_nuc
+          if (nuc_ncore(i) <= 0 .or. .not. nuc_is_nucleus(i)) cycle
+          write(lupri, '(/3A,I0,A,I0,A)') '@  AIM Atom ', trim(nuc_nam(i)), ' (centre ', i, '): ', nuc_ncore(i), &
+            ' core electrons are replaced by a pseudopotential; the valence density needs no maximum at this nucleus.'
+        end do
+        call run_inmemory_aim_bie(norbt, c_prim, d_target, n_elec, e_tot_ref, &
+                                  has_aim_2rdm, n_inact_q, inact_idx_q, &
+                                  n_act_q, act_idx_q, p2_aim, lupri)
       end if
-      if (.not. allocated(act_idx_q)) then
-        allocate(act_idx_q(1)); act_idx_q = 1
-      end if
-      if (.not. allocated(p2_aim)) then
-        allocate(p2_aim(1, 1, 1, 1)); p2_aim = 0.0d0
-      end if
-      call run_inmemory_aim_bie(norbt, c_prim, d_target, n_elec, e_tot_ref, &
-                                has_aim_2rdm, n_inact_q, inact_idx_q, &
-                                n_act_q, act_idx_q, p2_aim, lupri, tables_refused)
-      tables_checked = .true.
-    end if
+#else
+      write(lupri, '(/A)') '@  AIM No atomic table: this build has no in-process analysis (ENABLE_AIM_DIRECT=OFF).'
+      write(lupri, '(A,A,A)') '@  AIM `aim run` ', trim(aim_run_target()), ' gives the atomic basins.'
 #endif
-
-    if (laim_basins .and. (.not. laim_direct .or. laim_basins_explicit)) then
-      if (.not. tables_checked) then
-        call aim_grid_verdict(norbt, c_prim, d_target, lupri, tables_refused)
-      else if (tables_refused) then
-        write(lupri, '(/A)') '@  AIM No grid basin table either (see the refusal above).'
-      end if
-      if (.not. tables_refused) then
-        allocate(n_pop(n_nuc), q_net(n_nuc), dip_basin(3, n_nuc), &
-                 g_basin(n_nuc), k_basin(n_nuc), gk_diff(n_nuc))
-        call integrate_aim_basins(norbt, c_prim, d_target, n_pop, q_net, &
-                                  dip_basin, g_basin, k_basin, gk_diff, lupri)
-        deallocate(n_pop, q_net, dip_basin, g_basin, k_basin, gk_diff)
-      end if
     end if
 
     if (laim_explicit) then

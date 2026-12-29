@@ -14,10 +14,17 @@
 @   1  EX      0.000000                0.0000000000                0.0089677520
 @   1  EY      0.000000               -0.0000000000                0.0024958370
 @   1  EZ      0.000000                0.7060743170                0.1737600667
-@  AIM Zero-Flux Atomic Basin Properties (N_rad= 65, N_leb=242):
-@  Atom    N(Omega_A)      Q(Omega_A)      M_1z(Omega_A)    G(Omega_A)     G(A)-K(A)
-@  1 F        9.63313664    -0.63313664    -0.06401960    99.70947294     0.00038990
-@  2 H        0.36692377     0.63307623    -0.12985565     0.35323286     0.00046758
-@  Sum_A N(Omega_A) =     10.00006040   Sum_A Q(Omega_A) =     -0.00006040
-@  NOTE:     220 of   26378 grid points were not captured by a nucleus along the gradient path
-@        and were assigned to the nearest nucleus (they carry    0.00000000 electrons).
+@  AIM In-Memory C17 Engine (linalg_tier= 2, adaptive quadrature, threads= 2)
+@  AIM Raw-Prim Orthonorm. max|C S C^T - I| =   3.99680D-15   Disk-Free(.NOWFX) =T
+@  AIM Topology (n, b, r, c) =   2   1   0   0   Euler (n-b+r-c) =  1
+@  AIM Atomic Basin Properties (au):
+@  Atom       N(Omega_A)        Q(Omega_A)       M_1z(Omega_A)      G(Omega_A)        K(Omega_A)        L(Omega_A)
+@  1 F         9.6360924142     -0.6360924142     -0.0690792955     99.7120201134     99.7120200902     -0.0000000233
+@  2 H         0.3639075794      0.6360924206     -0.1299993207      0.3505362951      0.3505362812     -0.0000000139
+@  AIM Sum_A N(Omega_A)  =    9.999999993598   N_elec =   10   dN =  -6.40186D-09
+@  AIM Sum_A Q(Omega_A)  =    0.000000006402   Sum_A L =  -3.71489D-08   max|L| =   2.32690D-08
+@  AIM Basin Convergence (tol_N = 5.0D-05 e, max. 400000 rays/basin):
+@  Atom  Conv   AngErr N    RadErr N    RadErr L   BadPanels      Rays
+@   1  T    1.28D-06    9.71D-09    6.53D-06           0      1372
+@   2  T    4.12D-06    1.18D-17    3.24D-15           0       588
+@  AIM: all atomic basins met the tolerances

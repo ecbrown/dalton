@@ -7,6 +7,9 @@
 @  AIM SO overlap check    max|T^T S_raw T - S_HERMIT| =   2.22045D-16
 @  AIM WFX orthonormality  max|<phi_p|phi_q> - delta_pq| =   4.44089D-16
 @  AIM (3,-1) Bond Critical Points Found:  0:
+@  AIM In-Memory C17 Engine (linalg_tier= 2, adaptive quadrature, threads= 2)
+@  AIM Raw-Prim Orthonorm. max|C S C^T - I| =   4.44089D-16   Disk-Free(.NOWFX) =T
+@  AIM Topology (n, b, r, c) =   1   0   0   0   Euler (n-b+r-c) =  1
 @  AIM REFUSED (status -101): no atomic basins for this wavefunction.
 @  AIM Atom H (centre 1) at (    0.000000    0.000000    1.500000) bohr has no density maximum of its own in this wavefunction.
 @  AIM The nearest maximum is at (    0.000000    0.000000    0.005305) bohr,     1.494695 bohr away; an atom needs one of its own within 0.3 bohr.

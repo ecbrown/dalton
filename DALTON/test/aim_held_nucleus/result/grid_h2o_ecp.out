@@ -1,0 +1,41 @@
+@  Internal linear response at  1 frequencies: orbital-only
+@  coupled-Fock RPA with the Hartree-Fock kernel (no XC kernel, no CI response).
+@  Internal RPA dipole polarizability alpha(omega) (au):
+@    omega (au)      alpha_xx        alpha_yy        alpha_zz       alpha_iso
+@     0.000000      1.33169498      5.38275215      3.67945274      3.46463329
+@  AIM Primitive Unfolding: N_nuc =   3   N_prim(Cartesian) =   24   N_MO =  12
+@  AIM SO overlap check    max|T^T S_raw T - S_HERMIT| =   8.88178D-16
+@  AIM WFX orthonormality  max|<phi_p|phi_q> - delta_pq| =   3.77476D-15
+@  AIM (3,-1) Bond Critical Points Found:  2:
+@  BCP  Pair       r_b (x, y, z) [Bohr]             r_A      r_B       rho(r_b)     lap_rho(r_b)   ellip
+@   1   1- 2  -0.000000   1.051952   0.696092  1.32902  0.37022    0.41073946   -2.18975105   0.0285
+@   2   1- 3  -0.000000  -1.051952   0.696092  1.32902  0.37022    0.41073946   -2.18975105   0.0285
+@  Dynamic IAS Wall-Breathing u_n^(1)(omega) = -(grad_rho^(1).n)/|grad_rho^(0)|:
+@  BCP  Pert   omega (au)     u_n,BCP^(1) = -d_n rho^(1)/lam_3     u_n,IAS-ring^(1)
+@   1  EX      0.000000               -0.0000000000                0.0000000000
+@   1  EY      0.000000                0.6744756798               -0.1836003577
+@   1  EZ      0.000000                0.4596546352                0.0314924937
+@   2  EX      0.000000               -0.0000000000                0.0000000000
+@   2  EY      0.000000               -0.6744756798                0.1836003577
+@   2  EZ      0.000000                0.4596546352                0.0314924937
+@  AIM Atom O (centre 1): 2 core electrons are replaced by a pseudopotential; the valence density needs no maximum at this nucleus.
+@  AIM In-Memory C17 Engine (linalg_tier= 2, adaptive quadrature, threads= 2)
+@  AIM Raw-Prim Orthonorm. max|C S C^T - I| =   3.10862D-15   Disk-Free(.NOWFX) =T
+@  AIM Topology (n, b, r, c) =   4   4   2   1   Euler (n-b+r-c) =  1
+@  AIM O (centre 1): shallowest shell depth 2.17, toward H (centre 2) (maximum over the minimum behind it).
+@  AIM Atomic Basin Properties (au):
+@  Atom       N(Omega_A)        Q(Omega_A)       M_1z(Omega_A)      G(Omega_A)        K(Omega_A)        L(Omega_A)
+@  1 O         7.0244924977     -1.0244924977      0.1643595897     12.9785591658     12.9785591813      0.0000000155
+@  2 H         0.4877538586      0.5122461414     -0.1076378344      0.4395890933      0.4395888608     -0.0000002325
+@  3 H         0.4877538586      0.5122461414     -0.1076378344      0.4395890933      0.4395888608     -0.0000002325
+@  AIM Sum_A N(Omega_A)  =    8.000000214954   N_elec =    8   dN =   2.14954D-07
+@  AIM Sum_A Q(Omega_A)  =   -0.000000214954   Sum_A L =  -4.49539D-07   max|L| =   2.32508D-07
+@  AIM No basin interaction energies: at least one atom has a pseudopotential, whose one-electron operator is not partitioned.
+@  AIM Kinetic integrals and L(Omega) are those of the valence density.
+@  AIM Basin Convergence (tol_N = 5.0D-05 e, max. 400000 rays/basin):
+@  Atom  Conv   AngErr N    RadErr N    RadErr L   BadPanels      Rays
+@   1  F    9.08D-06    7.62D-08    3.82D-07           0     23160
+@   2  F    3.61D-06    2.89D-07    6.88D-07           0      3540
+@   3  F    3.61D-06    2.89D-07    6.88D-07           0      3540
+@  AIM WARNING: 3 atomic basins did NOT converge; their values and the sums are outside tolerance
+@  AIM The library could not verify the region around a replaced core; compare the sum of N with the number of electrons.
